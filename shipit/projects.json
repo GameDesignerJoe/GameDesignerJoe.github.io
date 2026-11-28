@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 5,
+   "commits": 6,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
-   "status": "Fourth pass: a different map every play, a light show timed to each song's analysed beats with six styles, a heavier drop, and shorter nights.",
-   "left": "Beat-timed light show and song styles pushed; the style given to each song is a first guess from the audio and needs Joe's ear.",
+   "status": "Fifth pass: a closing scene and credits to match the opening, station lights seen from a kilometre, songs heard from twice as far, and a quieter hum. The collectibles review is saved in the README.",
+   "left": "Closing scene and credits pushed; Joe hasn't watched it yet. Next idea on the table: a one-line reaction from MUSE-8 at each station.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3054,6 +3054,10 @@
     },
     {
      "t": "Beat-timed light show with six styles, new map every play, heavier drop, shorter night",
+     "on": "2026-11-28"
+    },
+    {
+     "t": "Closing scene with the ship's dance party, credits roll, brighter station lights",
      "on": "2026-11-28"
     }
    ],
@@ -3091,6 +3095,7 @@
     }
    ],
    "backlog": [
+    "A one-line reaction from MUSE-8 at each station",
     "A reward the drone gains per find",
     "Blender assets through an MCP hookup",
     "A second collectible type with its own placement rule",

@@ -26,12 +26,15 @@ Live: https://gamedesignerjoe.github.io/beacon/
   and six beams fan into the sky.
 - The hunt: ten radio stations, each still broadcasting one song. Ping paints a cone
   on the ground that travels with the drone, pointing roughly at the nearest one; the cone narrows
-  as you get closer. Near a station its song bleeds through as thin radio and you can
-  see its red light. Hold to scan and the song plays.
+  as you get closer. Its song starts to bleed through as thin radio from about 340 m, and each mast
+  carries three red lights you can see from up to a kilometre in clear weather. Hold to scan and the song plays.
 - Ping has a recharge and the paint only lasts a few seconds. Each song found upgrades
   one, then the other, back and forth (`pingCooldown` and `pingShow` in CONFIG).
-- Find all ten and the drone is beamed up, you get the list of songs, and you can drop
-  into a new area: a new seed, ten more songs. Songs don't repeat until all have played.
+- Find all ten and the closing scene plays: the ship comes back, he explains himself,
+  the music pours out of the ship and it starts bouncing to the beat. Then credits, the
+  list of songs, and the offer of a new area: a new seed, ten more songs. The lines are
+  the `OUTRO` list in the code and its timings are `OUT`; `?outro` isn't a play switch,
+  just find all ten. Songs don't repeat until all have played.
 - The show is timed to the song. `tools/analyze_songs.py` listens to every song ahead of
   time and writes `songs/beats.json` (every beat, every bar start, loud and quiet parts);
   the lights fire on those. Each song also has a `style` in the `SONGS` list: pop, rock,
@@ -59,18 +62,61 @@ right. Tap the clock or the weather label to change them.
 `?t=18` hour, `?w=clear|overcast|rain|fog`, `?at=2` start beside station 2,
 `?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title.
 
-## How it maps to "Making Collectibles Count"
+## How it stacks up against "Making Collectibles Count"
 
-| Rule                    | Now                         | Open |
-|---|---|---|
-| Consistent location     | Always a mast on a hilltop  | Second collectible type with its own rule |
-| Discoverability         | Ping cone on the ground, song bleed, mast light | A rabbit hole: chain one find into the next |
-| Fictional justification | Dead transmitters still repeating | Fallen Earth where radio stations continued to broadcast even as humanity disappeared... what happened there anyways? |
-| World building          | A new song, played at every mast/station | A different song per mast/station |
-| Character attachment    | None yet | What does the drone want? | Is the drone powered by music? Does it just love music... lol, maybe it's a discoball trying to find music that can bounce off of it and have fun lighting and spins.
-| Skillful mechanic       | Reading terrain for high ground | Scan could ask something of you |
-| Appropriate reward      | The song, plus a better ping each time | Something the drone itself gains |
-| Responsible quantity    | 10 | Sets per region |
+Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
+how it plays.
+
+| # | Trait | Grade | Where we are |
+|---|---|---|---|
+| 1 | Consistent location | Strong | Every station is a mast on a hilltop, and the title screen says so. |
+| 2 | Discoverability | Strong | Ping cone, then the song bleeding through as radio, then the red lights. |
+| 3 | Fictional justification | Good | Stations still broadcasting on a lost Earth, and a drone who wants what they're playing. |
+| 4 | World building | Weak | Songs play, but they don't yet tell you anything about who lived here. |
+| 5 | Character attachment | Half | The opening and closing sell why MUSE-8 cares. Nothing in between does. |
+| 6 | Fun, skillful mechanic | Half | Finding is skillful. Collecting is holding a button. |
+| 7 | Appropriate reward | Good | The song and light show, plus a better ping. |
+| 8 | Responsible quantity | Unproven | Ten per area, but they're now 1.5-2 km apart. |
+
+**What's working**
+
+- Discoverability is the best of the eight. It's the Infamous blast-shard loop: ping,
+  read the direction, navigate. The reward also feeds it, since each song makes the
+  next one easier to find, which is the "rabbit hole" test.
+- Reward matches the activity: you hunt music and you get music, and the drone visibly
+  enjoys it. The ping upgrade is something you can't get any other way.
+
+**What's weak**
+
+- World building. The test is "you should feel like you've learned more about the
+  world than you knew beforehand." Right now a station is a mast with a song. Nothing
+  says who ran it, why this song, or what happened. A line or two per station would do
+  it: a station ID, a last DJ sign-off before the song, or what MUSE-8 makes of it.
+- Character attachment between the opening and the closing. The Assassin's Creed
+  example works because the hero reacts at each find. MUSE-8 spins and beeps, but he
+  has nothing to say. A one-line subtitle reaction per song, in his voice, would carry
+  the opening's charm through the whole game. This and the world-building fix could be
+  the same piece of writing.
+- The collect itself. Hold-to-scan has no skill in it. Since the beats are analysed,
+  the scan could be a short tune-in: tap along for a bar or two to lock the signal.
+
+**What to watch**
+
+- Quantity and spacing. When the map doubled twice, the count stayed at ten. That's a
+  long hover between songs; the gut check is whether the player still wants the next
+  one. Either more stations, a smaller map, or something small to find along the way.
+- Consistent location has one rule and one collectible. Fine for now. A second type
+  with its own rule only earns its place if the long gaps need filling.
+- Upgrades reset each area, so the reward loop restarts from a slow ping every time.
+  That may be right, or it may feel like a takeaway.
+
+**Suggested next step:** a one-line reaction from MUSE-8 at each station, since it
+fixes the two weakest traits at once.
+
+**Earlier ideas (Joe):** what happened on this Earth anyway? Is the drone powered by
+music, or does it just love it? Maybe it's a disco ball looking for music to bounce
+off, with fun lighting and spins. (The light show and the spin on each find came from
+this.)
 
 ## Not done
 

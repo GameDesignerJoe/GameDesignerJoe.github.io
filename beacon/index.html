@@ -58,12 +58,22 @@
     text-shadow:0 1px 4px rgba(0,0,0,.7);text-transform:uppercase}
   #end h1{font-weight:400;letter-spacing:.4em;margin:0;font-size:clamp(16px,3.6vw,30px)}
   #end p{letter-spacing:.2em;font-size:11px;opacity:.85;margin:10px 0 14px}
+  #end{overflow:hidden;background:linear-gradient(rgba(6,10,14,.55),rgba(6,10,14,.8))!important}
+  #credits{position:absolute;left:0;right:0;top:100%;text-align:center;line-height:1.9;letter-spacing:.22em;font-size:clamp(11px,1.7vw,15px)}
+  #credits.roll{animation:roll 30s linear forwards}
+  @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+  #credits small{display:block;margin-top:2.6em;font-size:.72em;opacity:.65;letter-spacing:.3em}
+  #credits b{display:block;font-weight:400;font-size:2.4em;letter-spacing:.6em;margin-left:.6em}
+  #credits i{display:block;font-style:normal;text-transform:none;letter-spacing:.08em}
+  #endpanel{display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity 2s;pointer-events:none}
+  #endpanel.on{opacity:1;pointer-events:auto}
   #endlist{display:grid;grid-template-columns:auto auto;gap:5px 34px;font-size:11px;letter-spacing:.1em;text-align:left;text-transform:none}
   #end .go{margin-top:20px;border:1px solid #f1ead8;padding:10px 22px;letter-spacing:.3em;font-size:11px;animation:pulse 2.4s infinite;cursor:pointer}
   .sub{left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .35s;width:max-content;max-width:88vw}
   #subS{top:19%;color:#a8e0ff;font-size:clamp(10px,1.5vw,13px);letter-spacing:.3em}
   #subM{bottom:17%;color:#ffe6b8;font-size:clamp(16px,2.6vw,24px);letter-spacing:.03em;text-transform:none;font-family:Georgia,"Times New Roman",serif;font-style:italic}
   #skip{right:max(18px,env(safe-area-inset-right));bottom:16px;opacity:0;font-size:10px;padding:8px 12px;border:1px solid rgba(241,234,216,.35)}
+  body.over .hud,body.over .btn{display:none!important}
   body.cine .hud:not(.sub):not(#skip){opacity:0!important} body.cine .btn{display:none!important} body.cine #skip{opacity:.75;pointer-events:auto}
   #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
@@ -98,10 +108,13 @@
   <div id="fresh">leave this area and land somewhere new</div>
 </div>
 <div id="end">
-  <h1 id="endh"></h1>
-  <p id="endp"></p>
-  <div id="endlist"></div>
-  <div class="go" id="again">EXPLORE A NEW AREA OF THE PLANET</div>
+  <div id="credits"></div>
+  <div id="endpanel">
+    <h1 id="endh"></h1>
+    <p id="endp"></p>
+    <div id="endlist"></div>
+    <div class="go" id="again">EXPLORE A NEW AREA OF THE PLANET</div>
+  </div>
 </div>
 <div id="rot">turn your phone sideways</div>
 
@@ -136,12 +149,14 @@ const CONFIG = {
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
   gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
+  bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
   mouseSens: .0022, stickLook: [2.4, 1.5],
   // the hunt
   siteCount: 10,
-  sightRange: 320,          // how far off you can see a station's light
+  sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
+  hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
   // ping upgrades alternate with each song found: recharge, then linger, then recharge...
   pingCooldown: [20, 16, 13, 10, 8, 6],   // seconds between pings
@@ -303,7 +318,7 @@ const U = {
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uW: { value: W }, uSeg: { value: SEG },
-  uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) },   // show colours, and rainbow / spots / softness
+  uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
@@ -325,11 +340,11 @@ const ATMOS = /* glsl */`
     return mix(c,vec3(1.,.70,.28)*1.25,clamp(a,0.,.9));
   }
   // the light show: coloured spots wheeling over the ground around the drone, and a ring thrown out on each beat
-  uniform vec4 uDisco; uniform vec3 uDiscoPos,uDiscoA,uDiscoB,uDiscoS;
+  uniform vec4 uDisco; uniform vec3 uDiscoPos,uDiscoA,uDiscoB,uDiscoS; uniform float uDiscoK;
   vec3 hue3(float h){ return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67))); }
   vec3 discoPaint(vec3 c,vec2 xz){
     if(uDisco.x<=.002) return c;
-    vec2 d=xz-uDiscoPos.xy; float r=length(d); if(r>46.) return c;
+    vec2 d=(xz-uDiscoPos.xy)/uDiscoK; float r=length(d); if(r>46.) return c;
     float a=atan(d.y,d.x), t=uDiscoPos.z;
     float s1=pow(max(sin(a*5.+t*1.1),0.),9.)*pow(max(sin(r*.55-t*2.6),0.),3.);
     float s2=pow(max(sin(a*7.-t*.8+1.),0.),9.)*pow(max(sin(r*.4+t*1.9+2.),0.),3.);
@@ -686,12 +701,12 @@ beam.visible = false; beam.frustumCulled = false; scene.add(beam);
 // the ship that drops him off and comes back for him
 const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scene.add(ship);
 {
-  const hull = propMat({ col: [.2, .21, .24], spec: .5, self: 1 }), strip = propMat({ col: [0, 0, 0], emis: [.5, .9, 1.4], self: 1 });
+  const hull = propMat({ col: [.2, .21, .24], spec: .5, self: 1 }), strip = propMat({ col: [0, 0, 0], emis: [.5, .9, 1.4], self: 1 }); ship.strip = strip; ship.lamps = [];
   const add = (g, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.frustumCulled = false; ship.add(o); };
   add(new THREE.SphereGeometry(1, 40, 20), hull, 0, 0, 0, 70, 9, 30); add(new THREE.SphereGeometry(1, 24, 14), hull, -18, 7, 0, 26, 7, 14);
   add(new THREE.CylinderGeometry(9, 13, 6, 28), hull, 0, -8, 0); add(new THREE.TorusGeometry(10.5, .7, 8, 40).rotateX(Math.PI / 2), strip, 0, -11, 0);
   for (const z of [-14, 14]) { add(new THREE.CylinderGeometry(5, 6, 22, 16).rotateZ(Math.PI / 2), hull, 58, 0, z); const sp = mkSprite(0x66c8ff, 40); sp.position.set(72, 0, z); ship.add(sp); }
-  for (let i = 0; i < 14; i++) { const sp = mkSprite(i % 3 ? 0xfff0c0 : 0xff5a3a, 5), a = i / 14 * 6.283; sp.position.set(Math.cos(a) * 66, -1.5, Math.sin(a) * 28); ship.add(sp); }
+  for (let i = 0; i < 14; i++) { const sp = mkSprite(i % 3 ? 0xfff0c0 : 0xff5a3a, 5), a = i / 14 * 6.283; sp.position.set(Math.cos(a) * 66, -1.5, Math.sin(a) * 28); ship.add(sp); ship.lamps.push(sp); }
 }
 // light show hardware: six beams fanned into the sky, and a halo
 const lasers = new THREE.Group(), laserMats = []; scene.add(lasers);
@@ -728,7 +743,8 @@ const sites = [];
   const mat = propMat({ vcol: true, side: THREE.DoubleSide });
   sites.forEach((s, i) => { s.i = i; s.done = false;
     const m = new THREE.Mesh(mastGeo, mat); m.scale.setScalar(1.25); m.position.set(s.x, s.y - .4, s.z); m.rotation.set((rnd() - .5) * .16, rnd() * 6.28, (rnd() - .5) * .16); scene.add(m);
-    addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 5); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light); });
+    addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 5); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light);
+    s.low = [16.5, 11.5].map(h => { const l = mkSprite(0xff3b2a, 3); l.position.set(s.x, s.y + h, s.z); scene.add(l); return l; }); });
 }
 // deal this area's songs: random, and never one already heard until the whole collection has been
 if (!SAVE.songs || SAVE.songs.length !== sites.length) {
@@ -751,7 +767,7 @@ drawPips();
    ===================================================================== */
 const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORLD.hour, hourTo: null,
   wx: { ...(CONFIG.weather[Q.get('w') || WORLD.wx]) }, wxName: Q.get('w') || WORLD.wx, wxAuto: !Q.has('w'), wxTimer: 60,
-  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, beam: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
+  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
   cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, ringA: 0, hue: .55, show: 0, tre: 0,
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
@@ -891,17 +907,17 @@ const wrap180 = a => ((a + 540) % 360) - 180;
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const pingCd = () => pick(CONFIG.pingCooldown, Math.ceil(SAVE.done.length / 2));
 const pingShow = () => pick(CONFIG.pingShow, Math.floor(SAVE.done.length / 2));
-function ping() { if (!S.started || S.beam != null || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
+function ping() { if (!S.started || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1; }
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
 function updateHunt(dt, env) {
-  const t = target(), live = S.started && S.beam == null && !S.cine;
+  const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
-  const near = S.near = t ? smooth(170, 25, t.d) : 0;
-  if (t && live && !S.playing && t.d < 420) setSong(t.s.song);
+  const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
+  if (t && live && !S.playing && t.d < CONFIG.hearRange * 2) setSong(t.s.song);
   if (A.radio && !S.playing && !S.cine) ramp(A.radio.gain, near * near * .5, .3);
   if (A.hiss && !S.cine) ramp(A.hiss.g.gain, S.playing ? 0 : near * (1 - near * .7) * .05, .3);
   if (near > .4 && !S.wasNear && live) chirp(6, 1.35); S.wasNear = near > .4;
@@ -912,16 +928,18 @@ function updateHunt(dt, env) {
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them` : `song ${n} of ${sites.length} · ping ${n % 2 ? 'recharges faster' : 'lingers longer'}`, 7000);
     S.spin = 1; chirp(7, 1.5); startPlay(t.s); if (all) S.allT = S.time; }
-  if (live && SAVE.done.length >= sites.length && S.time - (S.allT ?? -99) > 7 && S.time > 2) startBeam();
+  if (live && SAVE.done.length >= sites.length && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro();
   $('prompt').style.opacity = inRange ? 1 : 0; $('scanBtn').style.opacity = inRange ? 1 : 0;
   if (inRange) { $('ptxt').textContent = TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
-  for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), vis = smooth(CONFIG.sightRange, CONFIG.sightRange * .5, d) * lerp(.55, 1, env.night);
-    if (s.done) { s.light.material.color.setHex(0x8fd0ff); s.light.material.opacity = .7 * vis; s.light.scale.setScalar(4); }
-    else { const b = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i)), 6); s.light.material.opacity = (.25 + b) * vis; s.light.scale.setScalar(4 + b * 5); } }
+  for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
+    const vis = smooth(R, R * .6, d) * lerp(.6, 1, env.night) * Math.exp(-d * S.wx.fog * .35), far = Math.max(1, d / 55);   // grow with distance so a far light is still a visible dot
+    if (s.done) { s.light.material.color.setHex(0x8fd0ff); s.light.material.opacity = .7 * vis; s.light.scale.setScalar(4 * far); s.low.forEach(l => l.material.opacity = 0); }
+    else { const b = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i)), 6); s.light.material.opacity = Math.min(1, .3 + b) * vis; s.light.scale.setScalar((4 + b * 5) * far);
+      s.low.forEach((l, i) => { const q = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i - 1 - i)), 6); l.material.opacity = (.2 + q) * vis; l.scale.setScalar((2.5 + q * 3) * Math.max(1, d / 90)); }); } }
   // now playing
-  $('play').classList.toggle('on', !!S.playing && S.beam == null);
+  $('play').classList.toggle('on', !!S.playing && !S.over);
   if (S.playing && A.el) { const f = v => `${(v / 60) | 0}:${String((v % 60) | 0).padStart(2, '0')}`; $('ptime').textContent = `♪ ${S.playing.song.t} · ${S.playing.song.a}  ${f(A.el.currentTime)} / ${f(A.el.duration || 0)}`; }
   // ping: paint sweeps out across the ground, holds, then fades. The bar shows the recharge.
   const pa = S.time - S.pingT, cd = pingCd(), ready = clamp(pa / cd, 0, 1);
@@ -944,15 +962,25 @@ function drawCompass() {
     if (card) { cc.font = '22px ui-monospace,monospace'; cc.fillText('NESW'[b / 90], x, 58); } }
   cc.shadowBlur = 0; cc.fillStyle = '#f1ead8'; cc.beginPath(); cc.moveTo(w / 2 - 7, 0); cc.lineTo(w / 2 + 7, 0); cc.lineTo(w / 2, 9); cc.fill();
 }
-// all found: a column of light, the drone goes up it, then the congratulations
-function startBeam() { if (S.beam != null) return; S.beam = 0; chirp(9, 1.4); beam.visible = true; beam.scale.set(1, 1, 1); beam.position.set(S.pos.x, S.pos.y + 590, S.pos.z); look.copy(S.pos);
-  ship.visible = true; ship.position.set(S.pos.x, S.pos.y + 210, S.pos.z);
-  if (document.pointerLockElement) document.exitPointerLock(); }
+// all found: the ship comes back for him (the closing scene is further down), then credits, then this panel
+const CREDITS = () => [ // [small label, lines...]
+  ['', '<b>BEACON</b>'],
+  ['starring', 'MUSE-8', '<i>as himself</i>'],
+  ['with', 'THE SHIP', '<i>as management</i>'],
+  [`songs recovered · area ${SAVE.area}`, ...SAVE.done.map(i => '<i>♪ ' + sites[i].song.t.replace(/[<&]/g, '') + '</i>')],
+  ['all songs by', ...new Set(SAVE.done.map(i => sites[i].song.a.replace(/[<&]/g, '')))],
+  ['plants catalogued', '0'], ['animals catalogued', '0'],
+  ['promotion to head of all music collection', 'UNDER REVIEW'],
+];
 let ended = false;
 function showEnd() { if (ended) return; ended = true; const n = sites.length;
   $('endh').textContent = `All ${n} songs recovered`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
   const L = $('endlist'); L.textContent = ''; for (const i of SAVE.done) { const d = document.createElement('div'); d.textContent = '♪ ' + sites[i].song.t; L.appendChild(d); }
-  const e = $('end'); e.style.display = 'flex'; requestAnimationFrame(() => e.style.opacity = 1); }
+  const C = $('credits'); C.innerHTML = CREDITS().map(([lab, ...lines]) => (lab ? `<small>${lab}</small>` : '') + lines.map(l => `<div>${l}</div>`).join('')).join('');
+  const e = $('end'), panel = () => { C.style.display = 'none'; $('endpanel').classList.add('on'); };
+  e.style.display = 'flex'; requestAnimationFrame(() => { e.style.opacity = 1; C.classList.add('roll'); });
+  C.addEventListener('animationend', panel); setTimeout(() => { for (const ev of ['click', 'touchend']) e.addEventListener(ev, panel, { once: true }); }, 1500); // tap to skip the roll
+  addEventListener('keydown', k => { if (k.code === 'Enter' || k.code === 'Escape') panel(); }); }
 function newArea() { SAVE.seed = newSeed(); SAVE.area = (SAVE.area || 1) + 1; SAVE.done = []; SAVE.songs = null; persist(); location.href = location.pathname; }
 $('again').addEventListener('click', newArea); $('again').addEventListener('touchend', e => { e.preventDefault(); newArea(); });
 
@@ -961,11 +989,7 @@ $('again').addEventListener('click', newArea); $('again').addEventListener('touc
    ===================================================================== */
 const dir = V3(), fwd = V3(), right = V3(), want = V3(), camPos = V3(), look = V3();
 function updateDrone(dt) {
-  if (S.beam != null) { // being lifted out: the camera stays behind and watches it go
-    const b = S.beam; if (b > 1.4) S.pos.y += dt * (b - 1.4) * (b - 1.4) * 10; S.spin += dt * (1.5 + b * 2.5);
-    drone.position.copy(S.pos); drone.rotation.set(0, S.yaw + S.spin, 0, 'YXZ');
-    look.lerp(S.pos, 1 - Math.exp(-dt * 3)); camera.lookAt(look); sky.position.copy(camera.position); U.uDronePos.value.copy(S.pos);
-    beam.material.opacity = Math.min(.42, b * .35) * (.85 + .15 * Math.sin(S.time * 9)); if (b > 5.2) showEnd(); return 0; }
+  if (S.over) { wideCam(S.over.a += dt * .03, home.y + 45); return 0; }   // credits: the camera keeps drifting round the empty hill
   const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);
   let f = k('KeyW', 'KeyS') || k('ArrowUp', 'ArrowDown'), r = k('KeyD', 'KeyA') || k('ArrowRight', 'ArrowLeft'); const hop = k('Space', 'KeyC');
   if (sticks.l) { f = -sticks.l.dy; r = sticks.l.dx; }
@@ -1035,13 +1059,14 @@ function startCine() { S.cine = { t: 0, s: -1, m: -1, site: (target() || { s: si
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = beam.visible = true; }
 function endCine() { if (!S.cine) return; S.cine = null; SAVE.intro = true; persist(); document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
   ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vy = 0; S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; }
+function cineLines(script, c, t) { let si = -1, mi = -1; script.forEach(([t0, who, , d], i) => { if (t >= t0 && t < t0 + d) who === 'ship' ? si = i : mi = i; });
+  if (si !== c.s) { c.s = si; $('subS').style.opacity = si < 0 ? 0 : 1; if (si >= 0) { $('subS').textContent = '▸ ' + script[si][2]; shipVoice(5 + script[si][2].length / 7 | 0); } }
+  if (mi !== c.m) { c.m = mi; $('subM').style.opacity = mi < 0 ? 0 : 1; if (mi >= 0) { $('subM').textContent = script[mi][2]; chirp(4 + script[mi][2].length / 6 | 0, 1.15); } } }
 function updateCine(dt) {
   const c = S.cine; if (!c.hold) c.t += dt; const t = c.t;
   if (t >= CINE_END) { gameCam(); endCine(); return; }
   // lines: the ship speaks in orders up top, he answers you directly below
-  let si = -1, mi = -1; SCRIPT.forEach(([t0, who, , d], i) => { if (t >= t0 && t < t0 + d) who === 'ship' ? si = i : mi = i; });
-  if (si !== c.s) { c.s = si; $('subS').style.opacity = si < 0 ? 0 : 1; if (si >= 0) { $('subS').textContent = '▸ ' + SCRIPT[si][2]; shipVoice(5 + SCRIPT[si][2].length / 7 | 0); } }
-  if (mi !== c.m) { c.m = mi; $('subM').style.opacity = mi < 0 ? 0 : 1; if (mi >= 0) { $('subM').textContent = SCRIPT[mi][2]; chirp(4 + SCRIPT[mi][2].length / 6 | 0, 1.15); } }
+  cineLines(SCRIPT, c, t);
   // ship, the beam, and him riding down it
   const shipY = home.y + 150, leave = Math.max(0, t - 30.5);
   ship.position.set(home.x, shipY + leave * leave * 45, home.z);
@@ -1069,7 +1094,63 @@ function gameCam() { // where the normal chase camera would be right now
   const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
   gCam.copy(home).addScaledVector(dir, -CONFIG.camDist).addScaledVector(right, .55); gCam.y += CONFIG.camUp; gCam.y = Math.max(gCam.y, Math.max(groundAt(gCam.x, gCam.z), 0) + .45);
   gLook.copy(home).addScaledVector(dir, 14); gLook.y += .5; }
-const skipCine = () => { if (S.cine) { gameCam(); endCine(); } };
+
+// ---- the closing: the ship comes back, he explains himself, and it turns out the ship likes a beat ----
+const OUTRO = [
+  [1.5, 'ship', 'HAVE YOU FINISHED YOUR ASSIGNMENT, MUSE-8?', 3.5],
+  [5.3, 'muse', 'Even better, actually.', 2.3],
+  [9.2, 'muse', "I've collected a lot of great music for us to listen to.", 3.5],
+  [13.0, 'ship', 'THAT WAS NOT THE ASSIGNMENT.', 3.0],
+  [19.2, 'muse', 'But just listen.', 2.3],
+  [26.0, 'ship', 'THIS HAS A NICE BEAT. WE CAN BUG OUT TO IT.', 3.8],
+  [35.5, 'muse', 'So, can we talk about my promotion?', 3.2],
+  [40.2, 'ship', "DON'T PUSH IT, MUSE-8.", 3.2],
+];
+const OUT = { lift: 7.5, inside: 18.5, music: 21, triple: 30, leave: 39, end: 45 };   // when each thing happens, in seconds
+const SHOW = { src: null, scale: 1, gain: 1 };   // lets the light show pour out of the ship instead of him
+function startOutro() { if (S.cine || S.over) return; stopPlay();
+  // the song the ship dances to: the last upbeat one found here, or failing that the last one
+  const found = SAVE.done.map(i => sites[i]).filter(Boolean), party = [...found].reverse().find(x => ['pop', 'rock', 'groove'].includes(x.song.style)) || found[found.length - 1] || sites[0];
+  S.cine = { t: 0, s: -1, m: -1, kind: 'outro', site: party }; document.body.classList.add('cine'); S.vel.set(0, 0, 0);
+  home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = true; chirp(6, 1.3); }
+function endOutro() { const c = S.cine; if (!c || c.kind !== 'outro') return; if (!c.started) { startPlay(c.site); if (A.el) A.el.loop = true; } document.body.classList.add('over'); if (A.dry) ramp(A.dry.gain, 1, 1.5);
+  S.cine = null; document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
+  ship.visible = beam.visible = drone.visible = false; beam.scale.set(1, 1, 1); SHOW.src = null; SHOW.gain = 1; SHOW.scale = 1;
+  S.pos.copy(home); drone.position.copy(home); S.over = { a: c.a || 2.2 }; if (document.pointerLockElement) document.exitPointerLock(); showEnd(); }
+function wideCam(a, lookY) { cCam.set(home.x + Math.cos(a) * 240, 0, home.z + Math.sin(a) * 240); cCam.y = Math.max(groundAt(cCam.x, cCam.z), 0) + 20;   // above the treetops, so a forest can't swallow the shot
+  cLook.x = lerp(cLook.x, home.x, .05); cLook.z = lerp(cLook.z, home.z, .05); cLook.y = lerp(cLook.y, lookY, .05);
+  camera.position.copy(cCam); camera.lookAt(cLook); sky.position.copy(cCam); grassU.uCenter.value.set(cCam.x, 0, cCam.z); U.uDronePos.value.copy(home); }
+function updateOutro(dt) {
+  const c = S.cine; if (!c.hold) c.t += dt; const t = c.t;
+  if (t >= OUT.end) { endOutro(); return; }
+  cineLines(OUTRO, c, t);
+  const party = t >= OUT.music, big = t >= OUT.triple, lv = Math.max(0, t - OUT.leave), arrive = 1 - smooth(0, 4.5, t), shipY = home.y + 150;
+  // the ship: drops in, hangs there, starts bouncing on the beat, then leaves nose-first
+  ship.position.set(home.x - Math.cos(.6) * lv * lv * 70, shipY + arrive * arrive * 520 + (big ? S.beat * 9 : 0) + lv * lv * 30, home.z + Math.sin(.6) * lv * lv * 70);
+  ship.rotation.z = big ? S.swayV * .05 : 0;
+  // him: up the beam and inside
+  S.pos.set(home.x, lerp(home.y, shipY - 12, smooth(OUT.lift, OUT.inside, t)), home.z); drone.visible = t < OUT.inside;
+  drone.position.copy(S.pos); drone.position.y += Math.sin(S.time * 1.7) * .07;
+  const bh = shipY - home.y + 12; beam.visible = t > OUT.lift - .8 && t < OUT.inside + .6; beam.position.set(home.x, home.y - 6 + bh / 2, home.z); beam.scale.set(.55, bh / 1200, .55);
+  beam.material.opacity = (t < 16 ? .09 : .3) * smooth(OUT.lift - .8, OUT.lift, t) * smooth(OUT.inside + .6, OUT.inside, t) * (.88 + .12 * Math.sin(S.time * 9));
+  // the music: starts from the top on "just listen", gets louder when the ship joins in
+  if (party && !c.started) { c.started = true; startPlay(c.site); if (A.el) A.el.loop = true; }   // keeps going under the credits
+  if (c.started && A.dry) ramp(A.dry.gain, big ? (lv > 0 ? 1.1 : 1.7) : 1, .5);
+  SHOW.src = party ? ship.position : null; SHOW.scale = 4; SHOW.gain = big ? 3 : 1;
+  // camera
+  let face = false;
+  if (t < 5) { cCam.set(home.x + 46, 0, home.z + 60); cCam.y = Math.max(groundAt(cCam.x, cCam.z), 0) + 1.7; cLook.set(home.x, lerp(ship.position.y, home.y, .45), home.z); camera.position.copy(cCam); camera.lookAt(cLook); }   // from the grass: it arrives
+  else if (t < OUT.lift) { cCam.set(S.pos.x + 2.4, S.pos.y + .5, S.pos.z + 3.6); cLook.copy(S.pos); camera.position.copy(cCam); camera.lookAt(cLook); face = true; }                                                                    // him, pleased with himself
+  else if (t < 16) { cCam.set(S.pos.x + 2.3, S.pos.y - 1.0, S.pos.z + 4.3); cCam.y = Math.max(cCam.y, Math.max(groundAt(cCam.x, cCam.z), 0) + .4); cLook.set(S.pos.x - .4, S.pos.y + 2.3, S.pos.z - 1.2);                           // riding up under the ship
+    camera.position.copy(cCam); camera.lookAt(cLook); face = true; }
+  else { c.a = 2.2 + t * .035; if (t < 16.1) cLook.copy(ship.position); wideCam(c.a, lv > 0 && lv < 3.5 ? ship.position.y - 20 : lv > 0 ? cLook.y : shipY - 75);   // ship up top, the lit-up land below it                                                                     // wide, for the party
+    if (lv > 0 && lv < 3.5) { cLook.x = lerp(cLook.x, ship.position.x, .12); cLook.z = lerp(cLook.z, ship.position.z, .12); camera.lookAt(cLook); } }
+  if (t < 16) { sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); }
+  const dx = cCam.x - S.pos.x, dz = cCam.z - S.pos.z, talk = S.time < S.chirpUntil ? Math.sin(S.time * 22) * .07 : 0;
+  if (face) drone.rotation.set(Math.atan2(cCam.y - S.pos.y, Math.hypot(dx, dz)) * .8 + talk, Math.atan2(-dx, -dz) + talk, 0, 'YXZ');
+  else drone.rotation.set(lerp(drone.rotation.x, .7, .06), drone.rotation.y, 0, 'YXZ');   // looking up at it
+}
+const skipCine = () => { if (!S.cine) return; if (S.cine.kind === 'outro') endOutro(); else { gameCam(); endCine(); } };
 addEventListener('keydown', e => { if (S.cine && (e.code === 'Enter' || e.code === 'Escape')) skipCine(); });
 hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter to skip';
 
@@ -1122,18 +1203,23 @@ function lightShow(dt, env) {
   const cf = lerp(.03, 1, st.snap); colA.lerp(tgtA, cf); colB.lerp(tgtB, cf);
   U.uDiscoA.value.copy(colA); U.uDiscoB.value.copy(colB); U.uDiscoS.value.set(st.pal ? 0 : 1, st.spots, st.soft);
   // his own lights
-  const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 + (S.beam != null ? 2 : 0);
+  const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 ;
   glowMats.forEach((m, i) => { const c = i % 2 ? colB : colA; m.uniforms.uEmis.value.set(lerp(blue.r, c.x * 1.6, I), lerp(blue.g, c.y * 1.6, I), lerp(blue.b, c.z * 1.6, I)).multiplyScalar(e); });
   eyeGlow.material.opacity = Math.min(1, .25 + env.night * .6 + S.scan * .8 + I * .5 + B * I + talk * .4); eyeGlow.scale.setScalar(1.6 + B * I * 1.5);
   halo.material.color.setRGB(colA.x, colA.y, colA.z); halo.material.opacity = I * (.22 + .5 * B + .2 * st.soft); halo.scale.setScalar(7 + B * 7 + st.soft * 5);
   drone.scale.setScalar(.85 * (1 + B * I * .16 * st.bounce));
   // light thrown on everything nearby; spots and rings on the ground; beams into the sky
   const L = U.uDroneLight.value, mag = L.length(); L.set(lerp(warm.x, colA.x, I), lerp(warm.y, colA.y, I), lerp(warm.z, colA.z, I)).multiplyScalar(mag + I * st.flood * (.3 + B * .8));
-  U.uDisco.value.set(I * (.5 + .5 * Math.min(1, B + st.soft * .6)) * lerp(.75, 1.25, env.night), S.ringR, S.ringA, S.hue); U.uDiscoPos.value.set(S.pos.x, S.pos.z, S.spotT);
-  lasers.position.copy(drone.position); lasers.rotation.y += dt * st.spin * (.35 + I * 1.4 + B * 3); lasers.visible = I > .01 && st.lasers > 0;
+  const src = SHOW.src || drone.position, G = SHOW.src ? SHOW.gain : 1;
+  U.uDisco.value.set(I * (.5 + .5 * Math.min(1, B + st.soft * .6)) * lerp(.75, 1.25, env.night) * Math.min(G, 2.2), S.ringR, S.ringA, S.hue); U.uDiscoPos.value.set(src.x, src.z, S.spotT); U.uDiscoK.value = SHOW.src ? 6 : 1;
+  lasers.position.copy(src); lasers.scale.setScalar(SHOW.src ? SHOW.scale : 1); lasers.rotation.x = SHOW.src ? Math.PI : 0;   // from the ship they fan down onto the land
+  lasers.rotation.y += dt * st.spin * (.35 + I * 1.4 + B * 3) * (G > 1 ? 1.8 : 1); lasers.visible = I > .01 && st.lasers > 0;
   laserMats.forEach((m, i) => { const on = i % (6 / st.lasers) === 0; m.cone.visible = on; m.cone.rotation.x = S.tilt; if (!on) return;
     if (st.pal) { const c = i % 2 ? colB : colA; m.color.setRGB(c.x, c.y, c.z); } else m.color.setHSL((S.hue + i / 6) % 1, 1, .55);
-    m.opacity = I * (.07 + .2 * B + .12 * S.tre + .05 * st.soft) * lerp(.7, 1.3, env.night); });
+    m.opacity = Math.min(.5, I * (.07 + .2 * B + .12 * S.tre + .05 * st.soft) * lerp(.7, 1.3, env.night) * G); });
+  if (SHOW.src) { // the ship's own lamps and belly ring join in
+    ship.lamps.forEach((l, i) => { const c = (i + S.beatN) % 2 ? colB : colA; l.material.color.setRGB(c.x, c.y, c.z); l.scale.setScalar(5 + I * 6 * G + B * 14 * G); });
+    ship.strip.uniforms.uEmis.value.set(colA.x, colA.y, colA.z).multiplyScalar(1 + I * 2 + B * 3 * G); }
   // the station that's playing joins in
   if (S.playing) { const l = S.playing.light; l.material.color.setRGB(colA.x, colA.y, colA.z); l.material.opacity = Math.max(l.material.opacity, .5 * I + B * I * .5); l.scale.setScalar(5 + I * 3 + B * 9); }
 }
@@ -1141,19 +1227,19 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
-  const env = updateSky(dt); if (S.beam != null) S.beam += dt;
-  const speed = S.cine ? (updateCine(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
+  const env = updateSky(dt);
+  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
     if (S.drop <= 0) { ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); } }
-  if (S.started && S.beam == null && !S.cine && (S.chirpT -= dt) < 0) { chirp(); S.chirpT = 8 + Math.random() * 15; }
+  if (S.started && !S.over && !S.cine && (S.chirpT -= dt) < 0) { chirp(); S.chirpT = 8 + Math.random() * 15; }
   for (const im of cullList) im.visible = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius < CONFIG.drawDist;
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
   if (A.ctx) { const w = U.uWindStr.value;
-    ramp(A.wind.g.gain, .035 + w * .22 + speed * .0016, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
+    ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
-    ramp(A.hum.gain, .05 + speed * .0022, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
+    ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
@@ -1178,7 +1264,8 @@ if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.co
 if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true; }
 if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
-window.__beacon = { S, sites, CONFIG, U, SAVE, ping, startBeam };
+if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
+window.__beacon = { S, sites, CONFIG, U, SAVE, ping, startOutro };
 </script>
 </body>
 </html>
