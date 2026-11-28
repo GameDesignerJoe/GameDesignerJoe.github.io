@@ -18,7 +18,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
   tells you what he's going to collect instead. Plays once; replay from the title
   screen, or `?intro`. The lines are the `SCRIPT` list in the code.
 - The drone hovers a couple of metres off the ground and moves through the space. It
-  can't fly. The hover is a real spring, so he bounces when the ground jumps or falls
+  can't fly, and can't climb steep ground (see "How a map is built"). The hover is a real spring, so he bounces when the ground jumps or falls
   away, and he bumps up and over small and medium rocks (`spring` and `damp` in CONFIG). Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
   It chirps to itself. He drops like he has weight when the ground falls away (`gravity`).
   When a song plays he puts on a show: his lights take the
@@ -50,6 +50,30 @@ Live: https://gamedesignerjoe.github.io/beacon/
 - Songs live in `songs/`. The list is the `SONGS` array near the top of the script:
   add a file, add a line at the end. Put `"off":1` on a line to take that song out of
   the playlist without deleting it.
+
+## How a map is built
+
+Every map comes from one number, the seed. Same seed, same map. In order:
+
+1. **The land.** Layers of smooth random bumps make the hills. A second pattern carves
+   river valleys, a third raises a ring of mountains toward the edges, and the edge
+   itself sinks into the sea. The seed also sets how hilly, wet and wooded this one is.
+2. **Tablelands.** Another pattern lifts some of the land onto shelves with cliff
+   edges. Here and there the cliff relaxes into a slope: a natural way up.
+3. **Stations.** The ten most prominent hilltops, kept well apart.
+4. **Buttes.** Each station's hilltop is pushed up another 30 m with a cliff all the way
+   round, except for one ramp. The ramp can face well away from the landing spot.
+5. **Roads.** A route-finder joins the landing spot to the foot of every ramp, treating
+   steep ground and water as expensive so the roads follow the easy country. Each road
+   is then cut into the ground so it is never too steep, and cleared to a dirt strip.
+6. **Dressing.** Grass where it isn't steep, wet, high or road. Trees in the wooded
+   patches, pines higher up. Rocks scattered, but not on roads.
+
+**The rule that makes it a game:** MUSE-8 can't go up ground steeper than `maxClimb`
+(about 31 degrees). He can slide along the foot of it or come down it, but not climb
+it; he whimpers and his lights flash red. Roads are always climbable. So the ping
+tells you which way the station is, and the land decides how you actually get there.
+The butte, road and climb numbers are in the CONFIG block.
 
 ## Controls
 

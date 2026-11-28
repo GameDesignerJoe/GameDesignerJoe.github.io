@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 7,
+   "commits": 8,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
-   "status": "Fifth pass: a closing scene and credits to match the opening, station lights seen from a kilometre, songs heard from twice as far, and a quieter hum. The collectibles review is saved in the README.",
-   "left": "Rebuilt the beat finder after I'll Lead the Way was off the beat and re-analysed every song; five songs still need a listen (Poetries, Just Wait, Whiskey Dictator, Designosaur, We Get To Choose).",
+   "status": "Sixth pass: navigation is now part of the game. Stations stand on cliff-sided buttes with one ramp, tablelands block the direct line, roads lead the way, and MUSE-8 whimpers and flashes red at ground too steep to climb.",
+   "left": "Navigation pass pushed (buttes, cliffs, roads, can't-climb rule); Joe hasn't played it yet. Open question is whether it's too mazy or not enough.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3058,6 +3058,10 @@
     },
     {
      "t": "Closing scene with the ship's dance party, credits roll, brighter station lights",
+     "on": "2026-11-28"
+    },
+    {
+     "t": "Navigation gameplay: buttes with one ramp, tableland cliffs, roads to every station, can't-climb rule",
      "on": "2026-11-28"
     }
    ],
