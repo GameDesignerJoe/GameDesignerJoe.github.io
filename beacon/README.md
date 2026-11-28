@@ -9,16 +9,21 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 - One file, `index.html`, Three.js from a CDN, no build step. Everything tunable is in
   the `CONFIG` block at the top of the script.
-- A lost Earth. An area about 3.2 km across, generated from a seed: hills, a river,
+- A lost Earth. An area about 6.4 km across, generated from a seed: hills, a river,
   ring mountains, dirt trails, forests, rocks, grass and flower patches.
 - Sky and weather: a full day/night cycle (12 real minutes), clear / overcast / rain /
   fog drifting on their own, cloud shadows, gusts that roll through the grass, a
   headlamp at night.
+- An opening scene: the ship drops MUSE-8 off with orders to collect plants, and he
+  tells you what he's going to collect instead. Plays once; replay from the title
+  screen, or `?intro`. The lines are the `SCRIPT` list in the code.
 - The drone hovers a couple of metres off the ground and moves through the space. It
   can't fly. Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
-  It chirps to itself, and its lights pulse with whatever song is playing.
+  It chirps to itself. When a song plays he puts on a show: his lights take the
+  song's colour, coloured spots wheel over the ground, a ring goes out on each beat,
+  and six beams fan into the sky.
 - The hunt: ten radio stations, each still broadcasting one song. Ping paints a cone
-  on the ground around the drone pointing roughly at the nearest one; the cone narrows
+  on the ground that travels with the drone, pointing roughly at the nearest one; the cone narrows
   as you get closer. Near a station its song bleeds through as thin radio and you can
   see its red light. Hold to scan and the song plays.
 - Ping has a recharge and the paint only lasts a few seconds. Each song found upgrades
@@ -40,7 +45,7 @@ right. Tap the clock or the weather label to change them.
 ## URL switches (for looking at conditions)
 
 `?t=18` hour, `?w=clear|overcast|rain|fog`, `?at=2` start beside station 2,
-`?seed=123` a particular area, `?reset` start over from area 1, `?demo` skip the title.
+`?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title.
 
 ## How it maps to "Making Collectibles Count"
 
@@ -57,6 +62,6 @@ right. Tap the clock or the weather label to change them.
 
 ## Not done
 
-No real shadows, no Blender assets yet. Ran great on a real phone at 1.6 km; 3.2 km
-with four times the trees is untested on a phone. The hover and the new loop have only
-been run in an automated test browser.
+No real shadows, no Blender assets yet, no voices in the opening (subtitles and beeps
+only). 6.4 km takes about 5 seconds to build on a desktop and is untested on a phone.
+The opening and the light show have only been run in an automated test browser.

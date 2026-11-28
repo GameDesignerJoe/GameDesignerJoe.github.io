@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 2,
+   "commits": 3,
    "stage": 1,
-   "tag": "A little drone collecting the last songs still broadcasting on a lost Earth",
-   "status": "Second pass: the drone hovers over a 3.2 km area, ping paints a bearing on the ground, ten stations each play a different song, and finding them all beams you up to a new area.",
-   "left": "Second pass pushed; needs flying on the phone to see if the doubled map holds up and how the hover feels.",
+   "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
+   "status": "Third pass: a 6.4 km area, an opening scene where the ship drops MUSE-8 off and he ignores his orders, a ping that travels with him, and a full light show when a song plays.",
+   "left": "Third pass pushed; needs a phone test of the 6.4 km map (about 5 seconds to build on desktop) and a watch of the opening.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3046,6 +3046,10 @@
     },
     {
      "t": "Hover movement, ground-painted ping with upgrades, ten stations with songs, beam-up and new areas",
+     "on": "2026-11-28"
+    },
+    {
+     "t": "MUSE-8 opening scene, 6.4 km map, ping that follows the drone, bigger light show",
      "on": "2026-11-28"
     }
    ],
@@ -3062,7 +3066,7 @@
      "k": "toy"
     },
     {
-     "t": "Fly the 3.2 km map on your phone and say how it runs and how the hover feels",
+     "t": "Fly the 6.4 km map on your phone and say how it loads and runs",
      "done": false
     },
     {
@@ -3083,7 +3087,7 @@
     "Blender assets through an MCP hookup",
     "A second collectible type with its own placement rule",
     "Real shadows",
-    "What the drone wants: powered by music, or a disco ball looking for a song"
+    "Voices for the ship and MUSE-8 in the opening"
    ]
   }
  ]
