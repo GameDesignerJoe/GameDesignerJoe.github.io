@@ -11,7 +11,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
   the `CONFIG` block at the top of the script.
 - A lost Earth. An area about 6.4 km across, generated from a seed: hills, a river,
   ring mountains, dirt trails, forests, rocks, grass and flower patches.
-- Sky and weather: a full day/night cycle (12 real minutes), clear / overcast / rain /
+- Sky and weather: a full day/night cycle (12 real minutes, night is a third of it), clear / overcast / rain /
   fog drifting on their own, cloud shadows, gusts that roll through the grass, a
   headlamp at night.
 - An opening scene: the ship drops MUSE-8 off with orders to collect plants, and he
@@ -20,7 +20,8 @@ Live: https://gamedesignerjoe.github.io/beacon/
 - The drone hovers a couple of metres off the ground and moves through the space. It
   can't fly. The hover is a real spring, so he bounces when the ground jumps or falls
   away, and he bumps up and over small and medium rocks (`spring` and `damp` in CONFIG). Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
-  It chirps to itself. When a song plays he puts on a show: his lights take the
+  It chirps to itself. He drops like he has weight when the ground falls away (`gravity`).
+  When a song plays he puts on a show: his lights take the
   song's colour, coloured spots wheel over the ground, a ring goes out on each beat,
   and six beams fan into the sky.
 - The hunt: ten radio stations, each still broadcasting one song. Ping paints a cone
@@ -31,6 +32,15 @@ Live: https://gamedesignerjoe.github.io/beacon/
   one, then the other, back and forth (`pingCooldown` and `pingShow` in CONFIG).
 - Find all ten and the drone is beamed up, you get the list of songs, and you can drop
   into a new area: a new seed, ten more songs. Songs don't repeat until all have played.
+- The show is timed to the song. `tools/analyze_songs.py` listens to every song ahead of
+  time and writes `songs/beats.json` (every beat, every bar start, loud and quiet parts);
+  the lights fire on those. Each song also has a `style` in the `SONGS` list: pop, rock,
+  groove, anthem, dream or ballad. The styles are the `STYLES` table in the code. The
+  current styles are a first guess from the audio. Re-run the tool after adding songs;
+  a song with no beat data falls back to listening for the bass live.
+- Every play is a different map: with nothing found yet, each load picks a new seed, and
+  the seed also decides how hilly, wet and wooded it is and what time you land. Once
+  you've found a song the area is kept, and the title screen offers Continue or a new one.
 - Songs live in `songs/`. The list is the `SONGS` array near the top of the script:
   add a file, add a line at the end. Put `"off":1` on a line to take that song out of
   the playlist without deleting it.

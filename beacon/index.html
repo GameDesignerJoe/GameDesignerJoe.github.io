@@ -65,6 +65,7 @@
   #subM{bottom:17%;color:#ffe6b8;font-size:clamp(16px,2.6vw,24px);letter-spacing:.03em;text-transform:none;font-family:Georgia,"Times New Roman",serif;font-style:italic}
   #skip{right:max(18px,env(safe-area-inset-right));bottom:16px;opacity:0;font-size:10px;padding:8px 12px;border:1px solid rgba(241,234,216,.35)}
   body.cine .hud:not(.sub):not(#skip){opacity:0!important} body.cine .btn{display:none!important} body.cine #skip{opacity:.75;pointer-events:auto}
+  #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
@@ -94,6 +95,7 @@
   <div class="go" id="go">SURVEYING&hellip;</div>
   <small id="how"></small>
   <div id="replay">watch the intro again</div>
+  <div id="fresh">leave this area and land somewhere new</div>
 </div>
 <div id="end">
   <h1 id="endh"></h1>
@@ -116,6 +118,7 @@ const CONFIG = {
   terrainSeg: 1024,          // grid cells per side
   // sky + weather
   dayLengthSec: 720,        // real seconds for a full 24h
+  nightShare: .33,          // how much of that is night (sunset to sunrise). The clock simply runs faster after dark
   startHour: 9.5,
   weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
   weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
@@ -132,6 +135,8 @@ const CONFIG = {
   speed: 13, boost: 2.4, accel: 2.6,
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
+  gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
+  beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
   mouseSens: .0022, stickLook: [2.4, 1.5],
   // the hunt
@@ -156,52 +161,59 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 
 // every song in beacon/songs. Add a file there, add a line here (at the end, so saved games keep pointing at the right songs).
 // "off":1 takes a song out of the playlist without deleting it.
-const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Tantamount"},
-  {"f":"Tantamount - 30 Days Overdue - 02 - Locked In.mp3","t":"Locked In","a":"Tantamount"},
-  {"f":"Tantamount - 30 Days Overdue - 03 - Fitted Sheet.mp3","t":"Fitted Sheet","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 01 - Poetries.mp3","t":"Poetries","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 02 - Machine of Me.mp3","t":"Machine of Me","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 03 - Designosaur.mp3","t":"Designosaur","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 04 - We Get To Choose.mp3","t":"We Get To Choose","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 05 - Whiskey Dictator.mp3","t":"Whiskey Dictator","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 06 - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 07 - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 08 - Black Seed.mp3","t":"Black Seed","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 09 - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 10 - Just Wait.mp3","t":"Just Wait","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 11 - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 12 - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 13 - Being a Nerd in the 80’s.mp3","t":"Being a Nerd in the 80’s","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 14 - When We Wreck.mp3","t":"When We Wreck","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 15 - The Offering.mp3","t":"The Offering","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 16 - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 17 - The Floor.mp3","t":"The Floor","a":"Tantamount","off":1},
-  {"f":"Tantamount - 30 Songs In 30 Days - 18 - The Money’s Great.mp3","t":"The Money’s Great","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 19 - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 20 - Burn Your Lifetime Away.mp3","t":"Burn Your Lifetime Away","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 21 - Can’t Get Away.mp3","t":"Can’t Get Away","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 22 - Music Was Mine.mp3","t":"Music Was Mine","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Chameleon.mp3","t":"Chameleon","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Did The Sun Run Away.mp3","t":"Did The Sun Run Away","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 24 - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 25 - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 26 - No One Showed Up.mp3","t":"No One Showed Up","a":"Tantamount","off":1},
-  {"f":"Tantamount - 30 Songs In 30 Days - 27 - The Version You Want.mp3","t":"The Version You Want","a":"Tantamount","off":1},
-  {"f":"Tantamount - 30 Songs In 30 Days - 28 - Trailer Park Drama.mp3","t":"Trailer Park Drama","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 30 - I've Never Been Here.mp3","t":"I've Never Been Here","a":"Tantamount"}];
+// "style" picks its light show: pop, rock, groove, anthem, dream or ballad (see STYLES further down). These are a first guess from the audio.
+const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Tantamount","style":"anthem"},
+  {"f":"Tantamount - 30 Days Overdue - 02 - Locked In.mp3","t":"Locked In","a":"Tantamount","style":"rock"},
+  {"f":"Tantamount - 30 Days Overdue - 03 - Fitted Sheet.mp3","t":"Fitted Sheet","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 01 - Poetries.mp3","t":"Poetries","a":"Tantamount","style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 02 - Machine of Me.mp3","t":"Machine of Me","a":"Tantamount","style":"rock"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 03 - Designosaur.mp3","t":"Designosaur","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 04 - We Get To Choose.mp3","t":"We Get To Choose","a":"Tantamount","style":"anthem"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 05 - Whiskey Dictator.mp3","t":"Whiskey Dictator","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 06 - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Tantamount","style":"dream"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 07 - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 08 - Black Seed.mp3","t":"Black Seed","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 09 - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 10 - Just Wait.mp3","t":"Just Wait","a":"Tantamount","style":"anthem"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 11 - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Tantamount","style":"rock"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 12 - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"Tantamount","style":"rock"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 13 - Being a Nerd in the 80’s.mp3","t":"Being a Nerd in the 80’s","a":"Tantamount","style":"rock"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 14 - When We Wreck.mp3","t":"When We Wreck","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 15 - The Offering.mp3","t":"The Offering","a":"Tantamount","style":"dream"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 16 - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 17 - The Floor.mp3","t":"The Floor","a":"Tantamount","off":1,"style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 18 - The Money’s Great.mp3","t":"The Money’s Great","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 19 - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 20 - Burn Your Lifetime Away.mp3","t":"Burn Your Lifetime Away","a":"Tantamount","style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 21 - Can’t Get Away.mp3","t":"Can’t Get Away","a":"Tantamount","style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 22 - Music Was Mine.mp3","t":"Music Was Mine","a":"Tantamount","style":"dream"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Chameleon.mp3","t":"Chameleon","a":"Tantamount","style":"anthem"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Did The Sun Run Away.mp3","t":"Did The Sun Run Away","a":"Tantamount","style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 24 - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 25 - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Tantamount","style":"pop"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 26 - No One Showed Up.mp3","t":"No One Showed Up","a":"Tantamount","off":1,"style":"rock"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 27 - The Version You Want.mp3","t":"The Version You Want","a":"Tantamount","off":1,"style":"ballad"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 28 - Trailer Park Drama.mp3","t":"Trailer Park Drama","a":"Tantamount","style":"groove"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 30 - I've Never Been Here.mp3","t":"I've Never Been Here","a":"Tantamount","style":"anthem"}];
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
 const SAVE_KEY = 'beacon.v2';
 let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
-if (Q.has('reset') || !SAVE.seed) SAVE = { seed: CONFIG.seed, area: 1, done: [], songs: null, heard: [] };
+const newSeed = () => 1 + ((Math.random() * 1e6) | 0);
+if (Q.has('reset') || !SAVE.seed) SAVE = { seed: newSeed(), area: 1, done: [], songs: null, heard: [], intro: Q.has('reset') ? false : !!SAVE.intro };
+else if (!(SAVE.done || []).length) { SAVE.seed = newSeed(); SAVE.songs = null; }   // nothing found here yet: land somewhere new every time
 if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
 let _s = CONFIG.seed * 2654435761 >>> 0;
+// what kind of country this seed is: taller or flatter, wetter, more or less wooded, what time you land
+let WORLD;
 const rnd = () => { _s |= 0; _s = _s + 0x6D2B79F5 | 0; let t = Math.imul(_s ^ _s >>> 15, 1 | _s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+WORLD = { hills: 80 + rnd() * 85, rivers: .07 + rnd() * .08, forest: .43 + rnd() * .11, pineLine: 40 + rnd() * 45, dry: (rnd() - .5) * .5,
+  hour: [6.7, 8.5, 10, 12.5, 15.5, 17.4][(rnd() * 6) | 0], wx: ['clear', 'clear', 'clear', 'overcast', 'fog'][(rnd() * 5) | 0] };
 function h2(ix, iy) { let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(CONFIG.seed, 1274126177);
   n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
 function vn(x, y, per) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
@@ -219,9 +231,9 @@ const W = CONFIG.worldSize, SEG = CONFIG.terrainSeg, N1 = SEG + 1, CELL = W / SE
 function heightFn(x, z) {
   const r = Math.hypot(x, z) / (W / 2);
   const n = fbm(x * .0019 + 11, z * .0019 + 7, 5);
-  const hills = 5 + Math.pow(n, 1.4) * 115;
+  const hills = 5 + Math.pow(n, 1.4) * WORLD.hills;
   const rvn = Math.abs(fbm(x * .0011 + 40, z * .0011 + 90, 3) - .5);
-  let h = hills * (.06 + .94 * smooth(0, .11, rvn)) - (1 - smooth(0, .022, rvn)) * 4.5;
+  let h = hills * (.06 + .94 * smooth(0, WORLD.rivers, rvn)) - (1 - smooth(0, .022, rvn)) * 4.5;
   const mm = smooth(.55, .9, r) * smooth(.38, .6, fbm(x * .0016 + 200, z * .0016 + 300, 3));
   if (mm > 0) { const ridge = 1 - Math.abs(fbm(x * .004 + 70, z * .004 + 20, 5) * 2 - 1); h += mm * (ridge * ridge * 240 + 30); }
   const edge = smooth(.88, 1, Math.max(Math.abs(x), Math.abs(z)) / (W / 2));
@@ -291,6 +303,7 @@ const U = {
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uW: { value: W }, uSeg: { value: SEG },
+  uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
@@ -299,7 +312,7 @@ const ATMOS = /* glsl */`
   uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap;
-  uniform vec4 uPing; uniform vec3 uPingCone;
+  uniform vec4 uPing; uniform vec3 uPingCone; uniform float uDry;
   vec3 pingPaint(vec3 c,vec2 xz){
     if(uPing.w<=0.) return c;
     vec2 d=xz-uPing.xy; float r=length(d), R=uPing.z;
@@ -312,7 +325,7 @@ const ATMOS = /* glsl */`
     return mix(c,vec3(1.,.70,.28)*1.25,clamp(a,0.,.9));
   }
   // the light show: coloured spots wheeling over the ground around the drone, and a ring thrown out on each beat
-  uniform vec4 uDisco; uniform vec3 uDiscoPos;
+  uniform vec4 uDisco; uniform vec3 uDiscoPos,uDiscoA,uDiscoB,uDiscoS;
   vec3 hue3(float h){ return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67))); }
   vec3 discoPaint(vec3 c,vec2 xz){
     if(uDisco.x<=.002) return c;
@@ -321,8 +334,10 @@ const ATMOS = /* glsl */`
     float s1=pow(max(sin(a*5.+t*1.1),0.),9.)*pow(max(sin(r*.55-t*2.6),0.),3.);
     float s2=pow(max(sin(a*7.-t*.8+1.),0.),9.)*pow(max(sin(r*.4+t*1.9+2.),0.),3.);
     float fall=smoothstep(46.,9.,r)*smoothstep(1.,3.5,r);
-    vec3 col=(hue3(uDisco.w+a*.16)*s1+hue3(uDisco.w+.5-a*.16)*s2)*1.5*fall;
-    col+=hue3(uDisco.w+.2)*smoothstep(2.2,0.,abs(r-uDisco.y))*uDisco.z*smoothstep(46.,22.,r);
+    vec3 c1=mix(uDiscoA,hue3(uDisco.w+a*.16),uDiscoS.x), c2=mix(uDiscoB,hue3(uDisco.w+.5-a*.16),uDiscoS.x);
+    vec3 col=(c1*s1+c2*s2)*1.5*fall*uDiscoS.y;
+    col+=mix(c1,c2,.5)*smoothstep(mix(2.2,8.,uDiscoS.z),0.,abs(r-uDisco.y))*uDisco.z*smoothstep(46.,22.,r);   // the ring on the beat: a hard line, or a soft swell
+    col+=uDiscoA*smoothstep(26.,0.,r)*uDiscoS.z*(.22+.2*uDisco.z);                                            // quiet songs: a pool of light he sits in
     return c+col*uDisco.x;
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
@@ -384,7 +399,7 @@ const terrainLod = [];
       void main(){
         vec3 N=normalize(vN); vec4 hm=texture2D(uHmap,hmapUV(vWp.xz));
         float n1=texture2D(uNoise,vWp.xz*.035).r, n2=texture2D(uNoise,vWp.xz*.0041).g, n3=texture2D(uNoise,vWp.xz*.23).g;
-        float dry=smoothstep(.5,.8,texture2D(uNoise,vWp.xz*.0017).r);
+        float dry=smoothstep(.5,.8,texture2D(uNoise,vWp.xz*.0017).r+uDry);
         vec3 grass=mix(vec3(.17,.29,.06),vec3(.33,.41,.12),n2);
         grass=mix(grass,vec3(.49,.44,.19),dry*.65)*(.82+.3*n1);
         vec3 dirt=mix(vec3(.29,.20,.12),vec3(.46,.34,.21),n1)*(.8+.35*n3);
@@ -541,9 +556,9 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
     if (sample(MASK, x, z) < .55) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
-    if (rnd() > smooth(.47, .6, f) + .025) continue;
+    if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
-    const isPine = y > 62 + rnd() * 25 || fbm(x * .003 + 900, z * .003, 2) > .58;
+    const isPine = y > WORLD.pineLine + rnd() * 25 || fbm(x * .003 + 900, z * .003, 2) > .58;
     const autumn = !isPine && rnd() < .05;
     (isPine ? pine : leaf).push({ x, y: y - .3, z, ry: rnd() * 6.28, sx: s, sy: s * (.9 + rnd() * .4),
       c: autumn ? [2.1, .85, .3] : [v * (.9 + rnd() * .2), v, v * (.8 + rnd() * .3)] });
@@ -591,7 +606,7 @@ function grassLayer(count, flower) {
         #endif
         wp.y+=y*ht*(1.-abs(bend)*.25*y);
         wp.xz+=(uWindDir*bend+dir*.12)*y*y*ht*.85;
-        float dry=smoothstep(.5,.8,texture2D(uNoise,xz*.0017).r);
+        float dry=smoothstep(.5,.8,texture2D(uNoise,xz*.0017).r+uDry);
         float n2=texture2D(uNoise,xz*.0041).g;
         vec3 base=mix(vec3(.06,.15,.03),vec3(.14,.22,.05),n2);
         vec3 tip=mix(vec3(.26,.42,.09),vec3(.52,.57,.18),n2*.6+aRnd.z*.4);
@@ -681,7 +696,7 @@ const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scen
 // light show hardware: six beams fanned into the sky, and a halo
 const lasers = new THREE.Group(), laserMats = []; scene.add(lasers);
 for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false;
+  const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; m.cone = o;
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
 
@@ -734,10 +749,11 @@ drawPips();
 /* =====================================================================
    STATE + INPUT
    ===================================================================== */
-const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || CONFIG.startHour, hourTo: null,
-  wx: { ...(CONFIG.weather[Q.get('w')] || CONFIG.weather.clear) }, wxName: Q.get('w') || 'clear', wxAuto: !Q.has('w'), wxTimer: 60,
+const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORLD.hour, hourTo: null,
+  wx: { ...(CONFIG.weather[Q.get('w') || WORLD.wx]) }, wxName: Q.get('w') || WORLD.wx, wxAuto: !Q.has('w'), wxTimer: 60,
   time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, beam: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
-  cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, hue: .55, show: 0, tre: 0 };
+  cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, ringA: 0, hue: .55, show: 0, tre: 0,
+  bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
   let best = null; for (let i = 0; i < 400; i++) { const a = rnd() * 6.28, r = rnd() * 150, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const sc = sample(MASK, x, z) + groundAt(x, z) * .01; if (!best || sc > best.sc) best = { x, z, sc }; }
@@ -829,7 +845,7 @@ function palette(el, out) { let i = 0; while (i < PAL.length - 2 && el > PAL[i +
 const pal = [V3(), V3(), V3(), V3(), V3()], grey = V3();
 function updateSky(dt) {
   if (S.hourTo != null) { S.hour += (S.hourTo - S.hour) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(S.hourTo - S.hour) < .02) { S.hour = S.hourTo; S.hourTo = null; } }
-  else S.hour += dt * 24 / CONFIG.dayLengthSec;
+  else { const h = ((S.hour % 24) + 24) % 24, dark = h < 6 || h >= 18; S.hour += dt * 12 / (CONFIG.dayLengthSec * (dark ? CONFIG.nightShare : 1 - CONFIG.nightShare)); }
   if (S.hourTo == null && S.hour >= 24) S.hour -= 24;
   const a = (S.hour - 6) / 12 * Math.PI, sun = skyU.uTrueSun.value.set(Math.cos(a) * .92, Math.sin(a), .38).normalize(), el = sun.y;
   skyU.uMoonDir.value.set(-sun.x, -sun.y, sun.z * .6).normalize();
@@ -937,7 +953,7 @@ function showEnd() { if (ended) return; ended = true; const n = sites.length;
   $('endh').textContent = `All ${n} songs recovered`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
   const L = $('endlist'); L.textContent = ''; for (const i of SAVE.done) { const d = document.createElement('div'); d.textContent = '♪ ' + sites[i].song.t; L.appendChild(d); }
   const e = $('end'); e.style.display = 'flex'; requestAnimationFrame(() => e.style.opacity = 1); }
-function newArea() { SAVE.seed = 1 + ((Math.random() * 1e6) | 0); SAVE.area = (SAVE.area || 1) + 1; SAVE.done = []; SAVE.songs = null; persist(); location.href = location.pathname; }
+function newArea() { SAVE.seed = newSeed(); SAVE.area = (SAVE.area || 1) + 1; SAVE.done = []; SAVE.songs = null; persist(); location.href = location.pathname; }
 $('again').addEventListener('click', newArea); $('again').addEventListener('touchend', e => { e.preventDefault(); newArea(); });
 
 /* =====================================================================
@@ -974,13 +990,15 @@ function updateDrone(dt) {
   if (S.time < .1) { S.pos.y = gy; S.vy = 0; }
   else if (S.drop > 0) { S.pos.y = lerp(S.pos.y, gy, 1 - Math.exp(-dt * 1.5)); S.vy = 0; }
   else { // a real spring: he overshoots and bobs when the ground jumps up or falls away under him
-    S.vy += ((gy - S.pos.y) * CONFIG.spring - S.vy * CONFIG.damp) * dt; S.vy = clamp(S.vy, -14, 14); S.pos.y += S.vy * dt;
-    if (S.pos.y < fl + .55) { S.pos.y = fl + .55; if (S.vy < -3) { beep(150, .05, .12); S.chirpT = Math.min(S.chirpT, .25); } S.vy = Math.abs(S.vy) * .45; } }
+    if (S.pos.y - gy > .3) S.vy -= CONFIG.gravity * dt;                                   // nothing under him: he just falls
+    else S.vy += ((gy - S.pos.y) * CONFIG.spring - S.vy * CONFIG.damp * (S.vy < -6 ? 2.2 : 1)) * dt;   // on the cushion: spring, and it soaks up a hard landing
+    S.vy = clamp(S.vy, -70, 14); S.pos.y += S.vy * dt;
+    if (S.pos.y < fl + .55) { S.pos.y = fl + .55; if (S.vy < -3) { beep(150, .05, .12); S.chirpT = Math.min(S.chirpT, .25); } S.vy = Math.abs(S.vy) * .28; } }
   const bob = Math.sin(S.time * 1.7) * .07 + Math.sin(S.time * 2.9) * .03;
-  drone.position.copy(S.pos); drone.position.y += bob + S.beat * S.show * .4;
+  drone.position.copy(S.pos); drone.position.y += bob + S.beat * S.show * .4 * S.bounceK;
   const vf = S.vel.dot(fwd) / CONFIG.speed, vr = S.vel.dot(right) / CONFIG.speed;
   S.spin *= Math.exp(-dt * 1.6); const twirl = S.spin > .01 ? (1 - Math.pow(1 - S.spin, 3)) * Math.PI * 4 : 0;
-  drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + Math.sin(S.time * 5.2) * .2 * S.show, .1), 'YXZ');
+  drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
   // chase camera
   camPos.copy(S.pos).addScaledVector(dir, -CONFIG.camDist).addScaledVector(right, .55); camPos.y += CONFIG.camUp;
   camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .45);
@@ -1058,31 +1076,66 @@ hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter t
 /* =====================================================================
    LOOP
    ===================================================================== */
-const hueCol = new THREE.Color(), blue = new THREE.Color(.2, .62, 1.25), warm = V3(1, .86, .62);
+// ---- light-show styles. Each song names one with "style" in the SONGS list; change it there. ----
+// pal: colours it moves through (null = full rainbow) · every: change colour each N beats · snap: 1 cuts, 0 fades
+// spots / spotSpeed: coloured dots wheeling on the ground · lasers: how many sky beams (0, 2, 3 or 6) · spin · tilt: how far they lean out
+// ring: throw a ring every N beats (4 = once a bar) · soft: 1 = wide soft swells and a pool of light instead of hard lines
+// flash: how hard his lights hit the beat · decay: how fast a hit fades · bounce / sway: how much he moves · flood: colour thrown on trees and grass
+const STYLES = {
+  pop:    { pal: null, every: 1, snap: 1, spots: 1, spotSpeed: 1, lasers: 6, spin: 1, tilt: .62, ring: 1, soft: 0, flash: 1, decay: 5, bounce: 1, sway: 1, flood: 1 },
+  rock:   { pal: [[1, .12, .04], [1, .5, .08], [1, .95, .85]], every: 1, snap: 1, spots: .7, spotSpeed: 1.5, lasers: 6, spin: 1.7, tilt: .75, ring: 1, soft: 0, flash: 1.5, decay: 7, bounce: 1.3, sway: .6, flood: 1.2 },
+  groove: { pal: [[1, .1, .7], [.1, .85, 1], [1, .78, .12]], every: 2, snap: .6, spots: 1.2, spotSpeed: .7, lasers: 3, spin: .7, tilt: .55, ring: 2, soft: 0, flash: .8, decay: 4, bounce: .8, sway: 1.6, flood: .9 },
+  anthem: { pal: [[1, .78, .3], [1, .97, .85], [.5, .75, 1]], every: 4, snap: .3, spots: .5, spotSpeed: .5, lasers: 6, spin: .35, tilt: .28, ring: 4, soft: .4, flash: 1, decay: 3, bounce: .6, sway: .8, flood: 1 },
+  dream:  { pal: [[.25, .9, .8], [.9, .5, .9], [.45, .6, 1]], every: 4, snap: 0, spots: .55, spotSpeed: .3, lasers: 3, spin: .15, tilt: .4, ring: 4, soft: .8, flash: .35, decay: 2, bounce: .2, sway: .7, flood: .7 },
+  ballad: { pal: [[.25, .4, 1], [.55, .35, .9], [1, .68, .38]], every: 8, snap: 0, spots: 0, spotSpeed: .2, lasers: 2, spin: .07, tilt: .12, ring: 4, soft: 1, flash: .25, decay: 1.6, bounce: 0, sway: .35, flood: .6 },
+};
+// where every beat of every song falls, worked out ahead of time by tools/analyze_songs.py
+let BEATS = {}; fetch('songs/beats.json').then(r => r.json()).then(j => BEATS = j).catch(() => {});
+const hueCol = new THREE.Color(), blue = new THREE.Color(.2, .62, 1.25), warm = V3(1, .86, .62), colA = V3(1, 1, 1), colB = V3(1, 1, 1), tgtA = V3(), tgtB = V3();
+function onBeat(st, strength, n, bar) { S.beat = Math.min(1, strength * (bar ? 1 : .72)); S.beatN = n;
+  if (n % st.ring === 0) { S.ringR = 0; S.ringA = bar ? 1 : .75; } if (n % st.every === 0) S.hue = (S.hue + .13) % 1; }
 function lightShow(dt, env) {
-  // listen to the song: how loud, how much bass, and when the bass jumps (a beat)
-  let lv = 0, bass = 0, tre = 0; const k = S.playing ? 1 : S.cine ? 0 : S.near * .3;
+  const song = S.playing ? S.playing.song : (!S.cine && S.near > 0 ? A.song : null), st = STYLES[song && song.style] || STYLES.pop, bd = song && BEATS[song.f];
+  const k = S.playing ? 1 : S.cine ? 0 : S.near * .3;
+  // what the song is doing right now, read live off the audio: overall level, bass, and shimmer up top
+  let lv = 0, bass = 0, tre = 0;
   if (A.an && k > 0) { A.an.getByteFrequencyData(A.buf); let b = 0, m = 0, h = 0; for (let i = 0; i < 3; i++) b += A.buf[i]; for (let i = 3; i < 24; i++) m += A.buf[i]; for (let i = 24; i < 90; i++) h += A.buf[i];
     bass = b / 3 / 255 * k; lv = (b / 3 + m / 21) / 510 * k; tre = h / 66 / 255 * k; }
-  S.level = lerp(S.level, lv, lv > S.level ? .5 : .08); S.tre = lerp(S.tre, tre, .3); S.bassAvg = lerp(S.bassAvg, bass, .04); S.beatCd -= dt;
-  if (bass > S.bassAvg * 1.12 + .03 && bass > .3 && S.beatCd <= 0) { S.beat = 1; S.beatCd = .2; S.ringR = 0; S.hue += .13; }
-  S.beat *= Math.exp(-dt * 5); S.ringR += dt * 40; S.hue = (S.hue + dt * .06) % 1;
-  const I = S.show = lerp(S.show, smooth(.18, .7, S.level), .15), B = S.beat;
-  hueCol.setHSL(S.hue, 1, .55);
-  // his own lights: strips swing from blue to the song's colour and flash on the beat
-  const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.5 + B * I * 3 + (S.beam != null ? 2 : 0);
-  glowMats.forEach((m, i) => { const h = (S.hue + i * .09) % 1; hueCol.setHSL(h, 1, .55); m.uniforms.uEmis.value.set(lerp(blue.r, hueCol.r * 1.6, I), lerp(blue.g, hueCol.g * 1.6, I), lerp(blue.b, hueCol.b * 1.6, I)).multiplyScalar(e); });
-  hueCol.setHSL(S.hue, 1, .55);
+  S.tre = lerp(S.tre, tre, .3); let phase = S.time * 2;
+  if (bd && bd.beats.length > 8 && A.el && k > 0) {
+    // the beats were found ahead of time, so the lights land on them instead of chasing them
+    const ct = (A.el.currentTime - (A.ctx && A.ctx.outputLatency || 0) + CONFIG.beatNudge) * 100, B = bd.beats;
+    if (S.bsong !== song || S.bi >= B.length || (S.bi >= 0 && B[S.bi] > ct + 5)) { S.bsong = song; let lo = 0, hi = B.length; while (lo < hi) { const m = (lo + hi) >> 1; B[m] <= ct ? lo = m + 1 : hi = m; } S.bi = lo - 1; }
+    while (S.bi + 1 < B.length && B[S.bi + 1] <= ct) { S.bi++; const n = ((S.bi - bd.down) % 4 + 4) % 4 === 0; onBeat(st, .35 + .65 * (+bd.lvl[S.bi] / 9), S.bi - bd.down + 4000, n); }
+    const i = Math.max(S.bi, 0), nx = B[Math.min(i + 1, B.length - 1)], span = Math.max(20, nx - B[i]); phase = i - bd.down + clamp((ct - B[i]) / span, 0, 1);
+    lv = S.bi >= 0 && S.bi < B.length - 1 ? (.25 + .75 * (+bd.lvl[i] / 9)) * k : lv * .5;   // loud and quiet parts of this song, measured against itself
+    S.level = lerp(S.level, lv, .1);
+  } else { // a song that hasn't been analysed: fall back to listening for the bass jumping
+    S.level = lerp(S.level, lv, lv > S.level ? .5 : .08); S.bassAvg = lerp(S.bassAvg, bass, .04); S.beatCd -= dt;
+    if (bass > S.bassAvg * 1.12 + .03 && bass > .3 && S.beatCd <= 0) { S.beatCd = .2; onBeat(st, 1, S.beatN + 1, S.beatN % 4 === 3); } }
+  S.beat *= Math.exp(-dt * st.decay); S.ringA *= Math.exp(-dt * lerp(2.2, .9, st.soft)); S.ringR += dt * lerp(40, 16, st.soft); S.spotT += dt * st.spotSpeed;
+  S.swayV = Math.sin(phase * Math.PI) * st.sway; S.bounceK = st.bounce; S.tilt = lerp(S.tilt, st.tilt, .03);
+  const I = S.show = lerp(S.show, bd ? smooth(.12, .8, S.level) : smooth(.18, .7, S.level), .12), B = S.beat * st.flash;
+  // colours: the rainbow, or this style's own few, cutting or fading on the beat
+  if (st.pal) { const n = st.pal.length, ci = Math.floor(S.beatN / st.every); tgtA.set(...st.pal[((ci % n) + n) % n]); tgtB.set(...st.pal[(((ci + 1) % n) + n) % n]); }
+  else { hueCol.setHSL(S.hue, 1, .55); tgtA.set(hueCol.r, hueCol.g, hueCol.b); hueCol.setHSL((S.hue + .5) % 1, 1, .55); tgtB.set(hueCol.r, hueCol.g, hueCol.b); }
+  const cf = lerp(.03, 1, st.snap); colA.lerp(tgtA, cf); colB.lerp(tgtB, cf);
+  U.uDiscoA.value.copy(colA); U.uDiscoB.value.copy(colB); U.uDiscoS.value.set(st.pal ? 0 : 1, st.spots, st.soft);
+  // his own lights
+  const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 + (S.beam != null ? 2 : 0);
+  glowMats.forEach((m, i) => { const c = i % 2 ? colB : colA; m.uniforms.uEmis.value.set(lerp(blue.r, c.x * 1.6, I), lerp(blue.g, c.y * 1.6, I), lerp(blue.b, c.z * 1.6, I)).multiplyScalar(e); });
   eyeGlow.material.opacity = Math.min(1, .25 + env.night * .6 + S.scan * .8 + I * .5 + B * I + talk * .4); eyeGlow.scale.setScalar(1.6 + B * I * 1.5);
-  halo.material.color.copy(hueCol); halo.material.opacity = I * (.22 + .5 * B); halo.scale.setScalar(7 + B * 7);
-  drone.scale.setScalar(.85 * (1 + B * I * .16));
-  // light on everything nearby turns the song's colour; spots wheel across the ground; beams fan into the sky
-  const L = U.uDroneLight.value, mag = L.length(); L.set(lerp(warm.x, hueCol.r, I), lerp(warm.y, hueCol.g, I), lerp(warm.z, hueCol.b, I)).multiplyScalar(mag + I * (.3 + B * .8));
-  U.uDisco.value.set(I * (.5 + .5 * B) * lerp(.75, 1.25, env.night), S.ringR, B, S.hue); U.uDiscoPos.value.set(S.pos.x, S.pos.z, S.time);
-  lasers.position.copy(drone.position); lasers.rotation.y += dt * (.35 + I * 1.4 + B * 4); lasers.visible = I > .01;
-  laserMats.forEach((m, i) => { m.color.setHSL((S.hue + i / 6) % 1, 1, .55); m.opacity = I * (.07 + .2 * B + .12 * S.tre) * lerp(.7, 1.3, env.night); });
+  halo.material.color.setRGB(colA.x, colA.y, colA.z); halo.material.opacity = I * (.22 + .5 * B + .2 * st.soft); halo.scale.setScalar(7 + B * 7 + st.soft * 5);
+  drone.scale.setScalar(.85 * (1 + B * I * .16 * st.bounce));
+  // light thrown on everything nearby; spots and rings on the ground; beams into the sky
+  const L = U.uDroneLight.value, mag = L.length(); L.set(lerp(warm.x, colA.x, I), lerp(warm.y, colA.y, I), lerp(warm.z, colA.z, I)).multiplyScalar(mag + I * st.flood * (.3 + B * .8));
+  U.uDisco.value.set(I * (.5 + .5 * Math.min(1, B + st.soft * .6)) * lerp(.75, 1.25, env.night), S.ringR, S.ringA, S.hue); U.uDiscoPos.value.set(S.pos.x, S.pos.z, S.spotT);
+  lasers.position.copy(drone.position); lasers.rotation.y += dt * st.spin * (.35 + I * 1.4 + B * 3); lasers.visible = I > .01 && st.lasers > 0;
+  laserMats.forEach((m, i) => { const on = i % (6 / st.lasers) === 0; m.cone.visible = on; m.cone.rotation.x = S.tilt; if (!on) return;
+    if (st.pal) { const c = i % 2 ? colB : colA; m.color.setRGB(c.x, c.y, c.z); } else m.color.setHSL((S.hue + i / 6) % 1, 1, .55);
+    m.opacity = I * (.07 + .2 * B + .12 * S.tre + .05 * st.soft) * lerp(.7, 1.3, env.night); });
   // the station that's playing joins in
-  if (S.playing) { const l = S.playing.light; l.material.color.copy(hueCol); l.material.opacity = Math.max(l.material.opacity, .5 * I + B * I * .5); l.scale.setScalar(5 + I * 3 + B * 9); }
+  if (S.playing) { const l = S.playing.light; l.material.color.setRGB(colA.x, colA.y, colA.z); l.material.opacity = Math.max(l.material.opacity, .5 * I + B * I * .5); l.scale.setScalar(5 + I * 3 + B * 9); }
 }
 let last = performance.now();
 function frame(now) {
@@ -1110,7 +1163,9 @@ $('how').innerHTML = TOUCH ? 'left thumb moves &middot; right thumb looks<br>pin
   : 'WASD move &middot; mouse look &middot; shift boost<br>Q ping paints a bearing on the ground &middot; hold E at the mast';
 if (SAVE.area > 1) { $('blurb').textContent = `Area ${SAVE.area}. Somewhere else on the same quiet planet. ${sites.length} more stations are still on the air.`; }
 $('tl').firstChild.textContent = SAVE.area > 1 ? `Beacon · area ${SAVE.area}` : 'Beacon';
-$('go').textContent = SAVE.area > 1 || SAVE.done.length ? 'DESCEND' : 'LAUNCH';
+$('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : SAVE.area > 1 ? 'DESCEND' : 'LAUNCH';
+if (SAVE.done.length && SAVE.done.length < sites.length) { $('fresh').style.display = 'block';
+  for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 let wantIntro = Q.has('intro'); if (SAVE.intro) $('replay').style.display = 'block';
 function launch() { if (S.started) return; S.started = true; initAudio(); $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) gl.requestPointerLock?.(); setTimeout(() => $('keys').style.opacity = 0, 45000);
@@ -1121,7 +1176,8 @@ $('veil').addEventListener('click', launch); $('veil').addEventListener('touchen
 for (const ev of ['click', 'touchend']) $('replay').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); wantIntro = true; launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
 if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true; }
-if (Q.has('show')) { S.playing = sites[0]; A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); } // fake music, for screenshots
+if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
+  A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 window.__beacon = { S, sites, CONFIG, U, SAVE, ping, startBeam };
 </script>
 </body>

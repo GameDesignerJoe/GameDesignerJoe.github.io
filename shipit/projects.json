@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 4,
+   "commits": 5,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
-   "status": "Third pass: a 6.4 km area, an opening scene where the ship drops MUSE-8 off and he ignores his orders, a ping that travels with him, and a full light show when a song plays.",
-   "left": "Added a springy bounce to the hover and took three songs out of the playlist; still needs a phone test of the 6.4 km map.",
+   "status": "Fourth pass: a different map every play, a light show timed to each song's analysed beats with six styles, a heavier drop, and shorter nights.",
+   "left": "Beat-timed light show and song styles pushed; the style given to each song is a first guess from the audio and needs Joe's ear.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3051,6 +3051,10 @@
     {
      "t": "MUSE-8 opening scene, 6.4 km map, ping that follows the drone, bigger light show",
      "on": "2026-11-28"
+    },
+    {
+     "t": "Beat-timed light show with six styles, new map every play, heavier drop, shorter night",
+     "on": "2026-11-28"
     }
    ],
    "docs": "beacon/README.md",
@@ -3067,6 +3071,10 @@
     },
     {
      "t": "Fly the 6.4 km map on your phone and say how it loads and runs",
+     "done": false
+    },
+    {
+     "t": "Check each song's light-show style and correct the wrong ones",
      "done": false
     },
     {
