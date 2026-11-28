@@ -41,6 +41,9 @@ Live: https://gamedesignerjoe.github.io/beacon/
   groove, anthem, dream or ballad. The styles are the `STYLES` table in the code. The
   current styles are a first guess from the audio. Re-run the tool after adding songs;
   a song with no beat data falls back to listening for the bass live.
+  To redo one song: `python tools/analyze_songs.py "part of its title"`. The tool prints
+  "bass-on-beat" for each song: well above 1 means the beats sit on the bass hits; near
+  or below 1 means that song is worth a listen, the lights may be landing between beats.
 - Every play is a different map: with nothing found yet, each load picks a new seed, and
   the seed also decides how hilly, wet and wooded it is and what time you land. Once
   you've found a song the area is kept, and the title screen offers Continue or a new one.
