@@ -18,7 +18,8 @@ Live: https://gamedesignerjoe.github.io/beacon/
   tells you what he's going to collect instead. Plays once; replay from the title
   screen, or `?intro`. The lines are the `SCRIPT` list in the code.
 - The drone hovers a couple of metres off the ground and moves through the space. It
-  can't fly. Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
+  can't fly. The hover is a real spring, so he bounces when the ground jumps or falls
+  away, and he bumps up and over small and medium rocks (`spring` and `damp` in CONFIG). Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
   It chirps to itself. When a song plays he puts on a show: his lights take the
   song's colour, coloured spots wheel over the ground, a ring goes out on each beat,
   and six beams fan into the sky.
@@ -31,7 +32,8 @@ Live: https://gamedesignerjoe.github.io/beacon/
 - Find all ten and the drone is beamed up, you get the list of songs, and you can drop
   into a new area: a new seed, ten more songs. Songs don't repeat until all have played.
 - Songs live in `songs/`. The list is the `SONGS` array near the top of the script:
-  add a file, add a line.
+  add a file, add a line at the end. Put `"off":1` on a line to take that song out of
+  the playlist without deleting it.
 
 ## Controls
 

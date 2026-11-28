@@ -131,6 +131,7 @@ const CONFIG = {
   // drone
   speed: 13, boost: 2.4, accel: 2.6,
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
+  spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
   camDist: 6.4, camUp: 1.5, fov: 62,
   mouseSens: .0022, stickLook: [2.4, 1.5],
   // the hunt
@@ -153,7 +154,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// every song in beacon/songs. Add a file there, add a line here.
+// every song in beacon/songs. Add a file there, add a line here (at the end, so saved games keep pointing at the right songs).
+// "off":1 takes a song out of the playlist without deleting it.
 const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Tantamount"},
   {"f":"Tantamount - 30 Days Overdue - 02 - Locked In.mp3","t":"Locked In","a":"Tantamount"},
   {"f":"Tantamount - 30 Days Overdue - 03 - Fitted Sheet.mp3","t":"Fitted Sheet","a":"Tantamount"},
@@ -173,7 +175,7 @@ const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t
   {"f":"Tantamount - 30 Songs In 30 Days - 14 - When We Wreck.mp3","t":"When We Wreck","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 15 - The Offering.mp3","t":"The Offering","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 16 - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 17 - The Floor.mp3","t":"The Floor","a":"Tantamount"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 17 - The Floor.mp3","t":"The Floor","a":"Tantamount","off":1},
   {"f":"Tantamount - 30 Songs In 30 Days - 18 - The Money’s Great.mp3","t":"The Money’s Great","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 19 - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 20 - Burn Your Lifetime Away.mp3","t":"Burn Your Lifetime Away","a":"Tantamount"},
@@ -183,8 +185,8 @@ const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t
   {"f":"Tantamount - 30 Songs In 30 Days - 23 - Did The Sun Run Away.mp3","t":"Did The Sun Run Away","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 24 - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 25 - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 26 - No One Showed Up.mp3","t":"No One Showed Up","a":"Tantamount"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 27 - The Version You Want.mp3","t":"The Version You Want","a":"Tantamount"},
+  {"f":"Tantamount - 30 Songs In 30 Days - 26 - No One Showed Up.mp3","t":"No One Showed Up","a":"Tantamount","off":1},
+  {"f":"Tantamount - 30 Songs In 30 Days - 27 - The Version You Want.mp3","t":"The Version You Want","a":"Tantamount","off":1},
   {"f":"Tantamount - 30 Songs In 30 Days - 28 - Trailer Park Drama.mp3","t":"Trailer Park Drama","a":"Tantamount"},
   {"f":"Tantamount - 30 Songs In 30 Days - 30 - I've Never Been Here.mp3","t":"I've Never Been Here","a":"Tantamount"}];
 
@@ -245,6 +247,13 @@ const groundAt = (x, z) => sample(H, x, z);
 // things the drone can't pass through: trunks, big rocks, masts
 const COL = new Map(), CG = 10;
 const addCol = (x, z, r) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (COL.get(k) || COL.set(k, []).get(k)).push(x, z, r); };
+// things low enough to ride over: they lift the ground under him, so he bumps up and drops off the far side
+const BUMP = new Map();
+const addBump = (x, z, r, top) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (BUMP.get(k) || BUMP.set(k, []).get(k)).push(x, z, r, top); };
+function floorAt(x, z) { let h = Math.max(groundAt(x, z), 0); const cx = Math.floor(x / CG), cz = Math.floor(z / CG);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = BUMP.get((cx + a) + ',' + (cz + b)); if (!L) continue;
+    for (let i = 0; i < L.length; i += 4) { const d2 = ((x - L[i]) ** 2 + (z - L[i + 1]) ** 2) / (L[i + 2] * L[i + 2]); if (d2 < 1) h = Math.max(h, groundAt(L[i], L[i + 1]) + (L[i + 3] - groundAt(L[i], L[i + 1])) * Math.sqrt(1 - d2)); } }
+  return h; }
 function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG);
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = COL.get((cx + a) + ',' + (cz + b)); if (!L) continue;
     for (let i = 0; i < L.length; i += 3) { const ox = p.x - L[i], oz = p.z - L[i + 1], rr = L[i + 2] + .5, d = Math.hypot(ox, oz);
@@ -544,7 +553,7 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
     rocks.push({ x, y: y - s * .15, z, rx: rnd() * 3, ry: rnd() * 6.28, rz: rnd() * 3, sx: s, sy: s * (.6 + rnd() * .5), c: [v, v, v] }); }
   scatter(broadleafGeo, leaf); scatter(coniferGeo, pine); scatter(rockGeo, rocks, 12);
   for (const t of leaf.concat(pine)) addCol(t.x, t.z, .45 * t.sx);
-  for (const r of rocks) if (r.sx > 1.3) addCol(r.x, r.z, r.sx * .75);
+  for (const r of rocks) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
 
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
@@ -708,12 +717,15 @@ const sites = [];
 }
 // deal this area's songs: random, and never one already heard until the whole collection has been
 if (!SAVE.songs || SAVE.songs.length !== sites.length) {
-  let pool = SONGS.map((_, i) => i).filter(i => !SAVE.heard.includes(i));
-  if (pool.length < sites.length) { SAVE.heard = []; pool = SONGS.map((_, i) => i); }
+  const on = SONGS.map((_, i) => i).filter(i => !SONGS[i].off); let pool = on.filter(i => !SAVE.heard.includes(i));
+  if (pool.length < sites.length) { SAVE.heard = []; pool = on; }
   for (let i = pool.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
   SAVE.songs = pool.slice(0, sites.length); SAVE.done = []; persist();
 }
 SAVE.done = SAVE.done.filter(i => i < sites.length);
+{ // a saved area may still hold a song that has since been switched off: swap it for one not in use, unless it's already been found
+  const spare = SONGS.map((_, i) => i).filter(i => !SONGS[i].off && !SAVE.songs.includes(i) && !SAVE.heard.includes(i));
+  SAVE.songs = SAVE.songs.map((si, i) => SONGS[si] && !(SONGS[si].off && !SAVE.done.includes(i)) ? si : (spare.length ? spare.splice((Math.random() * spare.length) | 0, 1)[0] : si)); persist(); }
 sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
 $('pips').innerHTML = sites.map(() => '<i></i>').join('');
 const drawPips = () => [...$('pips').children].forEach((el, i) => el.classList.toggle('on', sites[i].done));
@@ -724,7 +736,7 @@ drawPips();
    ===================================================================== */
 const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || CONFIG.startHour, hourTo: null,
   wx: { ...(CONFIG.weather[Q.get('w')] || CONFIG.weather.clear) }, wxName: Q.get('w') || 'clear', wxAuto: !Q.has('w'), wxTimer: 60,
-  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, beam: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
+  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, beam: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
   cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, hue: .55, show: 0, tre: 0 };
 { // start on open ground near the middle
   let best = null; for (let i = 0; i < 400; i++) { const a = rnd() * 6.28, r = rnd() * 150, x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -922,7 +934,7 @@ function startBeam() { if (S.beam != null) return; S.beam = 0; chirp(9, 1.4); be
   if (document.pointerLockElement) document.exitPointerLock(); }
 let ended = false;
 function showEnd() { if (ended) return; ended = true; const n = sites.length;
-  $('endh').textContent = `All ${n} songs recovered`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.length} songs in the collection`;
+  $('endh').textContent = `All ${n} songs recovered`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
   const L = $('endlist'); L.textContent = ''; for (const i of SAVE.done) { const d = document.createElement('div'); d.textContent = '♪ ' + sites[i].song.t; L.appendChild(d); }
   const e = $('end'); e.style.display = 'flex'; requestAnimationFrame(() => e.style.opacity = 1); }
 function newArea() { SAVE.seed = 1 + ((Math.random() * 1e6) | 0); SAVE.area = (SAVE.area || 1) + 1; SAVE.done = []; SAVE.songs = null; persist(); location.href = location.pathname; }
@@ -958,13 +970,17 @@ function updateDrone(dt) {
   const lim = W / 2 - 25; S.pos.x = clamp(S.pos.x, -lim, lim); S.pos.z = clamp(S.pos.z, -lim, lim);
   // hover: hold a set height over whatever is underneath, on a soft spring. Space and C give a little.
   S.hop = lerp(S.hop, hop > 0 ? CONFIG.hop : hop < 0 ? -CONFIG.dip : 0, 1 - Math.exp(-dt * 3.5));
-  const gy = Math.max(groundAt(S.pos.x, S.pos.z), groundAt(S.pos.x + S.vel.x * .35, S.pos.z + S.vel.z * .35), 0) + CONFIG.hover + S.hop;
-  S.pos.y = S.time < .1 ? gy : lerp(S.pos.y, gy, 1 - Math.exp(-dt * (S.drop > 0 ? 1.5 : gy > S.pos.y ? 8 : 3.2)));
+  const fl = floorAt(S.pos.x, S.pos.z), gy = Math.max(fl, floorAt(S.pos.x + S.vel.x * .12, S.pos.z + S.vel.z * .12)) + CONFIG.hover + S.hop;
+  if (S.time < .1) { S.pos.y = gy; S.vy = 0; }
+  else if (S.drop > 0) { S.pos.y = lerp(S.pos.y, gy, 1 - Math.exp(-dt * 1.5)); S.vy = 0; }
+  else { // a real spring: he overshoots and bobs when the ground jumps up or falls away under him
+    S.vy += ((gy - S.pos.y) * CONFIG.spring - S.vy * CONFIG.damp) * dt; S.vy = clamp(S.vy, -14, 14); S.pos.y += S.vy * dt;
+    if (S.pos.y < fl + .55) { S.pos.y = fl + .55; if (S.vy < -3) { beep(150, .05, .12); S.chirpT = Math.min(S.chirpT, .25); } S.vy = Math.abs(S.vy) * .45; } }
   const bob = Math.sin(S.time * 1.7) * .07 + Math.sin(S.time * 2.9) * .03;
   drone.position.copy(S.pos); drone.position.y += bob + S.beat * S.show * .4;
   const vf = S.vel.dot(fwd) / CONFIG.speed, vr = S.vel.dot(right) / CONFIG.speed;
   S.spin *= Math.exp(-dt * 1.6); const twirl = S.spin > .01 ? (1 - Math.pow(1 - S.spin, 3)) * Math.PI * 4 : 0;
-  drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18, .1), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + Math.sin(S.time * 5.2) * .2 * S.show, .1), 'YXZ');
+  drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + Math.sin(S.time * 5.2) * .2 * S.show, .1), 'YXZ');
   // chase camera
   camPos.copy(S.pos).addScaledVector(dir, -CONFIG.camDist).addScaledVector(right, .55); camPos.y += CONFIG.camUp;
   camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .45);
@@ -1000,7 +1016,7 @@ const home = V3(), cCam = V3(), cLook = V3(), gCam = V3(), gLook = V3();
 function startCine() { S.cine = { t: 0, s: -1, m: -1, site: (target() || { s: sites[0] }).s }; document.body.classList.add('cine');
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = beam.visible = true; }
 function endCine() { if (!S.cine) return; S.cine = null; SAVE.intro = true; persist(); document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
-  ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; }
+  ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vy = 0; S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; }
 function updateCine(dt) {
   const c = S.cine; if (!c.hold) c.t += dt; const t = c.t;
   if (t >= CINE_END) { gameCam(); endCine(); return; }
