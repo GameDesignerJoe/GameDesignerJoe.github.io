@@ -70,7 +70,7 @@ Every map comes from one number, the seed. Same seed, same map. In order:
    patches, pines higher up. Rocks scattered, but not on roads.
 
 **The rule that makes it a game:** MUSE-8 can't go up ground steeper than `maxClimb`
-(about 31 degrees). He can slide along the foot of it or come down it, but not climb
+(about 38 degrees). He can slide along the foot of it or come down it, but not climb
 it; he whimpers and his lights flash red. Roads are always climbable. So the ping
 tells you which way the station is, and the land decides how you actually get there.
 The butte, road and climb numbers are in the CONFIG block.
