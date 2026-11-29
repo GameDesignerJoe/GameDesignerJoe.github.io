@@ -183,7 +183,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.17.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.17.1';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -1188,7 +1188,7 @@ function updateSky(dt) {
   skyU.uCloudLit.value.set(1, .98, .95).multiplyScalar(lerp(.07, 1, day)).lerp(tmp.a.copy(sunC).multiplyScalar(.95), el < .25 && el > -.03 ? .55 : .1).multiplyScalar(lerp(1, .72, oc));
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
   rainU.uRain.value = wx.rain;
-  U.uDroneLight.value.set(1, .86, .62).multiplyScalar(smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25);
+  U.uDroneLight.value.set(1, .86, .62).multiplyScalar(drone.visible ? smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25 : 0);   // no lamp on the ground when he isn't there
   const hh = ((S.hour % 24) + 24) % 24; $('clock').textContent = String(hh | 0).padStart(2, '0') + ':' + String(((hh % 1) * 60) | 0).padStart(2, '0');
   $('wx').textContent = S.wxName + (S.wxAuto ? '' : ' ·');
   return { el, night, lum };
@@ -1680,7 +1680,7 @@ if (SAVE.done.length && SAVE.done.length < sites.length) { $('fresh').style.disp
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
 const wantIntro = Q.has('intro');   // add ?intro to the address to watch the opening again
-function launch() { if (S.started) return; S.started = true; initAudio();
+function launch() { if (S.started) return; S.started = true; drone.visible = true; initAudio();
   if (HOUSE) { pv.src = VIDEOS[0].src; pv.dataset.id = VIDEOS[0].id; pv.muted = true; const pr = pv.play(); if (pr) pr.then(() => { pv.pause(); pv.currentTime = 0; }).catch(() => {}); }   // started and stopped on this tap, so the phone will let it play when found
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) gl.requestPointerLock?.();
@@ -1690,6 +1690,7 @@ function launch() { if (S.started) return; S.started = true; initAudio();
 $('veil').addEventListener('click', launch); $('veil').addEventListener('touchend', e => { e.preventDefault(); launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
 if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true; }
+if (!S.started && !S.cine) drone.visible = false;   // the title screen is just the land: he hasn't been dropped off yet
 if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
