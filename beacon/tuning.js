@@ -50,8 +50,8 @@ export default {
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
   fovTall: 54,                     // phone held upright: how many degrees you see from side to side (the lens widens top to bottom to make room)
-  camFollow: .85,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). .85 is a quarter turn in about two seconds
-  camFollowWait: 1,                // seconds after you last moved the camera yourself before it starts doing that
+  camFollow: 1.4,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). 1.4 is a quarter turn in a little over a second
+  camFollowWait: .4,               // seconds after you last moved the camera yourself before it starts doing that
   camLevel: .35,                   // how fast it drifts back to looking level while you travel (0 = never)
   mouseSens: .0022, stickLook: [2.4, 1.5],
   // the hunt
@@ -66,6 +66,7 @@ export default {
   scanRange: 14, scanSec: 2.6,
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
+  pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
   posterCount: 5,           // broken walls with a band poster on them, per map, set beside the roads
   pingPosters: false,       // true = ping also points at the nearest uncollected poster (pink paint). Off: posters are found with the map on the back of one
   // ping and upgrades

@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Beacon</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#0b1014;color:#f1ead8;
+  html,body{margin:0;position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b1014;color:#f1ead8;
     font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none;
     -webkit-touch-callout:none;touch-action:none}
   canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -17,9 +19,10 @@
   #ver{margin-top:8px;font-size:9px;opacity:.55;letter-spacing:.18em}
   #updveil{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#ffb454;display:none;padding:8px}
   #vveil{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:12px;font-size:10px;opacity:.55;letter-spacing:.2em}
-  #pips{margin-top:7px;display:flex;gap:6px}
+  #pips{margin-top:7px;display:flex;gap:6px;align-items:center;height:12px;opacity:0;transition:opacity .5s;--pc:#ffb454}
+  #pips span{font-size:9px;letter-spacing:.22em;color:var(--pc);margin-right:5px;min-width:5.2em}
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
-  #pips i.on{background:#ffb454;border-color:#ffb454;opacity:1;box-shadow:0 0 8px #ffb454}
+  #pips i.on{background:var(--pc);border-color:var(--pc);opacity:1;box-shadow:0 0 8px var(--pc)}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
@@ -188,9 +191,9 @@
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pcap"></div><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
-  <div id="mtabs"><u data-t="songs">Songs</u><u data-t="posters">Posters</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
-  <div id="tsongs"><div id="mlist"></div>
-  <div id="mvh">Music videos</div><div id="mvids"></div></div>
+  <div id="mtabs"><u data-t="songs">Songs</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
+  <div id="tsongs"><div id="mlist"></div></div>
+  <div id="tvideos"><div id="mvids"></div></div>
   <div id="tposters"></div>
   <div id="tjunk"><div id="jlist"></div><div id="jread"></div></div>
 </div></div>
@@ -223,7 +226,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.26.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.27.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -546,6 +549,14 @@ function resize() { const c = renderer.domElement, w = Math.max(1, c.clientWidth
   PORTRAIT = w < h; document.body.classList.toggle('tall', PORTRAIT);
   camera.fov = PORTRAIT ? Math.min(100, Math.max(CONFIG.fov, 2 * Math.atan(Math.tan(CONFIG.fovTall * Math.PI / 360) / camera.aspect) * 180 / Math.PI)) : CONFIG.fov; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+// iPhones, upright: when the status bar or browser bars come and go the page can be left nudged a few dozen pixels, so every button answers
+// to a touch ABOVE where it is drawn. Pin the page back to the top whenever the screen changes shape, and make the browser lay it out again.
+function settle() { const fix = () => { if (scrollX || scrollY) scrollTo(0, 0); const vv = window.visualViewport; if (vv && (vv.offsetTop || vv.pageTop)) scrollTo(0, 0);
+    document.documentElement.style.height = '100.1%'; void document.documentElement.offsetHeight; document.documentElement.style.height = ''; resize(); };
+  fix(); for (const ms of [60, 250, 700, 1500]) setTimeout(fix, ms); }
+for (const ev of ['orientationchange', 'pageshow', 'focus']) addEventListener(ev, settle); addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
+if (window.visualViewport) for (const ev of ['resize', 'scroll']) visualViewport.addEventListener(ev, () => { if (visualViewport.offsetTop || scrollY) scrollTo(0, 0); });
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', settle);
 
 // tiling noise texture: used for cloud shadows, gusts, ground detail, sky clouds
 const noiseTex = (() => { const n = 256, d = new Uint8Array(n * n * 4);
@@ -1275,8 +1286,26 @@ SAVE.done = SAVE.done.filter(i => i < sites.length);
   const spare = SONGS.map((_, i) => i).filter(i => !SONGS[i].off && !SAVE.songs.includes(i) && !SAVE.heard.includes(i));
   SAVE.songs = SAVE.songs.map((si, i) => SONGS[si] && !(SONGS[si].off && !SAVE.done.includes(i)) ? si : (spare.length ? spare.splice((Math.random() * spare.length) | 0, 1)[0] : si)); persist(); }
 sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
-$('pips').innerHTML = sites.map(() => '<i></i>').join('');
-const drawPips = () => [...$('pips').children].forEach((el, i) => el.classList.toggle('on', sites[i].done));
+/* The counters under the title. Nothing shows all the time: each kind of thing takes its turn at the start and whenever he stands still for a
+   few seconds, and the one you just collected stays up for half a minute. */
+const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.length, sites.length] },
+  posters: { label: 'Posters', col: '#ff8fd0', n: () => [POSTERS.filter(w => w.done).length, POSTERS.length] },
+  videos: { label: 'Videos', col: '#8fd0ff', n: () => [SAVE.here.vid ? 1 : 0, HOUSE ? 1 : 0] },
+  junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
+const PIP_ORDER = ['songs', 'posters', 'videos', 'junk'];
+let pipSig = ''; const drawPips = () => { pipSig = ''; };
+function showPip(kind) { S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
+function cyclePips() { S.pipCycle = S.time; S.stillDone = true; }
+function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0;
+  if (S.started && !S.cine && !S.over && S.drop <= 0) {
+    if (!S.pipIntro) { S.pipIntro = 1; cyclePips(); }
+    const still = Math.hypot(S.vel.x, S.vel.z) < .4; S.stillT = still ? (S.stillT || 0) + dt : 0; if (!still) S.stillDone = false;
+    if (S.stillT > CONFIG.pipIdle && !S.stillDone && S.pipCycle == null) { S.stillDone = true; cyclePips(); }   // stood still a while: run through them again, once
+    if (S.pipCycle != null) { const t = (S.time - S.pipCycle) / CONFIG.pipCycle, i = Math.floor(t); if (i >= PIP_ORDER.length) S.pipCycle = null; else { kind = PIP_ORDER[i]; const f = t - i; vis = f > .08 && f < .84 ? 1 : 0; } }
+    if (!kind && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; } }
+  if (kind) { const k = PIPS[kind], [got, of] = k.n(), sig = kind + got + '/' + of;
+    if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = `<span>${k.label}</span>` + Array.from({ length: of }, (_, i) => `<i${i < got ? ' class="on"' : ''}></i>`).join('') + (of ? '' : '<span>none here</span>'); } }
+  el.style.opacity = vis; }
 drawPips();
 
 /* =====================================================================
@@ -1450,7 +1479,7 @@ const wrap180 = a => ((a + 540) % 360) - 180;
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
 function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
-  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
+  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
     for (const k of BAND_KEYS) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack() : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
@@ -1469,11 +1498,12 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
     for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; hold(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
     const sm = document.createElement('small'); sm.textContent = junkOpen.kind; R.appendChild(sm); const h = document.createElement('h3'); h.textContent = junkOpen.t; R.appendChild(h);
     for (const para of junkOpen.b.split('\n\n')) { const p2 = document.createElement('p'); p2.textContent = para; R.appendChild(p2); } R.scrollLeft = 0; return; }
+  if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
+    if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
+    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t; hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
   const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
   if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
-  SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); });
-  const V = $('mvids'); V.textContent = ''; $('mvh').style.display = V.style.display = SAVE.vids.length ? '' : 'none';
-  SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t; hold(d, () => { toggleMedia(false); openPip(v); }); V.appendChild(d); }); }
+  SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); }); }
 function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', pipEl.style.display === 'block');
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
@@ -1602,7 +1632,7 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
   const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.55, .82, 1] : [1, .7, .28]; U.uPingCol.value.set(...pc); }   // amber: a song. pink: a poster. pale blue: the way home
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
-function updateHunt(dt, env) {
+function updateHunt(dt, env) { updatePips(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -1615,18 +1645,18 @@ function updateHunt(dt, env) {
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
-  if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); if (!SAVE.here.vid) { SAVE.here.vid = true; persist(); mapTouched(); } }
+  if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); if (!SAVE.here.vid) { SAVE.here.vid = true; persist(); mapTouched(); } showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
-  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched();
+  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
   if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
-    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
+    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
   if ((inRange || atTablet || atWall || atNote) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
-  if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
+  if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
@@ -1727,8 +1757,8 @@ function updateDrone(dt) {
     return 0; }
   // play it with the move hand alone and the camera still ends up behind him: steering sideways slowly swings the view that way
   if (!S.cine && S.started && S.time - (S.lookT ?? -9) > CONFIG.camFollowWait) { const m = Math.min(1, Math.hypot(f, r));
-    if (m > .15) { const ease = smooth(0, .8, S.time - (S.lookT ?? -9) - CONFIG.camFollowWait);
-      S.yaw -= Math.sin(Math.atan2(r, Math.max(f, 0))) * m * CONFIG.camFollow * ease * dt;
+    if (m > .15) { const ease = smooth(0, .4, S.time - (S.lookT ?? -9) - CONFIG.camFollowWait);
+      S.yaw -= r / Math.max(m, Math.hypot(f, r)) * m * CONFIG.camFollow * ease * dt;   // it turns by how much of your steering is sideways: none going straight ahead or straight back, all of it going straight across
       S.pitch = lerp(S.pitch, -.05, 1 - Math.exp(-dt * CONFIG.camLevel * ease * m)); } }
   S.pitch = clamp(S.pitch, -.6, .8);
   const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp);

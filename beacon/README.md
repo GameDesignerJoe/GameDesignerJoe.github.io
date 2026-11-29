@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.26.1. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.27.0. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -85,6 +85,15 @@ ordinary world. That is why the Earth up here is beautiful and empty: no explosi
 no murder, just a relocation during a nap. (The placeholder junk adds one detail of its
 own: the machines left the radio masts running because people always liked the music.)
 
+## Counters (0.27.0)
+
+Nothing sits under the title all the time. There are four counters, each in its own
+colour, counting what is on this map: Songs (amber), Posters (pink), Videos (blue), Junk
+(green). They take turns, about three seconds each, when you land and again whenever you
+stand still for five seconds. Collect something and its counter stays up for 30 seconds.
+(`pipShow`, `pipCycle`, `pipIdle` in `tuning.js`.) The media page has a tab for each,
+Videos included, with an empty state until one is found.
+
 ## Portrait (0.24.0)
 
 The game plays with the phone held upright as well as sideways.
@@ -121,8 +130,8 @@ page **Media**.
 ## Camera and grass (0.19.0)
 
 - Follow camera: steer with the move stick alone and the view swings round behind him
-  (`camFollow`, a quarter turn in about two seconds), starting a second after you last
-  moved the camera yourself (`camFollowWait`). It also drifts back to level (`camLevel`).
+  (`camFollow`, a quarter turn in a little over a second), starting 0.4 seconds after you
+  last moved the camera yourself (`camFollowWait`). It also drifts back to level (`camLevel`).
 - The camera lifts until no hill sits between it and him, and he starts each map facing
   the most open direction.
 - Grass is two layers. The fine one (`grassPatch`, 84 m) thins out blade by blade at its
