@@ -129,7 +129,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.11.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.11.2';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -787,11 +787,11 @@ const glowMats = [];
 const spriteTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)');
   g.addColorStop(.5, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-const mkSprite = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.setScalar(s); return sp; };
+const mkSprite = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.setScalar(s); sp.renderOrder = 6; return sp; };
 const eyeGlow = mkSprite(0x4aa8ff, 1.6); eyeGlow.position.set(0, 0, -.5); drone.add(eyeGlow);
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1200, 28, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-beam.visible = false; beam.frustumCulled = false; scene.add(beam);
+beam.visible = false; beam.frustumCulled = false; beam.renderOrder = 6; scene.add(beam);
 // the ship that drops him off and comes back for him
 const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scene.add(ship);
 {
@@ -805,7 +805,7 @@ const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scen
 // light show hardware: six beams fanned into the sky, and a halo
 const lasers = new THREE.Group(), laserMats = []; scene.add(lasers);
 for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; m.cone = o;
+  const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; o.renderOrder = 6; m.cone = o;   // drawn after the water, or the river paints over them
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
 
