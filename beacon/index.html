@@ -129,7 +129,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.12.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.12.1';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -412,7 +412,12 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, pow
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+// Size the picture to the box the canvas actually occupies on screen, and re-check every frame.
+// Phones report the old window size for a moment after you rotate or the browser bars slide away, and
+// don't always say when it settles; trusting that one report is what left the picture stretched.
+let vw = 0, vh = 0;
+function resize() { const c = renderer.domElement, w = Math.max(1, c.clientWidth || innerWidth), h = Math.max(1, c.clientHeight || innerHeight); if (w === vw && h === vh) return;
+  vw = w; vh = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 // tiling noise texture: used for cloud shadows, gusts, ground detail, sky clouds
@@ -1437,7 +1442,7 @@ function lightShow(dt, env) {
 }
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); resize();
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
