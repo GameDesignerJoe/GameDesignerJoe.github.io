@@ -230,7 +230,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.28.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.28.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1246,7 +1246,7 @@ const landLights = [], rotors = [];
     b.add(box(1.9, .12, 1.05), M4(0, 1.0, -1.7), flat([.5, .38, .26])); for (const [x, z] of [[-.8, -2.1], [.8, -2.1], [-.8, -1.3], [.8, -1.3]]) b.add(box(.1, 1, .1), M4(x, .5, z), flat([.3, .22, .15]));
     const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m);
     HOUSE.screen = propMat({ col: [0, 0, 0], emis: [.3, .55, 1], self: 1 }); const tab = new THREE.Mesh(box(.66, .44, .04), HOUSE.screen); tab.position.set(0, 1.3, -1.78); tab.rotation.x = -.4; g.add(tab);
-    HOUSE.glow = mkSprite(0x6fb4ff, 2.4); HOUSE.glow.position.set(0, 1.45, -1.6); g.add(HOUSE.glow); const porch = mkSprite(0xffd9a0, 1.5); porch.position.set(0, 3.7, 3.1); g.add(porch);
+    HOUSE.glow = mkSprite(0x6fb4ff, 2.4); HOUSE.glow.position.set(0, 1.45, -1.6); g.add(HOUSE.glow); const porch = mkSprite(0xffd9a0, 1.5); porch.position.set(0, 3.7, 3.1); g.add(porch); HOUSE.porch = porch;
     g.updateMatrixWorld(true); const put = (x, z, r) => { const w = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, r); };
     for (let x = -3.6; x <= 3.6; x += 1.2) put(x, -3, .6); for (const sx of [-1, 1]) for (let z = -3; z <= 2.6; z += 1.1) put(sx * 4, z, .55);
     // somebody left every light on: by day you'd never notice, at night it is the brightest thing in the forest
@@ -1727,10 +1727,10 @@ function updateHunt(dt, env) { updatePips(dt);
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : atWall || atNote ? 'take' : 'scan';
+  const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atWall || atNote ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .16 + .5 * fl; }   // a double flash, like a beacon
   for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (act) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
@@ -2107,7 +2107,7 @@ function frame(now) {
       if ((TOUCH ? S.hintL && S.hintR : moved) || S.idle > 16) { SAVE.hint = 1; persist(); $('gl2').classList.remove('on'); $('gr2').classList.remove('on'); $('keys').style.opacity = 0; } } }
   for (const r of rotors) r.rotation.z += dt * (.15 + U.uWindStr.value * 1.6);
   for (const HOUSE of HOUSES) if (HOUSE.lights) { const d = Math.hypot(HOUSE.x - camera.position.x, HOUSE.z - camera.position.z), dd = Math.hypot(HOUSE.x - S.pos.x, HOUSE.z - S.pos.z), fl = .92 + .08 * Math.sin(S.time * 9.1 + HOUSE.k) * Math.sin(S.time * 2.3);
-    HOUSE.lit = lerp(HOUSE.lit ?? (HOUSE.done ? 0 : 1), HOUSE.done ? 0 : 1, 1 - Math.exp(-dt * .9));                                        // once its video has been watched the lights go out, over a couple of seconds
+    HOUSE.lit = lerp(HOUSE.lit ?? (HOUSE.done ? 0 : 1), HOUSE.done ? 0 : 1, 1 - Math.exp(-dt * 3)); HOUSE.porch.material.opacity = .12 + .88 * HOUSE.lit;                                        // the moment its video is taken (whether or not anyone watches it) the lights go out, in about a second
     const n = smooth(.25, .8, env.night) * HOUSE.lit, inside = lerp(CONFIG.houseDim, 1, smooth(7, 26, dd));                               // and they turn right down as he comes in, so you can see the room
     for (const sp of HOUSE.lights) sp.material.opacity = n * fl * inside * (sp.userData.s > 20 ? .55 : .95);
     HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }

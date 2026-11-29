@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.28.0. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.28.1. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -66,8 +66,9 @@ screen. Needs a connection.
   always adds something new. Videos not seen yet come first.
 - Ping does not point at houses and they are not on the poster map. At night every
   light in a house is on, with a glow above the trees visible from `houseGlowDist`
-  (1.6 km). The lights turn right down as he comes in (`houseDim`), and once its video
-  has been watched they go out for good on that map.
+  (1.6 km). The lights turn right down as he comes in (`houseDim`). The moment the
+  video is taken from the tablet, watched or not, the house goes dark for good on that
+  map (about a second's fade).
 - Debug > Go to > video house jumps to the next unwatched one.
 
 **Junk I don't care about** (first pass in). The third tab of the collection. Notes and
