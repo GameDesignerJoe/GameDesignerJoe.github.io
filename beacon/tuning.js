@@ -1,0 +1,68 @@
+// Beacon tuning: every number worth changing lives in this file.
+//
+// How to use it:
+//   - Change a number, save, and reload the game. Nothing else to do.
+//   - Text after // on a line is a note and is ignored.
+//   - Keep the commas at the ends of lines, and keep [ ] and { } in pairs.
+//     If the game shows "tuning.js has a mistake" on a dark screen, that is what went wrong:
+//     the message says roughly where.
+//   - Most used: speed and speedUp (how fast he is), upgrades (the reward order),
+//     pingCooldown / pingShow / pingLen (ping), camFollow (the camera swinging behind him),
+//     grassFarPatch (how far out the grass goes).
+//
+export default {
+  seed: 7,
+  // world
+  worldSize: 6400,          // metres across
+  terrainSeg: 1024,          // grid cells per side
+  // sky + weather
+  dayLengthSec: 720,        // real seconds for a full 24h
+  nightShare: .33,          // how much of that is night (sunset to sunrise). The clock simply runs faster after dark
+  startHour: 9.5,
+  weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
+  weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
+    clear:    { cover: .28, fog: .00105, rain: 0, wind: .35, fogH: 260 },
+    overcast: { cover: .85, fog: .0020,  rain: 0, wind: .65, fogH: 200 },
+    rain:     { cover: .97, fog: .0042,  rain: 1, wind: 1.0, fogH: 160 },
+    fog:      { cover: .60, fog: .0150,  rain: 0, wind: .12, fogH: 38  },
+  },
+  // foliage
+  grassPatch: 84, grassCount: 150000, grassCountMobile: 60000, bladeH: .95, bladeW: .06,
+  // the far grass: a second, much wider layer of fewer, fatter blades that takes over where the fine grass thins out, so there is no visible edge
+  grassFarPatch: 300, grassFarCount: 110000, grassFarCountMobile: 44000, grassFarWide: 4.2, grassFarTall: 1.25,
+  flowerCount: 9000, treeCount: 51200, treeCountMobile: 28000, rockCount: 6000,
+  drawDist: 1500,           // forests further than this aren't drawn
+  // drone
+  speed: 9.15, boost: 2.4, accel: 2.6,   // metres a second at the start of an area. Speed upgrades add to it. Boost (Shift on a keyboard) multiplies it
+  speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
+  hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
+  spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
+  gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
+  halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
+  bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
+  beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
+  camDist: 6.4, camUp: 1.5, fov: 62,
+  camFollow: .85,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). .85 is a quarter turn in about two seconds
+  camFollowWait: 1,                // seconds after you last moved the camera yourself before it starts doing that
+  camLevel: .35,                   // how fast it drifts back to looking level while you travel (0 = never)
+  mouseSens: .0022, stickLook: [2.4, 1.5],
+  // the hunt
+  siteCount: 10,
+  // getting around
+  maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
+  butte: { h: 20, top: 26, cliff: 20, ramp: 125, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
+  landmarks: 7,             // how many big ruins per map (there are eight kinds; the bridge only appears if there's a river to cross)
+  roadGrade: .24,           // steepest a road is allowed to be; roads are cut into the ground to keep to it
+  sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
+  hearRange: 340,           // how far off its song starts to come through as radio
+  scanRange: 14, scanSec: 2.6,
+  // ping and upgrades
+  pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
+  pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Duration upgrades
+  pingLen: [14, 170],                     // metres of ground painted: station right beside you, and 2.4 km away. Shrinks as you close in
+  pingFar: 2400, pingCurve: .6,           // the distance that gives the longest cone, and how early it starts shrinking (1 = evenly, lower = most of the shrink saved for the last stretch)
+  upgrades: ['speed', 'recharge', 'duration', 'speed', 'recharge', 'duration', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
+  pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot
+  upgradeDelay: 5, playShow: 10,          // seconds after a find before the upgrade is announced; seconds the now-playing line stays up
+  pingCone: [24, 150],                    // cone width in degrees: right beside a station, and 2.8 km away
+};

@@ -181,64 +181,16 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 /* =====================================================================
-   CONFIG — everything worth tuning lives here
+   CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.18.0';   // bump on every push: middle number for a new build, last number for a small fix
-const CONFIG = {
-  seed: 7,
-  // world
-  worldSize: 6400,          // metres across
-  terrainSeg: 1024,          // grid cells per side
-  // sky + weather
-  dayLengthSec: 720,        // real seconds for a full 24h
-  nightShare: .33,          // how much of that is night (sunset to sunrise). The clock simply runs faster after dark
-  startHour: 9.5,
-  weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
-  weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
-    clear:    { cover: .28, fog: .00105, rain: 0, wind: .35, fogH: 260 },
-    overcast: { cover: .85, fog: .0020,  rain: 0, wind: .65, fogH: 200 },
-    rain:     { cover: .97, fog: .0042,  rain: 1, wind: 1.0, fogH: 160 },
-    fog:      { cover: .60, fog: .0150,  rain: 0, wind: .12, fogH: 38  },
-  },
-  // foliage
-  grassPatch: 84, grassCount: 150000, grassCountMobile: 60000, bladeH: .95, bladeW: .06,
-  flowerCount: 9000, treeCount: 51200, treeCountMobile: 28000, rockCount: 6000,
-  drawDist: 1500,           // forests further than this aren't drawn
-  // drone
-  speed: 8.32, boost: 2.4, accel: 2.6,   // metres a second at the start of an area (13, then 10.4, now 8.32: each a 20% cut). Speed upgrades add to it. Boost multiplies it
-  speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
-  hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
-  spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
-  gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
-  halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
-  bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
-  beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
-  camDist: 6.4, camUp: 1.5, fov: 62,
-  mouseSens: .0022, stickLook: [2.4, 1.5],
-  // the hunt
-  siteCount: 10,
-  // getting around
-  maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
-  butte: { h: 20, top: 26, cliff: 20, ramp: 125, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
-  landmarks: 7,             // how many big ruins per map (there are eight kinds; the bridge only appears if there's a river to cross)
-  roadGrade: .24,           // steepest a road is allowed to be; roads are cut into the ground to keep to it
-  sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
-  hearRange: 340,           // how far off its song starts to come through as radio
-  scanRange: 14, scanSec: 2.6,
-  // ping upgrades alternate with each song found: recharge, then linger, then recharge...
-  pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
-  pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Duration upgrades
-  pingLen: [14, 170],                     // metres of ground painted: station right beside you, and 2.4 km away. Shrinks as you close in
-  pingFar: 2400, pingCurve: .6,           // the distance that gives the longest cone, and how early it starts shrinking (1 = evenly, lower = most of the shrink saved for the last stretch)
-  upgrades: ['speed', 'recharge', 'duration', 'speed', 'recharge', 'duration', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
-  pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot
-  upgradeDelay: 5, playShow: 10,          // seconds after a find before the upgrade is announced; seconds the now-playing line stays up
-  pingCone: [24, 150],                    // cone width in degrees: right beside a station, and 2.8 km away
-};
+const VERSION = '0.19.0';   // bump on every push: middle number for a new build, last number for a small fix
+let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
+try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
+catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
 
 const Q = new URLSearchParams(location.search);
 const TOUCH = matchMedia('(pointer:coarse)').matches || Q.has('touch');
-if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
+if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, grassFarCount: 2000, grassFarCountMobile: 2000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
 if (TOUCH) document.body.classList.add('touch');
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -799,28 +751,39 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
 }
 
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
-const grassU = { ...U, uCenter: { value: V3() }, uG: { value: CONFIG.grassPatch }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
-function grassLayer(count, flower) {
+const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { value: CONFIG.grassPatch }, uGN: { value: CONFIG.grassPatch }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
+// the far layer shares everything but its own centre and sizes. uNearC is the fine layer's centre, so the two can hand over to each other
+const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uG: { value: CONFIG.grassFarPatch }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide } };
+function grassLayer(count, flower, far) {
   const g = new THREE.InstancedBufferGeometry(), w = 1;
   if (!flower) { g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .75, .5, 0, w * .75, .5, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]); }
   else { g.setAttribute('position', new THREE.Float32BufferAttribute([-.25, 0, 0, .25, 0, 0, 0, .9, 0, -.75, 1, 1, .75, 1, 1, 0, .9, 1, 0, 1.1, 1], 3)); g.setIndex([0, 1, 2, 3, 5, 4, 3, 4, 6]); }
-  const off = new Float32Array(count * 3), r2 = new Float32Array(count * 3), G = CONFIG.grassPatch;
+  const off = new Float32Array(count * 3), r2 = new Float32Array(count * 3), G = far ? CONFIG.grassFarPatch : CONFIG.grassPatch;
   for (let i = 0; i < count; i++) { off[i * 3] = rnd() * G; off[i * 3 + 1] = rnd() * G; off[i * 3 + 2] = rnd(); r2[i * 3] = rnd(); r2[i * 3 + 1] = rnd(); r2[i * 3 + 2] = rnd(); }
   g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3)); g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(r2, 3));
   g.instanceCount = count;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: grassU, side: THREE.DoubleSide, defines: flower ? { FLOWER: 1 } : {},
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: far ? grassFarU : grassU, side: THREE.DoubleSide, defines: far ? { FAR: 1 } : flower ? { FLOWER: 1 } : {},
     vertexShader: ATMOS + /* glsl */`
-      attribute vec3 aOff,aRnd; uniform vec3 uCenter; uniform float uG,uBH,uBW; varying vec3 vC;
+      attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uBH,uBW; varying vec3 vC;
       void main(){
         vec2 rel=mod(aOff.xy-uCenter.xz+uG*.5,uG)-uG*.5; vec2 xz=uCenter.xz+rel;
         vec4 hm=texture2D(uHmap,hmapUV(xz));
-        float s=smoothstep(.3,.7,hm.g)*(1.-smoothstep(uG*.34,uG*.5,length(rel)))*step(abs(xz.x),uW*.5)*step(abs(xz.y),uW*.5);
+        // each blade gives out at its own distance, so the edge of the patch is a long ragged thinning-out, not a line
+        float rl=length(rel), jit=fract(aRnd.x*7.31+aRnd.z*3.17);
+        #ifdef FAR
+        float edge=1.-smoothstep(uG*.2,uG*.5,rl+(jit-.5)*uG*.1);                    // tapers the whole way out: shorter and thinner until nothing
+        edge*=smoothstep(uGN*.28,uGN*.5,length(xz-uNearC.xz)+(jit-.5)*uGN*.12)*smoothstep(uGN*.3,uGN*.5,length(xz-cameraPosition.xz));   // nor anywhere near the camera: fat blades only belong at a distance                  // and stays out of the fine grass's way up close
+        #else
+        float edge=1.-smoothstep(uG*.31,uG*.5,rl+(jit-.5)*uG*.12);
+        #endif
+        float s=smoothstep(.3,.7,hm.g)*edge*step(abs(xz.x),uW*.5)*step(abs(xz.y),uW*.5);
         #ifdef FLOWER
         float fpatch=texture2D(uNoise,xz*.0037+.5).r; s*=smoothstep(.63,.73,fpatch+aRnd.y*.14);
         #endif
-        if(s<.03){ gl_Position=vec4(0.,0.,3.,1.); return; }
+        if(s<.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float y=position.y, ang=aRnd.x*6.2832; vec2 dir=vec2(cos(ang),sin(ang));
-        float ht=uBH*(.55+.95*aRnd.y)*s;
+        float ht=uBH*(.55+.95*aRnd.y)*mix(.45,1.,s);   // a fading blade loses some height, not all of it: it thins out by number instead
+        if(s<jit*.9+.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float g=gust(xz);
         float bend=(g-.32)*1.5*uWindStr+sin(uTime*2.6+aOff.z*40.)*.07*(.5+uWindStr);
         vec3 N=vec3(hm.b,0.,hm.a); N.y=sqrt(max(1.-dot(N,N),0.));
@@ -856,6 +819,8 @@ function grassLayer(count, flower) {
   m.frustumCulled = false; scene.add(m); return m;
 }
 grassLayer(TOUCH ? CONFIG.grassCountMobile : CONFIG.grassCount, false);
+{ const far = grassLayer(TOUCH ? CONFIG.grassFarCountMobile : CONFIG.grassFarCount, false, true), c = grassU.uCenter.value, k = 2;
+  far.onBeforeRender = (r, sc, cam) => grassFarU.uCenter.value.set(cam.position.x + (c.x - cam.position.x) * k, 0, cam.position.z + (c.z - cam.position.z) * k); }   // pushed out ahead of the camera the same way the fine layer is, only further
 grassLayer(TOUCH ? CONFIG.flowerCount / 2 : CONFIG.flowerCount, true);
 
 /* ---------- rain ---------- */
@@ -1068,12 +1033,20 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
   S.pos.set(START.x, groundAt(START.x, START.z) + 3, START.z);
+  { // face the most open way: low ground behind for the camera to sit over, and nothing tall straight ahead
+    let best = 1e9; const g0 = groundAt(START.x, START.z); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, fx = -Math.sin(a), fz = -Math.cos(a); let back = -99, ahead = -99;
+      for (const d of [3, 6, 9, 13]) back = Math.max(back, groundAt(START.x - fx * d, START.z - fz * d) - g0);
+      for (const d of [10, 25, 45, 70]) ahead = Math.max(ahead, (groundAt(START.x + fx * d, START.z + fz * d) - g0) / d);
+      const sc = Math.max(back, 0) * 2 + Math.max(ahead, 0) * 30 - Math.min(ahead, 0) * 0; if (sc < best) { best = sc; S.yaw = a; } } }
   if (Q.has('at')) { const s = sites[+Q.get('at')] || sites[0], d = +Q.get('d') || 40; S.pos.set(s.x + d, groundAt(s.x + d, s.z + d * .4) + 2, s.z + d * .4); S.yaw = Math.atan2(d, d * .4); }
   if (Q.has('x') && Q.has('z')) S.pos.set(+Q.get('x'), groundAt(+Q.get('x'), +Q.get('z')) + 3, +Q.get('z'));   // ?seed=…&x=…&z=… puts him at a spot from the position readout
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
-addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
+addEventListener('keydown', e => { if (e.repeat) return;
+  if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
+    if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
+  keys[e.code] = true;
   if (e.code === 'KeyQ') ping(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') { pause(true); toggleMedia(true); } if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
   if (e.code === 'Digit0') S.wxAuto = true;
@@ -1081,7 +1054,7 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
-addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
+addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
 gl.addEventListener('click', () => { if (S.started && !TOUCH && !S.paused) gl.requestPointerLock?.(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over) pause(true); });
@@ -1406,15 +1379,20 @@ function updateDrone(dt) {
   const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);
   let f = k('KeyW', 'KeyS') || k('ArrowUp', 'ArrowDown'), r = k('KeyD', 'KeyA') || k('ArrowRight', 'ArrowLeft'); const hop = k('Space', 'KeyC');
   if (sticks.l) { f = -sticks.l.dy; r = sticks.l.dx; }
-  if (sticks.r) { const c = v => Math.sign(v) * v * v; S.yaw -= c(sticks.r.dx) * CONFIG.stickLook[0] * dt; S.pitch -= c(sticks.r.dy) * CONFIG.stickLook[1] * dt; }
+  if (sticks.r) { const c = v => Math.sign(v) * v * v; if (Math.hypot(sticks.r.dx, sticks.r.dy) > .08) S.lookT = S.time; S.yaw -= c(sticks.r.dx) * CONFIG.stickLook[0] * dt; S.pitch -= c(sticks.r.dy) * CONFIG.stickLook[1] * dt; }
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
     S.pitch = clamp(S.pitch, -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
     const sp = 45 * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1), P = S.fly.pos;
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += hop * sp * .6 * dt;
     const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, 900);
-    camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .33, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .33);
+    camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
     return 0; }
+  // play it with the move hand alone and the camera still ends up behind him: steering sideways slowly swings the view that way
+  if (!S.cine && S.started && S.time - (S.lookT ?? -9) > CONFIG.camFollowWait) { const m = Math.min(1, Math.hypot(f, r));
+    if (m > .15) { const ease = smooth(0, .8, S.time - (S.lookT ?? -9) - CONFIG.camFollowWait);
+      S.yaw -= Math.sin(Math.atan2(r, Math.max(f, 0))) * m * CONFIG.camFollow * ease * dt;
+      S.pitch = lerp(S.pitch, -.05, 1 - Math.exp(-dt * CONFIG.camLevel * ease * m)); } }
   S.pitch = clamp(S.pitch, -.6, .8);
   const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp);
   fwd.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
@@ -1451,11 +1429,14 @@ function updateDrone(dt) {
   drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
   // chase camera
   camPos.copy(S.pos).addScaledVector(dir, -CONFIG.camDist).addScaledVector(right, .55); camPos.y += CONFIG.camUp;
-  camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .45);
+  camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .9);
+  // and never with a hill between it and him: lift until the line from him to the camera clears the ground
+  { let need = camPos.y; const y0 = S.pos.y + .2; for (let i = 1; i <= 6; i++) { const t = i / 6, gx = lerp(S.pos.x, camPos.x, t), gz = lerp(S.pos.z, camPos.z, t);
+      need = Math.max(need, y0 + (Math.max(groundAt(gx, gz), 0) + .7 - y0) / t); } camPos.y = Math.min(need, S.pos.y + 14); }
   camera.position.lerp(camPos, S.time < .1 ? 1 : 1 - Math.exp(-dt * 14));
   look.copy(S.pos).addScaledVector(dir, 14); look.y += .5; camera.lookAt(look);
   sky.position.copy(camera.position);
-  grassU.uCenter.value.set(camera.position.x - Math.sin(S.yaw) * CONFIG.grassPatch * .33, 0, camera.position.z - Math.cos(S.yaw) * CONFIG.grassPatch * .33);
+  grassU.uCenter.value.set(camera.position.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, camera.position.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
   U.uDronePos.value.copy(S.pos).addScaledVector(fwd, 2.5);
   return Math.hypot(S.vel.x, S.vel.z);
 }
@@ -1712,7 +1693,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

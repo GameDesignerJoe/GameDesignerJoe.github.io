@@ -7,7 +7,25 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.18.0.
+middle number for a new build, the last number for a small fix. Current: 0.19.0.
+
+## Tuning
+
+Every number worth changing is in `tuning.js`, next to `index.html`. Edit it, save, reload:
+it is fetched fresh on every load. Wherever these notes say "in CONFIG", that is the file.
+A typo in it stops the game with a message saying what went wrong.
+
+## Camera and grass (0.19.0)
+
+- Follow camera: steer with the move stick alone and the view swings round behind him
+  (`camFollow`, a quarter turn in about two seconds), starting a second after you last
+  moved the camera yourself (`camFollowWait`). It also drifts back to level (`camLevel`).
+- The camera lifts until no hill sits between it and him, and he starts each map facing
+  the most open direction.
+- Grass is two layers. The fine one (`grassPatch`, 84 m) thins out blade by blade at its
+  edge. A far one (`grassFarPatch`, 300 m, fewer and fatter blades) takes over there and
+  tapers away, so there is no line where the grass stops.
+- Shift+D toggles the debug fly camera on a keyboard. Q spawns him where the camera is.
 
 ## What's in it
 
@@ -40,7 +58,7 @@ middle number for a new build, the last number for a small fix. Current: 0.18.0.
 - Each song found gives one upgrade, announced top-middle five seconds after the find
   ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
   Duration, Speed, Recharge, Duration, Speed, Recharge, Speed, Recharge. Speed starts at
-  8.32 m/s and each upgrade adds 10% of that (four = 11.65 m/s). Recharge goes
+  9.15 m/s and each upgrade adds 10% of that (four = 12.8 m/s). Recharge goes
   20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays: 4 → 7 → 12 seconds.
   Upgrades start over in each new area.
 - The now-playing line shows for the first ten seconds of a song, then fades. Stop sits
