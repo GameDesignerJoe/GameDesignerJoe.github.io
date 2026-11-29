@@ -129,7 +129,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.11.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.12.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -165,6 +165,7 @@ const CONFIG = {
   // getting around
   maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
   butte: { h: 20, top: 26, cliff: 20, ramp: 125, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
+  landmarks: 7,             // how many big ruins per map (there are eight kinds; the bridge only appears if there's a river to cross)
   roadGrade: .24,           // steepest a road is allowed to be; roads are cut into the ground to keep to it
   sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
   hearRange: 340,           // how far off its song starts to come through as radio
@@ -349,6 +350,30 @@ const ROADS = [];
     for (const P of FINE) lay(P, pass === 0);
     for (const k of touched) { H[k] = lerp(H[k], ZB[k], (1 - smooth(7, 25, DB[k])) * (pass === 0 ? .96 : 1)); DB[k] = 1e9; } touched.length = 0; }
   ROADS.length = 0; ROADS.push(...FINE);
+}
+// ---- 4b. landmarks: big ruins to steer by, one to a slice of the map, each on its own levelled pad ----
+const LANDMARKS = [];
+{
+  const pad = { wheel: 36, dish: 42, city: 62, cooling: 74, statue: 28, turbines: 0, rocket: 32 }, kinds = Object.keys(pad);
+  for (let i = kinds.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+  const n = Math.min(CONFIG.landmarks, kinds.length), a0 = rnd() * 6.283, ring = (x, z, R, f) => { for (let d = 0; d < 8; d++) f(x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R); };
+  kinds.slice(0, n).forEach((type, k) => { let best = null;
+    for (let t = 0; t < 90; t++) { const a = a0 + (k + .15 + rnd() * .7) / n * 6.283, r = 650 + rnd() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r, h = sample(H, x, z), R = Math.max(pad[type], 34);
+      if (h < 4 || h > 115 || sample(PATH, x, z) > .05 || SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 280)) continue;
+      let lo = h, hi = h, road = 0; ring(x, z, R, (px, pz) => { const v = sample(H, px, pz); lo = Math.min(lo, v); hi = Math.max(hi, v); road = Math.max(road, sample(PATH, px, pz)); });
+      if (lo < 2.5 || road > .05) continue; if (!best || hi - lo < best.rough) best = { type, x, z, rough: hi - lo }; }
+    if (!best) return; best.rot = rnd() * 6.283; best.clear = pad[type] + 18; best.y = sample(H, best.x, best.z);
+    if (pad[type]) { const R = pad[type]; let sum = best.y, cnt = 1; ring(best.x, best.z, R * .7, (px, pz) => { sum += sample(H, px, pz); cnt++; }); best.y = sum / cnt;
+      const ci = Math.round((best.x + W / 2) / CELL), cj = Math.round((best.z + W / 2) / CELL), m = Math.ceil((R + 40) / CELL);
+      for (let j = cj - m; j <= cj + m; j++) for (let i = ci - m; i <= ci + m; i++) { const d = Math.hypot(-W / 2 + i * CELL - best.x, -W / 2 + j * CELL - best.z); H[j * N1 + i] = lerp(H[j * N1 + i], best.y, 1 - smooth(R, R + 38, d)); } }
+    LANDMARKS.push(best); });
+  // the bridge wants a river: find a crossing about 110 m wide and span it
+  let br = null; for (let t = 0; t < 900; t++) { const x = (rnd() - .5) * W * .62, z = (rnd() - .5) * W * .62; if (sample(H, x, z) > -1.2 || sample(PATH, x, z) > .05) continue;
+    for (let d = 0; d < 8; d++) { const a = d / 8 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); let p = 0, q = 0; while (p < 170 && sample(H, x + ca * p, z + sa * p) < 1.5) p += 4; while (q < 170 && sample(H, x - ca * q, z - sa * q) < 1.5) q += 4;
+      const span = p + q; if (p >= 170 || q >= 170 || span < 50) continue; const cx = x + ca * (p - q) / 2, cz = z + sa * (p - q) / 2;
+      if (LANDMARKS.some(l => Math.hypot(l.x - cx, l.z - cz) < 500) || SITE_PICKS.some(l => Math.hypot(l.x - cx, l.z - cz) < 250)) continue;
+      if (!br || Math.abs(span - 110) < Math.abs(br.span - 110)) br = { type: 'bridge', x: cx, z: cz, rot: -a, span, clear: 0, ca, sa }; } }
+  if (br) { br.y = Math.max(sample(H, br.x + br.ca * (br.span / 2 + 25), br.z + br.sa * (br.span / 2 + 25)), sample(H, br.x - br.ca * (br.span / 2 + 25), br.z - br.sa * (br.span / 2 + 25)), 3) + 4; LANDMARKS.push(br); }
 }
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
@@ -572,14 +597,14 @@ const terrainLod = [];
 function propMat(o = {}) {
   return new THREE.ShaderMaterial({
     uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway;
       #endif
-      varying vec3 vWp,vN,vC;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS;
       void main(){
-        mat4 m=modelMatrix;
+        mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
         #ifdef USE_INSTANCING
         m=m*instanceMatrix;
         #endif
@@ -587,8 +612,12 @@ function propMat(o = {}) {
         #ifdef VCOL
         vec2 o=m[3].xz;
         float s=(gust(o)-.3)*uWindStr*1.5+sin(uTime*1.4+o.x*.31+o.y*.27)*.09*(.4+uWindStr);
+        #ifdef LAND
+        vS=aSway;
+        #else
         wp.xz+=uWindDir*aSway*s;
         wp.xyz+=normal*sin(uTime*3.1+position.y*2.+o.x)*.035*aSway*(.3+uWindStr);
+        #endif
         vC=aCol;
         #endif
         #ifdef USE_INSTANCING_COLOR
@@ -598,9 +627,14 @@ function propMat(o = {}) {
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN,vC; uniform vec3 uCol,uEmis; uniform float uSpec;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; uniform vec3 uCol,uEmis; uniform float uSpec;
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
+        #ifdef LAND
+        alb*=.82+.36*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains
+        if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
+          alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
+        #endif
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
         vec3 c=alb*(uSunCol*ndl+mix(uAmbGnd,uAmbSky,N.y*.5+.5)*1.05+length(uDroneLight)*.12);
@@ -610,7 +644,11 @@ function propMat(o = {}) {
         vec3 V=normalize(cameraPosition-vWp);
         c+=uSpec*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
         c+=uEmis;
+        #ifdef LAND
+        gl_FragColor=vec4(mix(c,fog(c,vWp),.62),1.);   // the big ruins show through haze further than the land does: they're what you steer by
+        #else
         gl_FragColor=vec4(fog(c,vWp),1.);
+        #endif
       }` });
 }
 class GB { // tiny geometry merger with per-vertex colour + sway
@@ -663,7 +701,7 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear)) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -808,6 +846,82 @@ for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xf
   const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; o.renderOrder = 6; m.cone = o;   // drawn after the water, or the river paints over them
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
+
+/* =====================================================================
+   LANDMARKS — what's left of the people. Each is built from simple shapes, big enough to steer by.
+   ===================================================================== */
+const landLights = [], rotors = [];
+{
+  const mat = propMat({ vcol: true, land: 1, side: THREE.DoubleSide });
+  const cyl = (rt, rb, h, n = 12) => new THREE.CylinderGeometry(rt, rb, h, n), box = (w, h, d, a = 1, b = 1, c = 1) => new THREE.BoxGeometry(w, h, d, a, b, c);
+  const C = { concrete: [.56, .55, .51], rust: [.44, .27, .17], steel: [.40, .43, .46], white: [.82, .82, .78], dark: [.16, .17, .19], red: [.62, .2, .13], verd: [.34, .58, .5], glass: [.5, .53, .55] };
+  const flat = c => () => c, yv = new THREE.Vector3(0, 1, 0);
+  const strut = (b, p1, p2, r, c) => { const a = V3(...p1), d = V3(...p2).sub(a), L = d.length(); // a bar between two points
+    b.add(cyl(r, r, L, 6), new THREE.Matrix4().compose(a.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(yv, d.clone().normalize()), V3(1, 1, 1)), flat(c)); };
+  const BUILD = {
+    wheel() { const b = new GB(), R = 38, Hh = 45; // a ferris wheel, a few cars missing
+      for (const z of [-2.4, 2.4]) { b.add(new THREE.TorusGeometry(R, .8, 6, 56), M4(0, Hh, z), flat(C.white)); b.add(new THREE.TorusGeometry(R * .62, .35, 5, 40), M4(0, Hh, z), flat(C.rust));
+        for (let i = 0; i < 10; i++) b.add(cyl(.3, .3, R * 2, 5), M4(0, Hh, z, 1, 1, 1, 0, 0, i * Math.PI / 10), flat(C.steel)); }
+      b.add(cyl(2.6, 2.6, 9, 14), M4(0, Hh, 0, 1, 1, 1, Math.PI / 2), flat(C.red));
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(b, [sx * 17, -6, sz * 8], [0, Hh, sz * 3.4], 1.0, C.white);
+      for (let i = 0; i < 18; i++) { if ([3, 4, 11].includes(i)) continue; const a = i / 18 * 6.283; b.add(box(3.4, 3.8, 3.8), M4(Math.cos(a) * R, Hh + Math.sin(a) * R - 2.6, 0), flat([[.75, .3, .2], [.8, .7, .3], [.3, .5, .65]][i % 3])); }
+      b.add(box(44, 3, 20), M4(0, .2, 0), flat(C.concrete));
+      return { geo: b.build(), top: Hh + R, col: [[-17, 8], [17, 8], [-17, -8], [17, -8], [0, 0]] }; },
+    dish() { const b = new GB(), T = M4(0, 40, 0, 1, 1, 1, .62, 0, 0); // a radio telescope, still pointed at something
+      b.add(box(16, 30, 16), M4(0, 13, 0), flat(C.concrete), () => 1); b.add(box(34, 5, 6), M4(0, 30, 0), flat(C.steel));
+      b.add(new THREE.SphereGeometry(64, 40, 10, 0, 6.2832, 0, .58), T.clone().multiply(new THREE.Matrix4().makeScale(1, -1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, -64, 0)), v => [.8 - v.y * .001, .8, .78], () => 0, (v, n) => { if (n.y < 0) n.multiplyScalar(-1); });
+      const focus = V3(0, 34, 0).applyMatrix4(T); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .5, p = V3(Math.cos(a) * 33, 10, Math.sin(a) * 33).applyMatrix4(T); strut(b, [p.x, p.y, p.z], [focus.x, focus.y, focus.z], .5, C.steel); }
+      b.add(box(4, 4, 4), M4(focus.x, focus.y, focus.z), flat(C.dark));
+      return { geo: b.build(), top: 78, col: [[-5, -5], [5, -5], [-5, 5], [5, 5]] }; },
+    city() { const b = new GB(), col = []; // a handful of towers, one leaning on its neighbour
+      for (const [x, z, w, d, h, lx, lz] of [[-30, -14, 26, 22, 132, 0, 0], [4, 10, 22, 22, 96, 0, .09], [32, -18, 20, 26, 150, .03, 0], [-8, -38, 18, 18, 58, 0, 0], [38, 22, 24, 18, 74, -.05, .04]]) {
+        b.add(box(w, h + 12, d), M4(x, h / 2 - 6, z, 1, 1, 1, lx, 0, lz), flat(C.glass), () => 1); b.add(box(w * .7, 9, d * .7), M4(x + h * lz * -.9, h + 3, z + h * lx * .9, 1, 1, 1, lx + .25, .4, lz), flat(C.concrete));
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) col.push([x + sx * w * .28, z + sz * d * .28]); }
+      for (let i = 0; i < 9; i++) b.add(box(6 + rnd() * 9, 3 + rnd() * 5, 6 + rnd() * 9), M4((rnd() - .5) * 95, 1, (rnd() - .5) * 80, 1, 1, 1, rnd() * .5, rnd() * 3, rnd() * .5), flat(C.concrete));
+      return { geo: b.build(), top: 152, col, cr: 7.5 }; },
+    cooling() { const b = new GB(), col = [], pts = []; // two cooling towers and a striped chimney
+      for (let y = -6; y <= 88; y += 6) pts.push(new THREE.Vector2(19 * Math.sqrt(1 + ((y - 60) / 38) ** 2), y));
+      for (const x of [-44, 44]) { b.add(new THREE.LatheGeometry(pts, 30), M4(x, 0, 0), v => { const k = .5 + .12 * Math.sin(Math.atan2(v.z, v.x - x) * 9); return [k + .05, k + .04, k]; }); for (let a = 0; a < 6.28; a += .26) col.push([x + Math.cos(a) * 34, Math.sin(a) * 34]); }
+      b.add(cyl(2.4, 3.8, 132, 12), M4(0, 60, 46), v => (Math.floor(v.y / 11) % 2 ? C.white : C.red)); col.push([0, 46]);
+      b.add(box(40, 12, 22), M4(0, 5, -44), flat(C.concrete), () => 1); for (const x of [-14, 0, 14]) col.push([x, -44]);
+      return { geo: b.build(), top: 127, lightAt: [0, 127, 46], col, cr: 6 }; },
+    statue() { const b = new GB(); // someone enormous, holding a record up to the sky
+      b.add(box(26, 22, 26), M4(0, 4, 0), flat(C.concrete)); b.add(cyl(6.2, 10.5, 46, 10), M4(0, 38, 0), flat(C.verd)); b.add(box(18, 7.5, 8.5), M4(0, 63, 0), flat(C.verd));
+      b.add(jitter(new THREE.IcosahedronGeometry(5.6, 1), .06), M4(0, 72, 0, 1, 1.15, 1), flat([.3, .54, .46]));
+      for (const sx of [-1, 1]) { strut(b, [sx * 8.6, 64, 0], [sx * 11, 76, 1], 2.0, C.verd); strut(b, [sx * 11, 76, 1], [sx * 6.5, 87, 0], 1.7, C.verd); }
+      b.add(cyl(12, 12, 1.3, 36), M4(0, 88.6, 0, 1, 1, 1, .12, 0, 0), flat([.2, .36, .32])); b.add(cyl(4, 4, 1.6, 20), M4(0, 88.7, 0, 1, 1, 1, .12, 0, 0), flat([.7, .55, .25]));
+      return { geo: b.build(), top: 91, col: [[-8, -8], [8, -8], [-8, 8], [8, 8], [0, 0]], cr: 7 }; },
+    turbines() { const b = new GB(), col = [], spin = []; // three wind turbines; they still turn when the wind is up
+      for (const x of [-100, 0, 100]) { b.add(cyl(1.5, 2.6, 104, 12), M4(x, 38, 0), flat(C.white)); b.add(box(4.4, 4.4, 11), M4(x, 91, 1.5), flat(C.white)); col.push([x, 0]); spin.push([x, 91, 7.4]); }
+      const r = new GB(); r.add(cyl(1.6, 1.6, 2.4, 10), M4(0, 0, 0, 1, 1, 1, Math.PI / 2), flat(C.steel));
+      for (let i = 0; i < 3; i++) r.add(box(2.4, 42, .5), new THREE.Matrix4().makeRotationZ(i * 2.094).multiply(M4(0, 22, 0)), flat(C.white));
+      return { geo: b.build(), top: 133, lightAt: [0, 93.5, 1.5], col, cr: 3, rotor: r.build(), spin }; },
+    rocket() { const b = new GB(), lean = M4(0, 0, 0, 1, 1, 1, 0, 0, .045); // never launched
+      b.add(box(34, 6, 34), M4(0, 0, 0), flat(C.concrete));
+      const part = (g, m, c) => b.add(g, lean.clone().multiply(m), c);
+      part(cyl(4.6, 4.6, 62, 16), M4(0, 34, 0), v => (v.y > 44 && v.y < 52 ? C.dark : C.white)); part(new THREE.ConeGeometry(4.6, 13, 16), M4(0, 71.5, 0), flat(C.red));
+      for (const sx of [-1, 1]) { part(cyl(2.1, 2.1, 34, 12), M4(sx * 6.8, 20, 0), flat(C.white)); part(new THREE.ConeGeometry(2.1, 6, 12), M4(sx * 6.8, 40, 0), flat(C.red)); }
+      for (let i = 0; i < 4; i++) part(box(.7, 11, 7), M4(0, 8.5, 0, 1, 1, 1, 0, i * 1.571, 0).multiply(M4(0, 0, 7)), flat(C.dark));
+      for (const [x, z] of [[-19, -4.5], [-19, 4.5], [-10, -4.5], [-10, 4.5]]) strut(b, [x, 0, z], [x, 74, z], .5, C.rust);
+      for (let y = 8; y <= 74; y += 11) { strut(b, [-19, y, -4.5], [-10, y, -4.5], .35, C.rust); strut(b, [-19, y, 4.5], [-10, y, 4.5], .35, C.rust); strut(b, [-19, y, -4.5], [-10, y - 11, 4.5], .28, C.rust); }
+      b.add(box(9, 1.2, 3), M4(-7, 52, 0), flat(C.rust));
+      return { geo: b.build(), top: 80, col: [[0, 0], [-14.5, 0]], cr: 6.5 }; },
+    bridge(L) { const b = new GB(), tx = L * .3, col = [], Ht = 46, end = L / 2 + 34; // a suspension bridge with the middle gone
+      for (const sx of [-1, 1]) { for (const z of [-8.5, 8.5]) { b.add(box(3.6, Ht + 44, 3.6), M4(sx * tx, (Ht - 44) / 2, z), flat(C.red)); col.push([sx * tx, z]); }
+        for (const y of [6, 26, Ht - 2]) b.add(box(2.4, 3, 17), M4(sx * tx, y, 0), flat(C.red));
+        const d0 = sx > 0 ? L * .2 : -end, d1 = sx > 0 ? end : -L * .1; b.add(box(d1 - d0, 2.2, 15), M4((d0 + d1) / 2, 0, 0), flat(C.concrete)); b.add(box(d1 - d0, 1.2, .5), M4((d0 + d1) / 2, 1.8, 7.4), flat(C.red)); b.add(box(d1 - d0, 1.2, .5), M4((d0 + d1) / 2, 1.8, -7.4), flat(C.red));
+        for (const z of [-8.5, 8.5]) { strut(b, [sx * tx, Ht, z], [sx * end, 1, z], .45, C.rust);
+          for (let i = 0; i < 12; i++) { const u0 = i / 12, u1 = (i + 1) / 12, cx = u => sx * tx * (1 - u), cy = u => Ht - (Ht - 9) * (1 - (1 - u) * (1 - u)); strut(b, [cx(u0), cy(u0), z], [cx(u1), cy(u1), z], .45, C.rust);
+            if (i % 2 && (sx > 0 ? cx(u1) > L * .2 : cx(u1) < -L * .1)) strut(b, [cx(u1), cy(u1), z], [cx(u1), 1, z], .16, C.rust); } } }
+      b.add(box(L * .13, 2.2, 15), M4(L * .12, -7, 0, 1, 1, 1, 0, 0, .75), flat(C.concrete));   // the last piece, hanging
+      return { geo: b.build(), top: Ht, lightAt: [tx, Ht + 2, 0], col, cr: 2.6 }; },
+  };
+  for (const lm of LANDMARKS) { const d = BUILD[lm.type](lm.span), g = new THREE.Group(); g.position.set(lm.x, lm.y, lm.z); g.rotation.y = lm.rot; scene.add(g);
+    const m = new THREE.Mesh(d.geo, mat); m.frustumCulled = false; g.add(m); g.updateMatrixWorld(true);
+    for (const [lx, lz] of d.col || []) { const w = V3(lx, 0, lz).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, d.cr || 4); }
+    for (const [x, y, z] of d.spin || []) { const r = new THREE.Mesh(d.rotor, mat); r.position.set(x, y, z); r.rotation.z = rnd() * 6; r.frustumCulled = false; g.add(r); rotors.push(r); }
+    const sp = mkSprite(0xfff0cf, 6), lp = V3(...(d.lightAt || [0, d.top + 2, 0])).applyMatrix4(g.matrixWorld); sp.position.copy(lp); scene.add(sp); landLights.push(sp); lm.top = lp.y; }
+}
 
 /* =====================================================================
    THE HUNT — transmitters always stand on high ground
@@ -1343,6 +1457,9 @@ function frame(now) {
       if (TOUCH) { $('gl2').classList.toggle('on', show && !moved && !S.hintL); $('gr2').classList.toggle('on', show && !looked && !S.hintR); S.hintL = S.hintL || moved; S.hintR = S.hintR || looked; }
       else $('keys').style.opacity = show && !moved ? .75 : 0;
       if ((TOUCH ? S.hintL && S.hintR : moved) || S.idle > 16) { SAVE.hint = 1; persist(); $('gl2').classList.remove('on'); $('gr2').classList.remove('on'); $('keys').style.opacity = 0; } } }
+  for (const r of rotors) r.rotation.z += dt * (.15 + U.uWindStr.value * 1.6);
+  for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
+    l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
   for (const im of cullList) im.visible = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius < CONFIG.drawDist;
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
   if (A.ctx) { const w = U.uWindStr.value;
@@ -1371,7 +1488,7 @@ if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true;
 if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, LANDMARKS, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

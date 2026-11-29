@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 14,
+   "commits": 15,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
-   "status": "Sixth pass: navigation is now part of the game. Stations stand on cliff-sided buttes with one ramp, tablelands block the direct line, roads lead the way, and MUSE-8 whimpers and flashes red at ground too steep to climb.",
-   "left": "v0.11.2: light beams and glows now draw over the river instead of under it. Waiting on a play.",
+   "status": "Seventh pass: eight kinds of landmark ruins to steer by (ferris wheel, radio telescope, towers, cooling towers, statue, wind turbines, rocket, broken bridge), on top of the navigation rules, opening and closing scenes and beat-timed light show.",
+   "left": "v0.12.0: landmarks added, one to a slice of the map with a white lamp on each. Needs a play to see if they're enough to orient by.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3062,6 +3062,10 @@
     },
     {
      "t": "Navigation gameplay: buttes with one ramp, tableland cliffs, roads to every station, can't-climb rule",
+     "on": "2026-11-28"
+    },
+    {
+     "t": "Landmark ruins for orientation, version number, bare title screen",
      "on": "2026-11-28"
     }
    ],

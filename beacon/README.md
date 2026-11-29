@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.11.2.
+middle number for a new build, the last number for a small fix. Current: 0.12.0.
 
 ## What's in it
 
@@ -72,7 +72,13 @@ Every map comes from one number, the seed. Same seed, same map. In order:
    steep ground and water as expensive so the roads follow the easy country. Each road
    is then levelled so it is never too steep, working back from the mast, which is never
    lowered: the approach is built up to meet it. Then it's cleared to a dirt strip.
-6. **Dressing.** Grass where it isn't steep, wet, high or road. Trees in the wooded
+6. **Landmarks.** Seven or eight big ruins, one to a slice of the map so each direction
+   has its own: a ferris wheel, a radio telescope, a cluster of towers, cooling towers
+   and a chimney, a colossal statue holding up a record, three wind turbines that still
+   turn, a rocket that never launched, and a broken suspension bridge wherever there's
+   a river to cross. Each stands on a levelled pad, shows through haze further than the
+   land does, and carries a slow white lamp you can see from over two kilometres.
+7. **Dressing.** Grass where it isn't steep, wet, high or road. Trees in the wooded
    patches, pines higher up. Rocks scattered, but not on roads.
 
 **The rule that makes it a game:** MUSE-8 can't go up ground steeper than `maxClimb`
