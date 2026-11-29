@@ -108,6 +108,7 @@
   .mrow u{text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:6px 9px;font-size:10px;letter-spacing:.14em} .mrow u.on{border-color:#ffb454;color:#ffb454}
   .mrow b{font-weight:400;min-width:4em;text-align:center}
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
+  #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #pbtn{font-weight:700;letter-spacing:.1em;padding:5px 11px!important}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
@@ -123,6 +124,7 @@
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="play"><span id="ptime"></span><u id="pstop">stop</u></div>
+<div class="hud" id="pos"></div>
 <div class="hud" id="pingbar"><i><b id="pingfill"></b></i><span id="pinglbl">Q &middot; ping</span></div>
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; shift boost &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
@@ -162,6 +164,7 @@
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
+    <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="minfo" id="dinfo"></div><div class="mb" id="dback">Back</div></div>
   <div class="mcol" id="mset"><h2>Settings</h2>
     <div class="mrow tog" id="olights"><span>Light show</span><u></u></div>
@@ -178,7 +181,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.15.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.16.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -286,7 +289,7 @@ if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -1045,12 +1048,13 @@ drawPips();
    ===================================================================== */
 const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORLD.hour, hourTo: null,
   wx: { ...(CONFIG.weather[Q.get('w') || WORLD.wx]) }, wxName: Q.get('w') || WORLD.wx, wxAuto: !Q.has('w'), wxTimer: 60,
-  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, sayUntil: 0, hops: [], paused: false, over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
+  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, sayUntil: 0, hops: [], paused: false, fly: null, over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
   cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, ringA: 0, hue: .55, show: 0, tre: 0,
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
   S.pos.set(START.x, groundAt(START.x, START.z) + 3, START.z);
   if (Q.has('at')) { const s = sites[+Q.get('at')] || sites[0], d = +Q.get('d') || 40; S.pos.set(s.x + d, groundAt(s.x + d, s.z + d * .4) + 2, s.z + d * .4); S.yaw = Math.atan2(d, d * .4); }
+  if (Q.has('x') && Q.has('z')) S.pos.set(+Q.get('x'), groundAt(+Q.get('x'), +Q.get('z')) + 3, +Q.get('z'));   // ?seed=…&x=…&z=… puts him at a spot from the position readout
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
@@ -1062,7 +1066,7 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
-addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.25, 1.25); } });
+addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
 gl.addEventListener('click', () => { if (S.started && !TOUCH && !S.paused) gl.requestPointerLock?.(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over) pause(true); });
@@ -1221,7 +1225,9 @@ function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paus
     if (A.el) A.el.pause(); if (!pv.paused) { pv.pause(); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pv.play().catch(() => {}); } if (!TOUCH) gl.requestPointerLock?.(); last = performance.now(); } }
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
-function refreshMenu() { for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
+// leave the debug camera: he is set down on the ground under it, facing the way it was looking
+function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
+function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
@@ -1231,6 +1237,8 @@ hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
+hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
+hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
 // ---- update: a copy saved to the phone's Home Screen keeps showing its old page. This fetches the newest files past the cache and reloads onto them. ----
@@ -1273,7 +1281,7 @@ function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('s
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const pingCd = () => pick(CONFIG.pingCooldown, Math.ceil(SAVE.done.length / 2));
 const pingShow = () => pick(CONFIG.pingShow, Math.floor(SAVE.done.length / 2));
-function ping() { if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
+function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1; }
@@ -1312,13 +1320,17 @@ function updateHunt(dt, env) {
   $('play').classList.toggle('on', !!S.playing && !S.over);
   if (S.playing && A.el) { const f = v => `${(v / 60) | 0}:${String((v % 60) | 0).padStart(2, '0')}`; $('ptime').textContent = `♪ ${S.playing.song.t} · ${S.playing.song.a}  ${f(A.el.currentTime)} / ${f(A.el.duration || 0)}`; }
   // ping: paint sweeps out across the ground, holds, then fades. The bar shows the recharge.
-  const pa = S.time - S.pingT, cd = pingCd(), ready = clamp(pa / cd, 0, 1);
+  const pa = S.time - S.pingT, cd = pingCd(); let ready = clamp(pa / cd, 0, 1);
   U.uPing.value.set(S.pos.x, S.pos.z, CONFIG.pingRadius * smooth(0, .9, pa), pa < S.pingLife ? Math.min(1, (S.pingLife - pa) / .8) : 0);
   const ps = S.pingSite && !S.pingSite.done ? S.pingSite : null;
   if (ps && pa < S.pingLife) { // always contains the station, not dead centre, narrows as you close in
     const w = lerp(CONFIG.pingCone[0], CONFIG.pingCone[1], smooth(60, 2800, Math.hypot(ps.x - S.pos.x, ps.z - S.pos.z))), b = (bearingTo(ps) + S.pingOff * w) * Math.PI / 180;
     U.uPingCone.value.set(Math.sin(b), -Math.cos(b), Math.cos(w / 2 * Math.PI / 180)); } else U.uPingCone.value.set(0, 1, 2);
-  $('pingfill').style.width = ready * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 ? 1 : .45;
+  // debug readout for screenshots: which map, and exactly where
+  { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
+    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION}`; }
+  $('pinglbl').textContent = S.fly ? 'Q · spawn here' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : 'ping';
+  $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,180,84,.22)' : `conic-gradient(rgba(255,180,84,.35) ${ready * 360}deg, rgba(10,16,20,.3) 0)`; }
   drawCompass();
 }
@@ -1365,6 +1377,13 @@ function updateDrone(dt) {
   if (sticks.l) { f = -sticks.l.dy; r = sticks.l.dx; }
   if (sticks.r) { const c = v => Math.sign(v) * v * v; S.yaw -= c(sticks.r.dx) * CONFIG.stickLook[0] * dt; S.pitch -= c(sticks.r.dy) * CONFIG.stickLook[1] * dt; }
   if (Q.has('fly')) f = 1;
+  if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
+    S.pitch = clamp(S.pitch, -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
+    const sp = 45 * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1), P = S.fly.pos;
+    P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += hop * sp * .6 * dt;
+    const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, 900);
+    camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .33, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .33);
+    return 0; }
   S.pitch = clamp(S.pitch, -.6, .8);
   const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp);
   fwd.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
@@ -1660,7 +1679,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, LANDMARKS, HOUSE, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.15.1.
+middle number for a new build, the last number for a small fix. Current: 0.16.0.
 
 ## What's in it
 
@@ -54,7 +54,11 @@ middle number for a new build, the last number for a small fix. Current: 0.15.1.
   you've found a song the area is kept, and the title screen offers Continue or a new one.
 - The pause menu: the `II` button at top right (P or Esc on PC) freezes the world and
   offers Resume, Playlist, Debug and Settings. Debug holds the time and weather
-  controls plus jump-to-next-station, new area, and replaying the opening or ending.
+  controls plus jump-to-next-station, new area, replaying the opening or ending, and
+  a fly camera: the camera flies free through anything while he waits, and the ping
+  button becomes Spawn, which sets him down under the camera. A readout at bottom
+  right gives position, seed and version for screenshots; `?seed=…&x=…&z=…` in the
+  address starts him at that exact spot.
   Settings: light show on/off, always day, compass on/off, and Update app, which
   fetches the newest version past the phone's cache and reloads (for copies saved to
   the Home Screen). The title screen also says when a newer version is ready. Switching away from the
