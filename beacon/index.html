@@ -15,6 +15,7 @@
   #tl{left:max(18px,env(safe-area-inset-left));top:14px}
   #tl b{font-weight:600;letter-spacing:.32em;font-size:12px}
   #ver{margin-top:8px;font-size:9px;opacity:.55;letter-spacing:.18em}
+  #updveil{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#ffb454;display:none;padding:8px}
   #vveil{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:12px;font-size:10px;opacity:.55;letter-spacing:.2em}
   #pips{margin-top:7px;display:flex;gap:6px}
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
@@ -135,6 +136,7 @@
   <h1>BEACON</h1>
   <div class="go" id="go">SURVEYING&hellip;</div>
   <div id="vveil"></div>
+  <div id="updveil">a newer version is ready &middot; tap to update</div>
   <div id="fresh">leave this area and land somewhere new</div>
 </div>
 <div id="end">
@@ -165,6 +167,7 @@
     <div class="mrow tog" id="olights"><span>Light show</span><u></u></div>
     <div class="mrow tog" id="oday"><span>Always day</span><u></u></div>
     <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
+    <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mb" id="sback">Back</div></div>
 </div>
 <div id="rot">turn your phone sideways</div>
@@ -175,7 +178,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.15.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.15.1';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -1221,7 +1224,7 @@ const toggleMediaOff = () => { $('media').style.display = 'none'; };
 function refreshMenu() { for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
-hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); });
+hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
 hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
@@ -1230,6 +1233,18 @@ hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot 
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
+// ---- update: a copy saved to the phone's Home Screen keeps showing its old page. This fetches the newest files past the cache and reloads onto them. ----
+let latest = null;
+const fresh = url => fetch(url, { cache: 'reload' });   // 'reload' = skip the cache AND replace what's stored there
+async function checkUpdate() { try { const t = await (await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/const VERSION = '([^']+)'/); latest = m && m[1]; } catch (e) { latest = null; }
+  const newer = latest && latest !== VERSION; $('updinfo').textContent = latest == null ? `v${VERSION} · couldn't check` : newer ? `v${VERSION} → v${latest} ready` : `v${VERSION} · up to date`;
+  $('updbtn').classList.toggle('on', !!newer); $('updveil').style.display = newer && !S.started ? 'block' : 'none'; return newer; }
+async function updateApp() { $('updinfo').textContent = 'updating…'; persist();
+  try { await Promise.all([fresh(location.pathname), fresh('songs/beats.json')]); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  location.replace(location.pathname + '?u=' + Date.now()); }   // a new address as well, so even a stubborn cache has to fetch it
+hold($('updbtn'), () => updateApp());
+for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
+checkUpdate();
 // settings
 for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); refreshMenu(); });
 $('compass').style.display = OPT.compass ? '' : 'none';

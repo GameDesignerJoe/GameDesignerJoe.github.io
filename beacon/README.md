@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.15.0.
+middle number for a new build, the last number for a small fix. Current: 0.15.1.
 
 ## What's in it
 
@@ -55,7 +55,9 @@ middle number for a new build, the last number for a small fix. Current: 0.15.0.
 - The pause menu: the `II` button at top right (P or Esc on PC) freezes the world and
   offers Resume, Playlist, Debug and Settings. Debug holds the time and weather
   controls plus jump-to-next-station, new area, and replaying the opening or ending.
-  Settings: light show on/off, always day, compass on/off. Switching away from the
+  Settings: light show on/off, always day, compass on/off, and Update app, which
+  fetches the newest version past the phone's cache and reloads (for copies saved to
+  the Home Screen). The title screen also says when a newer version is ready. Switching away from the
   game pauses it too.
 - The collection: Playlist in the pause menu (or M) opens a list of every song found,
   across areas. Tap one to play it, or Play all.
