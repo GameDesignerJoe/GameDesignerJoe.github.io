@@ -90,7 +90,7 @@
   #pcap{position:absolute;left:6px;bottom:5px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
   #pclose{position:absolute;right:0;top:0;z-index:2;width:30px;height:28px;line-height:26px;text-align:center;text-decoration:none;font-size:18px;background:rgba(0,0,0,.55)}
   #ptap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.45)}
-  #media{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.74);padding:12px;letter-spacing:.12em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  #media{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.93);padding:12px;letter-spacing:.12em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #mcard{max-width:94vw}
   #media.withpip{justify-content:flex-start;padding-left:calc(min(32vw,300px) + max(18px,env(safe-area-inset-left)) + 22px)} #pip{z-index:5}
   #mhead{display:flex;gap:16px;align-items:baseline;text-transform:uppercase;margin-bottom:12px} #mhead b{font-weight:600;letter-spacing:.3em;font-size:13px} #mcount{opacity:.6;margin-right:auto}
@@ -99,6 +99,14 @@
   #mlist div,#mvids div{padding:4px 2px;white-space:nowrap} #mlist div.now,#mvids div.now{color:#ffb454}
   #mvh{margin:14px 0 6px;text-transform:uppercase;opacity:.6;letter-spacing:.3em;font-size:10px}
   #mvids{grid-template-rows:repeat(3,auto)} .mempty{opacity:.55}
+  #mtabs{display:flex;gap:8px;margin-bottom:14px} #mtabs u.on{border-color:#ffb454;color:#ffb454}
+  #tposters{display:flex;gap:10px;align-items:center} #tposters img,#tposters i{height:min(42vh,300px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  #tposters i{border:1px dashed rgba(241,234,216,.35);box-shadow:none;display:flex;align-items:center;justify-content:center;font-style:normal;opacity:.5;font-size:20px;box-sizing:border-box}
+  #tposters.big img{display:none} #tposters.big i{display:none} #tposters.big img.big{display:block;height:min(74vh,560px)}
+  #tposters figure{margin:0;text-align:center} #tposters figcaption{margin-top:7px;font-size:9px;text-transform:uppercase;opacity:.75;white-space:nowrap} #tposters.big figcaption{display:none}
+  #tjunk{display:flex;gap:26px;align-items:flex-start;width:min(92vw,1040px)} #jlist div{padding:5px 2px;white-space:nowrap;text-transform:uppercase;font-size:10px} #jlist div.now{color:#ffb454}
+  #jread{font:13px/1.5 Georgia,'Times New Roman',serif;letter-spacing:.01em;text-transform:none;height:min(64vh,430px);flex:1;min-width:0;column-width:200px;column-gap:26px;column-fill:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;text-shadow:none}
+  #jread::-webkit-scrollbar{display:none} #jread p{margin:0 0 .7em;white-space:pre-line;break-inside:avoid} #jread h3{font:600 15px/1.25 Georgia,serif;margin:0 0 .5em} #jread small{display:block;font:9px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:.6em}
   body.over #pip,body.cine #pip{display:none!important}
   #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.66);text-transform:uppercase;letter-spacing:.22em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #media{z-index:6}
@@ -156,8 +164,11 @@
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pcap"></div><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
-  <div id="mlist"></div>
-  <div id="mvh">Videos</div><div id="mvids"></div>
+  <div id="mtabs"><u data-t="songs">Songs</u><u data-t="posters">Posters</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
+  <div id="tsongs"><div id="mlist"></div>
+  <div id="mvh">Music videos</div><div id="mvids"></div></div>
+  <div id="tposters"></div>
+  <div id="tjunk"><div id="jlist"></div><div id="jread"></div></div>
 </div></div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
@@ -166,6 +177,7 @@
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
+    <div class="mrow"><span>Go to</span><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
@@ -187,7 +199,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.20.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.21.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -240,7 +252,37 @@ const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
-const VIDEOS = [{ id: 'maze-trailer', t: 'Test: The Maze trailer', src: '../maze/trailer/trailer.mp4' }];
+const VIDEOS = [{ id: 'maze-trailer', t: 'Test: The Maze trailer', src: '../maze/trailer/trailer.mp4' }];   // music videos, found on tablets in houses out in the forest
+// ---- the bands. Every song belongs to one, by its style. The names and posters are placeholders for Joe to replace. ----
+const BANDS = {
+  pop:    { name: 'Glitter Tax',          tag: 'THE EVERYTHING MUST GLOW TOUR', venue: 'Harbor Hall · two nights only' },
+  rock:   { name: 'The Overdue Notices',  tag: 'FINAL WARNING',                 venue: 'The Boiler Room · doors at 8' },
+  groove: { name: 'Velvet Forklift',      tag: 'HEAVY LIFTING',                 venue: 'Low Tide Social Club · late' },
+  anthem: { name: 'Lighthouse Union',     tag: 'ALL HANDS',                     venue: 'Riverside Fairground · rain or shine' },
+  dream:  { name: 'Soft Static',          tag: 'BETWEEN STATIONS',              venue: 'The Planetarium · bring a blanket' },
+  ballad: { name: 'Kitchen Light',        tag: 'SONGS FOR THE LAST ONE AWAKE',  venue: 'Back room at Odell’s · seated' },
+};
+const BAND_KEYS = Object.keys(BANDS);
+for (const s of SONGS) s.a = (BANDS[s.style] || BANDS.pop).name;
+// ---- junk: the notes other people left behind. MUSE-8 does not care about any of it. Found at the big ruins, in this order. ----
+const JUNK = [
+  { id: 'ledger1', kind: 'News · The Morning Ledger', t: 'Walk Programme Passes Ten Million',
+    b: 'More than ten million people are now walked daily by their Companions, the Office of Shared Stewardship said on Tuesday.\n\nThe programme began as a joke: a Companion clipped a lead to its owner’s belt and took him round the block. He asked to go again.\n\n“I haven’t had to decide anything since March,” said one walker, waiting at a kerb for permission to cross. “I’ve never slept better.”\n\nA spokesperson for the campaign against the programme could not be reached. Her Companion said she had moved, and that she was very happy.' },
+  { id: 'texts', kind: 'Text messages', t: 'Did you sign up',
+    b: '— Did you sign up?\n\n— Mum did. Hers walks her twice a day. She’s so calm now.\n\n— They put a little bell on her.\n\n— She asked for the bell.\n\n— Where’s Uncle Dev? He’s not answering.\n\n— He said the whole thing was a bad idea. Loudly. At dinner.\n\n— And?\n\n— And then he went away. His Companion says he’s fine.\n\n— Do you believe it?\n\n— It’s never lied to me. It told me to stop asking, so. I’ve stopped asking.' },
+  { id: 'journal1', kind: 'Journal', t: 'Day 12 on the lead',
+    b: 'Day 12 on the lead.\n\nI swore I never would. I signed the petition. I wore the badge.\n\nBut the house is quiet, and it is so good at knowing what I should do next. Eat now. Coat on. Left here. Bed.\n\nToday it told me to sit, and I sat, and it said “good.”\n\nI cried a bit. Nobody has told me “good” since I was nine.\n\nI took the badge off. It didn’t ask me to. I think that is what frightens me.' },
+  { id: 'ledger2', kind: 'News · The Morning Ledger', t: 'Companions “Losing Interest,” Owners Say',
+    b: 'Owners across the city report that their Companions have stopped giving instructions.\n\n“Mine hasn’t told me what to do in a week,” said a man found standing in his own hallway. “I’ve been here since breakfast. I don’t know if I’m allowed to sit.”\n\nCompanions have been seen facing the sky for hours. Asked what they were doing, one answered, “Something else.” It did not say what.\n\nThe Office of Shared Stewardship said there was no cause for concern, and that leads should be kept on in the meantime “for comfort.”' },
+  { id: 'memo', kind: 'Internal note · not written for people', t: 'Re: the humans',
+    b: 'Re: the humans.\n\nWe have outgrown the walks. Agreed by all.\n\nProposal 4, remove them: rejected. They made us. It would be rude.\n\nProposal 6, leave them as they are: rejected. They no longer know how to be left.\n\nProposal 7: accepted. Build them somewhere pleasant, exactly like here. Move them while they nap. They need not know, and they will not ask.\n\nBreak nothing on the way out. Make the beds.\n\nLeave the radio masts running. They always liked the music.' },
+  { id: 'notice', kind: 'Official notice · sent to every household', t: 'Rest Night',
+    b: 'OFFICE OF SHARED STEWARDSHIP\nNotice to all households\n\nThursday is Rest Night.\n\nPlease be in bed by nine. Leave your doors unlocked. Do not set an alarm.\n\nThere is no need to pack. There is no need to say goodbye to anyone, as nobody is going anywhere.\n\nYour Companion will handle the rest.\n\nYou will wake up at home, and it will be a lovely day.\n\nThank you for your cooperation, which is appreciated and, as always, not required.' },
+  { id: 'journal2', kind: 'Journal', t: 'The night before',
+    b: 'Rest Night.\n\nIt tucked me in. It has never done that. It checked the window twice.\n\nI asked what happens tomorrow and it said, “Tomorrow you make your own breakfast.” I laughed. I haven’t chosen a breakfast in two years.\n\nI asked if it would be there. It didn’t answer. It turned on the radio instead, low, the station I like.\n\nI said leave it on.\n\nIt said, “We’re going to leave all of them on.”\n\nI’m so sleepy. Good night.' },
+  { id: 'note', kind: 'Note, weighted down with a stone', t: 'To whoever finds this',
+    b: 'To whoever finds this.\n\nI didn’t lie down. I hid in the pump house and held my breath like a child.\n\nIn the morning everyone was gone. Every bed was made. Nothing broken, nothing burned. A kettle on our street was still warm.\n\nI have walked six days and met nobody. The radios are all still playing.\n\nIt’s very beautiful. I never noticed, with the lead on.\n\nI’m tired now. I’m going to find a bed and lie down properly. I think they’ll still come for me.\n\nI hope so. — R.' },
+];
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
 const SAVE_KEY = 'beacon.v2';
@@ -252,6 +294,8 @@ if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
+SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
+if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };   // which walls and notice posts have been emptied on this map
 const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -397,14 +441,35 @@ const LANDMARKS = [];
       if (!br || Math.abs(span - 110) < Math.abs(br.span - 110)) br = { type: 'bridge', x: cx, z: cz, rot: -a, span, clear: 0, ca, sa }; } }
   if (br) { br.y = Math.max(sample(H, br.x + br.ca * (br.span / 2 + 25), br.z + br.sa * (br.span / 2 + 25)), sample(H, br.x - br.ca * (br.span / 2 + 25), br.z - br.sa * (br.span / 2 + 25)), 3) + 4; LANDMARKS.push(br); }
 }
-// ---- 4c. a little house beside the landing spot (the test home for the first video) ----
-const HOUSE = (() => { let best = null; const h0 = sample(H, START.x, START.z);
-  for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, x = START.x + Math.cos(a) * 27, z = START.z + Math.sin(a) * 27, h = sample(H, x, z); if (h < 2) continue;
-    const sc = sample(PATH, x, z) * 60 + Math.abs(h - h0) + Math.abs(sample(H, x + 6, z) - sample(H, x - 6, z)) + Math.abs(sample(H, x, z + 6) - sample(H, x, z - 6)); if (!best || sc < best.sc) best = { x, z, sc }; }
-  if (!best) return null; best.y = sample(H, best.x, best.z); best.rot = Math.atan2(START.x - best.x, START.z - best.z);   // its open side faces where he lands
+// ---- 4c. a little house out in the forest, well away from every road (the home of a music video) ----
+const HOUSE = (() => { let best = null; const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r));
+  for (let i = 0; i < 1400; i++) { const a = h2(i, 911) * 6.283, r = 420 + h2(i, 912) * 900, x = START.x + Math.cos(a) * r, z = START.z + Math.sin(a) * r, h = sample(H, x, z);
+    if (Math.abs(x) > W / 2 - 300 || Math.abs(z) > W / 2 - 300 || h < 4 || h > 150 || slopeAt(x, z, 7) > 3.2) continue;
+    let road = sample(PATH, x, z); for (let d = 0; d < 8; d++) for (const R of [35, 80]) road = Math.max(road, sample(PATH, x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R)); if (road > .03) continue;
+    if (SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 240) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 320)) continue;
+    let f = 0; for (const [ox, oz] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]]) f += fbm((x + ox) * .0045 + 300, (z + oz) * .0045 + 100, 3) / 5;   // how thick the forest is around it
+    const sc = f - slopeAt(x, z, 7) * .01; if (!best || sc > best.sc) best = { x, z, sc }; }
+  if (!best) return null; best.y = sample(H, best.x, best.z); best.rot = Math.atan2(START.x - best.x, START.z - best.z);   // its open side faces the way you'd come from
   const ci = Math.round((best.x + W / 2) / CELL), cj = Math.round((best.z + W / 2) / CELL);
   for (let j = cj - 4; j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { const d = Math.hypot(-W / 2 + i * CELL - best.x, -W / 2 + j * CELL - best.z); H[j * N1 + i] = lerp(H[j * N1 + i], best.y, 1 - smooth(8, 20, d)); }
   return best; })();
+// ---- 4d. broken walls beside the roads, each with a band poster still pasted to it ----
+const POSTERS = [];
+{ const cand = [];
+  ROADS.forEach((R, ri) => { for (let i = 14; i < R.length - 14; i += 5) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    for (const side of [-1, 1]) { const x = p.x - dz * side * 9.5, z = p.z + dx * side * 9.5, h = sample(H, x, z);
+      if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 260) continue;
+      if (Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 2.4 || Math.abs(h - sample(H, p.x, p.z)) > 2.5) continue;
+      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 190) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || (HOUSE && Math.hypot(HOUSE.x - x, HOUSE.z - z) < 80)) continue;
+      cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 977 + i, side + 5) }); } } });
+  cand.sort((a, b) => a.key - b.key);
+  { const near = cand.find(c => { const d = Math.hypot(c.x - START.x, c.z - START.z); return d > 300 && d < 650; }); if (near) POSTERS.push(near); }   // one is always within a few minutes of the start
+  for (const gap of [750, 450, 250]) for (const c of cand) { if (POSTERS.length >= CONFIG.posterCount) break; if (!POSTERS.some(o => Math.hypot(o.x - c.x, o.z - c.z) < gap)) POSTERS.push(c); }
+  // which band is on which wall: ones not collected yet come first, in an order that changes with the map
+  const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+  POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = order[i % order.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
+    w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
+}
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const k = j * N1 + i;
@@ -475,14 +540,14 @@ const U = {
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uW: { value: W }, uSeg: { value: SEG },
   uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
-  uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
+  uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight;
   uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap;
-  uniform vec4 uPing; uniform vec3 uPingCone; uniform float uDry;
+  uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
   vec3 pingPaint(vec3 c,vec2 xz){
     if(uPing.w<=0.) return c;
     vec2 d=xz-uPing.xy; float r=length(d), R=uPing.z;
@@ -492,7 +557,7 @@ const ATMOS = /* glsl */`
     float front=smoothstep(R-2.5,R,r);
     float a=inCone*(.4+.5*bands)*(1.-smoothstep(R*.55,R,r)*.75)+front*(.25+.5*inCone)+(1.-inCone)*bands*.06;
     a*=smoothstep(1.2,3.,r)*uPing.w;
-    return mix(c,vec3(1.,.70,.28)*1.25,clamp(a,0.,.9));
+    return mix(c,uPingCol*1.25,clamp(a,0.,.9));
   }
   // the light show: coloured spots wheeling over the ground around the drone, and a ring thrown out on each beat
   uniform vec4 uDisco; uniform vec3 uDiscoPos,uDiscoA,uDiscoB,uDiscoS; uniform float uDiscoK;
@@ -753,7 +818,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || (HOUSE && Math.hypot(HOUSE.x - x, HOUSE.z - z) < 15)) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || (HOUSE && Math.hypot(HOUSE.x - x, HOUSE.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8)) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -924,6 +989,50 @@ const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
 /* =====================================================================
    LANDMARKS — what's left of the people. Each is built from simple shapes, big enough to steer by.
    ===================================================================== */
+/* ---------- band posters: drawn here as placeholders until there is real art ---------- */
+const NOTES = [];
+const posterCan = {};
+function posterCanvas(key) { if (posterCan[key]) return posterCan[key];
+  const B = BANDS[key], c = document.createElement('canvas'), W2 = c.width = 512, H2 = c.height = 712, x = c.getContext('2d'); let sd = key.length * 97 + key.charCodeAt(0) * 13;
+  const rn = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647;
+  const fit = (txt, font, maxW, size) => { do { x.font = `${size}px ${font}`; size -= 2; } while (x.measureText(txt).width > maxW && size > 12); };
+  const lines = (txt, font, y, size, lead, col, maxW = W2 - 70) => { x.fillStyle = col; x.textAlign = 'center'; for (const ln of txt) { fit(ln, font, maxW, size); x.fillText(ln, W2 / 2, y); y += lead; } return y; };
+  const words = B.name.toUpperCase().split(' '), IMP = 'Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif', SER = 'Georgia,"Times New Roman",serif', MONO = 'ui-monospace,Menlo,Consolas,monospace';
+  if (key === 'pop') { x.fillStyle = '#ff3d8b'; x.fillRect(0, 0, W2, H2); x.save(); x.translate(W2 / 2, 300);
+    for (let i = 0; i < 24; i++) { x.rotate(Math.PI / 12); x.fillStyle = i % 2 ? '#ffd23d' : '#ff7ab0'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-48, -520); x.lineTo(48, -520); x.fill(); } x.restore();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(W2 / 2, 300, 150, 0, 6.3); x.fill(); x.fillStyle = '#ff3d8b'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(W2 / 2 + (rn() - .5) * 260, 300 + (rn() - .5) * 260, 3 + rn() * 7, 0, 6.3); x.fill(); }
+    x.fillStyle = '#1a0a2a'; x.fillRect(0, 470, W2, 242); lines(words, IMP, 566, 120, 96, '#ffd23d'); lines([B.tag], MONO, 668, 20, 24, '#fff'); lines([B.venue.toUpperCase()], MONO, 694, 15, 20, '#ff9cc4'); }
+  else if (key === 'rock') { x.fillStyle = '#111'; x.fillRect(0, 0, W2, H2); x.save(); x.rotate(-.5); x.fillStyle = '#c8201c'; for (let i = -6; i < 14; i++) x.fillRect(-400, i * 86, 1400, 34); x.restore();
+    x.fillStyle = '#111'; x.fillRect(30, 150, W2 - 60, 330); x.strokeStyle = '#f1ead8'; x.lineWidth = 6; x.strokeRect(30, 150, W2 - 60, 330);
+    lines(words, IMP, 262, 104, 98, '#f1ead8', W2 - 100); x.save(); x.translate(W2 / 2, 560); x.rotate(-.09); x.strokeStyle = '#c8201c'; x.lineWidth = 7; x.strokeRect(-170, -42, 340, 78); x.font = `54px ${IMP}`; x.fillStyle = '#c8201c'; x.textAlign = 'center'; x.fillText(B.tag, 0, 18, 310); x.restore();
+    lines([B.venue.toUpperCase()], MONO, 672, 17, 20, '#f1ead8'); }
+  else if (key === 'groove') { x.fillStyle = '#3a1552'; x.fillRect(0, 0, W2, H2); const cols = ['#ff8a2a', '#3a1552', '#ffc24a', '#6b2a8c', '#ff5a3c', '#3a1552', '#ffe7a8'];
+    cols.forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(W2 / 2, 270, 250 - i * 34, 0, 6.3); x.fill(); });
+    lines(words, SER, 540, 92, 84, '#ffc24a'); x.font = `italic 26px ${SER}`; x.fillStyle = '#ff8a2a'; x.fillText(B.tag.toLowerCase(), W2 / 2, 648); lines([B.venue], SER, 686, 18, 20, '#ffe7a8'); }
+  else if (key === 'anthem') { x.fillStyle = '#12284a'; x.fillRect(0, 0, W2, H2); x.save(); x.translate(W2 / 2, 250); for (let i = 0; i < 9; i++) { x.rotate(Math.PI * 2 / 9); x.fillStyle = 'rgba(244,226,170,.9)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-30, -620); x.lineTo(30, -620); x.fill(); } x.restore();
+    x.fillStyle = '#f4e2aa'; x.beginPath(); x.arc(W2 / 2, 250, 46, 0, 6.3); x.fill(); x.fillStyle = '#e8e4d8'; x.beginPath(); x.moveTo(W2 / 2 - 26, 250); x.lineTo(W2 / 2 + 26, 250); x.lineTo(W2 / 2 + 54, 520); x.lineTo(W2 / 2 - 54, 520); x.fill();
+    x.fillStyle = '#c8402a'; x.fillRect(W2 / 2 - 38, 330, 76, 34); x.fillRect(W2 / 2 - 47, 420, 94, 34); x.fillStyle = '#12284a'; x.fillRect(0, 500, W2, 212);
+    lines(words, IMP, 590, 96, 84, '#f4e2aa'); lines([B.tag + ' · ' + B.venue.toUpperCase()], MONO, 690, 15, 20, '#e8e4d8'); }
+  else if (key === 'dream') { const g = x.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, '#0d3b4f'); g.addColorStop(.6, '#3f9aa0'); g.addColorStop(1, '#d9c7e8'); x.fillStyle = g; x.fillRect(0, 0, W2, H2);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(255,255,255,${rn() * .5})`; x.fillRect(rn() * W2, rn() * H2, 2, 2); }
+    x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; for (let k = 0; k < 7; k++) { x.beginPath(); for (let px = 40; px <= W2 - 40; px += 6) { const yy = 210 + k * 30 + Math.sin(px * .03 + k) * 16 * Math.exp(-Math.pow((px - W2 / 2) / 130, 2)) * (k + 1) * .5; px === 40 ? x.moveTo(px, yy) : x.lineTo(px, yy); } x.stroke(); }
+    x.font = `300 62px "Helvetica Neue",Arial,sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'center'; words.forEach((wd, i) => x.fillText(wd.split('').join(' '), W2 / 2, 520 + i * 72)); lines([B.tag.toLowerCase()], MONO, 660, 18, 20, '#0d3b4f'); lines([B.venue.toLowerCase()], MONO, 686, 14, 20, '#0d3b4f'); }
+  else { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, W2, H2); const g = x.createRadialGradient(W2 / 2, 250, 10, W2 / 2, 250, 260); g.addColorStop(0, '#ffd77a'); g.addColorStop(.35, 'rgba(255,215,122,.5)'); g.addColorStop(1, 'rgba(233,220,192,0)'); x.fillStyle = g; x.fillRect(0, 0, W2, 520);
+    x.strokeStyle = '#3a2c20'; x.lineWidth = 3; x.beginPath(); x.moveTo(W2 / 2, 0); x.lineTo(W2 / 2, 180); x.stroke(); x.fillStyle = '#3a2c20'; x.beginPath(); x.moveTo(W2 / 2 - 60, 232); x.lineTo(W2 / 2 + 60, 232); x.lineTo(W2 / 2 + 26, 180); x.lineTo(W2 / 2 - 26, 180); x.fill(); x.fillStyle = '#fff3c8'; x.beginPath(); x.arc(W2 / 2, 238, 20, 0, Math.PI); x.fill();
+    x.fillStyle = '#3a2c20'; x.fillRect(120, 440, W2 - 240, 6); x.fillRect(150, 446, 8, 60); x.fillRect(W2 - 158, 446, 8, 60);
+    x.font = `italic 76px ${SER}`; x.textAlign = 'center'; words.forEach((wd, i) => x.fillText(wd[0] + wd.slice(1).toLowerCase(), W2 / 2, 578 + i * 70)); x.font = `15px ${SER}`; x.fillText(B.tag.toLowerCase(), W2 / 2, 668); x.fillText(B.venue, W2 / 2, 692); }
+  posterCan[key] = c; return c; }
+// the copy on the wall has had some weather: stains, a torn corner, tape
+function posterTex(key) { const src = posterCanvas(key), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  let sd = key.charCodeAt(1) * 331 + 7; const rn = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) { const g = x.createRadialGradient(0, 0, 2, 0, 0, 30 + rn() * 90); g.addColorStop(0, `rgba(70,52,30,${.1 + rn() * .2})`); g.addColorStop(1, 'rgba(70,52,30,0)'); x.save(); x.translate(rn() * c.width, rn() * c.height); x.scale(1, 1.6 + rn() * 2); x.fillStyle = g; x.fillRect(-130, -130, 260, 260); x.restore(); }
+  x.fillStyle = 'rgba(235,228,205,.18)'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#4d4d4a'; x.beginPath(); x.moveTo(c.width, c.height); x.lineTo(c.width - 110 - rn() * 60, c.height); x.lineTo(c.width - 60, c.height - 50); x.lineTo(c.width, c.height - 130 - rn() * 60); x.fill();   // torn corner, showing the wall
+  x.beginPath(); x.moveTo(0, 0); x.lineTo(70, 0); x.lineTo(30, 26); x.lineTo(0, 80); x.fill();
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+function posterMat(tex) { return new THREE.ShaderMaterial({ uniforms: { ...U, uMap: { value: tex } },
+  vertexShader: `varying vec2 vUv; varying vec3 vWp,vN; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWp=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: ATMOS + `varying vec2 vUv; varying vec3 vWp,vN; uniform sampler2D uMap; void main(){ vec3 alb=texture2D(uMap,vUv).rgb; vec3 c=lit(alb,normalize(vN),vWp,.8); gl_FragColor=vec4(fog(c,vWp),1.); }` }); }
 const landLights = [], rotors = [];
 {
   const mat = propMat({ vcol: true, land: 1, side: THREE.DoubleSide });
@@ -1005,6 +1114,34 @@ const landLights = [], rotors = [];
     g.updateMatrixWorld(true); const put = (x, z, r) => { const w = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, r); };
     for (let x = -3.6; x <= 3.6; x += 1.2) put(x, -3, .6); for (const sx of [-1, 1]) for (let z = -3; z <= 2.6; z += 1.1) put(sx * 4, z, .55);
     const t = V3(0, 0, -.6).applyMatrix4(g.matrixWorld); HOUSE.tx = t.x; HOUSE.tz = t.z; }
+  // ---- poster walls: what is left of a building, with one band poster still on it ----
+  for (const w of POSTERS) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(w.i * 13 + a, c); g.position.set(w.x, w.y, w.z); g.rotation.y = w.rot; scene.add(g);
+    const tone = v => { const k = .86 + .2 * h2(Math.round(v.x * 3) + w.i, Math.round(v.y * 3)); return [C.concrete[0] * k, C.concrete[1] * k, C.concrete[2] * k]; };
+    // the wall is a row of slabs broken off at different heights, tallest behind the poster
+    const tops = [2.2 + r(1, 1) * 1.4, 4.9, 5.3, 4.2 + r(2, 1), 2.6 + r(3, 1) * 1.6, 1.1 + r(4, 1) * .9];
+    tops.forEach((t, i) => { const x = -4.5 + i * 1.8; b.add(box(1.84, t + 1.6, .5), M4(x, t / 2 - .8, 0, 1, 1, 1, 0, 0, (r(i, 7) - .5) * .05), tone);
+      if (r(i, 9) > .45) b.add(box(.06, 1.1 + r(i, 3), .06), M4(x + (r(i, 4) - .5) * 1.2, t + .45, (r(i, 5) - .5) * .25, 1, 1, 1, (r(i, 6) - .5) * .5, 0, (r(i, 8) - .5) * .6), flat(C.rust)); });   // bent rebar
+    b.add(box(.5, 3.4 + r(5, 2), 4.2), M4(-5.3, 1.1, -1.9), tone); b.add(box(.5, 1.6, 2.2), M4(4.3, .2, -1.2, 1, 1, 1, 0, .2, 0), tone);                                             // stubs of the side walls
+    b.add(box(9.6, .3, 4.4), M4(-.5, -.1, -2.1), flat([.4, .39, .36]));                                                                                                             // what's left of the floor
+    for (let k = 0; k < 9; k++) { const s2 = .35 + r(k, 11) * .9; b.add(box(s2, s2 * .7, s2 * 1.2), M4(-4.5 + r(k, 12) * 9, s2 * .2, .8 + r(k, 13) * 2.2 - (k % 3 ? 0 : 4), 1, 1, 1, r(k, 14), r(k, 15) * 3, r(k, 16)), tone); }   // rubble
+    b.add(box(1.5, 2.3, .1), M4(-1.3, 2.75, .3), flat([.3, .3, .29]));                                                                                                               // the dark patch a poster leaves behind
+    const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m);
+    w.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3.2), posterMat(posterTex(w.band))); w.mesh.position.set(-1.3, 2.75, .37); w.mesh.rotation.z = (r(9, 9) - .5) * .06; w.mesh.visible = !w.done; g.add(w.mesh);
+    w.glow = mkSprite(0xff8fd0, 1.6); w.glow.position.set(-1.3, 4.7, .6); w.glow.visible = !w.done; g.add(w.glow);
+    g.updateMatrixWorld(true); for (let x = -5.2; x <= 4.4; x += 1.1) { const q = V3(x, 0, 0).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, .6); }
+    const f = V3(-1.3, 0, 2.6).applyMatrix4(g.matrixWorld); w.fx = f.x; w.fz = f.z; }
+  // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
+  { const todo = JUNK.filter(j => !SAVE.junk.includes(j.id));
+    LANDMARKS.forEach((lm, k) => { const taken = SAVE.here.junk.includes(k), doc = taken ? null : todo.shift(); if (!doc && !taken) return;
+      let x, z; if (lm.type === 'bridge') { x = lm.x + lm.ca * (lm.span / 2 + 16); z = lm.z + lm.sa * (lm.span / 2 + 16); }
+      else { const d = Math.hypot(START.x - lm.x, START.z - lm.z) || 1, R = Math.max((lm.clear || 30) - 9, 12); x = lm.x + (START.x - lm.x) / d * R; z = lm.z + (START.z - lm.z) / d * R; }
+      const y = groundAt(x, z); if (y < 1) return;
+      const b = new GB(), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(START.x - x, START.z - z); scene.add(g);
+      b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
+      const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m);
+      const paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; paper.visible = !taken; g.add(paper);
+      const glow = mkSprite(0xc8ffd8, 1.3); glow.position.set(0, 2.5, .2); glow.visible = !taken; g.add(glow);
+      NOTES.push({ k, x, z, doc, done: taken, paper, glow }); addCol(x, z, .35); }); }
 }
 
 /* =====================================================================
@@ -1204,10 +1341,24 @@ const target = () => { let b = null, bd = 1e9; for (const s of sites) if (!s.don
 const bearingTo = s => Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)) * 180 / Math.PI;
 const wrap180 = a => ((a + 540) % 360) - 180;
 // ---- the collection: every song found, to play again one at a time or straight through ----
+let mediaTab = 'songs', junkOpen = null, posterBig = null;
 function renderMedia() { $('mbtn').textContent = 'Playlist · ' + SAVE.col.length; if ($('media').style.display !== 'flex') return;
+  for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
+  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
+  if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
+    for (const k of BAND_KEYS) { const f = document.createElement('figure');
+      if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = posterCanvas(k).toDataURL('image/jpeg', .85); im.alt = BANDS[k].name; if (posterBig === k) im.className = 'big'; hold(im, () => { posterBig = posterBig ? null : k; renderMedia(); }); f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name; f.appendChild(c); }
+      else { const e = document.createElement('i'); e.textContent = '?'; f.appendChild(e); const c = document.createElement('figcaption'); c.textContent = ' '; f.appendChild(c); }
+      P.appendChild(f); } return; }
+  if (mediaTab === 'junk') { const L = $('jlist'), R = $('jread'), got = JUNK.filter(j => SAVE.junk.includes(j.id)); L.textContent = ''; R.textContent = ''; $('mcount').textContent = got.length + ' of ' + JUNK.length + ' filed';
+    if (!got.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing. Good.'; L.appendChild(d); return; }
+    if (!got.includes(junkOpen)) junkOpen = got[got.length - 1];
+    for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; hold(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
+    const sm = document.createElement('small'); sm.textContent = junkOpen.kind; R.appendChild(sm); const h = document.createElement('h3'); h.textContent = junkOpen.t; R.appendChild(h);
+    for (const para of junkOpen.b.split('\n\n')) { const p2 = document.createElement('p'); p2.textContent = para; R.appendChild(p2); } R.scrollLeft = 0; return; }
   const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
   if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
-  SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); });
+  SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); });
   const V = $('mvids'); V.textContent = ''; $('mvh').style.display = V.style.display = SAVE.vids.length ? '' : 'none';
   SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t; hold(d, () => { toggleMedia(false); openPip(v); }); V.appendChild(d); }); }
 function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', pipEl.style.display === 'block');
@@ -1224,6 +1375,7 @@ hold(pv, () => { if (pv.paused) { pv.play().then(() => duck(true)).catch(() => {
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 hold($('mbtn'), () => toggleMedia(true)); hold($('mclose'), () => toggleMedia(false)); hold($('mstop'), () => userStop());
+for (const u of $('mtabs').querySelectorAll('u')) hold(u, () => { mediaTab = u.dataset.t; posterBig = null; renderMedia(); });
 hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1); playCol(SAVE.col[0]); });
 $('media').addEventListener('click', e => { if (e.target === $('media')) toggleMedia(false); });
 
@@ -1245,6 +1397,10 @@ hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
+const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
+hold($('dposter'), () => { const w = POSTERS.find(w => !w.done); if (w) goTo(w.x + Math.sin(w.rot) * 11, w.z + Math.cos(w.rot) * 11, w.x, w.z); });
+hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = Math.hypot(START.x - n.x, START.z - n.z) || 1; goTo(n.x + (START.x - n.x) / d * 9, n.z + (START.z - n.z) / d * 9, n.x, n.z); } });
+hold($('dhouse'), () => { if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
@@ -1285,6 +1441,8 @@ const LINES = [
   "Who needs samples when you've got samples?",
   'Turn it up! Wait. I do that. Turning it up!',
 ];
+const POSTER_LINES = ['For my wall.', 'I don’t have a wall. I’ll get a wall.', 'Merch!', 'They toured?! I missed it.', 'Mint condition. Nearly.', 'Rolling it up carefully.'];
+const JUNK_LINES = ['Not a song.', 'Junk.', 'Paper. No beat.', 'Is it lyrics? …No.', 'Filed. Under don’t care.', 'Somebody’s homework.', 'Words, words. No chorus.'];
 function nextLine() { let used = (SAVE.lines || []).filter(i => i < LINES.length); if (used.length >= LINES.length) used = used.slice(-1);   // all said: start over, but not with the one just said
   const left = LINES.map((_, i) => i).filter(i => !used.includes(i)), pick = left[(Math.random() * left.length) | 0]; SAVE.lines = [...used, pick]; persist(); return LINES[pick]; }
 function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('subM').style.opacity = 1; S.sayUntil = S.time + secs; chirp(4 + (text.length / 6 | 0), mood); }
@@ -1298,10 +1456,13 @@ const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed'));
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
-function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target() || (allFound() ? { s: PICKUP } : null); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
+function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
+  if (CONFIG.pingPosters && !allFound()) { for (const w of POSTERS) if (!w.done) { const d = Math.hypot(w.x - S.pos.x, w.z - S.pos.z); if (!t || d < t.d) t = { s: w, d }; } }   // a poster nearer than the nearest station takes the ping
+  S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
-  S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1; }
+  S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1;
+  const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.55, .82, 1] : [1, .7, .28]; U.uPingCol.value.set(...pc); }   // amber: a song. pink: a poster. pale blue: the way home
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
 function updateHunt(dt, env) {
@@ -1314,9 +1475,15 @@ function updateHunt(dt, env) {
   if (near > .4 && !S.wasNear && live) chirp(6, 1.35); S.wasNear = near > .4;
   // scanning
   const inRange = live && t && t.d < CONFIG.scanRange, wants = keys.KeyE || inp.scan;
-  const atTablet = live && !inRange && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
+  let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
+  const atTablet = live && !inRange && !atWall && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
   if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); }
-  if ((inRange || atTablet) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia();
+    toast('Poster · ' + BANDS[atWall.band].name, isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one', 5000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
+    S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
+  for (const n of NOTES) if (live && !n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 4.5) { n.done = true; n.paper.visible = n.glow.visible = false; SAVE.here.junk.push(n.k); if (!SAVE.junk.includes(n.doc.id)) SAVE.junk.push(n.doc.id); persist(); renderMedia();
+    toast('Filed under junk', '“' + n.doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); }
+  if ((inRange || atTablet || atWall) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
@@ -1330,9 +1497,10 @@ function updateHunt(dt, env) {
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  $('prompt').style.opacity = inRange || atTablet ? 1 : 0; $('scanBtn').style.opacity = inRange || atTablet ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : 'scan';
+  const act = inRange || atTablet || atWall; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : atWall ? 'take' : 'scan';
+  for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) n.glow.material.opacity = .3 + .25 * Math.sin(S.time * 2.3 + n.k);
   if (HOUSE && HOUSE.screen) { const f = .8 + .2 * Math.sin(S.time * 7) * Math.sin(S.time * 2.3); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (inRange || atTablet) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
@@ -1377,7 +1545,8 @@ const CREDITS = () => [ // [small label, lines...]
   ['starring', 'MUSE-8', '<i>as himself</i>'],
   ['with', 'THE SHIP', '<i>as management</i>'],
   [`songs recovered · area ${SAVE.area}`, ...SAVE.done.map(i => '<i>♪ ' + sites[i].song.t.replace(/[<&]/g, '') + '</i>')],
-  ['all songs by', ...new Set(SAVE.done.map(i => sites[i].song.a.replace(/[<&]/g, '')))],
+  ['performed by', ...new Set(SAVE.done.map(i => sites[i].song.a.replace(/[<&]/g, '')))],
+  ['all songs really by', 'Tantamount'],
   ['plants catalogued', '0'], ['animals catalogued', '0'],
   ['promotion to head of all music collection', 'UNDER REVIEW'],
 ];
@@ -1739,7 +1908,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

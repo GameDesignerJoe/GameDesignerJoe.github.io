@@ -63,6 +63,8 @@ export default {
   sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
+  posterCount: 5,           // broken walls with a band poster on them, per map, set beside the roads
+  pingPosters: true,        // ping also points at the nearest uncollected poster (pink paint) when it is closer than the nearest station (amber paint)
   // ping and upgrades
   pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
   pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Duration upgrades

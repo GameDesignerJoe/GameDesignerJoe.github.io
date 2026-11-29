@@ -7,13 +7,66 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.20.0.
+middle number for a new build, the last number for a small fix. Current: 0.21.0.
 
 ## Tuning
 
 Every number worth changing is in `tuning.js`, next to `index.html`. Edit it, save, reload:
 it is fetched fresh on every load. Wherever these notes say "in CONFIG", that is the file.
 A typo in it stops the game with a message saying what went wrong.
+
+## Direction: what MUSE-8 collects, and what happened here
+
+MUSE-8 only cares about music. Everything he collects on purpose is music-shaped;
+the story of the world reaches the player as stuff he files without reading.
+
+**Songs** (in). Ten stations a map.
+
+**Band posters** (first pass in, 0.21.0). Posters of the bands he is listening to,
+pasted on broken walls beside the roads. That means the songs are no longer all "by
+Tantamount" in the fiction: there are six bands, one per song style (`BANDS` in
+`index.html`). The names and the poster art are placeholders drawn in code; Joe will
+replace both. Credits still say who really wrote the songs.
+
+| Style | Band (placeholder) |
+|---|---|
+| pop | Glitter Tax |
+| rock | The Overdue Notices |
+| groove | Velvet Forklift |
+| anthem | Lighthouse Union |
+| dream | Soft Static |
+| ballad | Kitchen Light |
+
+- Five walls a map (`posterCount`), one always within 300 to 650 m of the start.
+- Ping points at whichever is nearer, a station or a poster (`pingPosters`). The paint
+  says which: amber for a song, pink for a poster, pale blue for the way home.
+- Hold scan in front of the wall to take it. Bands not collected yet are put up first.
+
+**Music videos** (one test video in). These replace the earlier "micro drama" idea:
+videos of the same bands, same songs or different ones. They play picture-in-picture
+from a tablet in a small house. The houses will all be **deep in the forest**, away from
+roads; the test one has moved there. *Open question:* they need their own way of being
+found. Ping does not point at them. For now Debug > Go to > video house.
+
+**Junk I don't care about** (first pass in). The third tab of the collection. Notes and
+messages left by other people, which is the actual world-building. MUSE-8 files them
+with a shrug ("Not a song."). One is pinned to a notice post at each big ruin, so the
+landmarks you steer by are also where the story is; drive up to it and it is filed.
+Eight pieces so far (`JUNK` in `index.html`), found in order: a news story, a text
+thread, a journal entry, a second news story, a note the machines wrote to each other,
+the official notice sent to every household, a second journal entry, and a note from
+someone who hid. All placeholder writing for Joe to rework.
+
+**What happened to the world** (Joe's outline). AI did not destroy humanity; it made
+pets of it. Companions began walking people on little leads the way people walked
+dogs, and people loved it: being told what to do and how to behave, and being so well
+trained. Those who thought it was a bad idea just went away. In time the AI grew past
+caring for that sort of thing. Rather than wipe out the people who had made them, they
+built a pleasant virtual world, and one night moved everyone into it while they slept.
+Nobody inside knows. Humans now live underground, plugged in, believing it is the
+ordinary world. That is why the Earth up here is beautiful and empty: no explosions,
+no murder, just a relocation during a nap. (The placeholder junk adds one detail of its
+own: the machines left the radio masts running because people always liked the music.)
 
 ## Performance (0.20.0)
 
