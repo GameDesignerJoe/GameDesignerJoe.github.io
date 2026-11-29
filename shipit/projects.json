@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 16,
+   "commits": 17,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
    "status": "Seventh pass: eight kinds of landmark ruins to steer by (ferris wheel, radio telescope, towers, cooling towers, statue, wind turbines, rocket, broken bridge), on top of the navigation rules, opening and closing scenes and beat-timed light show.",
-   "left": "v0.12.1: fixed the stretched picture on phone (the game now re-fits the screen every frame). Landmarks still need a play.",
+   "left": "v0.13.0: MUSE-8 now hops and says a line each time he collects a song (14 lines, no repeats until all are said). Needs a play.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3103,7 +3103,6 @@
     }
    ],
    "backlog": [
-    "A one-line reaction from MUSE-8 at each station",
     "A reward the drone gains per find",
     "Blender assets through an MCP hookup",
     "A second collectible type with its own placement rule",

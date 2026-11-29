@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.12.1.
+middle number for a new build, the last number for a small fix. Current: 0.13.0.
 
 ## What's in it
 
@@ -31,7 +31,8 @@ middle number for a new build, the last number for a small fix. Current: 0.12.1.
 - The hunt: ten radio stations, each still broadcasting one song. Ping paints a cone
   on the ground that travels with the drone, pointing roughly at the nearest one; the cone narrows
   as you get closer. Its song starts to bleed through as thin radio from about 340 m, and each mast
-  carries three red lights you can see from up to a kilometre in clear weather. Hold to scan and the song plays.
+  carries three red lights you can see from up to a kilometre in clear weather. Hold to scan and the song plays; he hops three times and says a line. The lines
+  are the `LINES` list in the code: one at random, none repeated until all are said.
 - Ping has a recharge and the paint only lasts a few seconds. Each song found upgrades
   one, then the other, back and forth (`pingCooldown` and `pingShow` in CONFIG).
 - Find all ten and the closing scene plays: the ship comes back, he explains himself,
@@ -112,7 +113,7 @@ how it plays.
 | 2 | Discoverability | Strong | Ping cone, then the song bleeding through as radio, then the red lights. |
 | 3 | Fictional justification | Good | Stations still broadcasting on a lost Earth, and a drone who wants what they're playing. |
 | 4 | World building | Weak | Songs play, but they don't yet tell you anything about who lived here. |
-| 5 | Character attachment | Half | The opening and closing sell why MUSE-8 cares. Nothing in between does. |
+| 5 | Character attachment | Better | The opening and closing sell why MUSE-8 cares, and since v0.13.0 he reacts at every find with a line and a hop. The lines aren't yet about the particular song. |
 | 6 | Fun, skillful mechanic | Half | Finding is skillful. Collecting is holding a button. |
 | 7 | Appropriate reward | Good | The song and light show, plus a better ping. |
 | 8 | Responsible quantity | Unproven | Ten per area, but they're now 1.5-2 km apart. |

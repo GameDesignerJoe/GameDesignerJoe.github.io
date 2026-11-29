@@ -129,7 +129,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.12.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.13.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -970,7 +970,7 @@ drawPips();
    ===================================================================== */
 const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORLD.hour, hourTo: null,
   wx: { ...(CONFIG.weather[Q.get('w') || WORLD.wx]) }, wxName: Q.get('w') || WORLD.wx, wxAuto: !Q.has('w'), wxTimer: 60,
-  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
+  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, sayUntil: 0, hops: [], over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
   cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, ringA: 0, hue: .55, show: 0, tre: 0,
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
@@ -1111,6 +1111,26 @@ function updateSky(dt) {
 const target = () => { let b = null, bd = 1e9; for (const s of sites) if (!s.done) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z); if (d < bd) { bd = d; b = s; } } return b && { s: b, d: bd }; };
 const bearingTo = s => Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)) * 180 / Math.PI;
 const wrap180 = a => ((a + 540) % 360) - 180;
+// ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----
+const LINES = [
+  'Yes!',
+  'I love this song!',
+  'Time to turn it up.',
+  'Traveling tunes engaged.',
+  "Oh, this one's a keeper.",
+  'Plants could never.',
+  'Adding it to the collection!',
+  'Listen to that. Just listen.',
+  'The ship is going to love this.',
+  'Now THAT is a specimen.',
+  'Catalogued under: excellent.',
+  'This is why I came here.',
+  "Who needs samples when you've got samples?",
+  'Turn it up! Wait. I do that. Turning it up!',
+];
+function nextLine() { let used = (SAVE.lines || []).filter(i => i < LINES.length); if (used.length >= LINES.length) used = used.slice(-1);   // all said: start over, but not with the one just said
+  const left = LINES.map((_, i) => i).filter(i => !used.includes(i)), pick = left[(Math.random() * left.length) | 0]; SAVE.lines = [...used, pick]; persist(); return LINES[pick]; }
+function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('subM').style.opacity = 1; S.sayUntil = S.time + secs; chirp(4 + (text.length / 6 | 0), mood); }
 // every song found upgrades the ping, alternating: 1st recharge, 2nd linger, 3rd recharge...
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const pingCd = () => pick(CONFIG.pingCooldown, Math.ceil(SAVE.done.length / 2));
@@ -1135,7 +1155,8 @@ function updateHunt(dt, env) {
   if (S.scan >= 1 && t) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); persist(); drawPips();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them` : `song ${n} of ${sites.length} · ping ${n % 2 ? 'recharges faster' : 'lingers longer'}`, 7000);
-    S.spin = 1; chirp(7, 1.5); startPlay(t.s); if (all) S.allT = S.time; }
+    S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
+    S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
   if (live && SAVE.done.length >= sites.length && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro();
   $('prompt').style.opacity = inRange ? 1 : 0; $('scanBtn').style.opacity = inRange ? 1 : 0;
   if (inRange) { $('ptxt').textContent = TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
@@ -1451,10 +1472,11 @@ function frame(now) {
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
     if (S.drop <= 0) { ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); } }
   if (S.started && !S.over && !S.cine && (S.chirpT -= dt) < 0) { chirp(); S.chirpT = 8 + Math.random() * 15; }
+  if (S.sayUntil && S.time > S.sayUntil && !S.cine) { S.sayUntil = 0; $('subM').style.opacity = 0; }
+  if (S.hops.length && S.time >= S.hops[0]) { S.hops.shift(); S.vy = 8.5; }   // a queued excited hop
   if (S.started && !S.over && !S.cine && S.drop <= 0) {
     // his first words, every time play begins
-    if (S.said == null) { S.said = S.time; $('subM').textContent = "Let's go find some music!"; $('subM').style.opacity = 1; chirp(6, 1.25); }
-    else if (S.said > 0 && S.time - S.said > 3.4) { S.said = -1; $('subM').style.opacity = 0; }
+    if (S.said == null) { S.said = 1; say("Let's go find some music!"); }
     // the controls hint: only if you've sat still for four seconds, only the first time you ever play, then never again
     if (!SAVE.hint) { if (S.yaw0 == null) { S.yaw0 = S.yaw; S.idle = 0; }
       const moved = !!sticks.l || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD, looked = !!sticks.r || S.yaw !== S.yaw0;
