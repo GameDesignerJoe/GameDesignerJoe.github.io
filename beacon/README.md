@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.27.1. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.28.0. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -54,13 +54,21 @@ replace both. Credits still say who really wrote the songs.
 - Hold scan in front of the wall to take it. Bands not collected yet are put up first.
 - `pingPosters: true` in `tuning.js` puts them back on the ping (pink paint) if wanted.
 
-**Music videos** (one test video in). These replace the earlier "micro drama" idea:
-videos of the same bands, same songs or different ones. They play picture-in-picture
-from a tablet in a small house. The houses will all be **deep in the forest**, away from
-roads; the test one has moved there. Ping does not point at them and they are not on
-the poster map. The way to find one: at night every light in it is on, with a warm
-glow above the trees you can see from `houseGlowDist` (1.6 km). Debug > Go to > video
-house still jumps there.
+**Music videos** (in, 0.28.0). These replace the earlier "micro drama" idea. They are
+Joe's own videos on YouTube (playlist "Songs I Wrote"; the 19 distinct ones are listed in
+`VIDEOS` in `index.html`, each tied to its song so it gets the right band). They play in
+YouTube's player, in the corner window; the ⤢ button or the title bar takes it full
+screen. Needs a connection.
+
+- Seven houses a map (`houseCount`), deep in the forest and at least 450 m apart, one
+  within about a kilometre of the start. Each has a tablet with one video.
+- A map never offers the video of a song its own radio masts are playing, so a video
+  always adds something new. Videos not seen yet come first.
+- Ping does not point at houses and they are not on the poster map. At night every
+  light in a house is on, with a glow above the trees visible from `houseGlowDist`
+  (1.6 km). The lights turn right down as he comes in (`houseDim`), and once its video
+  has been watched they go out for good on that map.
+- Debug > Go to > video house jumps to the next unwatched one.
 
 **Junk I don't care about** (first pass in). The third tab of the collection. Notes and
 messages left by other people, which is the actual world-building. MUSE-8 files them

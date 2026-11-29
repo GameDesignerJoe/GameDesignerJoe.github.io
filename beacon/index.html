@@ -92,7 +92,9 @@
   #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #pip{position:fixed;left:max(18px,env(safe-area-inset-left));top:76px;width:min(32vw,300px);display:none;border:1px solid rgba(241,234,216,.55);background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-  #pip video{display:block;width:100%}
+  #pip video{display:block;width:100%} #pyt{display:none;width:100%;aspect-ratio:16/9;background:#000} #pyt iframe{width:100%;height:100%;display:block;border:0} #pip.yt video{display:none} #pip.yt #pyt{display:block}
+  #pfull{position:absolute;right:32px;top:0;z-index:2;width:30px;height:28px;line-height:27px;text-align:center;text-decoration:none;font-size:15px;background:rgba(0,0,0,.55)} #pcap{padding:5px 8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pip.big #pyt{height:100%;aspect-ratio:auto} #pip.big #pfull{right:calc(max(14px,env(safe-area-inset-right)) + 54px);top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;line-height:40px;font-size:22px}
   #pip.big{left:0;top:0;width:100%;height:100%;border:0;box-shadow:none;z-index:40;display:none;align-items:center;justify-content:center} #pip.big video{width:100%;height:100%;object-fit:contain}
   #pip.big #pclose{right:max(14px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;line-height:40px;font-size:26px} #pip.big #pcap{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;opacity:.6}
   #pcap{position:absolute;left:6px;bottom:5px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
@@ -190,7 +192,7 @@
 </div>
 <div id="pin"><canvas id="pinc"></canvas></div>
 <div id="pinbig"><img id="pinimg" alt=""><u>tap to close &middot; pinch to zoom</u></div>
-<div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pcap"></div><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
+<div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
   <div id="mtabs"><u data-t="songs">Songs</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
@@ -228,7 +230,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.27.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.28.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -281,7 +283,29 @@ const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
-const VIDEOS = [{ id: 'maze-trailer', t: 'Test: The Maze trailer', src: '../maze/trailer/trailer.mp4' }];   // music videos, found on tablets in houses out in the forest
+// music videos, on YouTube (Joe's playlist "Songs I Wrote"). Each is found on a tablet in a house out in the forest. `song` is the SONGS title it is a video of,
+// which is how it gets its band and how a map avoids handing you the video of a song its own radio masts are playing. Two repeats in the playlist are left out.
+const VIDEOS = [
+  { id: "LEffe8vwaHM", yt: "LEffe8vwaHM", t: "Poetries", song: "Poetries" },
+  { id: "QEavZ4jQKMs", yt: "QEavZ4jQKMs", t: "Machine of Me", song: "Machine of Me" },
+  { id: "2kKnBHAtSzI", yt: "2kKnBHAtSzI", t: "Designosaur", song: "Designosaur" },
+  { id: "hwrbnl36cbA", yt: "hwrbnl36cbA", t: "We Get To Choose", song: "We Get To Choose" },
+  { id: "FeTOVeoydwQ", yt: "FeTOVeoydwQ", t: "Ghost Upon My Skin", song: "Ghost Upon My Skin" },
+  { id: "w6qffJP5VDs", yt: "w6qffJP5VDs", t: "Nobody’s Kid Tonight", song: "Nobody’s Kid Tonight" },
+  { id: "RSUsKMzdVYc", yt: "RSUsKMzdVYc", t: "The Offering", song: "The Offering" },
+  { id: "GpBMK8HtBMA", yt: "GpBMK8HtBMA", t: "Chameleon", song: "Chameleon" },
+  { id: "5Owon0YmUvo", yt: "5Owon0YmUvo", t: "Just Wait", song: "Just Wait" },
+  { id: "g45pXSi1c8U", yt: "g45pXSi1c8U", t: "Fand’s Lament", song: "Fand’s Lament" },
+  { id: "sbij7oVfnuI", yt: "sbij7oVfnuI", t: "I've Never Been Here", song: "I've Never Been Here" },
+  { id: "NrdDW0oF_dI", yt: "NrdDW0oF_dI", t: "Black Seed", song: "Black Seed" },
+  { id: "9Gls5C8BtyM", yt: "9Gls5C8BtyM", t: "When We Wreck", song: "When We Wreck" },
+  { id: "zrZyTUg1cz8", yt: "zrZyTUg1cz8", t: "Show Me That Dad Bod", song: "Show Me That Dad Bod" },
+  { id: "eBPtnNwwWk4", yt: "eBPtnNwwWk4", t: "Crunchyroll & Pho", song: "Crunchyroll & Pho" },
+  { id: "qZy-gGmr3Lo", yt: "qZy-gGmr3Lo", t: "Whiskey Dictator", song: "Whiskey Dictator" },
+  { id: "wQnX-zr7tCw", yt: "wQnX-zr7tCw", t: "Dear Mr. Coulton", song: "Dear Mr. Coulton" },
+  { id: "xUYpAr7Os6c", yt: "xUYpAr7Os6c", t: "The Money’s Great", song: "The Money’s Great" },
+  { id: "eQzMq-torho", yt: "eQzMq-torho", t: "Red Button", style: 'rock' },
+];
 // ---- the bands. Every song belongs to one, by its style. The names and posters are placeholders for Joe to replace. ----
 const BANDS = {
   pop:    { name: 'Glitter Tax',          tag: 'THE EVERYTHING MUST GLOW TOUR', venue: 'Harbor Hall · two nights only' },
@@ -293,6 +317,7 @@ const BANDS = {
 };
 const BAND_KEYS = Object.keys(BANDS);
 for (const s of SONGS) s.a = (BANDS[s.style] || BANDS.pop).name;
+for (const v of VIDEOS) { const sg = SONGS.find(q => q.t === v.song); v.si = sg ? SONGS.indexOf(sg) : -1; v.style = sg ? sg.style : v.style; v.a = (BANDS[v.style] || BANDS.pop).name; }
 // ---- junk: the notes other people left behind. MUSE-8 does not care about any of it.
 //      They are found in THIS order, whichever ruin you visit first: every notice post hands over the next one you don't have. The last is the reveal. ----
 const JUNK = [
@@ -326,7 +351,7 @@ SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, 
 SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
-SAVE.here.seen = SAVE.here.seen || [];   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
+SAVE.here.seen = SAVE.here.seen || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
 const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -473,17 +498,22 @@ const LANDMARKS = [];
   if (br) { br.y = Math.max(sample(H, br.x + br.ca * (br.span / 2 + 25), br.z + br.sa * (br.span / 2 + 25)), sample(H, br.x - br.ca * (br.span / 2 + 25), br.z - br.sa * (br.span / 2 + 25)), 3) + 4; LANDMARKS.push(br); }
 }
 // ---- 4c. a little house out in the forest, well away from every road (the home of a music video) ----
-const HOUSE = (() => { let best = null; const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r));
-  for (let i = 0; i < 1400; i++) { const a = h2(i, 911) * 6.283, r = 420 + h2(i, 912) * 900, x = START.x + Math.cos(a) * r, z = START.z + Math.sin(a) * r, h = sample(H, x, z);
-    if (Math.abs(x) > W / 2 - 300 || Math.abs(z) > W / 2 - 300 || h < 4 || h > 150 || slopeAt(x, z, 7) > 3.2) continue;
+const HOUSES = [];
+{ const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r)), cand = [];
+  for (let i = 0; i < 6000; i++) { const x = (h2(i, 911) - .5) * (W - 900), z = (h2(i, 912) - .5) * (W - 900), h = sample(H, x, z), ds = Math.hypot(x - START.x, z - START.z);
+    if (ds < 380 || h < 4 || h > 150 || slopeAt(x, z, 7) > 3.2) continue;
     let road = sample(PATH, x, z); for (let d = 0; d < 8; d++) for (const R of [35, 80]) road = Math.max(road, sample(PATH, x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R)); if (road > .03) continue;
-    if (SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 240) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 320)) continue;
+    if (SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 240) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 200)) continue;
     let f = 0; for (const [ox, oz] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]]) f += fbm((x + ox) * .0045 + 300, (z + oz) * .0045 + 100, 3) / 5;   // how thick the forest is around it
-    const sc = f - slopeAt(x, z, 7) * .01; if (!best || sc > best.sc) best = { x, z, sc }; }
-  if (!best) return null; best.y = sample(H, best.x, best.z); best.rot = Math.atan2(START.x - best.x, START.z - best.z);   // its open side faces the way you'd come from
-  const ci = Math.round((best.x + W / 2) / CELL), cj = Math.round((best.z + W / 2) / CELL);
-  for (let j = cj - 4; j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { const d = Math.hypot(-W / 2 + i * CELL - best.x, -W / 2 + j * CELL - best.z); H[j * N1 + i] = lerp(H[j * N1 + i], best.y, 1 - smooth(8, 20, d)); }
-  return best; })();
+    if (f < WORLD.forest) continue; cand.push({ x, z, ds, sc: f - slopeAt(x, z, 7) * .01 }); }
+  // the first is the best spot within a kilometre or so of the landing; the rest go wherever is deepest in the trees and far from the others
+  const near = cand.filter(c => c.ds < 1300).sort((a, b) => b.sc - a.sc)[0] || cand[0]; if (near) HOUSES.push(near);
+  cand.sort((a, b) => b.sc - a.sc);
+  for (const gap of [900, 650, 450]) for (const c of cand) { if (HOUSES.length >= CONFIG.houseCount) break; if (!HOUSES.some(o => Math.hypot(o.x - c.x, o.z - c.z) < gap)) HOUSES.push(c); }
+  HOUSES.forEach((hs, k) => { hs.k = k; hs.done = SAVE.here.vids.includes(k); hs.y = sample(H, hs.x, hs.z); hs.rot = Math.atan2(START.x - hs.x, START.z - hs.z);   // its open side faces the way you'd come from
+    const ci = Math.round((hs.x + W / 2) / CELL), cj = Math.round((hs.z + W / 2) / CELL);
+    for (let j = cj - 4; j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { const d = Math.hypot(-W / 2 + i * CELL - hs.x, -W / 2 + j * CELL - hs.z); H[j * N1 + i] = lerp(H[j * N1 + i], hs.y, 1 - smooth(8, 20, d)); } });
+}
 // ---- 4d. broken walls beside the roads, each with a band poster still pasted to it ----
 const POSTERS = [];
 { const cand = [];
@@ -491,7 +521,7 @@ const POSTERS = [];
     for (const side of [-1, 1]) { const x = p.x - dz * side * 9.5, z = p.z + dx * side * 9.5, h = sample(H, x, z);
       if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 260) continue;
       if (Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 2.4 || Math.abs(h - sample(H, p.x, p.z)) > 2.5) continue;
-      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 190) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || (HOUSE && Math.hypot(HOUSE.x - x, HOUSE.z - z) < 80)) continue;
+      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 190) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80)) continue;
       cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 977 + i, side + 5) }); } } });
   cand.sort((a, b) => a.key - b.key);
   { const near = cand.find(c => { const d = Math.hypot(c.x - START.x, c.z - START.z); return d > 300 && d < 650; }); if (near) POSTERS.push(near); }   // one is always within a few minutes of the start
@@ -511,7 +541,7 @@ for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const l = Math.hypot(hx, 2 * CELL, hz); NRM[k * 3] = hx / l; NRM[k * 3 + 1] = 2 * CELL / l; NRM[k * 3 + 2] = hz / l;
   const h = H[k], slope = 1 - NRM[k * 3 + 1];
   MASK[k] = (1 - smooth(.16, .32, slope)) * smooth(.9, 2.4, h) * (1 - smooth(150, 185, h)) * (1 - PATH[k]);
-  if (HOUSE && Math.hypot(-W / 2 + i * CELL - HOUSE.x, -W / 2 + j * CELL - HOUSE.z) < 8.5) MASK[k] = 0;   // no grass through the floor
+  if (HOUSES.some(o => Math.hypot(-W / 2 + i * CELL - o.x, -W / 2 + j * CELL - o.z) < 8.5)) MASK[k] = 0;   // no grass through the floor
 }
 function sample(arr, x, z, stride = 1, off = 0) {
   const fx = clamp((x + W / 2) / CELL, 0, SEG - .001), fz = clamp((z + W / 2) / CELL, 0, SEG - .001);
@@ -862,7 +892,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || (HOUSE && Math.hypot(HOUSE.x - x, HOUSE.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8)) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8)) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -1210,7 +1240,7 @@ const landLights = [], rotors = [];
     for (const [lx, lz] of d.col || []) { const w = V3(lx, 0, lz).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, d.cr || 4); }
     for (const [x, y, z] of d.spin || []) { const r = new THREE.Mesh(d.rotor, mat); r.position.set(x, y, z); r.rotation.z = rnd() * 6; r.frustumCulled = false; g.add(r); rotors.push(r); }
     const sp = mkSprite(0xfff0cf, 6), lp = V3(...(d.lightAt || [0, d.top + 2, 0])).applyMatrix4(g.matrixWorld); sp.position.copy(lp); scene.add(sp); landLights.push(sp); lm.top = lp.y; }
-  if (HOUSE) { // three walls, a roof, and a table with a tablet still glowing on it
+  for (const HOUSE of HOUSES) { // three walls, a roof, and a table with a tablet still glowing on it
     const b = new GB(), wood = [.42, .3, .2], g = new THREE.Group(); g.position.set(HOUSE.x, HOUSE.y, HOUSE.z); g.rotation.y = HOUSE.rot; scene.add(g);
     b.add(box(8.8, .5, 6.8), M4(0, -.05, 0), flat([.36, .33, .3])); b.add(box(8, 4.2, .3), M4(0, 2.1, -3), flat(wood)); for (const sx of [-1, 1]) { b.add(box(.3, 4.2, 6), M4(sx * 4, 2.1, 0), flat(wood)); b.add(box(5.4, .25, 7.6), M4(sx * 2.2, 5.6, 0, 1, 1, 1, 0, 0, -sx * .6), flat([.3, .17, .13])); }
     b.add(box(1.9, .12, 1.05), M4(0, 1.0, -1.7), flat([.5, .38, .26])); for (const [x, z] of [[-.8, -2.1], [.8, -2.1], [-.8, -1.3], [.8, -1.3]]) b.add(box(.1, 1, .1), M4(x, .5, z), flat([.3, .22, .15]));
@@ -1288,11 +1318,16 @@ SAVE.done = SAVE.done.filter(i => i < sites.length);
   const spare = SONGS.map((_, i) => i).filter(i => !SONGS[i].off && !SAVE.songs.includes(i) && !SAVE.heard.includes(i));
   SAVE.songs = SAVE.songs.map((si, i) => SONGS[si] && !(SONGS[si].off && !SAVE.done.includes(i)) ? si : (spare.length ? spare.splice((Math.random() * spare.length) | 0, 1)[0] : si)); persist(); }
 sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
+// which video is in which house, decided once per map: never the video of a song this map's masts are playing (so a video always adds to the collection), and ones not seen yet first
+{ if (!SAVE.here.hv || SAVE.here.hv.length !== HOUSES.length || SAVE.here.hv.some(id => !VIDEOS.some(v => v.id === id))) { const playing = new Set(SAVE.songs);
+    const order = VIDEOS.map(v => [v, (playing.has(v.si) ? 100 : 0) + (SAVE.vids.includes(v.id) ? 10 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+    SAVE.here.hv = HOUSES.map((_, k) => order[k % order.length].id); persist(); }
+  HOUSES.forEach((hs, k) => { hs.video = VIDEOS.find(v => v.id === SAVE.here.hv[k]); }); }
 /* The counters under the title. Nothing shows all the time: each kind of thing takes its turn at the start and whenever he stands still for a
    few seconds, and the one you just collected stays up for half a minute. */
 const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.length, sites.length] },
   posters: { label: 'Posters', col: '#ff8fd0', n: () => [POSTERS.filter(w => w.done).length, POSTERS.length] },
-  videos: { label: 'Videos', col: '#8fd0ff', n: () => [SAVE.here.vid ? 1 : 0, HOUSE ? 1 : 0] },
+  videos: { label: 'Videos', col: '#8fd0ff', n: () => [HOUSES.filter(o => o.done).length, HOUSES.length] },
   junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
 const PIP_ORDER = ['songs', 'posters', 'videos', 'junk'];
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
@@ -1502,7 +1537,7 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
     for (const para of junkOpen.b.split('\n\n')) { const p2 = document.createElement('p'); p2.textContent = para; R.appendChild(p2); } R.scrollLeft = 0; return; }
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
-    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t; hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
+    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
   const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
   if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
   SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); }); }
@@ -1511,12 +1546,29 @@ function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started 
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
 const pipEl = $('pip'), pv = $('pv');
 const duck = on => { if (A.out) ramp(A.out.gain, on ? .3 : .9, .4); };   // everything else goes quiet under a video
+// YouTube videos play in YouTube's own player, loaded the first time it is needed. A video kept as a file in the repo (v.src) still works too.
+const YTP = { ready: null, player: null, want: null };
+function ytLoad() { if (YTP.ready) return YTP.ready; YTP.ready = new Promise((res, rej) => { if (window.YT && window.YT.Player) return res();
+    window.onYouTubeIframeAPIReady = () => res(); const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => { YTP.ready = null; rej(new Error('offline')); }; document.head.appendChild(sc); setTimeout(() => rej(new Error('slow')), 12000); });
+  YTP.ready.catch(() => { YTP.ready = null; }); return YTP.ready; }
+function ytPlay(v) { YTP.want = v.yt; $('ptap').style.display = 'none';
+  ytLoad().then(() => { if (YTP.want !== v.yt) return;
+    if (YTP.player && YTP.player.loadVideoById) { YTP.player.loadVideoById(v.yt); return; }
+    YTP.player = new YT.Player('pytp', { videoId: v.yt, width: '100%', height: '100%', playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 },
+      events: { onReady: e => { try { e.target.playVideo(); } catch (x) {} }, onStateChange: e => { if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
+        onError: () => { $('pcap').textContent = 'YouTube would not play this one'; } } }); })
+    .catch(() => { $('pcap').textContent = 'Can’t reach YouTube right now'; }); }
 function openPip(v) { if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
-  if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } $('pcap').textContent = v.t; pipEl.style.display = 'block'; $('pin').style.display = 'none'; pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
+  $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = pipEl.classList.contains('big') ? 'flex' : 'block'; $('pin').style.display = 'none';
+  if (v.yt) { pv.pause(); ytPlay(v); return; }
+  if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
-function closePip() { pv.pause(); pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); refreshPin(); }
-hold($('pclose'), () => closePip());
-hold(pv, () => { const big = pipEl.classList.toggle('big'); pipEl.style.display = big ? 'flex' : 'block'; if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });   // tap the video: full screen. Tap again: back to the corner
+const pipPause = on => { try { if (pipEl.classList.contains('yt')) { if (YTP.player && YTP.player.pauseVideo) on ? YTP.player.pauseVideo() : YTP.player.playVideo(); } else on ? pv.pause() : pv.play().catch(() => {}); } catch (e) {} };
+const pipPlaying = () => { try { return pipEl.classList.contains('yt') ? !!(YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === 1) : !pv.paused; } catch (e) { return false; } };
+function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); refreshPin(); }
+const pipBig = () => { const big = pipEl.classList.toggle('big'); pipEl.style.display = big ? 'flex' : 'block'; };   // full screen and back. YouTube's player keeps its own taps, so there is a button for it as well
+hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
+hold(pv, () => { pipBig(); if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // the note button (and M) goes straight to the media page, and closing it goes straight back to the game
@@ -1552,8 +1604,8 @@ $('media').addEventListener('click', e => { if (e.target === $('media')) toggleM
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); };
 function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paused = on; document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
-    if (A.el) A.el.pause(); if (!pv.paused) { pv.pause(); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
-  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pv.play().catch(() => {}); } if (!TOUCH) gl.requestPointerLock?.(); last = performance.now(); } }
+    if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
+  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } if (!TOUCH) gl.requestPointerLock?.(); last = performance.now(); } }
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
@@ -1572,7 +1624,7 @@ hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot 
 const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
 hold($('dposter'), () => { const w = POSTERS.find(w => !w.done); if (w) goTo(w.x + Math.sin(w.rot) * 11, w.z + Math.cos(w.rot) * 11, w.x, w.z); });
 hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = Math.hypot(START.x - n.x, START.z - n.z) || 1; goTo(n.x + (START.x - n.x) / d * 9, n.z + (START.z - n.z) / d * 9, n.x, n.z); } });
-hold($('dhouse'), () => { if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
+hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
@@ -1649,8 +1701,9 @@ function updateHunt(dt, env) { updatePips(dt);
   const inRange = live && t && t.d < CONFIG.scanRange, wants = keys.KeyE || inp.scan;
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
-  const atTablet = live && !inRange && !atWall && !atNote && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
-  if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); if (!SAVE.here.vid) { SAVE.here.vid = true; persist(); mapTouched(); } showPip('videos'); }
+  const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
+  if (atTablet && S.scan >= 1) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
+    toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
   if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
@@ -1676,7 +1729,7 @@ function updateHunt(dt, env) { updatePips(dt);
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
   const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : atWall || atNote ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .16 + .5 * fl; }   // a double flash, like a beacon
-  if (HOUSE && HOUSE.screen) { const f = .8 + .2 * Math.sin(S.time * 7) * Math.sin(S.time * 2.3); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
+  for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
   if (act) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
@@ -2053,8 +2106,10 @@ function frame(now) {
       else $('keys').style.opacity = show && !moved ? .75 : 0;
       if ((TOUCH ? S.hintL && S.hintR : moved) || S.idle > 16) { SAVE.hint = 1; persist(); $('gl2').classList.remove('on'); $('gr2').classList.remove('on'); $('keys').style.opacity = 0; } } }
   for (const r of rotors) r.rotation.z += dt * (.15 + U.uWindStr.value * 1.6);
-  if (HOUSE && HOUSE.lights) { const d = Math.hypot(HOUSE.x - camera.position.x, HOUSE.z - camera.position.z), n = smooth(.25, .8, env.night), fl = .92 + .08 * Math.sin(S.time * 9.1) * Math.sin(S.time * 2.3);
-    for (const sp of HOUSE.lights) sp.material.opacity = n * fl * (sp.userData.s > 20 ? .55 : .95);
+  for (const HOUSE of HOUSES) if (HOUSE.lights) { const d = Math.hypot(HOUSE.x - camera.position.x, HOUSE.z - camera.position.z), dd = Math.hypot(HOUSE.x - S.pos.x, HOUSE.z - S.pos.z), fl = .92 + .08 * Math.sin(S.time * 9.1 + HOUSE.k) * Math.sin(S.time * 2.3);
+    HOUSE.lit = lerp(HOUSE.lit ?? (HOUSE.done ? 0 : 1), HOUSE.done ? 0 : 1, 1 - Math.exp(-dt * .9));                                        // once its video has been watched the lights go out, over a couple of seconds
+    const n = smooth(.25, .8, env.night) * HOUSE.lit, inside = lerp(CONFIG.houseDim, 1, smooth(7, 26, dd));                               // and they turn right down as he comes in, so you can see the room
+    for (const sp of HOUSE.lights) sp.material.opacity = n * fl * inside * (sp.userData.s > 20 ? .55 : .95);
     HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
     l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
@@ -2083,7 +2138,7 @@ if (SAVE.done.length && SAVE.done.length < sites.length) { $('fresh').style.disp
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
 const wantIntro = Q.has('intro');   // add ?intro to the address to watch the opening again
 function launch() { if (S.started) return; S.started = true; drone.visible = true; refreshPin(); initAudio();
-  if (HOUSE) { pv.src = VIDEOS[0].src; pv.dataset.id = VIDEOS[0].id; pv.muted = true; const pr = pv.play(); if (pr) pr.then(() => { pv.pause(); pv.currentTime = 0; }).catch(() => {}); }   // started and stopped on this tap, so the phone will let it play when found
+  ytLoad();   // started and stopped on this tap, so the phone will let it play when found
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) gl.requestPointerLock?.();
   if (TOUCH) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -2098,7 +2153,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

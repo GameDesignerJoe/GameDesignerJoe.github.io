@@ -64,6 +64,8 @@ export default {
   sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
+  houseCount: 7,            // houses out in the forest, each with a music video on a tablet
+  houseDim: .12,            // how bright the house lights stay once he is inside (1 = no dimming), so the room isn't washed out
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
