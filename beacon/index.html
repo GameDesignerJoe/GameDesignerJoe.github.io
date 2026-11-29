@@ -108,6 +108,7 @@
   .mrow{display:flex;align-items:center;gap:8px;width:min(92vw,520px)} .mrow span{width:92px;opacity:.65;font-size:10px;text-align:right;margin-right:6px}
   .mrow u{text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:6px 9px;font-size:10px;letter-spacing:.14em} .mrow u.on{border-color:#ffb454;color:#ffb454}
   .mrow b{font-weight:400;min-width:4em;text-align:center}
+  .mrow u{white-space:nowrap} #drawrow{flex-wrap:wrap;justify-content:center;max-width:94vw}
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #pbtn{font-weight:700;letter-spacing:.1em;padding:5px 11px!important}
@@ -167,11 +168,14 @@
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
+    <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
+    <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
     <div class="minfo" id="dinfo"></div><div class="mb" id="dback">Back</div></div>
   <div class="mcol" id="mset"><h2>Settings</h2>
     <div class="mrow tog" id="olights"><span>Light show</span><u></u></div>
     <div class="mrow tog" id="oday"><span>Always day</span><u></u></div>
     <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
+    <div class="mrow tog" id="oauto"><span>Auto quality</span><u></u></div>
     <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mb" id="sback">Back</div></div>
 </div>
@@ -183,7 +187,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.19.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.20.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -248,7 +252,7 @@ if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -436,7 +440,7 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    RENDERER + SHARED ATMOSPHERE
    ===================================================================== */
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+const BASE_PR = Math.min(devicePixelRatio, TOUCH ? 1.5 : 2); renderer.setPixelRatio(BASE_PR);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
 // Size the picture to the box the canvas actually occupies on screen, and re-check every frame.
@@ -715,11 +719,26 @@ const coniferGeo = (() => { const b = new GB();
       v => { const t = clamp(Math.hypot(v.x, v.z) / r, 0, 1); return [lerp(.05, .15, t), lerp(.16, .31, t), lerp(.09, .14, t)]; },
       v => smooth(2, 15, v.y) * .4);
   return b.build(); })();
+// the same two trees with far fewer triangles, for forests a few hundred metres off (no rnd() in here: the map must not change)
+const broadleafLow = (() => { const b = new GB(), C = V3(0, 6.6, 0);
+  b.add(new THREE.CylinderGeometry(.2, .42, 5.6, 4), M4(0, 2.8, 0), () => [.27, .2, .14]);
+  for (const [x, y, z, r] of [[0, 7.3, 0, 3.0], [1.9, 6.1, .6, 2.2], [-1.7, 6.3, -.9, 2.3], [.3, 6.0, -1.9, 2.0], [-.3, 8.7, .5, 1.9]])
+    b.add(new THREE.IcosahedronGeometry(1, 0), M4(x, y - .5, z, r * 1.12, r * 1.06, r * 1.12),
+      v => { const t = smooth(4.2, 10, v.y); return [lerp(.15, .32, t), lerp(.29, .47, t), lerp(.07, .13, t)]; },
+      v => smooth(3, 10, v.y) * .55, (v, n) => n.lerp(v.clone().sub(C).normalize(), .6).normalize());
+  return b.build(); })();
+const coniferLow = (() => { const b = new GB();
+  b.add(new THREE.CylinderGeometry(.14, .36, 6, 3), M4(0, 3, 0), () => [.24, .17, .13]);
+  for (const [r, h, y] of [[3.0, 5, 5], [2.4, 4.6, 7.9], [1.8, 4, 10.5], [1.1, 3.3, 12.9]])
+    b.add(new THREE.ConeGeometry(r, h, 5, 1, true), M4(0, y, 0),
+      v => { const t = clamp(Math.hypot(v.x, v.z) / r, 0, 1); return [lerp(.05, .15, t), lerp(.16, .31, t), lerp(.09, .14, t)]; },
+      v => smooth(2, 15, v.y) * .4);
+  return b.build(); })();
 const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
   v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
 
 const cullList = [];
-function scatter(geo, list, grid = 16) { // split into grid cells so off-screen forests get culled
+function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
   const buckets = new Map();
   for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
     (buckets.get(k) || buckets.set(k, []).get(k)).push(it); }
@@ -727,7 +746,8 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
   for (const arr of buckets.values()) { const im = new THREE.InstancedMesh(geo, mat, arr.length);
     arr.forEach((it, i) => { e.set(it.rx || 0, it.ry, it.rz || 0); im.setMatrixAt(i, m4.compose(V3(it.x, it.y, it.z), q.setFromEuler(e), V3(it.sx, it.sy, it.sx)));
       im.setColorAt(i, col.setRGB(...it.c)); });
-    im.computeBoundingSphere(); im.boundingSphere.radius += 6; scene.add(im); cullList.push(im); }
+    im.computeBoundingSphere(); im.boundingSphere.radius += 6; scene.add(im); cullList.push(im); im.userData.kind = kind;
+    if (lowGeo) { const lo = new THREE.InstancedMesh(lowGeo, mat, arr.length); lo.instanceMatrix = im.instanceMatrix; lo.instanceColor = im.instanceColor; lo.boundingSphere = im.boundingSphere; lo.visible = false; scene.add(lo); im.userData.low = lo; } }
 }
 {
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
@@ -745,7 +765,7 @@ function scatter(geo, list, grid = 16) { // split into grid cells so off-screen 
   for (let i = 0; i < CONFIG.rockCount; i++) { const x = (rnd() - .5) * W * .9, z = (rnd() - .5) * W * .9, y = groundAt(x, z);
     if (y < .5 || sample(PATH, x, z) > .15) continue; const s = .4 + rnd() * rnd() * 4.5, v = .8 + rnd() * .4;
     rocks.push({ x, y: y - s * .15, z, rx: rnd() * 3, ry: rnd() * 6.28, rz: rnd() * 3, sx: s, sy: s * (.6 + rnd() * .5), c: [v, v, v] }); }
-  scatter(broadleafGeo, leaf); scatter(coniferGeo, pine); scatter(rockGeo, rocks, 12);
+  scatter(broadleafGeo, leaf, 24, broadleafLow, 'trees'); scatter(coniferGeo, pine, 24, coniferLow, 'trees'); scatter(rockGeo, rocks, 12);
   for (const t of leaf.concat(pine)) addCol(t.x, t.z, .45 * t.sx);
   for (const r of rocks) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
@@ -818,10 +838,11 @@ function grassLayer(count, flower, far) {
     fragmentShader: `varying vec3 vC; void main(){ gl_FragColor=vec4(vC,1.); }` }));
   m.frustumCulled = false; scene.add(m); return m;
 }
-grassLayer(TOUCH ? CONFIG.grassCountMobile : CONFIG.grassCount, false);
-{ const far = grassLayer(TOUCH ? CONFIG.grassFarCountMobile : CONFIG.grassFarCount, false, true), c = grassU.uCenter.value, k = 2;
+const LAYERS = { fine: grassLayer(TOUCH ? CONFIG.grassCountMobile : CONFIG.grassCount, false) };
+{ const far = LAYERS.far = grassLayer(TOUCH ? CONFIG.grassFarCountMobile : CONFIG.grassFarCount, false, true), c = grassU.uCenter.value, k = 2;
   far.onBeforeRender = (r, sc, cam) => grassFarU.uCenter.value.set(cam.position.x + (c.x - cam.position.x) * k, 0, cam.position.z + (c.z - cam.position.z) * k); }   // pushed out ahead of the camera the same way the fine layer is, only further
-grassLayer(TOUCH ? CONFIG.flowerCount / 2 : CONFIG.flowerCount, true);
+LAYERS.flowers = grassLayer(TOUCH ? CONFIG.flowerCount / 2 : CONFIG.flowerCount, true);
+for (const k in LAYERS) LAYERS[k].userData.count = LAYERS[k].geometry.instanceCount;
 
 /* ---------- rain ---------- */
 const rainU = { ...U, uRain: { value: 0 } };
@@ -1215,8 +1236,8 @@ function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paus
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
-function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
-  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
+  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
@@ -1227,6 +1248,8 @@ hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot 
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
+for (const u of $('drawrow').querySelectorAll('u')) hold(u, () => { SHOWN[u.dataset.k] = !SHOWN[u.dataset.k]; applyQuality(); refreshMenu(); });   // not saved: these are for measuring, and come back on at the next load
+for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +u.dataset.r; applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
 // ---- update: a copy saved to the phone's Home Screen keeps showing its old page. This fetches the newest files past the cache and reloads onto them. ----
@@ -1242,7 +1265,7 @@ hold($('updbtn'), () => updateApp());
 for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
 checkUpdate();
 // settings
-for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); refreshMenu(); });
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } refreshMenu(); });
 $('compass').style.display = OPT.compass ? '' : 'none';
 
 // ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----
@@ -1332,7 +1355,7 @@ function updateHunt(dt, env) {
     U.uPingCone.value.set(Math.sin(b), -Math.cos(b), Math.cos(w / 2 * Math.PI / 180)); } else U.uPingCone.value.set(0, 1, 2);
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
-    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · FPS: ${FPS.v}`; }
+    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: ${FPS.v}`; }
   $('pinglbl').textContent = S.fly ? 'Q · spawn here' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : 'ping';
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,180,84,.22)' : `conic-gradient(rgba(255,180,84,.35) ${ready * 360}deg, rgba(10,16,20,.3) 0)`; }
@@ -1636,8 +1659,28 @@ function lightShow(dt, env) {
 }
 let last = performance.now();
 const FPS = { n: 0, t: 0, v: 0 };
+/* ---------- quality: what is drawn, and how much of it ----------
+   SHOWN is the debug menu's on/off switches, for finding out what costs frames. QUAL is the automatic part: when the frame rate
+   sits under the target it gives up some sharpness, then some grass, one notch at a time, and tries a notch back up once things are smooth. */
+const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, lod: true, res: 0 };
+const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, t0: 0 };
+function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
+  const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
+  for (const k in LAYERS) { LAYERS[k].visible = SHOWN[k]; LAYERS[k].geometry.instanceCount = Math.max(1, (LAYERS[k].userData.count * (k === 'flowers' ? 1 : g)) | 0); }
+  grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g); grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g); }   // fewer blades, each a little wider, so the field looks as full
+function autoQuality(dt) { if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
+  QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
+  QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;
+  const fps = QUAL.n / QUAL.acc, max = CONFIG.quality.length - 1; QUAL.acc = QUAL.n = 0; QUAL.cool = Math.max(0, QUAL.cool - CONFIG.qualityEvery);
+  if (QUAL.lvl === 0 && !QUAL.fps0) QUAL.fps0 = fps;
+  if (fps < CONFIG.targetFps * .92) { QUAL.good = 0;
+    if (QUAL.lvl < max) { QUAL.lvl++; applyQuality(); }
+    else if (QUAL.fps0 && fps < QUAL.fps0 * 1.15) { QUAL.off = true; QUAL.lvl = 0; applyQuality(); } }   // gave up everything and got nothing back: whatever is slow, it isn't this. Put it all back and stop
+  else if (fps >= CONFIG.targetFps * .97 && QUAL.lvl > 0 && !QUAL.cool) { if (++QUAL.good * CONFIG.qualityEvery >= 16) { QUAL.good = 0; QUAL.lvl--; QUAL.cool = 90; applyQuality(); } }   // smooth for a while: try one notch better, then leave it be for a minute and a half
+}
 function frame(now) {
   requestAnimationFrame(frame); resize();
+  if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
@@ -1663,7 +1706,8 @@ function frame(now) {
   for (const r of rotors) r.rotation.z += dt * (.15 + U.uWindStr.value * 1.6);
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
     l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
-  for (const im of cullList) im.visible = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius < CONFIG.drawDist;
+  for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < CONFIG.drawDist && SHOWN[im.userData.kind], lo = im.userData.low;
+    const useLo = lo && SHOWN.lod && d > CONFIG.treeLodDist; im.visible = on && !useLo; if (lo) lo.visible = on && useLo; }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
@@ -1695,7 +1739,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

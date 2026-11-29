@@ -7,13 +7,30 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.19.1.
+middle number for a new build, the last number for a small fix. Current: 0.20.0.
 
 ## Tuning
 
 Every number worth changing is in `tuning.js`, next to `index.html`. Edit it, save, reload:
 it is fetched fresh on every load. Wherever these notes say "in CONFIG", that is the file.
 A typo in it stops the game with a message saying what went wrong.
+
+## Performance (0.20.0)
+
+- The debug readout (bottom right) ends with triangles drawn, the auto-quality notch
+  (`Q0` best to `Q5`, `Q-` gave up, `Qx` switched off) and frames per second.
+- Debug menu, **Draw**: switch fine grass, far grass, flowers, trees and "simple far
+  trees" off and on live to see what each costs. **Sharpness** forces the picture to
+  100%, 75% or 50% of full resolution. Neither is saved.
+- Settings, **Auto quality** (on by default): when the frame rate sits under `targetFps`
+  it steps down the `quality` list in `tuning.js` (sharpness first, then grass), and
+  tries a step back up after 16 smooth seconds. If the lowest step gains nothing, it
+  restores everything and stops, because the slowdown is something else.
+- Forests further than `treeLodDist` (220 m) use simpler trees, about a quarter of the
+  triangles.
+- Measured triangles in a typical view (desktop counts): ground 0.27M, fine grass and
+  flowers 0.33M, far grass 0.33M, trees 0.47M with simple far trees (1.1 to 1.6M
+  without). About 1.55M in all, down from 2.1 to 2.7M.
 
 ## Camera and grass (0.19.0)
 
@@ -58,7 +75,7 @@ A typo in it stops the game with a message saying what went wrong.
 - Each song found gives one upgrade, announced top-middle five seconds after the find
   ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
   Duration, Speed, Recharge, Duration, Speed, Recharge, Speed, Recharge. Speed starts at
-  9.15 m/s and each upgrade adds 10% of that (four = 12.8 m/s). Recharge goes
+  10.52 m/s and each upgrade adds 10% of that (four = 14.7 m/s). Recharge goes
   20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays: 4 → 7 → 12 seconds.
   Upgrades start over in each new area.
 - The now-playing line shows for the first ten seconds of a song, then fades. Stop sits

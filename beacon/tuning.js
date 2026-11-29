@@ -32,8 +32,15 @@ export default {
   grassFarPatch: 300, grassFarCount: 110000, grassFarCountMobile: 44000, grassFarWide: 4.2, grassFarTall: 1.25,
   flowerCount: 9000, treeCount: 51200, treeCountMobile: 28000, rockCount: 6000,
   drawDist: 1500,           // forests further than this aren't drawn
+  treeLodDist: 220,         // forests further than this are drawn with simpler trees (about a quarter of the triangles)
+  // auto quality: when the frame rate sits under the target, the game steps down this list one row at a time, and back up when it is smooth again
+  targetFps: 60,
+  qualityEvery: 2,          // seconds between checks
+  quality: [                // [ sharpness, how much of the grass ]   1 = full
+    [1, 1], [.85, 1], [.85, .7], [.7, .7], [.7, .5], [.6, .4],
+  ],
   // drone
-  speed: 9.15, boost: 2.4, accel: 2.6,   // metres a second at the start of an area. Speed upgrades add to it. Boost (Shift on a keyboard) multiplies it
+  speed: 10.52, boost: 2.4, accel: 2.6,   // metres a second at the start of an area. Speed upgrades add to it. Boost (Shift on a keyboard) multiplies it
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
