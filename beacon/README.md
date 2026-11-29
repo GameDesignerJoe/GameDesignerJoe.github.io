@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.10.0.
+middle number for a new build, the last number for a small fix. Current: 0.11.0.
 
 ## What's in it
 
@@ -19,8 +19,8 @@ middle number for a new build, the last number for a small fix. Current: 0.10.0.
   fog drifting on their own, cloud shadows, gusts that roll through the grass, a
   headlamp at night.
 - An opening scene: the ship drops MUSE-8 off with orders to collect plants, and he
-  tells you what he's going to collect instead. Plays once; replay from the title
-  screen, or `?intro`. The lines are the `SCRIPT` list in the code.
+  tells you what he's going to collect instead. Plays once; add `?intro` to the
+  address to watch it again. The lines are the `SCRIPT` list in the code.
 - The drone hovers a couple of metres off the ground and moves through the space. It
   can't fly, and can't climb steep ground (see "How a map is built"). The hover is a real spring, so he bounces when the ground jumps or falls
   away, and he bumps up and over small and medium rocks (`spring` and `damp` in CONFIG). Steep ground slows it to a crawl; trunks, big rocks and masts stop it.
