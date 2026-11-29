@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.13.0.
+middle number for a new build, the last number for a small fix. Current: 0.14.0.
 
 ## What's in it
 
@@ -52,6 +52,13 @@ middle number for a new build, the last number for a small fix. Current: 0.13.0.
 - Every play is a different map: with nothing found yet, each load picks a new seed, and
   the seed also decides how hilly, wet and wooded it is and what time you land. Once
   you've found a song the area is kept, and the title screen offers Continue or a new one.
+- The collection: the `♪` button at top right (or M) opens a list of every song found,
+  across areas. Tap one to play it, or Play all.
+- Video test: a little open house beside the landing spot has a tablet on a table. Hold
+  to watch and the video plays in a small window at top left while you carry on; tap
+  it to pause, × to close. Found videos are listed in the collection too. The list is
+  `VIDEOS` in the code. The one test video is The Maze's trailer, read from the maze
+  folder (`../maze/trailer/trailer.mp4`), so it only works on the GitHub Pages site.
 - Songs live in `songs/`. The list is the `SONGS` array near the top of the script:
   add a file, add a line at the end. Put `"off":1` on a line to take that song out of
   the playlist without deleting it.

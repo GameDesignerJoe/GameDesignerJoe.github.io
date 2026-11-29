@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-28",
-   "commits": 17,
+   "commits": 18,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
    "status": "Seventh pass: eight kinds of landmark ruins to steer by (ferris wheel, radio telescope, towers, cooling towers, statue, wind turbines, rocket, broken bridge), on top of the navigation rules, opening and closing scenes and beat-timed light show.",
-   "left": "v0.13.0: MUSE-8 now hops and says a line each time he collects a song (14 lines, no repeats until all are said). Needs a play.",
+   "left": "v0.14.0: added the collection playlist window and a test video collectible (a tablet in a house by the landing spot, playing picture-in-picture). Video playback itself is untested on a real phone.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3066,6 +3066,10 @@
     },
     {
      "t": "Landmark ruins for orientation, version number, bare title screen",
+     "on": "2026-11-28"
+    },
+    {
+     "t": "Collection playlist window; picture-in-picture video test in a house by the start",
      "on": "2026-11-28"
     }
    ],
