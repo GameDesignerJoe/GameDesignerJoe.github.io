@@ -231,7 +231,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.28.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.28.3';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1137,9 +1137,13 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
     text(t, px + gap, py + 5, size, col); };
   const wob = (pts, col, w, close) => { pen(col, w); for (let pass = 0; pass < 2; pass++) { x.beginPath(); pts.forEach((p, i) => { const px = p[0] + j(1.6), py = p[1] + j(1.6); i ? x.lineTo(px, py) : x.moveTo(px, py); }); if (close) x.closePath(); x.globalAlpha = pass ? .45 : .9; x.stroke(); } x.globalAlpha = 1; };
   text('WHERE EVERYONE’S PLAYING', 26, 46, 27, ink, -.012); text('(follow the roads. every club has a wall of posters)', 30, 70, 13, '#555');
-  // water: little wave marks wherever the ground is under the waterline
-  pen('#4d7fa8', 1.4); for (let gz = 0; gz < 58; gz++) for (let gx = 0; gx < 58; gx++) { const wx = cx + ((gx + .5) / 58 - .5) * span, wz = cz + ((gz + .5) / 58 - .5) * span; if (Math.abs(wx) > W / 2 - 10 || Math.abs(wz) > W / 2 - 10 || groundAt(wx, wz) > .15 || (gx + gz) % 2) continue;
-    const px = mx(wx) + j(3), py = mz(wz) + j(3); x.globalAlpha = .75; x.beginPath(); x.moveTo(px - 4, py); x.quadraticCurveTo(px - 2, py - 3, px, py); x.quadraticCurveTo(px + 2, py + 3, px + 4, py); x.stroke(); } x.globalAlpha = 1;
+  // water: the rivers and lakes as a pale blue wash wherever the ground is under the waterline, with a few wave marks on top
+  { const G = 230; if (!posterBack.water || posterBack.water.span !== span) { const cells = []; for (let gz = 0; gz < G; gz++) for (let gx = 0; gx < G; gx++) { const wx = cx + ((gx + .5) / G - .5) * span, wz = cz + ((gz + .5) / G - .5) * span;
+        if (Math.abs(wx) < W / 2 - 10 && Math.abs(wz) < W / 2 - 10 && groundAt(wx, wz) < .12) cells.push(gx, gz); } posterBack.water = { span, cells }; }   // worked out once per map: it never changes
+    const cells = posterBack.water.cells, step = M.s / G; x.save(); x.beginPath(); x.rect(M.x, M.y, M.s, M.s); x.clip();
+    x.fillStyle = 'rgba(110,160,205,.34)'; for (let i = 0; i < cells.length; i += 2) { x.beginPath(); x.arc(M.x + (cells[i] + .5) * step + j(.8), M.y + (cells[i + 1] + .5) * step + j(.8), step * 1.25, 0, 6.3); x.fill(); }
+    pen('#3f73a0', 1.3); x.globalAlpha = .8; for (let i = 0; i < cells.length; i += 2) { if ((cells[i] * 7 + cells[i + 1] * 13) % 23) continue; const px = M.x + (cells[i] + .5) * step + j(2), py = M.y + (cells[i + 1] + .5) * step + j(2);
+      x.beginPath(); x.moveTo(px - 4, py); x.quadraticCurveTo(px - 2, py - 3, px, py); x.quadraticCurveTo(px + 2, py + 3, px + 4, py); x.stroke(); } x.restore(); }
   // roads
   for (const R of ROADS) { const pts = []; for (let i = 0; i < R.length; i += 7) pts.push([mx(R[i].x), mz(R[i].z)]); const e = R[R.length - 1]; pts.push([mx(e.x), mz(e.z)]); wob(pts, ink, 2.1); }
   // radio masts
