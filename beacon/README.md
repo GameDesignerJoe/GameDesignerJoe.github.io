@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.14.1.
+middle number for a new build, the last number for a small fix. Current: 0.15.0.
 
 ## What's in it
 
@@ -52,7 +52,12 @@ middle number for a new build, the last number for a small fix. Current: 0.14.1.
 - Every play is a different map: with nothing found yet, each load picks a new seed, and
   the seed also decides how hilly, wet and wooded it is and what time you land. Once
   you've found a song the area is kept, and the title screen offers Continue or a new one.
-- The collection: the `♪` button at top right (or M) opens a list of every song found,
+- The pause menu: the `II` button at top right (P or Esc on PC) freezes the world and
+  offers Resume, Playlist, Debug and Settings. Debug holds the time and weather
+  controls plus jump-to-next-station, new area, and replaying the opening or ending.
+  Settings: light show on/off, always day, compass on/off. Switching away from the
+  game pauses it too.
+- The collection: Playlist in the pause menu (or M) opens a list of every song found,
   across areas. Tap one to play it, or Play all.
 - Video test: a little open house beside the landing spot has a tablet on a table. Hold
   to watch and the video plays in a small window at top left while you carry on; tap
@@ -98,11 +103,11 @@ The butte, road and climb numbers are in the CONFIG block.
 ## Controls
 
 Desktop: WASD, mouse look, Shift boost, Space / C for a little hop or dip, Q ping,
-hold E scan, X stops the song. T jumps time 3 hours, 1-4 pick weather, 0 hands
-weather back.
+hold E scan, X stops the song, P or Esc for the menu, M for the playlist. (T and 1-4
+still change time and weather directly.)
 
 Phone (landscape): left thumb moves, right thumb looks. Ping and Scan buttons on the
-right. Tap the clock or the weather label to change them.
+right, the menu button at top right.
 
 ## URL switches (for looking at conditions)
 

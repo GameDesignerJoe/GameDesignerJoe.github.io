@@ -98,6 +98,16 @@
   #mvh{margin:14px 0 6px;text-transform:uppercase;opacity:.6;letter-spacing:.3em;font-size:10px}
   #mvids{grid-template-rows:repeat(3,auto)} .mempty{opacity:.55}
   body.over #pip,body.cine #pip{display:none!important}
+  #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.66);text-transform:uppercase;letter-spacing:.22em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  #media{z-index:6}
+  .mcol{display:none;flex-direction:column;align-items:center;gap:9px} .mcol.on{display:flex}
+  .mcol h2{font-weight:400;letter-spacing:.5em;font-size:15px;margin:0 0 8px .5em}
+  .mb{border:1px solid rgba(241,234,216,.6);padding:9px 0;width:230px;text-align:center}
+  .mrow{display:flex;align-items:center;gap:8px;width:min(92vw,520px)} .mrow span{width:92px;opacity:.65;font-size:10px;text-align:right;margin-right:6px}
+  .mrow u{text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:6px 9px;font-size:10px;letter-spacing:.14em} .mrow u.on{border-color:#ffb454;color:#ffb454}
+  .mrow b{font-weight:400;min-width:4em;text-align:center}
+  .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
+  #pbtn{font-weight:700;letter-spacing:.1em;padding:5px 11px!important}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
   @media (orientation:portrait){body.touch #rot{display:flex}}
@@ -108,13 +118,13 @@
 
 <div class="hud" id="tl"><b>Beacon</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
-<div class="hud" id="tr"><span id="mbtn">♪ 0</span><span id="clock">09:30</span><span id="wx">clear</span></div>
+<div class="hud" id="tr"><span id="pbtn">II</span></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="play"><span id="ptime"></span><u id="pstop">stop</u></div>
 <div class="hud" id="pingbar"><i><b id="pingfill"></b></i><span id="pinglbl">Q &middot; ping</span></div>
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; shift boost &middot; space hop<br>
-  Q ping &middot; hold E scan &middot; X stop song &middot; T time &middot; 1-4 weather</div>
+  Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
 <div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
@@ -142,6 +152,21 @@
   <div id="mlist"></div>
   <div id="mvh">Videos</div><div id="mvids"></div>
 </div></div>
+<div id="menu">
+  <div class="mcol" id="mmain"><h2>Paused</h2>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Playlist</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
+  <div class="mcol" id="mdbg"><h2>Debug</h2>
+    <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
+    <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
+    <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
+    <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
+    <div class="minfo" id="dinfo"></div><div class="mb" id="dback">Back</div></div>
+  <div class="mcol" id="mset"><h2>Settings</h2>
+    <div class="mrow tog" id="olights"><span>Light show</span><u></u></div>
+    <div class="mrow tog" id="oday"><span>Always day</span><u></u></div>
+    <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
+    <div class="mb" id="sback">Back</div></div>
+</div>
 <div id="rot">turn your phone sideways</div>
 
 <script type="module">
@@ -150,7 +175,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.14.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.15.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -258,6 +283,7 @@ if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -1016,7 +1042,7 @@ drawPips();
    ===================================================================== */
 const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORLD.hour, hourTo: null,
   wx: { ...(CONFIG.weather[Q.get('w') || WORLD.wx]) }, wxName: Q.get('w') || WORLD.wx, wxAuto: !Q.has('w'), wxTimer: 60,
-  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, sayUntil: 0, hops: [], over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
+  time: 0, started: false, scan: 0, pingT: -99, pingN: 0, pingLife: 3, playing: null, hop: 0, vy: 0, noT: -9, sayUntil: 0, hops: [], paused: false, over: null, spin: 0, level: 0, near: 0, chirpT: 5, chirpUntil: 0, allT: null,
   cine: null, drop: 0, pingSite: null, pingOff: 0, bassAvg: 0, beat: 0, beatCd: 0, ringR: 99, ringA: 0, hue: .55, show: 0, tre: 0,
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
@@ -1026,7 +1052,7 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
-  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') toggleMedia();
+  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') { pause(true); toggleMedia(true); } if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
   if (e.code === 'Digit0') S.wxAuto = true;
   if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); });
@@ -1034,7 +1060,10 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.25, 1.25); } });
-gl.addEventListener('click', () => { if (S.started && !TOUCH) gl.requestPointerLock?.(); });
+gl.addEventListener('click', () => { if (S.started && !TOUCH && !S.paused) gl.requestPointerLock?.(); });
+// on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over) pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over) pause(true); });   // switched away: pause
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null };
 function stickEvt(e) { e.preventDefault();
@@ -1048,8 +1077,6 @@ function stickEvt(e) { e.preventDefault();
 for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) gl.addEventListener(t, stickEvt, { passive: false });
 const hold = (el, down, up) => { el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
 hold($('pingBtn'), () => ping()); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
-hold($('clock'), () => S.hourTo = (S.hourTo ?? S.hour) + 3);
-hold($('wx'), () => { const o = ['clear', 'overcast', 'rain', 'fog']; S.wxName = o[(o.indexOf(S.wxName) + 1) % 4]; S.wxAuto = false; });
 hold($('pstop'), () => userStop());
 
 /* =====================================================================
@@ -1116,6 +1143,7 @@ function palette(el, out) { let i = 0; while (i < PAL.length - 2 && el > PAL[i +
   for (let k = 1; k < 6; k++) out[k - 1].set(lerp(A_[k][0], B[k][0], t), lerp(A_[k][1], B[k][1], t), lerp(A_[k][2], B[k][2], t)); }
 const pal = [V3(), V3(), V3(), V3(), V3()], grey = V3();
 function updateSky(dt) {
+  if (OPT.day) { S.hour = 13; S.hourTo = null; }   // settings: always day
   if (S.hourTo != null) { S.hour += (S.hourTo - S.hour) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(S.hourTo - S.hour) < .02) { S.hour = S.hourTo; S.hourTo = null; } }
   else { const h = ((S.hour % 24) + 24) % 24, dark = h < 6 || h >= 18; S.hour += dt * 12 / (CONFIG.dayLengthSec * (dark ? CONFIG.nightShare : 1 - CONFIG.nightShare)); }
   if (S.hourTo == null && S.hour >= 24) S.hour -= 24;
@@ -1160,13 +1188,13 @@ const target = () => { let b = null, bd = 1e9; for (const s of sites) if (!s.don
 const bearingTo = s => Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)) * 180 / Math.PI;
 const wrap180 = a => ((a + 540) % 360) - 180;
 // ---- the collection: every song found, to play again one at a time or straight through ----
-function renderMedia() { $('mbtn').textContent = '♪ ' + SAVE.col.length; if ($('media').style.display !== 'flex') return;
+function renderMedia() { $('mbtn').textContent = 'Playlist · ' + SAVE.col.length; if ($('media').style.display !== 'flex') return;
   const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
   if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
   SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); });
   const V = $('mvids'); V.textContent = ''; $('mvh').style.display = V.style.display = SAVE.vids.length ? '' : 'none';
   SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t; hold(d, () => { toggleMedia(false); openPip(v); }); V.appendChild(d); }); }
-function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.cine || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', pipEl.style.display === 'block');
+function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', pipEl.style.display === 'block');
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
 const pipEl = $('pip'), pv = $('pv');
@@ -1179,9 +1207,32 @@ hold($('pclose'), () => closePip());
 hold(pv, () => { if (pv.paused) { pv.play().then(() => duck(true)).catch(() => {}); } else { pv.pause(); duck(false); } });
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
-hold($('mbtn'), () => toggleMedia()); hold($('mclose'), () => toggleMedia(false)); hold($('mstop'), () => userStop());
+hold($('mbtn'), () => toggleMedia(true)); hold($('mclose'), () => toggleMedia(false)); hold($('mstop'), () => userStop());
 hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1); playCol(SAVE.col[0]); });
 $('media').addEventListener('click', e => { if (e.target === $('media')) toggleMedia(false); });
+
+// ---- the pause menu: Resume / Playlist / Debug / Settings ----
+const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); };
+function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paused = on; $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
+  if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
+    if (A.el) A.el.pause(); if (!pv.paused) { pv.pause(); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
+  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pv.play().catch(() => {}); } if (!TOUCH) gl.requestPointerLock?.(); last = performance.now(); } }
+const toggleMediaOff = () => { $('media').style.display = 'none'; };
+function refreshMenu() { for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
+  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+  $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
+hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); });
+hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
+// debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
+hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
+for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
+hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
+hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
+hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
+hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
+// settings
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); refreshMenu(); });
+$('compass').style.display = OPT.compass ? '' : 'none';
 
 // ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----
 const LINES = [
@@ -1207,7 +1258,7 @@ function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('s
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const pingCd = () => pick(CONFIG.pingCooldown, Math.ceil(SAVE.done.length / 2));
 const pingShow = () => pick(CONFIG.pingShow, Math.floor(SAVE.done.length / 2));
-function ping() { if (!S.started || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
+function ping() { if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1; }
@@ -1506,7 +1557,7 @@ function lightShow(dt, env) {
     if (bass > S.bassAvg * 1.12 + .03 && bass > .3 && S.beatCd <= 0) { S.beatCd = .2; onBeat(st, 1, S.beatN + 1, S.beatN % 4 === 3); } }
   S.beat *= Math.exp(-dt * st.decay); S.ringA *= Math.exp(-dt * lerp(2.2, .9, st.soft)); S.ringR += dt * lerp(40, 16, st.soft); S.spotT += dt * st.spotSpeed;
   S.swayV = Math.sin(phase * Math.PI) * st.sway; S.bounceK = st.bounce; S.tilt = lerp(S.tilt, st.tilt, .03);
-  const I = S.show = lerp(S.show, bd ? smooth(.12, .8, S.level) : smooth(.18, .7, S.level), .12), B = S.beat * st.flash;
+  const I = S.show = OPT.lights || SHOW.src ? lerp(S.show, bd ? smooth(.12, .8, S.level) : smooth(.18, .7, S.level), .12) : 0, B = S.beat * st.flash;   // settings: light show off (the ending keeps its lights)
   // colours: the rainbow, or this style's own few, cutting or fading on the beat
   if (st.pal) { const n = st.pal.length, ci = Math.floor(S.beatN / st.every); tgtA.set(...st.pal[((ci % n) + n) % n]); tgtB.set(...st.pal[(((ci + 1) % n) + n) % n]); }
   else { hueCol.setHSL(S.hue, 1, .55); tgtA.set(hueCol.r, hueCol.g, hueCol.b); hueCol.setHSL((S.hue + .5) % 1, 1, .55); tgtB.set(hueCol.r, hueCol.g, hueCol.b); }
@@ -1539,6 +1590,7 @@ function lightShow(dt, env) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); resize();
+  if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
