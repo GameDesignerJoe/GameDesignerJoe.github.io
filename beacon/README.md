@@ -272,6 +272,41 @@ right, the menu button at top right.
 `?t=18` hour, `?w=clear|overcast|rain|fog`, `?at=2` start beside station 2,
 `?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title.
 
+## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
+
+A read of the design as built, not of how it plays. The older songs-only review is kept
+below it.
+
+| # | Trait | Songs | Posters | Videos | Junk |
+|---|---|---|---|---|---|
+| 1 | Consistent location | Strong: a mast on a hilltop | Strong: a broken wall beside a road | Fair: a house in deep forest, but "deep forest" is most of the map | Strong: a post at every big landmark |
+| 2 | Discoverability | Strong: ping, radio bleed, red lights | Good after the first (the map); the first is luck | Weak: only the lights, only at night | Strong: landmarks show for a kilometre, are on the map, and the lamp flashes |
+| 3 | Fictional justification | Good | Good: bands had gigs | Weak: why is a tablet playing in a lit house? | Strong: the notes are the fiction |
+| 4 | World building | Weak: a song says nothing about here | Fair: bands and venues, in passing | Weak, and YouTube's player breaks the spell | Strong: it is the whole story |
+| 5 | Character attachment | Good: a line and a hop per song | Good: funny lines | Thin: one line, the first time only | Good: his not caring is the joke |
+| 6 | Fun, skillful mechanic | Half: the hunt is skill, the collect is a held button | Half: map-reading is skill, the collect is a held button | Weak: wander until you see a light, hold a button | Weak: drive to the obvious thing, hold a button |
+| 7 | Appropriate reward | Strong: song, light show, an upgrade | Uneven: the first gives the map; the rest give a picture, and after six bands a duplicate | Good: a whole music video | Fair: a paragraph for the player, nothing for MUSE-8 |
+| 8 | Responsible quantity | Good: 10 a map | Too few to last: 6 bands, so map two is mostly repeats | Too many for how hard they are: 7 a map with no trail | Runs out: 8 ever, all of them gettable on map one |
+
+**Where we are lacking, in order**
+
+1. The collect is the same held button on all four. Trait 6 is the weakest row.
+2. Videos are hard to find by day and thinly justified.
+3. Posters and junk run out: after one or two maps, walls give repeats and landmarks give nothing.
+4. Only songs feed the upgrade loop, so the other three never make the next find easier.
+5. Songs still say nothing about the world (the old gap, still open).
+
+**Idea for a fifth, high-count collectible: stray signals**
+
+Bits of broadcast still drifting about: small glints strung in lines of five to eight
+along roads and ridges, 100 to 150 a map, picked up by driving through them with no
+button. Each plays one note; a whole line taken without a break plays a riff. A full
+line tops up the ping and counts toward a small extra upgrade. Lines can lead off the
+road toward houses and walls, which fixes the videos' daytime problem with the same
+object. Runners-up: household radios left on (30 to 40 a map, each a few seconds of
+station ident or DJ sign-off, which would fix songs' world-building), and gig ticket
+stubs near walls and houses (cheap, but the weakest reward).
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
