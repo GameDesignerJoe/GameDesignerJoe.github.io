@@ -27,5 +27,10 @@ rules.
 - **"Ship It gate check"**, or Joe asking where a game really stands or to redo its
   checklist: use the `gate-check` skill.
 
+`shipit/projects.json` is indented with **one space**. When a script rewrites it, write it
+back the same way (`json.dumps(d, indent=1, ensure_ascii=False) + '\n'` in Python,
+`JSON.stringify(d, null, 1) + '\n'` in Node) and check `git diff --stat` shows only the
+few lines you meant to change, not the whole file.
+
 Always validate the file still parses (`node -e "JSON.parse(require('fs').readFileSync('shipit/projects.json','utf8'))"`)
 before committing. The live page breaks if it doesn't.

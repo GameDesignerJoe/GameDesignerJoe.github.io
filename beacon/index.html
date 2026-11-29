@@ -183,7 +183,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.17.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.18.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -227,10 +227,11 @@ const CONFIG = {
   scanRange: 14, scanSec: 2.6,
   // ping upgrades alternate with each song found: recharge, then linger, then recharge...
   pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
-  pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Length upgrades
+  pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Duration upgrades
   pingLen: [14, 170],                     // metres of ground painted: station right beside you, and 2.4 km away. Shrinks as you close in
   pingFar: 2400, pingCurve: .6,           // the distance that gives the longest cone, and how early it starts shrinking (1 = evenly, lower = most of the shrink saved for the last stretch)
-  upgrades: ['speed', 'recharge', 'length', 'speed', 'recharge', 'length', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
+  upgrades: ['speed', 'recharge', 'duration', 'speed', 'recharge', 'duration', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
+  pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot
   upgradeDelay: 5, playShow: 10,          // seconds after a find before the upgrade is announced; seconds the now-playing line stays up
   pingCone: [24, 150],                    // cone width in degrees: right beside a station, and 2.8 km away
 };
@@ -909,6 +910,14 @@ const eyeGlow = mkSprite(0x4aa8ff, 1.6); eyeGlow.position.set(0, 0, -.5); drone.
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1200, 28, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 beam.visible = false; beam.frustumCulled = false; beam.renderOrder = 6; scene.add(beam);
+// the pickup spot: where he was dropped off. Once every song is found it lights up, and getting back to it brings the ship
+const PICKUP = { x: START.x, z: START.z, i: 97, done: false, pickup: true };
+const pickupBeam = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 900, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+pickupBeam.visible = false; pickupBeam.frustumCulled = false; pickupBeam.renderOrder = 6; scene.add(pickupBeam);
+const pickupRing = new THREE.Mesh(new THREE.RingGeometry(CONFIG.pickupRange - .7, CONFIG.pickupRange, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+pickupRing.visible = false; pickupRing.renderOrder = 6; scene.add(pickupRing);
 // the ship that drops him off and comes back for him
 const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scene.add(ship);
 {
@@ -1286,13 +1295,14 @@ function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('s
 // every song found gives one upgrade, in the order CONFIG.upgrades lists them. They start over in each new area.
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const upLevel = kind => CONFIG.upgrades.slice(0, SAVE.done.length).filter(k => k === kind).length;
-const UPNAME = { speed: 'Speed', recharge: 'Ping Recharge', length: 'Ping Length' }, UPSUB = { speed: 'MUSE-8 moves faster', recharge: 'ping is ready sooner', length: 'ping stays on the ground longer' }, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+const UPNAME = { speed: 'Speed', recharge: 'Ping Recharge', duration: 'Ping Duration' }, UPSUB = { speed: 'MUSE-8 moves faster', recharge: 'ping is ready sooner', duration: 'ping stays on the ground longer' }, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+const allFound = () => SAVE.done.length >= sites.length;
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
-const pingShow = () => pick(CONFIG.pingShow, upLevel('length'));
+const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed'));
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
-function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target(); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
+function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; const t = target() || (allFound() ? { s: PICKUP } : null); S.pingT = S.time; S.pingN++; S.pingLife = pingShow();
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1; }
@@ -1313,11 +1323,17 @@ function updateHunt(dt, env) {
   if ((inRange || atTablet) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
-    toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them` : `song ${n} of ${sites.length}`, 4200);
+    toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
     S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
-  if (live && SAVE.done.length >= sites.length && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro();
+  // all found: the pickup spot lights up where he was dropped off, and the ship comes when he gets back to it
+  { const on = live && allFound(), pd = Math.hypot(PICKUP.x - S.pos.x, PICKUP.z - S.pos.z), py = Math.max(groundAt(PICKUP.x, PICKUP.z), 0);
+    pickupBeam.visible = pickupRing.visible = on;
+    if (on) { const pulse = .75 + .25 * Math.sin(S.time * 2.4); pickupBeam.position.set(PICKUP.x, py + 450, PICKUP.z); pickupBeam.material.opacity = .34 * pulse * smooth(6, 60, pd) + .08;
+      pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
+      if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
+      if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
   $('prompt').style.opacity = inRange || atTablet ? 1 : 0; $('scanBtn').style.opacity = inRange || atTablet ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : 'scan';
   if (HOUSE && HOUSE.screen) { const f = .8 + .2 * Math.sin(S.time * 7) * Math.sin(S.time * 2.3); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
   if (inRange || atTablet) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
@@ -1522,6 +1538,7 @@ function startOutro() { if (S.cine || S.over) return; stopPlay();
   // the song the ship dances to: the last upbeat one found here, or failing that the last one
   const found = SAVE.done.map(i => sites[i]).filter(Boolean), party = [...found].reverse().find(x => ['pop', 'rock', 'groove'].includes(x.song.style)) || found[found.length - 1] || sites[0];
   S.cine = { t: 0, s: -1, m: -1, kind: 'outro', site: party }; document.body.classList.add('cine'); S.vel.set(0, 0, 0);
+  pickupBeam.visible = pickupRing.visible = false;
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = true; chirp(6, 1.3); }
 function endOutro() { const c = S.cine; if (!c || c.kind !== 'outro') return; if (!c.started) { startPlay(c.site); if (A.el) A.el.loop = true; } document.body.classList.add('over'); if (A.dry) ramp(A.dry.gain, 1, 1.5);
   S.cine = null; document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
@@ -1695,7 +1712,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { VERSION, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

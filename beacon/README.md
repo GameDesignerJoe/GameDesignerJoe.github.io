@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.17.1.
+middle number for a new build, the last number for a small fix. Current: 0.18.0.
 
 ## What's in it
 
@@ -39,13 +39,15 @@ middle number for a new build, the last number for a small fix. Current: 0.17.1.
   (`pingLen`, `pingFar`, `pingCurve`, `pingCone` in CONFIG).
 - Each song found gives one upgrade, announced top-middle five seconds after the find
   ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
-  Length, Speed, Recharge, Length, Speed, Recharge, Speed, Recharge. Speed starts at
+  Duration, Speed, Recharge, Duration, Speed, Recharge, Speed, Recharge. Speed starts at
   8.32 m/s and each upgrade adds 10% of that (four = 11.65 m/s). Recharge goes
-  20 → 16 → 12 → 9 → 6 seconds. Length is how long the paint stays: 4 → 7 → 12 seconds.
+  20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays: 4 → 7 → 12 seconds.
   Upgrades start over in each new area.
 - The now-playing line shows for the first ten seconds of a song, then fades. Stop sits
   beside the pause button whenever a song is playing.
-- Find all ten and the closing scene plays: the ship comes back, he explains himself,
+- Find all ten and the pickup spot lights up where he was dropped off: a pale column of
+  light and a ring on the ground. Ping now points back to it, and MUSE-8 says so. Get
+  inside the ring (`pickupRange` in CONFIG) and the closing scene plays: the ship comes back, he explains himself,
   the music pours out of the ship and it starts bouncing to the beat. Then credits, the
   list of songs, and the offer of a new area: a new seed, ten more songs. The lines are
   the `OUTRO` list in the code and its timings are `OUT`; `?outro` isn't a play switch,
