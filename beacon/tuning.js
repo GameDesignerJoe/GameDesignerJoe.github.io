@@ -65,6 +65,7 @@ export default {
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
+  readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   posterCount: 5,           // broken walls with a band poster on them, per map, set beside the roads
   pingPosters: false,       // true = ping also points at the nearest uncollected poster (pink paint). Off: posters are found with the map on the back of one
   // ping and upgrades
