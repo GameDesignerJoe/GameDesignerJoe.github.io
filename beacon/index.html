@@ -129,7 +129,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
-const VERSION = '0.11.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.11.1';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -155,6 +155,7 @@ const CONFIG = {
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
   gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
+  halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
   bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
@@ -445,7 +446,7 @@ const ATMOS = /* glsl */`
     vec3 c1=mix(uDiscoA,hue3(uDisco.w+a*.16),uDiscoS.x), c2=mix(uDiscoB,hue3(uDisco.w+.5-a*.16),uDiscoS.x);
     vec3 col=(c1*s1+c2*s2)*1.5*fall*uDiscoS.y;
     col+=mix(c1,c2,.5)*smoothstep(mix(2.2,8.,uDiscoS.z),0.,abs(r-uDisco.y))*uDisco.z*smoothstep(46.,22.,r);   // the ring on the beat: a hard line, or a soft swell
-    col+=uDiscoA*smoothstep(26.,0.,r)*uDiscoS.z*(.22+.2*uDisco.z);                                            // quiet songs: a pool of light he sits in
+    col+=uDiscoA*smoothstep(26.,0.,r)*uDiscoS.z*(.09+.1*uDisco.z);                                            // quiet songs: a pool of light he sits in
     return c+col*uDisco.x;
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
@@ -728,7 +729,7 @@ function grassLayer(count, flower) {
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
           vec3 fc=k<.4?vec3(1.,.42,.08):k<.65?vec3(.92,.12,.08):k<.82?vec3(1.,.83,.2):k<.93?vec3(.95,.93,.88):vec3(.55,.35,.9);
-          c=lit(fc,vec3(0.,1.,0.),wp,1.)*1.15; }
+          c=lit(fc,vec3(0.,1.,0.),wp,1.)*mix(1.15,.55,smoothstep(.3,1.5,length(uDroneLight))); }   // don't let his lamp turn night flowers into confetti
         #endif
         vC=fog(c,wp);
         gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
@@ -1303,7 +1304,7 @@ function lightShow(dt, env) {
   const no = S.time - S.noT;   // blocked by a slope: his blue goes red for a moment
   if (no < .9) { const f = (.7 + .6 * Math.abs(Math.sin(no * 14))) * (1 - no / .9) + .3; glowMats.forEach(m => m.uniforms.uEmis.value.set(2.4 * f, .12 * f, .05 * f)); eyeGlow.material.color.setHex(0xff3322); eyeGlow.material.opacity = .9; }
   else eyeGlow.material.color.setHex(0x4aa8ff);
-  halo.material.color.setRGB(colA.x, colA.y, colA.z); halo.material.opacity = I * (.22 + .5 * B + .2 * st.soft); halo.scale.setScalar(7 + B * 7 + st.soft * 5);
+  halo.material.color.setRGB(colA.x, colA.y, colA.z); halo.material.opacity = I * (.05 + .16 * B) * CONFIG.halo; halo.scale.setScalar(2.6 + B * 1.6);   // a small glow hugging him. It used to be a 12 m disc of haze you couldn't see through.
   drone.scale.setScalar(.85 * (1 + B * I * .16 * st.bounce));
   // light thrown on everything nearby; spots and rings on the ground; beams into the sky
   const L = U.uDroneLight.value, mag = L.length(); L.set(lerp(warm.x, colA.x, I), lerp(warm.y, colA.y, I), lerp(warm.z, colA.z, I)).multiplyScalar(mag + I * st.flood * (.3 + B * .8));
