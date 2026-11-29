@@ -83,6 +83,7 @@
   #skip{right:max(18px,env(safe-area-inset-right));bottom:16px;opacity:0;font-size:10px;padding:8px 12px;border:1px solid rgba(241,234,216,.35)}
   body.over .hud,body.over .btn{display:none!important}
   body.cine .hud:not(.sub):not(#skip){opacity:0!important} body.cine .btn{display:none!important} body.cine #skip{opacity:.75;pointer-events:auto}
+  #newgame{margin-top:2px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px} #newgame.sure{color:#ffb454;opacity:1}
   #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #pip{position:fixed;left:max(18px,env(safe-area-inset-left));top:76px;width:min(32vw,300px);display:none;border:1px solid rgba(241,234,216,.55);background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -156,6 +157,7 @@
   <div id="vveil"></div>
   <div id="updveil">a newer version is ready &middot; tap to update</div>
   <div id="fresh">leave this area and land somewhere new</div>
+  <div id="newgame">new game</div>
 </div>
 <div id="end">
   <div id="credits"></div>
@@ -206,7 +208,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.22.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.23.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -296,7 +298,7 @@ const JUNK = [
 const SAVE_KEY = 'beacon.v2';
 let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
 const newSeed = () => 1 + ((Math.random() * 1e6) | 0);
-if (Q.has('reset') || !SAVE.seed) SAVE = { seed: newSeed(), area: 1, done: [], songs: null, heard: [], intro: Q.has('reset') ? false : !!SAVE.intro };
+if (Q.has('reset') || !SAVE.seed) SAVE = { seed: newSeed(), area: 1, done: [], songs: null, heard: [], intro: Q.has('reset') ? false : !!SAVE.intro, opt: SAVE.opt };   // settings survive a new game
 else if (!(SAVE.done || []).length) { SAVE.seed = newSeed(); SAVE.songs = null; }   // nothing found here yet: land somewhere new every time
 if (Q.has('seed')) SAVE.seed = +Q.get('seed');
 CONFIG.seed = SAVE.seed;
@@ -1970,7 +1972,13 @@ requestAnimationFrame(frame);
 
 /* ---------- launch ---------- */
 $('tl').firstChild.textContent = SAVE.area > 1 ? `Beacon · area ${SAVE.area}` : 'Beacon';
-$('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : SAVE.area > 1 ? 'DESCEND' : 'LAUNCH';
+const HAS_SAVE = !!(SAVE.done.length || SAVE.area > 1 || (SAVE.col || []).length || SAVE.posters.length || SAVE.junk.length || SAVE.vids.length);
+$('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : HAS_SAVE ? 'CONTINUE' : 'LAUNCH';
+// new game: wipes the whole save (songs, posters, junk, videos, upgrades, the opening scene) but keeps the settings. Asks once before it does.
+if (HAS_SAVE) { const el = $('newgame'); el.style.display = 'block'; let sure = 0;
+  for (const ev of ['click', 'touchend']) el.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); if (Date.now() - sure < 400) return;
+    if (!el.classList.contains('sure')) { sure = Date.now(); el.classList.add('sure'); el.textContent = 'erase everything and start over? tap again'; setTimeout(() => { el.classList.remove('sure'); el.textContent = 'new game'; }, 5000); return; }
+    localStorage.setItem('beacon.v2', JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }); }
 if (SAVE.done.length && SAVE.done.length < sites.length) { $('fresh').style.display = 'block';
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
