@@ -14,6 +14,8 @@
     text-transform:uppercase;opacity:.92}
   #tl{left:max(18px,env(safe-area-inset-left));top:14px}
   #tl b{font-weight:600;letter-spacing:.32em;font-size:12px}
+  #ver{margin-top:8px;font-size:9px;opacity:.55;letter-spacing:.18em}
+  #vveil{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:12px;font-size:10px;opacity:.55;letter-spacing:.2em}
   #pips{margin-top:7px;display:flex;gap:6px}
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
   #pips i.on{background:#ffb454;border-color:#ffb454;opacity:1;box-shadow:0 0 8px #ffb454}
@@ -85,7 +87,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div class="hud" id="tl"><b>Beacon</b><div id="pips"></div></div>
+<div class="hud" id="tl"><b>Beacon</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="clock">09:30</span><span id="wx">clear</span></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
@@ -105,6 +107,7 @@
   <div class="go" id="go">SURVEYING&hellip;</div>
   <small id="how"></small>
   <div id="replay">watch the intro again</div>
+  <div id="vveil"></div>
   <div id="fresh">leave this area and land somewhere new</div>
 </div>
 <div id="end">
@@ -124,6 +127,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives here
    ===================================================================== */
+const VERSION = '0.10.0';   // bump on every push: middle number for a new build, last number for a small fix
 const CONFIG = {
   seed: 7,
   // world
@@ -1343,6 +1347,7 @@ $('tl').firstChild.textContent = SAVE.area > 1 ? `Beacon · area ${SAVE.area}` :
 $('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : SAVE.area > 1 ? 'DESCEND' : 'LAUNCH';
 if (SAVE.done.length && SAVE.done.length < sites.length) { $('fresh').style.display = 'block';
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
+$('ver').textContent = $('vveil').textContent = 'v' + VERSION;
 let wantIntro = Q.has('intro'); if (SAVE.intro) $('replay').style.display = 'block';
 function launch() { if (S.started) return; S.started = true; initAudio(); $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) gl.requestPointerLock?.(); setTimeout(() => $('keys').style.opacity = 0, 45000);
@@ -1356,7 +1361,7 @@ if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true;
 if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
   A.an = { getByteFrequencyData: b => { const on = (S.time * 2 % 1) < .25; b.fill(150); b[0] = b[1] = b[2] = on ? 250 : 120; } }; A.buf = new Uint8Array(128); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
-window.__beacon = { S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

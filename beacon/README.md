@@ -5,6 +5,10 @@ song hunting in full 3D, in the browser, on desktop and phone.
 
 Live: https://gamedesignerjoe.github.io/beacon/
 
+**Version:** shown bottom-right on the title screen and under the song markers in play.
+It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
+middle number for a new build, the last number for a small fix. Current: 0.10.0.
+
 ## What's in it
 
 - One file, `index.html`, Three.js from a CDN, no build step. Everything tunable is in
