@@ -74,7 +74,8 @@ export default {
   // ping and upgrades
   pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
   pingShow: [4, 7, 12],                   // seconds the paint stays on the ground: start, then after each of the two Duration upgrades
-  pingLen: [14, 170],                     // metres of ground painted: station right beside you, and 2.4 km away. Shrinks as you close in
+  pingLen: [8, 34],                       // metres of ground painted at the start of an area: station right beside you, and 2.4 km away. Shrinks as you close in
+  pingReach: [1, 1.3, 1.65],              // each Duration upgrade also stretches that: start, then after each of the two upgrades (so the longest cone ends up about 56 m)
   pingFar: 2400, pingCurve: .6,           // the distance that gives the longest cone, and how early it starts shrinking (1 = evenly, lower = most of the shrink saved for the last stretch)
   upgrades: ['speed', 'recharge', 'duration', 'speed', 'recharge', 'duration', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
   pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot

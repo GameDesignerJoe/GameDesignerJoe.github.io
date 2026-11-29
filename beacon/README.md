@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.28.3. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.28.4. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -173,14 +173,15 @@ page **Media**.
   carries three red lights you can see from up to a kilometre in clear weather. Hold to scan and the song plays; he hops three times and says a line. The lines
   are the `LINES` list in the code: one at random, none repeated until all are said.
 - Ping has a recharge and the paint only lasts a few seconds. The cone is also the distance
-  readout: long and wide when the station is far (about 170 m of paint at 2.4 km), short and
-  narrow when it is close (about 14 m beside it), and it shrinks live as he travels
+  readout: long and wide when the station is far (34 m of paint at 2.4 km to begin with), short
+  and narrow when it is close (8 m beside it); each Duration upgrade stretches it by
+  `pingReach`, to about 56 m at most, and it shrinks live as he travels
   (`pingLen`, `pingFar`, `pingCurve`, `pingCone` in CONFIG).
 - Each song found gives one upgrade, announced top-middle five seconds after the find
   ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
   Duration, Speed, Recharge, Duration, Speed, Recharge, Speed, Recharge. Speed starts at
   10.52 m/s and each upgrade adds 10% of that (four = 14.7 m/s). Recharge goes
-  20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays: 4 → 7 → 12 seconds.
+  20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays (4 → 7 → 12 seconds) and how far it reaches (×1, ×1.3, ×1.65).
   Upgrades start over in each new area.
 - The now-playing line shows for the first ten seconds of a song, then fades. Stop sits
   beside the pause button whenever a song is playing.
