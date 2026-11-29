@@ -223,7 +223,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.26.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.26.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1081,7 +1081,7 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   const been = (px, py, r = 11) => { pen('#1f5fa8', 3); x.beginPath(); x.moveTo(px - r + j(2), py - r + j(2)); x.lineTo(px + r, py + r); x.moveTo(px + r + j(2), py - r); x.lineTo(px - r, py + r + j(2)); x.stroke(); };   // MUSE-8's own pen: crossed off means been there, got it
   // the map covers the part of the world that has anything in it, not the empty mountains round the edge
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const grow = (px, pz) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz); };
-  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS, ...(HOUSE ? [HOUSE] : [])]) grow(o.x, o.z);
+  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS]) grow(o.x, o.z);   // the video house is deliberately not on the map: that one you find by its lights
   const span = Math.max(x1 - x0, z1 - z0) * 1.16, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const M = MAPBOX, mx = wx => M.x + ((wx - cx) / span + .5) * M.s, mz = wz => M.y + ((wz - cz) / span + .5) * M.s;
   // labels step aside for each other: each tries a few spots round its mark and takes the first free one
@@ -1105,8 +1105,6 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   const star = (px, py, r, col) => { pen(col, 2); x.beginPath(); for (let k = 0; k < 11; k++) { const a = -Math.PI / 2 + k * Math.PI * 4 / 5, qx = px + Math.cos(a) * r + j(1.2), qy = py + Math.sin(a) * r + j(1.2); k ? x.lineTo(qx, qy) : x.moveTo(qx, qy); } x.stroke(); };
   for (const w of POSTERS) taken.push([mx(w.x) - 13, mz(w.z) - 13, mx(w.x) + 13, mz(w.z) + 13]);
   for (const w of POSTERS) { const px = mx(w.x), py = mz(w.z); star(px, py, 11, '#b02a22'); label(BANDS[w.band].name, px, py, 15, '#b02a22', 15); if (w.done) been(px, py, 12); }
-  // the house with the lights left on
-  if (HOUSE) { const px = mx(HOUSE.x), py = mz(HOUSE.z); taken.push([px - 10, py - 12, px + 10, py + 9]); wob([[px - 7, py + 7], [px - 7, py - 2], [px, py - 10], [px + 7, py - 2], [px + 7, py + 7]], '#c07a12', 2, true); label('lights on', px, py, 13, '#c07a12', 12); if (SAVE.here.vid) been(px, py, 10); }
   // the big ruins, to steer by
   for (const lm of LANDMARKS) taken.push([mx(lm.x) - 9, mz(lm.z) - 10, mx(lm.x) + 9, mz(lm.z) + 8]);
   for (const lm of LANDMARKS) { const px = mx(lm.x), py = mz(lm.z); wob([[px - 7, py + 6], [px, py - 8], [px + 7, py + 6]], '#6a5a44', 1.8, true); label(LM_NAME[lm.type] || lm.type, px, py, 13, '#6a5a44', 11); }
@@ -1116,7 +1114,7 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   wob([[M.x, M.y], [M.x + M.s, M.y], [M.x + M.s, M.y + M.s], [M.x, M.y + M.s]], 'rgba(43,42,51,.35)', 1.2, true);
   const ky = M.y + M.s + 34; star(40, ky - 5, 9, '#b02a22'); text('= a club, with a poster', 58, ky, 16);
   pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(40, ky + 34); x.lineTo(40, ky + 20); x.moveTo(36, ky + 24); x.lineTo(44, ky + 24); x.stroke(); text('= radio mast', 58, ky + 32, 16); wob([[300, ky + 32], [307, ky + 18], [314, ky + 32]], '#6a5a44', 1.8, true); text('= something big', 324, ky + 32, 16);
-  been(306, ky - 6, 7); text('= been there, got it', 324, ky, 16, '#1f5fa8'); wob([[33, ky + 68], [33, ky + 59], [40, ky + 52], [47, ky + 59], [47, ky + 68]], '#c07a12', 2, true); text('= somebody left the lights on', 58, ky + 66, 16); text('see you down the front  x', 300, ky + 96, 15, ink, -.04);
+  been(306, ky - 6, 7); text('= been there, got it', 324, ky, 16, '#1f5fa8'); text('see you down the front  x', 250, ky + 78, 17, ink, -.04);
   backCan[key] = { c, ver: backVer }; return c; }
 // the pinned poster: a small square of its map in the top left, which opens to the whole back when tapped
 const mapCrop = px => { const b = posterBack(), cv = document.createElement('canvas'); cv.width = cv.height = px; cv.getContext('2d').drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };

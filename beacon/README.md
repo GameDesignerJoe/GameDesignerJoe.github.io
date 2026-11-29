@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.26.0. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.26.1. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -42,11 +42,11 @@ replace both. Credits still say who really wrote the songs.
 - They are **not** on the ping. You find the first by spotting a ruin beside a road.
 - On the back of every poster is the same hand-drawn map, "where everyone's playing",
   drawn from the map's own data so it is right for every seed. It shows the roads, the
-  big ruins, the radio masts, a star for every club wall, and the house with its lights
-  left on.
+  big ruins, the radio masts and a star for every club wall. The video house is
+  deliberately not on it.
 - MUSE-8 crosses off what he has done (`mapTouched()` redraws it): a wall when its poster
   is taken, a mast when its song is found, a ruin when its note is taken (or just
-  visited, if it has no note), the house when its video has been watched.
+  visited, if it has no note).
 - In the collection, tap a poster to open it, then **flip it over** or **pin to
   screen**. One poster can be pinned at a time. The pinned map sits top left while you
   play. Tap it for a closer look: pinch (or scroll) to zoom up to six times, drag to
@@ -57,8 +57,8 @@ replace both. Credits still say who really wrote the songs.
 **Music videos** (one test video in). These replace the earlier "micro drama" idea:
 videos of the same bands, same songs or different ones. They play picture-in-picture
 from a tablet in a small house. The houses will all be **deep in the forest**, away from
-roads; the test one has moved there. Ping does not point at them. Two ways to find one:
-it is on the poster map ("lights on"), and at night every light in it is on, with a warm
+roads; the test one has moved there. Ping does not point at them and they are not on
+the poster map. The way to find one: at night every light in it is on, with a warm
 glow above the trees you can see from `houseGlowDist` (1.6 km). Debug > Go to > video
 house still jumps there.
 
