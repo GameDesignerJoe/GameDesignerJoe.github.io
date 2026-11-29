@@ -183,7 +183,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.19.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.19.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1332,7 +1332,7 @@ function updateHunt(dt, env) {
     U.uPingCone.value.set(Math.sin(b), -Math.cos(b), Math.cos(w / 2 * Math.PI / 180)); } else U.uPingCone.value.set(0, 1, 2);
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
-    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION}`; }
+    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · FPS: ${FPS.v}`; }
   $('pinglbl').textContent = S.fly ? 'Q · spawn here' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : 'ping';
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,180,84,.22)' : `conic-gradient(rgba(255,180,84,.35) ${ready * 360}deg, rgba(10,16,20,.3) 0)`; }
@@ -1635,8 +1635,10 @@ function lightShow(dt, env) {
   if (S.playing && S.playing.light) { const l = S.playing.light; l.material.color.setRGB(colA.x, colA.y, colA.z); l.material.opacity = Math.max(l.material.opacity, .5 * I + B * I * .5); l.scale.setScalar(5 + I * 3 + B * 9); }
 }
 let last = performance.now();
+const FPS = { n: 0, t: 0, v: 0 };
 function frame(now) {
   requestAnimationFrame(frame); resize();
+  FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
