@@ -64,6 +64,7 @@ export default {
   sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
+  houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
   posterCount: 5,           // broken walls with a band poster on them, per map, set beside the roads
   pingPosters: false,       // true = ping also points at the nearest uncollected poster (pink paint). Off: posters are found with the map on the back of one
   // ping and upgrades

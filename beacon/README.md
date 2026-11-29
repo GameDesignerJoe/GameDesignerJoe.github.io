@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.24.0. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.25.0. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -39,25 +39,28 @@ replace both. Credits still say who really wrote the songs.
 
 - Five walls a map (`posterCount`), spread as far apart along the roads as they will go,
   with one always within 300 to 650 m of the start.
-- They are **not** on the ping (0.22.0). You find the first by spotting a ruin beside a
-  road. On the back of every poster is a hand-drawn map of "where everyone's playing":
-  the roads, the big ruins, the radio masts, and a star for every club wall. It is
-  drawn from the map's own data, so it is right for every seed. MUSE-8 crosses off the
-  walls he has been to.
+- They are **not** on the ping. You find the first by spotting a ruin beside a road.
+- On the back of every poster is the same hand-drawn map, "where everyone's playing",
+  drawn from the map's own data so it is right for every seed. It shows the roads, the
+  big ruins, the radio masts, a star for every club wall, and the house with its lights
+  left on.
+- MUSE-8 crosses off what he has done (`mapTouched()` redraws it): a wall when its poster
+  is taken, a mast when its song is found, a ruin when its note is taken (or just
+  visited, if it has no note), the house when its video has been watched.
 - In the collection, tap a poster to open it, then **flip it over** or **pin to
-  screen**. One poster can be pinned at a time; pinning another swaps, pinning the same
-  one again unpins. The pinned map sits top left while you play; tap it for a closer
-  look, tap again to close.
-- Only a poster taken on this map has this map on its back. One carried in from an
-  earlier area says its map is for some other town.
+  screen**. One poster can be pinned at a time. The pinned map sits top left while you
+  play. Tap it for a closer look: pinch (or scroll) to zoom up to six times, drag to
+  move around, tap to close.
 - Hold scan in front of the wall to take it. Bands not collected yet are put up first.
 - `pingPosters: true` in `tuning.js` puts them back on the ping (pink paint) if wanted.
 
 **Music videos** (one test video in). These replace the earlier "micro drama" idea:
 videos of the same bands, same songs or different ones. They play picture-in-picture
 from a tablet in a small house. The houses will all be **deep in the forest**, away from
-roads; the test one has moved there. *Open question:* they need their own way of being
-found. Ping does not point at them. For now Debug > Go to > video house.
+roads; the test one has moved there. Ping does not point at them. Two ways to find one:
+it is on the poster map ("lights on"), and at night every light in it is on, with a warm
+glow above the trees you can see from `houseGlowDist` (1.6 km). Debug > Go to > video
+house still jumps there.
 
 **Junk I don't care about** (first pass in). The third tab of the collection. Notes and
 messages left by other people, which is the actual world-building. MUSE-8 files them
@@ -90,6 +93,9 @@ The game plays with the phone held upright as well as sideways.
 - Touch zones stack instead of sitting side by side: the lower 55% of the screen moves
   him, the upper 45% looks. With the follow camera, one thumb on the lower half is enough.
 - Menus, the media page and the pinned map reflow (`body.tall` rules in the CSS).
+- Buttons always beat the sticks: a touch on or within 10 px of an on-screen button
+  presses it even if the picture underneath is what received the touch (`btnAt`). The
+  top and bottom rows also keep clear of the phone's status bar and home bar.
 
 The top right now has a music-note button that opens the media page directly (M on a
 keyboard); closing it drops straight back into the game. The pause menu calls the same

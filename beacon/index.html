@@ -12,7 +12,7 @@
   canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   .hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65);letter-spacing:.14em;font-size:11px;
     text-transform:uppercase;opacity:.92}
-  #tl{left:max(18px,env(safe-area-inset-left));top:14px}
+  #tl{left:max(18px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top))}
   #tl b{font-weight:600;letter-spacing:.32em;font-size:12px}
   #ver{margin-top:8px;font-size:9px;opacity:.55;letter-spacing:.18em}
   #updveil{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#ffb454;display:none;padding:8px}
@@ -20,10 +20,11 @@
   #pips{margin-top:7px;display:flex;gap:6px}
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
   #pips i.on{background:#ffb454;border-color:#ffb454;opacity:1;box-shadow:0 0 8px #ffb454}
-  #tr{right:max(18px,env(safe-area-inset-right));top:14px;text-align:right;display:flex;gap:10px}
+  #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
+  body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
     background:rgba(10,16,20,.25)}
-  #compass{left:50%;top:10px;transform:translateX(-50%)}
+  #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%)}
   #pingbar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:10px}
   #pingbar i{display:block;width:130px;height:2px;background:rgba(241,234,216,.22);margin:0 auto 7px}
   #pingbar b{display:block;height:100%;width:0;background:#ffb454}
@@ -49,8 +50,8 @@
   .btn{position:fixed;display:none;align-items:center;justify-content:center;border-radius:50%;
     border:1px solid rgba(241,234,216,.5);background:rgba(10,16,20,.3);font-size:10px;letter-spacing:.16em;
     text-shadow:0 1px 3px rgba(0,0,0,.6)}
-  #pingBtn{right:max(26px,env(safe-area-inset-right));bottom:150px;width:62px;height:62px}
-  #scanBtn{right:max(104px,calc(env(safe-area-inset-right) + 78px));bottom:118px;width:78px;height:78px;
+  #pingBtn{right:max(26px,env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:62px;height:62px}
+  #scanBtn{right:max(104px,calc(env(safe-area-inset-right) + 78px));bottom:calc(118px + env(safe-area-inset-bottom));width:78px;height:78px;
     border-color:#ffb454;color:#ffb454;opacity:0;transition:opacity .3s}
   body.touch .btn{display:flex} body.touch #keys{display:none}
   #veil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -100,10 +101,10 @@
   #mlist div,#mvids div{padding:4px 2px;white-space:nowrap} #mlist div.now,#mvids div.now{color:#ffb454}
   #mvh{margin:14px 0 6px;text-transform:uppercase;opacity:.6;letter-spacing:.3em;font-size:10px}
   #mvids{grid-template-rows:repeat(3,auto)} .mempty{opacity:.55}
-  #pin{position:fixed;left:max(18px,env(safe-area-inset-left));top:74px;width:min(19vw,170px);display:none;border:1px solid rgba(241,234,216,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;cursor:pointer;line-height:0}
+  #pin{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:min(19vw,170px);display:none;border:1px solid rgba(241,234,216,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;cursor:pointer;line-height:0}
   #pin canvas{width:100%;display:block} body.over #pin,body.cine #pin,body.paused #pin{display:none!important}
-  #pinbig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:16px;background:rgba(6,10,14,.6);z-index:30} #pinbig img{height:min(94vh,900px);box-shadow:0 6px 30px rgba(0,0,0,.6)}
-  #pinbig u{text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
+  #pinbig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:16px;background:rgba(6,10,14,.6);z-index:30} #pinbig{touch-action:none;overflow:hidden} #pinbig img{height:min(94vh,900px);box-shadow:0 6px 30px rgba(0,0,0,.6);transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
   #mtabs{display:flex;gap:8px;margin-bottom:14px} #mtabs u.on{border-color:#ffb454;color:#ffb454}
   #tposters{display:flex;gap:10px;align-items:center} #tposters img,#tposters i{height:min(42vh,300px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -138,7 +139,7 @@
   body.tall #tposters.big img.big{height:auto;width:min(80vw,42vh)} body.tall #pbar{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%} body.tall #pbar small{max-width:none;width:100%;text-align:center}
   body.tall #tjunk{flex-direction:column;gap:10px;width:90vw} body.tall #jlist{display:flex;flex-wrap:wrap;gap:0 14px} body.tall #jlist div{padding:3px 2px;font-size:9px}
   body.tall #jread{columns:auto;column-width:auto;column-count:1;height:auto;max-height:54vh;overflow-y:auto;overflow-x:hidden;flex:none;width:100%}
-  body.tall #pinbig{flex-direction:column-reverse} body.tall #pinbig img{height:auto;width:94vw} body.tall #pinbig u{align-self:center;margin:0}
+  body.tall #pinbig img{height:auto;width:96vw}
   body.tall #pin{width:min(30vw,150px)}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
@@ -182,7 +183,7 @@
   </div>
 </div>
 <div id="pin"><canvas id="pinc"></canvas></div>
-<div id="pinbig"><img id="pinimg" alt=""><u>close</u></div>
+<div id="pinbig"><img id="pinimg" alt=""><u>tap to close &middot; pinch to zoom</u></div>
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pcap"></div><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
@@ -221,7 +222,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.24.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.25.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -318,7 +319,8 @@ CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
-if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };   // which walls and notice posts have been emptied on this map
+if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
+SAVE.here.seen = SAVE.here.seen || [];   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
 const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -1068,20 +1070,17 @@ const backCan = {}; let backVer = 0;
 const HAND = '"Segoe Print","Bradley Hand","Noteworthy","Marker Felt","Comic Sans MS",cursive';
 const LM_NAME = { wheel: 'big wheel', dish: 'the dish', city: 'old towers', cooling: 'chimneys', statue: 'statue', turbines: 'windmills', rocket: 'rocket', bridge: 'bridge' };
 const MAPBOX = { x: 22, y: 86, s: 468 };   // where the square map sits on the 512 x 712 back
-function posterHere(key) { return POSTERS.find(w => w.band === key && w.done) || null; }
-function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === backVer) return hit.c;
-  const c = hit ? hit.c : document.createElement('canvas'), W2 = 512, H2 = 712, here = posterHere(key); c.width = W2 * 2; c.height = H2 * 2; const x = c.getContext('2d'); x.scale(2, 2);   // drawn at double size so it stays sharp when opened up
-  let sd = key.charCodeAt(0) * 7919 + SAVE.seed % 9973 + 3; const rn = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647, j = a => (rn() - .5) * a;
+function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ver === backVer) return hit.c;   // the same map is on the back of every poster
+  const c = hit ? hit.c : document.createElement('canvas'), W2 = 512, H2 = 712; c.width = W2 * 3; c.height = H2 * 3; const x = c.getContext('2d'); x.scale(3, 3);   // drawn at three times the size so it stays sharp when you zoom in
+  let sd = SAVE.seed % 9973 + 811; const rn = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647, j = a => (rn() - .5) * a;
   x.fillStyle = '#ece6d6'; x.fillRect(0, 0, W2, H2);
-  x.save(); x.globalAlpha = .03; x.translate(W2, 0); x.scale(-1, 1); x.drawImage(posterCanvas(key), 0, 0); x.restore();   // the front, showing through
   for (let i = 0; i < 14; i++) { const g = x.createRadialGradient(0, 0, 2, 0, 0, 40 + rn() * 90); g.addColorStop(0, `rgba(110,84,50,${.05 + rn() * .1})`); g.addColorStop(1, 'rgba(110,84,50,0)'); x.save(); x.translate(rn() * W2, rn() * H2); x.fillStyle = g; x.fillRect(-140, -140, 280, 280); x.restore(); }
   const ink = '#2b2a33', pen = (col, w) => { x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; };
   const text = (t, px, py, size, col = ink, rot = 0, align = 'left') => { x.save(); x.translate(px, py); x.rotate(rot + j(.03)); x.font = `${size}px ${HAND}`; x.fillStyle = col; x.textAlign = align; x.fillText(t, 0, 0); x.restore(); };
-  if (!here) { text('map on the back is', 70, 300, 30, ink, -.05); text('for some other town.', 70, 345, 30, ink, -.05); text('no use round here', 110, 420, 22, '#8a3b2e', -.03); c.noMap = true; backCan[key] = { c, ver: backVer }; return c; }
-  c.noMap = false;
+  const been = (px, py, r = 11) => { pen('#1f5fa8', 3); x.beginPath(); x.moveTo(px - r + j(2), py - r + j(2)); x.lineTo(px + r, py + r); x.moveTo(px + r + j(2), py - r); x.lineTo(px - r, py + r + j(2)); x.stroke(); };   // MUSE-8's own pen: crossed off means been there, got it
   // the map covers the part of the world that has anything in it, not the empty mountains round the edge
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const grow = (px, pz) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz); };
-  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS]) grow(o.x, o.z);
+  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS, ...(HOUSE ? [HOUSE] : [])]) grow(o.x, o.z);
   const span = Math.max(x1 - x0, z1 - z0) * 1.16, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const M = MAPBOX, mx = wx => M.x + ((wx - cx) / span + .5) * M.s, mz = wz => M.y + ((wz - cz) / span + .5) * M.s;
   // labels step aside for each other: each tries a few spots round its mark and takes the first free one
@@ -1099,31 +1098,35 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   // roads
   for (const R of ROADS) { const pts = []; for (let i = 0; i < R.length; i += 7) pts.push([mx(R[i].x), mz(R[i].z)]); const e = R[R.length - 1]; pts.push([mx(e.x), mz(e.z)]); wob(pts, ink, 2.1); }
   // radio masts
-  for (const s of SITE_PICKS) { const px = mx(s.x), py = mz(s.z); pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(px, py + 6); x.lineTo(px, py - 7); x.moveTo(px - 4, py - 3); x.lineTo(px + 4, py - 3); x.moveTo(px - 2.5, py - 6); x.lineTo(px + 2.5, py - 6); x.stroke(); }
+  for (const s of SITE_PICKS) { const px = mx(s.x), py = mz(s.z); pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(px, py + 6); x.lineTo(px, py - 7); x.moveTo(px - 4, py - 3); x.lineTo(px + 4, py - 3); x.moveTo(px - 2.5, py - 6); x.lineTo(px + 2.5, py - 6); x.stroke();
+    const st = sites.find(q => Math.hypot(q.x - s.x, q.z - s.z) < 8); if (st && st.done) been(px, py, 7); }
   // the clubs
   const star = (px, py, r, col) => { pen(col, 2); x.beginPath(); for (let k = 0; k < 11; k++) { const a = -Math.PI / 2 + k * Math.PI * 4 / 5, qx = px + Math.cos(a) * r + j(1.2), qy = py + Math.sin(a) * r + j(1.2); k ? x.lineTo(qx, qy) : x.moveTo(qx, qy); } x.stroke(); };
   for (const w of POSTERS) taken.push([mx(w.x) - 13, mz(w.z) - 13, mx(w.x) + 13, mz(w.z) + 13]);
-  for (const w of POSTERS) { const px = mx(w.x), py = mz(w.z), mine = w === here;
-    star(px, py, mine ? 9 : 11, mine ? ink : '#b02a22');
-    if (mine) { pen(ink, 1.8); for (let k = 0; k < 2; k++) { x.beginPath(); x.ellipse(px + j(2), py + j(2), 17 + k * 2, 14 + k * 2, j(.4), 0, 6.4); x.stroke(); } label('this wall', px, py, 14, ink, 22); }
-    else { label(BANDS[w.band].name, px, py, 15, '#b02a22', 15);
-      if (w.done) { pen('#1f5fa8', 3); x.beginPath(); x.moveTo(px - 12, py - 11); x.lineTo(px + 12, py + 11); x.moveTo(px + 12, py - 12); x.lineTo(px - 11, py + 12); x.stroke(); } } }   // MUSE-8 crosses off the ones he has
+  for (const w of POSTERS) { const px = mx(w.x), py = mz(w.z); star(px, py, 11, '#b02a22'); label(BANDS[w.band].name, px, py, 15, '#b02a22', 15); if (w.done) been(px, py, 12); }
+  // the house with the lights left on
+  if (HOUSE) { const px = mx(HOUSE.x), py = mz(HOUSE.z); taken.push([px - 10, py - 12, px + 10, py + 9]); wob([[px - 7, py + 7], [px - 7, py - 2], [px, py - 10], [px + 7, py - 2], [px + 7, py + 7]], '#c07a12', 2, true); label('lights on', px, py, 13, '#c07a12', 12); if (SAVE.here.vid) been(px, py, 10); }
   // the big ruins, to steer by
+  for (const lm of LANDMARKS) taken.push([mx(lm.x) - 9, mz(lm.z) - 10, mx(lm.x) + 9, mz(lm.z) + 8]);
   for (const lm of LANDMARKS) { const px = mx(lm.x), py = mz(lm.z); wob([[px - 7, py + 6], [px, py - 8], [px + 7, py + 6]], '#6a5a44', 1.8, true); label(LM_NAME[lm.type] || lm.type, px, py, 13, '#6a5a44', 11); }
+  LANDMARKS.forEach((lm, k) => { if (SAVE.here.junk.includes(k) || SAVE.here.seen.includes(k)) been(mx(lm.x), mz(lm.z), 9); });
   // north arrow, key
   const ax = M.x + M.s - 26, ay = M.y + 44; pen(ink, 2); x.beginPath(); x.moveTo(ax, ay + 20); x.lineTo(ax, ay - 16); x.moveTo(ax - 6, ay - 8); x.lineTo(ax, ay - 17); x.lineTo(ax + 6, ay - 8); x.stroke(); text('N', ax - 6, ay - 22, 17);
   wob([[M.x, M.y], [M.x + M.s, M.y], [M.x + M.s, M.y + M.s], [M.x, M.y + M.s]], 'rgba(43,42,51,.35)', 1.2, true);
-  const ky = M.y + M.s + 34; star(40, ky - 5, 9, '#b02a22'); text('= a club. go see them all', 58, ky, 16);
+  const ky = M.y + M.s + 34; star(40, ky - 5, 9, '#b02a22'); text('= a club, with a poster', 58, ky, 16);
   pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(40, ky + 34); x.lineTo(40, ky + 20); x.moveTo(36, ky + 24); x.lineTo(44, ky + 24); x.stroke(); text('= radio mast', 58, ky + 32, 16); wob([[300, ky + 32], [307, ky + 18], [314, ky + 32]], '#6a5a44', 1.8, true); text('= something big', 324, ky + 32, 16);
-  text('X = been', 300, ky, 16, '#1f5fa8'); text('see you down the front  x', 250, ky + 78, 17, ink, -.04);
+  been(306, ky - 6, 7); text('= been there, got it', 324, ky, 16, '#1f5fa8'); wob([[33, ky + 68], [33, ky + 59], [40, ky + 52], [47, ky + 59], [47, ky + 68]], '#c07a12', 2, true); text('= somebody left the lights on', 58, ky + 66, 16); text('see you down the front  x', 300, ky + 96, 15, ink, -.04);
   backCan[key] = { c, ver: backVer }; return c; }
 // the pinned poster: a small square of its map in the top left, which opens to the whole back when tapped
-const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
-  if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 2, MAPBOX.y * 2, MAPBOX.s * 2, MAPBOX.s * 2, 0, 0, px, px); return cv; };
+const mapCrop = px => { const b = posterBack(), cv = document.createElement('canvas'); cv.width = cv.height = px; cv.getContext('2d').drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
 function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; $('pinbig').style.display = 'none'; return; }
-  const cv = $('pinc'); cv.width = cv.height = 340; cv.getContext('2d').drawImage(mapCrop(k, 340), 0, 0);
-  el.style.display = pipEl.style.display === 'block' ? 'none' : 'block'; if ($('pinbig').style.display === 'flex') pinZoom(true); }
-function pinZoom(on) { const k = SAVE.pin; if (on && k) $('pinimg').src = mapCrop(k, 936).toDataURL('image/jpeg', .9); $('pinbig').style.display = on && k ? 'flex' : 'none'; }   // the closer look is just the map, as big as the screen allows
+  const cv = $('pinc'); cv.width = cv.height = 340; cv.getContext('2d').drawImage(mapCrop(340), 0, 0);
+  el.style.display = pipEl.style.display === 'block' ? 'none' : 'block'; if ($('pinbig').style.display === 'flex') $('pinimg').src = mapCrop(1404).toDataURL('image/jpeg', .9); }
+// the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
+const ZM = { s: 1, x: 0, y: 0 };
+const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
+function pinZoom(on) { const k = SAVE.pin; if (on && k) { $('pinimg').src = mapCrop(1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
+function mapTouched() { backVer++; refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
 const landLights = [], rotors = [];
 {
   const mat = propMat({ vcol: true, land: 1, side: THREE.DoubleSide });
@@ -1204,6 +1207,9 @@ const landLights = [], rotors = [];
     HOUSE.glow = mkSprite(0x6fb4ff, 2.4); HOUSE.glow.position.set(0, 1.45, -1.6); g.add(HOUSE.glow); const porch = mkSprite(0xffd9a0, 1.5); porch.position.set(0, 3.7, 3.1); g.add(porch);
     g.updateMatrixWorld(true); const put = (x, z, r) => { const w = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, r); };
     for (let x = -3.6; x <= 3.6; x += 1.2) put(x, -3, .6); for (const sx of [-1, 1]) for (let z = -3; z <= 2.6; z += 1.1) put(sx * 4, z, .55);
+    // somebody left every light on: by day you'd never notice, at night it is the brightest thing in the forest
+    HOUSE.lights = []; for (const [lx, ly, lz, sz] of [[0, 1.6, 2.6, 7], [-2.6, 1.6, 0, 6], [2.6, 1.6, 0, 6], [0, 1.6, -2.6, 6], [0, 2.2, 0, 22]]) { const sp = mkSprite(0xffd28a, sz); sp.position.set(lx, ly, lz); sp.userData.s = sz; sp.material.opacity = 0; g.add(sp); HOUSE.lights.push(sp); }
+    { const far = mkSprite(0xffc870, 1); far.material.opacity = 0; far.position.set(0, 9, 0); g.add(far); HOUSE.beacon = far; }   // the glow you see above the trees from a long way off
     const t = V3(0, 0, -.6).applyMatrix4(g.matrixWorld); HOUSE.tx = t.x; HOUSE.tz = t.z; }
   // ---- poster walls: what is left of a building, with one band poster still on it ----
   for (const w of POSTERS) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(w.i * 13 + a, c); g.position.set(w.x, w.y, w.z); g.rotation.y = w.rot; scene.add(g);
@@ -1312,8 +1318,16 @@ document.addEventListener('pointerlockchange', () => { if (!document.pointerLock
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over) pause(true); });   // switched away: pause
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null };
+// Buttons first. If a touch lands on (or just beside) an on-screen button but the picture underneath receives it, the button still gets it:
+// it is never turned into a stick. BTNS is filled in by hold() below.
+const BTNS = [], btnTouch = {};
+function btnAt(x, y) { if (BTNS.length > 120) for (let i = BTNS.length - 1; i >= 0; i--) if (!BTNS[i].el.isConnected) BTNS.splice(i, 1);   // drop buttons from menu pages that have since been rebuilt
+  for (const b of BTNS) { const el = b.el; if (!el.isConnected || el.closest('#menu,#media,#veil,#pinbig')) continue; const r = el.getBoundingClientRect(); if (!r.width) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .1) continue;
+    const pad = 10; if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return b; } return null; }
 function stickEvt(e) { e.preventDefault();
   for (const t of e.changedTouches) {
+    if (e.type === 'touchstart') { const b = btnAt(t.clientX, t.clientY); if (b) { btnTouch[t.identifier] = b; b.down(); continue; } }
+    else if (btnTouch[t.identifier]) { if (e.type !== 'touchmove') { const b = btnTouch[t.identifier]; delete btnTouch[t.identifier]; if (b.up) b.up(); } continue; }
     if (e.type === 'touchstart') { const side = (PORTRAIT ? t.clientY > innerHeight * .45 : t.clientX < innerWidth / 2) ? 'l' : 'r'; if (!sticks[side])   /* upright: the lower part of the screen moves him, the upper part looks. One thumb reaches both */ { sticks[side] = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
         const el = $('s' + side); el.style.display = 'block'; el.style.left = t.clientX + 'px'; el.style.top = t.clientY + 'px'; el.firstChild.style.transform = ''; } }
     for (const side of ['l', 'r']) { const s = sticks[side]; if (!s || s.id !== t.identifier) continue;
@@ -1321,7 +1335,7 @@ function stickEvt(e) { e.preventDefault();
       let dx = (t.clientX - s.x) / 55, dy = (t.clientY - s.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
       s.dx = dx; s.dy = dy; $('s' + side).firstChild.style.transform = `translate(${dx * 42}px,${dy * 42}px)`; } } }
 for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) gl.addEventListener(t, stickEvt, { passive: false });
-const hold = (el, down, up) => { el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
+const hold = (el, down, up) => { BTNS.push({ el, down, up }); el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
 hold($('pingBtn'), () => ping()); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
 hold($('pstop'), () => userStop());
 
@@ -1440,7 +1454,7 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
   $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
     for (const k of BAND_KEYS) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
-      if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
+      if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack() : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
         hold(im, () => { if (posterBig === k) posterFlip = !posterFlip; else { posterBig = k; posterFlip = false; } renderMedia(); }); f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
       else { const e = document.createElement('i'); e.textContent = '?'; f.appendChild(e); const c = document.createElement('figcaption'); c.textContent = ' '; f.appendChild(c); }
       P.appendChild(f); }
@@ -1448,7 +1462,7 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
       btn(posterFlip ? 'see the front' : 'flip it over', false, () => { posterFlip = !posterFlip; renderMedia(); });
       btn(SAVE.pin === posterBig ? 'unpin' : 'pin to screen', SAVE.pin === posterBig, () => { SAVE.pin = SAVE.pin === posterBig ? null : posterBig; persist(); refreshPin(); renderMedia(); });
       btn('all posters', false, () => { posterBig = null; renderMedia(); });
-      const sm = document.createElement('small'); sm.textContent = 'A pinned poster shows its map in the top left while you play. Tap it there for a closer look.'; bar.appendChild(sm); P.appendChild(bar); }
+      const sm = document.createElement('small'); sm.textContent = 'Every poster has the same map on its back. Pin one and the map sits in the top left while you play: tap it there for a closer look.'; bar.appendChild(sm); P.appendChild(bar); }
     return; }
   if (mediaTab === 'junk') { const L = $('jlist'), R = $('jread'), got = JUNK.filter(j => SAVE.junk.includes(j.id)); L.textContent = ''; R.textContent = ''; $('mcount').textContent = got.length + ' of ' + JUNK.length + ' filed';
     if (!got.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing. Good.'; L.appendChild(d); return; }
@@ -1478,7 +1492,22 @@ pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 function openMediaNow() { if (!S.started || S.over || S.cine) return; if (!S.paused) { pause(true); S.mediaDirect = true; } toggleMedia(true); }
 hold($('mnow'), openMediaNow);
 hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
-hold($('pin'), () => pinZoom(true)); hold($('pinbig'), () => pinZoom(false));
+hold($('pin'), () => pinZoom(true));
+{ const el = $('pinbig'); let g = null;   // g: the gesture in progress
+  const pts = e => [...e.touches].map(t => [t.clientX, t.clientY]), dist = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mid = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
+  const begin = p => { g = { p, s: ZM.s, x: ZM.x, y: ZM.y, moved: g ? g.moved || p.length > 1 : false, t: g ? g.t : performance.now() }; };
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); begin(pts(e)); }, { passive: false });
+  el.addEventListener('touchmove', e => { e.preventDefault(); e.stopPropagation(); if (!g) return; const p = pts(e); if (p.length !== g.p.length) { begin(p); return; }
+    if (p.length >= 2) { const m0 = mid(g.p), m1 = mid(p), k = dist(p) / Math.max(20, dist(g.p)); ZM.s = clamp(g.s * k, 1, 6); const r = ZM.s / g.s, cx = innerWidth / 2, cy = innerHeight / 2;
+      ZM.x = m1[0] - cx - (m0[0] - cx - g.x) * r; ZM.y = m1[1] - cy - (m0[1] - cy - g.y) * r; g.moved = true; }   // the spot between your fingers stays between your fingers
+    else { const dx = p[0][0] - g.p[0][0], dy = p[0][1] - g.p[0][1]; if (Math.hypot(dx, dy) > 8) g.moved = true; ZM.x = g.x + dx; ZM.y = g.y + dy; }
+    zoomApply(); }, { passive: false });
+  for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); if (!g) return; const p = pts(e); if (p.length) { begin(p); return; }
+    const tap = !g.moved && performance.now() - g.t < 500; g = null; if (tap) pinZoom(false); }, { passive: false });   // a plain tap closes it
+  el.addEventListener('wheel', e => { e.preventDefault(); const s0 = ZM.s; ZM.s = clamp(ZM.s * Math.exp(-e.deltaY * .0015), 1, 6); const r = ZM.s / s0, cx = innerWidth / 2, cy = innerHeight / 2; ZM.x = e.clientX - cx - (e.clientX - cx - ZM.x) * r; ZM.y = e.clientY - cy - (e.clientY - cy - ZM.y) * r; zoomApply(); }, { passive: false });
+  let md = null; el.addEventListener('mousedown', e => { md = { x: e.clientX, y: e.clientY, zx: ZM.x, zy: ZM.y, moved: false }; e.stopPropagation(); });
+  el.addEventListener('mousemove', e => { if (!md) return; const dx = e.clientX - md.x, dy = e.clientY - md.y; if (Math.hypot(dx, dy) > 5) md.moved = true; ZM.x = md.zx + dx; ZM.y = md.zy + dy; zoomApply(); });
+  el.addEventListener('mouseup', e => { if (md && !md.moved) pinZoom(false); md = null; e.stopPropagation(); }); }
 for (const u of $('mtabs').querySelectorAll('u')) hold(u, () => { mediaTab = u.dataset.t; posterBig = null; renderMedia(); });
 hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1); playCol(SAVE.col[0]); });
 $('media').addEventListener('click', e => { if (e.target === $('media')) toggleMedia(false); });
@@ -1582,15 +1611,16 @@ function updateHunt(dt, env) {
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
-  if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); }
-  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); backVer++; persist(); renderMedia(); refreshPin();
+  if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); if (!SAVE.here.vid) { SAVE.here.vid = true; persist(); mapTouched(); } }
+  if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
+  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched();
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
   if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
-    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
+    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
   if ((inRange || atTablet || atWall || atNote) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
-  if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
+  if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
@@ -1979,6 +2009,9 @@ function frame(now) {
       else $('keys').style.opacity = show && !moved ? .75 : 0;
       if ((TOUCH ? S.hintL && S.hintR : moved) || S.idle > 16) { SAVE.hint = 1; persist(); $('gl2').classList.remove('on'); $('gr2').classList.remove('on'); $('keys').style.opacity = 0; } } }
   for (const r of rotors) r.rotation.z += dt * (.15 + U.uWindStr.value * 1.6);
+  if (HOUSE && HOUSE.lights) { const d = Math.hypot(HOUSE.x - camera.position.x, HOUSE.z - camera.position.z), n = smooth(.25, .8, env.night), fl = .92 + .08 * Math.sin(S.time * 9.1) * Math.sin(S.time * 2.3);
+    for (const sp of HOUSE.lights) sp.material.opacity = n * fl * (sp.userData.s > 20 ? .55 : .95);
+    HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
     l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
   for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < CONFIG.drawDist && SHOWN[im.userData.kind], lo = im.userData.low;
@@ -2021,7 +2054,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
