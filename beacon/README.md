@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.21.0.
+middle number for a new build, the last number for a small fix. Current: 0.22.0.
 
 ## Tuning
 
@@ -37,10 +37,21 @@ replace both. Credits still say who really wrote the songs.
 | dream | Soft Static |
 | ballad | Kitchen Light |
 
-- Five walls a map (`posterCount`), one always within 300 to 650 m of the start.
-- Ping points at whichever is nearer, a station or a poster (`pingPosters`). The paint
-  says which: amber for a song, pink for a poster, pale blue for the way home.
+- Five walls a map (`posterCount`), spread as far apart along the roads as they will go,
+  with one always within 300 to 650 m of the start.
+- They are **not** on the ping (0.22.0). You find the first by spotting a ruin beside a
+  road. On the back of every poster is a hand-drawn map of "where everyone's playing":
+  the roads, the big ruins, the radio masts, and a star for every club wall. It is
+  drawn from the map's own data, so it is right for every seed. MUSE-8 crosses off the
+  walls he has been to.
+- In the collection, tap a poster to open it, then **flip it over** or **pin to
+  screen**. One poster can be pinned at a time; pinning another swaps, pinning the same
+  one again unpins. The pinned map sits top left while you play; tap it for a closer
+  look, tap again to close.
+- Only a poster taken on this map has this map on its back. One carried in from an
+  earlier area says its map is for some other town.
 - Hold scan in front of the wall to take it. Bands not collected yet are put up first.
+- `pingPosters: true` in `tuning.js` puts them back on the ping (pink paint) if wanted.
 
 **Music videos** (one test video in). These replace the earlier "micro drama" idea:
 videos of the same bands, same songs or different ones. They play picture-in-picture
@@ -52,10 +63,12 @@ found. Ping does not point at them. For now Debug > Go to > video house.
 messages left by other people, which is the actual world-building. MUSE-8 files them
 with a shrug ("Not a song."). One is pinned to a notice post at each big ruin, so the
 landmarks you steer by are also where the story is; drive up to it and it is filed.
-Eight pieces so far (`JUNK` in `index.html`), found in order: a news story, a text
-thread, a journal entry, a second news story, a note the machines wrote to each other,
-the official notice sent to every household, a second journal entry, and a note from
-someone who hid. All placeholder writing for Joe to rework.
+They come in **story order**, whichever ruin you reach first: every post hands over the
+next piece you don't have, and the last one is the reveal.
+Eight pieces so far (`JUNK` in `index.html`; its order is the story order): a news
+story, a text thread, a journal entry, a second news story, the official notice sent to
+every household, a second journal entry, a note from someone who hid, and last the
+note the machines wrote to each other, which says what actually happened. All placeholder writing for Joe to rework.
 
 **What happened to the world** (Joe's outline). AI did not destroy humanity; it made
 pets of it. Companions began walking people on little leads the way people walked
