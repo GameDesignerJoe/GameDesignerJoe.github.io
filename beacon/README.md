@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.16.0.
+middle number for a new build, the last number for a small fix. Current: 0.17.0.
 
 ## What's in it
 
@@ -33,8 +33,18 @@ middle number for a new build, the last number for a small fix. Current: 0.16.0.
   as you get closer. Its song starts to bleed through as thin radio from about 340 m, and each mast
   carries three red lights you can see from up to a kilometre in clear weather. Hold to scan and the song plays; he hops three times and says a line. The lines
   are the `LINES` list in the code: one at random, none repeated until all are said.
-- Ping has a recharge and the paint only lasts a few seconds. Each song found upgrades
-  one, then the other, back and forth (`pingCooldown` and `pingShow` in CONFIG).
+- Ping has a recharge and the paint only lasts a few seconds. The cone is also the distance
+  readout: long and wide when the station is far (about 170 m of paint at 2.4 km), short and
+  narrow when it is close (about 14 m beside it), and it shrinks live as he travels
+  (`pingLen`, `pingFar`, `pingCurve`, `pingCone` in CONFIG).
+- Each song found gives one upgrade, announced top-middle five seconds after the find
+  ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
+  Length, Speed, Recharge, Length, Speed, Recharge, Speed, Recharge. Speed starts at
+  8.32 m/s and each upgrade adds 10% of that (four = 11.65 m/s). Recharge goes
+  20 → 16 → 12 → 9 → 6 seconds. Length is how long the paint stays: 4 → 7 → 12 seconds.
+  Upgrades start over in each new area.
+- The now-playing line shows for the first ten seconds of a song, then fades. Stop sits
+  beside the pause button whenever a song is playing.
 - Find all ten and the closing scene plays: the ship comes back, he explains himself,
   the music pours out of the ship and it starts bouncing to the beat. Then credits, the
   list of songs, and the offer of a new area: a new seed, ten more songs. The lines are
