@@ -60,18 +60,20 @@ Every map comes from one number, the seed. Same seed, same map. In order:
    itself sinks into the sea. The seed also sets how hilly, wet and wooded this one is.
 2. **Tablelands.** Another pattern lifts some of the land onto shelves with cliff
    edges. Here and there the cliff relaxes into a slope: a natural way up.
-3. **Stations.** The ten most prominent hilltops, kept well apart.
-4. **Buttes.** Each station's hilltop is pushed up another 30 m with a cliff all the way
+3. **Stations.** The ten most prominent hilltops, kept well apart. Each has to be the
+   highest ground for about 170 m around.
+4. **Buttes.** Each station's hilltop is pushed up another 20 m with a cliff all the way
    round, except for one ramp. The ramp can face well away from the landing spot.
 5. **Roads.** A route-finder joins the landing spot to the foot of every ramp, treating
    steep ground and water as expensive so the roads follow the easy country. Each road
-   is then cut into the ground so it is never too steep, and cleared to a dirt strip.
+   is then levelled so it is never too steep, working back from the mast, which is never
+   lowered: the approach is built up to meet it. Then it's cleared to a dirt strip.
 6. **Dressing.** Grass where it isn't steep, wet, high or road. Trees in the wooded
    patches, pines higher up. Rocks scattered, but not on roads.
 
 **The rule that makes it a game:** MUSE-8 can't go up ground steeper than `maxClimb`
 (about 38 degrees). He can slide along the foot of it or come down it, but not climb
-it; he whimpers and his lights flash red. Roads are always climbable. So the ping
+it; he whimpers and his lights flash red. He is never stopped on a road. So the ping
 tells you which way the station is, and the land decides how you actually get there.
 The butte, road and climb numbers are in the CONFIG block.
 

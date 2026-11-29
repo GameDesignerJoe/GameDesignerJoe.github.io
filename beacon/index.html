@@ -157,7 +157,7 @@ const CONFIG = {
   siteCount: 10,
   // getting around
   maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
-  butte: { h: 30, top: 26, cliff: 26, ramp: 150, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
+  butte: { h: 20, top: 26, cliff: 20, ramp: 125, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
   roadGrade: .24,           // steepest a road is allowed to be; roads are cut into the ground to keep to it
   sightRange: 1000,         // how far off you can see a station's red lights (fog cuts this down)
   hearRange: 340,           // how far off its song starts to come through as radio
@@ -231,8 +231,8 @@ let _s = CONFIG.seed * 2654435761 >>> 0;
 let WORLD;
 const rnd = () => { _s |= 0; _s = _s + 0x6D2B79F5 | 0; let t = Math.imul(_s ^ _s >>> 15, 1 | _s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-WORLD = { hills: 80 + rnd() * 85, rivers: .07 + rnd() * .08, forest: .43 + rnd() * .11, pineLine: 40 + rnd() * 45, dry: (rnd() - .5) * .5,
-  shelf: 16 + rnd() * 22, hour: [6.7, 8.5, 10, 12.5, 15.5, 17.4][(rnd() * 6) | 0], wx: ['clear', 'clear', 'clear', 'overcast', 'fog'][(rnd() * 5) | 0] };
+WORLD = { hills: 70 + rnd() * 60, rivers: .07 + rnd() * .08, forest: .43 + rnd() * .11, pineLine: 40 + rnd() * 45, dry: (rnd() - .5) * .5,
+  shelf: 9 + rnd() * 13, hour: [6.7, 8.5, 10, 12.5, 15.5, 17.4][(rnd() * 6) | 0], wx: ['clear', 'clear', 'clear', 'overcast', 'fog'][(rnd() * 5) | 0] };
 function h2(ix, iy) { let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(CONFIG.seed, 1274126177);
   n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
 function vn(x, y, per) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
@@ -267,12 +267,12 @@ for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) H[j * N1 + i] = height
 // ---- 1. stations go on the most prominent hilltops, well spread out ----
 const SITE_PICKS = [];
 {
-  const cand = [], R = 9;
+  const cand = [], R = 27;   // a station's hilltop has to be the highest ground for about 170 m around
   for (let j = R; j < N1 - R; j++) for (let i = R; i < N1 - R; i++) {
     const h = H[j * N1 + i], x = -W / 2 + i * CELL, z = -W / 2 + j * CELL;
     if (h < 26 || h > 135 || Math.hypot(x, z) > W * .43 || Math.hypot(x, z) < 380) continue;
     let top = true, lo = 1e9;
-    for (let b = -R; b <= R && top; b += 2) for (let a = -R; a <= R; a += 2) { const v = H[(j + b) * N1 + i + a]; if (v > h + .01) { top = false; break; } lo = Math.min(lo, v); }
+    for (let b = -R; b <= R && top; b += 3) for (let a = -R; a <= R; a += 3) { const v = H[(j + b) * N1 + i + a]; if (v > h + .01) { top = false; break; } lo = Math.min(lo, v); }
     if (top) cand.push({ x, z, y: h, prom: h - lo });
   }
   cand.sort((a, b) => b.prom - a.prom);
@@ -309,17 +309,17 @@ const ROADS = [];
   // join everything up with the least road: each ramp foot connects to its nearest already-connected neighbour
   const nodes = [START, ...SITE_PICKS.map(s => s.foot)], inTree = [0];
   while (inTree.length < nodes.length) { let best = null; for (const a of inTree) for (let b = 1; b < nodes.length; b++) { if (inTree.includes(b)) continue; const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z); if (!best || d < best.d) best = { a, b, d }; }
-    inTree.push(best.b); const st = SITE_PICKS[best.b - 1]; ROADS.push([...route(nodes[best.a], nodes[best.b]), { x: st.x, z: st.z }]); }   // ...and on up the ramp to the mast
+    inTree.push(best.b); const st = SITE_PICKS[best.b - 1], rd = [...route(nodes[best.a], nodes[best.b]), { x: st.x, z: st.z }]; rd.node = best.b; rd.from = best.a; ROADS.push(rd); }   // ...and on up the ramp to the mast
   // lay each road: round off its corners, cut it into the ground so it's never too steep, and clear a dirt strip
   // (one road at a time, each starting from ground the last one already cut, so they meet level where they join)
   const DB = new Float32Array(N1 * N1).fill(1e9), ZB = new Float32Array(N1 * N1), FINE = [];
-  for (let pts of ROADS) {
+  for (let pts of ROADS) { const pts0 = pts;
     for (let it = 0; it < 2 && pts.length > 2; it++) { const q = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; q.push({ x: a.x * .75 + b.x * .25, z: a.z * .75 + b.z * .25 }, { x: a.x * .25 + b.x * .75, z: a.z * .25 + b.z * .75 }); } q.push(pts[pts.length - 1]); pts = q; }
     const P = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)); for (let k = 0; k < n; k++) P.push({ x: lerp(a.x, b.x, k / n), z: lerp(a.z, b.z, k / n) }); } P.push(pts[pts.length - 1]);
     // iron out tight zig-zags (the route-finder likes to switchback up a bank; at this scale that just makes a mess). The road gets cut straight through instead.
     let Q = P; for (let it = 0; it < 2; it++) Q = Q.map((q, i) => { const lo = Math.max(0, i - 12), hi = Math.min(Q.length - 1, i + 12), e = Math.min(1, Math.min(i, Q.length - 1 - i) / 12); let x = 0, z = 0; for (let k = lo; k <= hi; k++) { x += Q[k].x; z += Q[k].z; }
       return { x: lerp(q.x, x / (hi - lo + 1), e), z: lerp(q.z, z / (hi - lo + 1), e) }; });
-    FINE.push(Q);
+    Q.par = ROADS.findIndex(r => r.node === pts0.from); FINE.push(Q);   // which road this one branches off (-1: it starts at the landing spot)
   }
   const touched = [];
   function lay(P, first) {
@@ -327,7 +327,13 @@ const ROADS = [];
     if (first) { for (let it = 0; it < 2; it++) zz = zz.map((_, i) => { let t = 0, n = 0; for (let k = Math.max(0, i - 8); k <= Math.min(zz.length - 1, i + 8); k++) { t += zz[k]; n++; } return t / n; });
       for (let i = 0; i < 10 && i < zz.length; i++) { zz[i] = lerp(z0, zz[i], i / 10); zz[zz.length - 1 - i] = lerp(z1, zz[zz.length - 1 - i], i / 10); } }   // both ends stay where the ground already is
     const gap = i => CONFIG.roadGrade * Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z);   // how much it may rise between two points
-    for (let i = 1; i < zz.length; i++) zz[i] = Math.min(zz[i], zz[i - 1] + gap(i)); for (let i = zz.length - 2; i >= 0; i--) zz[i] = Math.min(zz[i], zz[i + 1] + gap(i + 1));
+    // work back from the mast, which stays exactly where it is: where the ground climbs too fast toward it the road is built up, where it drops too fast it's cut down.
+    // (It used to only ever cut, which dug the mast itself into a pit.)
+    for (let i = zz.length - 2; i >= 0; i--) zz[i] = clamp(zz[i], zz[i + 1] - gap(i + 1), zz[i + 1] + gap(i + 1));
+    // ...and where it branches off another road it starts at that road's level, so the join is flush
+    if (P.par >= 0) { const R = FINE[P.par]; if (P.joinAt == null) { let bd = 1e9; R.forEach((q, i) => { const d = Math.hypot(q.x - P[0].x, q.z - P[0].z); if (d < bd) { bd = d; P.joinAt = i; } }); }
+      zz[0] = R.zz[P.joinAt]; for (let i = 1; i < zz.length; i++) zz[i] = clamp(zz[i], zz[i - 1] - gap(i), zz[i - 1] + gap(i)); }
+    P.zz = zz;
     P.forEach((q, n) => { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL);
       for (let j = Math.max(0, cj - 4); j <= Math.min(SEG, cj + 4); j++) for (let i = Math.max(0, ci - 4); i <= Math.min(SEG, ci + 4); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z), k = j * N1 + i; if (d > 25) continue;
         if (d < DB[k]) { if (DB[k] > 1e8) touched.push(k); DB[k] = d; ZB[k] = zz[n]; } if (first) PATH[k] = Math.max(PATH[k], 1 - smooth(3, 9, d)); } });   // each bit of ground takes its level from the nearest point on the road
@@ -1083,10 +1089,10 @@ function updateDrone(dt) {
   want.multiplyScalar(sp);
   const a = 1 - Math.exp(-dt * CONFIG.accel); S.vel.x = lerp(S.vel.x, want.x, a); S.vel.z = lerp(S.vel.z, want.z, a); S.vel.y = 0;
   { // too steep to climb: take away whatever part of his motion is uphill. He can still slide along the foot of it, or come down it.
-    // (on a road he's let up almost anything: roads are the promise that there is a way)
+    // (on a road he's never stopped: roads are the promise that there is a way)
     const e = 2.5, px = S.pos.x + S.vel.x * .12, pz = S.pos.z + S.vel.z * .12, G = (x, z) => Math.max(groundAt(x, z), 0);
     const gx = (G(px + e, pz) - G(px - e, pz)) / (2 * e), gz = (G(px, pz + e) - G(px, pz - e)) / (2 * e), sl = Math.hypot(gx, gz);
-    if (sl > (sample(PATH, px, pz) > .4 ? 1.2 : CONFIG.maxClimb)) { const ux = gx / sl, uz = gz / sl, up = S.vel.x * ux + S.vel.z * uz; if (up > 0) { S.vel.x -= ux * up; S.vel.z -= uz * up; }
+    if (sl > CONFIG.maxClimb && sample(PATH, px, pz) < .4) { const ux = gx / sl, uz = gz / sl, up = S.vel.x * ux + S.vel.z * uz; if (up > 0) { S.vel.x -= ux * up; S.vel.z -= uz * up; }
       if (want.x * ux + want.z * uz > CONFIG.speed * .45 && S.time - S.noT > 1.5) { S.noT = S.time; whimper(); } } }
   S.pos.x += S.vel.x * dt; S.pos.z += S.vel.z * dt; collide(S.pos);
   const lim = W / 2 - 25; S.pos.x = clamp(S.pos.x, -lim, lim); S.pos.z = clamp(S.pos.z, -lim, lim);
