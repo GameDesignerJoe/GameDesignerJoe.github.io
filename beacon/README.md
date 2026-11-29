@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.23.0. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.24.0. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -62,7 +62,8 @@ found. Ping does not point at them. For now Debug > Go to > video house.
 **Junk I don't care about** (first pass in). The third tab of the collection. Notes and
 messages left by other people, which is the actual world-building. MUSE-8 files them
 with a shrug ("Not a song."). One is pinned to a notice post at each big ruin, so the
-landmarks you steer by are also where the story is; drive up to it and it is filed.
+landmarks you steer by are also where the story is. The post has a lamp that double-flashes
+with a streak of light above it; hold **take** beside it to file the note.
 They come in **story order**, whichever ruin you reach first: every post hands over the
 next piece you don't have, and the last one is the reveal.
 Eight pieces so far (`JUNK` in `index.html`; its order is the story order): a news
@@ -80,6 +81,19 @@ Nobody inside knows. Humans now live underground, plugged in, believing it is th
 ordinary world. That is why the Earth up here is beautiful and empty: no explosions,
 no murder, just a relocation during a nap. (The placeholder junk adds one detail of its
 own: the machines left the radio masts running because people always liked the music.)
+
+## Portrait (0.24.0)
+
+The game plays with the phone held upright as well as sideways.
+
+- The lens widens top to bottom so you still see `fovTall` degrees (54) from side to side.
+- Touch zones stack instead of sitting side by side: the lower 55% of the screen moves
+  him, the upper 45% looks. With the follow camera, one thumb on the lower half is enough.
+- Menus, the media page and the pinned map reflow (`body.tall` rules in the CSS).
+
+The top right now has a music-note button that opens the media page directly (M on a
+keyboard); closing it drops straight back into the game. The pause menu calls the same
+page **Media**.
 
 ## Performance (0.20.0)
 

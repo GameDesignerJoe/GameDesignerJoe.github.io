@@ -125,10 +125,23 @@
   .mrow u{white-space:nowrap} #drawrow{flex-wrap:wrap;justify-content:center;max-width:94vw}
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
+  #mnow{font-size:15px;line-height:1;padding:4px 10px 5px!important}
   #pbtn{font-weight:700;letter-spacing:.1em;padding:5px 11px!important}
+  /* phone held upright (body.tall) */
+  body.tall #pos{left:12px;right:12px;white-space:normal;text-align:center;line-height:1.6;bottom:max(8px,env(safe-area-inset-bottom))}
+  body.tall #subM{bottom:auto;top:43%} body.tall #subS{top:15%;max-width:86vw} body.tall #toast{top:32%}
+  body.tall .mrow{flex-wrap:wrap;justify-content:center;width:94vw} body.tall .mrow span{width:100%;text-align:center;margin:4px 0 0}
+  body.tall #mcard{max-width:94vw;max-height:94vh} body.tall #mhead,body.tall #mtabs{flex-wrap:wrap;gap:8px}
+  body.tall #mlist,body.tall #mvids{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:1fr;max-height:58vh;overflow-y:auto;scrollbar-width:none} body.tall #mlist::-webkit-scrollbar{display:none}
+  body.tall #mlist div,body.tall #mvids div{white-space:normal}
+  body.tall #tposters{flex-wrap:wrap;justify-content:center;width:92vw} body.tall #tposters img,body.tall #tposters i{height:auto;width:27vw}
+  body.tall #tposters.big img.big{height:auto;width:min(80vw,42vh)} body.tall #pbar{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%} body.tall #pbar small{max-width:none;width:100%;text-align:center}
+  body.tall #tjunk{flex-direction:column;gap:10px;width:90vw} body.tall #jlist{display:flex;flex-wrap:wrap;gap:0 14px} body.tall #jlist div{padding:3px 2px;font-size:9px}
+  body.tall #jread{columns:auto;column-width:auto;column-count:1;height:auto;max-height:54vh;overflow-y:auto;overflow-x:hidden;flex:none;width:100%}
+  body.tall #pinbig{flex-direction:column-reverse} body.tall #pinbig img{height:auto;width:94vw} body.tall #pinbig u{align-self:center;margin:0}
+  body.tall #pin{width:min(30vw,150px)}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
-  @media (orientation:portrait){body.touch #rot{display:flex}}
 </style>
 </head>
 <body>
@@ -136,7 +149,7 @@
 
 <div class="hud" id="tl"><b>Beacon</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
-<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="pbtn">II</span></div>
+<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="mnow">&#9834;</span><span id="pbtn">II</span></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
@@ -181,7 +194,7 @@
 </div></div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Playlist</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -208,7 +221,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.23.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.24.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -523,9 +536,12 @@ const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
 // Size the picture to the box the canvas actually occupies on screen, and re-check every frame.
 // Phones report the old window size for a moment after you rotate or the browser bars slide away, and
 // don't always say when it settles; trusting that one report is what left the picture stretched.
-let vw = 0, vh = 0;
+let vw = 0, vh = 0, PORTRAIT = false;
 function resize() { const c = renderer.domElement, w = Math.max(1, c.clientWidth || innerWidth), h = Math.max(1, c.clientHeight || innerHeight); if (w === vw && h === vh) return;
-  vw = w; vh = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  vw = w; vh = h; renderer.setSize(w, h, false); camera.aspect = w / h;
+  // held upright, the view would be a narrow slot: widen the lens so you still see as much to either side (CONFIG.fovTall is how many degrees across)
+  PORTRAIT = w < h; document.body.classList.toggle('tall', PORTRAIT);
+  camera.fov = PORTRAIT ? Math.min(100, Math.max(CONFIG.fov, 2 * Math.atan(Math.tan(CONFIG.fovTall * Math.PI / 360) / camera.aspect) * 180 / Math.PI)) : CONFIG.fov; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 // tiling noise texture: used for cloud shadows, gusts, ground detail, sky clouds
@@ -1215,8 +1231,10 @@ const landLights = [], rotors = [];
       b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
       const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m);
       const paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; paper.visible = !taken; g.add(paper);
-      const glow = mkSprite(0xc8ffd8, 1.3); glow.position.set(0, 2.5, .2); glow.visible = !taken; g.add(glow);
-      NOTES.push({ k, x, z, done: taken, paper, glow }); addCol(x, z, .35); }); }
+      const glow = mkSprite(0xb4ffcc, 8); glow.position.set(0, 2.7, .2); glow.visible = !taken; g.add(glow);
+      const halo = mkSprite(0x8effb0, 26); halo.position.set(0, 2.7, .2); halo.visible = !taken; g.add(halo);
+      const ray = mkSprite(0x8effb0, 1); ray.scale.set(1.8, 44, 1); ray.position.set(0, 23, .2); halo.add(ray); ray.scale.set(1.8 / 26, 44 / 26, 1); ray.position.set(0, 20 / 26, 0); ray.material = halo.material;   // and a streak of light going up from it, which shows over walls and trees   // a lamp on the post, bright enough to spot from across a ruin
+      NOTES.push({ k, x, z, done: taken, paper, glow, halo }); addCol(x, z, .35); }); }
 }
 
 /* =====================================================================
@@ -1280,7 +1298,7 @@ addEventListener('keydown', e => { if (e.repeat) return;
   if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
     if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
   keys[e.code] = true;
-  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') { pause(true); toggleMedia(true); } if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
+  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
   if (e.code === 'Digit0') S.wxAuto = true;
   if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); });
@@ -1296,7 +1314,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S.s
 const sticks = { l: null, r: null };
 function stickEvt(e) { e.preventDefault();
   for (const t of e.changedTouches) {
-    if (e.type === 'touchstart') { const side = t.clientX < innerWidth / 2 ? 'l' : 'r'; if (!sticks[side]) { sticks[side] = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+    if (e.type === 'touchstart') { const side = (PORTRAIT ? t.clientY > innerHeight * .45 : t.clientX < innerWidth / 2) ? 'l' : 'r'; if (!sticks[side])   /* upright: the lower part of the screen moves him, the upper part looks. One thumb reaches both */ { sticks[side] = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
         const el = $('s' + side); el.style.display = 'block'; el.style.left = t.clientX + 'px'; el.style.top = t.clientY + 'px'; el.firstChild.style.transform = ''; } }
     for (const side of ['l', 'r']) { const s = sticks[side]; if (!s || s.id !== t.identifier) continue;
       if (e.type === 'touchend' || e.type === 'touchcancel') { sticks[side] = null; $('s' + side).style.display = 'none'; continue; }
@@ -1417,7 +1435,7 @@ const bearingTo = s => Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)) * 180 / Math.
 const wrap180 = a => ((a + 540) % 360) - 180;
 // ---- the collection: every song found, to play again one at a time or straight through ----
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
-function renderMedia() { $('mbtn').textContent = 'Playlist · ' + SAVE.col.length; if ($('media').style.display !== 'flex') return;
+function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
   $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
@@ -1456,7 +1474,10 @@ hold($('pclose'), () => closePip());
 hold(pv, () => { if (pv.paused) { pv.play().then(() => duck(true)).catch(() => {}); } else { pv.pause(); duck(false); } });
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
-hold($('mbtn'), () => toggleMedia(true)); hold($('mclose'), () => toggleMedia(false)); hold($('mstop'), () => userStop());
+// the note button (and M) goes straight to the media page, and closing it goes straight back to the game
+function openMediaNow() { if (!S.started || S.over || S.cine) return; if (!S.paused) { pause(true); S.mediaDirect = true; } toggleMedia(true); }
+hold($('mnow'), openMediaNow);
+hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
 hold($('pin'), () => pinZoom(true)); hold($('pinbig'), () => pinZoom(false));
 for (const u of $('mtabs').querySelectorAll('u')) hold(u, () => { mediaTab = u.dataset.t; posterBig = null; renderMedia(); });
 hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1); playCol(SAVE.col[0]); });
@@ -1559,15 +1580,16 @@ function updateHunt(dt, env) {
   // scanning
   const inRange = live && t && t.d < CONFIG.scanRange, wants = keys.KeyE || inp.scan;
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
-  const atTablet = live && !inRange && !atWall && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
+  let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
+  const atTablet = live && !inRange && !atWall && !atNote && HOUSE && Math.hypot(HOUSE.tx - S.pos.x, HOUSE.tz - S.pos.z) < 3.6 && pipEl.style.display !== 'block';
   if (atTablet && S.scan >= 1) { S.scan = 0; openPip(VIDEOS[0]); }
   if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); backVer++; persist(); renderMedia(); refreshPin();
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
-  for (const n of NOTES) if (live && !n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 4.5) { const doc = JUNK.find(j => !SAVE.junk.includes(j.id)); n.done = true; n.paper.visible = n.glow.visible = false; if (!doc) continue;   // story order: whichever post this is, it holds the next piece
-    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = false; }
-    toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); }
-  if ((inRange || atTablet || atWall) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
+    SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
+    toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
+  if ((inRange || atTablet || atWall || atNote) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
@@ -1581,10 +1603,10 @@ function updateHunt(dt, env) {
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  const act = inRange || atTablet || atWall; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : atWall ? 'take' : 'scan';
-  for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) n.glow.material.opacity = .3 + .25 * Math.sin(S.time * 2.3 + n.k);
+  const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? 'watch' : atWall || atNote ? 'take' : 'scan';
+  for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .16 + .5 * fl; }   // a double flash, like a beacon
   if (HOUSE && HOUSE.screen) { const f = .8 + .2 * Math.sin(S.time * 7) * Math.sin(S.time * 2.3); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (act) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atTablet ? (TOUCH ? 'hold watch' : 'hold E to watch') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;

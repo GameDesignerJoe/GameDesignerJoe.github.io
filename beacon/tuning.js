@@ -49,6 +49,7 @@ export default {
   bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
+  fovTall: 54,                     // phone held upright: how many degrees you see from side to side (the lens widens top to bottom to make room)
   camFollow: .85,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). .85 is a quarter turn in about two seconds
   camFollowWait: 1,                // seconds after you last moved the camera yourself before it starts doing that
   camLevel: .35,                   // how fast it drifts back to looking level while you travel (0 = never)
