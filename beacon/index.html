@@ -93,6 +93,8 @@
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #pip{position:fixed;left:max(18px,env(safe-area-inset-left));top:76px;width:min(32vw,300px);display:none;border:1px solid rgba(241,234,216,.55);background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
   #pip video{display:block;width:100%}
+  #pip.big{left:0;top:0;width:100%;height:100%;border:0;box-shadow:none;z-index:40;display:none;align-items:center;justify-content:center} #pip.big video{width:100%;height:100%;object-fit:contain}
+  #pip.big #pclose{right:max(14px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;line-height:40px;font-size:26px} #pip.big #pcap{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;opacity:.6}
   #pcap{position:absolute;left:6px;bottom:5px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
   #pclose{position:absolute;right:0;top:0;z-index:2;width:30px;height:28px;line-height:26px;text-align:center;text-decoration:none;font-size:18px;background:rgba(0,0,0,.55)}
   #ptap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.45)}
@@ -226,7 +228,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.27.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.27.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1131,7 +1133,7 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
 const mapCrop = px => { const b = posterBack(), cv = document.createElement('canvas'); cv.width = cv.height = px; cv.getContext('2d').drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
 function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; $('pinbig').style.display = 'none'; return; }
   const cv = $('pinc'); cv.width = cv.height = 340; cv.getContext('2d').drawImage(mapCrop(340), 0, 0);
-  el.style.display = pipEl.style.display === 'block' ? 'none' : 'block'; if ($('pinbig').style.display === 'flex') $('pinimg').src = mapCrop(1404).toDataURL('image/jpeg', .9); }
+  el.style.display = /^(block|flex)$/.test(pipEl.style.display) ? 'none' : 'block'; if ($('pinbig').style.display === 'flex') $('pinimg').src = mapCrop(1404).toDataURL('image/jpeg', .9); }
 // the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
 const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
@@ -1504,7 +1506,7 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
   const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
   if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
   SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); }); }
-function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', pipEl.style.display === 'block');
+function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
 const pipEl = $('pip'), pv = $('pv');
@@ -1512,9 +1514,9 @@ const duck = on => { if (A.out) ramp(A.out.gain, on ? .3 : .9, .4); };   // ever
 function openPip(v) { if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
   if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } $('pcap').textContent = v.t; pipEl.style.display = 'block'; $('pin').style.display = 'none'; pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
-function closePip() { pv.pause(); pipEl.style.display = 'none'; duck(false); refreshPin(); }
+function closePip() { pv.pause(); pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); refreshPin(); }
 hold($('pclose'), () => closePip());
-hold(pv, () => { if (pv.paused) { pv.play().then(() => duck(true)).catch(() => {}); } else { pv.pause(); duck(false); } });
+hold(pv, () => { const big = pipEl.classList.toggle('big'); pipEl.style.display = big ? 'flex' : 'block'; if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });   // tap the video: full screen. Tap again: back to the corner
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // the note button (and M) goes straight to the media page, and closing it goes straight back to the game
@@ -1558,7 +1560,10 @@ function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + C
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
-hold($('pbtn'), () => pause(true)); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
+// on the main pause page, a tap anywhere that isn't a button is the same as Resume
+{ let armed = 0; const off = e => { if (!$('mmain').classList.contains('on') || e.target.closest('.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; pause(false); };   // armed: ignore the same tap that opened the menu
+  $('menu').addEventListener('touchend', off, { passive: false }); $('menu').addEventListener('click', off); window.__menuArm = () => { armed = performance.now(); }; }
+hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
 hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
@@ -2093,7 +2098,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, HOUSE, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
