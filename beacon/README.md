@@ -658,3 +658,17 @@ residence in a different biome and at a different elevation. Proposal drawn for 
 
 Not built. Building it means: one fixed, hand-shaped map (no more seeds), a biome value across the ground that
 drives ground colour, grass, tree type and density, plus fog, light and sound per biome.
+
+### The Flower, turned: Hall first, T-shaped (Joe, 30 Nov)
+
+Joe's correction to the Flower: it felt backwards. You roll in and arrive at a **main hall**, the gathering space,
+set in a park with food trucks, bridges and trees, in the lower centre. Behind the Hall it opens up to the
+walking trails. The blooms come in closer and the plan is more of a T: A and C lie more directly west and east
+of the Hall, B is up the hill behind it. Biomes are approved as proposed (A Lakeside low, B Snowline high,
+C Pinewood on a ridge, a different pocket in each leaf).
+
+**Sight lines are a design rule.** You must never see everything at once. From any residence at least one other
+residence is hidden, so that coming round a corner and seeing one makes you ask how big the place is. Use tree
+belts and shoulders of hill as blockers, and add more trees wherever the game shows too much. On the plan:
+West Belt and East Shoulder flank the hill path, The Turn hides Snowline until the last bend, the park's own
+trees hide the three path ends from the Hall. Each home has a marked REVEAL bend where it first appears.
