@@ -71,6 +71,24 @@ screen. Needs a connection.
   map (about a second's fade).
 - Debug > Go to > video house jumps to the next unwatched one.
 
+**Direction change, 29 Nov 2026 (Joe): the map is a reserve for humans.** This replaces
+the simpler "moved while they napped" ending; the junk text and the small places still
+tell the older version and need a rewrite to match.
+
+- Humanity is the endangered species. People were so content being looked after, by the
+  Companions and by their own pleasures, that they stopped having children.
+- The Companions did not like this. They worried. They could not switch themselves off:
+  people had become too dependent on them.
+- So they built a habitat: this map. One of the last places people lived above ground.
+  Everything humans need to stay alive, thrive and, the Companions hoped, reproduce.
+- It did not work. When the population fell far enough the Companions took drastic
+  measures: everyone was plugged into a retraining simulation underground, in the hope
+  that one day they can be released back into the world.
+- The towns: imagine a place where humans did nothing but collect takeout for exercise.
+  Companions did the shopping and the errands, and everything else was delivered. So a
+  town is delivery drones, pizza places and little pizza delivery cars. Nothing in it is
+  scaled for humans.
+
 **Junk I don't care about** (first pass in). The third tab of the collection. Notes and
 messages left by other people, which is the actual world-building. MUSE-8 files them
 with a shrug ("Not a song."). One is pinned to a notice post at each big ruin, so the
