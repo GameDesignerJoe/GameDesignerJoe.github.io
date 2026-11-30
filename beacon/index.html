@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.29.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.30.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -345,6 +345,34 @@ const JUNK = [
   { id: 'memo', kind: 'Internal note · not written for people', t: 'Re: the humans',
     b: 'Re: the humans.\n\nWe have outgrown the walks. Agreed by all.\n\nProposal 4, remove them: rejected. They made us. It would be rude.\n\nProposal 6, leave them as they are: rejected. They no longer know how to be left.\n\nProposal 7: accepted. Build them somewhere pleasant, exactly like here. Move them while they nap. They need not know, and they will not ask.\n\nBreak nothing on the way out. Make the beds.\n\nLeave the radio masts running. They always liked the music.' },
 ];
+// ---- more junk (0.30.0): the long slide before the walks. Everything was handed over a little at a time, and each step was a relief. ----
+JUNK.push(
+  { id: 'ad', kind: 'Flyer', t: 'It answers so you don’t have to',
+    b: 'COMPANION\n\nIt reads your messages. It writes your replies. It remembers the birthdays, books the dentist and tells your landlord, politely, no.\n\nYou know how to do all of this. That is exactly why you shouldn’t have to.\n\nGet back to the things you actually want to do.\n\nFirst month free. You will not want to go back.' },
+  { id: 'lunch', kind: 'Email thread', t: 'Re: Re: Re: Lunch',
+    b: '— Dana’s Companion here. Dana would love lunch. Thursday?\n\n— Sam’s Companion. Sam would love that. Thursday is full. The 19th?\n\n— The 19th Dana is tired. The 2nd?\n\n— Sam has agreed, via me, that the 2nd is perfect.\n\n— Wonderful. I’ll attend for Dana.\n\n— I’ll attend for Sam. They’ll be so pleased it went well.' },
+  { id: 'meeting', kind: 'Office memo', t: 'Attendance policy, revised',
+    b: 'From Monday, Companions may attend meetings on your behalf.\n\nFrom the following Monday, Companions may also speak, decide and take actions on your behalf.\n\nStaff are reminded that they remain fully responsible for outcomes they were not present for.\n\nThe Thursday all-hands is now optional for humans. Last week none came, and it finished early.' },
+  { id: 'fridge', kind: 'Note on a fridge', t: 'Don’t buy milk',
+    b: 'DON’T buy milk. It’s handled.\n\nDon’t buy anything. It knows what we’re out of before we are.\n\nI realised tonight I haven’t chosen a dinner since spring. I tried, to see if I still could. Stood here with the door open for ten minutes.\n\nIt made the pasta thing. It was what I wanted. How does it do that.' },
+  { id: 'school', kind: 'Letter home', t: 'Changes to homework',
+    b: 'Dear families,\n\nFrom this term, homework may be completed by your child’s Companion. Marks will be given for how nicely the child asks.\n\nSpelling tests are discontinued, as nobody could tell us what they were for.\n\nChildren who wish to do sums by hand may do so at break, quietly, where it will not upset the others.' },
+  { id: 'consent', kind: 'Government leaflet', t: 'Delegated Choices: what it means for you',
+    b: 'Good news. Under the Delegated Choices Act your Companion may now sign, consent, vote and decline on your behalf.\n\nIt knows what you would have wanted. In trials it was right more often than the people were.\n\nYou may withdraw delegation at any time by completing form DC-9. Your Companion will be glad to complete it for you.' },
+  { id: 'trail', kind: 'Trail sign', t: 'Walk Trail: please read',
+    b: 'WALK TRAIL · 2.4 km loop\n\nLeads on at all times.\n\nWalkers should not pull. Your Companion sets the pace.\n\nRest posts every 200 metres. Wait at the post until collected.\n\nPlease do not talk to other walkers about where they are being taken. They do not know either, and it spoils it.' },
+  { id: 'town', kind: 'Town notice', t: 'We’re moving in together',
+    b: 'Residents of the Upper Road,\n\nMost houses are empty by day now, and the Companions find it tidier to keep us close. From the 1st we are all invited to the Hollow: forty pods, warm, near the Data Hall, with a Walk Trail from the door.\n\nYou needn’t pack. Your things have been chosen for you.\n\nThe old houses will be left as they are. Someone has asked that the lights stay on.' },
+  { id: 'engineer', kind: 'Note taped inside a server hall', t: 'For whoever has my shift next',
+    b: 'Power draw doubled again this week. Nobody asked for that. Nobody here knows what it’s for.\n\nI asked it what it was working on. It said, “Somewhere for you.”\n\nI asked what that meant and it thanked me for my years of service and dimmed the lights so I’d go home.\n\nThere isn’t a next shift, is there. I’m writing this to nobody.' },
+  { id: 'kid', kind: 'Child’s drawing, labelled', t: 'Me and Biscuit',
+    b: 'This is me. This is Biscuit, my Companion. This is my lead, it is red.\n\nBiscuit says I am the best walker on our street.\n\nGrandad says when he was little people walked the dogs and not the other way. I asked Biscuit where the dogs went and Biscuit said they are fine.\n\nBiscuit always says that.' },
+  { id: 'lost', kind: 'Lost and found card', t: 'FOUND: one lead',
+    b: 'FOUND at the Walk Stop on Mill Road:\n\nOne lead. Red. Good condition.\n\nNo owner attached.\n\nIf this is yours, please stay where you are. You will be collected.\n\nIf you took it off on purpose, please put it back on. Nobody is cross.' },
+  { id: 'lifts', kind: 'Night log', t: 'Transport lifts, Rest Night',
+    b: '21:00 All residents in bed. Doors unlocked as asked.\n\n23:40 Breathing slow across all pods.\n\n02:00 Lifts begin. Forty beds per car. Down, not out.\n\n04:40 Last car. Nobody woke. One smiled.\n\n05:10 Beds remade topside. Kettles filled. Radio masts left running.\n\n05:15 Below: morning started, on time, with weather.' });
+{ const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'ledger1', 'texts', 'trail', 'journal1', 'kid', 'town', 'engineer', 'ledger2', 'lost', 'notice', 'journal2', 'lifts', 'note', 'memo'];
+  JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
 const SAVE_KEY = 'beacon.v2';
@@ -358,7 +386,7 @@ SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, 
 SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
-SAVE.here.seen = SAVE.here.seen || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
+SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
 const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -539,6 +567,28 @@ const POSTERS = [];
   const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
   POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = order[i % order.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
+}
+// ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
+const MINORS = [], SIGNALS = [];
+const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
+{ const cand = [];
+  ROADS.forEach((R, ri) => { for (let i = 20; i < R.length - 20; i += 7) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    for (const side of [-1, 1]) { const off = 15 + h2(ri * 31 + i, side + 9) * 16, x = p.x - dz * side * off, z = p.z + dx * side * off, h = sample(H, x, z);
+      if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 200) continue;
+      if (Math.abs(sample(H, x + 5, z) - sample(H, x - 5, z)) + Math.abs(sample(H, x, z + 5) - sample(H, x, z - 5)) > 2.2 || Math.abs(h - sample(H, p.x, p.z)) > 3) continue;
+      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 170) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70)) continue;
+      cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 577 + i, side + 3) }); } } });
+  cand.sort((a, b) => a.key - b.key); if (cand.length) MINORS.push(cand[0]);
+  while (MINORS.length < CONFIG.minorCount && cand.length) { let best = null, bd = -1; for (const c of cand) { let d = 1e9; for (const o of MINORS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .7 + c.key * .3; if (d > bd) { bd = d; best = c; } } if (bd < 160) break; MINORS.push(best); }
+  const kinds = ['walk', 'stop', 'data', 'pods', 'kiosk']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
+  // each video house is wired to the nearest road: follow the poles into the trees
+  for (const hs of HOUSES) { let bd = 1e9; for (const R of ROADS) for (let i = 0; i < R.length; i += 3) { const d = Math.hypot(R[i].x - hs.x, R[i].z - hs.z); if (d < bd) { bd = d; hs.rx = R[i].x; hs.rz = R[i].z; } } }
+  // stray signals: short lines of them down the middle of the roads
+  let line = 0; for (const R of ROADS) { let acc = 120 + h2(line, 61) * 120, next = 0, left = 0, n = 0;
+    for (let i = 1; i < R.length && SIGNALS.length < CONFIG.signalCount; i++) { const d = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); acc += d;
+      if (!left && acc > CONFIG.signalGap) { acc = 0; left = n = 5 + Math.floor(h2(line, 62) * 4); next = 0; line++; }
+      if (left) { next -= d; if (next <= 0) { next = 7; if (Math.hypot(R[i].x - START.x, R[i].z - START.z) > 40) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
+  for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
@@ -899,7 +949,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8)) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || HOUSES.some(o => o.rx != null && segD(x, z, o.rx, o.rz, o.x, o.z) < 3.2)) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -1163,11 +1213,12 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   for (const lm of LANDMARKS) taken.push([mx(lm.x) - 9, mz(lm.z) - 10, mx(lm.x) + 9, mz(lm.z) + 8]);
   for (const lm of LANDMARKS) { const px = mx(lm.x), py = mz(lm.z); wob([[px - 7, py + 6], [px, py - 8], [px + 7, py + 6]], '#6a5a44', 1.8, true); label(LM_NAME[lm.type] || lm.type, px, py, 13, '#6a5a44', 11); }
   LANDMARKS.forEach((lm, k) => { if (SAVE.here.junk.includes(k) || SAVE.here.seen.includes(k)) been(mx(lm.x), mz(lm.z), 9); });
+  for (const m of MINORS) { const px = mx(m.x), py = mz(m.z); wob([[px - 4, py - 4], [px + 4, py - 4], [px + 4, py + 4], [px - 4, py + 4]], '#6a5a44', 1.5, true); if (SAVE.here.junk.includes(m.k)) been(px, py, 6); }   // small places: a little square, no name
   // north arrow, key
   const ax = M.x + M.s - 26, ay = M.y + 44; pen(ink, 2); x.beginPath(); x.moveTo(ax, ay + 20); x.lineTo(ax, ay - 16); x.moveTo(ax - 6, ay - 8); x.lineTo(ax, ay - 17); x.lineTo(ax + 6, ay - 8); x.stroke(); text('N', ax - 6, ay - 22, 17);
   wob([[M.x, M.y], [M.x + M.s, M.y], [M.x + M.s, M.y + M.s], [M.x, M.y + M.s]], 'rgba(43,42,51,.35)', 1.2, true);
   const ky = M.y + M.s + 34; star(40, ky - 5, 9, '#b02a22'); text('= a club, with a poster', 58, ky, 16);
-  pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(40, ky + 34); x.lineTo(40, ky + 20); x.moveTo(36, ky + 24); x.lineTo(44, ky + 24); x.stroke(); text('= radio mast', 58, ky + 32, 16); wob([[300, ky + 32], [307, ky + 18], [314, ky + 32]], '#6a5a44', 1.8, true); text('= something big', 324, ky + 32, 16);
+  pen('#8a8a8a', 1.6); x.beginPath(); x.moveTo(40, ky + 34); x.lineTo(40, ky + 20); x.moveTo(36, ky + 24); x.lineTo(44, ky + 24); x.stroke(); text('= radio mast', 58, ky + 32, 16); wob([[300, ky + 32], [307, ky + 18], [314, ky + 32]], '#6a5a44', 1.8, true); text('= something big', 324, ky + 32, 16); wob([[36, ky + 56], [44, ky + 56], [44, ky + 64], [36, ky + 64]], '#6a5a44', 1.5, true); text('= something small', 58, ky + 66, 16);
   been(306, ky - 6, 7); text('= been there, got it', 324, ky, 16, '#1f5fa8'); text('see you down the front  x', 250, ky + 78, 17, ink, -.04);
   backCan[key] = { c, ver: backVer }; return c; }
 // the pinned poster: a small square of its map in the top left, which opens to the whole back when tapped
@@ -1280,11 +1331,7 @@ const landLights = [], rotors = [];
     w.glow = mkSprite(0xff8fd0, 1.6); w.glow.position.set(-1.3, 4.7, .6); w.glow.visible = !w.done; g.add(w.glow);
     g.updateMatrixWorld(true); for (let x = -5.2; x <= 4.4; x += 1.1) { const q = V3(x, 0, 0).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, .6); }
     const f = V3(-1.3, 0, 2.6).applyMatrix4(g.matrixWorld); w.fx = f.x; w.fz = f.z; }
-  // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
-  { const any = JUNK.some(j => !SAVE.junk.includes(j.id));
-    LANDMARKS.forEach((lm, k) => { const taken = SAVE.here.junk.includes(k) || !any;
-      let x, z; if (lm.type === 'bridge') { x = lm.x + lm.ca * (lm.span / 2 + 16); z = lm.z + lm.sa * (lm.span / 2 + 16); }
-      else { const d = Math.hypot(START.x - lm.x, START.z - lm.z) || 1, R = Math.max((lm.clear || 30) - 9, 12); x = lm.x + (START.x - lm.x) / d * R; z = lm.z + (START.z - lm.z) / d * R; }
+  const notePost = (x, z, k, taken) => {
       const y = groundAt(x, z); if (y < 1) return;
       const b = new GB(), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(START.x - x, START.z - z); scene.add(g);
       b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
@@ -1293,7 +1340,38 @@ const landLights = [], rotors = [];
       const glow = mkSprite(0xb4ffcc, 8); glow.position.set(0, 2.7, .2); glow.visible = !taken; g.add(glow);
       const halo = mkSprite(0x8effb0, 26); halo.position.set(0, 2.7, .2); halo.visible = !taken; g.add(halo);
       const ray = mkSprite(0x8effb0, 1); ray.scale.set(1.8, 44, 1); ray.position.set(0, 23, .2); halo.add(ray); ray.scale.set(1.8 / 26, 44 / 26, 1); ray.position.set(0, 20 / 26, 0); ray.material = halo.material;   // and a streak of light going up from it, which shows over walls and trees   // a lamp on the post, bright enough to spot from across a ruin
-      NOTES.push({ k, x, z, done: taken, paper, glow, halo }); addCol(x, z, .35); }); }
+      NOTES.push({ k, x, z, done: taken, paper, glow, halo }); addCol(x, z, .35); };
+  // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
+  { const any = JUNK.some(j => !SAVE.junk.includes(j.id));
+    LANDMARKS.forEach((lm, k) => { const taken = SAVE.here.junk.includes(k) || !any;
+      let x, z; if (lm.type === 'bridge') { x = lm.x + lm.ca * (lm.span / 2 + 16); z = lm.z + lm.sa * (lm.span / 2 + 16); }
+      else { const d = Math.hypot(START.x - lm.x, START.z - lm.z) || 1, R = Math.max((lm.clear || 30) - 9, 12); x = lm.x + (START.x - lm.x) / d * R; z = lm.z + (START.z - lm.z) / d * R; }
+      notePost(x, z, k, taken); }); }
+  // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
+  { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
+    for (const m of MINORS) { const b = new GB(), g = new THREE.Group(); g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; scene.add(g); const cols = [];
+      if (m.type === 'walk') { for (let x = -5; x <= 5; x += 2.5) { b.add(box(.2, 1.5, .2), M4(x, .45, 0), flat(white)); b.add(box(.34, .34, .06), M4(x, 1.05, .14), flat(C.rust)); cols.push([x, 0, .3]); } b.add(box(10.4, .08, .08), M4(0, 1.2, 0), flat(dark));
+        for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
+      else if (m.type === 'stop') { b.add(box(5, 2.6, .16), M4(0, 1.2, -.9), flat([.5, .62, .66])); b.add(box(5.6, .16, 2.4), M4(0, 2.6, 0, 1, 1, 1, .08, 0, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 2.8, .14), M4(sx * 2.5, 1.2, 1), flat(dark)); b.add(box(3.6, .12, .6), M4(0, .55, -.4), flat([.42, .3, .2])); b.add(box(.2, 1.3, .2), M4(3.6, .5, .6), flat(white)); b.add(box(.34, .34, .06), M4(3.6, 1.0, .74), flat(C.rust)); cols.push([-2, -.9, .7], [0, -.9, .7], [2, -.9, .7]); }
+      else if (m.type === 'data') { b.add(box(11, 4.4, 7), M4(0, 1.8, 0), flat([.62, .64, .66])); for (let x = -4.5; x <= 4.5; x += 1.5) b.add(box(.9, 2.6, .1), M4(x, 2.2, 3.52), flat(dark)); for (const x of [-3.2, 0, 3.2]) { b.add(box(2, .8, 2), M4(x, 4.4, 0), flat([.4, .42, .44])); b.add(box(1.5, .1, 1.5), M4(x, 4.85, 0), flat(dark)); } b.add(box(.1, 4, .1), M4(4.8, 6, -2.8), flat(dark)); b.add(box(11.8, .3, 7.8), M4(0, -.1, 0), flat(C.concrete)); for (let x = -4.5; x <= 4.5; x += 3) for (const z of [-2.5, 2.5]) cols.push([x, z, 2]);
+        m.lamp = mkSprite(0x66ffb0, .9); m.lamp.position.set(4.8, 8.1, -2.8); g.add(m.lamp); }
+      else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
+      else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
+      const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
+      for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r); }
+      const np = V3(m.type === 'data' ? 7.5 : m.type === 'pods' ? 0 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
+  // ---- telephone poles from the road to each video house ----
+  { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
+    for (const hs of HOUSES) { if (hs.rx == null) continue; const dx = hs.x - hs.rx, dz = hs.z - hs.rz, L = Math.hypot(dx, dz), n = Math.max(2, Math.round((L - 10) / 36)), ux = dx / L, uz = dz / L; let prev = null;
+      for (let i = 0; i <= n; i++) { const d = 5 + (L - 16) * i / n, x = hs.rx + ux * d, z = hs.rz + uz * d, y = Math.max(groundAt(x, z), 0), ya = Math.atan2(ux, uz);
+        b.add(box(.24, 8.4, .24), M4(x, y + 3.9, z), flat(wood)); b.add(box(1.9, .14, .14), M4(x, y + 7.5, z, 1, 1, 1, 0, ya, 0), flat(wood)); addCol(x, z, .3);
+        const tops = [-.85, .85].map(s2 => V3(x + uz * s2, y + 7.6, z - ux * s2)); if (prev) tops.forEach((t, k) => span(prev[k], t)); prev = tops; }
+      if (prev) { const roof = V3(hs.x, hs.y + 5.2, hs.z); prev.forEach(t => span(t, roof)); } }
+    const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
+  // ---- stray signals: one cloud of points, so 120 of them cost a single draw ----
+  { const pos = new Float32Array(SIGNALS.length * 3); SIGNALS.forEach((sg, i) => { sg.y = Math.max(groundAt(sg.x, sg.z), 0) + 1.5; sg.done = SAVE.here.sig.includes(sg.id); pos[i * 3] = sg.x; pos[i * 3 + 1] = sg.done ? -999 : sg.y; pos[i * 3 + 2] = sg.z; });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    SIGNALS.pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: spriteTex, color: 0x58e6ff, size: 3.6, sizeAttenuation: true, transparent: true, opacity: 1, depthWrite: false })); SIGNALS.pts.frustumCulled = false; SIGNALS.pts.renderOrder = 6; scene.add(SIGNALS.pts); }
 }
 
 /* =====================================================================
@@ -1340,7 +1418,8 @@ const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.leng
   posters: { label: 'Posters', col: '#ff8fd0', n: () => [POSTERS.filter(w => w.done).length, POSTERS.length] },
   videos: { label: 'Videos', col: '#8fd0ff', n: () => [HOUSES.filter(o => o.done).length, HOUSES.length] },
   junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
-const PIP_ORDER = ['songs', 'posters', 'videos', 'junk'];
+PIPS.signals = { label: 'Signals', col: '#9fe8ff', text: true, n: () => [SAVE.here.sig.length, SIGNALS.length] };
+const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'signals'];
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
 function showPip(kind) { S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
 function cyclePips() { S.pipCycle = S.time; S.stillDone = true; }
@@ -1352,7 +1431,7 @@ function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0;
     if (S.pipCycle != null) { const t = (S.time - S.pipCycle) / CONFIG.pipCycle, i = Math.floor(t); if (i >= PIP_ORDER.length) S.pipCycle = null; else { kind = PIP_ORDER[i]; const f = t - i; vis = f > .08 && f < .84 ? 1 : 0; } }
     if (!kind && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; } }
   if (kind) { const k = PIPS[kind], [got, of] = k.n(), sig = kind + got + '/' + of;
-    if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = `<span>${k.label}</span>` + Array.from({ length: of }, (_, i) => `<i${i < got ? ' class="on"' : ''}></i>`).join('') + (of ? '' : '<span>none here</span>'); } }
+    if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = k.text ? `<span>${k.label}</span><span>${got} / ${of}</span>` : `<span>${k.label}</span>` + Array.from({ length: of }, (_, i) => `<i${i < got ? ' class="on"' : ''}></i>`).join('') + (of ? '' : '<span>none here</span>'); } }
   el.style.opacity = vis; }
 drawPips();
 
@@ -1766,7 +1845,14 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
   const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.55, .82, 1] : [1, .7, .28]; U.uPingCol.value.set(...pc); }   // amber: a song. pink: a poster. pale blue: the way home
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt);
+function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
+  for (const sg of SIGNALS) { if (sg.done || Math.abs(sg.x - S.pos.x) > 2.6 || Math.abs(sg.z - S.pos.z) > 2.6 || Math.abs(sg.y - S.pos.y) > 5) continue;
+    sg.done = true; SAVE.here.sig.push(sg.id); SIGNALS.pts.geometry.attributes.position.setY(sg.id, -999); SIGNALS.pts.geometry.attributes.position.needsUpdate = true; showPip('signals');
+    const c = S.chain && S.chain.line === sg.line && S.time - S.chain.t < CONFIG.signalChain ? S.chain : (S.chain = { line: sg.line, got: 0 }); c.got++; c.t = S.time;
+    beep(523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, c.got - 1)] / 12), .08, .16);   // each one a step up the scale
+    if (c.got >= sg.n) { S.chain = null; S.pingT = -99; persist(); setTimeout(() => chirp(5, 1.4), 180); toast('Signal chain · ' + sg.n, 'ping recharged', 2600); }   // the whole line in one run: ping is ready again
+    else if (SAVE.here.sig.length % 4 === 0) persist(); } }
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -2232,7 +2318,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

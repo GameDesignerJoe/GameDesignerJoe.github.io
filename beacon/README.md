@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.28.5. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.30.0. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -93,6 +93,46 @@ Nobody inside knows. Humans now live underground, plugged in, believing it is th
 ordinary world. That is why the Earth up here is beautiful and empty: no explosions,
 no murder, just a relocation during a nap. (The placeholder junk adds one detail of its
 own: the machines left the radio masts running because people always liked the music.)
+
+## Mini-games, signals and small places (0.29.0 and 0.30.0)
+
+**Collecting takes a little skill now** (`minigames: false` in `tuning.js` goes back to
+holding the button). A tap on the button opens a small panel at the top of the screen:
+
+- **Tune** (songs). The station's wave is drawn in amber, yours in white. Drag in the
+  square: across changes how close together the peaks are, up and down changes how many
+  bursts there are. Sit on the right spot for half a second and the song is yours.
+- **Unlock** (videos). The tablet's four-character password is on a sticky note, out of
+  order. Tap the characters to guess. Green is right, amber is the right character in the
+  wrong place. `hackTries` guesses (5), then a lockout of `hackLock` seconds (15).
+- **Peel** (posters). Four pieces of tape. Pull each one slowly, straight out from its
+  corner. Faster than `peelSpeed`, or sideways, and it tears and you start that piece again.
+
+**Video houses** are down to three a map (`houseCount`), and each is wired to the nearest
+road by a row of telephone poles, so by day you follow the poles into the trees.
+
+**Stray signals.** Lines of five to eight blue glints down the middle of the roads, up
+to 120 a map (`signalCount`, one line every `signalGap` metres of road). Drive through
+them: each plays a note a step up the scale. Take a whole line without a gap of more
+than `signalChain` seconds and the ping is ready again at once.
+
+**Small places** (`minorCount`, 10 a map) beside the roads, each with a notice post and so
+a piece of junk: a Companion walk trail (rest posts and a rail), a walk stop (a shelter
+with one post), a data hall, a huddle of pods, a row of charging kiosks. They show on
+the poster map as small squares.
+
+**Junk is now 20 pieces** and builds up more slowly: the flyer, the lunch two Companions
+arrange and attend, the office memo, the fridge note, the school letter and the Delegated
+Choices leaflet all come before the first walk. Later ones cover the trail rules, the
+town moving into pods by the data hall, the engineer's note, and the night log of the
+lifts. The machines' own note is still last.
+
+**Environmental storytelling still to build** (ideas, not in yet): pod towns as real
+places you drive through, with lead hooks by every door; a walk trail you can follow as a
+path of its own, loop-shaped, with rest posts all the way round; a big data hall as a
+landmark with a sealed lift head beside it (the way down); empty dog parks with human-
+sized water fountains; road signs and bus timetables for Companions, not people; one
+house per map with the bed made and the kettle out.
 
 ## Counters (0.27.0)
 
