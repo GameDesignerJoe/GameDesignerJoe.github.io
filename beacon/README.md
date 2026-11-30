@@ -619,3 +619,24 @@ rules were applied to each:
 Waiting on Joe to pick a map (or ask for changes to the rules) before any of it is built.
 
 0.38.1: on a Club Crawl flyer, a club you've already been to is crossed off in big blue pen with "got it!", and the line under the map tells you to flip that club's poster for the next stop.
+
+### Layout direction from Joe (30 Nov), and three flow plans drawn for him
+
+Joe's steer: map 2 (seed 512) is fine for terrain, but what matters is the designed layout of Second Spring, not
+the ground it sits in. Wanted: planned lakes; concentric ovals around a key point of interest or residence, with
+curves coming off it like a drawing of magnetic field lines; main paths that read as built (concrete or
+blacktop, not dirt); possibly a flower plan (in at the stem, up the stalks, a bloom at each end where residents
+live, leaves as curving paths out into the wild for hikes and time alone). Keep every collectible count, with
+room to add more.
+
+Three plans drawn as flow diagrams, each carrying 10 masts, 9 clubs, 3 video houses, 24 nests, 26+ notes:
+
+1. **The Field**: two residences at the poles, The Kiss on an island in a heart lake between them, paved paths as
+   field lines from one home to the other, wilder the further out; service east behind a planted bank.
+2. **The Flower**: arrival gate at the root, a paved stem with a club at every bud, The Crown (village, bandstand,
+   The Kiss) where it splits into three stalks, a bloom of resident pods at each end (A, B, C), eight leaves as
+   wild loops; service is the roots, under the gate.
+3. **The Rounded Triangle**: three communities on one paved loop around a big planned lake, three clubs a side,
+   six wild loops; service behind a bank beyond A.
+
+Waiting on Joe's pick.
