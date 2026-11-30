@@ -598,3 +598,22 @@ than a single track. Open questions:
   story? Not decided. "We have to see."
 - How a station is collected: all at once, or song by song as you tune it in (the tuning mini-game fits here).
 - What the Songs counter counts: stations, songs, or both.
+
+## Layout proposal (not built yet): three communities on one loop
+
+Five candidate maps were planned top-down for Joe to choose from (seeds 668156, 512, 90210, 7, 44). The same
+rules were applied to each:
+
+- **Three communities**, each on a big flat shelf about 2 km from the others, with its own designator:
+  Second Spring A, B, C plus a soft name from the ground it sits on (Orchard, Meadow, Hearth, Waterside,
+  Hillside). A is the one by the arrival gate. Each holds a delivery village, residents' quarter, bandstand,
+  exercise yard and feeders, with a walk loop around it.
+- **One main path** in from the arrival gate and round all three, routed over the easiest ground.
+- **Clubs (9)**: two by each community, three out on the path between them, so the Club Crawl runs the loop.
+- **Hides** on high ground with a clear line of sight down onto a community.
+- **Nests (24)** in the trees, a walk out from a community. Video houses in the deepest unseen woods.
+- **Service side** (data hall, lift head, chimneys, turbines, launch yard) on flat ground that none of the three
+  communities can see, reached by its own Companions-only track.
+- **Radio masts** stay on the hills where the generator already puts them.
+
+Waiting on Joe to pick a map (or ask for changes to the rules) before any of it is built.
