@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.38.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.38.2';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1636,6 +1636,8 @@ const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
 addEventListener('keydown', e => { if (e.repeat) return;
   if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
     if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
+  if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
+  if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR')) { pinZoom(false); return; }
   keys[e.code] = true;
   if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
@@ -1645,9 +1647,10 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
-gl.addEventListener('click', () => { if (S.started && !TOUCH && !S.paused) gl.requestPointerLock?.(); });
+const lockMouse = () => { if (TOUCH || S.mg) return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor */
+gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over) pause(true); });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over) pause(true); });   // switched away: pause
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null };
@@ -1874,7 +1877,7 @@ const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.t
 function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paused = on; document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
-  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } if (!TOUCH) gl.requestPointerLock?.(); last = performance.now(); } }
+  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
@@ -1946,7 +1949,7 @@ function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone ==
   S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
   if (!mg) mgOpen(kind, obj); return false; }
 function mgOpen(kind, obj) { const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.width = MGW * 2; mgC.height = G.h * 2; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
-function mgClose(win) { const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (win) { S.mgDone = m.obj; S.scan = 2; } }
+function mgClose(win) { const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
   const x = mgC.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
   if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
@@ -2522,7 +2525,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, READS, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
