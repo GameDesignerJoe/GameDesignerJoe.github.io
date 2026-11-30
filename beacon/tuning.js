@@ -40,6 +40,7 @@ export default {
     [1, 1], [.85, 1], [.85, .7], [.7, .7], [.7, .5], [.6, .4],
   ],
   // drone
+  runUp: 4,                              // seconds of holding full push before he reaches top speed. He starts at `speed` and builds to speed x run
   speed: 11.57, run: 1.5, accel: 2.6,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 17 m/s)
                                          // on a phone AND on a keyboard: a stick pushed all the way, or any held key, is a run. A gentle push is a walk. No sprint button
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
