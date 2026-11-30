@@ -84,6 +84,7 @@ export default {
   poleMastGap: 260,         // power lines to a video house never leave the road within this many metres of a radio mast
   poleClimb: 5,             // how hard the line avoids hills when picking where to leave the road (0 = just the nearest bit of road)
   polePath: [3, 7],       // the footpath under the wires: solid dirt out to the first number of metres, faded out by the second
+  areaDist: { songs: 160, posters: 90, videos: 110, junk: 70, nests: 80 },   // metres: this close to something you haven't collected, its counter shows in the top left
   pinMuse: true,   // draw MUSE-8 (a blue arrowhead) on the pinned Club Crawl map. false = the map only, like a paper one
   signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it

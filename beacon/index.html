@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.37.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.38.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1605,7 +1605,9 @@ function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0;
     const still = Math.hypot(S.vel.x, S.vel.z) < .4; S.stillT = still ? (S.stillT || 0) + dt : 0; if (!still) S.stillDone = false;
     if (S.stillT > CONFIG.pipIdle && !S.stillDone && S.pipCycle == null) { S.stillDone = true; cyclePips(); }   // stood still a while: run through them again, once
     if (S.pipCycle != null) { const t = (S.time - S.pipCycle) / CONFIG.pipCycle, i = Math.floor(t); if (i >= PIP_ORDER.length) S.pipCycle = null; else { kind = PIP_ORDER[i]; const f = t - i; vis = f > .08 && f < .84 ? 1 : 0; } }
-    if (!kind && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; } }
+    if (!kind && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; }
+    if (!kind) { let bk = null, bf = 1; const A = CONFIG.areaDist, chk = (list, k, r) => { for (const o of list) { if (o.done) continue; const f = Math.hypot(o.x - S.pos.x, o.z - S.pos.z) / r; if (f < bf) { bf = f; bk = k; } } };   /* in the area of something not yet collected: its counter comes up before you reach it */
+      chk(sites, 'songs', A.songs); chk(POSTERS, 'posters', A.posters); chk(HOUSES, 'videos', A.videos); chk(NOTES, 'junk', A.junk); chk(NESTS, 'nests', A.nests); if (bk) { kind = bk; vis = 1; } } }
   if (kind) { const k = PIPS[kind], [got, of] = k.n(), sig = kind + got + '/' + of;
     if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = k.text ? `<span>${k.label}</span><span>${got} / ${of}</span>` : `<span>${k.label}</span>` + Array.from({ length: of }, (_, i) => `<i${i < got ? ' class="on"' : ''}></i>`).join('') + (of ? '' : '<span>none here</span>'); } }
   el.style.opacity = vis; }

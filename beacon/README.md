@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.37.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.38.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -578,3 +578,23 @@ The opening and the light show have only been run in an automated test browser.
 - **MUSE-8 on the pinned Club Crawl map**: a blue arrowhead where he is, pointing the way he faces, on the small
   pinned map and the zoomed one. Off the sheet it sits faded on the border pointing toward him. `pinMuse: false`
   turns it off. A trial: Joe to judge whether it makes the crawl too easy.
+
+## 0.38.0: "you're in the area"
+
+When MUSE-8 is within range of something not yet collected, that collectible's counter comes up in the top left
+and stays while he's in the area. Ranges are `areaDist` in `tuning.js` (songs 160 m, posters 90, videos 110,
+junk 70, nests 80). The nearest one, measured against its own range, wins. A just-collected counter and the
+turn-taking cycle still come first.
+
+## TO DO, big: far more songs (radio stations)
+
+**We have to dramatically expand the number of songs.** Ten masts with one song each is too few for a map this
+size and a game about collecting music. Direction to explore: **radio stations**. A mast is a station, and a
+station carries many songs (a playlist, a genre, a host), so finding one mast could open a whole station rather
+than a single track. Open questions:
+
+- Where the songs come from in bulk, and how they're licensed or made.
+- What this means for Joe's own songs: are they one station among many, the rare finds, or the spine of the
+  story? Not decided. "We have to see."
+- How a station is collected: all at once, or song by song as you tune it in (the tuning mini-game fits here).
+- What the Songs counter counts: stations, songs, or both.
