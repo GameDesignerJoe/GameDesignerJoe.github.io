@@ -115,6 +115,10 @@
   #pinbig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:16px;background:rgba(6,10,14,.6);z-index:30} #pinbig{touch-action:none;overflow:hidden} #pinbig img{height:min(94vh,900px);box-shadow:0 6px 30px rgba(0,0,0,.6);transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
   #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
+  #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
+  #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc,#mg.peel #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))}
+  #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
+  body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
   #mtabs{display:flex;gap:8px;margin-bottom:14px} #mtabs u.on{border-color:#ffb454;color:#ffb454}
   #tposters{display:flex;gap:10px;align-items:center} #tposters img,#tposters i{height:min(42vh,300px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
   #tposters i{border:1px dashed rgba(241,234,216,.35);box-shadow:none;display:flex;align-items:center;justify-content:center;font-style:normal;opacity:.5;font-size:20px;box-sizing:border-box}
@@ -192,6 +196,7 @@
     <div class="go" id="again">EXPLORE A NEW AREA OF THE PLANET</div>
   </div>
 </div>
+<div id="mg"><canvas id="mgc"></canvas><div id="mgt"></div><u id="mgx">leave</u></div>
 <div id="pin"><canvas id="pinc"></canvas></div>
 <div id="pinbig"><img id="pinimg" alt=""><u>tap to close &middot; pinch to zoom</u></div>
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
@@ -232,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.28.5';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.29.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1673,6 +1678,72 @@ const LINES = [
 ];
 const POSTER_LINES = ['For my wall.', 'I don’t have a wall. I’ll get a wall.', 'Merch!', 'They toured?! I missed it.', 'Mint condition. Nearly.', 'Rolling it up carefully.'];
 const JUNK_LINES = ['Not a song.', 'Junk.', 'Paper. No beat.', 'Is it lyrics? …No.', 'Filed. Under don’t care.', 'Somebody’s homework.', 'Words, words. No chorus.'];
+/* ---------- mini-games: the collecting itself takes a little skill ----------
+   A song has to be tuned in, a video's tablet has to be unlocked, a poster has to be peeled off its wall without tearing it.
+   Each one is drawn on one small canvas at the top of the screen. He stays put while it is open. CONFIG.minigames = false turns them all off. */
+let mg = null;
+const mgEl = $('mg'), mgC = $('mgc'), MGW = 330;
+function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone === obj) { S.mgDone = null; return true; }
+  S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
+  if (!mg) mgOpen(kind, obj); return false; }
+function mgOpen(kind, obj) { const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.width = MGW * 2; mgC.height = G.h * 2; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
+function mgClose(win) { const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (win) { S.mgDone = m.obj; S.scan = 2; } }
+function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
+  const x = mgC.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
+  if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
+{ const pt = e => { const r = mgC.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * MGW, (e.clientY - r.top) / r.height * mg.G.h]; };
+  mgC.addEventListener('pointerdown', e => { if (!mg) return; e.preventDefault(); e.stopPropagation(); try { mgC.setPointerCapture(e.pointerId); } catch (x) {} mg.st.held = true; mg.G.down && mg.G.down(mg.st, ...pt(e)); });
+  mgC.addEventListener('pointermove', e => { if (!mg || !mg.st.held) return; e.preventDefault(); mg.G.move && mg.G.move(mg.st, ...pt(e)); });
+  for (const t of ['pointerup', 'pointercancel']) mgC.addEventListener(t, e => { if (!mg) return; mg.st.held = false; mg.G.up && mg.G.up(mg.st); });
+  for (const t of ['touchstart', 'touchmove', 'touchend']) mgEl.addEventListener(t, e => { e.stopPropagation(); if (e.target === mgC) e.preventDefault(); }, { passive: false }); }
+hold($('mgx'), () => mgClose(false));
+const MGS = {
+  // ---- tune: drag in the square until your wave sits on top of the station's. Across changes how close together the peaks are, up and down changes how many bursts there are ----
+  tune: { h: 262,
+    open(st, site) { st.u0 = .12 + h2(site.i, 771) * .76; st.v0 = .12 + h2(site.i, 772) * .76; do { st.u = Math.random(); st.v = Math.random(); } while (Math.hypot(st.u - st.u0, st.v - st.v0) < .35); st.lock = 0; st.msg = 'drag in the square until the two waves match'; },
+    set(st, px, py) { st.u = clamp((px - 95) / 140, 0, 1); st.v = clamp((py - 108) / 140, 0, 1); },
+    down(st, px, py) { if (py > 96) this.set(st, px, py); }, move(st, px, py) { this.set(st, px, py); },
+    draw(st, x, dt, t) { const wave = (u, v, col, w, a) => { const f = lerp(5, 24, u), g = lerp(1, 6, v); x.strokeStyle = col; x.lineWidth = w; x.globalAlpha = a; x.beginPath();
+          for (let i = 0; i <= 300; i += 1.5) { const s = i / 300, y = 50 + Math.sin(6.283 * f * s + t * 2.4) * Math.sin(Math.PI * g * s) * 36; i ? x.lineTo(15 + i, y) : x.moveTo(15 + i, y); } x.stroke(); x.globalAlpha = 1; };
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(10, 8, 310, 84); wave(st.u0, st.v0, '#ffb454', 5, .5); wave(st.u, st.v, '#f4fbff', 1.6, 1);
+      const d = Math.hypot(st.u - st.u0, st.v - st.v0), near = clamp(1 - d / .5, 0, 1), on = d < .05;
+      x.strokeStyle = 'rgba(241,234,216,.55)'; x.lineWidth = 1; x.strokeRect(95, 108, 140, 140); x.beginPath(); x.moveTo(165, 108); x.lineTo(165, 248); x.moveTo(95, 178); x.lineTo(235, 178); x.globalAlpha = .25; x.stroke(); x.globalAlpha = 1;
+      const kx = 95 + st.u * 140, ky = 108 + st.v * 140; x.fillStyle = on ? '#ffb454' : '#f4fbff'; x.beginPath(); x.arc(kx, ky, 9, 0, 6.3); x.fill(); x.strokeStyle = 'rgba(0,0,0,.5)'; x.stroke();
+      x.fillStyle = 'rgba(241,234,216,.2)'; x.fillRect(252, 108, 10, 140); x.fillStyle = on ? '#ffb454' : '#f4fbff'; x.fillRect(252, 248 - near * 140, 10, near * 140);   // signal strength
+      x.font = '9px ui-monospace,monospace'; x.fillStyle = 'rgba(241,234,216,.6)'; x.textAlign = 'center'; x.fillText('PEAKS  CLOSER  →', 165, 259); x.save(); x.translate(88, 178); x.rotate(-Math.PI / 2); x.fillText('←  MORE BURSTS', 0, 0); x.restore(); x.fillText('SIGNAL', 257, 104);
+      if (Math.random() < dt * (2 + near * 14)) beep(300 + near * 900, .02, .04);
+      st.lock = on ? st.lock + dt : 0; if (on) st.msg = 'hold it there…'; else st.msg = 'drag in the square until the two waves match'; return st.lock > .55 ? 'win' : null; } },
+  // ---- hack: the tablet is locked. Its four-character password is on a sticky note, but not in order. Mastermind: green is right, amber is right character in the wrong place ----
+  hack: { h: 286,
+    open(st) { const pool = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789'.split(''); st.code = []; while (st.code.length < 4) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; st.code.push(c); }
+      do { st.note = [...st.code].sort(() => Math.random() - .5); } while (st.note.join('') === st.code.join('')); st.guess = []; st.rows = []; st.tries = CONFIG.hackTries; st.end = 0; st.msg = 'the password is on the note, in the wrong order. Tap the characters'; },
+    down(st, px, py) { if (st.end) return; if (py > 14 && py < 84) { const i = Math.floor((px - 93) / 36); if (i >= 0 && i < 4 && !st.guess.includes(st.note[i])) { st.guess.push(st.note[i]); beep(640 + st.guess.length * 80, .05, .2); } }
+      else if (py > 96 && py < 136 && st.guess.length) { st.guess.pop(); beep(380, .05, .2); }
+      if (st.guess.length === 4) { const g = st.guess; st.rows.push({ g, m: g.map((c, i) => c === st.code[i] ? 2 : 1) }); st.guess = []; st.tries--;
+        if (g.join('') === st.code.join('')) { st.end = 1; st.endT = 0; st.msg = 'unlocked'; } else if (st.tries <= 0) { st.end = -1; st.endT = 0; st.msg = 'locked out'; beep(160, .12, .5); } else { st.msg = `${st.tries} ${st.tries === 1 ? 'try' : 'tries'} left · green is right, amber is in the wrong place`; beep(240, .07, .25); } } },
+    draw(st, x, dt) { x.save(); x.translate(165, 49); x.rotate(-.035); x.fillStyle = '#f2df7a'; x.fillRect(-80, -37, 160, 74); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(-80, -37, 160, 9); x.font = '30px "Segoe Print","Bradley Hand","Marker Felt","Comic Sans MS",cursive'; x.textAlign = 'center';
+      st.note.forEach((c, i) => { x.fillStyle = st.guess.includes(c) ? 'rgba(40,40,60,.25)' : '#2b2a45'; x.fillText(c, -54 + i * 36, 16); }); x.restore();
+      x.font = '22px ui-monospace,monospace'; x.textAlign = 'center'; for (let i = 0; i < 4; i++) { x.strokeStyle = 'rgba(241,234,216,.7)'; x.lineWidth = 1.5; x.strokeRect(97 + i * 36, 100, 30, 34); if (st.guess[i]) { x.fillStyle = '#f4fbff'; x.fillText(st.guess[i], 112 + i * 36, 125); } }
+      x.font = '15px ui-monospace,monospace'; st.rows.forEach((r, k) => { r.g.forEach((c, i) => { x.fillStyle = r.m[i] === 2 ? '#6fe08a' : '#ffb454'; x.fillRect(101 + i * 36, 146 + k * 26, 22, 21); x.fillStyle = '#10141a'; x.fillText(c, 112 + i * 36, 162 + k * 26); }); });
+      x.font = '9px ui-monospace,monospace'; x.fillStyle = 'rgba(241,234,216,.6)'; for (let k = st.rows.length; k < CONFIG.hackTries; k++) x.fillText('· · · ·', 165, 160 + k * 26);
+      if (st.end) { st.endT += dt; if (st.endT > .9) { if (st.end < 0) mg.obj.lockT = S.time + CONFIG.hackLock; return st.end > 0 ? 'win' : 'fail'; } } return null; } },
+  // ---- peel: four bits of tape hold the poster up. Pull each one off slowly and straight out from its corner. Yank it, or pull sideways, and it tears ----
+  peel: { h: 290,
+    open(st, wall) { st.img = posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each piece of tape: pull slowly, straight out from the corner'; },
+    corner(t) { return [165 + t.sx * 92, 143 + t.sy * 128]; },
+    down(st, px, py) { st.cur = null; for (const t of st.tape) { const [cx, cy] = this.corner(t); if (t.p < 1 && Math.hypot(px - cx, py - cy) < 40) st.cur = t; } st.lx = px; st.ly = py; st.lt = performance.now(); },
+    move(st, px, py) { const t = st.cur; if (!t) return; const now = performance.now(), dtm = Math.max(8, now - st.lt), dx = px - st.lx, dy = py - st.ly, d = Math.hypot(dx, dy); if (d < 1.5) return; st.lx = px; st.ly = py; st.lt = now;
+      const along = (dx * t.sx + dy * t.sy) * .7071, side = Math.abs(dx * t.sy - dy * t.sx) * .7071, speed = d / dtm * 1000;
+      if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.p = Math.max(0, t.p - .5); t.bad = 0; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore a little. Slowly' : 'pull straight out from the corner'; beep(170, .1, .25); } }
+      else if (along > 0) { t.bad = Math.max(0, t.bad - d * .5); t.p = Math.min(1, t.p + along / 58); if (Math.random() < .3) beep(900 + t.p * 500, .02, .03); if (t.p >= 1) { st.cur = null; beep(760, .07, .15); st.msg = `${st.tape.filter(q => q.p < 1).length || 'none'} to go`; } } },
+    up(st) { st.cur = null; },
+    draw(st, x, dt) { x.drawImage(st.img, 73, 15, 184, 256); st.flash = Math.max(0, (st.flash || 0) - dt); if (st.flash) { x.fillStyle = `rgba(255,60,40,${st.flash})`; x.fillRect(73, 15, 184, 256); }
+      for (const t of st.tape) { if (t.p >= 1) continue; const [cx, cy] = this.corner(t); x.save(); x.translate(cx, cy); x.rotate(Math.atan2(t.sy, t.sx) + Math.PI / 2); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p); x.fillRect(-w / 2, -8, w, 16); x.strokeStyle = 'rgba(0,0,0,.25)'; x.strokeRect(-w / 2, -8, w, 16); x.restore();
+        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); const ax = cx + t.sx * 14, ay = cy + t.sy * 14, bx = cx + t.sx * 30, by = cy + t.sy * 30; x.moveTo(ax, ay); x.lineTo(bx, by); x.moveTo(bx, by); x.lineTo(bx - t.sx * 9, by); x.moveTo(bx, by); x.lineTo(bx, by - t.sy * 9); x.stroke(); }
+      if (st.tape.every(t => t.p >= 1)) { st.doneT = (st.doneT || 0) + dt; mg.obj.rips = st.rips; if (st.doneT > .35) return 'win'; } return null; } },
+};
+function mgLabel() { if (!CONFIG.minigames || mg || $('scanBtn').style.opacity !== '1') return; const b = $('scanBtn').textContent, l = b === 'scan' ? 'tune' : b === 'take' && S.nearKind === 'wall' ? 'peel' : b === 'take' && S.nearKind === 'tablet' ? 'unlock' : null; if (!l) return;
+  $('scanBtn').textContent = l; $('ptxt').textContent = TOUCH ? 'tap ' + l : 'press E to ' + l; }
 function nextLine() { let used = (SAVE.lines || []).filter(i => i < LINES.length); if (used.length >= LINES.length) used = used.slice(-1);   // all said: start over, but not with the one just said
   const left = LINES.map((_, i) => i).filter(i => !used.includes(i)), pick = left[(Math.random() * left.length) | 0]; SAVE.lines = [...used, pick]; persist(); return LINES[pick]; }
 function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('subM').style.opacity = 1; S.sayUntil = S.time + secs; chirp(4 + (text.length / 6 | 0), mood); }
@@ -1695,7 +1766,7 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
   const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.55, .82, 1] : [1, .7, .28]; U.uPingCol.value.set(...pc); }   // amber: a song. pink: a poster. pale blue: the way home
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
-function updateHunt(dt, env) { updatePips(dt);
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -1708,10 +1779,11 @@ function updateHunt(dt, env) { updatePips(dt);
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
-  if (atTablet && S.scan >= 1) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
+  S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
+  if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
-  if (atWall && S.scan >= 1) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
+  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
@@ -1719,8 +1791,8 @@ function updateHunt(dt, env) { updatePips(dt);
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
-  if ((inRange || atTablet || atWall || atNote) && wants) { S.scan += dt / (inRange ? CONFIG.scanSec : 1.1); if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
-  if (S.scan >= 1 && inRange) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
+  if ((inRange || atTablet || atWall || atNote) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
@@ -2126,6 +2198,7 @@ function frame(now) {
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
+  mgLabel();
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
@@ -2159,7 +2232,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
