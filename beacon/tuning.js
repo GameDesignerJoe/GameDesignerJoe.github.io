@@ -40,7 +40,7 @@ export default {
     [1, 1], [.85, 1], [.85, .7], [.7, .7], [.7, .5], [.6, .4],
   ],
   // drone
-  speed: 10.52, boost: 2.4, accel: 2.6,   // metres a second at the start of an area. Speed upgrades add to it. Boost (Shift on a keyboard) multiplies it
+  speed: 11.57, boost: 2.4, accel: 2.6,   // metres a second at the start of an area. Speed upgrades add to it. Boost (Shift on a keyboard) multiplies it
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier

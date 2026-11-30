@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.38.2. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.38.3. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -678,3 +678,26 @@ but the game read "mouse let go" as "pause", so the menu came up over the mini-g
 mouse again with the mini-game still open. Now a mini-game never pauses the game or grabs the mouse, Esc backs
 out of it, and the mouse is taken back when it closes. Also on PC: a click, Esc or R closes a sign, board or
 pinned map that was opened while the mouse was captured.
+
+0.38.3: starting speed up 10% (10.52 to 11.57 m/s). Note that Shift on a keyboard multiplies speed by 2.4 with
+no limit, and a phone stick pushed all the way gives 1.5, so a PC player not holding Shift is the slowest of all.
+
+## How long does it take? (calculated 30 Nov, at the old speed of 10.52)
+
+Worked out from the real positions of everything on two maps (seeds 668156 and 44), not by a bot playing. The
+route is the shortest found that starts at the pickup spot, visits all 10 songs, 9 posters, 3 video houses,
+27 notes, 24 nests and every line of signals, and returns to the pickup spot. It obeys the climbing limit, counts
+the speed upgrades as songs are found and the signal boosts, and allows about 2.6 minutes in total for a perfect
+player's mini-games and pickups (an assumption, not measured).
+
+| Perfect player | Seed 668156 | Seed 44 |
+|---|---|---|
+| Distance | 31.8 km | 30.4 km |
+| PC, Shift held the whole way | 19 min | 18.5 min |
+| Phone, stick fully pushed | 30 min | 28 min |
+| No boost at all | 43 min | 41 min |
+
+A normal first-time completionist is estimated at 1.5 to 2 hours on a phone: a less efficient route (about 38 km
+before any wandering), roughly 60% extra distance for finding things, a lower average speed, human mini-game
+times, and reading 27 notes. That is about three times the perfect phone time. This is a model. The real answer
+needs a play clock in the save (time and distance at each pickup) and a handful of playtesters. Not built yet.
