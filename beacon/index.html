@@ -153,7 +153,7 @@
   body.tall #tposters.big img.big{height:auto;width:min(80vw,42vh)} body.tall #pbar{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%} body.tall #pbar small{max-width:none;width:100%;text-align:center}
   body.tall #tjunk{flex-direction:column;gap:10px;width:90vw} body.tall #jlist{display:flex;flex-wrap:wrap;gap:0 14px} body.tall #jlist div{padding:3px 2px;font-size:9px}
   body.tall #jread{columns:auto;column-width:auto;column-count:1;height:auto;max-height:54vh;overflow-y:auto;overflow-x:hidden;flex:none;width:100%}
-  body.tall #pinbig img{height:auto;width:96vw}
+  body.tall #pinbig img{height:auto;width:96vw} #pinbig.sign img{height:auto;width:min(92vw,900px);max-height:92vh;object-fit:contain}
   body.tall #pin{width:min(30vw,150px)}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
@@ -236,7 +236,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.35.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.36.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -616,7 +616,7 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
       cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 577 + i, side + 3) }); } } });
   cand.sort((a, b) => a.key - b.key); if (cand.length) MINORS.push(cand[0]);
   while (MINORS.length < CONFIG.minorCount && cand.length) { let best = null, bd = -1; for (const c of cand) { let d = 1e9; for (const o of MINORS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .7 + c.key * .3; if (d > bd) { bd = d; best = c; } } if (bd < 160) break; MINORS.push(best); }
-  const kinds = ['sign', 'board', 'hide', 'walk', 'feeder', 'pods', 'sign', 'stop', 'hide', 'kiosk', 'sign', 'data', 'feeder', 'walk']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
+  const kinds = ['gate', 'board', 'bandstand', 'hide', 'yard', 'quarter', 'sign', 'walk', 'feeder', 'stop', 'data', 'sign', 'hide', 'kiosk', 'yard', 'sign', 'pods', 'feeder']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
   // nests: little pods for two out in the meadows, where the music was played at dusk
   { for (let i = 0; i < 9000 && NESTS.length < CONFIG.nestCount; i++) { const x = (h2(i, 3311) - .5) * (W - 700), z = (h2(i, 3312) - .5) * (W - 700), h = sample(H, x, z);
       if (h < 3 || h > 140 || sample(PATH, x, z) > .03 || Math.hypot(x - START.x, z - START.z) < 150 || Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 1.8) continue;
@@ -1225,7 +1225,7 @@ const HAND = '"Segoe Print","Bradley Hand","Noteworthy","Marker Felt","Comic San
 const LM_NAME = { wheel: 'the big wheel', dish: 'glen radio', city: 'the old town', cooling: 'cooling', statue: 'the kiss', turbines: 'turbines', rocket: 'launch yard', bridge: 'lovers’ bridge' };
 const SERVICE = new Set(['cooling', 'turbines', 'rocket', 'data', 'kiosk']);   // power, computing and supply: the Companions' side of things. Not signposted, not on any map
 const MAPBOX = { x: 22, y: 86, s: 468 };   // where the square map sits on the 512 x 712 back
-const BOARDS = [], TAGS = [];
+const BOARDS = [], TAGS = [], READS = [];
 // A sketch-map helper shared by the poster backs and the "you are here" boards: paper, wobbly pen, labels that step aside for each other.
 function sketch(x, W2, H2, seed) { let sd = seed % 9973 + 811; const rn = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647, j = a => (rn() - .5) * a, ink = '#2b2a33';
   const pen = (col, w) => { x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; };
@@ -1265,13 +1265,14 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   backCan[key] = { c, ver: backVer, wc }; return c; }
 const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
   if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
-function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; $('pinbig').style.display = 'none'; return; }
+function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; if (!ZM.sign) $('pinbig').style.display = 'none'; return; }
   const cv = $('pinc'); cv.width = cv.height = 340; cv.getContext('2d').drawImage(mapCrop(k, 340), 0, 0);
-  el.style.display = /^(block|flex)$/.test(pipEl.style.display) ? 'none' : 'block'; if ($('pinbig').style.display === 'flex') $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); }
+  el.style.display = /^(block|flex)$/.test(pipEl.style.display) ? 'none' : 'block'; if ($('pinbig').style.display === 'flex' && !ZM.sign) $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); }
 // the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
 const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
-function pinZoom(on) { const k = SAVE.pin; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
+function signZoom(r) { ZM.sign = true; $('pinimg').src = r.img().toDataURL('image/jpeg', .92); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); $('pinbig').classList.add('sign'); $('pinbig').style.display = 'flex'; }
+function pinZoom(on) { const k = SAVE.pin; $('pinbig').classList.remove('sign'); ZM.sign = false; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
 function mapTouched() { backVer++; for (const d of BOARDS) d(); refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
 /* ---------- reserve signage: painted boards, drawn here ---------- */
 const SIGNS = [['PLEASE DO NOT', 'FEED THE HUMANS', 'they are fed'], ['QUIET PLEASE', 'RESIDENTS RESTING', 'they are always resting'], ['KEEP TO THE PATH', 'RESIDENTS STARTLE', 'and may sit down'], ['SAY HELLO', 'TO A NEIGHBOUR', 'they would like that. so would we'], ['MUSIC AT DUSK', 'DO NOT TURN IT OFF', 'it gets them moving'], ['YOU ARE IN', 'SECOND SPRING', 'a place to begin again']];
@@ -1418,6 +1419,21 @@ const landLights = [], rotors = [];
         const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), posterMat(signTex(['SECOND SPRING', 'LIFT 3', 'down only'], '#d8d6cc', '#16212b'))); lp.position.set(-13, 5.9, 3.56); g.add(lp);
         const red = mkSprite(0xff5040, .8); red.position.set(-13, 6.2, 3.7); g.add(red); }
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
+      else if (m.type === 'gate') { for (const sx of [-1, 1]) { b.add(box(.7, 6, .7), M4(sx * 4, 2.6, 0), flat(white)); b.add(box(1.1, .3, 1.1), M4(sx * 4, 5.7, 0), flat([.2, .42, .5])); cols.push([sx * 4, 0, .6]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (4 + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (3 + k * 2), .95, 0), flat(white)); } }
+        b.add(box(9, 1.9, .3), M4(0, 6.4, 0), flat([.2, .33, .25])); const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), posterMat(signTex(['WELCOME TO', 'SECOND SPRING', 'a place to begin again'], '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 6.4, .17); g.add(pl);
+        b.add(box(.5, 1, .5), M4(-1.6, .4, .4), flat([.5, .52, .54])); b.add(box(1.4, .08, .08), M4(-.9, .8, .4), flat(dark)); cols.push([-1.6, .4, .4]); }                        // a turnstile that counts people in. Nobody is counted out
+      else if (m.type === 'bandstand') { b.add(cyl(4.6, 4.8, .7, 8), M4(0, .2, 0), flat([.8, .78, .72])); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + .39, px = Math.cos(a) * 4.2, pz = Math.sin(a) * 4.2; b.add(box(.16, 3.2, .16), M4(px, 2.1, pz), flat(white)); if (k !== 1 && k !== 2) b.add(box(.08, .5, 3.3), M4(Math.cos(a + .39) * 3.9, 1, Math.sin(a + .39) * 3.9, 1, 1, 1, 0, -a - .39, 0), flat(white)); cols.push([px, pz, .3]); }
+        b.add(new THREE.ConeGeometry(5.6, 2.2, 8), M4(0, 4.8, 0, 1, 1, 1, 0, .39, 0), flat([.2, .42, .5])); b.add(box(.3, .9, .3), M4(0, 6.2, 0), flat(C.rust));
+        for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) b.add(box(1.9, .06, 1.9), M4(-2.85 + i * 1.9, .03, 6.5 + k * 1.9), flat((i + k) % 2 ? [.86, .84, .78] : [.3, .2, .22]));                                     // a dance floor laid out on the grass
+        b.add(box(.5, 1.1, .4), M4(-1.2, 1.1, -1), flat(dark)); b.add(box(.5, 1.1, .4), M4(1.2, 1.1, -1), flat(dark)); for (const [x, z] of [[-4, 6], [4, 6], [-4, 13.5], [4, 13.5]]) { b.add(box(.1, 3, .1), M4(x, 1.5, z), flat(dark)); const l = mkSprite(0xffd9a0, 1.1); l.position.set(x, 3.1, z); g.add(l); } }
+      else if (m.type === 'yard') { for (let k = 0; k < 4; k++) { const a = k * 1.5708, c = Math.cos(a), sn = Math.sin(a); for (let i = -3; i <= 3; i++) { if (k === 0 && Math.abs(i) < 1) continue; b.add(box(.12, 1.2, .12), M4(c * 7 - sn * i * 2.33, .5, sn * 7 + c * i * 2.33), flat(white)); }
+          if (k) for (const y of [.5, 1]) b.add(box(.06, .06, 14), M4(c * 7, y, sn * 7, 1, 1, 1, 0, -a, 0), flat(white)); else for (const sg of [-1, 1]) for (const y of [.5, 1]) b.add(box(.06, .06, 5.8), M4(7, y, sg * 4.1), flat(white)); }
+        b.add(cyl(.28, .34, 1.1, 8), M4(-3, .5, -3), flat([.6, .62, .64])); b.add(cyl(.6, .3, .2, 10), M4(-3, 1.15, -3), flat([.5, .7, .8])); cols.push([-3, -3, .6]);                                                    // a water fountain at exactly person height
+        b.add(jitter(new THREE.IcosahedronGeometry(.55, 1), .02), M4(2.2, .5, 1.4), flat([.82, .2, .16])); b.add(box(2.4, .12, .5), M4(2, .5, -4.6), flat([.42, .3, .2])); for (const sx of [-1, 1]) b.add(box(.1, .5, .4), M4(2 + sx, .25, -4.6), flat(dark));
+        b.add(box(1.6, .3, .7), M4(-3.6, .25, 3.4), flat(dark)); b.add(box(.08, 1.2, .08), M4(-4.3, .8, 3.4), flat(dark)); b.add(box(.08, 1.2, .08), M4(-4.3, .8, 3.9), flat(dark)); }                               // and a treadmill, facing the view
+      else if (m.type === 'quarter') { for (let i = 0; i < 6; i++) { const a = (i - 2.5) * .42, x = Math.sin(a) * 13, z = -Math.cos(a) * 13 + 11, rr = 2.3; b.add(new THREE.SphereGeometry(rr, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.82 * k, .8 * k, .74 * k]; });
+          b.add(box(.9, 1.7, .2), M4(x - Math.sin(a) * (rr - .1), .8, z + Math.cos(a) * (rr - .1), 1, 1, 1, 0, -a, 0), flat(dark)); b.add(box(.1, 1.3, .1), M4(x - Math.sin(a) * 3.3 + 1, .6, z + Math.cos(a) * 3.3), flat(white)); b.add(box(.3, .3, .06), M4(x - Math.sin(a) * 3.3 + 1, 1.1, z + Math.cos(a) * 3.3 + .08), flat(C.rust)); cols.push([x, z, rr * .9]); }   // a hook by every door
+        b.add(box(.14, 3.4, .14), M4(0, 1.6, 4), flat(dark)); const l = mkSprite(0xffd9a0, 1.6); l.position.set(0, 3.5, 4); g.add(l); b.add(box(2, .5, .9), M4(3, .2, 3), flat([.92, .9, .86])); b.add(box(.6, .16, .5), M4(2.4, .52, 3), flat(white)); }   // and one bed, made, left outside to air
       else if (m.type === 'sign') { const msg = SIGNS[m.k % SIGNS.length]; for (const sx of [-1, 1]) b.add(box(.2, 3.4, .2), M4(sx * 2.3, 1.4, 0), flat([.3, .22, .15])); b.add(box(5.2, 2.5, .14), M4(0, 2.3, 0), flat([.2, .33, .25])); cols.push([-2.3, 0, .3], [2.3, 0, .3]);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(msg, '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 2.3, .09); g.add(pl); }
       else if (m.type === 'hide') { for (const [x, z] of [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]]) { b.add(box(.18, 3.2, .18), M4(x, 1.3, z), flat([.3, .22, .15])); cols.push([x, z, .25]); } b.add(box(3.4, .16, 3), M4(0, 2.9, 0), flat([.36, .27, .18]));
@@ -1430,7 +1446,7 @@ const landLights = [], rotors = [];
       else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r); }
-      const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' ? 5.2 : m.type === 'sign' ? 3.6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
+      const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
   if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; scene.add(g);
     const paint = [[.86, .52, .45], [.5, .7, .78], [.9, .8, .5], [.6, .78, .58], [.8, .62, .8], [.92, .9, .84]], dk = [.15, .16, .18], red = [.78, .16, .12], yel = [.95, .78, .2];
@@ -1454,14 +1470,14 @@ const landLights = [], rotors = [];
     g.updateMatrixWorld(true); for (const [x, z, rr] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, rr); }
     const np = V3(23.5, 0, 0).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, 90, SAVE.here.junk.includes(90) || !JUNK.some(j => !SAVE.junk.includes(j.id))); }
   // ---- finding your way: fingerposts beside the roads, and a few "you are here" boards. Second Spring is well signposted; the residents needed it ----
-  { const all = [], MN = { sign: 'notice', board: 'the count', hide: 'keepers’ hide', walk: 'walk trail', feeder: 'snack stop', pods: 'resident pods', stop: 'walk stop', kiosk: 'charging', data: 'data hall' };
+  { const all = [], MN = { sign: 'notice', board: 'the count', hide: 'keepers’ hide', walk: 'walk trail', feeder: 'snack stop', pods: 'resident pods', gate: 'the gate', bandstand: 'bandstand', yard: 'exercise yard', quarter: 'residents’ quarter', stop: 'walk stop', kiosk: 'charging', data: 'data hall' };
     LANDMARKS.forEach((lm, k) => all.push({ k, x: lm.x, z: lm.z, name: LM_NAME[lm.type] || lm.type, svc: SERVICE.has(lm.type) })); for (const m of MINORS) all.push({ k: m.k, x: m.x, z: m.z, name: MN[m.type] || m.type, svc: SERVICE.has(m.type) }); if (TOWN) all.push({ k: 90, x: TOWN.x, z: TOWN.z, name: 'the village' });
     const places = all.filter(p => !p.svc);
     // every place has its name floating over its notice post, close up. The service places just say whose they are
     const tag = (t, sub, x, y, z, col = '#f4ecd6') => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g2 = c.getContext('2d'); g2.textAlign = 'center'; g2.lineJoin = 'round'; g2.font = '54px Impact,"Arial Narrow Bold",Arial,sans-serif'; g2.lineWidth = 9; g2.strokeStyle = 'rgba(10,14,18,.85)'; g2.strokeText(t.toUpperCase(), 256, 62, 490); g2.fillStyle = col; g2.fillText(t.toUpperCase(), 256, 62, 490);
       if (sub) { g2.font = 'italic 26px Georgia,serif'; g2.lineWidth = 6; g2.strokeText(sub, 256, 104, 490); g2.fillStyle = '#f4ecd6'; g2.fillText(sub, 256, 104, 490); }
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(5.6, 1.4, 1); sp.position.set(x, y, z); sp.renderOrder = 7; sp.visible = false; scene.add(sp); TAGS.push(sp); };
-    const SUB = { 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the village': 'everything delivered' };
+    const SUB = { 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the gate': 'welcome · please come in', bandstand: 'dancing nightly, in theory', 'exercise yard': 'fresh water · one ball', 'residents’ quarter': 'home, for now', 'the village': 'everything delivered' };
     for (const p of all) { const n = NOTES.find(q => q.k === p.k); if (!n) continue; p.svc ? tag('Service', p.name === 'data hall' ? 'Lift 3 · down only' : 'Companions only', n.x, groundAt(n.x, n.z) + 3.9, n.z, '#9fb4c2') : tag(p.name, SUB[p.name], n.x, groundAt(n.x, n.z) + 3.9, n.z); }
     for (const w of POSTERS) tag(BANDS[w.band].venue.split(' · ')[0].replace(/^Back room at /, ''), 'club · ' + BANDS[w.band].name, w.x, w.y + 7.2, w.z, '#ffb8de');
     for (const n of NESTS) tag('Nest ' + (n.id + 1), 'for two', n.x, n.y + 3.3, n.z, '#ffc4d6');
@@ -1480,11 +1496,17 @@ const landLights = [], rotors = [];
           for (const p of places) { const px = mx(p.x), py = mz(p.z); if (!inb(px, py)) continue; K.wob([[px - 5, py - 5], [px + 5, py - 5], [px + 5, py + 5], [px - 5, py + 5]], '#1f3a2c', 1.8, true); K.label(p.name, px, py, 14, '#1f3a2c', 9, M); if (SAVE.here.junk.includes(p.k) || SAVE.here.seen.includes(p.k)) K.been(px, py, 8); }
           const hx = mx(sp.x), hy = mz(sp.z); x.fillStyle = '#c8402a'; x.beginPath(); x.arc(hx, hy, 6, 0, 6.3); x.fill(); K.label('you are here', hx, hy, 15, '#c8402a', 10, M);
           K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.4)', 1.4, true); x.font = '12px Georgia,serif'; x.fillStyle = '#555'; x.fillText('Residents: please stay on the paths. You will be collected.', 16, 502); const ax = 486, ay = 96; K.pen(K.ink, 2); x.beginPath(); x.moveTo(ax, ay + 16); x.lineTo(ax, ay - 14); x.moveTo(ax - 5, ay - 7); x.lineTo(ax, ay - 15); x.lineTo(ax + 5, ay - 7); x.stroke(); K.text('N', ax - 5, ay - 20, 14); tex.needsUpdate = true; };
-        draw(); BOARDS.push(draw); return; }
+        draw(); BOARDS.push(draw); READS.push({ x: sp.x, z: sp.z, img: () => c }); return; }
       b.add(box(.18, 3.4, .18), M4(sp.x, y + 1.5, sp.z), flat([.3, .22, .15])); b.add(box(.3, .12, .3), M4(sp.x, y + 3.25, sp.z), flat([.2, .33, .25]));
-      const near = places.map(p => ({ p, d: Math.hypot(p.x - sp.x, p.z - sp.z) })).filter(e => e.d > 25).sort((a, c) => a.d - c.d).slice(0, 3);
+      const near = places.map(p => ({ p, d: Math.hypot(p.x - sp.x, p.z - sp.z) })).filter(e => e.d > 25).sort((a, c) => a.d - c.d).filter((e, i, A) => A.findIndex(q => q.p.name === e.p.name) === i).slice(0, 3);
       near.forEach((e, i) => { const a = Math.atan2(e.p.x - sp.x, e.p.z - sp.z), arm = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .4), posterMat(armTex(e.p.name, Math.round(e.d / 10) * 10))); arm.material.side = THREE.DoubleSide;
-        arm.position.set(sp.x + Math.sin(a) * 1.05, y + 2.95 - i * .5, sp.z + Math.cos(a) * 1.05); arm.rotation.y = a - Math.PI / 2; scene.add(arm); }); });
+        arm.position.set(sp.x + Math.sin(a) * 1.05, y + 2.95 - i * .5, sp.z + Math.cos(a) * 1.05); arm.rotation.y = a - Math.PI / 2; scene.add(arm); });
+      READS.push({ x: sp.x, z: sp.z, img: () => { const c = document.createElement('canvas'), H2 = 150 + near.length * 150; c.width = 900; c.height = H2; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 900, H2); x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, 900, 96);
+        x.fillStyle = '#e9e4d2'; x.font = '54px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(CONFIG.reserveName.toUpperCase(), 30, 52); x.font = 'italic 24px Georgia,serif'; x.textAlign = 'right'; x.fillText('this way, and this way, and this way', 870, 54);
+        near.forEach((e, i) => { const cy = 180 + i * 150, a = Math.atan2(e.p.x - sp.x, -(e.p.z - sp.z)), pt = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(((a * 180 / Math.PI) + 360) % 360 / 45) % 8];
+          if (i) { x.fillStyle = 'rgba(31,58,44,.25)'; x.fillRect(30, cy - 75, 840, 2); } x.save(); x.translate(95, cy); x.rotate(a); x.fillStyle = '#c8402a'; x.beginPath(); x.moveTo(0, -52); x.lineTo(30, -6); x.lineTo(11, -6); x.lineTo(11, 50); x.lineTo(-11, 50); x.lineTo(-11, -6); x.lineTo(-30, -6); x.closePath(); x.fill(); x.restore();
+          x.fillStyle = '#1f3a2c'; x.textAlign = 'left'; x.font = '66px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(e.p.name.toUpperCase(), 180, cy - 14, 480); x.font = '28px Georgia,serif'; x.fillStyle = '#5a6a5e'; x.fillText(pt, 182, cy + 38); x.fillStyle = '#1f3a2c'; x.textAlign = 'right'; x.font = '60px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(Math.round(e.d / 10) * 10 + ' m', 870, cy); });
+        x.textAlign = 'left'; x.font = '22px Georgia,serif'; x.fillStyle = '#777'; x.fillText('Arrows are drawn with north at the top.', 30, H2 - 26); return c; } }); });
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- telephone poles from the road to each video house ----
   { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
@@ -1800,6 +1822,7 @@ pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // Just picked up a poster or a note: for a few seconds the ping button becomes Read, and a short press-and-hold opens the media page at that very thing.
 const offerOn = () => !!S.offer && S.time < S.offer.until && !S.fly && !S.cine && !S.over;
 function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null; S.readHold = 0;
+  if (o.kind === 'sign') { signZoom(o.r); return; }
   if (o.kind === 'poster') { mediaTab = 'posters'; posterBig = o.key; posterFlip = false; } else { mediaTab = 'junk'; junkOpen = JUNK.find(j => j.id === o.key) || null; }
   openMediaNow(); renderMedia(); }
 function openMediaNow() { if (!S.started || S.over || S.cine) return; if (!S.paused) { pause(true); S.mediaDirect = true; } toggleMedia(true); }
@@ -2075,9 +2098,11 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
     if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: ${FPS.v}`; }
+  if (!S.offer || S.offer.kind === 'sign' || S.time >= S.offer.until) { let br = null, bd = CONFIG.signRead; if ($('pinbig').style.display !== 'flex') for (const r of READS) { const d = Math.hypot(r.x - S.pos.x, r.z - S.pos.z); if (d < bd) { bd = d; br = r; } }   /* standing by a signpost or a board: the ping button offers to read it */
+    S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
-  $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'poster' ? 'R · look at it' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
+  $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,180,84,.22)' : `conic-gradient(rgba(255,180,84,.35) ${ready * 360}deg, rgba(10,16,20,.3) 0)`; }
@@ -2475,7 +2500,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

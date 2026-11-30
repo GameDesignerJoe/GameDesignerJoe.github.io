@@ -70,7 +70,7 @@ export default {
   tagDist: 55,              // a place's name appears over it within this many metres
   chimeDist: 85,            // within this many metres, a notice post with something still on it can be heard
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
-  minorCount: 14,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
+  minorCount: 18,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks
   signalBoost: 2.4, signalBoostSecs: 2.2,   // each stray signal makes him this many times faster for this many seconds (a whole line: nearly twice as long)
   townCount: 1,             // (one town a map for now)
@@ -80,6 +80,7 @@ export default {
   houseCount: 3,            // houses out in the forest, each with a music video on a tablet
   houseDim: .12,            // how bright the house lights stay once he is inside (1 = no dimming), so the room isn't washed out
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
+  signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
   posterCount: 9,           // broken walls with a band poster on them, per map, set beside the roads

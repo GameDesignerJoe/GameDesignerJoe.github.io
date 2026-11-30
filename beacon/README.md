@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.35.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.36.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -554,3 +554,14 @@ this.)
 No real shadows, no Blender assets yet, no voices in the opening (subtitles and beeps
 only). 6.4 km takes about 5 seconds to build on a desktop and is untested on a phone.
 The opening and the light show have only been run in an automated test browser.
+
+## 0.36.0: reading signs, and four more places
+
+- **Read a sign.** Stand within `signRead` metres (9) of a fingerpost or a "you are here" board and the ping
+  button turns into **Read** (R on a keyboard). It opens the sign as a flat card you can pinch to zoom: all
+  three directions on one card, each with an arrow (north at the top), a compass word and the distance. Boards
+  open as the full map. Tap to close. A fingerpost never lists the same name twice now.
+- **Stand-ins built:** the gate (welcome arch and a turnstile that only counts in), the bandstand with a dance
+  floor on the grass, the exercise yard (fountain, one ball, treadmill) and the residents' quarter (six pods,
+  a hook by every door). `minorCount` went from 14 to 18 to fit them.
+- Still wanted: the zoned layout, one fixed map, a real loop walk, dining lawn, the depot.
