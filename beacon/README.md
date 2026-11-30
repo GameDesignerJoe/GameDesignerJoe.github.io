@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.33.0. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.34.0. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -172,10 +172,10 @@ house per map with the bed made and the kettle out.
 - **MUSE-8 notices things.** The first time an uncollected thing comes into easy view he
   says a line ("What's this?", "The lights are on…"), at most one every `hiGap` seconds.
 
-## Happy Glen: the places, built and not (0.33.0)
+## Second Spring: the places, built and not (0.33.0)
 
-The Companions call it the reserve among themselves. On the signs it is **Happy Glen**
-(`reserveName` in `tuning.js`), "a place to be content". The look to aim for: a resort
+The Companions call it the reserve among themselves. On the signs it is **Second Spring**
+(`reserveName` in `tuning.js`), "a place to begin again": a clean way of saying repopulation. The look to aim for: a resort
 crossed with an animal preserve. Everything below is a temporary block-out unless it
 says otherwise; the plan is to get a stand-in for every place first, then lay the whole
 glen out on purpose rather than by scatter.
@@ -201,6 +201,28 @@ glen out on purpose rather than by scatter.
 | Fingerposts | Arms pointing to the three nearest places, with distances | Every 430 m of road |
 | "You are here" boards | A map of the 1.1 km around the board; places crossed off as their junk is taken | Every fourth signpost |
 | Big ruins | Wheel, dish, towers, chimneys, statue, windmills, rocket, bridge. From before the glen, or the glen built round them: undecided | 8 |
+
+**Rules for what belongs (Joe, 29 Nov).** There are no cars here: bikes and go-kart
+sized things at most. People are meant to be drawn to places to make connections and do
+things, so every big ruin has to pass "does this belong in a human reserve?" The wheel:
+yes. A big statue: yes, if it is two people kissing (named The Kiss now; the model still
+needs remaking). The bridge: too big and built for cars; it should become a footbridge.
+Anything about drawing power, computing or making things (chimneys, turbines, launch
+yard, data hall, charging) is the **service side** and is hidden: as of 0.34.0 those are
+left off every signpost, board and map, and their name tag only says "Service ·
+Companions only". They still need moving out of sight in the layout rebuild.
+
+**Names (0.34.0).** Every place has its name floating over its notice post within
+`tagDist` (55 m), with a line hinting what it was for: "The Kiss · meet someone here",
+"Walk Stop · wait here to be collected". Club walls show their venue and band; nests are
+numbered. There are nine bands and nine club walls now (`posterCount`): Dial Tone, Paper
+Lanterns and Night Bus Choir were added, with no songs behind them yet.
+
+**Slant of the early junk (0.34.0).** People asked for all of it. The memo is "by
+popular request", the school letter follows a parents' petition, the leaflet opens "You
+asked, and asked, and we listened", the fridge note is someone telling it never to ask
+again, the walks began with a man handing over his belt. The Companions' first note
+says so outright: they never once said no.
 
 **Wanted, not built**
 

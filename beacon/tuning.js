@@ -65,8 +65,9 @@ export default {
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
   hiGap: 9,                 // seconds at least between two of MUSE-8's "what's this?" lines as he comes up on things
-  reserveName: 'Happy Glen',   // what the Companions put on the signs. Among themselves they call it the reserve
+  reserveName: 'Second Spring',   // what the Companions put on the signs. Among themselves they call it the reserve
   fingerGap: 430, boardEvery: 4, boardSpan: 1100,   // a signpost every so many metres of road; every Nth one is a "you are here" board instead; and how many metres across a board's map is
+  tagDist: 55,              // a place's name appears over it within this many metres
   chimeDist: 85,            // within this many metres, a notice post with something still on it can be heard
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 14,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
@@ -81,7 +82,7 @@ export default {
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
-  posterCount: 5,           // broken walls with a band poster on them, per map, set beside the roads
+  posterCount: 9,           // broken walls with a band poster on them, per map, set beside the roads
   pingPosters: false,       // true = ping also points at the nearest uncollected poster (pink paint). Off: posters are found with the map on the back of one
   // ping and upgrades
   pingCooldown: [20, 16, 12, 9, 6],       // seconds between pings: start, then after each of the four Recharge upgrades
