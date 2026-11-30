@@ -640,3 +640,21 @@ Three plans drawn as flow diagrams, each carrying 10 masts, 9 clubs, 3 video hou
    six wild loops; service behind a bank beyond A.
 
 Waiting on Joe's pick.
+
+### Chosen: The Flower. Biome pass proposed (30 Nov)
+
+Joe picked the Flower. Next he wants a biome pass so the reserve feels different from place to place, with each
+residence in a different biome and at a different elevation. Proposal drawn for him:
+
+| Where | Biome | Height |
+|---|---|---|
+| Arrival gate and lower stem | Grassland | about 20 m |
+| Upper stem and The Crown | Rolling hills, The Bowl lake | 55 to 95 m |
+| Second Spring A · Lakeside | Lake shore: reeds, willows, boardwalks. You walk down to it | 60 m, the lowest |
+| Second Spring B · Snowline | Snow, thin spruce, bare rock. The long climb | 290 m, the highest |
+| Second Spring C · Pinewood | Tall pine forest on a ridge | 170 m |
+| Eight leaves | One pocket each: wildflower meadow, marsh, birch grove, old evergreens, heath, aspen, reed beds, spruce | follow the stem |
+| The Roots | Service, underground beneath the gate | below |
+
+Not built. Building it means: one fixed, hand-shaped map (no more seeds), a biome value across the ground that
+drives ground colour, grass, tree type and density, plus fog, light and sound per biome.
