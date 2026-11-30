@@ -236,7 +236,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.36.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.36.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1271,7 +1271,7 @@ function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includ
 // the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
 const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
-function signZoom(r) { ZM.sign = true; $('pinimg').src = r.img().toDataURL('image/jpeg', .92); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); $('pinbig').classList.add('sign'); $('pinbig').style.display = 'flex'; }
+function signZoom(r, tall) { ZM.sign = true; $('pinimg').src = r.img().toDataURL('image/jpeg', .92); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); $('pinbig').classList.toggle('sign', !tall); $('pinbig').style.display = 'flex'; }
 function pinZoom(on) { const k = SAVE.pin; $('pinbig').classList.remove('sign'); ZM.sign = false; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
 function mapTouched() { backVer++; for (const d of BOARDS) d(); refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
 /* ---------- reserve signage: painted boards, drawn here ---------- */
@@ -1767,7 +1767,7 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
     for (const k of BAND_KEYS) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
-        hold(im, () => { if (posterBig === k) posterFlip = !posterFlip; else { posterBig = k; posterFlip = false; } renderMedia(); }); f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
+        hold(im, () => { if (posterBig === k) { signZoom({ img: () => posterFlip ? posterBack(k) : posterCanvas(k) }, true); return; } posterBig = k; posterFlip = false; renderMedia(); });   /* a tap on the open poster zooms it; the button does the flipping */ f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
       else { const e = document.createElement('i'); e.textContent = '?'; f.appendChild(e); const c = document.createElement('figcaption'); c.textContent = ' '; f.appendChild(c); }
       P.appendChild(f); }
     if (posterBig) { const bar = document.createElement('div'); bar.id = 'pbar'; const btn = (label, on, fn) => { const u = document.createElement('u'); u.textContent = label; if (on) u.className = 'on'; hold(u, fn); bar.appendChild(u); };
