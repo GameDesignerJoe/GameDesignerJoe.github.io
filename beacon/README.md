@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.31.0. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.32.0. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -171,6 +171,18 @@ house per map with the bed made and the kettle out.
   Companions' note on why they did it.
 - **MUSE-8 notices things.** The first time an uncollected thing comes into easy view he
   says a line ("What's this?", "The lights are on…"), at most one every `hiGap` seconds.
+
+## The town, and faster signals (0.32.0)
+
+- **The town** (one a map, 350 m to 1.7 km from the start, beside a road). A little
+  street of knee-high shops, a third of them pizza places, with pizza cars the size of
+  shoe boxes, drone pads on poles, and one counter at person height where residents
+  were encouraged to collect their own takeout for exercise. Four ordinary houses stand
+  behind it and make everything else look like toys. MUSE-8 fits the street exactly.
+  It has a notice post, a sign, and its own mark on the poster map. Debug > Go to > town.
+- **Stray signals** now play a chord each, walking a song's changes (I, V, vi, IV, then
+  up and home), and each one is a burst of speed: `signalBoost` times faster (2.4) for
+  `signalBoostSecs` seconds (2.2), longer for finishing a line.
 
 ## Counters (0.27.0)
 

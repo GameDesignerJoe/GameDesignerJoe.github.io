@@ -215,7 +215,7 @@
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
-    <div class="mrow"><span>Go to</span><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
+    <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.31.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.32.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -586,6 +586,17 @@ const POSTERS = [];
   POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = order[i % order.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
 }
+// ---- 4e-0. the town: where the food came from. Built for Companions and delivery machines, so nothing in it is the size of a person ----
+let TOWN = null;
+{ let best = null; const flat4 = (x, z, r) => { let lo = 1e9, hi = -1e9; for (let a = 0; a < 8; a++) { const h = sample(H, x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo; };
+  ROADS.forEach((R, ri) => { for (let i = 20; i < R.length - 20; i += 6) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    for (const side of [-1, 1]) { const x = p.x - dz * side * 27, z = p.z + dx * side * 27, h = sample(H, x, z), ds = Math.hypot(x - START.x, z - START.z);
+      if (h < 4 || ds < 350 || ds > 1700 || Math.abs(h - sample(H, p.x, p.z)) > 2.5) continue; const fl = flat4(x, z, 18) + flat4(x, z, 9); if (fl > 5) continue;
+      let road = 0; for (let a = 0; a < 8; a++) road = Math.max(road, sample(PATH, x + Math.cos(a * .785) * 17, z + Math.sin(a * .785) * 17)); if (road > .05) continue;
+      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 200) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 70) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 110) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70)) continue;
+      const sc = fl + h2(ri * 91 + i, side + 2) * 1.5; if (!best || sc < best.sc) best = { x, z, y: h, sc, rot: Math.atan2(dx, dz) }; } } });   // its little street runs alongside the road
+  if (best) { TOWN = best; const ci = Math.round((TOWN.x + W / 2) / CELL), cj = Math.round((TOWN.z + W / 2) / CELL);
+    for (let j = cj - 7; j <= cj + 7; j++) for (let i = ci - 7; i <= ci + 7; i++) { const d = Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z); H[j * N1 + i] = lerp(H[j * N1 + i], TOWN.y, 1 - smooth(22, 40, d)); } } }
 // ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
 const MINORS = [], SIGNALS = [], NESTS = [];
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
@@ -594,7 +605,7 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
     for (const side of [-1, 1]) { const off = 15 + h2(ri * 31 + i, side + 9) * 16, x = p.x - dz * side * off, z = p.z + dx * side * off, h = sample(H, x, z);
       if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 200) continue;
       if (Math.abs(sample(H, x + 5, z) - sample(H, x - 5, z)) + Math.abs(sample(H, x, z + 5) - sample(H, x, z - 5)) > 2.2 || Math.abs(h - sample(H, p.x, p.z)) > 3) continue;
-      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 170) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70)) continue;
+      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 170) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 95)) continue;
       cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 577 + i, side + 3) }); } } });
   cand.sort((a, b) => a.key - b.key); if (cand.length) MINORS.push(cand[0]);
   while (MINORS.length < CONFIG.minorCount && cand.length) { let best = null, bd = -1; for (const c of cand) { let d = 1e9; for (const o of MINORS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .7 + c.key * .3; if (d > bd) { bd = d; best = c; } } if (bd < 160) break; MINORS.push(best); }
@@ -604,7 +615,7 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
       if (h < 3 || h > 140 || sample(PATH, x, z) > .03 || Math.hypot(x - START.x, z - START.z) < 150 || Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 1.8) continue;
       if (fbm(x * .0045 + 300, z * .0045 + 100, 3) > WORLD.forest - .02) continue;   // out in the open, not under trees
       let road = 1e9; for (const R of ROADS) for (let k = 0; k < R.length; k += 8) road = Math.min(road, Math.hypot(R[k].x - x, R[k].z - z)); if (road < 30 || road > 380) continue;
-      if (NESTS.some(o => Math.hypot(o.x - x, o.z - z) < 230) || SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 120) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 30) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 60) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || MINORS.some(o => Math.hypot(o.x - x, o.z - z) < 40)) continue;
+      if (NESTS.some(o => Math.hypot(o.x - x, o.z - z) < 230) || SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 120) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 30) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 60) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || MINORS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 70)) continue;
       NESTS.push({ x, z, y: h, rot: h2(i, 3313) * 6.283, id: NESTS.length }); } }
 
   // each video house is wired to the nearest road: follow the poles into the trees
@@ -624,7 +635,7 @@ for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const l = Math.hypot(hx, 2 * CELL, hz); NRM[k * 3] = hx / l; NRM[k * 3 + 1] = 2 * CELL / l; NRM[k * 3 + 2] = hz / l;
   const h = H[k], slope = 1 - NRM[k * 3 + 1];
   MASK[k] = (1 - smooth(.16, .32, slope)) * smooth(.9, 2.4, h) * (1 - smooth(150, 185, h)) * (1 - PATH[k]);
-  if (HOUSES.some(o => Math.hypot(-W / 2 + i * CELL - o.x, -W / 2 + j * CELL - o.z) < 8.5)) MASK[k] = 0;   // no grass through the floor
+  if (HOUSES.some(o => Math.hypot(-W / 2 + i * CELL - o.x, -W / 2 + j * CELL - o.z) < 8.5) || (TOWN && Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z) < 27)) MASK[k] = 0;   // no grass through the floor
 }
 function sample(arr, x, z, stride = 1, off = 0) {
   const fx = clamp((x + W / 2) / CELL, 0, SEG - .001), fz = clamp((z + W / 2) / CELL, 0, SEG - .001);
@@ -975,7 +986,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || HOUSES.some(o => o.rx != null && segD(x, z, o.rx, o.rz, o.x, o.z) < 3.2)) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31) || HOUSES.some(o => o.rx != null && segD(x, z, o.rx, o.rz, o.x, o.z) < 3.2)) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -1207,7 +1218,7 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   const been = (px, py, r = 11) => { pen('#1f5fa8', 3); x.beginPath(); x.moveTo(px - r + j(2), py - r + j(2)); x.lineTo(px + r, py + r); x.moveTo(px + r + j(2), py - r); x.lineTo(px - r, py + r + j(2)); x.stroke(); };   // MUSE-8's own pen: crossed off means been there, got it
   // the map covers the part of the world that has anything in it, not the empty mountains round the edge
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const grow = (px, pz) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz); };
-  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS]) grow(o.x, o.z);   // the video house is deliberately not on the map: that one you find by its lights
+  for (const R of ROADS) for (let i = 0; i < R.length; i += 9) grow(R[i].x, R[i].z); for (const o of [...POSTERS, ...LANDMARKS, ...SITE_PICKS, ...(TOWN ? [TOWN] : [])]) grow(o.x, o.z);   // the video house is deliberately not on the map: that one you find by its lights
   const span = Math.max(x1 - x0, z1 - z0) * 1.16, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const M = MAPBOX, mx = wx => M.x + ((wx - cx) / span + .5) * M.s, mz = wz => M.y + ((wz - cz) / span + .5) * M.s;
   // labels step aside for each other: each tries a few spots round its mark and takes the first free one
@@ -1239,6 +1250,7 @@ function posterBack() { const key = 'map', hit = backCan[key]; if (hit && hit.ve
   for (const lm of LANDMARKS) taken.push([mx(lm.x) - 9, mz(lm.z) - 10, mx(lm.x) + 9, mz(lm.z) + 8]);
   for (const lm of LANDMARKS) { const px = mx(lm.x), py = mz(lm.z); wob([[px - 7, py + 6], [px, py - 8], [px + 7, py + 6]], '#6a5a44', 1.8, true); label(LM_NAME[lm.type] || lm.type, px, py, 13, '#6a5a44', 11); }
   LANDMARKS.forEach((lm, k) => { if (SAVE.here.junk.includes(k) || SAVE.here.seen.includes(k)) been(mx(lm.x), mz(lm.z), 9); });
+  if (TOWN) { const px = mx(TOWN.x), py = mz(TOWN.z); for (const [ox, oy] of [[-7, 0], [0, -3], [7, 1]]) wob([[px + ox - 3, py + oy + 3], [px + ox - 3, py + oy - 1], [px + ox, py + oy - 4], [px + ox + 3, py + oy - 1], [px + ox + 3, py + oy + 3]], '#7a1f18', 1.5, true); label('town', px, py, 14, '#7a1f18', 13); if (SAVE.here.junk.includes(90)) been(px, py, 9); }
   for (const m of MINORS) { const px = mx(m.x), py = mz(m.z); wob([[px - 4, py - 4], [px + 4, py - 4], [px + 4, py + 4], [px - 4, py + 4]], '#6a5a44', 1.5, true); if (SAVE.here.junk.includes(m.k)) been(px, py, 6); }   // small places: a little square, no name
   // north arrow, key
   const ax = M.x + M.s - 26, ay = M.y + 44; pen(ink, 2); x.beginPath(); x.moveTo(ax, ay + 20); x.lineTo(ax, ay - 16); x.moveTo(ax - 6, ay - 8); x.lineTo(ax, ay - 17); x.lineTo(ax + 6, ay - 8); x.stroke(); text('N', ax - 6, ay - 22, 17);
@@ -1407,6 +1419,28 @@ const landLights = [], rotors = [];
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r); }
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' ? 5.2 : m.type === 'sign' ? 3.6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
+  // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
+  if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; scene.add(g);
+    const paint = [[.86, .52, .45], [.5, .7, .78], [.9, .8, .5], [.6, .78, .58], [.8, .62, .8], [.92, .9, .84]], dk = [.15, .16, .18], red = [.78, .16, .12], yel = [.95, .78, .2];
+    b.add(box(44, .08, 3.2), M4(0, .03, 0), flat([.24, .25, .27])); for (let x = -20; x <= 20; x += 2.5) b.add(box(1, .02, .12), M4(x, .08, 0), flat([.9, .88, .8]));                      // the little street
+    for (const sz of [-1, 1]) for (let i = 0; i < 10; i++) { const x = -19.5 + i * 4.3 + r(i, sz) * .5, pizza = (i + (sz > 0 ? 1 : 0)) % 3 === 0, wdt = 2.6 + r(i, sz + 3) * .8, ht = 1 + r(i, sz + 6) * .5, col = pizza ? [.93, .9, .84] : paint[(i * 2 + (sz > 0 ? 3 : 0)) % paint.length];
+      b.add(box(wdt, ht, 1.7), M4(x, ht / 2, sz * 3.6), flat(col)); b.add(box(wdt + .2, .08, 1), M4(x, ht - .12, sz * 2.75, 1, 1, 1, sz * .35, 0, 0), flat(pizza ? red : dk));                 // shop and awning
+      b.add(box(.34, .55, .05), M4(x - wdt * .25, .28, sz * 2.74), flat(dk)); b.add(box(wdt * .4, .3, .05), M4(x + wdt * .2, .55, sz * 2.74), flat([.55, .75, .85]));                          // a door you could post a letter through, and a window
+      if (pizza) b.add(new THREE.CylinderGeometry(.34, .34, .06, 10), M4(x, ht + .5, sz * 3.6, 1, 1, 1, Math.PI / 2, 0, 0), flat(yel)); cols.push([x, sz * 3.7, 1.05]);
+      if (i % 2 === 0) { const px = x + 1.7; b.add(box(.06, 2.4, .06), M4(px, 1.2, sz * 4.3), flat(dk)); b.add(new THREE.CylinderGeometry(.55, .55, .05, 10), M4(px, 2.42, sz * 4.3), flat([.85, .86, .88]));         // a drone pad on a pole
+        b.add(box(.36, .1, .36), M4(px, 2.52, sz * 4.3), flat(dk)); for (const [ox, oz] of [[-.24, -.24], [.24, -.24], [-.24, .24], [.24, .24]]) b.add(new THREE.CylinderGeometry(.13, .13, .02, 6), M4(px + ox, 2.6, sz * 4.3 + oz), flat([.6, .62, .65])); } }
+    for (let i = 0; i < 9; i++) { const x = -18 + i * 4.4 + r(i, 40) * 1.5, z = (i % 3 === 1 ? 0.75 : (i % 2 ? 1.9 : -1.9)), ya = i % 3 === 1 ? 0 : (r(i, 41) - .5) * .5;                              // pizza cars
+      b.add(box(.9, .26, .46), M4(x, .24, z, 1, 1, 1, 0, ya, 0), flat(red)); b.add(box(.42, .2, .4), M4(x - .08, .46, z, 1, 1, 1, 0, ya, 0), flat([.75, .86, .9])); b.add(box(.3, .1, .3), M4(x - .08, .62, z, 1, 1, 1, 0, ya, 0), flat(yel));
+      for (const [ox, oz] of [[-.3, -.24], [.3, -.24], [-.3, .24], [.3, .24]]) b.add(new THREE.CylinderGeometry(.1, .1, .06, 8), M4(x + ox, .1, z + oz, 1, 1, 1, Math.PI / 2, 0, 0), flat(dk)); if (z !== 0.75) cols.push([x, z, .5]); }
+    for (const [x, z] of [[-13, -12], [2, -12.5], [-6, 12], [12, 12.5]]) { const wall = [.82, .8, .74]; b.add(box(6, 3.4, 5), M4(x, 1.7, z), flat(wall)); for (const sx of [-1, 1]) b.add(box(3.6, .2, 5.6), M4(x + sx * 1.6, 3.95, z, 1, 1, 1, 0, 0, -sx * .5), flat([.36, .24, .2]));   // the houses: person-sized, and suddenly enormous
+      const f = z < 0 ? 1 : -1; b.add(box(1, 2.1, .1), M4(x - 1.2, 1.05, z + f * 2.52), flat([.3, .2, .16])); b.add(box(.55, .5, .1), M4(x + 1.3, .5, z + f * 2.52), flat(dk)); b.add(box(1.4, 1, .1), M4(x + 1.3, 2.1, z + f * 2.52), flat([.55, .75, .85])); cols.push([x - 1.6, z, 2.6], [x + 1.6, z, 2.6]); }
+    b.add(box(2.4, .1, 1), M4(20.5, 1.1, 4), flat([.5, .52, .54])); for (const sx of [-1, 1]) b.add(box(.12, 2.6, .12), M4(20.5 + sx * 1.1, 1.3, 4.4), flat(dk)); b.add(box(2.8, .12, 1.6), M4(20.5, 2.6, 4), flat(red)); cols.push([20.5, 4, 1.3]);          // the one counter at person height: collect your own takeout, for exercise
+    const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me);
+    for (const sx of [-1, 1]) b.add(box(.2, 3.2, .2), M4(-23 + sx * 2.3, 1.4, 5), flat(dk)); const sp = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(['RESERVE TOWN', 'EVERYTHING DELIVERED', 'pizza cars have right of way'], '#e9e4d2', '#7a1f18'))); sp.position.set(-23, 2.4, 5); sp.rotation.y = -Math.PI / 2; g.add(sp);
+    const sb = new THREE.Mesh(box(5.2, 2.5, .14), propMat({ col: [.3, .12, .1] })); sb.position.set(-23.08, 2.4, 5); sb.rotation.y = -Math.PI / 2; g.add(sb); for (const zz of [2.7, 7.3]) { const po = new THREE.Mesh(box(.2, 3.6, .2), propMat({ col: dk })); po.position.set(-23.1, 1.5, zz); g.add(po); }
+    TOWN.lights = []; for (let x = -18; x <= 18; x += 7.2) for (const sz of [-1, 1]) { const l = mkSprite(0xffd9a0, 1.5); l.position.set(x, 1.5, sz * 2.6); g.add(l); TOWN.lights.push(l); }
+    g.updateMatrixWorld(true); for (const [x, z, rr] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, rr); }
+    const np = V3(23.5, 0, 0).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, 90, SAVE.here.junk.includes(90) || !JUNK.some(j => !SAVE.junk.includes(j.id))); }
   // ---- telephone poles from the road to each video house ----
   { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
     for (const hs of HOUSES) { if (hs.rx == null) continue; const dx = hs.x - hs.rx, dz = hs.z - hs.rz, L = Math.hypot(dx, dz), n = Math.max(2, Math.round((L - 10) / 36)), ux = dx / L, uz = dz / L; let prev = null;
@@ -1768,6 +1802,7 @@ hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
 const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
+hold($('dtown'), () => { if (TOWN) goTo(TOWN.x - Math.sin(TOWN.rot) * 26, TOWN.z - Math.cos(TOWN.rot) * 26, TOWN.x, TOWN.z); });
 hold($('dposter'), () => { const w = POSTERS.find(w => !w.done); if (w) goTo(w.x + Math.sin(w.rot) * 11, w.z + Math.cos(w.rot) * 11, w.x, w.z); });
 hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = Math.hypot(START.x - n.x, START.z - n.z) || 1; goTo(n.x + (START.x - n.x) / d * 9, n.z + (START.z - n.z) / d * 9, n.x, n.z); } });
 hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
@@ -1889,7 +1924,7 @@ const UPNAME = { speed: 'Speed', recharge: 'Ping Recharge', duration: 'Ping Dura
 const allFound = () => SAVE.done.length >= sites.length;
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
 const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
-const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed'));
+const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed')) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
 function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
@@ -1905,8 +1940,10 @@ function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started)
   for (const sg of SIGNALS) { if (sg.done || Math.abs(sg.x - S.pos.x) > 2.6 || Math.abs(sg.z - S.pos.z) > 2.6 || Math.abs(sg.y - S.pos.y) > 5) continue;
     sg.done = true; SAVE.here.sig.push(sg.id); SIGNALS.pts.geometry.attributes.position.setY(sg.id, -999); SIGNALS.pts.geometry.attributes.position.needsUpdate = true; showPip('signals');
     const c = S.chain && S.chain.line === sg.line && S.time - S.chain.t < CONFIG.signalChain ? S.chain : (S.chain = { line: sg.line, got: 0 }); c.got++; c.t = S.time;
-    beep(523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, c.got - 1)] / 12), .08, .16);   // each one a step up the scale
-    if (c.got >= sg.n) { S.chain = null; S.pingT = -99; persist(); setTimeout(() => chirp(5, 1.4), 180); toast('Signal chain · ' + sg.n, 'ping recharged', 2600); }   // the whole line in one run: ping is ready again
+    S.boostT = S.time + CONFIG.signalBoostSecs;
+    { const ch = [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12], [0, 7, 16], [7, 14, 19], [12, 16, 19, 24], [12, 19, 24, 28]][Math.min(7, c.got - 1)];   // a chord at a time, walking a song's changes: I, V, vi, IV, then up and home
+      ch.forEach((st, k) => setTimeout(() => { beep(261.6 * Math.pow(2, st / 12), .07, .7); beep(523.2 * Math.pow(2, st / 12), .02, .5); }, k * 45)); }
+    if (c.got >= sg.n) { S.chain = null; S.pingT = -99; persist(); setTimeout(() => chirp(5, 1.4), 180); toast('Signal chain · ' + sg.n, 'ping recharged', 2600); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; }   // the whole line in one run: ping is ready again
     else if (SAVE.here.sig.length % 4 === 0) persist(); } }
 const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
 function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dusk = smooth(.1, .7, S.night || 0);
@@ -1921,6 +1958,8 @@ const HI = { song: ['There it is!', 'I can hear it from here.', 'Just what I’m
 function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) return;
   const see = (list, kind, far, near, px = 'x', pz = 'z') => { for (const o of list) { if (o.done || o.hi) continue; const d = Math.hypot(o[px] - S.pos.x, o[pz] - S.pos.z); if (d > far || d < near) continue; o.hi = true;
       if (S.time - (S.hiT ?? -99) < CONFIG.hiGap) continue; S.hiT = S.time; const pool = HI[kind]; let i; do { i = (Math.random() * pool.length) | 0; } while (pool.length > 1 && pool[i] === S.hiLast); S.hiLast = pool[i]; say(pool[i], 2.8, 1.2); return; } };
+  if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
+  if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
   see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); }
 function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); approach();
   const t = target(), live = S.started && !S.over && !S.cine;
@@ -2388,7 +2427,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

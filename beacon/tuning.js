@@ -68,6 +68,8 @@ export default {
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 14,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks
+  signalBoost: 2.4, signalBoostSecs: 2.2,   // each stray signal makes him this many times faster for this many seconds (a whole line: nearly twice as long)
+  townCount: 1,             // (one town a map for now)
   minigames: true,          // false = collect everything by holding the button, the old way
   hackTries: 5, hackLock: 15,   // guesses at a tablet's password before it locks you out, and for how many seconds
   peelSpeed: 170,           // peeling tape off a poster faster than this tears it (higher = more forgiving)
