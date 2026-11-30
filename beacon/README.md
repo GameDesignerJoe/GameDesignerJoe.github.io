@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.36.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.37.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -567,3 +567,14 @@ The opening and the light show have only been run in an automated test browser.
 - Still wanted: the zoned layout, one fixed map, a real loop walk, dining lawn, the depot.
 
 0.36.1: in the Posters tab, tapping the open poster zooms it (pinch, drag, tap to close) on whichever side is showing. Only the button flips it.
+
+## 0.37.0: power lines you can follow, and MUSE-8 on the map
+
+- **Power lines** to a video house now leave from a plain stretch of road, never within `poleMastGap` metres
+  (260) of a radio mast. The join is picked for the gentlest way in (`poleClimb`), the line is routed round steep
+  ground the same way roads are, and a narrow dirt footpath (`polePath`) runs under the wires. Poles stand just
+  off the path. The steep-climb limit is waived on the path, same as on roads. Houses are never more than
+  `houseRoadMax` metres (650) from a road. This moves some houses on existing maps.
+- **MUSE-8 on the pinned Club Crawl map**: a blue arrowhead where he is, pointing the way he faces, on the small
+  pinned map and the zoomed one. Off the sheet it sits faded on the border pointing toward him. `pinMuse: false`
+  turns it off. A trial: Joe to judge whether it makes the crawl too easy.

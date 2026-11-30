@@ -113,6 +113,7 @@
   #pin{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:min(19vw,170px);display:none;border:1px solid rgba(241,234,216,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;cursor:pointer;line-height:0}
   #pin canvas{width:100%;display:block} body.over #pin,body.cine #pin,body.paused #pin{display:none!important}
   #pinbig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:16px;background:rgba(6,10,14,.6);z-index:30} #pinbig{touch-action:none;overflow:hidden} #pinbig img{height:min(94vh,900px);box-shadow:0 6px 30px rgba(0,0,0,.6);transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  #pinme{position:fixed;display:none;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #2f7fe0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);pointer-events:none;z-index:1}
   #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
@@ -197,7 +198,7 @@
 </div>
 <div id="mg"><canvas id="mgc"></canvas><div id="mgt"></div><u id="mgx">leave</u></div>
 <div id="pin"><canvas id="pinc"></canvas></div>
-<div id="pinbig"><img id="pinimg" alt=""><u>tap to close &middot; pinch to zoom</u></div>
+<div id="pinbig"><img id="pinimg" alt=""><i id="pinme"></i><u>tap to close &middot; pinch to zoom</u></div>
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
@@ -236,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.36.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.37.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -531,7 +532,7 @@ const ROADS = [];
   for (let pass = 0; pass < 6; pass++) { // all roads together each pass, so where two run close the ground between them splits the difference; repeated so joins settle level
     for (const P of FINE) lay(P, pass === 0);
     for (const k of touched) { H[k] = lerp(H[k], ZB[k], (1 - smooth(7, 25, DB[k])) * (pass === 0 ? .96 : 1)); DB[k] = 1e9; } touched.length = 0; }
-  ROADS.length = 0; ROADS.push(...FINE);
+  ROADS.length = 0; ROADS.push(...FINE); ROADS.route = route;
 }
 // ---- 4b. landmarks: big ruins to steer by, one to a slice of the map, each on its own levelled pad ----
 const LANDMARKS = [];
@@ -565,7 +566,8 @@ const HOUSES = [];
     let road = sample(PATH, x, z); for (let d = 0; d < 8; d++) for (const R of [35, 80]) road = Math.max(road, sample(PATH, x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R)); if (road > .03) continue;
     if (SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 240) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 200)) continue;
     let f = 0; for (const [ox, oz] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]]) f += fbm((x + ox) * .0045 + 300, (z + oz) * .0045 + 100, 3) / 5;   // how thick the forest is around it
-    if (f < WORLD.forest) continue; cand.push({ x, z, ds, sc: f - slopeAt(x, z, 7) * .01 }); }
+    if (f < WORLD.forest) continue; let rdD = 1e9; for (const R of ROADS) for (let k = 4; k < R.length - 4; k += 6) { const q = R[k], d = Math.hypot(q.x - x, q.z - z); if (d < rdD && !SITE_PICKS.some(c => Math.hypot(c.x - q.x, c.z - q.z) < CONFIG.poleMastGap)) rdD = d; }
+    if (rdD > CONFIG.houseRoadMax) continue; cand.push({ x, z, ds, sc: f - slopeAt(x, z, 7) * .01 }); }   /* never so deep in that the line of poles to it runs for miles */
   // the first is the best spot within a kilometre or so of the landing; the rest go wherever is deepest in the trees and far from the others
   const near = cand.filter(c => c.ds < 1300).sort((a, b) => b.sc - a.sc)[0] || cand[0]; if (near) HOUSES.push(near);
   cand.sort((a, b) => b.sc - a.sc);
@@ -625,8 +627,16 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
       if (NESTS.some(o => Math.hypot(o.x - x, o.z - z) < 230) || SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 120) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 30) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 60) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || MINORS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 70)) continue;
       NESTS.push({ x, z, y: h, rot: h2(i, 3313) * 6.283, id: NESTS.length }); } }
 
-  // each video house is wired to the nearest road: follow the poles into the trees
-  for (const hs of HOUSES) { let bd = 1e9; for (const R of ROADS) for (let i = 0; i < R.length; i += 3) { const d = Math.hypot(R[i].x - hs.x, R[i].z - hs.z); if (d < bd) { bd = d; hs.rx = R[i].x; hs.rz = R[i].z; } } }
+  // each video house is wired to a road, never to a mast: the line leaves the road at the spot with the gentlest way in, winds round
+  // the steep ground the way a road would, and has a narrow footpath worn under it. Follow the poles into the trees
+  for (const hs of HOUSES) { let best = null, bc = 1e9;
+    for (const R of ROADS) for (let i = 4; i < R.length - 4; i += 4) { const q = R[i], L = Math.hypot(q.x - hs.x, q.z - hs.z); if (L > bc || SITE_PICKS.some(c => Math.hypot(c.x - q.x, c.z - q.z) < CONFIG.poleMastGap)) continue;
+      let climb = 0, prev = sample(H, q.x, q.z); const n = Math.ceil(L / 20); for (let k = 1; k <= n; k++) { const h = sample(H, lerp(q.x, hs.x, k / n), lerp(q.z, hs.z, k / n)); climb += Math.abs(h - prev) * (Math.abs(h - prev) > L / n * .35 ? 6 : 1) + (h < .6 ? 40 : 0); prev = h; }
+      const c = L + climb * CONFIG.poleClimb; if (c < bc) { bc = c; best = q; } }
+    if (!best) continue; hs.rx = best.x; hs.rz = best.z; let pts = ROADS.route(best, hs);
+    for (let it = 0; it < 3 && pts.length > 2; it++) { const q = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; q.push({ x: a.x * .75 + b.x * .25, z: a.z * .75 + b.z * .25 }, { x: a.x * .25 + b.x * .75, z: a.z * .25 + b.z * .75 }); } q.push(pts[pts.length - 1]); pts = q; }
+    const P = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)); for (let k = 0; k < n; k++) P.push({ x: lerp(a.x, b.x, k / n), z: lerp(a.z, b.z, k / n) }); } P.push({ x: hs.x, z: hs.z }); hs.line = P;
+    for (const q of P) { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL); for (let j = Math.max(0, cj - 2); j <= Math.min(SEG, cj + 2); j++) for (let i = Math.max(0, ci - 2); i <= Math.min(SEG, ci + 2); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z); PATH[j * N1 + i] = Math.max(PATH[j * N1 + i], 1 - smooth(CONFIG.polePath[0], CONFIG.polePath[1], d)); } } }
   // stray signals: short lines of them down the middle of the roads
   let line = 0; for (const R of ROADS) { let acc = 120 + h2(line, 61) * 120, next = 0, left = 0, n = 0;
     for (let i = 1; i < R.length && SIGNALS.length < CONFIG.signalCount; i++) { const d = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); acc += d;
@@ -993,7 +1003,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31) || HOUSES.some(o => o.rx != null && segD(x, z, o.rx, o.rz, o.x, o.z) < 3.2)) continue;
+    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31) || HOUSES.some(o => o.line && o.line.some((q, i) => !(i % 3) && Math.abs(q.x - x) < 5.5 && Math.abs(q.z - z) < 5.5))) continue;
     const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
     if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
     const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
@@ -1262,12 +1272,20 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   const nx = M[0] + M[2] - 26, ny = M[1] + 44; K.pen(K.ink, 2); x.beginPath(); x.moveTo(nx, ny + 20); x.lineTo(nx, ny - 16); x.moveTo(nx - 6, ny - 8); x.lineTo(nx, ny - 17); x.lineTo(nx + 6, ny - 8); x.stroke(); K.text('N', nx - 6, ny - 22, 17);
   K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.35)', 1.2, true);
   const ky = M[1] + M[2] + 34; K.text(`about ${Math.round(Math.hypot(here.x - next.x, here.z - next.z) / 50) * 50} metres. take the roads.`, 30, ky, 17); K.text('grab their poster. there’s another stop on the back of it.', 30, ky + 30, 15); K.text(`${POSTERS.length} clubs. it goes all the way round.`, 30, ky + 56, 15, '#b02a22'); K.text('walking’s good for you. so’s the music.  x', 150, ky + 96, 15, K.ink, -.04);
-  backCan[key] = { c, ver: backVer, wc }; return c; }
+  c.mx = mx; c.mz = mz; backCan[key] = { c, ver: backVer, wc }; return c; }
 const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
   if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
 function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; if (!ZM.sign) $('pinbig').style.display = 'none'; return; }
-  const cv = $('pinc'); cv.width = cv.height = 340; cv.getContext('2d').drawImage(mapCrop(k, 340), 0, 0);
+  const cv = $('pinc'); cv.width = cv.height = 340; pinBase = mapCrop(k, 340); cv.getContext('2d').drawImage(pinBase, 0, 0); pinMeT = 0;
   el.style.display = /^(block|flex)$/.test(pipEl.style.display) ? 'none' : 'block'; if ($('pinbig').style.display === 'flex' && !ZM.sign) $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); }
+// MUSE-8 on the pinned map: a blue arrowhead where he is, pointing the way he's facing. Off the edge of the sheet it sits on the border, pointing at him.
+let pinBase = null, pinMeT = 0;
+function pinMe() { const k = SAVE.pin, big = $('pinbig').style.display === 'flex' && !ZM.sign, dot = $('pinme'); if (!big) dot.style.display = 'none'; if (!CONFIG.pinMuse || !k || !pinBase || !S.started) return; const b = posterBack(k); if (!b.mx) return;
+  let fx = (b.mx(S.pos.x) - MAPBOX.x) / MAPBOX.s, fy = (b.mz(S.pos.z) - MAPBOX.y) / MAPBOX.s, ang = Math.atan2(-Math.sin(S.yaw), Math.cos(S.yaw)); const off = fx < .03 || fx > .97 || fy < .03 || fy > .97;
+  if (off) { const dx = fx - .5, dy = fy - .5, m = .46 / Math.max(Math.abs(dx), Math.abs(dy)); ang = Math.atan2(dx, -dy); fx = .5 + dx * m; fy = .5 + dy * m; }
+  if (big) { const r = $('pinimg').getBoundingClientRect(); dot.style.display = 'block'; dot.style.left = r.left + fx * r.width + 'px'; dot.style.top = r.top + fy * r.height + 'px'; dot.style.transform = `translate(-50%,-50%) rotate(${ang}rad)`; dot.style.opacity = off ? .55 : 1; }
+  if (performance.now() - pinMeT < 200 || $('pin').style.display === 'none') return; pinMeT = performance.now(); const cv = $('pinc'), x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(pinBase, 0, 0);
+  x.translate(fx * 340, fy * 340); x.rotate(ang); x.globalAlpha = off ? .6 : 1; x.beginPath(); x.moveTo(0, -15); x.lineTo(11, 12); x.lineTo(0, 6); x.lineTo(-11, 12); x.closePath(); x.fillStyle = '#2f7fe0'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0); }
 // the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
 const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
@@ -1510,8 +1528,9 @@ const landLights = [], rotors = [];
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- telephone poles from the road to each video house ----
   { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
-    for (const hs of HOUSES) { if (hs.rx == null) continue; const dx = hs.x - hs.rx, dz = hs.z - hs.rz, L = Math.hypot(dx, dz), n = Math.max(2, Math.round((L - 10) / 36)), ux = dx / L, uz = dz / L; let prev = null;
-      for (let i = 0; i <= n; i++) { const d = 5 + (L - 16) * i / n, x = hs.rx + ux * d, z = hs.rz + uz * d, y = Math.max(groundAt(x, z), 0), ya = Math.atan2(ux, uz);
+    for (const hs of HOUSES) { const P = hs.line; if (!P) continue; let prev = null, acc = 30; const last = P.length - 4;   /* poles stand just off the footpath, one every 36 m or so, and the wires follow its bends */
+      for (let i = 2; i < last; i++) { acc += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (acc < 36 && i !== 2) continue; if (last - i < 5 && i !== 2) break; acc = 0; const a = P[Math.max(0, i - 3)], c = P[Math.min(P.length - 1, i + 3)], tl = Math.hypot(c.x - a.x, c.z - a.z) || 1, ux = (c.x - a.x) / tl, uz = (c.z - a.z) / tl;
+        const x = P[i].x + uz * 3, z = P[i].z - ux * 3, y = Math.max(groundAt(x, z), 0), ya = Math.atan2(ux, uz);
         b.add(box(.24, 8.4, .24), M4(x, y + 3.9, z), flat(wood)); b.add(box(1.9, .14, .14), M4(x, y + 7.5, z, 1, 1, 1, 0, ya, 0), flat(wood)); addCol(x, z, .3);
         const tops = [-.85, .85].map(s2 => V3(x + uz * s2, y + 7.6, z - ux * s2)); if (prev) tops.forEach((t, k) => span(prev[k], t)); prev = tops; }
       if (prev) { const roof = V3(hs.x, hs.y + 5.2, hs.z); prev.forEach(t => span(t, roof)); } }
@@ -2098,6 +2117,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
     if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: ${FPS.v}`; }
+  pinMe();
   if (!S.offer || S.offer.kind === 'sign' || S.time >= S.offer.until) { let br = null, bd = CONFIG.signRead; if ($('pinbig').style.display !== 'flex') for (const r of READS) { const d = Math.hypot(r.x - S.pos.x, r.z - S.pos.z); if (d < bd) { bd = d; br = r; } }   /* standing by a signpost or a board: the ping button offers to read it */
     S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();

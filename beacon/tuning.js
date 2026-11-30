@@ -80,6 +80,11 @@ export default {
   houseCount: 3,            // houses out in the forest, each with a music video on a tablet
   houseDim: .12,            // how bright the house lights stay once he is inside (1 = no dimming), so the room isn't washed out
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
+  houseRoadMax: 650,        // a video house is never further than this from a road, so its line of poles is a walk, not a trek
+  poleMastGap: 260,         // power lines to a video house never leave the road within this many metres of a radio mast
+  poleClimb: 5,             // how hard the line avoids hills when picking where to leave the road (0 = just the nearest bit of road)
+  polePath: [3, 7],       // the footpath under the wires: solid dirt out to the first number of metres, faded out by the second
+  pinMuse: true,   // draw MUSE-8 (a blue arrowhead) on the pinned Club Crawl map. false = the map only, like a paper one
   signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
