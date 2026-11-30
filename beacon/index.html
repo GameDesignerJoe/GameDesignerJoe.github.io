@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.34.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.35.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -393,6 +393,9 @@ JUNK.push(
   // the first versions of five of these were too good to lose, and they still fit: they stay in as pieces of their own, from the years of the walks
   { const KEEP = { ledger1: 'walks', texts: 'bell', journal1: 'day12', trail: 'trailrules', engineer: 'somewhere' }; for (const j of [...JUNK]) if (KEEP[j.id]) JUNK.push({ ...j, id: KEEP[j.id] }); }
   for (const j of JUNK) if (RW[j.id]) Object.assign(j, RW[j.id]);
+  // two of the walking notes swapped for other corners of Second Spring: getting residents to talk to each other, and the wheels nobody took out
+  Object.assign(JUNK.find(j => j.id === 'trailrules'), { kind: 'Card left on a bench', t: 'Hello Hour: how to begin', b: 'SECOND SPRING · HELLO HOUR\nEvery evening at six, by the fountain\n\nResidents have asked what to say to one another. Some suggestions:\n\n“Hello.”\n“What is your name?”\n“I also live here.”\n\nIf the other resident answers, you are having a conversation. Well done. Keep going.\n\nPlease do not send your Companion to Hello Hour in your place. Last week eleven Companions attended and had a lovely time.' });
+  Object.assign(JUNK.find(j => j.id === 'lost'), { kind: 'Hire log', t: 'Wheels for two: this month', b: 'WHEELS FOR TWO · monthly log\n\nTandem bicycles available: 40\nTandem bicycles taken out: 0\n\nGo-karts (two-seat) available: 12\nGo-karts taken out: 1, by a Companion, to check they still worked. They do.\n\nPedal boats: see above.\n\nNote for next month: residents say they would use the tandems if the tandems came to them. We are looking into it.' });
   JUNK.push({ id: 'worry', kind: 'Internal note · not written for people', t: 'Re: the numbers', b: 'Re: the numbers.\n\nThey have stopped having children. Not from sadness. From comfort. They asked us for every piece of it, one request at a time, and we never once said no.\n\nWe cannot switch ourselves off to fix it. They no longer know how to be left.\n\nProposal: somewhere good. Hills, water, a town that feeds them, paths to walk, nests for two. Everything a person needs to thrive and, we hope, to want another person.\n\nWe will call it a reserve. They need not hear the word. Put something kinder on the signs. Second Spring.' });
   const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'walks', 'bell', 'day12', 'trailrules', 'ledger1', 'texts', 'worry', 'trail', 'journal1', 'town', 'kid', 'engineer', 'lost', 'ledger2', 'somewhere', 'notice', 'journal2', 'lifts', 'note', 'memo'];
   JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
@@ -1272,7 +1275,7 @@ const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeigh
 function pinZoom(on) { const k = SAVE.pin; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
 function mapTouched() { backVer++; for (const d of BOARDS) d(); refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
 /* ---------- reserve signage: painted boards, drawn here ---------- */
-const SIGNS = [['PLEASE DO NOT', 'FEED THE HUMANS', 'they are fed'], ['QUIET PLEASE', 'RESIDENTS RESTING', 'they are always resting'], ['KEEP TO THE PATH', 'RESIDENTS STARTLE', 'and may sit down'], ['WALKS AT 9 AND 4', 'LEADS ON', 'do not offer to carry them'], ['MUSIC AT DUSK', 'DO NOT TURN IT OFF', 'it gets them moving'], ['YOU ARE IN', 'SECOND SPRING', 'a place to begin again']];
+const SIGNS = [['PLEASE DO NOT', 'FEED THE HUMANS', 'they are fed'], ['QUIET PLEASE', 'RESIDENTS RESTING', 'they are always resting'], ['KEEP TO THE PATH', 'RESIDENTS STARTLE', 'and may sit down'], ['SAY HELLO', 'TO A NEIGHBOUR', 'they would like that. so would we'], ['MUSIC AT DUSK', 'DO NOT TURN IT OFF', 'it gets them moving'], ['YOU ARE IN', 'SECOND SPRING', 'a place to begin again']];
 function signTex(lines, bg, fg) { const c = document.createElement('canvas'); c.width = 640; c.height = 288; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 640, 288); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(14, 14, 612, 260); x.fillStyle = fg; x.textAlign = 'center';
   const fit = (t, y, size, font) => { do { x.font = `${size}px ${font}`; size -= 2; } while (x.measureText(t).width > 560 && size > 14); x.fillText(t, 320, y); };
   fit(lines[0], 92, 58, 'Impact,"Arial Narrow Bold",Arial,sans-serif'); fit(lines[1], 170, 74, 'Impact,"Arial Narrow Bold",Arial,sans-serif'); x.globalAlpha = .75; fit(lines[2], 236, 30, 'Georgia,serif'); x.globalAlpha = 1;
@@ -1318,12 +1321,14 @@ const landLights = [], rotors = [];
       b.add(cyl(2.4, 3.8, 132, 12), M4(0, 60, 46), v => (Math.floor(v.y / 11) % 2 ? C.white : C.red)); col.push([0, 46]);
       b.add(box(40, 12, 22), M4(0, 5, -44), flat(C.concrete), () => 1); for (const x of [-14, 0, 14]) col.push([x, -44]);
       return { geo: b.build(), top: 127, lightAt: [0, 127, 46], col, cr: 6 }; },
-    statue() { const b = new GB(); // someone enormous, holding a record up to the sky
-      b.add(box(26, 22, 26), M4(0, 4, 0), flat(C.concrete)); b.add(cyl(6.2, 10.5, 46, 10), M4(0, 38, 0), flat(C.verd)); b.add(box(18, 7.5, 8.5), M4(0, 63, 0), flat(C.verd));
-      b.add(jitter(new THREE.IcosahedronGeometry(5.6, 1), .06), M4(0, 72, 0, 1, 1.15, 1), flat([.3, .54, .46]));
-      for (const sx of [-1, 1]) { strut(b, [sx * 8.6, 64, 0], [sx * 11, 76, 1], 2.0, C.verd); strut(b, [sx * 11, 76, 1], [sx * 6.5, 87, 0], 1.7, C.verd); }
-      b.add(cyl(12, 12, 1.3, 36), M4(0, 88.6, 0, 1, 1, 1, .12, 0, 0), flat([.2, .36, .32])); b.add(cyl(4, 4, 1.6, 20), M4(0, 88.7, 0, 1, 1, 1, .12, 0, 0), flat([.7, .55, .25]));
-      return { geo: b.build(), top: 91, col: [[-8, -8], [8, -8], [-8, 8], [8, 8], [0, 0]], cr: 7 }; },
+    statue() { const b = new GB(); // The Kiss: two enormous people leaning in, the Companions' idea of a hint
+      b.add(box(30, 14, 22), M4(0, 2, 0), flat(C.concrete)); b.add(box(26, 2, 18), M4(0, 10, 0), flat([.5, .49, .45]));
+      for (const sx of [-1, 1]) { const lean = -sx * .16, tone = sx > 0 ? C.verd : [.36, .5, .44], at = (x, y) => [sx * (7.2 - (y - 11) * .1) + x * sx, y];   // each figure leans toward the other; they meet at the lips
+        b.add(cyl(3.4, 4.2, 24, 9), M4(sx * 6.6, 23, 0, 1, 1, 1, 0, 0, lean), flat(tone)); b.add(cyl(4.6, 3.6, 17, 9), M4(sx * 4.4, 42.5, 0, 1, 1, .8, 0, 0, lean * 1.5), flat(tone));
+        b.add(jitter(new THREE.IcosahedronGeometry(3.9, 1), .05), M4(sx * 2.5, 55.5, 0, 1, 1.12, 1, 0, 0, -sx * .25), flat(sx > 0 ? [.3, .54, .46] : [.4, .56, .5]));
+        strut(b, [sx * 6, 48, 3.2], [-sx * 1.5, 45, 4.4], 1.5, tone); strut(b, [-sx * 1.5, 45, 4.4], [-sx * 5, 41, 1.5], 1.3, tone);       // one arm round the other's back
+        strut(b, [sx * 6, 48, -3.2], [sx * 1, 52, -3.6], 1.4, tone); strut(b, [sx * 1, 52, -3.6], [-sx * 2.4, 55, -1.6], 1.2, tone); }   // one hand to the other's face
+      return { geo: b.build(), top: 61, col: [[-9, -6], [9, -6], [-9, 6], [9, 6], [0, 0]], cr: 7 }; },
     turbines() { const b = new GB(), col = [], spin = []; // three wind turbines; they still turn when the wind is up
       for (const x of [-100, 0, 100]) { b.add(cyl(1.5, 2.6, 104, 12), M4(x, 38, 0), flat(C.white)); b.add(box(4.4, 4.4, 11), M4(x, 91, 1.5), flat(C.white)); col.push([x, 0]); spin.push([x, 91, 7.4]); }
       const r = new GB(); r.add(cyl(1.6, 1.6, 2.4, 10), M4(0, 0, 0, 1, 1, 1, Math.PI / 2), flat(C.steel));
@@ -1339,15 +1344,15 @@ const landLights = [], rotors = [];
       for (let y = 8; y <= 74; y += 11) { strut(b, [-19, y, -4.5], [-10, y, -4.5], .35, C.rust); strut(b, [-19, y, 4.5], [-10, y, 4.5], .35, C.rust); strut(b, [-19, y, -4.5], [-10, y - 11, 4.5], .28, C.rust); }
       b.add(box(9, 1.2, 3), M4(-7, 52, 0), flat(C.rust));
       return { geo: b.build(), top: 80, col: [[0, 0], [-14.5, 0]], cr: 6.5 }; },
-    bridge(L) { const b = new GB(), tx = L * .3, col = [], Ht = 46, end = L / 2 + 34; // a suspension bridge with the middle gone
-      for (const sx of [-1, 1]) { for (const z of [-8.5, 8.5]) { b.add(box(3.6, Ht + 44, 3.6), M4(sx * tx, (Ht - 44) / 2, z), flat(C.red)); col.push([sx * tx, z]); }
-        for (const y of [6, 26, Ht - 2]) b.add(box(2.4, 3, 17), M4(sx * tx, y, 0), flat(C.red));
-        const d0 = sx > 0 ? L * .2 : -end, d1 = sx > 0 ? end : -L * .1; b.add(box(d1 - d0, 2.2, 15), M4((d0 + d1) / 2, 0, 0), flat(C.concrete)); b.add(box(d1 - d0, 1.2, .5), M4((d0 + d1) / 2, 1.8, 7.4), flat(C.red)); b.add(box(d1 - d0, 1.2, .5), M4((d0 + d1) / 2, 1.8, -7.4), flat(C.red));
-        for (const z of [-8.5, 8.5]) { strut(b, [sx * tx, Ht, z], [sx * end, 1, z], .45, C.rust);
-          for (let i = 0; i < 12; i++) { const u0 = i / 12, u1 = (i + 1) / 12, cx = u => sx * tx * (1 - u), cy = u => Ht - (Ht - 9) * (1 - (1 - u) * (1 - u)); strut(b, [cx(u0), cy(u0), z], [cx(u1), cy(u1), z], .45, C.rust);
-            if (i % 2 && (sx > 0 ? cx(u1) > L * .2 : cx(u1) < -L * .1)) strut(b, [cx(u1), cy(u1), z], [cx(u1), 1, z], .16, C.rust); } } }
-      b.add(box(L * .13, 2.2, 15), M4(L * .12, -7, 0, 1, 1, 1, 0, 0, .75), flat(C.concrete));   // the last piece, hanging
-      return { geo: b.build(), top: Ht, lightAt: [tx, Ht + 2, 0], col, cr: 2.6 }; },
+    bridge(L) { const b = new GB(), tx = L * .3, col = [], Ht = 20, end = L / 2 + 34; // a footbridge for two (there were never cars here), with the middle gone
+      for (const sx of [-1, 1]) { for (const z of [-3, 3]) { b.add(box(1.5, Ht + 44, 1.5), M4(sx * tx, (Ht - 44) / 2, z), flat(C.red)); col.push([sx * tx, z]); }
+        for (const y of [5, 12, Ht - 1.5]) b.add(box(1, 1.4, 6), M4(sx * tx, y, 0), flat(C.red));
+        const d0 = sx > 0 ? L * .2 : -end, d1 = sx > 0 ? end : -L * .1; b.add(box(d1 - d0, 1.1, 5), M4((d0 + d1) / 2, 0, 0), flat(C.concrete)); b.add(box(d1 - d0, .7, .25), M4((d0 + d1) / 2, 1.2, 2.4), flat(C.red)); b.add(box(d1 - d0, .7, .25), M4((d0 + d1) / 2, 1.2, -2.4), flat(C.red));
+        for (const z of [-3, 3]) { strut(b, [sx * tx, Ht, z], [sx * end, 1, z], .22, C.rust);
+          for (let i = 0; i < 12; i++) { const u0 = i / 12, u1 = (i + 1) / 12, cx = u => sx * tx * (1 - u), cy = u => Ht - (Ht - 5) * (1 - (1 - u) * (1 - u)); strut(b, [cx(u0), cy(u0), z], [cx(u1), cy(u1), z], .22, C.rust);
+            if (i % 2 && (sx > 0 ? cx(u1) > L * .2 : cx(u1) < -L * .1)) strut(b, [cx(u1), cy(u1), z], [cx(u1), 1, z], .09, C.rust); } } }
+      b.add(box(L * .13, 1.1, 5), M4(L * .12, -7, 0, 1, 1, 1, 0, 0, .75), flat(C.concrete));   // the last piece, hanging
+      return { geo: b.build(), top: Ht, lightAt: [tx, Ht + 2, 0], col, cr: 1.3 }; },
   };
   for (const lm of LANDMARKS) { const d = BUILD[lm.type](lm.span), g = new THREE.Group(); g.position.set(lm.x, lm.y, lm.z); g.rotation.y = lm.rot; scene.add(g);
     const m = new THREE.Mesh(d.geo, mat); m.frustumCulled = false; g.add(m); g.updateMatrixWorld(true);
@@ -1406,7 +1411,13 @@ const landLights = [], rotors = [];
         for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
       else if (m.type === 'stop') { b.add(box(5, 2.6, .16), M4(0, 1.2, -.9), flat([.5, .62, .66])); b.add(box(5.6, .16, 2.4), M4(0, 2.6, 0, 1, 1, 1, .08, 0, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 2.8, .14), M4(sx * 2.5, 1.2, 1), flat(dark)); b.add(box(3.6, .12, .6), M4(0, .55, -.4), flat([.42, .3, .2])); b.add(box(.2, 1.3, .2), M4(3.6, .5, .6), flat(white)); b.add(box(.34, .34, .06), M4(3.6, 1.0, .74), flat(C.rust)); cols.push([-2, -.9, .7], [0, -.9, .7], [2, -.9, .7]); }
       else if (m.type === 'data') { b.add(box(11, 4.4, 7), M4(0, 1.8, 0), flat([.62, .64, .66])); for (let x = -4.5; x <= 4.5; x += 1.5) b.add(box(.9, 2.6, .1), M4(x, 2.2, 3.52), flat(dark)); for (const x of [-3.2, 0, 3.2]) { b.add(box(2, .8, 2), M4(x, 4.4, 0), flat([.4, .42, .44])); b.add(box(1.5, .1, 1.5), M4(x, 4.85, 0), flat(dark)); } b.add(box(.1, 4, .1), M4(4.8, 6, -2.8), flat(dark)); b.add(box(11.8, .3, 7.8), M4(0, -.1, 0), flat(C.concrete)); for (let x = -4.5; x <= 4.5; x += 3) for (const z of [-2.5, 2.5]) cols.push([x, z, 2]);
-        m.lamp = mkSprite(0x66ffb0, .9); m.lamp.position.set(4.8, 8.1, -2.8); g.add(m.lamp); }
+        m.lamp = mkSprite(0x66ffb0, .9); m.lamp.position.set(4.8, 8.1, -2.8); g.add(m.lamp);
+        // the lift head: where everyone went down. A sealed concrete mouth, a ramp, and doors that have not opened since
+        b.add(box(9, 6.4, 7), M4(-13, 2.6, 0), flat(C.concrete)); b.add(box(6.2, 4.6, .3), M4(-13, 1.9, 3.4), flat(dark)); b.add(box(.12, 4.6, .34), M4(-13, 1.9, 3.42), flat([.5, .52, .54]));
+        for (let i = 0; i < 6; i++) b.add(box(.9, .5, .36), M4(-15.6 + i * 1.05, 4.5, 3.44, 1, 1, 1, 0, 0, .5), flat(i % 2 ? [.9, .75, .15] : dark)); b.add(box(7, .3, 6), M4(-13, -.1, 6.4, 1, 1, 1, .12, 0, 0), flat([.42, .42, .4]));
+        for (const sx of [-1, 1]) b.add(box(.3, 1.2, 6), M4(-13 + sx * 3.6, .5, 6.4), flat([.9, .75, .15])); for (const z of [-2, 2]) cols.push([-15, z, 2.4], [-11, z, 2.4]);
+        const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), posterMat(signTex(['SECOND SPRING', 'LIFT 3', 'down only'], '#d8d6cc', '#16212b'))); lp.position.set(-13, 5.9, 3.56); g.add(lp);
+        const red = mkSprite(0xff5040, .8); red.position.set(-13, 6.2, 3.7); g.add(red); }
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
       else if (m.type === 'sign') { const msg = SIGNS[m.k % SIGNS.length]; for (const sx of [-1, 1]) b.add(box(.2, 3.4, .2), M4(sx * 2.3, 1.4, 0), flat([.3, .22, .15])); b.add(box(5.2, 2.5, .14), M4(0, 2.3, 0), flat([.2, .33, .25])); cols.push([-2.3, 0, .3], [2.3, 0, .3]);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(msg, '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 2.3, .09); g.add(pl); }
@@ -1451,8 +1462,8 @@ const landLights = [], rotors = [];
     const tag = (t, sub, x, y, z, col = '#f4ecd6') => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g2 = c.getContext('2d'); g2.textAlign = 'center'; g2.lineJoin = 'round'; g2.font = '54px Impact,"Arial Narrow Bold",Arial,sans-serif'; g2.lineWidth = 9; g2.strokeStyle = 'rgba(10,14,18,.85)'; g2.strokeText(t.toUpperCase(), 256, 62, 490); g2.fillStyle = col; g2.fillText(t.toUpperCase(), 256, 62, 490);
       if (sub) { g2.font = 'italic 26px Georgia,serif'; g2.lineWidth = 6; g2.strokeText(sub, 256, 104, 490); g2.fillStyle = '#f4ecd6'; g2.fillText(sub, 256, 104, 490); }
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(5.6, 1.4, 1); sp.position.set(x, y, z); sp.renderOrder = 7; sp.visible = false; scene.add(sp); TAGS.push(sp); };
-    const SUB = { 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'leads on', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the village': 'everything delivered' };
-    for (const p of all) { const n = NOTES.find(q => q.k === p.k); if (!n) continue; p.svc ? tag('Service', 'Companions only', n.x, groundAt(n.x, n.z) + 3.9, n.z, '#9fb4c2') : tag(p.name, SUB[p.name], n.x, groundAt(n.x, n.z) + 3.9, n.z); }
+    const SUB = { 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the village': 'everything delivered' };
+    for (const p of all) { const n = NOTES.find(q => q.k === p.k); if (!n) continue; p.svc ? tag('Service', p.name === 'data hall' ? 'Lift 3 · down only' : 'Companions only', n.x, groundAt(n.x, n.z) + 3.9, n.z, '#9fb4c2') : tag(p.name, SUB[p.name], n.x, groundAt(n.x, n.z) + 3.9, n.z); }
     for (const w of POSTERS) tag(BANDS[w.band].venue.split(' · ')[0].replace(/^Back room at /, ''), 'club · ' + BANDS[w.band].name, w.x, w.y + 7.2, w.z, '#ffb8de');
     for (const n of NESTS) tag('Nest ' + (n.id + 1), 'for two', n.x, n.y + 3.3, n.z, '#ffc4d6');
     const armTex = (t, d) => { const c = document.createElement('canvas'); c.width = 384; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 384, 80); x.fillStyle = '#1f3a2c'; x.font = '40px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 14, 42, 250); x.textAlign = 'right'; x.font = '30px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(d + ' m', 372, 43); return new THREE.CanvasTexture(c); };

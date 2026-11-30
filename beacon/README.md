@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.34.0. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.35.0. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -224,10 +224,19 @@ asked, and asked, and we listened", the fridge note is someone telling it never 
 again, the walks began with a man handing over his belt. The Companions' first note
 says so outright: they never once said no.
 
+**0.35.0.** The statue is remade as The Kiss (two figures leaning in on a plinth). The
+bridge is cut down to a footbridge for two. The lift head now stands beside the data
+hall: a sealed concrete mouth with a ramp and a "Lift 3 · down only" sign. Two of the
+walking notes were swapped for other corners of the place, because walks were carrying
+too much of the story and one of them told residents not to talk, which is the opposite
+of what the Companions wanted: "Hello Hour: how to begin" (a card of suggested things to
+say to another resident) and "Wheels for two" (the hire log of tandems nobody took
+out). **Note-writing rule:** spread across the whole programme (food, music, nests,
+talking, wheels, the count, the village), not just walks; and the Companions always
+want residents to do more with each other, never less.
+
 **Wanted, not built**
 
-- **The lift head.** Where everyone went down. A sealed portal by the data hall; the
-  place the story ends, and perhaps where a later game begins.
 - **A real walk trail.** A loop path of its own with rest posts all the way round, not
   just one set of posts.
 - **A proper residents' quarter.** Pods in rows, a lead hook by every door, one house
