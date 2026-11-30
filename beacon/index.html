@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.38.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.38.1';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1266,12 +1266,12 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   for (const w of [here, next]) K.taken.push([mx(w.x) - 14, mz(w.z) - 14, mx(w.x) + 14, mz(w.z) + 14]);
   const ax = mx(here.x), ay = mz(here.z), bx = mx(next.x), by = mz(next.z); K.pen('#b02a22', 2.4); x.setLineDash([9, 7]); x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo((ax + bx) / 2 + (by - ay) * .12, (ay + by) / 2 - (bx - ax) * .12, bx, by); x.stroke(); x.setLineDash([]);   // the dashed line is the idea, the roads are how you actually get there
   K.star(ax, ay, 9, K.ink); K.pen(K.ink, 1.8); x.beginPath(); x.ellipse(ax, ay, 17, 14, .2, 0, 6.4); x.stroke(); K.label('you are here', ax, ay, 14, K.ink, 22, M);
-  K.star(bx, by, 13, '#b02a22'); K.label(BANDS[next.band].name, bx, by, 18, '#b02a22', 17, M); if (next.done) K.been(bx, by, 13);
+  K.star(bx, by, 13, '#b02a22'); K.label(BANDS[next.band].name, bx, by, 18, '#b02a22', 17, M); if (next.done) { K.been(bx, by, 22); K.pen('#1f5fa8', 2.6); x.beginPath(); x.ellipse(bx, by, 30, 26, -.2, 0, 6.4); x.stroke(); K.label('got it!', bx, by, 20, '#1f5fa8', 30, M); }   /* already been to the club this flyer sends you to: crossed off, big, in blue pen */
   for (const lm of LANDMARKS) { if (SERVICE.has(lm.type)) continue; const px = mx(lm.x), py = mz(lm.z); if (px < M[0] + 8 || px > M[0] + M[2] - 8 || py < M[1] + 8 || py > M[1] + M[2] - 8) continue; K.wob([[px - 7, py + 6], [px, py - 8], [px + 7, py + 6]], '#6a5a44', 1.8, true); K.label(LM_NAME[lm.type] || lm.type, px, py, 13, '#6a5a44', 11, M); }
   if (TOWN) { const px = mx(TOWN.x), py = mz(TOWN.z); if (px > M[0] + 8 && px < M[0] + M[2] - 8 && py > M[1] + 8 && py < M[1] + M[2] - 8) K.label('town', px, py, 13, '#7a1f18', 6, M); }
   const nx = M[0] + M[2] - 26, ny = M[1] + 44; K.pen(K.ink, 2); x.beginPath(); x.moveTo(nx, ny + 20); x.lineTo(nx, ny - 16); x.moveTo(nx - 6, ny - 8); x.lineTo(nx, ny - 17); x.lineTo(nx + 6, ny - 8); x.stroke(); K.text('N', nx - 6, ny - 22, 17);
   K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.35)', 1.2, true);
-  const ky = M[1] + M[2] + 34; K.text(`about ${Math.round(Math.hypot(here.x - next.x, here.z - next.z) / 50) * 50} metres. take the roads.`, 30, ky, 17); K.text('grab their poster. there’s another stop on the back of it.', 30, ky + 30, 15); K.text(`${POSTERS.length} clubs. it goes all the way round.`, 30, ky + 56, 15, '#b02a22'); K.text('walking’s good for you. so’s the music.  x', 150, ky + 96, 15, K.ink, -.04);
+  const ky = M[1] + M[2] + 34; K.text(`about ${Math.round(Math.hypot(here.x - next.x, here.z - next.z) / 50) * 50} metres. take the roads.`, 30, ky, 17); K.text(next.done ? 'you’ve got their poster already. flip it over for the next stop.' : 'grab their poster. there’s another stop on the back of it.', 30, ky + 30, 15, next.done ? '#1f5fa8' : K.ink); K.text(`${POSTERS.length} clubs. it goes all the way round.`, 30, ky + 56, 15, '#b02a22'); K.text('walking’s good for you. so’s the music.  x', 150, ky + 96, 15, K.ink, -.04);
   c.mx = mx; c.mz = mz; backCan[key] = { c, ver: backVer, wc }; return c; }
 const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
   if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
