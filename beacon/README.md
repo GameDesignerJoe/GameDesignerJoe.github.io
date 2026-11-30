@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.38.3. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.38.4. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -446,7 +446,7 @@ The butte, road and climb numbers are in the CONFIG block.
 
 ## Controls
 
-Desktop: WASD, mouse look, Shift boost, Space / C for a little hop or dip, Q ping,
+Desktop: WASD, mouse look, Space / C for a little hop or dip, Q ping,
 hold E scan, X stops the song, P or Esc for the menu, M for the playlist. (T and 1-4
 still change time and weather directly.)
 
@@ -701,3 +701,24 @@ A normal first-time completionist is estimated at 1.5 to 2 hours on a phone: a l
 before any wandering), roughly 60% extra distance for finding things, a lower average speed, human mini-game
 times, and reading 27 notes. That is about three times the perfect phone time. This is a model. The real answer
 needs a play clock in the save (time and distance at each pickup) and a handful of playtesters. Not built yet.
+
+0.38.4: **no sprint button.** Shift no longer does anything in play (Joe: players would just hold it the whole
+time). Top speed is now the same on a phone and a PC: `speed` x `run` (11.57 x 1.5, about 17 m/s) for a stick
+pushed all the way or any held key. A gentle stick push is still a walk. The "PC, Shift held" row in the table
+above no longer exists in the game.
+
+### Road-following player (calculated at 0.38.4 speeds)
+
+Same two maps, same everything-then-back-to-the-pickup-spot run, but the player keeps to roads and paths and
+only cuts across country when the shortcut is good enough. "Order" is whether they visit things in the best
+order or just go to whichever is nearest next. No time is included for finding things: this player knows where
+everything is.
+
+| Player | Best order | Nearest thing next | Share of the trip on roads |
+|---|---|---|---|
+| Beelines everywhere | 28 min, 31 to 32 km | 32 min, 38 km | about 5% |
+| Leaves the road when the shortcut is twice as short | 29 min, 33 km | 32 to 35 min, 39 to 41 km | 40 to 50% |
+| Leaves the road only when it is four times as short | 33 to 34 min, 38 to 40 km | 40 to 43 min, 50 to 54 km | 60 to 70% |
+
+Reading: sticking to roads costs little. The roads already go most places, so even a strongly road-bound player
+who knows the map finishes in about 40 minutes. The gap between that and a real first play is all finding.
