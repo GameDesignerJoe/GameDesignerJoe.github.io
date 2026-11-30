@@ -65,6 +65,9 @@ export default {
   hearRange: 340,           // how far off its song starts to come through as radio
   scanRange: 14, scanSec: 2.6,
   hiGap: 9,                 // seconds at least between two of MUSE-8's "what's this?" lines as he comes up on things
+  reserveName: 'Happy Glen',   // what the Companions put on the signs. Among themselves they call it the reserve
+  fingerGap: 430, boardEvery: 4, boardSpan: 1100,   // a signpost every so many metres of road; every Nth one is a "you are here" board instead; and how many metres across a board's map is
+  chimeDist: 85,            // within this many metres, a notice post with something still on it can be heard
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 14,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks

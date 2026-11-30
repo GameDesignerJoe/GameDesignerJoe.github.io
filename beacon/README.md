@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.32.1. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.33.0. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -171,6 +171,71 @@ house per map with the bed made and the kettle out.
   Companions' note on why they did it.
 - **MUSE-8 notices things.** The first time an uncollected thing comes into easy view he
   says a line ("What's this?", "The lights are on…"), at most one every `hiGap` seconds.
+
+## Happy Glen: the places, built and not (0.33.0)
+
+The Companions call it the reserve among themselves. On the signs it is **Happy Glen**
+(`reserveName` in `tuning.js`), "a place to be content". The look to aim for: a resort
+crossed with an animal preserve. Everything below is a temporary block-out unless it
+says otherwise; the plan is to get a stand-in for every place first, then lay the whole
+glen out on purpose rather than by scatter.
+
+**Built (temporary structures)**
+
+| Place | What it is | Where |
+|---|---|---|
+| Radio masts | Still broadcasting. Music was the one thing that got residents moving | Hilltops, 10 |
+| Club walls | What's left of the venues, each with a band poster | Beside roads, 5 |
+| Houses with the lights on | A tablet with a music video; telephone poles lead in from the road | Deep forest, 3 |
+| Nests | Pods for two: pillows, glasses, candles, a speaker playing something slow | Open meadows, 24 |
+| Glen Village | Knee-high shops, pizza cars, drone pads, one person-height takeout counter | Beside a road, 1 |
+| Walk trail | Rest posts and a rail under an arch | Small place |
+| Walk stop | A shelter with one post to wait at | Small place |
+| Observation hide | A screened hut on stilts, for watching without disturbing | Small place |
+| Feeder | Snack dispenser, and an exercise bike nobody rode | Small place |
+| The count | Population board: years struck out, ending at 31 | Small place, 1 |
+| Pods | Three domes: resident housing | Small place |
+| Charging kiosks | For the Companions | Small place |
+| Data hall | Grey block with vents | Small place |
+| Painted signs | "Please do not feed the humans" and five more | Small place |
+| Fingerposts | Arms pointing to the three nearest places, with distances | Every 430 m of road |
+| "You are here" boards | A map of the 1.1 km around the board; places crossed off as their junk is taken | Every fourth signpost |
+| Big ruins | Wheel, dish, towers, chimneys, statue, windmills, rocket, bridge. From before the glen, or the glen built round them: undecided | 8 |
+
+**Wanted, not built**
+
+- **The lift head.** Where everyone went down. A sealed portal by the data hall; the
+  place the story ends, and perhaps where a later game begins.
+- **A real walk trail.** A loop path of its own with rest posts all the way round, not
+  just one set of posts.
+- **A proper residents' quarter.** Pods in rows, a lead hook by every door, one house
+  with the bed made and the kettle out.
+- **Exercise yards.** Like dog parks: fenced grass, a human-height water fountain, a ball.
+- **Feeding stations on a timetable**, and a dining lawn with tables for two.
+- **The visitor entrance.** A gate, a car park for Companions, the welcome sign.
+- **Enrichment.** Puzzle feeders, a bandstand, a dance floor in a meadow with lights.
+- **Companion-only infrastructure.** Signs and timetables written for them, service
+  hatches, a depot for the pizza cars.
+- **Reworking the big ruins** so they belong: the dish as the glen's broadcast centre,
+  the wheel as an abandoned attraction to get people outdoors.
+
+**Layout thoughts for the rebuild.** A reserve is zoned: an entrance and village at
+one end, housing clustered near it, enrichment (nests, yards, bandstand) spread through
+the pleasant middle, hides on the high ground looking down on all of it, and the
+service side (data hall, lift head, depot) kept out of the residents' sight behind a
+ridge or a belt of trees. Trails loop out from the housing and back. The masts ring the
+whole thing on the hills. That gives every map the same readable shape while the
+terrain underneath still changes with the seed.
+
+## Finding things (0.33.0)
+
+- **Posters: the Club Crawl.** The back of a poster is no longer the whole map. It shows
+  the way from that poster's wall to exactly one more club, with the land in between.
+  Each club's flyer points at the nearest one not yet on the route and the last points
+  back to the first, so it is a loop: come in anywhere and it takes you round all five.
+- **Junk: signposts, boards and a chime.** Fingerposts and "you are here" boards as in
+  the table above. A notice post with something still on it gives a soft chime within
+  `chimeDist` (85 m), louder and more often as you close in.
 
 ## The town, and faster signals (0.32.0)
 
