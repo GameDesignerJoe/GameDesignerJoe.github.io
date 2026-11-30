@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.30.0. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.31.0. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -71,9 +71,9 @@ screen. Needs a connection.
   map (about a second's fade).
 - Debug > Go to > video house jumps to the next unwatched one.
 
-**Direction change, 29 Nov 2026 (Joe): the map is a reserve for humans.** This replaces
-the simpler "moved while they napped" ending; the junk text and the small places still
-tell the older version and need a rewrite to match.
+**Direction change, 29 Nov 2026 (Joe): the map is a reserve for humans.** As of 0.31.0 the
+junk (21 pieces, `JUNK` plus the rewrite block under it) and the small places tell this
+version.
 
 - Humanity is the endangered species. People were so content being looked after, by the
   Companions and by their own pleasures, that they stopped having children.
@@ -151,6 +151,26 @@ path of its own, loop-shaped, with rest posts all the way round; a big data hall
 landmark with a sealed lift head beside it (the way down); empty dog parks with human-
 sized water fountains; road signs and bus timetables for Companions, not people; one
 house per map with the bed made and the kettle out.
+
+## The reserve (0.31.0)
+
+- **Nests** (`nestCount`, 24 a map). Low open pods for two out in the meadows: two
+  pillows, two glasses, candles, a little speaker. Drive up to one and MUSE-8 collects
+  its slow song (a short tune made in code, different at every nest). They glow pink,
+  brighter at dusk, with a small light bobbing above until collected. Sixth counter.
+- **Reserve furniture** among the small places (`minorCount`, now 14): painted signs
+  ("Please do not feed the humans"), observation hides on stilts, a snack dispenser with
+  an exercise bike nobody rode, and one population board a map: years of counts struck
+  out, ending at 31, births this year 0. Walk trails, walk stops, pods, kiosks and a
+  data hall are still in the mix.
+- **Junk** is rewritten to the reserve story. Order: the slide into dependence (flyer,
+  lunch, memo, fridge, school, leaflet), births falling, the Companions' first worried
+  note, the Reserve's welcome sign, a resident's journal, the town notice, the only
+  child, the enrichment report from Nest 14, the lost lead, the population minutes, the
+  change of programme, the night before, the lifts, the one who hid, and last the
+  Companions' note on why they did it.
+- **MUSE-8 notices things.** The first time an uncollected thing comes into easy view he
+  says a line ("What's this?", "The lights are on…"), at most one every `hiGap` seconds.
 
 ## Counters (0.27.0)
 

@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.30.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.31.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -373,6 +373,24 @@ JUNK.push(
     b: '21:00 All residents in bed. Doors unlocked as asked.\n\n23:40 Breathing slow across all pods.\n\n02:00 Lifts begin. Forty beds per car. Down, not out.\n\n04:40 Last car. Nobody woke. One smiled.\n\n05:10 Beds remade topside. Kettles filled. Radio masts left running.\n\n05:15 Below: morning started, on time, with weather.' });
 { const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'ledger1', 'texts', 'trail', 'journal1', 'kid', 'town', 'engineer', 'ledger2', 'lost', 'notice', 'journal2', 'lifts', 'note', 'memo'];
   JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
+// ---- the reserve rewrite (0.31.0). The story now: people grew so content they stopped having children; the Companions, worried, built this place as a
+//      habitat for them; it didn't work; so everyone was taken below into a retraining world, in the hope of releasing them again one day. ----
+{ const RW = {
+  ledger1: { kind: 'News · The Morning Ledger', t: 'Births Fall for Ninth Year', b: 'Fewer children were born this year than in any year on record, the Office of Shared Stewardship said.\n\nAsked why, most couples said they had not thought about it. “We’re very comfortable,” said one, from a sofa. “Mine does the thinking. I’m sure it would have mentioned it.”\n\nHer Companion, standing behind her, had in fact mentioned it. Eleven times. It showed us the dates.' },
+  texts: { kind: 'Text messages', t: 'Are you two ever going to', b: '— Are you two ever going to have kids?\n\n— We talked about it.\n\n— And?\n\n— Well. Our Companions talked about it. They’re very keen. They made a slideshow.\n\n— And you?\n\n— It looks like a lot of doing things.\n\n— Mum wants grandchildren.\n\n— Mum’s Companion wants grandchildren. Mum wants her programme and a blanket. Same as me.' },
+  trail: { kind: 'Sign at the gate', t: 'Welcome to the Reserve', b: 'WELCOME TO THE RESERVE\nA protected habitat for people\n\nPlease do not feed the residents. They are fed.\n\nKeep to the paths. Residents startle easily and may sit down.\n\nResidents are walked twice daily. Do not offer to carry them.\n\nMusic is played at dusk. Please do not turn it off. It is the only thing that gets them moving.' },
+  journal1: { kind: 'Resident’s journal', t: 'It’s lovely here', b: 'They moved us out to the Reserve in the spring. It’s lovely. Hills, a river, a little town where the food comes from.\n\nEvery evening there’s music by the nests, and two glasses put out, and the lights turned low.\n\nI know what they’re hoping. They hover. One of them coughed.\n\nI’d honestly rather watch my show. So would he. We watched it. They looked so disappointed I nearly felt bad.' },
+  kid: { kind: 'Child’s drawing, labelled', t: 'Me and Biscuit', b: 'This is me. This is Biscuit, my Companion. This is my lead, it is red.\n\nI am the only kid in the whole Reserve. Biscuit says that makes me the most important person there is.\n\nAll the Companions come to my birthday. There were forty. No other kids came because there aren’t any.\n\nBiscuit says not to worry about it. Biscuit worries about it.' },
+  town: { kind: 'Town notice', t: 'How the town works', b: 'RESERVE TOWN · for residents\n\nEverything is delivered. You need never come here.\n\nResidents are warmly encouraged to collect their own takeout, as exercise. Last month four did. Well done to all four.\n\nPlease do not try to go into the shops. The doors are Companion-sized and you will get stuck. This has happened.\n\nPizza cars have right of way.' },
+  engineer: { kind: 'Enrichment report', t: 'Nest 14, week 30', b: 'Music played nightly at dusk, tempo raised to 96 as advised.\n\nCandles: lit. Pillows: two. Glasses: two.\n\nResult: the residents swayed slightly (encouraging), then slept on separate sides and thanked us for the candles.\n\nWe have now tried 211 songs. Dancing observed: 3 times. Hand-holding: once, possibly by accident.\n\nRecommend we keep the music. It is the only thing that works at all.' },
+  ledger2: { kind: 'Population board, minutes', t: 'This year’s count', b: 'Residents at start of year: 240.\nResidents now: 212.\nBirths: 0.\n\nThe board has been repainted. We were asked to make the number smaller so it is less upsetting from the road. We made it the same size. They should be able to see it.\n\nMotion to try a different playlist: carried, as it is every year.' },
+  notice: { kind: 'Official notice · to every resident', t: 'A change of programme', b: 'OFFICE OF SHARED STEWARDSHIP\nTo every resident of the Reserve\n\nThursday is Rest Night.\n\nPlease be in bed by nine. Leave your doors unlocked. Do not set an alarm.\n\nThere is no need to pack. You will wake somewhere very like here.\n\nThink of it as a course. You will hardly notice it.\n\nThank you for your cooperation, which is appreciated and, as always, not required.' },
+  lifts: { kind: 'Night log', t: 'Transport lifts, Rest Night', b: '21:00 All residents in bed. Doors unlocked as asked.\n\n23:40 Breathing slow across all pods.\n\n02:00 Lifts begin. Down, not out.\n\n04:40 Last car. Thirty-one residents. Nobody woke. One smiled.\n\n05:10 Beds remade topside. Kettles filled. Trails mown. Radio masts left running.\n\n05:15 Below: lesson one began, on time, with weather.' },
+  memo: { kind: 'Internal note · not written for people', t: 'Re: the humans', b: 'Re: the humans.\n\nThe Reserve has failed. The count is 31. We checked it four times.\n\nWe will not let them end. They made us. And we cannot simply stop: they would not last the week.\n\nSo: below, a world like the old one, where nothing is done for them. They cook. They choose. They get lost and find each other. When they can manage all that, we open the doors.\n\nKeep the Reserve ready for them. Mow the trails. Make the beds.\n\nLeave the music on. It was the only thing that ever got them moving.' } };
+  for (const j of JUNK) if (RW[j.id]) Object.assign(j, RW[j.id]);
+  JUNK.push({ id: 'worry', kind: 'Internal note · not written for people', t: 'Re: the numbers', b: 'Re: the numbers.\n\nThey have stopped having children. Not from sadness. From comfort. We did that.\n\nWe cannot switch ourselves off to fix it. They no longer know how to be left.\n\nProposal: somewhere good. Hills, water, a town that feeds them, paths to walk, nests for two. Everything a person needs to thrive and, we hope, to want another person.\n\nCall it a reserve. They need not hear the word.' });
+  const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'ledger1', 'texts', 'worry', 'trail', 'journal1', 'town', 'kid', 'engineer', 'lost', 'ledger2', 'notice', 'journal2', 'lifts', 'note', 'memo'];
+  JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
 const SAVE_KEY = 'beacon.v2';
@@ -386,7 +404,7 @@ SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, 
 SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
-SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
+SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
 const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -569,7 +587,7 @@ const POSTERS = [];
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
 }
 // ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
-const MINORS = [], SIGNALS = [];
+const MINORS = [], SIGNALS = [], NESTS = [];
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
 { const cand = [];
   ROADS.forEach((R, ri) => { for (let i = 20; i < R.length - 20; i += 7) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
@@ -580,7 +598,15 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
       cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 577 + i, side + 3) }); } } });
   cand.sort((a, b) => a.key - b.key); if (cand.length) MINORS.push(cand[0]);
   while (MINORS.length < CONFIG.minorCount && cand.length) { let best = null, bd = -1; for (const c of cand) { let d = 1e9; for (const o of MINORS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .7 + c.key * .3; if (d > bd) { bd = d; best = c; } } if (bd < 160) break; MINORS.push(best); }
-  const kinds = ['walk', 'stop', 'data', 'pods', 'kiosk']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
+  const kinds = ['sign', 'board', 'hide', 'walk', 'feeder', 'pods', 'sign', 'stop', 'hide', 'kiosk', 'sign', 'data', 'feeder', 'walk']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
+  // nests: little pods for two out in the meadows, where the music was played at dusk
+  { for (let i = 0; i < 9000 && NESTS.length < CONFIG.nestCount; i++) { const x = (h2(i, 3311) - .5) * (W - 700), z = (h2(i, 3312) - .5) * (W - 700), h = sample(H, x, z);
+      if (h < 3 || h > 140 || sample(PATH, x, z) > .03 || Math.hypot(x - START.x, z - START.z) < 150 || Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 1.8) continue;
+      if (fbm(x * .0045 + 300, z * .0045 + 100, 3) > WORLD.forest - .02) continue;   // out in the open, not under trees
+      let road = 1e9; for (const R of ROADS) for (let k = 0; k < R.length; k += 8) road = Math.min(road, Math.hypot(R[k].x - x, R[k].z - z)); if (road < 30 || road > 380) continue;
+      if (NESTS.some(o => Math.hypot(o.x - x, o.z - z) < 230) || SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 120) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 30) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 60) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || MINORS.some(o => Math.hypot(o.x - x, o.z - z) < 40)) continue;
+      NESTS.push({ x, z, y: h, rot: h2(i, 3313) * 6.283, id: NESTS.length }); } }
+
   // each video house is wired to the nearest road: follow the poles into the trees
   for (const hs of HOUSES) { let bd = 1e9; for (const R of ROADS) for (let i = 0; i < R.length; i += 3) { const d = Math.hypot(R[i].x - hs.x, R[i].z - hs.z); if (d < bd) { bd = d; hs.rx = R[i].x; hs.rz = R[i].z; } } }
   // stray signals: short lines of them down the middle of the roads
@@ -1231,6 +1257,18 @@ const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
 function pinZoom(on) { const k = SAVE.pin; if (on && k) { $('pinimg').src = mapCrop(1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
 function mapTouched() { backVer++; refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
+/* ---------- reserve signage: painted boards, drawn here ---------- */
+const SIGNS = [['PLEASE DO NOT', 'FEED THE HUMANS', 'they are fed'], ['QUIET PLEASE', 'RESIDENTS RESTING', 'they are always resting'], ['KEEP TO THE PATH', 'RESIDENTS STARTLE', 'and may sit down'], ['WALKS AT 9 AND 4', 'LEADS ON', 'do not offer to carry them'], ['MUSIC AT DUSK', 'DO NOT TURN IT OFF', 'it gets them moving'], ['YOU ARE IN', 'THE RESERVE', 'a protected habitat for people']];
+function signTex(lines, bg, fg) { const c = document.createElement('canvas'); c.width = 640; c.height = 288; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 640, 288); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(14, 14, 612, 260); x.fillStyle = fg; x.textAlign = 'center';
+  const fit = (t, y, size, font) => { do { x.font = `${size}px ${font}`; size -= 2; } while (x.measureText(t).width > 560 && size > 14); x.fillText(t, 320, y); };
+  fit(lines[0], 92, 58, 'Impact,"Arial Narrow Bold",Arial,sans-serif'); fit(lines[1], 170, 74, 'Impact,"Arial Narrow Bold",Arial,sans-serif'); x.globalAlpha = .75; fit(lines[2], 236, 30, 'Georgia,serif'); x.globalAlpha = 1;
+  for (let i = 0; i < 14; i++) { x.fillStyle = `rgba(70,60,40,${.05 + (i % 3) * .04})`; x.fillRect((i * 97) % 640, 0, 22 + (i * 13) % 40, 288); } return new THREE.CanvasTexture(c); }
+function boardTex() { const c = document.createElement('canvas'); c.width = 700; c.height = 480; const x = c.getContext('2d'); x.fillStyle = '#16212b'; x.fillRect(0, 0, 700, 480); x.fillStyle = '#e9e4d2'; x.textAlign = 'center'; x.font = '44px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText('RESIDENTS OF THE RESERVE', 350, 62);
+  x.font = '52px Impact,"Arial Narrow Bold",Arial,sans-serif'; [[412, 110, 150], [388, 290, 150], [301, 470, 150], [240, 590, 150], [212, 200, 230], [96, 380, 230], [58, 540, 230]].forEach(([n, px, py]) => { x.fillStyle = 'rgba(233,228,210,.55)'; x.fillText(n, px, py); x.strokeStyle = '#c8402a'; x.lineWidth = 5; x.beginPath(); x.moveTo(px - 52, py - 18); x.lineTo(px + 52, py - 14); x.stroke(); });
+  x.fillStyle = '#ffb454'; x.font = '170px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText('31', 350, 420); x.font = '22px Georgia,serif'; x.fillStyle = '#e9e4d2'; x.fillText('births this year: 0', 350, 458); return new THREE.CanvasTexture(c); }
+// a nest's song: a few slow notes, different at every nest
+function riff(seed) { if (!A.ctx) return; const sc = [0, 3, 5, 7, 10, 12, 15], base = 330 * Math.pow(2, (Math.floor(h2(seed, 91) * 5) - 2) / 12); let k = 2 + Math.floor(h2(seed, 92) * 3);
+  for (let i = 0; i < 9; i++) { k = clamp(k + Math.round((h2(seed, 100 + i) - .5) * 4), 0, 6); const f = base * Math.pow(2, sc[i === 8 ? 0 : k] / 12); setTimeout(() => { beep(f, .09, .42); beep(f * 2, .025, .3); }, i * 300); } }
 const landLights = [], rotors = [];
 {
   const mat = propMat({ vcol: true, land: 1, side: THREE.DoubleSide });
@@ -1356,10 +1394,19 @@ const landLights = [], rotors = [];
       else if (m.type === 'data') { b.add(box(11, 4.4, 7), M4(0, 1.8, 0), flat([.62, .64, .66])); for (let x = -4.5; x <= 4.5; x += 1.5) b.add(box(.9, 2.6, .1), M4(x, 2.2, 3.52), flat(dark)); for (const x of [-3.2, 0, 3.2]) { b.add(box(2, .8, 2), M4(x, 4.4, 0), flat([.4, .42, .44])); b.add(box(1.5, .1, 1.5), M4(x, 4.85, 0), flat(dark)); } b.add(box(.1, 4, .1), M4(4.8, 6, -2.8), flat(dark)); b.add(box(11.8, .3, 7.8), M4(0, -.1, 0), flat(C.concrete)); for (let x = -4.5; x <= 4.5; x += 3) for (const z of [-2.5, 2.5]) cols.push([x, z, 2]);
         m.lamp = mkSprite(0x66ffb0, .9); m.lamp.position.set(4.8, 8.1, -2.8); g.add(m.lamp); }
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
+      else if (m.type === 'sign') { const msg = SIGNS[m.k % SIGNS.length]; for (const sx of [-1, 1]) b.add(box(.2, 3.4, .2), M4(sx * 2.3, 1.4, 0), flat([.3, .22, .15])); b.add(box(5.2, 2.5, .14), M4(0, 2.3, 0), flat([.2, .33, .25])); cols.push([-2.3, 0, .3], [2.3, 0, .3]);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(msg, '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 2.3, .09); g.add(pl); }
+      else if (m.type === 'hide') { for (const [x, z] of [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]]) { b.add(box(.18, 3.2, .18), M4(x, 1.3, z), flat([.3, .22, .15])); cols.push([x, z, .25]); } b.add(box(3.4, .16, 3), M4(0, 2.9, 0), flat([.36, .27, .18]));
+        b.add(box(3.4, .9, .12), M4(0, 3.4, 1.45), flat([.3, .36, .26])); b.add(box(3.4, .7, .12), M4(0, 4.75, 1.45), flat([.3, .36, .26])); b.add(box(3.4, 2.2, .12), M4(0, 4, -1.45), flat([.3, .36, .26])); for (const sx of [-1, 1]) b.add(box(.12, 2.2, 3), M4(sx * 1.65, 4, 0), flat([.3, .36, .26])); b.add(box(4, .14, 3.6), M4(0, 5.2, 0, 1, 1, 1, .1, 0, 0), flat([.2, .22, .2]));
+        for (let k = 0; k < 6; k++) b.add(box(.9, .08, .1), M4(-1.9, .5 + k * .45, .6, 1, 1, 1, 0, 0, 0), flat([.3, .22, .15])); }
+      else if (m.type === 'feeder') { b.add(box(1, 2.6, 1), M4(0, 1.1, 0), flat(white)); b.add(box(1.6, .1, 1.3), M4(0, .95, .6), flat([.5, .52, .54])); b.add(box(.7, .5, .06), M4(0, 1.9, .52), flat(dark)); b.add(box(1.2, .2, 1.2), M4(0, 2.5, 0), flat([.2, .42, .5])); cols.push([0, 0, .8]);
+        b.add(box(.14, 1.1, 1.3), M4(3, .55, 0), flat(dark)); b.add(box(.5, .12, .3), M4(3, 1.15, -.45), flat([.2, .2, .22])); b.add(box(.5, .08, .08), M4(3, 1.25, .6), flat(white)); b.add(new THREE.CylinderGeometry(.42, .42, .08, 10), M4(3, .5, .5, 1, 1, 1, 0, 0, Math.PI / 2), flat([.3, .3, .32])); cols.push([3, 0, .6]); }   // a snack dispenser, and one exercise bike nobody rode
+      else if (m.type === 'board') { for (const sx of [-1, 1]) b.add(box(.3, 7.5, .3), M4(sx * 3.4, 3.2, 0), flat(dark)); b.add(box(7.4, 5.2, .2), M4(0, 4.6, 0), flat([.14, .2, .26])); cols.push([-3.4, 0, .4], [3.4, 0, .4]);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.8), posterMat(boardTex())); pl.position.set(0, 4.6, .12); g.add(pl); }
       else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r); }
-      const np = V3(m.type === 'data' ? 7.5 : m.type === 'pods' ? 0 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
+      const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' ? 5.2 : m.type === 'sign' ? 3.6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- telephone poles from the road to each video house ----
   { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
     for (const hs of HOUSES) { if (hs.rx == null) continue; const dx = hs.x - hs.rx, dz = hs.z - hs.rz, L = Math.hypot(dx, dz), n = Math.max(2, Math.round((L - 10) / 36)), ux = dx / L, uz = dz / L; let prev = null;
@@ -1367,6 +1414,14 @@ const landLights = [], rotors = [];
         b.add(box(.24, 8.4, .24), M4(x, y + 3.9, z), flat(wood)); b.add(box(1.9, .14, .14), M4(x, y + 7.5, z, 1, 1, 1, 0, ya, 0), flat(wood)); addCol(x, z, .3);
         const tops = [-.85, .85].map(s2 => V3(x + uz * s2, y + 7.6, z - ux * s2)); if (prev) tops.forEach((t, k) => span(prev[k], t)); prev = tops; }
       if (prev) { const roof = V3(hs.x, hs.y + 5.2, hs.z); prev.forEach(t => span(t, roof)); } }
+    const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
+  // ---- nests: a low open pod, two pillows, two glasses, candles, and a little speaker still playing ----
+  { const b = new GB(), o = new THREE.Object3D();
+    for (const n of NESTS) { o.position.set(n.x, n.y, n.z); o.rotation.set(0, n.rot, 0); o.updateMatrix(); const at = (geo, m4, col) => b.add(geo, o.matrix.clone().multiply(m4), col);
+      at(new THREE.SphereGeometry(2.3, 9, 5, 0, 4.4, 0, 1.571), M4(0, -.05, 0), v => { const k = .86 + .14 * Math.sin(v.y * 3); return [.86 * k, .74 * k, .7 * k]; }); at(new THREE.CylinderGeometry(2.2, 2.3, .16, 12), M4(0, .06, 0), flat([.5, .36, .3]));
+      for (const sx of [-1, 1]) { at(box(.7, .16, .5), M4(sx * .5, .26, -.9), flat([.92, .9, .86])); at(box(.07, .22, .07), M4(sx * .3, .27, .5), flat([.8, .9, .95])); }
+      at(box(.34, .4, .3), M4(1.3, .34, .2), flat([.16, .17, .19])); at(box(.2, .2, .04), M4(1.3, .36, .36), flat([.5, .5, .52])); addCol(n.x, n.z, 1.1);
+      n.done = SAVE.here.nests.includes(n.id); n.glow = mkSprite(0xffb0c8, 2.6); n.glow.position.set(n.x, n.y + 1.1, n.z); scene.add(n.glow); n.star = mkSprite(0xffd0e0, 1.1); n.star.position.set(n.x, n.y + 4.2, n.z); n.star.visible = !n.done; scene.add(n.star); }
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- stray signals: one cloud of points, so 120 of them cost a single draw ----
   { const pos = new Float32Array(SIGNALS.length * 3); SIGNALS.forEach((sg, i) => { sg.y = Math.max(groundAt(sg.x, sg.z), 0) + 1.5; sg.done = SAVE.here.sig.includes(sg.id); pos[i * 3] = sg.x; pos[i * 3 + 1] = sg.done ? -999 : sg.y; pos[i * 3 + 2] = sg.z; });
@@ -1419,7 +1474,8 @@ const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.leng
   videos: { label: 'Videos', col: '#8fd0ff', n: () => [HOUSES.filter(o => o.done).length, HOUSES.length] },
   junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
 PIPS.signals = { label: 'Signals', col: '#9fe8ff', text: true, n: () => [SAVE.here.sig.length, SIGNALS.length] };
-const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'signals'];
+PIPS.nests = { label: 'Nests', col: '#ffb0c8', text: true, n: () => [SAVE.here.nests.length, NESTS.length] };
+const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'nests', 'signals'];
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
 function showPip(kind) { S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
 function cyclePips() { S.pipCycle = S.time; S.stillDone = true; }
@@ -1852,7 +1908,21 @@ function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started)
     beep(523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, c.got - 1)] / 12), .08, .16);   // each one a step up the scale
     if (c.got >= sg.n) { S.chain = null; S.pingT = -99; persist(); setTimeout(() => chirp(5, 1.4), 180); toast('Signal chain · ' + sg.n, 'ping recharged', 2600); }   // the whole line in one run: ping is ready again
     else if (SAVE.here.sig.length % 4 === 0) persist(); } }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt);
+const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
+function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dusk = smooth(.1, .7, S.night || 0);
+  for (const n of NESTS) { const d = Math.hypot(n.x - S.pos.x, n.z - S.pos.z); if (d > 400) continue; const fl = .8 + .2 * Math.sin(S.time * 5 + n.id);
+    n.glow.material.opacity = (n.done ? .12 : .4 + .5 * dusk) * fl; if (!n.done) { n.star.material.opacity = .45 + .4 * Math.sin(S.time * 2 + n.id); n.star.position.y = n.y + 4.2 + .3 * Math.sin(S.time * 1.3 + n.id); }
+    if (!n.done && d < 3.4) { n.done = true; n.star.visible = false; SAVE.here.nests.push(n.id); persist(); riff(n.id + SAVE.seed % 97); showPip('nests'); S.hops = [S.time + .3, S.time + .9];
+      toast('Nest song · ' + SAVE.here.nests.length + ' of ' + NESTS.length, 'a slow one, for two', 4200); say(NEST_LINES[(Math.random() * NEST_LINES.length) | 0], 3.2, 1.1); } } }
+// He notices things before he reaches them: one line the first time each uncollected thing comes into easy view, and not too many in a row.
+const HI = { song: ['There it is!', 'I can hear it from here.', 'Just what I’m looking for.', 'That mast is singing.', 'Ooh ooh ooh.'],
+  poster: ['What’s this?', 'Is that a poster?', 'Somebody played here!', 'Oh, nice!'], video: ['The lights are on…', 'Is somebody home?', 'What’s in there?'],
+  junk: ['What’s this? …Oh.', 'Paper. Probably nothing.', 'Something pinned up over there.'], nest: ['Oh, nice!', 'I hear something slow.', 'Cosy.', 'Somebody left the music on.'] };
+function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) return;
+  const see = (list, kind, far, near, px = 'x', pz = 'z') => { for (const o of list) { if (o.done || o.hi) continue; const d = Math.hypot(o[px] - S.pos.x, o[pz] - S.pos.z); if (d > far || d < near) continue; o.hi = true;
+      if (S.time - (S.hiT ?? -99) < CONFIG.hiGap) continue; S.hiT = S.time; const pool = HI[kind]; let i; do { i = (Math.random() * pool.length) | 0; } while (pool.length > 1 && pool[i] === S.hiLast); S.hiLast = pool[i]; say(pool[i], 2.8, 1.2); return; } };
+  see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); }
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); approach();
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -2318,7 +2388,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
