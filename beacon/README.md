@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.38.5. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.40.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -724,3 +724,74 @@ Reading: sticking to roads costs little. The roads already go most places, so ev
 who knows the map finishes in about 40 minutes. The gap between that and a real first play is all finding.
 
 0.38.5: speed builds. Holding full push starts at `speed` (11.57 m/s) and gathers to top speed (about 17 m/s) over `runUp` seconds (4). Turning keeps it; letting go loses it in about a second.
+
+## 0.40.0: the Flower is built. One fixed map
+
+The random maps are gone. There is one map, laid out by hand, the same for everyone. Saves from before are left
+behind (the save key moved to `beacon.v3`; settings carry over).
+
+**Where it lives.** The `PLAN` block near the top of `index.html`. It is drawn on the same 1600 x 1600 sheet as the
+layout drawings above, north at the top, 3.4 m to a unit. It holds the four paved paths, the eight leaves, the ground
+heights, the tree belts, the lakes, what grows where, and the position of every mast, club, video house, landmark and
+small place. `mapSeed` in `tuning.js` only changes the small bumps and where each tree stands.
+
+**What is there**
+
+| Place | Where | Height |
+|---|---|---|
+| Arrival gate (start and pickup) | bottom of the stem | 20 m |
+| The Hall, its forecourt and six food trucks; the park with two ponds; the delivery village; bandstand; The Kiss; the big wheel | lower centre | about 28 m |
+| The garden (pollination is procreation: paired hives, twin-stem arches, one big open flower and a bee) | just behind the Hall | 33 m |
+| Second Spring A · Lakeside | west, by Long Water | 8 m |
+| Second Spring C · Pinewood | east, in tall pines | 108 m |
+| Second Spring B · Snowline | north, above the snow line | 214 m |
+| Service side (cooling, turbines, data hall, charging) | south of the gate, behind a planted bank | about 20 m |
+
+- **Paths.** Four paved (blacktop with a pale edge): stem, west, east, north. Each mast has a dirt spur off the nearest
+  path. Eight leaves are soft dirt loops off the paths: six off the hill path, one below each side arm.
+- **Biomes.** Grassland at the gate, parkland round the Hall, rolling hills behind it, lakeside, pine forest, snow, and
+  a pocket in each leaf: birch, old evergreens, heath, aspen, wildflower meadow, spruce, reed beds, marsh. Each has its
+  own ground and grass tint, tree kind, size, colour and count per square kilometre (the `BIO` table in `PLAN`).
+  The two tree models are reused with different size and colour; proper per-biome trees are a Blender job.
+- **Sight lines.** Three belts of tall dense trees on raised banks (West Belt, East Shoulder, The Turn) plus the bank
+  in front of the service side. Measured on the built map: over bare ground, Lakeside and Pinewood can just see
+  each other and both are borderline to Snowline; with the belts and the pine forest counted, no home can see another
+  and the Hall can see none of them. From Snowline you cannot see the Hall either, which is more hidden than the
+  drawing intended. To open a view, lower a belt's `h` or thin its trees.
+- **Lakes.** Long Water, two park ponds and two leaf ponds. Each is dug where the plan says and filled level.
+  MUSE-8 hovers over them.
+- **Counts.** 10 masts, 9 clubs (three per arm), 3 video houses (each in its own thicket), 24 nests (three per leaf),
+  34 notice posts with 34 notes, 120 signals.
+- **Cut.** The rocket and the old town. The bridge only appears if there is a river, and there is none.
+
+**Also in 0.40.0**
+
+- **People-sized.** Everything made for people is twice the size it was (`humanScale: 2`): nests, snack stops, yards,
+  pods, hides, bandstand, gate, the delivery village. Signs and boards are unchanged.
+- **Tape mini-game.** The strips now lie along the diagonals, pointing away from the corners. A jerky or sideways pull
+  tears the strip: what was peeled comes away, the rest stays stuck, and you take hold of the stub and go again.
+- **Club Crawl.** A flyer always points at the next club you have not been to, skipping the ones you have.
+- **Eight new notes** for the new places: three homes, the Hall's programme, doors, the snack stop that gives two, the
+  garden plaque, the bandstand sign-up sheet, the one ball, the keepers' log.
+- Signposts name each residents' quarter by its home (Lakeside, Snowline, Pinewood). Hand-drawn maps show the leaves.
+- The "shift boost" hint is gone from the keyboard help.
+
+**Not done / to check**
+
+- Frame rate on a phone and PC with the new forests (belts are 15,000 trees to the square kilometre).
+- The yank test for the tape could not be made to tear in the slow test browser. Needs a real hand.
+- The Hall is a stand-in building. The homes are rings of the existing pods, not yet designed places.
+- Underground ending: paused. Dusting mini-game: held. Videos stay on YouTube until Joe adds a folder for them.
+- Songs: unchanged for now. When Joe has more, masts become radio stations; positions and design stay as they are.
+
+## TO DO: Blender
+
+Integrate Blender and get a few test assets built and into the game. Suggested first assets, because each is
+repeated many times and is the weakest stand-in: a pine, a birch, a resident pod, a nest, a snack stop. Needs: an
+export format (glTF), a loader in `index.html`, a place for the files (`beacon/assets/`), and a way to keep the far
+low-detail versions for performance. An MCP hookup to drive Blender directly is the other half.
+
+## Name
+
+Beacon no longer fits. Candidates: **Second Spring**; **Welcome to Second Spring**. More to try:
+A Place to Begin Again; Hello Hour; Rest Night; The Last Songs of Second Spring; MUSE-8.

@@ -172,7 +172,7 @@
 <div class="hud" id="upg"></div>
 <div class="hud" id="pos"></div>
 <div class="hud" id="pingbar"><i><b id="pingfill"></b></i><span id="pinglbl">Q &middot; ping</span></div>
-<div class="hud" id="keys">WASD move &middot; mouse look &middot; shift boost &middot; space hop<br>
+<div class="hud" id="keys">WASD move &middot; mouse look &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
 <div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
@@ -237,7 +237,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.38.5';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.40.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -397,16 +397,25 @@ JUNK.push(
   Object.assign(JUNK.find(j => j.id === 'trailrules'), { kind: 'Card left on a bench', t: 'Hello Hour: how to begin', b: 'SECOND SPRING · HELLO HOUR\nEvery evening at six, by the fountain\n\nResidents have asked what to say to one another. Some suggestions:\n\n“Hello.”\n“What is your name?”\n“I also live here.”\n\nIf the other resident answers, you are having a conversation. Well done. Keep going.\n\nPlease do not send your Companion to Hello Hour in your place. Last week eleven Companions attended and had a lovely time.' });
   Object.assign(JUNK.find(j => j.id === 'lost'), { kind: 'Hire log', t: 'Wheels for two: this month', b: 'WHEELS FOR TWO · monthly log\n\nTandem bicycles available: 40\nTandem bicycles taken out: 0\n\nGo-karts (two-seat) available: 12\nGo-karts taken out: 1, by a Companion, to check they still worked. They do.\n\nPedal boats: see above.\n\nNote for next month: residents say they would use the tandems if the tandems came to them. We are looking into it.' });
   JUNK.push({ id: 'worry', kind: 'Internal note · not written for people', t: 'Re: the numbers', b: 'Re: the numbers.\n\nThey have stopped having children. Not from sadness. From comfort. They asked us for every piece of it, one request at a time, and we never once said no.\n\nWe cannot switch ourselves off to fix it. They no longer know how to be left.\n\nProposal: somewhere good. Hills, water, a town that feeds them, paths to walk, nests for two. Everything a person needs to thrive and, we hope, to want another person.\n\nWe will call it a reserve. They need not hear the word. Put something kinder on the signs. Second Spring.' });
-  const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'walks', 'bell', 'day12', 'trailrules', 'ledger1', 'texts', 'worry', 'trail', 'journal1', 'town', 'kid', 'engineer', 'lost', 'ledger2', 'somewhere', 'notice', 'journal2', 'lifts', 'note', 'memo'];
+  // ---- eight more, for the places the reserve grew: the Hall, the garden, the bandstand, the yard, the three homes ----
+  JUNK.push({ id: 'three', kind: 'Welcome leaflet', t: 'Second Spring has three homes', b: 'SECOND SPRING HAS THREE HOMES\n\nLakeside, for residents who like it flat.\n\nPinewood, for residents who like it quiet.\n\nSnowline, for residents who asked to be as far from the others as possible. We built it as asked. It is the fullest.\n\nYou may visit another home at any time. The paths are paved the whole way, so that there is no excuse.\n\nVisits between homes so far this year: 2. Both were to return a parcel.' });
+  JUNK.push({ id: 'hall', kind: 'Programme pinned up in the Hall', t: 'The Hall: this week', b: 'THE HALL · THIS WEEK\nEveryone welcome. Everyone.\n\nMonday. Meet Your Neighbour. Chairs put out: 200. Came: 3. Two were Companions.\n\nTuesday. Supper for Two. Please sit facing somebody.\n\nWednesday. Conversation, beginners. Last week’s topic, “the weather”, was felt to be too forward. This week: “chairs”.\n\nFriday. Dancing. A Companion will demonstrate. Please do not simply watch the Companion.\n\nSaturday. Film. Something with a wedding in it. It is always something with a wedding in it.\n\nThe food trucks are free. They have always been free. You need not bring your Companion to carry the tray, but you may.' });
+  JUNK.push({ id: 'doors', kind: 'Notice in the residents’ quarter', t: 'A note about doors', b: 'A NOTE ABOUT DOORS\n\nResidents asked for doors that close by themselves, lock by themselves, and tell callers nobody is in. We fitted all three, as asked.\n\nWe would now like to suggest, only suggest, leaving the door open one evening a week. Somebody may come by.\n\nIf somebody comes by, you do not have to do anything. They can simply be in the doorway.\n\nA hook has been fitted beside every door. It is for a second coat.' });
+  JUNK.push({ id: 'snack', kind: 'Label on a snack stop', t: 'This station gives two', b: 'SNACK STOP\n\nThis station gives two of everything. It will not give one. Press once: two cups.\n\nResidents have asked us to fix this. It is not broken.\n\nThe second cup is for whoever is nearest.\n\nLast month the nearest person was, on 212 occasions, nobody. The second cup was drunk by the same resident, who then asked for a smaller cup.' });
+  JUNK.push({ id: 'garden', kind: 'Plaque in the garden', t: 'How a garden works', b: 'THE GARDEN\n\nHow a garden works.\n\nThe bee visits the flower. The flower is glad of the visit. In time there are more flowers.\n\nThat is all that is being suggested.\n\nBenches seat two. Hives are kept in pairs. The arches are two stems grown into one, which took eleven years and which nobody has remarked on.\n\nResidents who would like to know more may ask any Companion. Nobody has asked. We have left the leaflets out.\n\nPlease do not pick the flowers. You may, however, give one to somebody.' });
+  JUNK.push({ id: 'bandstand', kind: 'Sign-up sheet at the bandstand', t: 'Dancing nightly, in theory', b: 'DANCING NIGHTLY\nSlow numbers, seven till late\n\nSigned up to dance:\n\nSigned up to watch: 14\n\nSigned up to watch from home: 181\n\nThe floor has been re-laid twice. It is not the floor.\n\nFrom the bandleader: We have learned six hundred songs. We would settle for one foot, tapping.' });
+  JUNK.push({ id: 'yard', kind: 'Rota in the exercise yard', t: 'The ball', b: 'EXERCISE YARD · THE BALL\n\nThere is one ball. This is deliberate.\n\nA ball for each resident was tried. Each resident sat down next to their ball.\n\nWith one ball, somebody has to throw it to somebody.\n\nMonday: nobody.\nTuesday: nobody.\nWednesday: one resident held it for an hour and said it was nice.\nThursday: thrown! To a Companion. It was thrown back. We are counting it.' });
+  JUNK.push({ id: 'hide', kind: 'Keepers’ log, from the hide', t: 'Two on one bench', b: '06:10 Two residents on the same bench. Do not approach. Do not start the music yet.\n\n06:25 Both looking at the water. The same water. Good.\n\n06:40 One has said something. The other nodded. Logged as: conversation.\n\n06:41 One has gone in.\n\n06:42 The other is still nodding.\n\nRecommend a longer bench.\n\nCorrection. Recommend a shorter bench.' });
+  const ORDER = ['ad', 'lunch', 'meeting', 'fridge', 'school', 'consent', 'walks', 'bell', 'day12', 'trailrules', 'ledger1', 'texts', 'worry', 'trail', 'journal1', 'three', 'hall', 'town', 'doors', 'kid', 'snack', 'engineer', 'garden', 'bandstand', 'lost', 'yard', 'ledger2', 'hide', 'somewhere', 'notice', 'journal2', 'lifts', 'note', 'memo'];
   JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
-const SAVE_KEY = 'beacon.v2';
-let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
-const newSeed = () => 1 + ((Math.random() * 1e6) | 0);
+const SAVE_KEY = 'beacon.v3';   /* v3: the one fixed map. Older saves were for random maps and are left behind (settings are carried over) */
+let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (!SAVE.seed) { const old = JSON.parse(localStorage.getItem('beacon.v2') || '{}'); if (old.opt) SAVE.opt = old.opt; } } catch (e) {}
+const newSeed = () => CONFIG.mapSeed;   /* there is one map now: the seed only decides the small bumps in the ground and where each tree stands */
 if (Q.has('reset') || !SAVE.seed) SAVE = { seed: newSeed(), area: 1, done: [], songs: null, heard: [], intro: Q.has('reset') ? false : !!SAVE.intro, opt: SAVE.opt };   // settings survive a new game
 else if (!(SAVE.done || []).length && !(SAVE.here && ['posters', 'junk', 'sig', 'nests', 'vids'].some(k => (SAVE.here[k] || []).length))) { SAVE.seed = newSeed(); SAVE.songs = null; }   // nothing found here yet: land somewhere new every time
-if (Q.has('seed')) SAVE.seed = +Q.get('seed');
+if (Q.has('seed')) SAVE.seed = +Q.get('seed'); else if (SAVE.seed !== CONFIG.mapSeed) { SAVE.seed = CONFIG.mapSeed; SAVE.songs = null; }
 CONFIG.seed = SAVE.seed;
 SAVE.col = SAVE.col || [...(SAVE.heard || [])];   // every song ever collected, in the order found: the playlist
 SAVE.vids = SAVE.vids || [];
@@ -435,47 +444,112 @@ function fbm(x, y, oct, per = 0) { let a = .5, s = 0, n = 0;
   return s / n; }
 
 /* =====================================================================
+   THE PLAN: Second Spring, laid out by hand. One map, the same for everyone.
+   It is drawn on a 1600 x 1600 sheet (the same sheet as the layout drawings in the README), north at the top,
+   and one unit on the sheet is PLAN.K metres on the ground. Shape: a flower turned into a T. You come in at the gate
+   at the bottom, reach the Hall and its park, and three paved paths leave it: west down to Lakeside, east up to
+   Pinewood, and north over the hills to Snowline. The loops off the paths ("leaves") are the walks.
+   ===================================================================== */
+const PLAN = (() => {
+  const K = 3.4, w = (x, y) => ({ x: (x - 800) * K, z: (y - 880) * K }), un = (x, z) => [x / K + 800, z / K + 880];
+  const spl = (pts, n = 8) => { const out = [], P = [pts[0], ...pts, pts[pts.length - 1]];
+    for (let i = 1; i < P.length - 2; i++) { const a = P[i - 1], b = P[i], c = P[i + 1], d = P[i + 2];
+      for (let k = 0; k < n; k++) { const t = k / n, f = j => .5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t * t * t); out.push([f(0), f(1)]); } }
+    out.push(pts[pts.length - 1]); return out; };
+  const mir = pts => pts.map(([x, y]) => [1600 - x, y]);
+  const westPts = [[800, 1272], [700, 1235], [560, 1130], [400, 1150], [215, 1090]];
+  // the four paved paths. id / from: which path each one branches off (0 = it starts at the gate)
+  const roads = [
+    { name: 'stem', id: 101, from: 0, d: spl([[800, 1510], [800, 1400], [800, 1272]]) },
+    { name: 'west', id: 102, from: 101, d: spl(westPts) },
+    { name: 'east', id: 103, from: 101, d: spl(mir(westPts)) },
+    { name: 'north', id: 104, from: 101, d: spl([[800, 1272], [868, 1240], [862, 1180], [800, 1120], [770, 1000], [840, 880], [720, 740], [880, 610], [860, 470], [800, 300]]) } ];
+  for (const r of roads) r.pts = r.d.map(p => w(p[0], p[1]));
+  // the leaves: loops of soft trail off a path and back. [where it leaves the path, heading (radians, 0 = east, clockwise on the sheet), length, half width, what grows there]
+  const leafDef = [[784, 976, Math.PI + .2, 264, 92, 'birch'], [784, 976, -.2, 264, 92, 'cedar'], [756, 782, Math.PI + .05, 304, 104, 'heath'], [756, 782, -.05, 304, 104, 'aspen'],
+    [878, 600, Math.PI - .25, 240, 84, 'meadow'], [878, 600, .25, 240, 84, 'spruce'], [456, 1143, Math.PI / 2 + .5, 200, 72, 'reed'], [1144, 1143, Math.PI / 2 - .5, 200, 72, 'marsh']];
+  const bez = (a, c, b, n = 40) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]]); } return o; };
+  const leaves = leafDef.map(([nx, ny, ang, L, wd, kind], i) => { const T = [nx + Math.cos(ang) * L, ny + Math.sin(ang) * L], M = [(nx + T[0]) / 2, (ny + T[1]) / 2], px = -Math.sin(ang) * wd, py = Math.cos(ang) * wd;
+    const up = bez([nx, ny], [M[0] + px, M[1] + py], T), dn = bez([nx, ny], [M[0] - px, M[1] - py], T); return { i, kind, up, dn, T, M, L, wd, poly: up.concat(dn.slice().reverse()), tip: w(T[0], T[1]), mid: w(M[0], M[1]) }; });
+  // how high the ground is meant to be at a few dozen places, and how lumpy: [x, y, metres up, roughness]. Everything between is blended
+  const EP = [[800, 1510, 20, 4], [800, 1400, 24, 4], [800, 1272, 28, 3], [800, 1226, 30, 2], [640, 1240, 27, 3], [960, 1240, 31, 3], [700, 1330, 26, 3], [900, 1330, 27, 3],
+    [560, 1130, 22, 5], [400, 1150, 15, 5], [215, 1090, 9, 3], [95, 1000, 7, 2], [230, 1280, 12, 6], [200, 900, 20, 10],
+    [1040, 1130, 50, 8], [1200, 1150, 80, 10], [1385, 1090, 105, 8], [1520, 1000, 125, 20], [1380, 1290, 80, 14], [1400, 900, 118, 18],
+    [800, 1120, 37, 5], [770, 1000, 52, 12], [840, 880, 72, 15], [720, 740, 100, 16], [880, 610, 135, 16], [860, 470, 180, 14], [800, 300, 220, 6], [800, 110, 262, 26],
+    [200, 300, 125, 28], [1400, 300, 150, 28], [180, 650, 55, 20], [1420, 650, 115, 22], [480, 900, 60, 16], [1120, 900, 92, 16], [500, 500, 120, 20], [1100, 500, 140, 20],
+    [250, 1470, 20, 8], [1350, 1470, 38, 10], [560, 1590, 18, 3], [1080, 1590, 22, 3], [800, 1620, 14, 3]];
+  const elev = (x, z) => { const [ux, uy] = un(x, z); let s = 0, e = 0, a = 0; for (const p of EP) { const d2 = (p[0] - ux) * (p[0] - ux) + (p[1] - uy) * (p[1] - uy) + 900, k = 1 / (d2 * Math.sqrt(d2)); s += k; e += k * p[2]; a += k * p[3]; } return [e / s, a / s]; };
+  // belts: long banks of higher ground planted thick with tall trees, so you can never see the whole place at once: [line, metres higher, how wide]
+  const belts = [{ name: 'West Belt', d: [[430, 1000], [470, 860], [560, 740], [600, 600]], h: 30, s: 26 }, { name: 'East Shoulder', d: [[1170, 1000], [1130, 860], [1040, 740], [1000, 600]], h: 34, s: 26 },
+    { name: 'The Turn', d: [[650, 470], [740, 520], [830, 500]], h: 24, s: 17 }, { name: 'bank', d: [[360, 1552], [540, 1534], [716, 1546]], h: 15, s: 13 }, { name: 'bank', d: [[884, 1546], [1060, 1534], [1240, 1552]], h: 15, s: 13 }];
+  for (const b of belts) b.q = spl(b.d, 10);
+  const beltAt = (ux, uy) => { let v = 0, near = 1e9; for (const b of belts) { let d2 = 1e9; for (const q of b.q) d2 = Math.min(d2, (q[0] - ux) * (q[0] - ux) + (q[1] - uy) * (q[1] - uy)); v = Math.max(v, b.h * Math.exp(-d2 / (2 * b.s * b.s))); near = Math.min(near, Math.sqrt(d2) / b.s); } return [v, near]; };
+  const ridge = (x, z) => { const [ux, uy] = un(x, z); return beltAt(ux, uy)[0]; };
+  // planned lakes: [x, y, half-length, half-width, turn]. Water sits level in each, wherever the ground is
+  const lakes = [[95, 1000, 70, 138, 0], [688, 1326, 60, 20, .15], [912, 1326, 60, 20, -.15], [leaves[0].M[0], leaves[0].M[1], 34, 24, .2], [leaves[3].M[0], leaves[3].M[1], 40, 27, -.05]]
+    .map(([x, y, rx, ry, rot]) => ({ ...w(x, y), rx: rx * K, rz: ry * K, rot }));
+  // what kind of country each place is
+  const inEl = (ux, uy, cx, cy, rx, ry) => ((ux - cx) / rx) ** 2 + ((uy - cy) / ry) ** 2 < 1;
+  const inPoly = (ux, uy, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > uy) !== (P[j][1] > uy) && ux < (P[j][0] - P[i][0]) * (uy - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  const HSE = [[250, 640], [1440, 850], [1300, 430]];
+  const bioAt = (x, z) => { const [ux, uy] = un(x, z); if (beltAt(ux, uy)[1] < 1.25) return 'belt';
+    for (const l of leaves) if (Math.abs(ux - l.M[0]) < l.L && Math.abs(uy - l.M[1]) < l.L && inPoly(ux, uy, l.poly)) return l.kind;
+    for (const h of HSE) if ((ux - h[0]) ** 2 + (uy - h[1]) ** 2 < 55 * 55) return 'thicket';   // every video house sits in its own thick wood
+    if (inEl(ux, uy, 800, 1250, 250, 140)) return 'park'; if (inEl(ux, uy, 800, 270, 330, 215)) return 'snow'; if (inEl(ux, uy, 215, 1040, 240, 300)) return 'lake'; if (inEl(ux, uy, 1385, 1040, 240, 300)) return 'pine';
+    if (inEl(ux, uy, 800, 800, 470, 330)) return 'hills'; if (inEl(ux, uy, 800, 1330, 620, 240)) return 'grass'; return 'wild'; };
+  // tint: what the ground and grass are multiplied by. grass: how much of it. trees: how many to the square kilometre. pine: 1 = conifers. size / tall: how big. col: what the trees are multiplied by
+  const BIO = { wild: { tint: [1, 1, 1], grass: 1, trees: 1500, pine: -1, size: 1, tall: 1, col: [1, 1, 1] },
+    grass: { tint: [1.12, 1.06, .78], grass: 1, trees: 90, pine: 0, size: 1.1, tall: 1, col: [1, 1, 1] }, hills: { tint: [.94, 1.06, .9], grass: 1, trees: 420, pine: .12, size: 1, tall: 1, col: [1, 1.02, 1] },
+    park: { tint: [.82, 1.12, .8], grass: .75, trees: 520, pine: 0, size: 1.35, tall: 1, col: [1, 1.08, .95] }, lake: { tint: [.86, 1.03, 1.02], grass: 1, trees: 520, pine: 0, size: 1.05, tall: 1.15, col: [.92, 1.12, .95] },
+    pine: { tint: [.74, .8, .64], grass: .3, trees: 5200, pine: 1, size: 1.5, tall: 1.2, col: [.82, .92, .8] }, snow: { tint: [1, 1, 1.02], grass: .3, trees: 600, pine: 1, size: .85, tall: 1.3, col: [.78, .98, 1.12] },
+    belt: { tint: [.7, .78, .64], grass: .25, trees: 15000, pine: 1, size: 1.9, tall: 1.15, col: [.62, .78, .66] }, birch: { tint: [1.02, 1.06, .9], grass: .9, trees: 4200, pine: 0, size: .8, tall: 1.7, col: [1.5, 1.62, 1.25] },
+    cedar: { tint: [.7, .8, .66], grass: .3, trees: 5600, pine: 1, size: 2.2, tall: 1.1, col: [.6, .82, .6] }, heath: { tint: [1.22, .84, 1.16], grass: 1, trees: 120, pine: 0, size: .8, tall: .8, col: [1, 1, 1] },
+    aspen: { tint: [1.1, 1.04, .74], grass: .9, trees: 4200, pine: 0, size: .85, tall: 1.6, col: [2.05, 1.5, .34] }, meadow: { tint: [1.06, 1.12, .78], grass: 1, trees: 60, pine: 0, size: 1, tall: 1, col: [1, 1, 1] },
+    spruce: { tint: [.8, .9, .86], grass: .45, trees: 5000, pine: 1, size: 1.1, tall: 1.5, col: [.7, .96, 1.16] }, reed: { tint: [.98, 1.02, .68], grass: 1, trees: 160, pine: 0, size: .9, tall: 1.2, col: [.9, 1.1, .9] },
+    thicket: { tint: [.78, .86, .7], grass: .4, trees: 6000, pine: .45, size: 1.3, tall: 1.15, col: [.8, .95, .78] },
+    marsh: { tint: [.8, .9, .74], grass: 1, trees: 300, pine: 0, size: .9, tall: 1.2, col: [.85, 1.05, .9] } };
+  return { K, w, un, roads, leaves, elev, ridge, belts, lakes, bioAt, BIO,
+    gate: w(800, 1510), hall: w(800, 1226), homes: [{ k: 'A', name: 'Lakeside', ...w(215, 1090) }, { k: 'B', name: 'Snowline', ...w(800, 300) }, { k: 'C', name: 'Pinewood', ...w(1385, 1090) }],
+    masts: [[190, 230], [480, 160], [1120, 160], [1410, 230], [1480, 650], [1450, 1380], [1230, 1340], [380, 1390], [130, 1400], [110, 640]].map(p => w(p[0], p[1])),
+    landmarks: [['hall', 800, 1226, 0], ['garden', 738, 1150, .3], ['statue', 894, 1386, 2.6], ['wheel', 706, 1380, .4], ['dish', 1150, 520, 1], ['cooling', 560, 1596, 0], ['turbines', 1085, 1598, 0]].map(([type, x, y, rot]) => ({ type, rot, ...w(x, y) })),
+    houses: HSE.map(p => w(p[0], p[1])),
+    clubs: [[1, .3, 1], [1, .6, -1], [1, .86, 1], [2, .3, -1], [2, .6, 1], [2, .86, -1], [3, .36, 1], [3, .6, -1], [3, .84, 1]],   // which path (1 west, 2 east, 3 north), how far along it, which side
+    town: { ...w(948, 1238), rot: 0 },
+    // small places: [kind, x, y, has a note]. Hides are added at the tips of the six hill leaves
+    minors: [['gate', 800, 1488, 1], ['board', 816, 1282, 1], ['bandstand', 742, 1198, 1], ['quarter', 203, 1074, 1], ['quarter', 229, 1108, 0], ['quarter', 788, 286, 1], ['quarter', 814, 316, 0], ['quarter', 1397, 1074, 1], ['quarter', 1371, 1108, 0],
+      ['yard', 246, 1062, 1], ['yard', 830, 300, 1], ['yard', 1354, 1062, 1], ['feeder', 480, 1128, 1], ['feeder', 1120, 1128, 1], ['feeder', 796, 1052, 1], ['stop', 853, 872, 1], ['stop', 874, 520, 1],
+      ['sign', 642, 1172, 1], ['sign', 958, 1172, 1], ['walk', 768, 1108, 1], ['pods', 300, 1132, 1], ['data', 640, 1590, 1], ['kiosk', 1000, 1588, 1]].map(([type, x, y, note]) => ({ type, note: !!note, ...w(x, y) })) };
+})();
+
+/* =====================================================================
    TERRAIN DATA
    ===================================================================== */
 const W = CONFIG.worldSize, SEG = CONFIG.terrainSeg, N1 = SEG + 1, CELL = W / SEG;
 function heightFn(x, z) {
-  const r = Math.hypot(x, z) / (W / 2);
-  const n = fbm(x * .0019 + 11, z * .0019 + 7, 5);
-  const hills = 5 + Math.pow(n, 1.4) * WORLD.hills;
-  const rvn = Math.abs(fbm(x * .0011 + 40, z * .0011 + 90, 3) - .5);
-  // tablelands: raised shelves with cliff edges that he can't climb, broken here and there by a gentle way up
-  const shelfN = fbm(x * .0017 + 500, z * .0017 + 700, 2), gap = smooth(.5, .68, fbm(x * .004 + 900, z * .004 + 100, 2));
-  const shelf = WORLD.shelf * smooth(.5, .5 + lerp(.02, .2, gap), shelfN);
-  let h = (hills + shelf) * (.06 + .94 * smooth(0, WORLD.rivers, rvn)) - (1 - smooth(0, .022, rvn)) * 4.5;
-  const mm = smooth(.55, .9, r) * smooth(.38, .6, fbm(x * .0016 + 200, z * .0016 + 300, 3));
-  if (mm > 0) { const ridge = 1 - Math.abs(fbm(x * .004 + 70, z * .004 + 20, 5) * 2 - 1); h += mm * (ridge * ridge * 240 + 30); }
-  const edge = smooth(.88, 1, Math.max(Math.abs(x), Math.abs(z)) / (W / 2));
+  const [e, amp] = PLAN.elev(x, z), r = Math.hypot(x, z) / (W / 2);
+  const n = fbm(x * .0019 + 11, z * .0019 + 7, 5), n2 = fbm(x * .0071 + 80, z * .0071 + 40, 3);
+  let h = Math.max(e + (n - .5) * 2.3 * amp + (n2 - .5) * amp * .4 + PLAN.ridge(x, z), 2.5);
+  const mm = smooth(.8, 1.04, r) * smooth(.3, .6, fbm(x * .0016 + 200, z * .0016 + 300, 3));   // a ring of mountains round the outside, so the reserve sits in a bowl
+  if (mm > 0) { const ridge = 1 - Math.abs(fbm(x * .004 + 70, z * .004 + 20, 5) * 2 - 1); h += mm * (ridge * ridge * 210 + 30); }
+  const edge = smooth(.9, 1, Math.max(Math.abs(x), Math.abs(z)) / (W / 2));
   return h * (1 - edge) - edge * 8;
 }
-const H = new Float32Array(N1 * N1), NRM = new Float32Array(N1 * N1 * 3), MASK = new Float32Array(N1 * N1), PATH = new Float32Array(N1 * N1);
+const H = new Float32Array(N1 * N1), NRM = new Float32Array(N1 * N1 * 3), MASK = new Float32Array(N1 * N1), PATH = new Float32Array(N1 * N1), PAVED = new Float32Array(N1 * N1), LAKEY = new Float32Array(N1 * N1);   /* PAVED: blacktop, not dirt. LAKEY: how high the water stands over each bit of ground (0 = the sea, or none) */
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) H[j * N1 + i] = heightFn(-W / 2 + i * CELL, -W / 2 + j * CELL);
+// ---- 0. planned lakes: each is dug into the ground where the plan says and filled level, to just below the lowest point of its own rim ----
+for (const l of PLAN.lakes) { const c = Math.cos(l.rot), sn = Math.sin(l.rot), dn = (x, z) => { const dx = x - l.x, dz = z - l.z; return Math.hypot((dx * c + dz * sn) / l.rx, (-dx * sn + dz * c) / l.rz); };
+  let L = 1e9; for (let a = 0; a < 32; a++) { const t = a / 32 * 6.283, u = Math.cos(t) * l.rx * 1.15, v = Math.sin(t) * l.rz * 1.15; L = Math.min(L, sample(H, l.x + u * c - v * sn, l.z + u * sn + v * c)); } L = Math.max(L - .7, 1.5); l.y = L;
+  const R = Math.max(l.rx, l.rz) * 1.5, ci = Math.round((l.x + W / 2) / CELL), cj = Math.round((l.z + W / 2) / CELL), n = Math.ceil(R / CELL);
+  for (let j = Math.max(1, cj - n); j <= Math.min(SEG - 1, cj + n); j++) for (let i = Math.max(1, ci - n); i <= Math.min(SEG - 1, ci + n); i++) { const d = dn(-W / 2 + i * CELL, -W / 2 + j * CELL), k = j * N1 + i; if (d > 1.45) continue;
+    if (d < 1) { H[k] = Math.min(H[k], L) - .3 - 3.4 * (1 - smooth(.5, 1, d)); if (d < .97) LAKEY[k] = L; } else H[k] = H[k] > L + .3 ? lerp(L + .3, H[k], smooth(1, 1.45, d)) : L + .3; } }
 
 // ---- 1. stations go on the most prominent hilltops, well spread out ----
-const SITE_PICKS = [];
-{
-  const cand = [], R = 27;   // a station's hilltop has to be the highest ground for about 170 m around
-  for (let j = R; j < N1 - R; j++) for (let i = R; i < N1 - R; i++) {
-    const h = H[j * N1 + i], x = -W / 2 + i * CELL, z = -W / 2 + j * CELL;
-    if (h < 26 || h > 135 || Math.hypot(x, z) > W * .43 || Math.hypot(x, z) < 380) continue;
-    let top = true, lo = 1e9;
-    for (let b = -R; b <= R && top; b += 3) for (let a = -R; a <= R; a += 3) { const v = H[(j + b) * N1 + i + a]; if (v > h + .01) { top = false; break; } lo = Math.min(lo, v); }
-    if (top) cand.push({ x, z, y: h, prom: h - lo });
-  }
-  cand.sort((a, b) => b.prom - a.prom);
-  for (let sep = W * .24; SITE_PICKS.length < CONFIG.siteCount && sep > 80; sep -= 60)
-    for (const c of cand) { if (SITE_PICKS.length >= CONFIG.siteCount) break; if (SITE_PICKS.every(s => Math.hypot(s.x - c.x, s.z - c.z) > sep)) SITE_PICKS.push(c); }
-}
+const SITE_PICKS = PLAN.masts.map(p => ({ x: p.x, z: p.z, y: sample(H, p.x, p.z), prom: 0 }));   // the ten masts stand where the plan puts them, out round the edges and up on the hills
 // ---- 2. he lands on flat dry ground near the middle ----
-const START = (() => { let best = null; for (let n = 0; n < 500; n++) { const a = rnd() * 6.28, r = rnd() * 160, x = Math.cos(a) * r, z = Math.sin(a) * r, h = sample(H, x, z);
-    const sl = Math.abs(sample(H, x + 12, z) - sample(H, x - 12, z)) + Math.abs(sample(H, x, z + 12) - sample(H, x, z - 12)), sc = (h > 3 ? 0 : 50) + sl; if (!best || sc < best.sc) best = { x, z, sc }; } return best; })();
+const START = { x: PLAN.gate.x, z: PLAN.gate.z, sc: 0 };   // he lands at the arrival gate, at the foot of the stem
 // ---- 3. each station is lifted onto a butte: cliff all the way round, except one ramp ----
 for (const st of SITE_PICKS) { const B = CONFIG.butte, reach = B.top + B.ramp + 8, n = Math.ceil(reach / CELL);
-  st.ramp = Math.atan2(START.z - st.z, START.x - st.x) + (rnd() - .5) * 3.2;                   // the ramp can face well away from where you come from
+  { let bd = 1e9, bp = START; for (const R of PLAN.roads) for (const q of R.pts) { const d = Math.hypot(q.x - st.x, q.z - st.z); if (d < bd) { bd = d; bp = q; } } st.ramp = Math.atan2(bp.z - st.z, bp.x - st.x) + (rnd() - .5) * 1.2; }   // the ramp faces roughly the way you'd come from: the nearest paved path
   st.foot = { x: st.x + Math.cos(st.ramp) * (B.top + B.ramp), z: st.z + Math.sin(st.ramp) * (B.top + B.ramp) };
   const ci = Math.round((st.x + W / 2) / CELL), cj = Math.round((st.z + W / 2) / CELL);
   for (let j = Math.max(0, cj - n); j <= Math.min(SEG, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(SEG, ci + n); i++) {
@@ -497,10 +571,11 @@ const ROADS = [];
         const d = Math.hypot(di, dj) * CELL * G, h1 = hc(ni, nj), gr = Math.abs(h1 - h0) / d, c = g[k] + d * (1 + 14 * gr * gr) * (Math.min(h0, h1) < .6 ? 5 : 1) * (gr > .45 ? 12 : 1), nk = nj * M + ni;
         if (c < g[nk]) { g[nk] = c; from[nk] = k; push([c + Math.hypot(ni - ti, nj - tj) * CELL * G, nk]); } } }
     const out = [{ x: b.x, z: b.z }]; for (let k = from[tj * M + ti]; k >= 0 && from[k] >= 0; k = from[k]) out.push({ x: -W / 2 + (k % M) * G * CELL, z: -W / 2 + ((k / M) | 0) * G * CELL }); out.push({ x: a.x, z: a.z }); return out.reverse(); }
-  // join everything up with the least road: each ramp foot connects to its nearest already-connected neighbour
-  const nodes = [START, ...SITE_PICKS.map(s => s.foot)], inTree = [0];
-  while (inTree.length < nodes.length) { let best = null; for (const a of inTree) for (let b = 1; b < nodes.length; b++) { if (inTree.includes(b)) continue; const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z); if (!best || d < best.d) best = { a, b, d }; }
-    inTree.push(best.b); const st = SITE_PICKS[best.b - 1], rd = [...route(nodes[best.a], nodes[best.b]), { x: st.x, z: st.z }]; rd.node = best.b; rd.from = best.a; ROADS.push(rd); }   // ...and on up the ramp to the mast
+  // the four paved paths come straight off the plan. Then each mast gets a dirt spur from whichever path (or earlier spur) is nearest
+  for (const r of PLAN.roads) { const rd = r.pts.map(q => ({ x: q.x, z: q.z })); rd.node = r.id; rd.from = r.from; rd.paved = true; ROADS.push(rd); }
+  { const left = SITE_PICKS.map((_, i) => i); while (left.length) { let best = null;
+      for (const i of left) { const f = SITE_PICKS[i].foot; for (const R of ROADS) for (let k = R.paved ? 2 : 1; k < R.length - 2; k++) { const d = Math.hypot(R[k].x - f.x, R[k].z - f.z); if (!best || d < best.d) best = { i, R, k, d }; } }
+      left.splice(left.indexOf(best.i), 1); const st = SITE_PICKS[best.i], rd = [...route(best.R[best.k], st.foot), { x: st.x, z: st.z }]; rd.node = best.i + 1; rd.from = best.R.node; ROADS.push(rd); } }
   // lay each road: round off its corners, cut it into the ground so it's never too steep, and clear a dirt strip
   // (one road at a time, each starting from ground the last one already cut, so they meet level where they join)
   const DB = new Float32Array(N1 * N1).fill(1e9), ZB = new Float32Array(N1 * N1), FINE = [];
@@ -510,7 +585,7 @@ const ROADS = [];
     // iron out tight zig-zags (the route-finder likes to switchback up a bank; at this scale that just makes a mess). The road gets cut straight through instead.
     let Q = P; for (let it = 0; it < 2; it++) Q = Q.map((q, i) => { const lo = Math.max(0, i - 12), hi = Math.min(Q.length - 1, i + 12), e = Math.min(1, Math.min(i, Q.length - 1 - i) / 12); let x = 0, z = 0; for (let k = lo; k <= hi; k++) { x += Q[k].x; z += Q[k].z; }
       return { x: lerp(q.x, x / (hi - lo + 1), e), z: lerp(q.z, z / (hi - lo + 1), e) }; });
-    Q.par = ROADS.findIndex(r => r.node === pts0.from); FINE.push(Q);   // which road this one branches off (-1: it starts at the landing spot)
+    Q.par = ROADS.findIndex(r => r.node === pts0.from); Q.paved = !!pts0.paved; FINE.push(Q);   // which road this one branches off (-1: it starts at the landing spot)
   }
   const touched = [];
   function lay(P, first) {
@@ -527,25 +602,22 @@ const ROADS = [];
     P.zz = zz;
     P.forEach((q, n) => { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL);
       for (let j = Math.max(0, cj - 4); j <= Math.min(SEG, cj + 4); j++) for (let i = Math.max(0, ci - 4); i <= Math.min(SEG, ci + 4); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z), k = j * N1 + i; if (d > 25) continue;
-        if (d < DB[k]) { if (DB[k] > 1e8) touched.push(k); DB[k] = d; ZB[k] = zz[n]; } if (first) PATH[k] = Math.max(PATH[k], 1 - smooth(3, 9, d)); } });   // each bit of ground takes its level from the nearest point on the road
+        if (d < DB[k]) { if (DB[k] > 1e8) touched.push(k); DB[k] = d; ZB[k] = zz[n]; } if (first) { PATH[k] = Math.max(PATH[k], 1 - smooth(3, 9, d)); if (P.paved) PAVED[k] = Math.max(PAVED[k], 1 - smooth(4.5, 8.5, d)); } } });   // each bit of ground takes its level from the nearest point on the road
   }
   for (let pass = 0; pass < 6; pass++) { // all roads together each pass, so where two run close the ground between them splits the difference; repeated so joins settle level
     for (const P of FINE) lay(P, pass === 0);
     for (const k of touched) { H[k] = lerp(H[k], ZB[k], (1 - smooth(7, 25, DB[k])) * (pass === 0 ? .96 : 1)); DB[k] = 1e9; } touched.length = 0; }
   ROADS.length = 0; ROADS.push(...FINE); ROADS.route = route;
+  // the leaves: soft trails that loop off a path and come back to it. Dirt underfoot, nothing cut or levelled
+  PLAN.trails = []; for (const lf of PLAN.leaves) for (const half of [lf.up, lf.dn]) { const P = []; for (let i = 0; i < half.length - 1; i++) { const a = PLAN.w(...half[i]), b = PLAN.w(...half[i + 1]), n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)); for (let k = 0; k < n; k++) P.push({ x: lerp(a.x, b.x, k / n), z: lerp(a.z, b.z, k / n) }); }
+    P.leaf = lf.i; PLAN.trails.push(P); for (const q of P) { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL); for (let j = Math.max(0, cj - 2); j <= Math.min(SEG, cj + 2); j++) for (let i = Math.max(0, ci - 2); i <= Math.min(SEG, ci + 2); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z); PATH[j * N1 + i] = Math.max(PATH[j * N1 + i], 1 - smooth(CONFIG.polePath[0], CONFIG.polePath[1], d)); } } }
 }
 // ---- 4b. landmarks: big ruins to steer by, one to a slice of the map, each on its own levelled pad ----
 const LANDMARKS = [];
 {
-  const pad = { wheel: 36, dish: 42, city: 62, cooling: 74, statue: 28, turbines: 0, rocket: 32 }, kinds = Object.keys(pad);
-  for (let i = kinds.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
-  const n = Math.min(CONFIG.landmarks, kinds.length), a0 = rnd() * 6.283, ring = (x, z, R, f) => { for (let d = 0; d < 8; d++) f(x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R); };
-  kinds.slice(0, n).forEach((type, k) => { let best = null;
-    for (let t = 0; t < 90; t++) { const a = a0 + (k + .15 + rnd() * .7) / n * 6.283, r = 650 + rnd() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r, h = sample(H, x, z), R = Math.max(pad[type], 34);
-      if (h < 4 || h > 115 || sample(PATH, x, z) > .05 || SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 280)) continue;
-      let lo = h, hi = h, road = 0; ring(x, z, R, (px, pz) => { const v = sample(H, px, pz); lo = Math.min(lo, v); hi = Math.max(hi, v); road = Math.max(road, sample(PATH, px, pz)); });
-      if (lo < 2.5 || road > .05) continue; if (!best || hi - lo < best.rough) best = { type, x, z, rough: hi - lo }; }
-    if (!best) return; best.rot = rnd() * 6.283; best.clear = pad[type] + 18; best.y = sample(H, best.x, best.z);
+  const pad = { wheel: 36, dish: 42, cooling: 74, statue: 28, turbines: 0, hall: 62, garden: 44 }, ring = (x, z, R, f) => { for (let d = 0; d < 8; d++) f(x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R); };
+  PLAN.landmarks.forEach(lm => { const type = lm.type, best = { type, x: lm.x, z: lm.z, rough: 0 };
+    best.rot = lm.rot; best.clear = pad[type] + 18; best.y = sample(H, best.x, best.z);
     if (pad[type]) { const R = pad[type]; let sum = best.y, cnt = 1; ring(best.x, best.z, R * .7, (px, pz) => { sum += sample(H, px, pz); cnt++; }); best.y = sum / cnt;
       const ci = Math.round((best.x + W / 2) / CELL), cj = Math.round((best.z + W / 2) / CELL), m = Math.ceil((R + 40) / CELL);
       for (let j = cj - m; j <= cj + m; j++) for (let i = ci - m; i <= ci + m; i++) { const d = Math.hypot(-W / 2 + i * CELL - best.x, -W / 2 + j * CELL - best.z); H[j * N1 + i] = lerp(H[j * N1 + i], best.y, 1 - smooth(R, R + 38, d)); } }
@@ -561,35 +633,15 @@ const LANDMARKS = [];
 // ---- 4c. a little house out in the forest, well away from every road (the home of a music video) ----
 const HOUSES = [];
 { const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r)), cand = [];
-  for (let i = 0; i < 6000; i++) { const x = (h2(i, 911) - .5) * (W - 900), z = (h2(i, 912) - .5) * (W - 900), h = sample(H, x, z), ds = Math.hypot(x - START.x, z - START.z);
-    if (ds < 380 || h < 4 || h > 150 || slopeAt(x, z, 7) > 3.2) continue;
-    let road = sample(PATH, x, z); for (let d = 0; d < 8; d++) for (const R of [35, 80]) road = Math.max(road, sample(PATH, x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R)); if (road > .03) continue;
-    if (SITE_PICKS.some(q => Math.hypot(q.x - x, q.z - z) < 240) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 200)) continue;
-    let f = 0; for (const [ox, oz] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]]) f += fbm((x + ox) * .0045 + 300, (z + oz) * .0045 + 100, 3) / 5;   // how thick the forest is around it
-    if (f < WORLD.forest) continue; let rdD = 1e9; for (const R of ROADS) for (let k = 4; k < R.length - 4; k += 6) { const q = R[k], d = Math.hypot(q.x - x, q.z - z); if (d < rdD && !SITE_PICKS.some(c => Math.hypot(c.x - q.x, c.z - q.z) < CONFIG.poleMastGap)) rdD = d; }
-    if (rdD > CONFIG.houseRoadMax) continue; cand.push({ x, z, ds, sc: f - slopeAt(x, z, 7) * .01 }); }   /* never so deep in that the line of poles to it runs for miles */
-  // the first is the best spot within a kilometre or so of the landing; the rest go wherever is deepest in the trees and far from the others
-  const near = cand.filter(c => c.ds < 1300).sort((a, b) => b.sc - a.sc)[0] || cand[0]; if (near) HOUSES.push(near);
-  cand.sort((a, b) => b.sc - a.sc);
-  for (const gap of [900, 650, 450]) for (const c of cand) { if (HOUSES.length >= CONFIG.houseCount) break; if (!HOUSES.some(o => Math.hypot(o.x - c.x, o.z - c.z) < gap)) HOUSES.push(c); }
+  for (const p of PLAN.houses) HOUSES.push({ x: p.x, z: p.z });   // three, deep in the trees where no community can see them
   HOUSES.forEach((hs, k) => { hs.k = k; hs.done = SAVE.here.vids.includes(k); hs.y = sample(H, hs.x, hs.z); hs.rot = Math.atan2(START.x - hs.x, START.z - hs.z);   // its open side faces the way you'd come from
     const ci = Math.round((hs.x + W / 2) / CELL), cj = Math.round((hs.z + W / 2) / CELL);
     for (let j = cj - 4; j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { const d = Math.hypot(-W / 2 + i * CELL - hs.x, -W / 2 + j * CELL - hs.z); H[j * N1 + i] = lerp(H[j * N1 + i], hs.y, 1 - smooth(8, 20, d)); } });
 }
 // ---- 4d. broken walls beside the roads, each with a band poster still pasted to it ----
 const POSTERS = [];
-{ const cand = [];
-  ROADS.forEach((R, ri) => { for (let i = 14; i < R.length - 14; i += 5) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-    for (const side of [-1, 1]) { const x = p.x - dz * side * 9.5, z = p.z + dx * side * 9.5, h = sample(H, x, z);
-      if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 260) continue;
-      if (Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 2.4 || Math.abs(h - sample(H, p.x, p.z)) > 2.5) continue;
-      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 190) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80)) continue;
-      cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 977 + i, side + 5) }); } } });
-  cand.sort((a, b) => a.key - b.key);
-  { const near = cand.find(c => { const d = Math.hypot(c.x - START.x, c.z - START.z); return d > 300 && d < 650; }); if (near) POSTERS.push(near); }   // one is always within a few minutes of the start
-  if (!POSTERS.length && cand.length) POSTERS.push(cand[0]);
-  while (POSTERS.length < CONFIG.posterCount && cand.length) { let best = null, bd = -1;   // each next wall goes wherever is furthest from the ones already placed, so they end up spread across the road network
-    for (const c of cand) { let d = 1e9; for (const o of POSTERS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .75 + c.key * .25; if (d > bd) { bd = d; best = c; } } if (bd < 200) break; POSTERS.push(best); }
+{ for (const [ri, f, side] of PLAN.clubs) { const R = ROADS[ri], i = clamp(Math.round(f * R.length), 4, R.length - 8), p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    const x = p.x - dz * side * 12.5, z = p.z + dx * side * 12.5; POSTERS.push({ x, z, y: sample(H, x, z), rot: Math.atan2(p.x - x, p.z - z), key: f }); }   // three clubs on each arm, facing the path
   // which band is on which wall: ones not collected yet come first, in an order that changes with the map
   const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
   POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = order[i % order.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
@@ -597,36 +649,22 @@ const POSTERS = [];
 }
 // ---- 4e-0. the town: where the food came from. Built for Companions and delivery machines, so nothing in it is the size of a person ----
 let TOWN = null;
-{ let best = null; const flat4 = (x, z, r) => { let lo = 1e9, hi = -1e9; for (let a = 0; a < 8; a++) { const h = sample(H, x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo; };
-  ROADS.forEach((R, ri) => { for (let i = 20; i < R.length - 20; i += 6) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-    for (const side of [-1, 1]) { const x = p.x - dz * side * 27, z = p.z + dx * side * 27, h = sample(H, x, z), ds = Math.hypot(x - START.x, z - START.z);
-      if (h < 4 || ds < 350 || ds > 1700 || Math.abs(h - sample(H, p.x, p.z)) > 2.5) continue; const fl = flat4(x, z, 18) + flat4(x, z, 9); if (fl > 5) continue;
-      let road = 0; for (let a = 0; a < 8; a++) road = Math.max(road, sample(PATH, x + Math.cos(a * .785) * 17, z + Math.sin(a * .785) * 17)); if (road > .05) continue;
-      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 200) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 70) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 110) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70)) continue;
-      const sc = fl + h2(ri * 91 + i, side + 2) * 1.5; if (!best || sc < best.sc) best = { x, z, y: h, sc, rot: Math.atan2(dx, dz) }; } } });   // its little street runs alongside the road
+{ const best = { x: PLAN.town.x, z: PLAN.town.z, y: sample(H, PLAN.town.x, PLAN.town.z), rot: PLAN.town.rot };
   if (best) { TOWN = best; const ci = Math.round((TOWN.x + W / 2) / CELL), cj = Math.round((TOWN.z + W / 2) / CELL);
-    for (let j = cj - 7; j <= cj + 7; j++) for (let i = ci - 7; i <= ci + 7; i++) { const d = Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z); H[j * N1 + i] = lerp(H[j * N1 + i], TOWN.y, 1 - smooth(22, 40, d)); } } }
+    for (let j = cj - 14; j <= cj + 14; j++) for (let i = ci - 14; i <= ci + 14; i++) { const d = Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z); if (PATH[j * N1 + i] < .05) H[j * N1 + i] = lerp(H[j * N1 + i], TOWN.y, 1 - smooth(46, 78, d)); } } }
 // ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
 const MINORS = [], SIGNALS = [], NESTS = [];
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
-{ const cand = [];
-  ROADS.forEach((R, ri) => { for (let i = 20; i < R.length - 20; i += 7) { const p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-    for (const side of [-1, 1]) { const off = 15 + h2(ri * 31 + i, side + 9) * 16, x = p.x - dz * side * off, z = p.z + dx * side * off, h = sample(H, x, z);
-      if (h < 3 || sample(PATH, x, z) > .04 || Math.hypot(x - START.x, z - START.z) < 200) continue;
-      if (Math.abs(sample(H, x + 5, z) - sample(H, x - 5, z)) + Math.abs(sample(H, x, z + 5) - sample(H, x, z - 5)) > 2.2 || Math.abs(h - sample(H, p.x, p.z)) > 3) continue;
-      if (SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 170) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 40) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 80) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 70) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 95)) continue;
-      cand.push({ x, z, y: h, rot: Math.atan2(p.x - x, p.z - z), key: h2(ri * 577 + i, side + 3) }); } } });
-  cand.sort((a, b) => a.key - b.key); if (cand.length) MINORS.push(cand[0]);
-  while (MINORS.length < CONFIG.minorCount && cand.length) { let best = null, bd = -1; for (const c of cand) { let d = 1e9; for (const o of MINORS) d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z)); d *= .7 + c.key * .3; if (d > bd) { bd = d; best = c; } } if (bd < 160) break; MINORS.push(best); }
-  const kinds = ['gate', 'board', 'bandstand', 'hide', 'yard', 'quarter', 'sign', 'walk', 'feeder', 'stop', 'data', 'sign', 'hide', 'kiosk', 'yard', 'sign', 'pods', 'feeder']; MINORS.forEach((m, i) => { m.type = kinds[i % kinds.length]; m.k = 100 + i; });
+{ const toRoad = (x, z) => { let bd = 1e9, bp = null; for (let ri = 0; ri < 4; ri++) for (const q of ROADS[ri]) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bp = q; } } return bp; };
+  const pad = { quarter: 44, bandstand: 30, yard: 30, data: 26, gate: 0, board: 0, sign: 0 };
+  const list = PLAN.minors.concat(PLAN.leaves.slice(0, 6).map(l => ({ type: 'hide', note: true, x: l.tip.x, z: l.tip.z, face: l.mid })));
+  list.forEach((m, i) => { const f = m.face || toRoad(m.x, m.z), o = { x: m.x, z: m.z, type: m.type, k: 100 + i, note: m.note, rot: m.type === 'gate' ? 0 : Math.atan2(f.x - m.x, f.z - m.z) }; o.y = sample(H, o.x, o.z); const R = pad[m.type] ?? 18;
+    if (R) { const ci = Math.round((o.x + W / 2) / CELL), cj = Math.round((o.z + W / 2) / CELL), n = Math.ceil((R + 16) / CELL); for (let j = cj - n; j <= cj + n; j++) for (let i2 = ci - n; i2 <= ci + n; i2++) { const d = Math.hypot(-W / 2 + i2 * CELL - o.x, -W / 2 + j * CELL - o.z), k = j * N1 + i2; if (PATH[k] < .05) H[k] = lerp(H[k], o.y, 1 - smooth(R * .6, R + 14, d)); } }
+    MINORS.push(o); });
   // nests: little pods for two out in the meadows, where the music was played at dusk
-  { for (let i = 0; i < 9000 && NESTS.length < CONFIG.nestCount; i++) { const x = (h2(i, 3311) - .5) * (W - 700), z = (h2(i, 3312) - .5) * (W - 700), h = sample(H, x, z);
-      if (h < 3 || h > 140 || sample(PATH, x, z) > .03 || Math.hypot(x - START.x, z - START.z) < 150 || Math.abs(sample(H, x + 4, z) - sample(H, x - 4, z)) + Math.abs(sample(H, x, z + 4) - sample(H, x, z - 4)) > 1.8) continue;
-      if (fbm(x * .0045 + 300, z * .0045 + 100, 3) > WORLD.forest - .02) continue;   // out in the open, not under trees
-      let road = 1e9; for (const R of ROADS) for (let k = 0; k < R.length; k += 8) road = Math.min(road, Math.hypot(R[k].x - x, R[k].z - z)); if (road < 30 || road > 380) continue;
-      if (NESTS.some(o => Math.hypot(o.x - x, o.z - z) < 230) || SITE_PICKS.some(c => Math.hypot(c.x - x, c.z - z) < 120) || LANDMARKS.some(l => Math.hypot(l.x - x, l.z - z) < (l.clear || 60) + 30) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 60) || POSTERS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || MINORS.some(o => Math.hypot(o.x - x, o.z - z) < 40) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 70)) continue;
-      NESTS.push({ x, z, y: h, rot: h2(i, 3313) * 6.283, id: NESTS.length }); } }
-
+  for (const lf of PLAN.leaves) for (const [half, f] of [[lf.up, .3], [lf.up, .64], [lf.dn, .46]]) { const i = Math.round(f * (half.length - 1)), a = PLAN.w(...half[i]), b = PLAN.w(...half[Math.min(half.length - 1, i + 1)]), L = Math.hypot(b.x - a.x, b.z - a.z) || 1, px = (b.z - a.z) / L * 17, pz = -(b.x - a.x) / L * 17;
+    const sg = Math.hypot(a.x + px - lf.mid.x, a.z + pz - lf.mid.z) > Math.hypot(a.x - px - lf.mid.x, a.z - pz - lf.mid.z) ? 1 : -1, x = a.x + px * sg, z = a.z + pz * sg;
+    NESTS.push({ x, z, y: sample(H, x, z), rot: Math.atan2(a.x - x, a.z - z), id: NESTS.length }); }   // three to a leaf, just off the trail on its outer side
   // each video house is wired to a road, never to a mast: the line leaves the road at the spot with the gentlest way in, winds round
   // the steep ground the way a road would, and has a narrow footpath worn under it. Follow the poles into the trees
   for (const hs of HOUSES) { let best = null, bc = 1e9;
@@ -651,15 +689,22 @@ for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const hz = H[Math.max(j - 1, 0) * N1 + i] - H[Math.min(j + 1, SEG) * N1 + i];
   const l = Math.hypot(hx, 2 * CELL, hz); NRM[k * 3] = hx / l; NRM[k * 3 + 1] = 2 * CELL / l; NRM[k * 3 + 2] = hz / l;
   const h = H[k], slope = 1 - NRM[k * 3 + 1];
-  MASK[k] = (1 - smooth(.16, .32, slope)) * smooth(.9, 2.4, h) * (1 - smooth(150, 185, h)) * (1 - PATH[k]);
-  if (HOUSES.some(o => Math.hypot(-W / 2 + i * CELL - o.x, -W / 2 + j * CELL - o.z) < 8.5) || (TOWN && Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z) < 27)) MASK[k] = 0;   // no grass through the floor
+  MASK[k] = (1 - smooth(.16, .32, slope)) * smooth(.9, 2.4, h - LAKEY[k]) * (1 - smooth(150, 185, h)) * (1 - PATH[k]);
+  if (HOUSES.some(o => Math.hypot(-W / 2 + i * CELL - o.x, -W / 2 + j * CELL - o.z) < 8.5) || (TOWN && Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z) < 27 * CONFIG.humanScale)) MASK[k] = 0;   // no grass through the floor
 }
+// ---- 5b. what kind of country each place is (worked out on a coarse grid, 25 m to a square), then how much grass grows there ----
+const BG = 4, BM = SEG / BG + 1, BIOK = new Array(BM * BM), TMASK = MASK.slice();   // TMASK: where a tree may stand, before the grass is thinned
+for (let j = 0; j < BM; j++) for (let i = 0; i < BM; i++) BIOK[j * BM + i] = PLAN.bioAt(-W / 2 + i * BG * CELL, -W / 2 + j * BG * CELL);
+const bioAt = (x, z) => PLAN.BIO[BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)]];
+const bioMix = (i, j, f) => { const fx = Math.min(i / BG, BM - 1.001), fz = Math.min(j / BG, BM - 1.001), a = fx | 0, b = fz | 0, u = fx - a, v = fz - b, g = (x, y) => f(PLAN.BIO[BIOK[y * BM + x]]); return lerp(lerp(g(a, b), g(a + 1, b), u), lerp(g(a, b + 1), g(a + 1, b + 1), u), v); };
+for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) MASK[j * N1 + i] *= bioMix(i, j, B => B.grass);
 function sample(arr, x, z, stride = 1, off = 0) {
   const fx = clamp((x + W / 2) / CELL, 0, SEG - .001), fz = clamp((z + W / 2) / CELL, 0, SEG - .001);
   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, a = (j * N1 + i) * stride + off;
   return lerp(lerp(arr[a], arr[a + stride], u), lerp(arr[a + N1 * stride], arr[a + N1 * stride + stride], u), v);
 }
-const groundAt = (x, z) => sample(H, x, z);
+const groundAt = (x, z) => { const h = sample(H, x, z), w = LAKEY[clamp(Math.round((z + W / 2) / CELL), 0, SEG) * N1 + clamp(Math.round((x + W / 2) / CELL), 0, SEG)]; return w > h ? w : h; };   // over a lake, the water is the ground
+const isWet = (x, z) => sample(H, x, z) < Math.max(0, LAKEY[clamp(Math.round((z + W / 2) / CELL), 0, SEG) * N1 + clamp(Math.round((x + W / 2) / CELL), 0, SEG)]) + .12;
 // things the drone can't pass through: trunks, big rocks, masts
 const COL = new Map(), CG = 10;
 const addCol = (x, z, r) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (COL.get(k) || COL.set(k, []).get(k)).push(x, z, r); };
@@ -715,6 +760,9 @@ const hmapTex = (() => { const d = new Uint16Array(N1 * N1 * 4), f = THREE.DataU
   const t = new THREE.DataTexture(d, N1, N1, THREE.RGBAFormat, THREE.HalfFloatType);
   t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 
+const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what the ground and grass are tinted by here (128 = no change). a: blacktop
+  for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) { const k = (j * N1 + i) * 4; for (let c = 0; c < 3; c++) d[k + c] = clamp(bioMix(i, j, B => B.tint[c]) * 127.5, 0, 255); d[k + 3] = PAVED[j * N1 + i] * 255; }
+  const t = new THREE.DataTexture(d, N1, N1, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
@@ -722,7 +770,7 @@ const U = {
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
-  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uW: { value: W }, uSeg: { value: SEG },
+  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG },
   uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
@@ -731,7 +779,7 @@ const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight;
   uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg;
   uniform vec2 uWindDir,uWindOff;
-  uniform sampler2D uNoise,uHmap;
+  uniform sampler2D uNoise,uHmap,uBio;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
   vec3 pingPaint(vec3 c,vec2 xz){
     if(uPing.w<=0.) return c;
@@ -821,11 +869,13 @@ const terrainLod = [];
         float n1=texture2D(uNoise,vWp.xz*.035).r, n2=texture2D(uNoise,vWp.xz*.0041).g, n3=texture2D(uNoise,vWp.xz*.23).g;
         float dry=smoothstep(.5,.8,texture2D(uNoise,vWp.xz*.0017).r+uDry);
         vec3 grass=mix(vec3(.17,.29,.06),vec3(.33,.41,.12),n2);
-        grass=mix(grass,vec3(.49,.44,.19),dry*.65)*(.82+.3*n1);
+        vec4 bio=texture2D(uBio,hmapUV(vWp.xz));
+        grass=mix(grass,vec3(.49,.44,.19),dry*.65)*(.82+.3*n1)*bio.rgb*2.;
         vec3 dirt=mix(vec3(.29,.20,.12),vec3(.46,.34,.21),n1)*(.8+.35*n3);
         vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*(.75+.45*n3);
         float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
         vec3 alb=mix(dirt,grass,g);
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.105,.11,.125),smoothstep(.5,.78,bio.a))*(.88+.28*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.08));   // paved paths: blacktop with a pale concrete edge
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
@@ -877,6 +927,10 @@ const terrainLod = [];
         gl_FragColor=vec4(fog(col,vWp),mix(.78,1.,fr));
       }` }));
   m.position.y = 0; m.renderOrder = 2; scene.add(m);
+  // the planned lakes: the same water, laid over just the squares of ground each one covers, at its own level
+  { const pos = [], idx = []; for (let j = 0; j < SEG; j++) for (let i = 0; i < SEG; i++) { const L = Math.max(LAKEY[j * N1 + i], LAKEY[j * N1 + i + 1], LAKEY[(j + 1) * N1 + i], LAKEY[(j + 1) * N1 + i + 1]); if (L <= 0) continue;
+      const x = -W / 2 + i * CELL, z = -W / 2 + j * CELL, b = pos.length / 3; pos.push(x, L, z, x + CELL, L, z, x, L, z + CELL, x + CELL, L, z + CELL); idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    if (pos.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const lk = new THREE.Mesh(g, m.material); lk.renderOrder = 2; lk.frustumCulled = false; scene.add(lk); } }
 }
 
 /* ---------- props: trees, rocks, masts, drone parts share one shader ---------- */
@@ -987,7 +1041,7 @@ const coniferLow = (() => { const b = new GB();
 const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
   v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
 
-const cullList = [];
+const cullList = []; let TREES = [];
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
   const buckets = new Map();
   for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
@@ -1000,22 +1054,23 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
     if (lowGeo) { const lo = new THREE.InstancedMesh(lowGeo, mat, arr.length); lo.instanceMatrix = im.instanceMatrix; lo.instanceColor = im.instanceColor; lo.boundingSphere = im.boundingSphere; lo.visible = false; scene.add(lo); im.userData.low = lo; } }
 }
 {
-  const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount;
+  const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount, TRIES_KM = nT * 40 / (W * .94 * W * .94 / 1e6);   /* how many times each square kilometre gets asked "a tree here?" */
   for (let tries = 0; leaf.length + pine.length < nT && tries < nT * 40; tries++) {
     const x = (rnd() - .5) * W * .94, z = (rnd() - .5) * W * .94;
-    if (sample(MASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 11) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31) || HOUSES.some(o => o.line && o.line.some((q, i) => !(i % 3) && Math.abs(q.x - x) < 5.5 && Math.abs(q.z - z) < 5.5))) continue;
-    const f = fbm(x * .0045 + 300, z * .0045 + 100, 3);
-    if (rnd() > smooth(WORLD.forest, WORLD.forest + .13, f) + .025) continue;
-    const y = groundAt(x, z), s = .7 + rnd() * .8, v = .82 + rnd() * .22;
-    const isPine = y > WORLD.pineLine + rnd() * 25 || fbm(x * .003 + 900, z * .003, 2) > .58;
-    const autumn = !isPine && rnd() < .05;
-    (isPine ? pine : leaf).push({ x, y: y - .3, z, ry: rnd() * 6.28, sx: s, sy: s * (.9 + rnd() * .4),
-      c: autumn ? [2.1, .85, .3] : [v * (.9 + rnd() * .2), v, v * (.8 + rnd() * .3)] });
+    if (sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 12 * CONFIG.humanScale) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31 * CONFIG.humanScale) || HOUSES.some(o => o.line && o.line.some((q, i) => !(i % 3) && Math.abs(q.x - x) < 5.5 && Math.abs(q.z - z) < 5.5))) continue;
+    const B = bioAt(x, z), f = fbm(x * .0045 + 300, z * .0045 + 100, 3), perKm = B.pine < 0 ? B.trees * 3.4 * smooth(WORLD.forest, WORLD.forest + .13, f) : B.trees * (B.trees < 1000 ? smooth(.36, .62, f) * 2.4 : 1);   // open country grows its trees in clumps; a wood is a wood
+    if (rnd() > perKm / TRIES_KM) continue;
+    const y = groundAt(x, z), s = (.7 + rnd() * .8) * B.size, v = .82 + rnd() * .22;
+    const isPine = B.pine < 0 ? (y > WORLD.pineLine + rnd() * 25 || fbm(x * .003 + 900, z * .003, 2) > .58) : rnd() < B.pine;
+    const autumn = !isPine && B.pine < 0 && rnd() < .05;
+    (isPine ? pine : leaf).push({ x, y: y - .3, z, ry: rnd() * 6.28, sx: s, sy: s * (.9 + rnd() * .4) * B.tall,
+      c: autumn ? [2.1, .85, .3] : [v * (.9 + rnd() * .2) * B.col[0], v * B.col[1], v * (.8 + rnd() * .3) * B.col[2]] });
   }
   for (let i = 0; i < CONFIG.rockCount; i++) { const x = (rnd() - .5) * W * .9, z = (rnd() - .5) * W * .9, y = groundAt(x, z);
     if (y < .5 || sample(PATH, x, z) > .15) continue; const s = .4 + rnd() * rnd() * 4.5, v = .8 + rnd() * .4;
     rocks.push({ x, y: y - s * .15, z, rx: rnd() * 3, ry: rnd() * 6.28, rz: rnd() * 3, sx: s, sy: s * (.6 + rnd() * .5), c: [v, v, v] }); }
   scatter(broadleafGeo, leaf, 24, broadleafLow, 'trees'); scatter(coniferGeo, pine, 24, coniferLow, 'trees'); scatter(rockGeo, rocks, 12);
+  TREES = leaf.concat(pine);
   for (const t of leaf.concat(pine)) addCol(t.x, t.z, .45 * t.sx);
   for (const r of rocks) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
@@ -1076,6 +1131,7 @@ function grassLayer(count, flower, far) {
         vec3 V=normalize(wp-cameraPosition);
         c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
+        c*=texture2D(uBio,hmapUV(xz)).rgb*2.;
         c=discoPaint(pingPaint(c,xz),xz);
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
@@ -1232,7 +1288,7 @@ function posterMat(tex) { return new THREE.ShaderMaterial({ uniforms: { ...U, uM
    has this map on its back; one carried in from another area shows somewhere else. */
 const backCan = {}; let backVer = 0;
 const HAND = '"Segoe Print","Bradley Hand","Noteworthy","Marker Felt","Comic Sans MS",cursive';
-const LM_NAME = { wheel: 'the big wheel', dish: 'glen radio', city: 'the old town', cooling: 'cooling', statue: 'the kiss', turbines: 'turbines', rocket: 'launch yard', bridge: 'lovers’ bridge' };
+const LM_NAME = { hall: 'the hall', garden: 'the garden', wheel: 'the big wheel', dish: 'glen radio', city: 'the old town', cooling: 'cooling', statue: 'the kiss', turbines: 'turbines', rocket: 'launch yard', bridge: 'lovers’ bridge' };
 const SERVICE = new Set(['cooling', 'turbines', 'rocket', 'data', 'kiosk']);   // power, computing and supply: the Companions' side of things. Not signposted, not on any map
 const MAPBOX = { x: 22, y: 86, s: 468 };   // where the square map sits on the 512 x 712 back
 const BOARDS = [], TAGS = [], READS = [];
@@ -1248,9 +1304,9 @@ function sketch(x, W2, H2, seed) { let sd = seed % 9973 + 811; const rn = () => 
       if (taken.some(b => bb[0] < b[2] && bb[2] > b[0] && bb[1] < b[3] && bb[3] > b[1]) || bb[0] < box[0] || bb[2] > box[0] + box[2]) continue; taken.push(bb); text(t, px + dx, py + dy, size, col, 0, al); return; } text(t, px + gap, py + 5, size, col); };
   // the land inside a square window (cx, cz, span) drawn into box [x, y, size]: water, then roads
   const land = (cx, cz, span, M, wc) => { const mx = wx => M[0] + ((wx - cx) / span + .5) * M[2], mz = wz => M[1] + ((wz - cz) / span + .5) * M[2], G = 150;
-    if (!wc.cells) { wc.cells = []; for (let gz = 0; gz < G; gz++) for (let gx = 0; gx < G; gx++) { const wx = cx + ((gx + .5) / G - .5) * span, wz = cz + ((gz + .5) / G - .5) * span; if (Math.abs(wx) < W / 2 - 10 && Math.abs(wz) < W / 2 - 10 && groundAt(wx, wz) < .12) wc.cells.push(gx, gz); } }
+    if (!wc.cells) { wc.cells = []; for (let gz = 0; gz < G; gz++) for (let gx = 0; gx < G; gx++) { const wx = cx + ((gx + .5) / G - .5) * span, wz = cz + ((gz + .5) / G - .5) * span; if (Math.abs(wx) < W / 2 - 10 && Math.abs(wz) < W / 2 - 10 && isWet(wx, wz)) wc.cells.push(gx, gz); } }
     x.save(); x.beginPath(); x.rect(M[0], M[1], M[2], M[2]); x.clip(); const step = M[2] / G; x.fillStyle = 'rgba(110,160,205,.34)'; for (let i = 0; i < wc.cells.length; i += 2) { x.beginPath(); x.arc(M[0] + (wc.cells[i] + .5) * step, M[1] + (wc.cells[i + 1] + .5) * step, step * 1.25, 0, 6.3); x.fill(); }
-    for (const R of ROADS) { const pts = []; for (let i = 0; i < R.length; i += 5) pts.push([mx(R[i].x), mz(R[i].z)]); const e = R[R.length - 1]; pts.push([mx(e.x), mz(e.z)]); wob(pts, ink, 2.1); } x.restore(); return [mx, mz]; };
+    for (const R of ROADS) { const pts = []; for (let i = 0; i < R.length; i += 5) pts.push([mx(R[i].x), mz(R[i].z)]); const e = R[R.length - 1]; pts.push([mx(e.x), mz(e.z)]); wob(pts, ink, R.paved ? 3 : 1.6); } for (const R of PLAN.trails || []) { const pts = []; for (let i = 0; i < R.length; i += 8) pts.push([mx(R[i].x), mz(R[i].z)]); wob(pts, 'rgba(60,70,50,.55)', 1); } x.restore(); return [mx, mz]; };
   return { rn, j, ink, pen, text, wob, been, star, label, taken, land }; }
 /* The back of a poster: a CLUB CRAWL flyer. It shows the way from the wall this poster came off to exactly one other club. Every club's
    flyer points at the next, and the last points back at the first, so wherever you come in the chain leads you round all of them. */
@@ -1260,7 +1316,8 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   x.fillStyle = '#ece6d6'; x.fillRect(0, 0, W2, H2); for (let i = 0; i < 14; i++) { const g = x.createRadialGradient(0, 0, 2, 0, 0, 40 + K.rn() * 90); g.addColorStop(0, `rgba(110,84,50,${.05 + K.rn() * .1})`); g.addColorStop(1, 'rgba(110,84,50,0)'); x.save(); x.translate(K.rn() * W2, K.rn() * H2); x.fillStyle = g; x.fillRect(-140, -140, 280, 280); x.restore(); }
   c.noMap = !here; if (!here || POSTERS.length < 2) { K.text('CLUB CRAWL', 60, 250, 44, K.ink, -.04); K.text('this one’s crawl was', 70, 320, 26, K.ink, -.04); K.text('in some other town.', 70, 358, 26, K.ink, -.04); backCan[key] = { c, ver: backVer }; return c; }
   if (!POSTERS.tour) { const left = POSTERS.slice(1), t = [POSTERS[0]]; while (left.length) { const c = t[t.length - 1]; left.sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)); t.push(left.shift()); } POSTERS.tour = t; }   // the crawl goes to the nearest club not yet on the route, and the last one leads home
-  const next = POSTERS.tour[(POSTERS.tour.indexOf(here) + 1) % POSTERS.length], cx = (here.x + next.x) / 2, cz = (here.z + next.z) / 2, span = Math.max(700, Math.max(Math.abs(here.x - next.x), Math.abs(here.z - next.z)) * 1.45);
+  let next = null; { const T = POSTERS.tour, i0 = T.indexOf(here); for (let s = 1; s < T.length && !next; s++) { const c = T[(i0 + s) % T.length]; if (!c.done) next = c; } next = next || T[(i0 + 1) % T.length]; }   /* the flyer always sends you to the next club you have NOT been to, skipping the ones you have. Only when every wall is bare does it point at a crossed-off one */
+  const cx = (here.x + next.x) / 2, cz = (here.z + next.z) / 2, span = Math.max(700, Math.max(Math.abs(here.x - next.x), Math.abs(here.z - next.z)) * 1.45);
   const wc = hit && hit.wc && hit.wc.span === span ? hit.wc : { span }, [mx, mz] = K.land(cx, cz, span, M, wc);
   K.text('CLUB CRAWL', 26, 50, 40, '#b02a22', -.012); K.text('one down. here’s where to go next.', 30, 74, 15, '#555');
   for (const w of [here, next]) K.taken.push([mx(w.x) - 14, mz(w.z) - 14, mx(w.x) + 14, mz(w.z) + 14]);
@@ -1313,6 +1370,39 @@ const landLights = [], rotors = [];
   const strut = (b, p1, p2, r, c) => { const a = V3(...p1), d = V3(...p2).sub(a), L = d.length(); // a bar between two points
     b.add(cyl(r, r, L, 6), new THREE.Matrix4().compose(a.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(yv, d.clone().normalize()), V3(1, 1, 1)), flat(c)); };
   const BUILD = {
+    hall() { const b = new GB(), col = [], cream = [.9, .87, .78], roof = [.2, .33, .25], glass = [.5, .68, .74]; // the Hall: the one building made for everybody at once. Doors wide enough for a crowd, and nobody in it
+      b.add(box(86, .6, 64), M4(0, .1, 6), flat(C.concrete));                                                    // the forecourt
+      b.add(box(52, 13, 24), M4(0, 6.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(-33, 4.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(33, 4.5, -6), flat(cream));
+      for (const sx of [-1, 1]) { b.add(box(30, .6, 27), M4(sx * 12.6, 16.6, -6, 1, 1, 1, 0, 0, -sx * .34), flat(roof)); b.add(box(11, .5, 18), M4(sx * (33 + sx * -4.6), 10.4, -6, 1, 1, 1, 0, 0, -sx * .3), flat(roof)); b.add(box(11, .5, 18), M4(sx * (33 + sx * 4.6), 10.4, -6, 1, 1, 1, 0, 0, sx * .3), flat(roof)); }
+      b.add(box(34, 9, .3), M4(0, 6.2, 6.1), flat(glass)); for (let x = -15; x <= 15; x += 6) b.add(box(.5, 9.4, .5), M4(x, 6.2, 6.3), flat(cream));          // a whole wall of window
+      b.add(box(58, 1, 9), M4(0, 12.6, 10.4), flat(roof)); for (let x = -26; x <= 26; x += 8.66) { b.add(cyl(.75, .85, 12, 10), M4(x, 6, 13.6), flat(C.white)); col.push([x, 13.6]); }   // the porch, on seven columns
+      for (let k = 0; k < 4; k++) b.add(box(40 - k * 2, .45, 2), M4(0, .4 + k * .45, 17 - k * 1.6), flat([.78, .76, .7]));                                  // steps
+      b.add(box(7, 30, 7), M4(-33, 15, -6), flat(cream)); b.add(new THREE.ConeGeometry(6.4, 9, 4), M4(-33, 34.5, -6, 1, 1, 1, 0, .785, 0), flat(roof)); b.add(cyl(2.4, 2.4, .4, 20), M4(-33, 24, -2.4, 1, 1, 1, Math.PI / 2), flat(C.white)); b.add(box(.3, 2, .2), M4(-33, 24.8, -2.1), flat(C.dark)); b.add(box(1.5, .3, .2), M4(-32.3, 24, -2.1), flat(C.dark));   // a clock tower. The clock says ten to two
+      for (let x = -24; x <= 24; x += 8) for (let z = -14; z <= 2; z += 8) col.push([x, z]); for (const sx of [-1, 1]) for (const z of [-10, -2]) col.push([sx * 33, z]);
+      // food trucks round the forecourt, shutters up, each the right height for a person to lean on
+      const paint = [[.86, .5, .42], [.46, .68, .76], [.93, .8, .46], [.6, .78, .56], [.8, .6, .8], [.92, .9, .84]];
+      [[-36, 26, .5], [-24, 34, .2], [24, 34, -.2], [36, 26, -.5], [-40, 12, 1.2], [40, 12, -1.2]].forEach(([x, z, ry], i) => { const T = M4(x, 0, z, 1, 1, 1, 0, ry, 0), at = (g, m, c) => b.add(g, T.clone().multiply(m), c);
+        at(box(7.4, 3.2, 2.9), M4(0, 2.5, 0), flat(paint[i])); at(box(2, 2.2, 2.7), M4(4.6, 2, 0), flat(paint[i])); at(box(1.6, .9, 2.4), M4(4.9, 2.7, 0), flat(glass)); at(box(4.6, 1.5, .2), M4(-.4, 3, 1.5), flat(C.dark)); at(box(5.2, .12, 1.8), M4(-.4, 3.9, 2.3, 1, 1, 1, .25), flat(C.white)); at(box(4.8, .14, .7), M4(-.4, 2.1, 1.8), flat([.5, .47, .4]));
+        for (const wx of [-2.4, 2.2, 4.6]) for (const wz of [-1.3, 1.3]) at(cyl(.62, .62, .4, 10), M4(wx, .62, wz, 1, 1, 1, Math.PI / 2), flat(C.dark)); col.push([x, z]); });
+      for (const [x, z] of [[-14, 30], [0, 33], [14, 30], [-28, 20], [28, 20]]) { b.add(cyl(1.5, 1.5, .14, 12), M4(x, 1.5, z), flat(C.white)); b.add(cyl(.12, .16, 1.5, 6), M4(x, .8, z), flat(C.dark)); for (const a of [0, 3.14]) b.add(box(.9, .1, .9), M4(x + Math.cos(a) * 2, .9, z + Math.sin(a) * 2), flat(C.rust)); }   // tables for two
+      for (const sx of [-1, 1]) for (const z of [-2, 36]) { b.add(cyl(.14, .18, 9, 6), M4(sx * 44, 4.5, z), flat(C.dark)); col.push([sx * 44, z]); }
+      for (let i = 0; i < 22; i++) { const t = i / 21, x = lerp(-44, 44, t); b.add(box(.7, .9, .05), M4(x, 8.6 - Math.sin(t * Math.PI) * 2.2, 36), flat(paint[i % 6])); }                                           // bunting
+      return { geo: b.build(), top: 38, lightAt: [-33, 40, -6], col, cr: 5 }; },
+    garden() { const b = new GB(), col = [], pet = [[.93, .42, .58], [.9, .2, .22], [.97, .78, .2], [.62, .4, .82], [.96, .94, .9], [.98, .56, .24]]; // the garden: everything in it is about one thing, said as politely as a flower says it
+      b.add(new THREE.RingGeometry(31, 34.5, 48).rotateX(-Math.PI / 2), M4(0, .12, 0), flat([.74, .7, .6])); b.add(new THREE.RingGeometry(4.5, 7.5, 28).rotateX(-Math.PI / 2), M4(0, .12, 0), flat([.74, .7, .6]));
+      for (let a = 0; a < 4; a++) b.add(box(3, .1, 25), M4(Math.sin(a * 1.571) * 19.5, .1, Math.cos(a * 1.571) * 19.5, 1, 1, 1, 0, a * 1.571, 0), flat([.74, .7, .6]));
+      [[11, 20], [17.5, 30], [24, 40]].forEach(([R, n], ri) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + ri * .2; if (Math.abs(Math.sin(a * 2)) < .16) continue; const x = Math.cos(a) * R, z = Math.sin(a) * R, c = pet[(i + ri * 2) % 6], h = 1 + ((i * 7 + ri * 3) % 5) * .22;
+          b.add(cyl(.1, .14, h, 5), M4(x, h / 2, z), flat([.24, .46, .2])); b.add(jitter(new THREE.IcosahedronGeometry(1.15, 0), .25), M4(x, h + .5, z, 1, .62, 1), flat(c)); b.add(new THREE.SphereGeometry(.34, 6, 4), M4(x, h + .9, z), flat([.98, .86, .3])); } });
+      // the big flower in the middle, open, and the bee that never quite arrives
+      b.add(cyl(.5, .8, 15, 8), M4(0, 7.5, 0), flat([.22, .44, .2])); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; b.add(new THREE.SphereGeometry(1, 10, 6), M4(Math.cos(a) * 3.6, 15.6, Math.sin(a) * 3.6, 2.8, .5, 1.5, 0, -a, .28), flat(i % 2 ? pet[0] : [.97, .6, .7])); }
+      b.add(new THREE.SphereGeometry(2.1, 12, 8), M4(0, 16, 0, 1, .7, 1), flat([.98, .8, .22])); for (const sx of [-1, 1]) b.add(new THREE.SphereGeometry(1, 8, 5), M4(sx * 2.6, 6, 0, 3, .3, 1.3, 0, 0, sx * .5), flat([.26, .5, .22]));
+      strut(b, [5, 18, 3], [9, 21, 5], .14, C.dark); b.add(new THREE.SphereGeometry(1, 8, 6), M4(9.6, 21.4, 5.3, 1.6, 1.1, 1.1, 0, .5, .3), v => (Math.sin(v.x * 4) > 0 ? [.96, .78, .2] : [.14, .13, .12])); for (const sz of [-1, 1]) b.add(new THREE.SphereGeometry(1, 6, 4), M4(9.4, 22.4, 5.3 + sz * 1.1, 1.3, .08, .8, sz * .5), flat([.9, .95, 1]));
+      // hives, always in pairs; and an arch at each way in, two stems grown into one
+      for (let k = 0; k < 4; k++) { const a = k * 1.571 + .785; for (const s of [-1, 1]) { const x = Math.cos(a) * 28.5 - Math.sin(a) * s * 1.5, z = Math.sin(a) * 28.5 + Math.cos(a) * s * 1.5; for (let t = 0; t < 3; t++) b.add(box(1.7, .8, 1.7), M4(x, .9 + t * .85, z, 1, 1, 1, 0, -a, 0), flat(t === 1 ? [.95, .82, .4] : C.white)); b.add(box(2, .16, 2), M4(x, 3.4, z, 1, 1, 1, 0, -a, 0), flat(C.dark)); col.push([x, z]); } }
+      for (let k = 0; k < 4; k++) { const T = M4(Math.sin(k * 1.571) * 33, 0, Math.cos(k * 1.571) * 33, 1, 1, 1, 0, k * 1.571, 0), at = (g, m, c) => b.add(g, T.clone().multiply(m), c); for (const sx of [-1, 1]) at(cyl(.2, .26, 5, 6), M4(sx * 2.4, 2.5, 0), flat([.3, .42, .26])); at(new THREE.TorusGeometry(2.4, .2, 6, 16, Math.PI), M4(0, 5, 0), flat([.3, .42, .26]));
+        for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI; at(jitter(new THREE.IcosahedronGeometry(.5, 0), .2), M4(Math.cos(a) * 2.4, 5 + Math.sin(a) * 2.4, 0), flat(pet[i % 6])); } }
+      b.add(new THREE.SphereGeometry(8, 14, 7, 0, 6.283, 0, 1.571), M4(-46, 0, 0), flat([.72, .86, .9])); for (let i = 0; i < 6; i++) b.add(new THREE.TorusGeometry(8.05, .12, 4, 20, Math.PI), M4(-46, 0, 0, 1, 1, 1, 0, i * .524, 0), flat(C.white)); col.push([-46, 0]);   // the glasshouse, where the seedlings are brought on
+      col.push([0, 0]); return { geo: b.build(), top: 22, col, cr: 4 }; },
     wheel() { const b = new GB(), R = 38, Hh = 45; // a ferris wheel, a few cars missing
       for (const z of [-2.4, 2.4]) { b.add(new THREE.TorusGeometry(R, .8, 6, 56), M4(0, Hh, z), flat(C.white)); b.add(new THREE.TorusGeometry(R * .62, .35, 5, 40), M4(0, Hh, z), flat(C.rust));
         for (let i = 0; i < 10; i++) b.add(cyl(.3, .3, R * 2, 5), M4(0, Hh, z, 1, 1, 1, 0, 0, i * Math.PI / 10), flat(C.steel)); }
@@ -1424,7 +1514,7 @@ const landLights = [], rotors = [];
       notePost(x, z, k, taken); }); }
   // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
-    for (const m of MINORS) { const b = new GB(), g = new THREE.Group(); g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; scene.add(g); const cols = [];
+    for (const m of MINORS) { const b = new GB(), g = new THREE.Group(), HS = m.type === 'board' || m.type === 'sign' ? 1 : CONFIG.humanScale; g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; g.scale.setScalar(HS); scene.add(g); const cols = [];   /* HS: things made for people are people-sized */
       if (m.type === 'walk') { for (let x = -5; x <= 5; x += 2.5) { b.add(box(.2, 1.5, .2), M4(x, .45, 0), flat(white)); b.add(box(.34, .34, .06), M4(x, 1.05, .14), flat(C.rust)); cols.push([x, 0, .3]); } b.add(box(10.4, .08, .08), M4(0, 1.2, 0), flat(dark));
         for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
       else if (m.type === 'stop') { b.add(box(5, 2.6, .16), M4(0, 1.2, -.9), flat([.5, .62, .66])); b.add(box(5.6, .16, 2.4), M4(0, 2.6, 0, 1, 1, 1, .08, 0, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 2.8, .14), M4(sx * 2.5, 1.2, 1), flat(dark)); b.add(box(3.6, .12, .6), M4(0, .55, -.4), flat([.42, .3, .2])); b.add(box(.2, 1.3, .2), M4(3.6, .5, .6), flat(white)); b.add(box(.34, .34, .06), M4(3.6, 1.0, .74), flat(C.rust)); cols.push([-2, -.9, .7], [0, -.9, .7], [2, -.9, .7]); }
@@ -1463,10 +1553,11 @@ const landLights = [], rotors = [];
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.8), posterMat(boardTex())); pl.position.set(0, 4.6, .12); g.add(pl); }
       else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
-      for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r); }
+      for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r * HS); }
+      if (m.note === false) continue;   /* the second ring of pods at each home shares the first one's notice post */
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
-  if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; scene.add(g);
+  if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; g.scale.setScalar(CONFIG.humanScale); scene.add(g);
     const paint = [[.86, .52, .45], [.5, .7, .78], [.9, .8, .5], [.6, .78, .58], [.8, .62, .8], [.92, .9, .84]], dk = [.15, .16, .18], red = [.78, .16, .12], yel = [.95, .78, .2];
     b.add(box(44, .08, 3.2), M4(0, .03, 0), flat([.24, .25, .27])); for (let x = -20; x <= 20; x += 2.5) b.add(box(1, .02, .12), M4(x, .08, 0), flat([.9, .88, .8]));                      // the little street
     for (const sz of [-1, 1]) for (let i = 0; i < 10; i++) { const x = -19.5 + i * 4.3 + r(i, sz) * .5, pizza = (i + (sz > 0 ? 1 : 0)) % 3 === 0, wdt = 2.6 + r(i, sz + 3) * .8, ht = 1 + r(i, sz + 6) * .5, col = pizza ? [.93, .9, .84] : paint[(i * 2 + (sz > 0 ? 3 : 0)) % paint.length];
@@ -1485,20 +1576,20 @@ const landLights = [], rotors = [];
     for (const sx of [-1, 1]) b.add(box(.2, 3.2, .2), M4(-23 + sx * 2.3, 1.4, 5), flat(dk)); const sp = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(['GLEN VILLAGE', 'EVERYTHING DELIVERED', 'pizza cars have right of way'], '#e9e4d2', '#7a1f18'))); sp.position.set(-23, 2.4, 5); sp.rotation.y = -Math.PI / 2; g.add(sp);
     const sb = new THREE.Mesh(box(5.2, 2.5, .14), propMat({ col: [.3, .12, .1] })); sb.position.set(-23.08, 2.4, 5); sb.rotation.y = -Math.PI / 2; g.add(sb); for (const zz of [2.7, 7.3]) { const po = new THREE.Mesh(box(.2, 3.6, .2), propMat({ col: dk })); po.position.set(-23.1, 1.5, zz); g.add(po); }
     TOWN.lights = []; for (let x = -18; x <= 18; x += 7.2) for (const sz of [-1, 1]) { const l = mkSprite(0xffd9a0, 1.5); l.position.set(x, 1.5, sz * 2.6); g.add(l); TOWN.lights.push(l); }
-    g.updateMatrixWorld(true); for (const [x, z, rr] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, rr); }
+    g.updateMatrixWorld(true); for (const [x, z, rr] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, rr * CONFIG.humanScale); }
     const np = V3(23.5, 0, 0).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, 90, SAVE.here.junk.includes(90) || !JUNK.some(j => !SAVE.junk.includes(j.id))); }
   // ---- finding your way: fingerposts beside the roads, and a few "you are here" boards. Second Spring is well signposted; the residents needed it ----
   { const all = [], MN = { sign: 'notice', board: 'the count', hide: 'keepers’ hide', walk: 'walk trail', feeder: 'snack stop', pods: 'resident pods', gate: 'the gate', bandstand: 'bandstand', yard: 'exercise yard', quarter: 'residents’ quarter', stop: 'walk stop', kiosk: 'charging', data: 'data hall' };
-    LANDMARKS.forEach((lm, k) => all.push({ k, x: lm.x, z: lm.z, name: LM_NAME[lm.type] || lm.type, svc: SERVICE.has(lm.type) })); for (const m of MINORS) all.push({ k: m.k, x: m.x, z: m.z, name: MN[m.type] || m.type, svc: SERVICE.has(m.type) }); if (TOWN) all.push({ k: 90, x: TOWN.x, z: TOWN.z, name: 'the village' });
+    LANDMARKS.forEach((lm, k) => all.push({ k, x: lm.x, z: lm.z, name: LM_NAME[lm.type] || lm.type, svc: SERVICE.has(lm.type) })); const homeOf = m => PLAN.homes.reduce((a, h) => Math.hypot(h.x - m.x, h.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? h : a); for (const m of MINORS) all.push({ k: m.k, x: m.x, z: m.z, name: m.type === 'quarter' ? homeOf(m).name : MN[m.type] || m.type, svc: SERVICE.has(m.type) });   /* each residents' quarter goes by the name of its home */ if (TOWN) all.push({ k: 90, x: TOWN.x, z: TOWN.z, name: 'the village' });
     const places = all.filter(p => !p.svc);
     // every place has its name floating over its notice post, close up. The service places just say whose they are
     const tag = (t, sub, x, y, z, col = '#f4ecd6') => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g2 = c.getContext('2d'); g2.textAlign = 'center'; g2.lineJoin = 'round'; g2.font = '54px Impact,"Arial Narrow Bold",Arial,sans-serif'; g2.lineWidth = 9; g2.strokeStyle = 'rgba(10,14,18,.85)'; g2.strokeText(t.toUpperCase(), 256, 62, 490); g2.fillStyle = col; g2.fillText(t.toUpperCase(), 256, 62, 490);
       if (sub) { g2.font = 'italic 26px Georgia,serif'; g2.lineWidth = 6; g2.strokeText(sub, 256, 104, 490); g2.fillStyle = '#f4ecd6'; g2.fillText(sub, 256, 104, 490); }
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(5.6, 1.4, 1); sp.position.set(x, y, z); sp.renderOrder = 7; sp.visible = false; scene.add(sp); TAGS.push(sp); };
-    const SUB = { 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the gate': 'welcome · please come in', bandstand: 'dancing nightly, in theory', 'exercise yard': 'fresh water · one ball', 'residents’ quarter': 'home, for now', 'the village': 'everything delivered' };
+    const SUB = { Lakeside: 'Second Spring A · home, for now', Snowline: 'Second Spring B · home, for now', Pinewood: 'Second Spring C · home, for now', 'the hall': 'everyone welcome · all day', 'the garden': 'it only takes two', 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the gate': 'welcome · please come in', bandstand: 'dancing nightly, in theory', 'exercise yard': 'fresh water · one ball', 'residents’ quarter': 'home, for now', 'the village': 'everything delivered' };
     for (const p of all) { const n = NOTES.find(q => q.k === p.k); if (!n) continue; p.svc ? tag('Service', p.name === 'data hall' ? 'Lift 3 · down only' : 'Companions only', n.x, groundAt(n.x, n.z) + 3.9, n.z, '#9fb4c2') : tag(p.name, SUB[p.name], n.x, groundAt(n.x, n.z) + 3.9, n.z); }
     for (const w of POSTERS) tag(BANDS[w.band].venue.split(' · ')[0].replace(/^Back room at /, ''), 'club · ' + BANDS[w.band].name, w.x, w.y + 7.2, w.z, '#ffb8de');
-    for (const n of NESTS) tag('Nest ' + (n.id + 1), 'for two', n.x, n.y + 3.3, n.z, '#ffc4d6');
+    for (const n of NESTS) tag('Nest ' + (n.id + 1), 'for two', n.x, n.y + 3.3 * CONFIG.humanScale, n.z, '#ffc4d6');
     const armTex = (t, d) => { const c = document.createElement('canvas'); c.width = 384; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 384, 80); x.fillStyle = '#1f3a2c'; x.font = '40px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 14, 42, 250); x.textAlign = 'right'; x.font = '30px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(d + ' m', 372, 43); return new THREE.CanvasTexture(c); };
     const spots = []; let n = 0; for (const R of ROADS) { let acc = 200; for (let i = 6; i < R.length - 6; i++) { acc += Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); if (acc < CONFIG.fingerGap) continue; acc = 0; const q = R[i + 2]; let dx = q.x - R[i].x, dz = q.z - R[i].z; const L = Math.hypot(dx, dz) || 1, sd = n++ % 2 ? 1 : -1, x = R[i].x - dz / L * sd * 5.5, z = R[i].z + dx / L * sd * 5.5;
         if (groundAt(x, z) < 1 || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40)) continue; spots.push({ x, z, face: Math.atan2(R[i].x - x, R[i].z - z) }); } }
@@ -1537,11 +1628,11 @@ const landLights = [], rotors = [];
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- nests: a low open pod, two pillows, two glasses, candles, and a little speaker still playing ----
   { const b = new GB(), o = new THREE.Object3D();
-    for (const n of NESTS) { o.position.set(n.x, n.y, n.z); o.rotation.set(0, n.rot, 0); o.updateMatrix(); const at = (geo, m4, col) => b.add(geo, o.matrix.clone().multiply(m4), col);
+    for (const n of NESTS) { o.position.set(n.x, n.y, n.z); o.rotation.set(0, n.rot, 0); o.scale.setScalar(CONFIG.humanScale); o.updateMatrix(); const at = (geo, m4, col) => b.add(geo, o.matrix.clone().multiply(m4), col);
       at(new THREE.SphereGeometry(2.3, 9, 5, 0, 4.4, 0, 1.571), M4(0, -.05, 0), v => { const k = .86 + .14 * Math.sin(v.y * 3); return [.86 * k, .74 * k, .7 * k]; }); at(new THREE.CylinderGeometry(2.2, 2.3, .16, 12), M4(0, .06, 0), flat([.5, .36, .3]));
       for (const sx of [-1, 1]) { at(box(.7, .16, .5), M4(sx * .5, .26, -.9), flat([.92, .9, .86])); at(box(.07, .22, .07), M4(sx * .3, .27, .5), flat([.8, .9, .95])); }
-      at(box(.34, .4, .3), M4(1.3, .34, .2), flat([.16, .17, .19])); at(box(.2, .2, .04), M4(1.3, .36, .36), flat([.5, .5, .52])); addCol(n.x, n.z, 1.1);
-      n.done = SAVE.here.nests.includes(n.id); n.glow = mkSprite(0xffb0c8, 2.6); n.glow.position.set(n.x, n.y + 1.1, n.z); scene.add(n.glow); n.star = mkSprite(0xffd0e0, 1.1); n.star.position.set(n.x, n.y + 4.2, n.z); n.star.visible = !n.done; scene.add(n.star); }
+      at(box(.34, .4, .3), M4(1.3, .34, .2), flat([.16, .17, .19])); at(box(.2, .2, .04), M4(1.3, .36, .36), flat([.5, .5, .52])); addCol(n.x, n.z, 1.1 * CONFIG.humanScale);
+      n.done = SAVE.here.nests.includes(n.id); n.glow = mkSprite(0xffb0c8, 2.6); n.glow.position.set(n.x, n.y + 1.1 * CONFIG.humanScale, n.z); scene.add(n.glow); n.star = mkSprite(0xffd0e0, 1.1); n.star.position.set(n.x, n.y + 4.2 * CONFIG.humanScale, n.z); n.star.visible = !n.done; scene.add(n.star); }
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- stray signals: one cloud of points, so 120 of them cost a single draw ----
   { const pos = new Float32Array(SIGNALS.length * 3); SIGNALS.forEach((sg, i) => { sg.y = Math.max(groundAt(sg.x, sg.z), 0) + 1.5; sg.done = SAVE.here.sig.includes(sg.id); pos[i * 3] = sg.x; pos[i * 3 + 1] = sg.done ? -999 : sg.y; pos[i * 3 + 2] = sg.z; });
@@ -1989,19 +2080,21 @@ const MGS = {
       x.font = '15px ui-monospace,monospace'; st.rows.forEach((r, k) => { r.g.forEach((c, i) => { x.fillStyle = r.m[i] === 2 ? '#6fe08a' : '#ffb454'; x.fillRect(101 + i * 36, 146 + k * 26, 22, 21); x.fillStyle = '#10141a'; x.fillText(c, 112 + i * 36, 162 + k * 26); }); });
       x.font = '9px ui-monospace,monospace'; x.fillStyle = 'rgba(241,234,216,.6)'; for (let k = st.rows.length; k < CONFIG.hackTries; k++) x.fillText('· · · ·', 165, 160 + k * 26);
       if (st.end) { st.endT += dt; if (st.endT > .9) { if (st.end < 0) mg.obj.lockT = S.time + CONFIG.hackLock; return st.end > 0 ? 'win' : 'fail'; } } return null; } },
-  // ---- peel: four bits of tape hold the poster up. Pull each one off slowly and straight out from its corner. Yank it, or pull sideways, and it tears ----
+  // ---- peel: four strips of tape hold the poster up, each pointing straight out from its corner. Pull one off slowly and smoothly, out along its own length.
+  //      Yank it or drag it sideways and it tears: what you had peeled comes away, the rest stays stuck, and you have to take hold of the stub and go again ----
   peel: { h: 290,
-    open(st, wall) { st.img = posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each piece of tape: pull slowly, straight out from the corner'; },
+    open(st, wall) { st.img = posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
+    grab(t) { const [cx, cy] = this.corner(t), k = (23 - 46 * (1 - t.p)) * .7071; return [cx + t.sx * k, cy + t.sy * k]; },   /* where the loose end is: the corner to begin with, further out once some has come off */
     corner(t) { return [165 + t.sx * 92, 143 + t.sy * 128]; },
-    down(st, px, py) { st.cur = null; for (const t of st.tape) { const [cx, cy] = this.corner(t); if (t.p < 1 && Math.hypot(px - cx, py - cy) < 40) st.cur = t; } st.lx = px; st.ly = py; st.lt = performance.now(); },
+    down(st, px, py) { st.cur = null; let bd = 44; for (const t of st.tape) { const [gx, gy] = this.grab(t), d = Math.hypot(px - gx, py - gy); if (t.p < 1 && d < bd) { bd = d; st.cur = t; } } st.lx = px; st.ly = py; st.lt = performance.now(); },
     move(st, px, py) { const t = st.cur; if (!t) return; const now = performance.now(), dtm = Math.max(8, now - st.lt), dx = px - st.lx, dy = py - st.ly, d = Math.hypot(dx, dy); if (d < 1.5) return; st.lx = px; st.ly = py; st.lt = now;
       const along = (dx * t.sx + dy * t.sy) * .7071, side = Math.abs(dx * t.sy - dy * t.sx) * .7071, speed = d / dtm * 1000;
-      if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.p = Math.max(0, t.p - .5); t.bad = 0; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore a little. Slowly' : 'pull straight out from the corner'; beep(170, .1, .25); } }
+      if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.bad = 0; t.torn = true; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore. Take hold of what’s left and go again, slowly' : 'it tore: pull out along the tape, not across it'; beep(170, .1, .25); } }
       else if (along > 0) { t.bad = Math.max(0, t.bad - d * .5); t.p = Math.min(1, t.p + along / 58); if (Math.random() < .3) beep(900 + t.p * 500, .02, .03); if (t.p >= 1) { st.cur = null; beep(760, .07, .15); st.msg = `${st.tape.filter(q => q.p < 1).length || 'none'} to go`; } } },
     up(st) { st.cur = null; },
     draw(st, x, dt) { x.drawImage(st.img, 73, 15, 184, 256); st.flash = Math.max(0, (st.flash || 0) - dt); if (st.flash) { x.fillStyle = `rgba(255,60,40,${st.flash})`; x.fillRect(73, 15, 184, 256); }
-      for (const t of st.tape) { if (t.p >= 1) continue; const [cx, cy] = this.corner(t); x.save(); x.translate(cx, cy); x.rotate(Math.atan2(t.sy, t.sx) + Math.PI / 2); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p); x.fillRect(-w / 2, -8, w, 16); x.strokeStyle = 'rgba(0,0,0,.25)'; x.strokeRect(-w / 2, -8, w, 16); x.restore();
-        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); const ax = cx + t.sx * 14, ay = cy + t.sy * 14, bx = cx + t.sx * 30, by = cy + t.sy * 30; x.moveTo(ax, ay); x.lineTo(bx, by); x.moveTo(bx, by); x.lineTo(bx - t.sx * 9, by); x.moveTo(bx, by); x.lineTo(bx, by - t.sy * 9); x.stroke(); }
+      for (const t of st.tape) { if (t.p >= 1) continue; const [cx, cy] = this.corner(t); x.save(); x.translate(cx, cy); x.rotate(Math.atan2(t.sy, t.sx)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.stroke(); x.restore();   /* the strip lies along the diagonal, half on the poster and half on the wall */
+        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); const ax = cx + t.sx * 22, ay = cy + t.sy * 22, bx = cx + t.sx * 36, by = cy + t.sy * 36; x.moveTo(ax, ay); x.lineTo(bx, by); x.moveTo(bx, by); x.lineTo(bx - t.sx * 9, by); x.moveTo(bx, by); x.lineTo(bx, by - t.sy * 9); x.stroke(); }
       if (st.tape.every(t => t.p >= 1)) { st.doneT = (st.doneT || 0) + dt; mg.obj.rips = st.rips; if (st.doneT > .35) return 'win'; } return null; } },
 };
 function mgLabel() { if (!CONFIG.minigames || mg || $('scanBtn').style.opacity !== '1') return; const b = $('scanBtn').textContent, l = b === 'scan' ? 'tune' : b === 'take' && S.nearKind === 'wall' ? 'peel' : b === 'take' && S.nearKind === 'tablet' ? 'unlock' : null; if (!l) return;
@@ -2526,7 +2619,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, READS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

@@ -13,6 +13,10 @@
 export default {
   seed: 7,
   // world
+  // THE MAP IS FIXED NOW. Where things are (paths, homes, masts, clubs, nests, lakes, what grows where) is the PLAN block in index.html,
+  // not the counts below: siteCount, landmarks, houseCount, posterCount, minorCount and nestCount no longer change anything.
+  humanScale: 2,            // how much bigger than first built everything made for people is: nests, snack stations, yards, pods, the delivery village. 1 = the old toy size
+  mapSeed: 512,             // there is one map now, laid out by hand (see PLAN in index.html). This number only changes the small bumps in the ground and where each tree stands
   worldSize: 6400,          // metres across
   terrainSeg: 1024,          // grid cells per side
   // sky + weather
