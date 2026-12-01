@@ -256,7 +256,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.43.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.43.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1997,7 +1997,9 @@ hold($('mnow'), openMediaNow);
    Until FEEDBACK_FORM is filled in, notes are kept on this device and sent the next time the game opens with it set.
    To set it up: make a Google Form with five questions (Feedback, Version, Where, Log, Shot), use "Get pre-filled link",
    and copy the form's /formResponse address and each question's entry.N number in below. */
-const FEEDBACK_FORM = { action: '', fields: { text: '', version: '', where: '', log: '', shot: '' } };
+// The form is "Feedback: Welcome to Second Spring" on Joe's Google account (set up 2026-11-30). Every Send is posted there at once, as its own row.
+const FEEDBACK_FORM = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSecWRWrOkKc-1VuEIDp5VinQnNRxRAxUrTP0tt87XLolorWzQ/formResponse',
+  fields: { text: 'entry.536535703', version: 'entry.1327369349', where: 'entry.61140878', log: 'entry.1646145980', shot: 'entry.299455918' } };
 const FB_KEY = 'beacon.feedback'; let fbShot = '', fbPaused = false; fbClock = () => S.time;
 function fbWhere() { const P = S.pos; let near = '', nd = 400; const see = (x, z, n) => { const d = Math.hypot(x - P.x, z - P.z); if (d < nd) { nd = d; near = n; } };
   for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, l.type); for (const m of MINORS) see(m.x, m.z, m.type); see(START.x, START.z, 'arrival gate');
