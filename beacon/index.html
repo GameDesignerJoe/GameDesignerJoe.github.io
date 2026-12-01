@@ -141,6 +141,13 @@
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #mnow{font-size:15px;line-height:1;padding:4px 10px 5px!important}
+  #fbb i{font-style:normal} #fbb b{display:none;font-weight:normal;font-size:15px;line-height:1} body.tall #fbb i{display:none} body.tall #fbb b{display:inline}
+  #fb{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.72);padding:16px}
+  #fb .fbc{width:min(92vw,520px);background:#11181d;border:1px solid rgba(241,234,216,.35);padding:18px 18px 14px;color:#f1ead8}
+  #fb h3{margin:0 0 12px;font:inherit;text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:#ffb454}
+  #fb textarea{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;min-height:92px;background:#0a0f13;color:#f1ead8;border:1px solid rgba(241,234,216,.3);border-radius:2px;padding:10px;font:16px/1.4 Georgia,serif;outline:none}
+  #fb .fbr{display:flex;align-items:center;gap:10px;margin-top:12px;text-transform:uppercase;letter-spacing:.2em;font-size:11px} #fbn{flex:1;text-transform:none;letter-spacing:0;font:italic 14px Georgia,serif;color:#cfc7ae}
+  #fb u{text-decoration:none;cursor:pointer;padding:9px 14px;border:1px solid rgba(241,234,216,.35);border-radius:2px} #fbs{background:#ffb454;color:#1a1408;border-color:#ffb454!important}
   #pbtn{font-weight:700;letter-spacing:.1em;padding:5px 11px!important}
   /* phone held upright (body.tall) */
   body.tall #gl2{left:50%!important;bottom:16%} body.tall #gr2{left:50%!important;bottom:auto;top:22%}   /* the hint rings stack the way the touch zones do: move below, look above */
@@ -165,7 +172,8 @@
 
 <div class="hud" id="tl"><b>Beacon</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
-<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="mnow">&#9834;</span><span id="pbtn">II</span></div>
+<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb"><i>feedback</i><b>&#9998;</b></span><span id="mnow">&#9834;</span><span id="pbtn">II</span></div>
+<div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
@@ -248,7 +256,9 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.42.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.43.0';   // bump on every push: middle number for a new build, last number for a small fix
+const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
+function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -1720,7 +1730,7 @@ PIPS.signals = { label: 'Signals', col: '#9fe8ff', text: true, n: () => [SAVE.he
 PIPS.nests = { label: 'Nests', col: '#ffb0c8', text: true, n: () => [SAVE.here.nests.length, NESTS.length] };
 const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'nests', 'signals'];
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
-function showPip(kind) { S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
+function showPip(kind) { fbLog('collected: ' + kind); S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
 function cyclePips() { S.pipCycle = S.time; S.stillDone = true; }
 function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0;
   if (S.started && !S.cine && !S.over && S.drop <= 0) {
@@ -1974,6 +1984,42 @@ function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null
   openMediaNow(); renderMedia(); }
 function openMediaNow() { if (!S.started || S.over || S.cine) return; if (!S.paused) { pause(true); S.mediaDirect = true; } toggleMedia(true); }
 hold($('mnow'), openMediaNow);
+
+/* ---------- feedback ----------
+   The "feedback" button (top right) opens a box to write in. Send posts it to a Google Form, whose answers land in a
+   Google Sheet that can be read and summed up later. With each note goes where it was written from:
+     version   the build
+     where     position, the nearest named place, what has been collected, time of day, phone or keyboard, frame rate
+     log       the last few dozen things that happened, in plain words
+     shot      a small JPEG of the view the moment the button was pressed (never the box itself), as base64 text
+   It is sent blind (a form accepts a post from any page but does not answer), so the box just says thank you.
+   Until FEEDBACK_FORM is filled in, notes are kept on this device and sent the next time the game opens with it set.
+   To set it up: make a Google Form with five questions (Feedback, Version, Where, Log, Shot), use "Get pre-filled link",
+   and copy the form's /formResponse address and each question's entry.N number in below. */
+const FEEDBACK_FORM = { action: '', fields: { text: '', version: '', where: '', log: '', shot: '' } };
+const FB_KEY = 'beacon.feedback'; let fbShot = '', fbPaused = false; fbClock = () => S.time;
+function fbWhere() { const P = S.pos; let near = '', nd = 400; const see = (x, z, n) => { const d = Math.hypot(x - P.x, z - P.z); if (d < nd) { nd = d; near = n; } };
+  for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, l.type); for (const m of MINORS) see(m.x, m.z, m.type); see(START.x, START.z, 'arrival gate');
+  return [`at x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)}${near ? ` (${Math.round(nd)} m from ${near})` : ''}`, `country: ${BIOK[clamp(Math.round((P.z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((P.x + W / 2) / (CELL * BG)), 0, BM - 1)]}`,
+    Object.entries(PIPS).map(([k, v]) => { const [a, b] = v.n(); return `${k} ${a}/${b}`; }).join(' '), `hour ${S.hour.toFixed(1)} played ${Math.round(S.time / 60)} min${S.started ? '' : ' (title screen)'}${S.mg ? ' in mini-game ' + S.mg : ''}`,
+    `${innerWidth}x${innerHeight} ${innerWidth > innerHeight ? 'landscape' : 'portrait'} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · fps ${FPS.v}`].join(' | '); }
+function fbSnap() { const cv = $('gl'); try { for (const [w, q] of [[320, .7], [280, .6], [240, .5], [200, .45], [160, .4]]) { const k = Math.min(1, w / Math.max(cv.width, cv.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cv.width * k)); c.height = Math.max(1, Math.round(cv.height * k));
+      c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); const b = c.toDataURL('image/jpeg', q).split(',')[1] || ''; if (b.length <= 40000) return b; } } catch (e) {} return ''; }
+const fbSet = () => !!(FEEDBACK_FORM.action && FEEDBACK_FORM.fields.text);
+function fbPost(item) { if (!fbSet()) return false; const f = FEEDBACK_FORM.fields, body = new URLSearchParams(); body.set(f.text, item.text); for (const k of ['version', 'where', 'log', 'shot']) if (f[k] && item[k]) body.set(f[k], item[k]); fetch(FEEDBACK_FORM.action, { method: 'POST', mode: 'no-cors', body }).catch(() => {}); return true; }
+const fbKept = () => { try { return JSON.parse(localStorage.getItem(FB_KEY) || '[]'); } catch (e) { return []; } }, fbKeep = l => { try { l.length ? localStorage.setItem(FB_KEY, JSON.stringify(l.slice(-20))) : localStorage.removeItem(FB_KEY); } catch (e) {} };
+const fbGrow = () => { const t = $('fbt'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };                       // the box is as tall as what is in it: never a scrollbar, never a handle to drag
+function fbTake() { fbWant = false; fbShot = fbSnap(); fbPaused = S.started && !S.paused && !S.over; if (fbPaused) pause(true); $('fbn').textContent = ''; $('fb').style.display = 'flex'; fbGrow(); setTimeout(() => $('fbt').focus(), 60); }   /* the picture is taken first, straight after a frame is drawn: the view, not the box */
+function fbOpen() { if ($('fb').style.display === 'flex') return; fbWant = true; }
+function fbClose() { if ($('fb').style.display !== 'flex') return; $('fb').style.display = 'none'; $('fbt').blur(); if (fbPaused) { fbPaused = false; pause(false); } }
+function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta.focus(); return; } const item = { text, version: 'Beacon ' + VERSION, where: fbWhere(), log: fbEvents.join('\n').slice(-30000), shot: fbShot, at: new Date().toISOString() }, sent = fbPost(item); if (!sent) fbKeep(fbKept().concat([item]));
+  try { const old = JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); localStorage.setItem(FB_KEY + '.sent', JSON.stringify(old.concat([{ ...item, shot: '' }]).slice(-20))); } catch (e) {}
+  ta.value = ''; fbGrow(); $('fbn').textContent = sent ? 'Thank you. Sent.' : 'Thank you. Kept on this device until the form is set up.'; setTimeout(fbClose, 1600); }
+{ const box = $('fb'); for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup', 'wheel']) box.addEventListener(ev, e => e.stopPropagation());   // nothing typed or tapped in the box reaches the game behind it
+  box.addEventListener('pointerdown', e => { if (e.target === box) fbClose(); }); $('fbt').addEventListener('input', fbGrow); $('fbt').addEventListener('keydown', e => { if (e.code === 'Escape') fbClose(); });
+  hold($('fbb'), fbOpen); for (const [id, f] of [['fbx', fbClose], ['fbs', fbSend]]) { $(id).addEventListener('click', f); $(id).addEventListener('touchend', e => { e.preventDefault(); f(); }); }
+  if (fbSet()) { const k = fbKept(); if (k.length) { k.forEach(fbPost); fbKeep([]); } } }
+
 hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
 hold($('pin'), () => pinZoom(true));
 { const el = $('pinbig'); let g = null;   // g: the gesture in progress
@@ -2073,8 +2119,8 @@ const mgEl = $('mg'), mgC = $('mgc'), MGW = 330;
 function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone === obj) { S.mgDone = null; return true; }
   S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
   if (!mg) mgOpen(kind, obj); return false; }
-function mgOpen(kind, obj) { const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.width = MGW * 2; mgC.height = G.h * 2; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
-function mgClose(win) { const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
+function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.width = MGW * 2; mgC.height = G.h * 2; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
+function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
   const x = mgC.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
   if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
@@ -2583,7 +2629,7 @@ function frame(now) {
   requestAnimationFrame(frame); resize();
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
-  if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
+  if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
@@ -2620,7 +2666,7 @@ function frame(now) {
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   mgLabel();
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); if (fbWant) fbTake();
 }
 requestAnimationFrame(frame);
 
@@ -2653,7 +2699,7 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, READS, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-30",
-   "commits": 78,
+   "commits": 79,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.42.0: The Kiss is remade in Blender (beacon/assets/kiss.glb): two faceted stone figures kissing, 20 m tall, the first Blender asset in the world; MUSE-8 from Blender is on Debug → Drone. Next: Joe plays the Flower map and reports on feel, sight lines and frame rate. Then: design the three homes properly, the Blender scenery assets (pine, birch, pod, nest, snack stop), a name.",
+   "left": "v0.43.0: Feedback button added (top right), sending to a Google Form like The Maze and Not All Will Survive. Not connected yet: Joe to make the form and send the pre-filled link. v0.42.0: The Kiss is remade in Blender (beacon/assets/kiss.glb): two faceted stone figures kissing, 20 m tall, the first Blender asset in the world; MUSE-8 from Blender is on Debug → Drone. Next: Joe plays the Flower map and reports on feel, sight lines and frame rate. Then: design the three homes properly, the Blender scenery assets (pine, birch, pod, nest, snack stop), a name.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3139,6 +3139,10 @@
     },
     {
      "t": "Play the fixed map start to finish and report on feel, sight lines and frame rate",
+     "done": false
+    },
+    {
+     "t": "Connect the Feedback button to its Google Form (make the form, paste the pre-filled link)",
      "done": false
     }
    ],
