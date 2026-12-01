@@ -299,7 +299,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.49.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.49.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1125,12 +1125,16 @@ const jitter = (geo, a) => { const P = geo.attributes.position, seen = new Map()
   for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(3)},${P.getY(i).toFixed(3)},${P.getZ(i).toFixed(3)}`;
     if (!seen.has(k)) seen.set(k, 1 + (rnd() - .5) * a); const s = seen.get(k); P.setXYZ(i, P.getX(i) * s, P.getY(i) * s, P.getZ(i) * s); } return geo; };
 
-const broadleafGeo = (() => { const b = new GB(), C = V3(0, 6.6, 0);
+// broadleaf: a cluster of separate squashed lumps, each with its own green and its own lighting centre, so the crown
+// reads as a faceted cluster instead of one blob. NOTE: exactly five jittered Ico(1,1) lumps — jitter() draws rnd()
+// per vertex, and the map's whole random sequence (where every tree stands) depends on that count not changing.
+const LEAF_LUMPS = [[0, 7.5, 0, 2.7, 1], [2.25, 6.3, .7, 2.0, 1.12], [-2.15, 6.5, -.9, 2.05, .84], [.4, 6.1, -2.25, 1.75, .95], [-.3, 9.4, .4, 1.55, 1.2]];
+const leafCol = m => v => { const t = smooth(4.2, 10.5, v.y); return [lerp(.14, .30, t) * m, lerp(.27, .45, t) * m, lerp(.07, .12, t) * m]; };
+const broadleafGeo = (() => { const b = new GB();
   b.add(new THREE.CylinderGeometry(.2, .42, 5.6, 7), M4(0, 2.8, 0), () => [.27, .2, .14]);
-  for (const [x, y, z, r] of [[0, 7.3, 0, 3.0], [1.9, 6.1, .6, 2.2], [-1.7, 6.3, -.9, 2.3], [.3, 6.0, -1.9, 2.0], [-.3, 8.7, .5, 1.9]])
-    b.add(jitter(new THREE.IcosahedronGeometry(1, 1), .3), M4(x, y - .5, z, r * 1.08, r * 1.02, r * 1.08),
-      v => { const t = smooth(4.2, 10, v.y); return [lerp(.15, .32, t), lerp(.29, .47, t), lerp(.07, .13, t)]; },
-      v => smooth(3, 10, v.y) * .55, (v, n) => n.lerp(v.clone().sub(C).normalize(), .6).normalize());
+  for (const [x, y, z, r, m] of LEAF_LUMPS) { const C = V3(x, y - .5, z);
+    b.add(jitter(new THREE.IcosahedronGeometry(1, 1), .3), M4(x, y - .5, z, r * 1.12, r * .88, r * 1.06),
+      leafCol(m), v => smooth(3, 10, v.y) * .55, (v, n) => n.lerp(v.clone().sub(C).normalize(), .32).normalize()); }
   return b.build(); })();
 const coniferGeo = (() => { const b = new GB();
   b.add(new THREE.CylinderGeometry(.14, .36, 6, 6), M4(0, 3, 0), () => [.24, .17, .13]);
@@ -1140,12 +1144,11 @@ const coniferGeo = (() => { const b = new GB();
       v => smooth(2, 15, v.y) * .4);
   return b.build(); })();
 // the same two trees with far fewer triangles, for forests a few hundred metres off (no rnd() in here: the map must not change)
-const broadleafLow = (() => { const b = new GB(), C = V3(0, 6.6, 0);
+const broadleafLow = (() => { const b = new GB();
   b.add(new THREE.CylinderGeometry(.2, .42, 5.6, 4), M4(0, 2.8, 0), () => [.27, .2, .14]);
-  for (const [x, y, z, r] of [[0, 7.3, 0, 3.0], [1.9, 6.1, .6, 2.2], [-1.7, 6.3, -.9, 2.3], [.3, 6.0, -1.9, 2.0], [-.3, 8.7, .5, 1.9]])
-    b.add(new THREE.IcosahedronGeometry(1, 0), M4(x, y - .5, z, r * 1.12, r * 1.06, r * 1.12),
-      v => { const t = smooth(4.2, 10, v.y); return [lerp(.15, .32, t), lerp(.29, .47, t), lerp(.07, .13, t)]; },
-      v => smooth(3, 10, v.y) * .55, (v, n) => n.lerp(v.clone().sub(C).normalize(), .6).normalize());
+  for (const [x, y, z, r, m] of LEAF_LUMPS) { const C = V3(x, y - .5, z);
+    b.add(new THREE.IcosahedronGeometry(1, 0), M4(x, y - .5, z, r * 1.17, r * .92, r * 1.11),
+      leafCol(m), v => smooth(3, 10, v.y) * .55, (v, n) => n.lerp(v.clone().sub(C).normalize(), .32).normalize()); }
   return b.build(); })();
 const coniferLow = (() => { const b = new GB();
   b.add(new THREE.CylinderGeometry(.14, .36, 6, 3), M4(0, 3, 0), () => [.24, .17, .13]);
