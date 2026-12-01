@@ -84,6 +84,7 @@ export default {
   mist: .011, mistTop: 60,  // valley mist at dawn, dusk and night: how thick, and the height in metres it thins out by
   shafts: 1, shaftGrid: 12,   // shafts of light in the woods: how bright, and how many squares across the patch of them round the camera is (0 = none)
   moteCount: 520,           // specks of pollen drifting round the camera
+  liftSecs: 3.2, tranceVol: .22,   // the lift in a Companions' blind: seconds to the top. And how loud their trance is up there (0 = silent)
   arrivalSecs: 50, arrivalVol: .2,   // the soft music when he first lands: how long, how loud (0 seconds = none)
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks
   signalBoost: 2.4, signalBoostSecs: 2.2,   // each stray signal makes him this many times faster for this many seconds (a whole line: nearly twice as long)

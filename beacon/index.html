@@ -264,7 +264,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.46.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.47.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -744,7 +744,10 @@ const addCol = (x, z, r) => { const k = Math.floor(x / CG) + ',' + Math.floor(z 
 // things low enough to ride over: they lift the ground under him, so he bumps up and drops off the far side
 const BUMP = new Map();
 const addBump = (x, z, r, top) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (BUMP.get(k) || BUMP.set(k, []).get(k)).push(x, z, r, top); };
+// the Companions' blinds: a floor up in the air, and a lift pad that carries him up to it. Both only hold him up if he is already at their height: from below they are just overhead
+const DECKS = [];
 function floorAt(x, z) { let h = Math.max(groundAt(x, z), 0); const cx = Math.floor(x / CG), cz = Math.floor(z / CG);
+  for (const D of DECKS) { if (Math.abs(x - D.x) > 16 || Math.abs(z - D.z) > 16) continue; const py = S.pos.y, ly = lerp(D.y0, D.y1, D.t); if (D.onLift(x, z)) { if (py > ly - 1.7) h = Math.max(h, ly); } else if (D.onDeck(x, z) && py > D.y1 - 1.7) h = Math.max(h, D.y1); }
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = BUMP.get((cx + a) + ',' + (cz + b)); if (!L) continue;
     for (let i = 0; i < L.length; i += 4) { const d2 = ((x - L[i]) ** 2 + (z - L[i + 1]) ** 2) / (L[i + 2] * L[i + 2]); if (d2 < 1) h = Math.max(h, groundAt(L[i], L[i + 1]) + (L[i + 3] - groundAt(L[i], L[i + 1])) * Math.sqrt(1 - d2)); } }
   return h; }
@@ -1078,7 +1081,7 @@ const coniferLow = (() => { const b = new GB();
 const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
   v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
 
-const cullList = []; let TREES = [], SHAFTS = null;
+const cullList = []; let TREES = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
   const buckets = new Map();
   for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
@@ -1582,16 +1585,32 @@ const landLights = [], rotors = [];
     w.glow = mkSprite(0xff8fd0, 1.6); w.glow.position.set(-1.3, 4.7, .6); w.glow.visible = !w.done; g.add(w.glow);
     g.updateMatrixWorld(true); for (let x = -5.2; x <= 4.4; x += 1.1) { const q = V3(x, 0, 0).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, .6); }
     const f = V3(-1.3, 0, 2.6).applyMatrix4(g.matrixWorld); w.fx = f.x; w.fz = f.z; }
-  const notePost = (x, z, k, taken) => {
-      const y = groundAt(x, z); if (y < 1) return;
+  // WHICH NOTE IS WHERE. Every note has a home that makes sense for it. Official ones (a programme, a rota, a plaque) are on a notice post at the place they are about.
+  // Personal ones (texts, a journal, a letter) are things somebody left behind: a phone or a notebook on a bench. Where a kind of place has several spots, the earlier
+  // parts of the story go nearest the gate and the later ones furthest out, and the last pieces are up in the hides and round the service side, where nobody is meant to look.
+  const NOTE_AT = { hall: ['hall'], garden: ['garden'], statue: ['journal1'], wheel: ['trail'], dish: ['texts'], cooling: ['lifts'], turbines: ['worry'], village: ['town'], gate: ['three'], board: ['consent'], bandstand: ['bandstand'],
+    quarter: ['doors', 'fridge', 'kid'], yard: ['yard', 'bell', 'day12'], feeder: ['snack', 'lost', 'lunch'], stop: ['trailrules', 'walks'], sign: ['ad', 'ledger1'], walk: ['school'], pods: ['ledger2'], data: ['engineer'], kiosk: ['meeting'],
+    hide: ['hide', 'somewhere', 'notice', 'journal2', 'note', 'memo'] };
+  NOTE_PLAN.clear(); { const spots = LANDMARKS.map((l, k) => ({ k, type: l.type, x: l.x, z: l.z })).concat(TOWN ? [{ k: 90, type: 'village', x: TOWN.x, z: TOWN.z }] : [], MINORS.filter(m => m.note !== false).map(m => ({ k: m.k, type: m.type, x: m.x, z: m.z })));
+    const by = {}; for (const sp of spots) (by[sp.type] = by[sp.type] || []).push(sp); const used = new Set();
+    for (const t in by) { by[t].sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)); by[t].forEach((sp, i) => { const id = (NOTE_AT[t] || [])[i]; if (id && JUNK.some(j => j.id === id)) { NOTE_PLAN.set(sp.k, id); used.add(id); } }); }
+    const rest = JUNK.filter(j => !used.has(j.id)); for (const sp of spots.filter(q => !NOTE_PLAN.has(q.k)).sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z))) { const j = rest.shift(); if (j) NOTE_PLAN.set(sp.k, j.id); } }
+  const notePost = (x, z, k, taken, yFix) => {
+      const y = yFix ?? groundAt(x, z); if (y < 1) return;
+      const J = JUNK.find(j => j.id === NOTE_PLAN.get(k)), left = J && /Text|Journal|Email|Letter|drawing|News|Flyer|card|fridge|stone|memo/i.test(J.kind) && !/Internal|Official|Government/i.test(J.kind);   // left behind by a person, not put up by the management
       const b = new GB(), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(START.x - x, START.z - z); scene.add(g);
-      b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
-      const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m);
-      const paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; paper.visible = !taken; g.add(paper);
-      const glow = mkSprite(0xb4ffcc, 8); glow.position.set(0, 2.7, .2); glow.visible = !taken; g.add(glow);
-      const halo = mkSprite(0x8effb0, 26); halo.position.set(0, 2.7, .2); halo.visible = !taken; g.add(halo);
+      let paper, gy = 2.7;
+      if (left) { const HS = CONFIG.humanScale; g.scale.setScalar(HS); gy = 1.2;                                                              // a bench, and on it the thing somebody put down and never came back for
+        b.add(box(1.8, .08, .5), M4(0, .5, 0), flat([.5, .36, .24])); b.add(box(1.8, .5, .07), M4(0, .82, -.24, 1, 1, 1, -.2), flat([.5, .36, .24])); for (const sx of [-1, 1]) { b.add(box(.08, .5, .46), M4(sx * .8, .25, 0), flat([.2, .2, .22])); b.add(box(.08, .6, .08), M4(sx * .8, .8, -.26, 1, 1, 1, -.2), flat([.2, .2, .22])); }
+        const kd = J.kind, geo = /Text/.test(kd) ? box(.09, .012, .17) : /Journal/.test(kd) ? box(.2, .035, .27) : /News/.test(kd) ? box(.42, .02, .3) : box(.24, .008, .32), colr = /Text/.test(kd) ? [.08, .09, .11] : /Journal/.test(kd) ? [.36, .2, .14] : [.88, .86, .78];
+        paper = new THREE.Mesh(geo, propMat({ col: colr })); paper.position.set(.3, .56, .04); paper.rotation.y = .5; if (/Text/.test(kd)) { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.075, .15).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9fd8ff })); scr.position.y = .008; paper.add(scr); } }
+      else { b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
+        paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; }
+      const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m); paper.visible = !taken; g.add(paper);
+      const glow = mkSprite(0xb4ffcc, 8); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
+      const halo = mkSprite(0x8effb0, 26); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);
       const ray = mkSprite(0x8effb0, 1); ray.scale.set(1.8, 44, 1); ray.position.set(0, 23, .2); halo.add(ray); ray.scale.set(1.8 / 26, 44 / 26, 1); ray.position.set(0, 20 / 26, 0); ray.material = halo.material;   // and a streak of light going up from it, which shows over walls and trees   // a lamp on the post, bright enough to spot from across a ruin
-      NOTES.push({ k, x, z, done: taken, paper, glow, halo }); addCol(x, z, .35); };
+      NOTES.push({ k, x, z, y: yFix, done: taken, paper, glow, halo }); if (yFix == null) addCol(x, z, .35); };
   // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id));
     LANDMARKS.forEach((lm, k) => { const taken = SAVE.here.junk.includes(k) || !any;
@@ -1630,8 +1649,17 @@ const landLights = [], rotors = [];
         b.add(box(.14, 3.4, .14), M4(0, 1.6, 4), flat(dark)); const l = mkSprite(0xffd9a0, 1.6); l.position.set(0, 3.5, 4); g.add(l); b.add(box(2, .5, .9), M4(3, .2, 3), flat([.92, .9, .86])); b.add(box(.6, .16, .5), M4(2.4, .52, 3), flat(white)); }   // and one bed, made, left outside to air
       else if (m.type === 'sign') { const msg = SIGNS[m.k % SIGNS.length]; for (const sx of [-1, 1]) b.add(box(.2, 3.4, .2), M4(sx * 2.3, 1.4, 0), flat([.3, .22, .15])); b.add(box(5.2, 2.5, .14), M4(0, 2.3, 0), flat([.2, .33, .25])); cols.push([-2.3, 0, .3], [2.3, 0, .3]);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(msg, '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 2.3, .09); g.add(pl); }
-      else if (m.type === 'hide') { for (const [x, z] of [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]]) { b.add(box(.18, 3.2, .18), M4(x, 1.3, z), flat([.3, .22, .15])); cols.push([x, z, .25]); } b.add(box(3.4, .16, 3), M4(0, 2.9, 0), flat([.36, .27, .18]));
-        b.add(box(3.4, .9, .12), M4(0, 3.4, 1.45), flat([.3, .36, .26])); b.add(box(3.4, .7, .12), M4(0, 4.75, 1.45), flat([.3, .36, .26])); b.add(box(3.4, 2.2, .12), M4(0, 4, -1.45), flat([.3, .36, .26])); for (const sx of [-1, 1]) b.add(box(.12, 2.2, 3), M4(sx * 1.65, 4, 0), flat([.3, .36, .26])); b.add(box(4, .14, 3.6), M4(0, 5.2, 0, 1, 1, 1, .1, 0, 0), flat([.2, .22, .2]));
+      else if (m.type === 'hide') { const wall = [.3, .36, .26], wood = [.3, .22, .15];   // a Companions' blind: a box on legs with a slit to watch through, and a lift at the back, because nothing that uses it has ever needed stairs
+        for (const [x, z] of [[-1.5, -1.3], [1.5, -1.3], [-1.5, 1.3], [1.5, 1.3]]) { b.add(box(.2, 3, .2), M4(x, 1.4, z), flat(wood)); strut(b, [x, .2, z], [x * .3, 2.8, z], .06, wood); }
+        b.add(box(3.5, .16, 3.1), M4(0, 2.9, 0), flat([.36, .27, .18])); b.add(box(3.5, .9, .12), M4(0, 3.45, 1.5), flat(wall)); b.add(box(3.5, .7, .12), M4(0, 4.8, 1.5), flat(wall));
+        for (const sx of [-1, 1]) { b.add(box(.12, 2.2, 3.1), M4(sx * 1.7, 4.05, 0), flat(wall)); b.add(box(.95, 2.2, .12), M4(sx * 1.28, 4.05, -1.5), flat(wall)); } b.add(box(4.1, .14, 3.8), M4(0, 5.25, 0, 1, 1, 1, .1, 0, 0), flat([.2, .22, .2]));
+        b.add(box(1.2, .5, .5), M4(-.9, 3.25, .9), flat([.2, .22, .24])); b.add(cyl(.09, .12, .5, 8), M4(.9, 3.25, 1.1, 1, 1, 1, .5), flat(C.dark)); b.add(box(.5, .04, .36), M4(-.9, 3.52, .9), flat([.5, .9, .7]));       // a console, a scope, and a screen left on
+        for (const sx of [-1, 1]) b.add(box(.1, 3.3, .1), M4(sx * 1, 1.6, -2.55), flat(C.dark));                                                                                                                  // the lift's two rails
+        for (let x = -1.6; x <= 1.61; x += .8) cols.push([x, 1.5, .42]); for (const sx of [-1, 1]) { for (let z = -1.2; z <= 1.21; z += .8) cols.push([sx * 1.7, z, .42]); cols.push([sx * 1.3, -1.5, .42]); }
+        const pad = new THREE.Mesh(box(1.8, .14, 1.7), propMat({ col: [.72, .74, .76] })); pad.position.set(0, .12, -2.5); g.add(pad); const lamp = mkSprite(0x9fe8ff, .5); lamp.position.set(0, .3, 0); pad.add(lamp);
+        const cr = Math.cos(m.rot), sr = Math.sin(m.rot), loc = (x, z) => [((x - m.x) * cr - (z - m.z) * sr) / HS, ((x - m.x) * sr + (z - m.z) * cr) / HS];
+        DECKS.push({ x: m.x, z: m.z, y1: m.y + 2.98 * HS, y0: m.y + .2 * HS, t: 0, dir: 0, pad, k: m.k, onDeck: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.62 && Math.abs(lz) < 1.42; }, onLift: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < .95 && lz < -1.42 && lz > -3.4; } });
+
         for (let k = 0; k < 6; k++) b.add(box(.9, .08, .1), M4(-1.9, .5 + k * .45, .6, 1, 1, 1, 0, 0, 0), flat([.3, .22, .15])); }
       else if (m.type === 'feeder') { b.add(box(1, 2.6, 1), M4(0, 1.1, 0), flat(white)); b.add(box(1.6, .1, 1.3), M4(0, .95, .6), flat([.5, .52, .54])); b.add(box(.7, .5, .06), M4(0, 1.9, .52), flat(dark)); b.add(box(1.2, .2, 1.2), M4(0, 2.5, 0), flat([.2, .42, .5])); cols.push([0, 0, .8]);
         b.add(box(.14, 1.1, 1.3), M4(3, .55, 0), flat(dark)); b.add(box(.5, .12, .3), M4(3, 1.15, -.45), flat([.2, .2, .22])); b.add(box(.5, .08, .08), M4(3, 1.25, .6), flat(white)); b.add(new THREE.CylinderGeometry(.42, .42, .08, 10), M4(3, .5, .5, 1, 1, 1, 0, 0, Math.PI / 2), flat([.3, .3, .32])); cols.push([3, 0, .6]); }   // a snack dispenser, and one exercise bike nobody rode
@@ -1640,7 +1668,8 @@ const landLights = [], rotors = [];
       else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r * HS); }
-      if (m.note === false) continue;   /* the second ring of pods at each home shares the first one's notice post */
+      if (m.note === false) continue;
+      if (m.type === 'hide') { const q = V3(-.2, 0, .2).applyMatrix4(g.matrixWorld); notePost(q.x, q.z, m.k, SAVE.here.junk.includes(m.k) || !any, m.y + 2.98 * HS); continue; }   /* what the keepers wrote is up where the keepers sit */   /* the second ring of pods at each home shares the first one's notice post */
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
   if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; g.scale.setScalar(CONFIG.humanScale); scene.add(g);
@@ -1877,6 +1906,16 @@ function arrivalMusic() { if (!A.ctx || A.amb || !CONFIG.arrivalSecs) return; co
   for (let k = 0; k * bar < L; k++) { const t = t0 + k * bar; for (const f of chords[k % 4]) for (const det of [-5, 6]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + 3.5); g.gain.linearRampToValueAtTime(0, t + bar + 2.5); o.connect(g).connect(lp); o.start(t); o.stop(t + bar + 2.6); }
     for (let n = 0; n < 2; n++) { const tb = t + 1.5 + n * 3.6 + Math.random() * 1.2, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = bells[(k * 3 + n * 2 + (Math.random() * 2 | 0)) % bells.length]; g.gain.setValueAtTime(0, tb); g.gain.linearRampToValueAtTime(.09, tb + .02); g.gain.exponentialRampToValueAtTime(.0005, tb + 3.2); o.connect(g).connect(out); o.start(tb); o.stop(tb + 3.3); } }
   setTimeout(() => { A.amb = null; }, (L + 2) * 1000); }
+// what the Companions listen to, up in their blinds: trance. Four on the floor, an off-beat bass and a rising arpeggio, made here note by note for as long as he is up there
+const TR = { on: false, next: 0, step: 0, out: null };
+function trance(on) { if (!A.ctx || !CONFIG.tranceVol) return; const c = A.ctx; if (!TR.out) { TR.out = c.createGain(); TR.out.gain.value = 0; TR.lp = c.createBiquadFilter(); TR.lp.type = 'lowpass'; TR.lp.Q.value = 7; TR.lp.connect(TR.out); TR.out.connect(A.out); }
+  if (on !== TR.on) { TR.on = on; ramp(TR.out.gain, on ? CONFIG.tranceVol : 0, on ? .5 : .3); if (on) { TR.next = c.currentTime + .1; TR.step = 0; } } if (!on) return;
+  const sp = 60 / 138 / 4, arp = [220, 329.63, 440, 523.25, 659.25, 523.25, 440, 329.63, 196, 293.66, 392, 493.88, 587.33, 493.88, 392, 293.66];
+  while (TR.next < c.currentTime + .2) { const t = TR.next, i = TR.step++, bar = Math.floor(i / 16) % 4; TR.lp.frequency.setValueAtTime(700 + 1700 * (.5 - .5 * Math.cos(i / 128 * 6.283)), t);
+    if (i % 4 === 0) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(TR.out); o.start(t); o.stop(t + .3); }
+    if (i % 4 === 2) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = bar < 2 ? 55 : 49; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(TR.lp); o.start(t); o.stop(t + .18); }
+    { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = arp[(i % 8) + (bar < 2 ? 0 : 8)] * (i % 16 > 11 ? 2 : 1); g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + sp * 1.7); o.connect(g).connect(TR.lp); o.start(t); o.stop(t + sp * 2); }
+    TR.next += sp; } }
 function beep(f, vol, len = .07) { if (!A.ctx) return; const t = A.ctx.currentTime, o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(A.out); o.start(t); o.stop(t + len + .02); }
 // the drone talks to itself: a short run of whistles, blips and slides
@@ -2028,6 +2067,7 @@ pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // Just picked up a poster or a note: for a few seconds the ping button becomes Read, and a short press-and-hold opens the media page at that very thing.
 const offerOn = () => !!S.offer && S.time < S.offer.until && !S.fly && !S.cine && !S.over;
 function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null; S.readHold = 0;
+  if (o.kind === 'lift') { o.D.dir = o.D.t === 0 ? 1 : -1; beep(660, .05, .15); return; }
   if (o.kind === 'sign') { signZoom(o.r); return; }
   if (o.kind === 'poster') { mediaTab = 'posters'; posterBig = o.key; posterFlip = false; } else { mediaTab = 'junk'; junkOpen = JUNK.find(j => j.id === o.key) || null; }
   openMediaNow(); renderMedia(); }
@@ -2294,7 +2334,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   // scanning
   const inRange = live && t && t.d < CONFIG.scanRange, wants = keys.KeyE || inp.scan;
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
-  let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5) atNote = n;
+  let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5 && (n.y == null || Math.abs(n.y - S.pos.y) < 2.6)) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
@@ -2304,7 +2344,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
-  if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
+  if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => j.id === NOTE_PLAN.get(n.k) && !SAVE.junk.includes(j.id)) || JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
@@ -2350,11 +2390,15 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
     if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: ${FPS.v}`; }
   pinMe();
-  if (!S.offer || S.offer.kind === 'sign' || S.time >= S.offer.until) { let br = null, bd = CONFIG.signRead; if ($('pinbig').style.display !== 'flex') for (const r of READS) { const d = Math.hypot(r.x - S.pos.x, r.z - S.pos.z); if (d < bd) { bd = d; br = r; } }   /* standing by a signpost or a board: the ping button offers to read it */
+  let onDeck = false; for (const D of DECKS) { if (D.dir) { D.t = clamp(D.t + D.dir * dt / CONFIG.liftSecs, 0, 1); D.pad.position.y = lerp(.12, 2.98, D.t); if (D.t === 0 || D.t === 1) { D.dir = 0; beep(D.t ? 880 : 440, .05, .2); } } if (D.onDeck(S.pos.x, S.pos.z) && S.pos.y > D.y1 - 1.5) onDeck = true; }
+  trance(onDeck);
+  const liftD = DECKS.find(D => !D.dir && D.onLift(S.pos.x, S.pos.z)); if (liftD && (!S.offer || S.offer.kind === 'sign' || S.offer.kind === 'lift' || S.time >= S.offer.until)) S.offer = { kind: 'lift', D: liftD, until: S.time + .5, word: liftD.t === 0 ? 'lift' : S.pos.y > liftD.y1 - 1.7 ? 'down' : 'call the lift' };
+  else if (S.offer && S.offer.kind === 'lift') S.offer = null;
+  if (!liftD && (!S.offer || S.offer.kind === 'sign' || S.time >= S.offer.until)) { let br = null, bd = CONFIG.signRead; if ($('pinbig').style.display !== 'flex') for (const r of READS) { const d = Math.hypot(r.x - S.pos.x, r.z - S.pos.z); if (d < bd) { bd = d; br = r; } }   /* standing by a signpost or a board: the ping button offers to read it */
     S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
-  $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
+  $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'lift' ? 'R · ' + S.offer.word : S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */
@@ -2808,7 +2852,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__beacon = { VERSION, READS, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
