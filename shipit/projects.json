@@ -65,11 +65,11 @@
    "url": "",
    "first": "2026-11-30",
    "last": "2026-11-30",
-   "commits": 3,
+   "commits": 4,
    "stage": 1,
    "tag": "Play your dialogue CSV as scenes",
    "status": "Just an idea so far. The write-up is in the folder, with a first CSV sketch, more feature ideas and a plan for charging. Nothing is built.",
-   "left": "Added column picking to the write-up: writers use their own CSV and say which columns to read. Next is a toy: one CSV playing as a scene.",
+   "left": "Wrote out the whole pipeline, from writing to handing it on, in the write-up. Next is a toy: one CSV playing as a scene.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -127,7 +127,18 @@
     "Text sounds: typing, pen writing, or none",
     "Own domain with paid access behind a login (plan is in the write-up)",
     "Warn when a line doesn't fit the box",
-    "More feature ideas to sort through are in the write-up"
+    "More feature ideas to sort through are in the write-up",
+    "Edit a line while watching, and save back to the same CSV",
+    "Stand-in portraits and built-in backgrounds, so a bare CSV plays with zero art",
+    "Paste plain script text; open Excel and Google Sheets directly",
+    "Staging rows: narration, pauses, enter and leave, fades, sound and music cues",
+    "Stand-in words like {playerName}",
+    "Catch speaker names that aren't on the cast list",
+    "Compare two versions and play only the changed lines",
+    "One project file holding cast, art, style and column picks",
+    "Export a scene as a single file anyone can watch",
+    "Export a recording script per character",
+    "Later: export in a shape a game engine can take"
    ]
   },
   {

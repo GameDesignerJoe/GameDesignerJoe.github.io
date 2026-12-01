@@ -164,6 +164,58 @@ Suggestions, not yet agreed. Roughly in order of how much they'd matter to a wri
 - A sample CSV and a template to download, and plain-English messages when a row is
   wrong.
 
+## The whole pipeline: written word to watching it play
+
+The steps a writer goes through, and what the tool should do at each one beyond
+loading and playing.
+
+### Before the CSV: writing
+
+- Paste plain script text ("MAYA: We're late.") and have it read as a conversation.
+  Many writers draft in a doc, not a sheet.
+- Open Excel files and Google Sheets directly, not only CSV.
+
+### Play with zero art
+
+- Most writers won't have portraits or backgrounds on day one. Every speaker gets
+  an automatic stand-in (a colored silhouette with their name), and there are a few
+  built-in backgrounds.
+- A bare CSV should play as a scene in under a minute. Real art replaces the
+  stand-ins as it turns up.
+
+### Between text and screen: staging
+
+- Rows that aren't dialogue: narration, a pause, a character entering or leaving, a
+  fade, a sound or music cue. This is much of what makes it feel like a JRPG scene
+  and not a slideshow.
+- Stand-in words like {playerName} that fill in at play time.
+
+### Fix it where you see it
+
+- Watching is when a writer spots the bad line. Let them edit it right there in the
+  dialogue box.
+- Save the changes back out as their CSV, with the same columns it came in with.
+  Without this, every fix means going back to the spreadsheet and reloading.
+
+### Checking
+
+- Catch speaker names that aren't on the cast list ("Maya" vs "Mya"), the most
+  common spreadsheet slip.
+- Load an older and a newer version of the file and play only the lines that
+  changed.
+
+### After watching: handing it on
+
+- Save everything (cast, art, style, column picks) as one project file, so
+  reopening is one click and a teammate gets the same setup.
+- Export a scene as a single file someone else can open and watch, with no account
+  and no CSV. This is how a writer shows a director.
+- Export a recording script per character for voice actors, with line numbers.
+- Export in a shape the game's engine can take, so the previewed text is the text
+  that ships. This one changes what the tool is: it stops being a preview and
+  becomes part of a studio's pipeline. A bigger product and a stronger reason to
+  pay, so a later question.
+
 ## Charging for it
 
 Joe may want his own domain for this and to charge for access behind a username and
