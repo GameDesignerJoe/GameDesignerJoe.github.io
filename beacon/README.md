@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.48.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.49.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -906,3 +906,29 @@ the Hall, pole lines, the blinds, where notes go. They move into the file as the
 
 **Note idea from Joe (1 Dec), for a note between Companions:** they notice people only visit each other to return things that
 were delivered to the wrong door. So they decide to keep mis-delivering on purpose, to keep people calling on each other.
+
+## 0.49.0: map editor stage 1, objects (1 Dec)
+
+In the editor (`?edit`) things can now be changed.
+
+- **Select:** click a thing in the view or in the list. An orange beam marks it and its details show on the right.
+- **Tools:** W move, E turn, R size. Drag the handles: red and blue arrows slide it east-west and north-south, the green arrow
+  lifts it, the white ball drags it freely over the ground. Hold Ctrl to snap (1 m, 15 degrees, 0.1 size). End drops it to the ground.
+- **Type exact numbers** in the details panel (position, height above ground, facing, size).
+- **Duplicate** (Ctrl+D), **delete** (Del), **+ add** (lists every kind already on the map; the new one lands in the middle of the view).
+- **Undo / redo:** Ctrl+Z, Ctrl+Y, 300 steps. The history survives a rebuild and closing the tab.
+- **Counts** (songs, posters, videos, nests, signals) show under the buttons and follow what is on the map. The game's own
+  counters come from the same lists, so they follow too.
+- **Draft:** every change is kept at once in this browser. The site's map is not touched until the files are replaced.
+- **Rebuild:** the thing you moved moves at once, but what hangs off it (its note, lamps, collision, the poster on a new wall)
+  is only put right by "rebuild", which reloads the editor from the draft.
+- **Play from here** opens the game on the draft, at the camera.
+- **Save map files** downloads `map.json` and `map.dat` with the changes in. They replace the two in `beacon/`.
+
+What can be edited: masts, club walls, video houses, landmarks, the service town, small places, nests, signals.
+Look only for now: the gate, the three homes, lakes, paths, tracks and trails (they come with the terrain and road stages).
+
+Known limits: the ground does not follow a moved thing (a mast leaves its butte behind, a landmark leaves its flat pad) until the
+terrain tools exist. Nests and signals have no model of their own, so an orange marker shows the new spot until a rebuild. Size
+changes the look only, not what you bump into. Adding or deleting a mast, wall or house re-deals songs and can muddle a game in
+progress on the same browser. The editor itself never writes to the game's save.

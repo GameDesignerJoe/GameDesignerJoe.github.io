@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.48.0 (1 Dec): map editor stage 0. The map is now two files (map.json, map.dat) the game loads; ?map=rules or Debug > Map builds it from the rules again for comparing. Editor shell at ?edit: Unreal fly controls, grouped list with search, details, fly-to, top view, play from here, save map files. Nothing editable yet. Next: Joe compares saved file against rules and tries the fly controls; then stage 1 (select, move, turn, scale, duplicate, delete, add, undo).",
+   "left": "v0.49.0 (1 Dec): map editor stage 1. In ?edit you can click things, move / turn / size them with handles (W E R), type exact numbers, duplicate, delete, add any existing kind, undo and redo. Changes are kept as a draft in the browser; rebuild settles notes and lamps; play from here runs the draft; save map files downloads map.json and map.dat to replace in beacon/. Next: Joe tries it on PC; then stage 2 (edit notes, pick poster / video / song).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3200,6 +3200,10 @@
     {
      "t": "Map baked to files; map editor shell with Unreal fly controls (stage 0)",
      "on": "2026-12-01"
+    },
+    {
+     "t": "Map editor stage 1: select, move, turn, size, duplicate, delete, add, undo, draft",
+     "on": "2026-12-01"
     }
    ],
    "docs": "beacon/README.md",
@@ -3251,7 +3255,7 @@
      "done": false
     },
     {
-     "t": "Build the map editor in the game (?edit). Stage 0 done: baked map files, fly controls, list. Stages 1 to 7 to go",
+     "t": "Build the map editor in the game (?edit). Stages 0 and 1 done (map files, fly controls, select / move / turn / size / add / delete / undo). Stages 2 to 7 to go",
      "done": false
     },
     {
