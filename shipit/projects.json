@@ -1,6 +1,6 @@
 {
  "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
- "updated": "2026-11-28",
+ "updated": "2026-11-30",
  "goals": [
   "To give myself the freedom to make something only I can make that people want to play."
  ],
@@ -3029,11 +3029,11 @@
    "url": "beacon/",
    "first": "2026-11-28",
    "last": "2026-11-30",
-   "commits": 68,
+   "commits": 77,
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs on a lost Earth instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.40.0: the Flower map is built and live, with biomes, people-sized places (x2), the reworked tape mini-game, Club Crawl skipping visited clubs and eight new notes. Rocket and old town cut; garden and Hall added. Next: Joe plays it and reports on feel, sight lines and frame rate. Then: design the three homes properly, Blender test assets, a name.",
+   "left": "v0.41.0: first Blender-to-web test. Debug → Drone swaps in MUSE-8 built in Blender (beacon/assets/muse8_test.glb), lit by the game's own shader with song-coloured glows. Next: Joe plays the Flower map and reports on feel, sight lines and frame rate. Then: design the three homes properly, the Blender scenery assets (pine, birch, pod, nest, snack stop), a name.",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3090,6 +3090,10 @@
     },
     {
      "t": "The Flower: one fixed map with biomes, three homes, the Hall, the garden, planned lakes and sight-line belts",
+     "on": "2026-11-30"
+    },
+    {
+     "t": "Blender pipeline test: MUSE-8 built in Blender, loaded as a GLB and playable from Debug → Drone",
      "on": "2026-11-30"
     }
    ],

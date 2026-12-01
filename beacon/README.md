@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.40.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.41.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -394,7 +394,10 @@ page **Media**.
   offers Resume, Playlist, Debug and Settings. Debug holds the time and weather
   controls plus jump-to-next-station, new area, replaying the opening or ending, and
   a fly camera: the camera flies free through anything while he waits, and the ping
-  button becomes Spawn, which sets him down under the camera. A readout at bottom
+  button becomes Spawn, which sets him down under the camera. Drone swaps his model
+  between the built-in one and MUSE-8 (Blender), the first Blender-to-web test
+  (`assets/muse8_test.glb`, loaded only when picked; the choice is remembered). Its
+  glowing parts take the song's colours and flash red on steep ground like his own lights. A readout at bottom
   right gives position, seed and version for screenshots; `?seed=…&x=…&z=…` in the
   address starts him at that exact spot.
   Settings: light show on/off, always day, compass on/off, and Update app, which
@@ -551,7 +554,7 @@ this.)
 
 ## Not done
 
-No real shadows, no Blender assets yet, no voices in the opening (subtitles and beeps
+No real shadows, only one Blender asset so far (the debug MUSE-8 test model), no voices in the opening (subtitles and beeps
 only). 6.4 km takes about 5 seconds to build on a desktop and is untested on a phone.
 The opening and the light show have only been run in an automated test browser.
 
@@ -790,6 +793,11 @@ Integrate Blender and get a few test assets built and into the game. Suggested f
 repeated many times and is the weakest stand-in: a pine, a birch, a resident pod, a nest, a snack stop. Needs: an
 export format (glTF), a loader in `index.html`, a place for the files (`beacon/assets/`), and a way to keep the far
 low-detail versions for performance. An MCP hookup to drive Blender directly is the other half.
+
+Done so far (v0.41.0): the MCP hookup drives Blender, glTF (`.glb`) is the format, files go in `beacon/assets/`,
+and a loader in `index.html` (three's GLTFLoader, pulled in only when needed) brings a model in and rebuilds its
+materials with the game's own shader so it takes the fog, sun and light show. The test asset is MUSE-8 himself,
+swapped in from Debug → Drone. Still to do: the repeated scenery assets above and their far low-detail versions.
 
 ## Name
 

@@ -218,6 +218,7 @@
     <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
+    <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
     <div class="minfo" id="dinfo"></div><div class="mb" id="dback">Back</div></div>
@@ -231,13 +232,15 @@
 </div>
 <div id="rot">turn your phone sideways</div>
 
+<!-- lets three's add-ons (the GLB loader for the debug drone) find the same three the game uses -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.40.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.41.0';   // bump on every push: middle number for a new build, last number for a small fix
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
 try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFIG || typeof CONFIG !== 'object') throw new Error('it has no settings in it'); }
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
@@ -422,7 +425,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'classic' }, SAVE.opt);   // the settings menu
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -1170,10 +1173,11 @@ const rainU = { ...U, uRain: { value: 0 } };
 
 /* ---------- the drone ---------- */
 const drone = new THREE.Group(); drone.scale.setScalar(.85); scene.add(drone);
+const droneClassic = new THREE.Group(); drone.add(droneClassic);   // the built-in model; debug can swap in the Blender one (droneMuse, below)
 const lensMat = propMat({ col: [.03, .07, .16], emis: [.03, .14, .42], spec: 1.4, self: 1 });
 const glowMats = [];
 {
-  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); drone.add(m); return m; };
+  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); droneClassic.add(m); return m; };
   const shell = propMat({ col: [.5, .5, .48], spec: .6, self: 1 }), dark = propMat({ col: [.11, .12, .13], spec: .5, self: 1 });
   const orange = propMat({ col: [.95, .5, .1], self: 1 }), glow = () => { const m = propMat({ col: [0, 0, 0], emis: [.25, .7, 1.3], self: 1 }); glowMats.push(m); return m; };
   add(new THREE.SphereGeometry(.5, 36, 24), shell);
@@ -1226,6 +1230,25 @@ for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xf
   const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; o.renderOrder = 6; m.cone = o;   // drawn after the water, or the river paints over them
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
+// debug: MUSE-8 built in Blender (assets/muse8_test.glb), the first Blender-to-web test. Loaded only when picked.
+// Its materials are rebuilt as propMats so it takes the fog and sun like everything else; the glowing parts join glowMats,
+// so they take the song's colours and flash red on a steep slope just like the built-in drone's lights.
+let droneMuse = null, museState = '';
+async function loadMuse() { if (museState) return; museState = 'loading'; refreshDrone();
+  try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync('assets/muse8_test.glb'), g = gltf.scene;
+    g.traverse(o => { if (!o.isMesh) return; const s = o.material, e = s.emissive, glows = e && (e.r + e.g + e.b) * (s.emissiveIntensity || 1) > .1;
+      if (glows) { const m = propMat({ col: [0, 0, 0], emis: [.25, .7, 1.3], self: 1 }); glowMats.push(m); o.material = m; }
+      else o.material = propMat({ col: [s.color.r, s.color.g, s.color.b], spec: .3 + (s.metalness || 0) * .6, self: 1 }); });
+    g.scale.setScalar(.5); g.rotation.y = Math.PI;   // Blender body is radius 1, ours is .5; the GLB faces +z, he faces -z
+    droneMuse = g; drone.add(g); museState = 'ready'; }
+  catch (err) { console.warn('MUSE-8 model failed to load', err); museState = 'failed'; OPT.drone = 'classic'; persist(); }
+  refreshDrone(); }
+function refreshDrone() { const want = OPT.drone === 'muse8'; if (want && !museState) return loadMuse();
+  const on = want && !!droneMuse; droneClassic.visible = !on; if (droneMuse) droneMuse.visible = on;
+  eyeGlow.position.set(0, on ? .1 : 0, on ? -.55 : -.5);   // the Blender eye sits a little higher
+  for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === (on ? 'muse8' : 'classic'));
+  $('droneinfo').textContent = museState === 'loading' ? 'loading…' : museState === 'failed' ? "couldn't load the model" : ''; }
 
 /* =====================================================================
    LANDMARKS — what's left of the people. Each is built from simple shapes, big enough to steer by.
@@ -1992,6 +2015,8 @@ hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; 
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
+for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
+refreshDrone();
 for (const u of $('drawrow').querySelectorAll('u')) hold(u, () => { SHOWN[u.dataset.k] = !SHOWN[u.dataset.k]; applyQuality(); refreshMenu(); });   // not saved: these are for measuring, and come back on at the next load
 for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +u.dataset.r; applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
