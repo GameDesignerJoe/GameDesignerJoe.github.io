@@ -33,8 +33,8 @@ const tiles = [];
 for (const [name, art] of LANDS) for (let i = 0; i < 3; i++) tiles.push({ kind: 'land', name, art: `art/${art}.jpg`, own: OWNED });
 for (const house of ['Midnight', 'Roses']) for (const m of ['king', 'knave'])
   tiles.push({ kind: 'family', member: m, name: `${cap(m)} of ${house}`, house, rule: FAMILY_RULE[m], art: `art/${house === 'Midnight' ? 'blue' : 'red'}-${m}.jpg`, own: OWNED });
-tiles.push({ kind: 'special', name: 'Usurp', glyph: 'usurp', rule: 'Swap a Land on the table for one from your hand. It matches. The old Land goes back in the bag.', own: OWNED });
-tiles.push({ kind: 'special', name: 'Lost City', art: 'art/lostcity.jpg', rule: 'Cover a Land you own. Worth 2 in your kingdom.', own: OWNED });
+tiles.push({ kind: 'special', name: 'Usurp', glyph: 'usurp', rule: 'Flip one of your opponent\u2019s Lands to your side. Nothing matches.', own: OWNED });
+tiles.push({ kind: 'special', name: 'Lost City', art: 'art/lostcity.jpg', rule: 'Cover a Land you own. Worth 3 in your kingdom.', own: OWNED });
 tiles.push({ kind: 'special', name: 'Sinkhole', art: 'art/sinkhole.jpg', rule: 'Cover any tile but the Crossroads. No one owns it.', own: NEUTRAL });
 tiles.push({ kind: 'start', name: 'Crossroads', glyph: 'crossroads', rule: 'Start tile. Can’t be covered. A Family capture takes it: swap in the captured Crossroads.', own: NEUTRAL });
 tiles.push({ kind: 'start', name: 'Crossroads', glyph: 'crossroads', rule: 'Captured. Swap this in when a Family capture takes the Crossroads.', own: OWNED, captured: true });

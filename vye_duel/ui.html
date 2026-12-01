@@ -422,6 +422,12 @@ function mergeCfg0(saved) {
   for (const s of Object.keys(c.specials)) if (!E.SPECIALS[s]) delete c.specials[s];
   if (!('secondBonus' in saved)) { c.secondBonus = 1; c.tiebreak = 'second'; } // builds saved before "must win by 2" became the rule
   if (!('usurpMode' in saved) && saved.handSize === 2) c.handSize = 3; // builds saved before the hand of 3 became the default
+  if (!saved.rulesVer) { // builds saved before Nov 30 2026: move the old defaults to the new ones
+    if (c.lostCityValue === 2) c.lostCityValue = 3;
+    if (c.usurpMode === 'swap') c.usurpMode = 'take';
+    if (c.quakeMode === 'any') c.quakeMode = 'adjacent';
+    c.rulesVer = 2;
+  }
   return c;
 }
 let cfg = mergeCfg(store.get('vyeMicro.cfg', null));
@@ -484,7 +490,7 @@ function renderSetup() {
       h('span', { class: 'sub', style: 'margin:0' }, cur ? `You\u2019re on: ${cur === 'Default micro' ? 'the default build' : cur}` : 'You\u2019re on: a custom build (you changed settings by hand)')),
     h('p', { class: 'sub' }, 'A preset changes several settings at once. Your current game isn\u2019t affected until you start a new one.'),
     h('div', { class: 'preset-grid' },
-      presetCard('Reset to default', 'Puts every setting back to the standard Vye Duel build: 7 Lands \u00d7 3, a King and a Knave each, a hand of 3, Usurp, Sinkhole and Lost City, unlimited stacking, Family can capture the Crossroads, and the second player wins ties.',
+      presetCard('Reset to default', 'Puts every setting back to the standard Vye Duel build: 7 Lands \u00d7 3, a King and a Knave each, a hand of 3, Usurp (takes one of your opponent\u2019s Lands), Sinkhole and Lost City (worth 3), unlimited stacking, Family can capture the Crossroads, and the second player wins ties.',
         cur === 'Default micro', () => set(() => { cfg = E.defaultConfig(); mirror = true; }), cur === 'Default micro'),
       Object.keys(PRESETS).filter(n => n !== 'Default micro').map(name => presetCard(name, PRESET_INFO[name], cur === name,
         () => set(() => { cfg = normFam(PRESETS[name]()); mirror = JSON.stringify(cfg.family[0]) === JSON.stringify(cfg.family[1]); })))));

@@ -80,14 +80,15 @@
       family: [{ advisor: 0, king: 1, queen: 0, heir: 0, knave: 1 }, { advisor: 0, king: 1, queen: 0, heir: 0, knave: 1 }],
       gridW: 5, gridH: 5,
       handSize: 3,
+      rulesVer: 2,           // 2: Lost City 3, Usurp takes, Earthquake swaps neighbours (Nov 30 2026)
       start: 'neutral',      // neutral | none
       stacking: 'unlimited', // once | unlimited (unlimited: any tile can be covered, Sanctuary and Sinkhole included)
       crossroadsCover: false,   // can cover cards be played on the Crossroads?
       crossroadsCapture: true,  // can Family captures take the Crossroads?
-      lostCityValue: 2,      // points a Lost City is worth in your kingdom
-      usurpMode: 'swap',     // swap = trade a Land from your hand for one on the board | take = flip any opponent Land to you, no matching
+      lostCityValue: 3,      // points a Lost City is worth in your kingdom
+      usurpMode: 'take',     // swap = trade a Land from your hand for one on the board | take = flip any opponent Land to you, no matching
       usurpMatch: true,      // swap mode: does the Land put down by Usurp trigger matching?
-      quakeMode: 'any',      // Earthquake: any = swap any two tiles | far = a tile two spaces away with any other Land | adjacent = two Lands next to each other
+      quakeMode: 'adjacent',      // Earthquake: any = swap any two tiles | far = a tile two spaces away with any other Land | adjacent = two Lands next to each other
       rallyReach: 'own',     // Rally: own = rematch the covered Land's colour | all = also take every adjacent Land and match its colour
       secondApart: false,    // second player's first tile can't go on or next to a first-player tile
       colorCapture: true,

@@ -473,14 +473,15 @@ tbody tr[data-tip]:hover, tbody tr[data-tip]:focus-visible { background: var(--s
       family: [{ advisor: 0, king: 1, queen: 0, heir: 0, knave: 1 }, { advisor: 0, king: 1, queen: 0, heir: 0, knave: 1 }],
       gridW: 5, gridH: 5,
       handSize: 3,
+      rulesVer: 2,           // 2: Lost City 3, Usurp takes, Earthquake swaps neighbours (Nov 30 2026)
       start: 'neutral',      // neutral | none
       stacking: 'unlimited', // once | unlimited (unlimited: any tile can be covered, Sanctuary and Sinkhole included)
       crossroadsCover: false,   // can cover cards be played on the Crossroads?
       crossroadsCapture: true,  // can Family captures take the Crossroads?
-      lostCityValue: 2,      // points a Lost City is worth in your kingdom
-      usurpMode: 'swap',     // swap = trade a Land from your hand for one on the board | take = flip any opponent Land to you, no matching
+      lostCityValue: 3,      // points a Lost City is worth in your kingdom
+      usurpMode: 'take',     // swap = trade a Land from your hand for one on the board | take = flip any opponent Land to you, no matching
       usurpMatch: true,      // swap mode: does the Land put down by Usurp trigger matching?
-      quakeMode: 'any',      // Earthquake: any = swap any two tiles | far = a tile two spaces away with any other Land | adjacent = two Lands next to each other
+      quakeMode: 'adjacent',      // Earthquake: any = swap any two tiles | far = a tile two spaces away with any other Land | adjacent = two Lands next to each other
       rallyReach: 'own',     // Rally: own = rematch the covered Land's colour | all = also take every adjacent Land and match its colour
       secondApart: false,    // second player's first tile can't go on or next to a first-player tile
       colorCapture: true,
@@ -1267,6 +1268,12 @@ function mergeCfg0(saved) {
   for (const s of Object.keys(c.specials)) if (!E.SPECIALS[s]) delete c.specials[s];
   if (!('secondBonus' in saved)) { c.secondBonus = 1; c.tiebreak = 'second'; } // builds saved before "must win by 2" became the rule
   if (!('usurpMode' in saved) && saved.handSize === 2) c.handSize = 3; // builds saved before the hand of 3 became the default
+  if (!saved.rulesVer) { // builds saved before Nov 30 2026: move the old defaults to the new ones
+    if (c.lostCityValue === 2) c.lostCityValue = 3;
+    if (c.usurpMode === 'swap') c.usurpMode = 'take';
+    if (c.quakeMode === 'any') c.quakeMode = 'adjacent';
+    c.rulesVer = 2;
+  }
   return c;
 }
 let cfg = mergeCfg(store.get('vyeMicro.cfg', null));
@@ -1329,7 +1336,7 @@ function renderSetup() {
       h('span', { class: 'sub', style: 'margin:0' }, cur ? `You\u2019re on: ${cur === 'Default micro' ? 'the default build' : cur}` : 'You\u2019re on: a custom build (you changed settings by hand)')),
     h('p', { class: 'sub' }, 'A preset changes several settings at once. Your current game isn\u2019t affected until you start a new one.'),
     h('div', { class: 'preset-grid' },
-      presetCard('Reset to default', 'Puts every setting back to the standard Vye Duel build: 7 Lands \u00d7 3, a King and a Knave each, a hand of 3, Usurp, Sinkhole and Lost City, unlimited stacking, Family can capture the Crossroads, and the second player wins ties.',
+      presetCard('Reset to default', 'Puts every setting back to the standard Vye Duel build: 7 Lands \u00d7 3, a King and a Knave each, a hand of 3, Usurp (takes one of your opponent\u2019s Lands), Sinkhole and Lost City (worth 3), unlimited stacking, Family can capture the Crossroads, and the second player wins ties.',
         cur === 'Default micro', () => set(() => { cfg = E.defaultConfig(); mirror = true; }), cur === 'Default micro'),
       Object.keys(PRESETS).filter(n => n !== 'Default micro').map(name => presetCard(name, PRESET_INFO[name], cur === name,
         () => set(() => { cfg = normFam(PRESETS[name]()); mirror = JSON.stringify(cfg.family[0]) === JSON.stringify(cfg.family[1]); })))));
