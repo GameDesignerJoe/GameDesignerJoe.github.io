@@ -250,13 +250,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 let KISS_GEO = null;
 try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const k = (await new GLTFLoader().loadAsync('assets/kiss.glb')).scene; k.updateMatrixWorld(true);
-  k.traverse(o => { if (o.isMesh && !KISS_GEO) KISS_GEO = o.geometry.clone().applyMatrix4(o.matrixWorld); }); }
+  k.traverse(o => { if (o.isMesh && !KISS_GEO) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); KISS_GEO = g.index ? g.toNonIndexed() : g; } }); }
 catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.43.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.43.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1471,7 +1471,8 @@ const landLights = [], rotors = [];
       b.add(box(40, 12, 22), M4(0, 5, -44), flat(C.concrete), () => 1); for (const x of [-14, 0, 14]) col.push([x, -44]);
       return { geo: b.build(), top: 127, lightAt: [0, 127, 46], col, cr: 6 }; },
     statue() { const b = new GB(); // The Kiss: two enormous people leaning in, the Companions' idea of a hint
-      if (KISS_GEO) { b.add(KISS_GEO, M4(0, -.5, 0), flat([.58, .56, .52])); return { geo: b.build(), top: 19.5, col: [[0, 0]], cr: 5.3 }; }   // the Blender model, its plinth sunk half a metre into the ground
+      if (KISS_GEO) { const AO = KISS_GEO.attributes.color; let i = 0;   // its vertex colours hold the shade in its creases, worked out in Blender
+        b.add(KISS_GEO, M4(0, -.5, 0), () => { const a = AO ? AO.getX(i) : 1; i++; return [.6 * a, .58 * a, .54 * a]; }); return { geo: b.build(), top: 19.5, col: [[0, 0]], cr: 5.3 }; }   // the Blender model, its plinth sunk half a metre into the ground
       b.add(box(30, 14, 22), M4(0, 2, 0), flat(C.concrete)); b.add(box(26, 2, 18), M4(0, 10, 0), flat([.5, .49, .45]));
       for (const sx of [-1, 1]) { const lean = -sx * .16, tone = sx > 0 ? C.verd : [.36, .5, .44], at = (x, y) => [sx * (7.2 - (y - 11) * .1) + x * sx, y];   // each figure leans toward the other; they meet at the lips
         b.add(cyl(3.4, 4.2, 24, 9), M4(sx * 6.6, 23, 0, 1, 1, 1, 0, 0, lean), flat(tone)); b.add(cyl(4.6, 3.6, 17, 9), M4(sx * 4.4, 42.5, 0, 1, 1, .8, 0, 0, lean * 1.5), flat(tone));

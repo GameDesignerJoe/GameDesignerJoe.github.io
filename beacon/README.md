@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.43.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.43.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -804,6 +804,14 @@ swapped in from Debug → Drone.
 the foot of the plinth to the top of his head, about 10 m across. `assets/kiss.glb` (about 1,500 triangles) is
 loaded before the map is built and merged into the landmark like the block ruins, with the plinth sunk half a
 metre into the ground; if the file fails to load, the old block statue stands in. It was 61 m tall before.
+
+**0.43.1: quality pass on The Kiss.** The first export showed every triangle: Blender's automatic reduction
+leaves many small triangles each tilted a little differently, and flat shading in a one-sun game lights each one
+its own shade. Now the surface is smoothed before reducing (about 2,000 triangles), shading is smoothed across
+slight angles but kept sharp at the big facet edges (smooth by angle, 34°), and the shade in its creases (between
+the bodies, under the arms and chins) is worked out in Blender and stored in the vertex colours, which the game
+multiplies into the stone colour. The lesson for later Blender assets: smooth before reducing, smooth by angle,
+and bake the crease shading in; check up close in the game, not only in Blender.
 
 Still to do: the repeated scenery assets above and their far low-detail versions.
 
