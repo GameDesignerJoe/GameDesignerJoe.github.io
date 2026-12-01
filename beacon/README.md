@@ -7,7 +7,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.41.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.42.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -554,7 +554,7 @@ this.)
 
 ## Not done
 
-No real shadows, only one Blender asset so far (the debug MUSE-8 test model), no voices in the opening (subtitles and beeps
+No real shadows, two Blender assets so far (The Kiss, and the debug MUSE-8 test model), no voices in the opening (subtitles and beeps
 only). 6.4 km takes about 5 seconds to build on a desktop and is untested on a phone.
 The opening and the light show have only been run in an automated test browser.
 
@@ -797,7 +797,15 @@ low-detail versions for performance. An MCP hookup to drive Blender directly is 
 Done so far (v0.41.0): the MCP hookup drives Blender, glTF (`.glb`) is the format, files go in `beacon/assets/`,
 and a loader in `index.html` (three's GLTFLoader, pulled in only when needed) brings a model in and rebuilds its
 materials with the game's own shader so it takes the fog, sun and light show. The test asset is MUSE-8 himself,
-swapped in from Debug → Drone. Still to do: the repeated scenery assets above and their far low-detail versions.
+swapped in from Debug → Drone.
+
+**0.42.0: The Kiss is the first Blender asset in the world.** Built in Blender from Joe's generated concept art
+(three side views and a top view): two faceted stone figures kissing in an embrace on a round plinth, 20 m from
+the foot of the plinth to the top of his head, about 10 m across. `assets/kiss.glb` (about 1,500 triangles) is
+loaded before the map is built and merged into the landmark like the block ruins, with the plinth sunk half a
+metre into the ground; if the file fails to load, the old block statue stands in. It was 61 m tall before.
+
+Still to do: the repeated scenery assets above and their far low-detail versions.
 
 ## Name
 
