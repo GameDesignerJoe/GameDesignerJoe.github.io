@@ -31,6 +31,23 @@ will feel in their game, before it is in the game.
 - See every conversation in the file as a list, and trigger any one of them.
 - Play a conversation as a scene: background, characters, dialogue box.
 
+### Use your own CSV as it is
+
+- The writer doesn't reformat their file for us. We read theirs, show its column
+  names, and they say which column is the conversation, which is the speaker and
+  which is the line.
+- Every other column in their file is ignored unless they point one at an optional
+  setting (expression, background, branching and so on).
+
+Ideas for making this smooth (suggestions):
+
+- Guess the three columns from the header names and show the guess, so most
+  writers only have to press OK.
+- Show the first few rows as they'll be read, so a wrong pick is obvious at once.
+- Remember the picks for that file's layout, so it is asked once and not on every
+  load.
+- If a file has no conversation column, treat the whole file as one conversation.
+
 ### Branching and choices
 
 - Multiple choice: the player is offered options and picks one.
@@ -70,8 +87,10 @@ Like the recent expressive text prototype:
 
 ## The CSV: a first sketch
 
-Simple is the rule. A writer should be able to make this in Google Sheets in five
-minutes with only the first three columns. Everything after that is optional.
+Simple is the rule. Only three things are needed: conversation, speaker and line.
+The writer picks which of their own columns those are, so the names below are what
+each column is for, not headers they have to use. Everything after the first three
+is optional.
 
 | Column | What it's for | Needed? |
 |---|---|---|
