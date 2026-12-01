@@ -12,6 +12,25 @@
     font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none;
     -webkit-touch-callout:none;touch-action:none}
   canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  /* ---- the map editor (?edit): the view on the left, panels on the right. Nothing here needs resizing, and nothing shows a scrollbar ---- */
+  #ed,#edbar,#edhint{display:none}
+  body.edit canvas#gl{width:calc(100% - 340px);cursor:crosshair}
+  body.edit .hud,body.edit .stick,body.edit .btn,body.edit .ghost,body.edit #veil{display:none!important}
+  body.edit #ed{display:flex;flex-direction:column;position:fixed;right:0;top:0;width:340px;height:100%;box-sizing:border-box;background:#11181d;border-left:1px solid #2a363d;font-size:12px;-webkit-user-select:none;user-select:none;touch-action:auto}
+  #ed h3{margin:0;padding:12px 14px 10px;font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.28em;color:#ffb454;border-bottom:1px solid #2a363d}
+  #ed h3 small{float:right;letter-spacing:.08em;color:#7d8a8f;text-transform:none;font-size:11px}
+  #edtop{padding:10px 14px 12px;border-bottom:1px solid #2a363d;display:flex;flex-direction:column;gap:9px}
+  #edtop div{display:flex;flex-wrap:wrap;gap:6px;align-items:center} #edtop span{color:#7d8a8f;width:52px}
+  #ed u{text-decoration:none;padding:5px 9px;border:1px solid #3a4a52;border-radius:3px;cursor:pointer;color:#d8d2c0} #ed u:hover{border-color:#ffb454;color:#fff} #ed u.on{background:#ffb454;border-color:#ffb454;color:#11181d}
+  #edq{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:7px 9px;margin:10px 14px 6px;outline:none;-webkit-user-select:text;user-select:text} #edq:focus{border-color:#ffb454}
+  #edlist{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 0 10px} #edlist::-webkit-scrollbar{display:none}
+  #edlist .g{padding:6px 14px;cursor:pointer;color:#f1ead8;display:flex;justify-content:space-between} #edlist .g:hover{background:#18222a} #edlist .g i{font-style:normal;color:#7d8a8f}
+  #edlist .g::before{content:'\25B8';color:#7d8a8f;margin-right:8px} #edlist .g.open::before{content:'\25BE'} #edlist .g b{flex:1;font-weight:normal}
+  #edlist .r{padding:4px 14px 4px 34px;cursor:pointer;color:#aab3b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #edlist .r:hover{background:#18222a;color:#fff} #edlist .r.sel{background:#ffb454;color:#11181d}
+  #eddet{border-top:1px solid #2a363d;padding:0 0 12px} #eddet table{border-collapse:collapse;margin:10px 14px 0;width:calc(100% - 28px)} #eddet td{padding:3px 0;vertical-align:top} #eddet td:first-child{color:#7d8a8f;width:92px}
+  #eddet p{margin:10px 14px 0;color:#7d8a8f;line-height:1.5}
+  body.edit #edbar{display:block;position:fixed;left:10px;bottom:8px;font-size:11px;color:#f1ead8;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
+  body.edit #edhint{display:block;position:fixed;left:10px;top:8px;font-size:11px;color:#f1ead8;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none;opacity:.85;line-height:1.6}
   .hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65);letter-spacing:.14em;font-size:11px;
     text-transform:uppercase;opacity:.92}
   #tl{left:max(18px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top))}
@@ -195,6 +214,15 @@
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
 
+<div id="ed"><h3>Map editor <small id="edver"></small></h3>
+  <div id="edtop"><div><span>Map</span><u id="edbaked">saved file</u><u id="edrules">rules</u></div>
+    <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here</u></div>
+    <div><span>File</span><u id="edsave">save map files</u><u id="edquit">back to game</u></div></div>
+  <input id="edq" placeholder="search places" spellcheck="false" autocomplete="off">
+  <div id="edlist"></div>
+  <div id="eddet"><h3>Details</h3><div id="eddetb"><p>Click something in the list to select it. Double-click, or press F, to fly to it.</p></div></div></div>
+<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster &middot; F: fly to selected</div>
+<div id="edbar"></div>
 <div id="veil">
   <h1><small>WELCOME TO</small>SECOND SPRING</h1>
   <div class="go" id="go">SURVEYING&hellip;</div>
@@ -233,6 +261,7 @@
     <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
+    <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
@@ -264,7 +293,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.47.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.48.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -276,6 +305,7 @@ const Q = new URLSearchParams(location.search);
 const TOUCH = matchMedia('(pointer:coarse)').matches || Q.has('touch');
 if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, grassFarCount: 2000, grassFarCountMobile: 2000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
 if (TOUCH) document.body.classList.add('touch');
+const EDIT = Q.has('edit') && !TOUCH;   /* the map editor: a computer with a mouse only */
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -555,6 +585,42 @@ const PLAN = (() => {
    TERRAIN DATA
    ===================================================================== */
 const W = CONFIG.worldSize, SEG = CONFIG.terrainSeg, N1 = SEG + 1, CELL = W / SEG;
+
+/* ---------- the baked map ----------
+   The map used to be worked out from the plan every time the game opened. Now the worked-out map is kept in two files next to this one,
+   and the game simply loads them:
+     map.json   every placed thing: masts, roads, trails, lakes, landmarks, clubs, houses, small places, nests, signals
+     map.dat    the ground itself: height, lake level, dirt, blacktop and kind of country for every square (packed, gzipped)
+   The map editor (add ?edit to the address) changes those files. The rules that first made the map are all still here: add ?map=rules to the
+   address (or Debug > Map) and the map is built from the plan and tuning.js again, exactly as before, for comparing or for re-baking. */
+const MAPSRC = (() => { let v = Q.get('map'); try { v = v || localStorage.getItem('beacon.map'); } catch (e) {} return v === 'rules' ? 'rules' : 'baked'; })();
+const pl2 = a => { const P = []; for (let i = 0; i < a.length; i += 2) P.push({ x: a[i], z: a[i + 1] }); return P; };
+async function loadBaked() { try { const get = (f, as) => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r[as]() : null);
+    const [doc, buf] = await Promise.all([get('map.json', 'json'), get('map.dat', 'arrayBuffer')]); if (!doc || !buf || doc.grid !== SEG || doc.world !== W) return null;
+    let raw = new Uint8Array(buf); if (raw[0] === 0x1f && raw[1] === 0x8b) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const n = N1 * N1, bm = SEG / doc.bg + 1; if (raw.length !== n * 6 + bm * bm) return null;
+    const hq = new Uint16Array(raw.buffer, 0, n), lq = new Uint16Array(raw.buffer, n * 2, n), B = { doc, H: new Float32Array(n), LAKEY: new Float32Array(n), PATH: new Float32Array(n), PAVED: new Float32Array(n), biok: new Array(bm * bm) };
+    for (let j = 0; j < N1; j++) { let v = 0; for (let i = 0; i < N1; i++) { const k = j * N1 + i; v = (v + hq[k]) & 65535; B.H[k] = v / 100 - 50; B.LAKEY[k] = lq[k] / 100; B.PATH[k] = raw[n * 4 + k] / 255; B.PAVED[k] = raw[n * 5 + k] / 255; } }
+    for (let i = 0; i < bm * bm; i++) B.biok[i] = doc.bioKeys[raw[n * 6 + i]];
+    const c = o => JSON.parse(JSON.stringify(o));   /* the game writes on these as it goes, so it gets copies: the document stays as it was saved */
+    B.start = c(doc.start); B.masts = c(doc.masts); B.landmarks = c(doc.landmarks); B.posters = c(doc.posters); B.town = c(doc.town); B.minors = c(doc.minors); B.nests = c(doc.nests); B.signals = c(doc.signals);
+    B.houses = doc.houses.map(h => ({ ...h, line: h.line && pl2(h.line) })); B.lakes = c(doc.lakes);
+    B.roads = doc.roads.map(r => Object.assign(pl2(r.p), { par: r.par, paved: r.paved, zz: r.zz.slice(), joinAt: r.joinAt })); B.trails = doc.trails.map(t => Object.assign(pl2(t.p), { leaf: t.leaf }));
+    return B; } catch (e) { console.warn('baked map not loaded, building from the rules', e); return null; } }
+const BAKED = MAPSRC === 'rules' ? null : await loadBaked();
+/* the document: everything above as plain data. Built from the rules when they were run, or simply the file that was loaded */
+function mapDoc() { const r4 = v => Math.round(v * 1e4) / 1e4, r2 = v => Math.round(v * 100) / 100, fl = P => { const a = []; for (const q of P) a.push(r2(q.x), r2(q.z)); return a; };
+  const cp = (o, skip = []) => { const d = {}; for (const k in o) { const v = o[k]; if (skip.includes(k)) continue; if (typeof v === 'number') d[k] = r4(v); else if (typeof v === 'string' || typeof v === 'boolean') d[k] = v; else if (v && !Array.isArray(v) && typeof v === 'object' && typeof v.x === 'number' && typeof v.z === 'number' && Object.keys(v).length === 2) d[k] = { x: r4(v.x), z: r4(v.z) }; } return d; };
+  return { v: 1, madeWith: VERSION, grid: SEG, world: W, bg: 4, rnd: _s, bioKeys: Object.keys(PLAN.BIO), start: cp(START), masts: SITE_PICKS.map(o => cp(o)), lakes: PLAN.lakes.map(o => cp(o)),
+    roads: ROADS.map(R => ({ p: fl(R), par: R.par, paved: !!R.paved, zz: R.zz.map(r4), joinAt: R.joinAt ?? null })), trails: PLAN.trails.map(T => ({ p: fl(T), leaf: T.leaf })),
+    landmarks: LANDMARKS.map(o => cp(o)), houses: HOUSES.map(o => ({ ...cp(o, ['k', 'done']), line: o.line ? fl(o.line) : null })), posters: POSTERS.map(o => ({ x: r4(o.x), z: r4(o.z), y: r4(o.y), rot: r4(o.rot), key: o.key })),
+    town: TOWN ? cp(TOWN) : null, minors: MINORS.map(o => cp(o)), nests: NESTS.map(o => cp(o)), signals: SIGNALS.map(o => cp(o)) }; }
+/* bake: the document and the ground as they stand right now, as the two files. The editor's Save uses this too */
+async function bakeMap() { const n = N1 * N1, raw = new Uint8Array(n * 6 + BM * BM), hq = new Uint16Array(raw.buffer, 0, n), lq = new Uint16Array(raw.buffer, n * 2, n), keys = MAPDOC.bioKeys; let top = -1e9;
+  for (let j = 0; j < N1; j++) { let p = 0; for (let i = 0; i < N1; i++) { const k = j * N1 + i, v = clamp(Math.round((H[k] + 50) * 100), 0, 65535); hq[k] = (v - p) & 65535; p = v; top = Math.max(top, H[k]); lq[k] = Math.round(LAKEY[k] * 100); raw[n * 4 + k] = Math.round(clamp(PATH[k], 0, 1) * 255); raw[n * 5 + k] = Math.round(clamp(PAVED[k], 0, 1) * 255); } }
+  for (let i = 0; i < BM * BM; i++) raw[n * 6 + i] = Math.max(0, keys.indexOf(BIOK[i]));
+  const dat = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  return { json: JSON.stringify({ ...MAPDOC, madeWith: VERSION, baked: new Date().toISOString().slice(0, 10) }), dat, top }; }
 function heightFn(x, z) {
   const [e, amp] = PLAN.elev(x, z), r = Math.hypot(x, z) / (W / 2);
   const n = fbm(x * .0019 + 11, z * .0019 + 7, 5), n2 = fbm(x * .0071 + 80, z * .0071 + 40, 3);
@@ -565,20 +631,21 @@ function heightFn(x, z) {
   return h * (1 - edge) - edge * 8;
 }
 const H = new Float32Array(N1 * N1), NRM = new Float32Array(N1 * N1 * 3), MASK = new Float32Array(N1 * N1), PATH = new Float32Array(N1 * N1), PAVED = new Float32Array(N1 * N1), LAKEY = new Float32Array(N1 * N1);   /* PAVED: blacktop, not dirt. LAKEY: how high the water stands over each bit of ground (0 = the sea, or none) */
-for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) H[j * N1 + i] = heightFn(-W / 2 + i * CELL, -W / 2 + j * CELL);
+if (BAKED) { H.set(BAKED.H); LAKEY.set(BAKED.LAKEY); PATH.set(BAKED.PATH); PAVED.set(BAKED.PAVED); PLAN.lakes.forEach((l, i) => Object.assign(l, BAKED.lakes[i])); }
+else for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) H[j * N1 + i] = heightFn(-W / 2 + i * CELL, -W / 2 + j * CELL);
 // ---- 0. planned lakes: each is dug into the ground where the plan says and filled level, to just below the lowest point of its own rim ----
-for (const l of PLAN.lakes) { const c = Math.cos(l.rot), sn = Math.sin(l.rot), dn = (x, z) => { const dx = x - l.x, dz = z - l.z; return Math.hypot((dx * c + dz * sn) / l.rx, (-dx * sn + dz * c) / l.rz); };
+if (!BAKED) for (const l of PLAN.lakes) { const c = Math.cos(l.rot), sn = Math.sin(l.rot), dn = (x, z) => { const dx = x - l.x, dz = z - l.z; return Math.hypot((dx * c + dz * sn) / l.rx, (-dx * sn + dz * c) / l.rz); };
   let L = 1e9; for (let a = 0; a < 32; a++) { const t = a / 32 * 6.283, u = Math.cos(t) * l.rx * 1.15, v = Math.sin(t) * l.rz * 1.15; L = Math.min(L, sample(H, l.x + u * c - v * sn, l.z + u * sn + v * c)); } L = Math.max(L - .7, 1.5); l.y = L;
   const R = Math.max(l.rx, l.rz) * 1.5, ci = Math.round((l.x + W / 2) / CELL), cj = Math.round((l.z + W / 2) / CELL), n = Math.ceil(R / CELL);
   for (let j = Math.max(1, cj - n); j <= Math.min(SEG - 1, cj + n); j++) for (let i = Math.max(1, ci - n); i <= Math.min(SEG - 1, ci + n); i++) { const d = dn(-W / 2 + i * CELL, -W / 2 + j * CELL), k = j * N1 + i; if (d > 1.45) continue;
     if (d < 1) { H[k] = Math.min(H[k], L) - .3 - 3.4 * (1 - smooth(.5, 1, d)); if (d < .97) LAKEY[k] = L; } else H[k] = H[k] > L + .3 ? lerp(L + .3, H[k], smooth(1, 1.45, d)) : L + .3; } }
 
 // ---- 1. stations go on the most prominent hilltops, well spread out ----
-const SITE_PICKS = PLAN.masts.map(p => ({ x: p.x, z: p.z, y: sample(H, p.x, p.z), prom: 0 }));   // the ten masts stand where the plan puts them, out round the edges and up on the hills
+const SITE_PICKS = BAKED ? BAKED.masts : PLAN.masts.map(p => ({ x: p.x, z: p.z, y: sample(H, p.x, p.z), prom: 0 }));   // the ten masts stand where the plan puts them, out round the edges and up on the hills
 // ---- 2. he lands on flat dry ground near the middle ----
-const START = { x: PLAN.gate.x, z: PLAN.gate.z, sc: 0 };   // he lands at the arrival gate, at the foot of the stem
+const START = BAKED ? BAKED.start : { x: PLAN.gate.x, z: PLAN.gate.z, sc: 0 };   // he lands at the arrival gate, at the foot of the stem
 // ---- 3. each station is lifted onto a butte: cliff all the way round, except one ramp ----
-for (const st of SITE_PICKS) { const B = CONFIG.butte, reach = B.top + B.ramp + 8, n = Math.ceil(reach / CELL);
+if (!BAKED) for (const st of SITE_PICKS) { const B = CONFIG.butte, reach = B.top + B.ramp + 8, n = Math.ceil(reach / CELL);
   { let bd = 1e9, bp = START; for (const R of PLAN.roads) for (const q of R.pts) { const d = Math.hypot(q.x - st.x, q.z - st.z); if (d < bd) { bd = d; bp = q; } } st.ramp = Math.atan2(bp.z - st.z, bp.x - st.x) + (rnd() - .5) * 1.2; }   // the ramp faces roughly the way you'd come from: the nearest paved path
   st.foot = { x: st.x + Math.cos(st.ramp) * (B.top + B.ramp), z: st.z + Math.sin(st.ramp) * (B.top + B.ramp) };
   const ci = Math.round((st.x + W / 2) / CELL), cj = Math.round((st.z + W / 2) / CELL);
@@ -590,7 +657,7 @@ for (const st of SITE_PICKS) { const B = CONFIG.butte, reach = B.top + B.ramp + 
     H[k] = lerp(H[k], st.y, 1 - smooth(B.top * .5, B.top * 1.2, r)) + B.h * f; } }
 // ---- 4. roads: from the landing spot out to the foot of every ramp, finding the easy ground ----
 const ROADS = [];
-{
+if (BAKED) { ROADS.push(...BAKED.roads); PLAN.trails = BAKED.trails; } else {
   const G = 4, M = SEG / G + 1, hc = (i, j) => H[j * G * N1 + i * G], toC = v => clamp(Math.round((v + W / 2) / (CELL * G)), 1, M - 2);
   function route(a, b) { // A* over a coarse grid: steep ground and water cost a lot, so the road goes round them when it can
     const si = toC(a.x), sj = toC(a.z), ti = toC(b.x), tj = toC(b.z), g = new Float32Array(M * M).fill(1e9), from = new Int32Array(M * M).fill(-1), heap = [[0, sj * M + si]]; g[sj * M + si] = 0;
@@ -644,7 +711,7 @@ const ROADS = [];
 }
 // ---- 4b. landmarks: big ruins to steer by, one to a slice of the map, each on its own levelled pad ----
 const LANDMARKS = [];
-{
+if (BAKED) LANDMARKS.push(...BAKED.landmarks); else {
   const pad = { wheel: 36, dish: 42, cooling: 74, statue: 28, turbines: 0, hall: 62, garden: 44 }, ring = (x, z, R, f) => { for (let d = 0; d < 8; d++) f(x + Math.cos(d * .785) * R, z + Math.sin(d * .785) * R); };
   PLAN.landmarks.forEach(lm => { const type = lm.type, best = { type, x: lm.x, z: lm.z, rough: 0 };
     best.rot = lm.rot; best.clear = pad[type] + 18; best.y = sample(H, best.x, best.z);
@@ -662,7 +729,7 @@ const LANDMARKS = [];
 }
 // ---- 4c. a little house out in the forest, well away from every road (the home of a music video) ----
 const HOUSES = [];
-{ const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r)), cand = [];
+if (BAKED) BAKED.houses.forEach((hs, k) => { hs.k = k; hs.done = SAVE.here.vids.includes(k); HOUSES.push(hs); }); else { const slopeAt = (x, z, r) => Math.abs(sample(H, x + r, z) - sample(H, x - r, z)) + Math.abs(sample(H, x, z + r) - sample(H, x, z - r)), cand = [];
   for (const p of PLAN.houses) HOUSES.push({ x: p.x, z: p.z });   // three, deep in the trees where no community can see them
   HOUSES.forEach((hs, k) => { hs.k = k; hs.done = SAVE.here.vids.includes(k); hs.y = sample(H, hs.x, hs.z); hs.rot = Math.atan2(START.x - hs.x, START.z - hs.z);   // its open side faces the way you'd come from
     const ci = Math.round((hs.x + W / 2) / CELL), cj = Math.round((hs.z + W / 2) / CELL);
@@ -670,7 +737,7 @@ const HOUSES = [];
 }
 // ---- 4d. broken walls beside the roads, each with a band poster still pasted to it ----
 const POSTERS = [];
-{ for (const [ri, f, side] of PLAN.clubs) { const R = ROADS[ri], i = clamp(Math.round(f * R.length), 4, R.length - 8), p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+{ if (BAKED) POSTERS.push(...BAKED.posters); else for (const [ri, f, side] of PLAN.clubs) { const R = ROADS[ri], i = clamp(Math.round(f * R.length), 4, R.length - 8), p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const x = p.x - dz * side * 12.5, z = p.z + dx * side * 12.5; POSTERS.push({ x, z, y: sample(H, x, z), rot: Math.atan2(p.x - x, p.z - z), key: f }); }   // three clubs on each arm, facing the path
   // which band is on which wall: ones not collected yet come first, in an order that changes with the map
   const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
@@ -678,14 +745,14 @@ const POSTERS = [];
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
 }
 // ---- 4e-0. the town: where the food came from. Built for Companions and delivery machines, so nothing in it is the size of a person ----
-let TOWN = null;
-{ const best = { x: PLAN.town.x, z: PLAN.town.z, y: sample(H, PLAN.town.x, PLAN.town.z), rot: PLAN.town.rot };
+let TOWN = BAKED ? BAKED.town : null;
+if (!BAKED) { const best = { x: PLAN.town.x, z: PLAN.town.z, y: sample(H, PLAN.town.x, PLAN.town.z), rot: PLAN.town.rot };
   if (best) { TOWN = best; const ci = Math.round((TOWN.x + W / 2) / CELL), cj = Math.round((TOWN.z + W / 2) / CELL);
     for (let j = cj - 14; j <= cj + 14; j++) for (let i = ci - 14; i <= ci + 14; i++) { const d = Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z); if (PATH[j * N1 + i] < .05) H[j * N1 + i] = lerp(H[j * N1 + i], TOWN.y, 1 - smooth(46, 78, d)); } } }
 // ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
 const MINORS = [], SIGNALS = [], NESTS = [];
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
-{ const toRoad = (x, z) => { let bd = 1e9, bp = null; for (let ri = 0; ri < 4; ri++) for (const q of ROADS[ri]) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bp = q; } } return bp; };
+if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.push(...BAKED.signals); } else { const toRoad = (x, z) => { let bd = 1e9, bp = null; for (let ri = 0; ri < 4; ri++) for (const q of ROADS[ri]) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bp = q; } } return bp; };
   const pad = { quarter: 44, bandstand: 30, yard: 30, data: 26, gate: 0, board: 0, sign: 0 };
   const list = PLAN.minors.concat(PLAN.leaves.slice(0, 6).map(l => ({ type: 'hide', note: true, x: l.tip.x, z: l.tip.z, face: l.mid })));
   list.forEach((m, i) => { const f = m.face || toRoad(m.x, m.z), o = { x: m.x, z: m.z, type: m.type, k: 100 + i, note: m.note, rot: m.type === 'gate' ? 0 : Math.atan2(f.x - m.x, f.z - m.z) }; o.y = sample(H, o.x, o.z); const R = pad[m.type] ?? 18;
@@ -715,6 +782,7 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
       if (left) { next -= d; if (next <= 0) { next = 7; if (dead(R[i])) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
   for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
+const MAPDOC = BAKED ? BAKED.doc : mapDoc(); if (BAKED) _s = BAKED.doc.rnd;   /* from here on both ways of making the map draw the same random numbers, so the trees stand in the same places */
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const k = j * N1 + i;
@@ -727,7 +795,7 @@ for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
 }
 // ---- 5b. what kind of country each place is (worked out on a coarse grid, 25 m to a square), then how much grass grows there ----
 const BG = 4, BM = SEG / BG + 1, BIOK = new Array(BM * BM), TMASK = MASK.slice();   // TMASK: where a tree may stand, before the grass is thinned
-for (let j = 0; j < BM; j++) for (let i = 0; i < BM; i++) BIOK[j * BM + i] = PLAN.bioAt(-W / 2 + i * BG * CELL, -W / 2 + j * BG * CELL);
+for (let j = 0; j < BM; j++) for (let i = 0; i < BM; i++) BIOK[j * BM + i] = BAKED ? BAKED.biok[j * BM + i] : PLAN.bioAt(-W / 2 + i * BG * CELL, -W / 2 + j * BG * CELL);
 const bioAt = (x, z) => PLAN.BIO[BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)]];
 const bioMix = (i, j, f) => { const fx = Math.min(i / BG, BM - 1.001), fz = Math.min(j / BG, BM - 1.001), a = fx | 0, b = fz | 0, u = fx - a, v = fz - b, g = (x, y) => f(PLAN.BIO[BIOK[y * BM + x]]); return lerp(lerp(g(a, b), g(a + 1, b), u), lerp(g(a, b + 1), g(a + 1, b + 1), u), v); };
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) MASK[j * N1 + i] *= bioMix(i, j, B => B.grass);
@@ -1835,7 +1903,7 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
-addEventListener('keydown', e => { if (e.repeat) return;
+addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(e);
   if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
     if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
@@ -1850,10 +1918,10 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
 const lockMouse = () => { if (TOUCH || S.mg) return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor */
-gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused) lockMouse(); });
+gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over) pause(true); });   // switched away: pause
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over && !EDIT) pause(true); });   // switched away: pause
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null };
 // Buttons first. If a touch lands on (or just beside) an on-screen button but the picture underneath receives it, the button still gets it:
@@ -1959,6 +2027,7 @@ function palette(el, out) { let i = 0; while (i < PAL.length - 2 && el > PAL[i +
 const pal = [V3(), V3(), V3(), V3(), V3()], grey = V3();
 function updateSky(dt) {
   if (OPT.day) { S.hour = 13; S.hourTo = null; }   // settings: always day
+  if (EDIT) { S.hour = 12; S.hourTo = null; S.wxAuto = false; }   /* the editor: always noon, weather only if asked for */
   if (S.hourTo != null) { S.hour += (S.hourTo - S.hour) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(S.hourTo - S.hour) < .02) { S.hour = S.hourTo; S.hourTo = null; } }
   else { const h = ((S.hour % 24) + 24) % 24, dark = h < 6 || h >= 18; S.hour += dt * 12 / (CONFIG.dayLengthSec * (dark ? CONFIG.nightShare : 1 - CONFIG.nightShare)); }
   if (S.hourTo == null && S.hour >= 24) S.hour -= 24;
@@ -1983,7 +2052,7 @@ function updateSky(dt) {
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
-  U.uFogDen.value = wx.fog; U.uFogH.value = wx.fogH; U.uShadow.value = (1 - oc) * .62 * day; U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
+  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .62 * day; U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
   skyU.uGlow.value.copy(sunC).multiplyScalar((1 - oc * .9) * smooth(-.06, .05, el)); skyU.uMoon.value = night * (1 - oc);
@@ -2159,6 +2228,8 @@ hold($('dposter'), () => { const w = POSTERS.find(w => !w.done); if (w) goTo(w.x
 hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = Math.hypot(START.x - n.x, START.z - n.z) || 1; goTo(n.x + (START.x - n.x) / d * 9, n.z + (START.z - n.z) / d * 9, n.x, n.z); } });
 hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
+{ const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
+  $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), () => { location.href = u({ edit: '' }); }); }   /* which map: the saved file, or built again from the rules. And the way into the editor */
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
@@ -2449,10 +2520,12 @@ function updateDrone(dt) {
   if (sticks.r) { const c = v => Math.sign(v) * v * v; if (Math.hypot(sticks.r.dx, sticks.r.dy) > .08) S.lookT = S.time; S.yaw -= c(sticks.r.dx) * CONFIG.stickLook[0] * dt; S.pitch -= c(sticks.r.dy) * CONFIG.stickLook[1] * dt; }
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
-    S.pitch = clamp(S.pitch, -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
-    const sp = 45 * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1), P = S.fly.pos;
-    P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += hop * sp * .6 * dt;
-    const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, 900);
+    S.pitch = clamp(S.pitch, EDIT ? -1.5 : -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
+    let up = hop * .6, sp = 45 * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1); const P = S.fly.pos;
+    if (EDIT) { const on = ED.rmb ? 1 : 0; f = on * k('KeyW', 'KeyS'); r = on * k('KeyD', 'KeyA'); up = on * k('KeyE', 'KeyQ'); sp = ED.speed * (keys.ShiftLeft || keys.ShiftRight ? 3 : 1);   /* the editor flies like Unreal: only while the right button is held */
+      if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
+    P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
+    const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, EDIT ? 4500 : 900);
     camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
     return 0; }
   // play it with the move hand alone and the camera still ends up behind him: steering sideways slowly swings the view that way
@@ -2723,6 +2796,59 @@ function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.pau
     else if (QUAL.fps0 && fps < QUAL.fps0 * 1.15) { QUAL.off = true; QUAL.lvl = 0; applyQuality(); } }   // gave up everything and got nothing back: whatever is slow, it isn't this. Put it all back and stop
   else if (fps >= CONFIG.targetFps * .97 && QUAL.lvl > 0 && !QUAL.cool) { if (++QUAL.good * CONFIG.qualityEvery >= 16) { QUAL.good = 0; QUAL.lvl--; QUAL.cool = 90; applyQuality(); } }   // smooth for a while: try one notch better, then leave it be for a minute and a half
 }
+
+/* =====================================================================
+   THE MAP EDITOR (stage 0: the shell). Add ?edit to the address, on a computer.
+   The view is on the left, the list of everything on the map and its details on the right. Flying works the way it does in Unreal:
+   hold the right mouse button to look, and while it is held WASD flies, Q goes down, E goes up, and the wheel sets how fast.
+   With the button up the wheel moves you forward and back. F flies to whatever is selected. It is always noon and clear in here.
+   Nothing can be changed yet: this stage is the map files, the camera and the list. Tools that change the map come next.
+   ===================================================================== */
+const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, rows: [], mark: null };
+function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((P.length - 1) * 3), deg = r => r == null ? null : Math.round(((r * 180 / Math.PI) % 360 + 360) % 360);
+  const it = (name, o, more = {}) => ({ name, x: o.x, z: o.z, rot: deg(o.rot), ...more }), cap = t => t[0].toUpperCase() + t.slice(1);
+  return [['Arrival', [it('Arrival gate (he lands here)', START)]], ['Homes', PLAN.homes.map(h => it(h.name, h, { far: 220 }))],
+    ['Radio masts', SITE_PICKS.map((o, i) => it('Mast ' + (i + 1), o, { far: 110 }))], ['Clubs', POSTERS.map((o, i) => it(`Club wall ${i + 1} · ${o.band}`, o, { extra: [['poster', o.band]] }))],
+    ['Video houses', HOUSES.map((o, i) => it('Video house ' + (i + 1), o))], ['Landmarks', LANDMARKS.map(o => it(cap(o.type), o, { far: 200 }))], ['Service town', TOWN ? [it('Service town', TOWN, { far: 140 })] : []],
+    ['Small places', MINORS.map(o => it(cap(o.type) + (o.note ? ' · has a note' : ''), o))], ['Nests', NESTS.map((o, i) => it('Nest ' + (i + 1), o, { far: 40 }))],
+    ['Lakes', PLAN.lakes.map((o, i) => it('Lake ' + (i + 1), o, { far: Math.max(o.rx, o.rz) * 2.2, extra: [['size', `${Math.round(o.rx * 2)} × ${Math.round(o.rz * 2)} m`], ['water level', o.y.toFixed(1) + ' m']] }))],
+    ['Paved paths', ROADS.filter(R => R.paved).map((R, i) => it('Paved path ' + (i + 1), mid(R), { far: 320, extra: [['length', len(R) + ' m']] }))],
+    ['Mast tracks', ROADS.filter(R => !R.paved).map((R, i) => it('Dirt track ' + (i + 1), mid(R), { far: 220, extra: [['length', len(R) + ' m']] }))],
+    ['Trails', PLAN.trails.map((T, i) => it('Trail ' + (i + 1), mid(T), { far: 240, extra: [['length', len(T) + ' m']] }))],
+    ['Signals', SIGNALS.map(o => it(`Signal · line ${o.line}, ${o.idx + 1} of ${o.n}`, o, { far: 30 }))]]; }
+function edDraw() { const q = $('edq').value.trim().toLowerCase(), L = $('edlist'); L.textContent = ''; ED.rows = [];
+  for (const [g, items] of ED.groups) { const hit = q ? items.filter(o => (o.name + ' ' + g).toLowerCase().includes(q)) : items; if (q && !hit.length) continue; const open = q ? true : !!ED.open[g];
+    const h = document.createElement('div'); h.className = 'g' + (open ? ' open' : ''); h.innerHTML = '<b></b><i></i>'; h.firstChild.textContent = g; h.lastChild.textContent = q ? `${hit.length} of ${items.length}` : items.length; h.onclick = () => { ED.open[g] = !ED.open[g]; edDraw(); }; L.appendChild(h);
+    if (open) for (const o of hit) { const r = document.createElement('div'); r.className = 'r' + (o === ED.sel ? ' sel' : ''); r.textContent = o.name; r.onclick = () => edSelect(o, g); r.ondblclick = () => edFocus(); L.appendChild(r); ED.rows.push(r); } } }
+function edSelect(o, g) { ED.sel = o; o.group = g; edDraw(); const y = groundAt(o.x, o.z); ED.mark.visible = true; ED.mark.position.set(o.x, y + 300, o.z);
+  const rows = [['kind', g], ['east–west', o.x.toFixed(1) + ' m'], ['north–south', o.z.toFixed(1) + ' m'], ['ground', y.toFixed(1) + ' m'], ...(o.rot == null ? [] : [['facing', o.rot + '°']]), ['country', bioKeyAt(o.x, o.z)], ...(o.extra || [])];
+  const B = $('eddetb'); B.textContent = ''; const t = document.createElement('table'); for (const [a, b] of [['name', o.name], ...rows]) { const tr = t.insertRow(); tr.insertCell().textContent = a; tr.insertCell().textContent = b; } B.appendChild(t);
+  const p = document.createElement('p'); p.textContent = 'Press F to fly to it. Moving and changing things is the next stage.'; B.appendChild(p); }
+const bioKeyAt = (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)];
+function edGo(x, z, far, pitch = -.5) { S.pitch = pitch; const cp = Math.cos(pitch), y = groundAt(x, z); ED.glide = { to: V3(x + Math.sin(S.yaw) * cp * far, y + 2 - Math.sin(pitch) * far, z + Math.cos(S.yaw) * cp * far), t: 0 }; }
+function edFocus() { const o = ED.sel; if (o) edGo(o.x, o.z, o.far || 70); }
+function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z);
+  $('edbar').textContent = `x ${P.x.toFixed(0)}  z ${P.z.toFixed(0)}  ${y.toFixed(0)} m up  ·  speed ${Math.round(ED.speed)} m/s  ·  ${FPS.v} fps  ·  map from ${BAKED ? 'the saved file' : 'the rules'}`;
+  if (ED.mark.visible) ED.mark.scale.x = ED.mark.scale.z = Math.max(1, ED.mark.position.distanceTo(P) / 260); }
+function edKey(e) { keys[e.code] = true; if (e.code === 'KeyF') edFocus(); if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); }
+async function edSave() { const o = await bakeMap(), dl = (name, data, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  dl('map.json', o.json, 'application/json'); setTimeout(() => dl('map.dat', o.dat, 'application/octet-stream'), 300); }
+function edStart() { document.body.classList.add('edit'); S.started = true; home.copy(S.pos); S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; S.hour = 12; vw = 0; resize();
+  S.yaw = 0; S.pitch = -.35; S.fly = { pos: V3(START.x, groundAt(START.x, START.z) + 60, START.z + 150) };
+  ED.mark = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 600, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: .7, depthTest: false, fog: false })); ED.mark.visible = false; ED.mark.renderOrder = 999; scene.add(ED.mark);
+  ED.groups = edGroups(); $('edver').textContent = 'v' + VERSION; $('ed' + (BAKED ? 'baked' : 'rules')).classList.add('on'); edDraw();
+  const box = $('ed'); for (const ev of ['keydown', 'keyup', 'wheel', 'pointerdown', 'mousedown']) box.addEventListener(ev, e => e.stopPropagation()); $('edq').addEventListener('input', edDraw);
+  gl.addEventListener('contextmenu', e => e.preventDefault());
+  gl.addEventListener('mousedown', e => { if (e.button !== 2) return; ED.rmb = true; ED.glide = null; $('edq').blur(); try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (er) {} });
+  addEventListener('mouseup', e => { if (e.button !== 2) return; ED.rmb = false; if (document.pointerLockElement) document.exitPointerLock(); });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) ED.rmb = false; });
+  addEventListener('mousemove', e => { if (ED.rmb && document.pointerLockElement !== gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.5, 1.5); } });   /* if the browser will not hide the mouse, looking still works */
+  gl.addEventListener('wheel', e => { e.preventDefault(); const up = e.deltaY < 0; if (ED.rmb) ED.speed = clamp(ED.speed * (up ? 1.25 : .8), 4, 800); else { ED.glide = null; ED.dolly += (up ? 1 : -1) * Math.max(6, (S.fly.pos.y - groundAt(S.fly.pos.x, S.fly.pos.z)) * .18); } }, { passive: false });
+  const go = (id, f) => $(id).addEventListener('click', f), url = (set, drop = []) => { const u = new URL(location.href); for (const k of drop) u.searchParams.delete(k); for (const k in set) u.searchParams.set(k, set[k]); return u.pathname + u.search.replace(/=(&|$)/g, '$1'); };
+  go('edbaked', () => { try { localStorage.removeItem('beacon.map'); } catch (e) {} location.href = url({}, ['map']); }); go('edrules', () => { location.href = url({ map: 'rules' }); });
+  go('edtopv', () => { const P = S.fly.pos; S.yaw = 0; S.pitch = -1.5; ED.glide = { to: V3(P.x * .25, 3300, P.z * .25 + 150), t: 0 }; }); go('edgate', () => edGo(START.x, START.z, 160, -.35));
+  go('edplay', () => { const P = S.fly.pos; window.open(url({ demo: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']), '_blank'); });
+  go('edsave', edSave); go('edquit', () => { location.href = url({}, ['edit']); }); }
 function frame(now) {
   requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
@@ -2730,15 +2856,15 @@ function frame(now) {
   if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
-  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); updateHunt(dt, env); lightShow(dt, env);
+  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
     if (S.drop <= 0) { ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); } }
-  if (S.started && !S.over && !S.cine && (S.chirpT -= dt) < 0) { chirp(); S.chirpT = 8 + Math.random() * 15; }
+  if (S.started && !S.over && !S.cine && !EDIT && (S.chirpT -= dt) < 0) { chirp(); S.chirpT = 8 + Math.random() * 15; }
   if (S.sayUntil && S.time > S.sayUntil && !S.cine) { S.sayUntil = 0; $('subM').style.opacity = 0; }
   if (S.hops.length && S.time >= S.hops[0]) { S.hops.shift(); S.vy = 8.5; }   // a queued excited hop
-  if (S.started && !S.over && !S.cine && S.drop <= 0) {
+  if (S.started && !S.over && !S.cine && S.drop <= 0 && !EDIT) {
     // his first words, every time play begins
     if (S.said == null) { S.said = 1; say("Let's go find some music!"); }
     // the controls hint: only if you've sat still for four seconds, only the first time you ever play, then never again
@@ -2756,7 +2882,7 @@ function frame(now) {
     HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
     l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
-  for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < CONFIG.drawDist && SHOWN[im.userData.kind], lo = im.userData.low;
+  for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < (EDIT ? 6000 : CONFIG.drawDist) && SHOWN[im.userData.kind], lo = im.userData.low;
     const useLo = lo && SHOWN.lod && d > CONFIG.treeLodDist; im.visible = on && !useLo; if (lo) lo.visible = on && useLo; }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
   if (A.ctx) { const w = U.uWindStr.value;
@@ -2791,6 +2917,7 @@ function launch() { if (S.started) return; S.started = true; drone.visible = tru
   else if (SAVE.done.length < sites.length) { home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); S.pos.y = home.y + 130; S.drop = 4; ship.visible = beam.visible = true; } }
 $('veil').addEventListener('click', launch); $('veil').addEventListener('touchend', e => { e.preventDefault(); launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
+if (EDIT) edStart();
 if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true; }
 if (!S.started && !S.cine) drone.visible = false;   // the title screen is just the land: he hasn't been dropped off yet
 if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, style: Q.get('show') || 'pop', f: '?' }; let n = 0; // fake music, for screenshots
@@ -2852,7 +2979,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__beacon = { VERSION, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

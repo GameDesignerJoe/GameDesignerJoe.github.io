@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.47.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.48.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -874,6 +874,35 @@ numbers from "Get pre-filled link".
 **Docs** made in Joe's Google Drive (his folder would not accept files from the connector, so they are in My Drive to be moved):
 Design Overview, Asset List and Prompts, Quick Reference.
 
-**Not built: the editor.** Asked for: a way to push and pull terrain, and to open the level and move things. The plan is a `beacon/editor.html`
-that draws the PLAN from above, lets you drag masts, homes, clubs, small places, path points and height points, and saves the result as a
-file the game reads. It needs PLAN's data moved out of `index.html` into its own `map.js` first.
+**The editor** is now being built inside the game itself: see "0.48.0: the map is a file, and the editor shell" below.
+
+## 0.48.0: the map is a file, and the editor shell (1 Dec)
+
+**The map is baked.** Until now the whole map was worked out from the PLAN and `tuning.js` every time the game opened. Now the
+worked-out map lives in two files beside `index.html`, and the game just loads them:
+
+- `map.json`: every placed thing (masts, roads, trails, lakes, landmarks, clubs, video houses, the town, small places, nests, signals).
+- `map.dat`: the ground (height to the centimetre, lake level, dirt, blacktop, kind of country, for every square), packed and gzipped. About 1.2 MB.
+
+The rules that made the map are all still in the code. `?map=rules` in the address (or Debug > Map > rules) builds the map from
+the PLAN again, exactly as before. Checked side by side: same places, same counts, same trees in the same spots; heights agree to
+the centimetre. The saved file also opens a little faster, because nothing has to be worked out.
+
+**What this changes:** the map settings in `tuning.js` (planScale, the butte and road numbers, signal spacing) and the PLAN no
+longer change the game by themselves. To use a change to them: open with `?edit&map=rules`, press "save map files", and put the
+two downloaded files in `beacon/`. Not yet in the file (still built from the PLAN each time): the three homes, the park round
+the Hall, pole lines, the blinds, where notes go. They move into the file as the editor learns to edit them.
+
+**The editor shell** (`?edit`, or Debug > Map > map editor; computer only). View on the left, panels on the right.
+
+- Flying is Unreal's: hold the right mouse button to look; while held, WASD flies, Q down, E up, wheel sets speed, Shift is faster.
+  With the button up, the wheel moves forward and back.
+- The list on the right has everything on the map in groups with counts, and a search box. Click to select (an orange beam marks
+  it, details show below), double-click or F to fly to it.
+- Always noon and clear. The haze thins as you climb so "top view" shows the whole map.
+- Buttons: saved file / rules, top view, gate, play from here (opens the game at the camera), save map files, back to game.
+- Nothing can be changed yet. Next: stage 1 (select in the view, move, turn, scale, duplicate, delete, add, undo), then notes
+  and posters, terrain brush, biome paint, road splines, asset library, push to Git.
+
+**Note idea from Joe (1 Dec), for a note between Companions:** they notice people only visit each other to return things that
+were delivered to the wrong door. So they decide to keep mis-delivering on purpose, to keep people calling on each other.

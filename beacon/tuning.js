@@ -18,6 +18,8 @@ export default {
   humanScale: 2,            // how much bigger than first built everything made for people is: nests, snack stations, yards, pods, the delivery village. 1 = the old toy size
   mapSeed: 512,             // there is one map now, laid out by hand (see PLAN in index.html). This number only changes the small bumps in the ground and where each tree stands
   worldSize: 4400,          // metres across, edge to edge, mountains and all
+  // NOTE (0.48): the map is now loaded from map.json and map.dat. The map settings in this file (planScale, butte, road and signal numbers)
+  // only take effect when the map is re-baked: open the game with ?edit&map=rules, press "save map files", and replace the two files.
   planScale: 2.2,           // THE SIZE OF THE PLACE. Metres on the ground for one unit on the plan sheet. 3.4 was the first build; 2.2 is 35% closer together. Everything moves with it
   terrainSeg: 1024,          // grid cells per side
   // sky + weather

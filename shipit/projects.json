@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.47.0 (overnight 1 Dec): map 35% smaller with the gate nearer the Hall; signals only on dead stretches and they fly to you; PC keys [F] [M]; three-colour ping bar; ending needs songs, posters and videos; arrival music; frame survey tool in Debug; atmosphere pass (shade, mist, light shafts, motes); notes placed where they belong with phones and notebooks on benches; Companion blinds with a lift and trance. Three Google Docs written. Next: Joe plays it and runs the frame survey; then the map editor, real shadows, Blender trees.",
+   "left": "v0.48.0 (1 Dec): map editor stage 0. The map is now two files (map.json, map.dat) the game loads; ?map=rules or Debug > Map builds it from the rules again for comparing. Editor shell at ?edit: Unreal fly controls, grouped list with search, details, fly-to, top view, play from here, save map files. Nothing editable yet. Next: Joe compares saved file against rules and tries the fly controls; then stage 1 (select, move, turn, scale, duplicate, delete, add, undo).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3196,6 +3196,10 @@
     {
      "t": "Smaller map, frame survey, atmosphere pass, placed notes, Companion blinds with lifts, design docs",
      "on": "2026-12-01"
+    },
+    {
+     "t": "Map baked to files; map editor shell with Unreal fly controls (stage 0)",
+     "on": "2026-12-01"
     }
    ],
    "docs": "beacon/README.md",
@@ -3247,7 +3251,7 @@
      "done": false
     },
     {
-     "t": "Build the map editor (move PLAN into map.js, editor.html to drag things)",
+     "t": "Build the map editor in the game (?edit). Stage 0 done: baked map files, fly controls, list. Stages 1 to 7 to go",
      "done": false
     },
     {
