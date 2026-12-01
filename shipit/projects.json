@@ -57,6 +57,71 @@
  ],
  "projects": [
   {
+   "id": "narrative",
+   "name": "Narrative Player",
+   "emoji": "💬",
+   "kind": "tool",
+   "folder": "narrative-player",
+   "url": "",
+   "first": "2026-11-30",
+   "last": "2026-11-30",
+   "commits": 1,
+   "stage": 1,
+   "tag": "Play your dialogue CSV as scenes",
+   "status": "Just an idea so far. The write-up is in the folder and nothing is built.",
+   "left": "Wrote the idea down. Next is a toy: one CSV playing as a scene in the browser.",
+   "love": "",
+   "star": false,
+   "hidden": false,
+   "nfp": false,
+   "done": [
+    {
+     "t": "Idea written up",
+     "on": "2026-11-30"
+    }
+   ],
+   "docs": "narrative-player/README.md",
+   "notes": [],
+   "checklist": [
+    {
+     "t": "Write the razor: the one line you'd say in an elevator",
+     "done": false,
+     "k": "razor"
+    },
+    {
+     "t": "Build a toy you can touch: load one CSV in the browser and watch a conversation play",
+     "done": false,
+     "k": "toy"
+    },
+    {
+     "t": "Settle the CSV columns (same as the Ship Life player, or its own)",
+     "done": false
+    },
+    {
+     "t": "Give it a real name",
+     "done": false
+    },
+    {
+     "t": "Decide it's worth a real prototype",
+     "done": false
+    }
+   ],
+   "backlog": [
+    "A list of every conversation in the file, each one triggerable",
+    "Cast list: a name and a portrait for each character",
+    "Backgrounds for scenes",
+    "Read lines aloud with the computer's built-in free voice",
+    "Find another free voice option that streams",
+    "Pick a UI style closer to your own game",
+    "Customize color and font",
+    "Set the dialogue box width to match your game",
+    "Portrait options: none, in the dialogue UI, or large like Hades",
+    "Rich text markup: bold, italics and so on",
+    "Expressive text: speed per line and how each line is spelled out",
+    "Text sounds: typing, pen writing, or none"
+   ]
+  },
+  {
    "id": "shipit",
    "name": "Ship It!",
    "emoji": "🚢",
