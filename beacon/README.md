@@ -1,4 +1,6 @@
-# Beacon (working title)
+# Welcome to Second Spring
+
+(Was "Beacon" until 30 Nov 2026. The folder, the save key and the Ship It id are still `beacon`, so links and saves keep working.)
 
 A little drone, a big quiet island, and ten radio stations still playing to nobody. Hot/cold
 song hunting in full 3D, in the browser, on desktop and phone.
@@ -7,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.43.2. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.44.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -834,3 +836,5 @@ with five questions (Feedback, Version, Where, Log, Shot), its `/formResponse` a
 numbers from "Get pre-filled link".
 
 0.43.2: the Feedback button is connected to its Google Form ("Feedback: Welcome to Second Spring"). Every Send is posted at once as its own row; nothing is batched. Anything written before the form was connected is sent the next time that device opens the game.
+
+0.44.0: the game is now called **Welcome to Second Spring**. Title screen, browser tab, credits, HUD ("Second Spring"), portfolio tile and Ship It all changed. The address is still `/beacon/`.

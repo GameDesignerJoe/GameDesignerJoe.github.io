@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Beacon</title>
+<title>Welcome to Second Spring</title>
 <style>
   html,body{margin:0;position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b1014;color:#f1ead8;
     font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none;
@@ -60,7 +60,7 @@
   body.touch .btn{display:flex} body.touch #keys{display:none}
   #veil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:linear-gradient(rgba(8,12,16,.25),rgba(8,12,16,.7));text-align:center;transition:opacity 1.2s;padding:20px}
-  #veil h1{font-weight:400;letter-spacing:.7em;margin:0 0 0 .7em;font-size:clamp(28px,6vw,54px)}
+  #veil h1{font-weight:400;letter-spacing:.3em;margin:0 0 0 .3em;font-size:clamp(20px,5.4vw,52px);text-align:center;line-height:1.25} #veil h1 small{display:block;font-size:.42em;letter-spacing:.6em;opacity:.8}
   #veil p{max-width:30em;line-height:1.8;letter-spacing:.08em;font-size:12px;opacity:.85;margin:18px 0 0}
   #veil .go{margin-top:30px;border:1px solid #f1ead8;padding:10px 26px;letter-spacing:.4em;font-size:12px;
     animation:pulse 2.4s infinite}
@@ -170,7 +170,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div class="hud" id="tl"><b>Beacon</b><div id="pips"></div><div id="ver"></div></div>
+<div class="hud" id="tl"><b>Second Spring</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb"><i>feedback</i><b>&#9998;</b></span><span id="mnow">&#9834;</span><span id="pbtn">II</span></div>
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
@@ -189,7 +189,7 @@
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
 
 <div id="veil">
-  <h1>BEACON</h1>
+  <h1><small>WELCOME TO</small>SECOND SPRING</h1>
   <div class="go" id="go">SURVEYING&hellip;</div>
   <div id="vveil"></div>
   <div id="updveil">a newer version is ready &middot; tap to update</div>
@@ -256,7 +256,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.43.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.44.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2015,7 +2015,7 @@ const fbGrow = () => { const t = $('fbt'); t.style.height = 'auto'; t.style.heig
 function fbTake() { fbWant = false; fbShot = fbSnap(); fbPaused = S.started && !S.paused && !S.over; if (fbPaused) pause(true); $('fbn').textContent = ''; $('fb').style.display = 'flex'; fbGrow(); setTimeout(() => $('fbt').focus(), 60); }   /* the picture is taken first, straight after a frame is drawn: the view, not the box */
 function fbOpen() { if ($('fb').style.display === 'flex') return; fbWant = true; }
 function fbClose() { if ($('fb').style.display !== 'flex') return; $('fb').style.display = 'none'; $('fbt').blur(); if (fbPaused) { fbPaused = false; pause(false); } }
-function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta.focus(); return; } const item = { text, version: 'Beacon ' + VERSION, where: fbWhere(), log: fbEvents.join('\n').slice(-30000), shot: fbShot, at: new Date().toISOString() }, sent = fbPost(item); if (!sent) fbKeep(fbKept().concat([item]));
+function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta.focus(); return; } const item = { text, version: 'Second Spring ' + VERSION, where: fbWhere(), log: fbEvents.join('\n').slice(-30000), shot: fbShot, at: new Date().toISOString() }, sent = fbPost(item); if (!sent) fbKeep(fbKept().concat([item]));
   try { const old = JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); localStorage.setItem(FB_KEY + '.sent', JSON.stringify(old.concat([{ ...item, shot: '' }]).slice(-20))); } catch (e) {}
   ta.value = ''; fbGrow(); $('fbn').textContent = sent ? 'Thank you. Sent.' : 'Thank you. Kept on this device until the form is set up.'; setTimeout(fbClose, 1600); }
 { const box = $('fb'); for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup', 'wheel']) box.addEventListener(ev, e => e.stopPropagation());   // nothing typed or tapped in the box reaches the game behind it
@@ -2321,7 +2321,7 @@ function drawCompass() {
 }
 // all found: the ship comes back for him (the closing scene is further down), then credits, then this panel
 const CREDITS = () => [ // [small label, lines...]
-  ['', '<b>BEACON</b>'],
+  ['', '<b>WELCOME TO SECOND SPRING</b>'],
   ['starring', 'MUSE-8', '<i>as himself</i>'],
   ['with', 'THE SHIP', '<i>as management</i>'],
   [`songs recovered · area ${SAVE.area}`, ...SAVE.done.map(i => '<i>♪ ' + sites[i].song.t.replace(/[<&]/g, '') + '</i>')],
@@ -2674,7 +2674,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 /* ---------- launch ---------- */
-$('tl').firstChild.textContent = SAVE.area > 1 ? `Beacon · area ${SAVE.area}` : 'Beacon';
+$('tl').firstChild.textContent = 'Second Spring';
 const HAS_SAVE = !!(SAVE.done.length || SAVE.area > 1 || (SAVE.col || []).length || SAVE.posters.length || SAVE.junk.length || SAVE.vids.length);
 $('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : HAS_SAVE ? 'CONTINUE' : 'LAUNCH';
 // new game: wipes the whole save (songs, posters, junk, videos, upgrades, the opening scene) but keeps the settings. Asks once before it does.
