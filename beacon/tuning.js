@@ -79,6 +79,11 @@ export default {
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 18,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalClear: 75, signalMastClear: 190, signalPull: 9,   // signals keep this many metres from anything you would stop for, and this many from a mast. Within the last number of metres, one flies to you
+  // ATMOSPHERE. Each of these can be set to 0 to switch that effect off
+  shade: .5,                // how dark it is under trees (0 none, 1 very)
+  mist: .011, mistTop: 60,  // valley mist at dawn, dusk and night: how thick, and the height in metres it thins out by
+  shafts: 1, shaftGrid: 12,   // shafts of light in the woods: how bright, and how many squares across the patch of them round the camera is (0 = none)
+  moteCount: 520,           // specks of pollen drifting round the camera
   arrivalSecs: 50, arrivalVol: .2,   // the soft music when he first lands: how long, how loud (0 seconds = none)
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks
   signalBoost: 2.4, signalBoostSecs: 2.2,   // each stray signal makes him this many times faster for this many seconds (a whole line: nearly twice as long)

@@ -264,7 +264,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.45.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.46.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -800,6 +800,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
+  uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -812,7 +813,7 @@ const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight;
   uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg;
   uniform vec2 uWindDir,uWindOff;
-  uniform sampler2D uNoise,uHmap,uBio;
+  uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
   vec3 pingPaint(vec3 c,vec2 xz){
     if(uPing.w<=0.) return c;
@@ -852,10 +853,13 @@ const ATMOS = /* glsl */`
     vec3 v=wp-cameraPosition; float d=length(v);
     float hf=exp(-max((wp.y+cameraPosition.y)*.5,0.)/uFogH);
     float f=1.-exp(-d*uFogDen*hf);
+    float mh=1.-smoothstep(uMistTop*.25,uMistTop,(wp.y+cameraPosition.y)*.5);                       // valley mist: it lies in the low ground and you climb out of it
+    f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
     return mix(c,mix(uFogCol,uFogSun,s*.7),f);
   }
   vec2 hmapUV(vec2 xz){ return ((xz+uW*.5)/uW*uSeg+.5)/(uSeg+1.); }
+  float canopy(vec2 xz){ float s=texture2D(uShade,hmapUV(xz)).r; return 1.-s*uShadeK*(.5+.5*smoothstep(.3,.7,texture2D(uNoise,(xz+uWindOff*1.5)*.09).r)); }   // dim under trees, with moving chinks of light
   float gust(vec2 xz){ return texture2D(uNoise,(xz-uWindOff*8.)*.006).g; }
 `;
 
@@ -913,7 +917,7 @@ const terrainLod = [];
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
         alb=mix(alb,vec3(.9,.93,.97),smoothstep(150.,185.,vWp.y+n1*35.)*(1.-rk*.6));
-        alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y));
+        alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz);
         gl_FragColor=vec4(fog(discoPaint(pingPaint(lit(alb,N,vWp,mix(.2,.55,g*(1.-rk))),vWp.xz),vWp.xz),vWp),1.);
       }` });
   // cut into chunks so the parts behind you aren't drawn
@@ -1074,7 +1078,7 @@ const coniferLow = (() => { const b = new GB();
 const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
   v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
 
-const cullList = []; let TREES = [];
+const cullList = []; let TREES = [], SHAFTS = null;
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
   const buckets = new Map();
   for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
@@ -1104,6 +1108,23 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
     rocks.push({ x, y: y - s * .15, z, rx: rnd() * 3, ry: rnd() * 6.28, rz: rnd() * 3, sx: s, sy: s * (.6 + rnd() * .5), c: [v, v, v] }); }
   scatter(broadleafGeo, leaf, 24, broadleafLow, 'trees'); scatter(coniferGeo, pine, 24, coniferLow, 'trees'); scatter(rockGeo, rocks, 12);
   TREES = leaf.concat(pine);
+  // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim ----
+  { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
+      for (let j = Math.max(0, cj - R); j <= Math.min(SEG, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(SEG, ci + R); i++) { const d2 = (-W / 2 + i * CELL - t.x) ** 2 + (-W / 2 + j * CELL - t.z) ** 2; sh[j * N1 + i] += .8 * Math.exp(-d2 / (2 * s2)); } }
+    const d = new Uint8Array(N1 * N1); for (let k = 0; k < d.length; k++) d[k] = Math.min(255, sh[k] * 255); const tx = new THREE.DataTexture(d, N1, N1, THREE.RedFormat, THREE.UnsignedByteType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; U.uShade.value = tx; }
+  // ---- part two: shafts of light in the woods. A grid of long soft blades of light that travels with the camera: each stands on its own square of ground and only shows
+  //      where the shade texture says there is canopy overhead. They lean the way the sun does and turn edge-on to the eye. One draw for the lot ----
+  if (CONFIG.shaftGrid > 0) { const G = CONFIG.shaftGrid, n = G * G, g = new THREE.InstancedBufferGeometry(), cell = new Float32Array(n * 3); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]);
+    for (let i = 0; i < n; i++) { cell[i * 3] = (i % G) - G / 2; cell[i * 3 + 1] = Math.floor(i / G) - G / 2; cell[i * 3 + 2] = h2(i, 75); } g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 3)); g.instanceCount = n;
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: ATMOS + `uniform float uShaft; attribute vec3 aCell; varying vec2 vUv; varying float vA; const float CS=11.;
+        void main(){ vec2 c=(floor(cameraPosition.xz/CS)+aCell.xy)*CS; vec2 hsh=fract(sin(vec2(dot(c,vec2(12.9898,78.233)),dot(c,vec2(39.346,11.135))))*43758.5453); vec2 xz=c+hsh*CS;
+          vec2 uv=hmapUV(xz); float gy=texture2D(uHmap,uv).r, sh=texture2D(uShade,uv).r; float len=14.+hsh.x*16., wid=1.6+hsh.y*3.2;
+          vec3 up=normalize(vec3(uSunDir.x,max(uSunDir.y,.45),uSunDir.z)); vec3 base=vec3(xz.x,gy-.5,xz.y); vec3 p0=base+up*(position.y*len); vec3 vd=normalize(cameraPosition-p0); vec3 side=normalize(cross(up,vd));
+          vec3 wp=p0+side*position.x*wid*(.55+.45*position.y); vUv=vec2(position.x+.5,position.y); float d=distance(cameraPosition.xz,xz);
+          vA=uShaft*smoothstep(.3,.6,sh)*step(.35,hsh.y+hsh.x*.5)*smoothstep(2.,9.,d)*(1.-smoothstep(42.,62.,d))*(.5+.5*sin(uTime*(.2+hsh.x*.4)+hsh.y*40.))*cloudShade(xz); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
+      fragmentShader: ATMOS + `varying vec2 vUv; varying float vA; void main(){ float a=pow(1.-abs(vUv.x*2.-1.),1.6)*smoothstep(0.,.2,vUv.y)*smoothstep(1.,.45,vUv.y)*vA; if(a<.004) discard; gl_FragColor=vec4(uSunCol*.75+uFogSun*.3,a); }` }));
+    m.frustumCulled = false; m.renderOrder = 5; m.userData.sys = 'light shafts'; scene.add(m); SHAFTS = m; }
   for (const t of leaf.concat(pine)) addCol(t.x, t.z, .45 * t.sx);
   for (const r of rocks) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
@@ -1164,7 +1185,7 @@ function grassLayer(count, flower, far) {
         vec3 V=normalize(wp-cameraPosition);
         c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
-        c*=texture2D(uBio,hmapUV(xz)).rgb*2.;
+        c*=texture2D(uBio,hmapUV(xz)).rgb*2.*canopy(xz);
         c=discoPaint(pingPaint(c,xz),xz);
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
@@ -1228,6 +1249,16 @@ const glowMats = [];
     for (let i = 0; i < 3; i++) { const m = add(new THREE.BoxGeometry(.035, .012, .1), orange); m.position.setFromSphericalCoords(.503, .62, Math.PI + sx * (.55 + i * .11)); m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); } }
   add(new THREE.BoxGeometry(.16, .05, .1), dark, 0, .485, -.02);
 }
+/* ---------- atmosphere, part three: motes. Specks of pollen and dust that hang in the air round the camera and drift with the wind. They catch the sun ---------- */
+const MOTES = (() => { if (!(CONFIG.moteCount > 0)) return null; const n = TOUCH ? Math.round(CONFIG.moteCount * .6) : CONFIG.moteCount, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: ATMOS + `varying float vA; void main(){ vec3 box=vec3(84.,30.,84.); vec3 drift=vec3(uWindOff.x*5.,sin(uTime*.2+position.x*40.)*.6-uTime*.15,uWindOff.y*5.);
+      vec3 wp=mod(position*box+drift-cameraPosition,box)-box*.5+cameraPosition; wp.y+=5.; wp.xz+=vec2(sin(uTime*.7+position.y*30.),cos(uTime*.6+position.z*30.))*.5;
+      vec4 mv=viewMatrix*vec4(wp,1.); float d=-mv.z; vec3 e=abs(wp-cameraPosition-vec3(0.,5.,0.))/(box*.5); float edge=1.-smoothstep(.75,1.,max(e.x,max(e.y,e.z)));
+      float sun=pow(max(dot(normalize(wp-cameraPosition),uSunDir),0.),4.); vA=edge*smoothstep(1.5,6.,d)*(.16+.5*sun)*uMote; gl_PointSize=clamp((1.6+position.y*2.2)*90./max(d,1.),1.,7.); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: ATMOS + `varying float vA; void main(){ float r=length(gl_PointCoord-.5); float a=smoothstep(.5,.1,r)*vA; if(a<.01) discard; gl_FragColor=vec4(uSunCol*.7+uAmbSky*.9,a); }` }));
+  m.frustumCulled = false; m.renderOrder = 6; m.userData.sys = 'motes'; scene.add(m); return m; })();
 const spriteTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)');
   g.addColorStop(.5, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
@@ -1911,6 +1942,8 @@ function updateSky(dt) {
   U.uAmbSky.value.copy(ambS).multiplyScalar(1 + oc * .18); U.uAmbGnd.value.copy(ambG).multiplyScalar(1 + oc * .1);
   U.uZenith.value.copy(zen); U.uFogCol.value.copy(hor);
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
+  { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
+    U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
   U.uFogDen.value = wx.fog; U.uFogH.value = wx.fogH; U.uShadow.value = (1 - oc) * .62 * day; U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
@@ -2775,7 +2808,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__beacon = { VERSION, READS, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, READS, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
