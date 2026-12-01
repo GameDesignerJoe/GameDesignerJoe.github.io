@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.44.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.47.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -838,3 +838,42 @@ numbers from "Get pre-filled link".
 0.43.2: the Feedback button is connected to its Google Form ("Feedback: Welcome to Second Spring"). Every Send is posted at once as its own row; nothing is batched. Anything written before the form was connected is sent the next time that device opens the game.
 
 0.44.0: the game is now called **Welcome to Second Spring**. Title screen, browser tab, credits, HUD ("Second Spring"), portfolio tile and Ship It all changed. The address is still `/beacon/`.
+
+## 0.45 to 0.47 (overnight, 1 Dec): smaller map, survey, atmosphere, notes in place, blinds
+
+**0.45.0**
+- **Map 35% closer together.** `planScale` 3.4 to 2.2 and `worldSize` 6400 to 4400. The gate moved up the stem: gate to Hall is about 450 m,
+  was about 950. Belt banks lowered to match. MUSE-8 lands facing north, the gate arch ahead and the Hall beyond.
+- **Signals** only on dead stretches: never within `signalMastClear` (190 m) of a mast or `signalClear` (75 m) of a club, note, nest, house or
+  landmark. Within `signalPull` (9 m) one flies to you.
+- **PC:** [F] feedback, [M] media, shown on the buttons. No pause button on PC (Esc). Feedback is also in the pause menu.
+- **Ping bar:** grey track, orange while filling, gold and still when ready. Same on the phone button.
+- **Ending** needs every song, every poster and every video. Notes, nests and signals are extra.
+- **Arrival music:** 50 seconds of soft pad and bells made in code, after the landing.
+- **Frame survey** (Debug → Performance): flies to a grid of places, looks four ways from each, times each frame until the graphics card has
+  really finished, then re-times the slowest views with one thing switched off at a time and once at half the pixels. Shows a heat map
+  (frame cost, triangles or draw calls; tap a dot to go there) and a table of what each thing costs. Copy, or send to the feedback sheet.
+- Fixed: New game was wiping the old save key and so did nothing.
+
+**0.46.0, atmosphere** (all in `tuning.js`, each can be 0)
+- `shade`: the ground and grass are dim under trees, with moving chinks of light. Forest floors are properly dark now.
+- `mist`, `mistTop`: valley mist at dawn, a little at dusk and through the night, more after rain. It lies below about 60 m, so you climb out of it.
+- `shafts`, `shaftGrid`: shafts of light in the planted woods, leaning with the sun. Faint; a first pass.
+- `moteCount`: specks that drift round the camera and catch the sun.
+- Not done: real shadows from objects. That needs a shadow pass through the custom shaders and is the costly one.
+
+**0.47.0**
+- **Notes sit where they belong** (`NOTE_AT`). Official ones are on a post at the place they are about: the Hall's programme at the Hall, the
+  ball rota in a yard. Personal ones (texts, journals, letters, newspapers) are a phone, notebook or paper left on a bench. Where a kind of
+  place has several spots, earlier story pieces are nearer the gate. The last pieces are in the blinds and round the service side.
+  This replaces "whichever post you reach gives the next piece in order". The Media page still lists them in story order.
+  First pass: every note has a home, but the texts were not rewritten to mention their place.
+- **Companion blinds.** The six hides are raised blinds on legs with a lift pad at the back. Stand on it: the button says Lift (R). It rides up
+  one storey in `liftSecs`. Inside: a console, the keepers' note, and trance at `tranceVol`, made in code. Down the same way.
+
+**Docs** made in Joe's Google Drive (his folder would not accept files from the connector, so they are in My Drive to be moved):
+Design Overview, Asset List and Prompts, Quick Reference.
+
+**Not built: the editor.** Asked for: a way to push and pull terrain, and to open the level and move things. The plan is a `beacon/editor.html`
+that draws the PLAN from above, lets you drag masts, homes, clubs, small places, path points and height points, and saves the result as a
+file the game reads. It needs PLAN's data moved out of `index.html` into its own `map.js` first.
