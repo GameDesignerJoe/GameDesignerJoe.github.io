@@ -17,7 +17,8 @@ export default {
   // not the counts below: siteCount, landmarks, houseCount, posterCount, minorCount and nestCount no longer change anything.
   humanScale: 2,            // how much bigger than first built everything made for people is: nests, snack stations, yards, pods, the delivery village. 1 = the old toy size
   mapSeed: 512,             // there is one map now, laid out by hand (see PLAN in index.html). This number only changes the small bumps in the ground and where each tree stands
-  worldSize: 6400,          // metres across
+  worldSize: 4400,          // metres across, edge to edge, mountains and all
+  planScale: 2.2,           // THE SIZE OF THE PLACE. Metres on the ground for one unit on the plan sheet. 3.4 was the first build; 2.2 is 35% closer together. Everything moves with it
   terrainSeg: 1024,          // grid cells per side
   // sky + weather
   dayLengthSec: 720,        // real seconds for a full 24h
@@ -77,6 +78,8 @@ export default {
   chimeDist: 85,            // within this many metres, a notice post with something still on it can be heard
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 18,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
+  signalClear: 75, signalMastClear: 190, signalPull: 9,   // signals keep this many metres from anything you would stop for, and this many from a mast. Within the last number of metres, one flies to you
+  arrivalSecs: 50, arrivalVol: .2,   // the soft music when he first lands: how long, how loud (0 seconds = none)
   signalCount: 120, signalGap: 230, signalChain: 5,   // stray signals: how many a map at most, metres of road between one line and the next, and seconds allowed between two in a line before the chain breaks
   signalBoost: 2.4, signalBoostSecs: 2.2,   // each stray signal makes him this many times faster for this many seconds (a whole line: nearly twice as long)
   townCount: 1,             // (one town a map for now)

@@ -29,8 +29,9 @@
     background:rgba(10,16,20,.25)}
   #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%)}
   #pingbar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:10px}
-  #pingbar i{display:block;width:130px;height:2px;background:rgba(241,234,216,.22);margin:0 auto 7px}
-  #pingbar b{display:block;height:100%;width:0;background:#ffb454}
+  #pingbar i{display:block;width:130px;height:3px;background:rgba(150,156,160,.5);margin:0 auto 7px}   /* grey: the empty bar, always the same */
+  #pingbar b{display:block;height:100%;width:0;background:#ff8a3c}   /* orange while it fills */
+  #pingbar b.full{background:#ffd76a;box-shadow:0 0 6px rgba(255,215,106,.7)}   /* gold, and still, when it is ready */
   body.touch #pingbar{display:none}
   #toast small{display:block;margin-top:9px;font-size:10px;letter-spacing:.22em;opacity:.8}
   #prompt{left:50%;top:62%;transform:translateX(-50%);text-align:center;font-size:12px;opacity:0;transition:opacity .3s}
@@ -141,7 +142,12 @@
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #mnow{font-size:15px;line-height:1;padding:4px 10px 5px!important}
+  #tr em{font-style:normal;color:#ffb454} #tr s{text-decoration:none} body.touch #tr em,body.touch #tr s{display:none} body:not(.touch) #pbtn{display:none} body:not(.touch) #mnow{font-size:inherit!important;padding:4px 10px!important}
   #fbb i{font-style:normal} #fbb b{display:none;font-weight:normal;font-size:15px;line-height:1} body.tall #fbb i{display:none} body.tall #fbb b{display:inline}
+  #sv{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,14,.9);padding:18px 14px 30px;overflow-y:auto;scrollbar-width:none;color:#f1ead8} #sv::-webkit-scrollbar{display:none}
+  #sv h3{margin:0;font:inherit;text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:#ffb454} #svbody{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+  #sv .svrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;text-transform:uppercase;letter-spacing:.15em;font-size:11px} #sv u{text-decoration:none;cursor:pointer;padding:8px 12px;border:1px solid rgba(241,234,216,.35)} #sv u.on{border-color:#ffb454;color:#ffb454}
+  #sv p{max-width:620px;margin:0;font:italic 14px/1.4 Georgia,serif;color:#cfc7ae;text-align:center} #sv pre{max-width:94vw;white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;margin:0;text-align:left;user-select:text}
   #fb{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.72);padding:16px}
   #fb .fbc{width:min(92vw,520px);background:#11181d;border:1px solid rgba(241,234,216,.35);padding:18px 18px 14px;color:#f1ead8}
   #fb h3{margin:0 0 12px;font:inherit;text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:#ffb454}
@@ -172,7 +178,8 @@
 
 <div class="hud" id="tl"><b>Second Spring</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
-<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb"><i>feedback</i><b>&#9998;</b></span><span id="mnow">&#9834;</span><span id="pbtn">II</span></div>
+<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb"><i><em>[F]</em>eedback</i><b>&#9998;</b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn">II</span></div>
+<div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
@@ -218,7 +225,7 @@
 </div></div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -228,6 +235,7 @@
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
+    <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
     <div class="minfo" id="dinfo"></div><div class="mb" id="dback">Back</div></div>
   <div class="mcol" id="mset"><h2>Settings</h2>
@@ -256,7 +264,8 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.44.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.45.0';   // bump on every push: middle number for a new build, last number for a small fix
+const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -472,7 +481,7 @@ function fbm(x, y, oct, per = 0) { let a = .5, s = 0, n = 0;
    Pinewood, and north over the hills to Snowline. The loops off the paths ("leaves") are the walks.
    ===================================================================== */
 const PLAN = (() => {
-  const K = 3.4, w = (x, y) => ({ x: (x - 800) * K, z: (y - 880) * K }), un = (x, z) => [x / K + 800, z / K + 880];
+  const K = CONFIG.planScale, w = (x, y) => ({ x: (x - 800) * K, z: (y - 880) * K }), un = (x, z) => [x / K + 800, z / K + 880];
   const spl = (pts, n = 8) => { const out = [], P = [pts[0], ...pts, pts[pts.length - 1]];
     for (let i = 1; i < P.length - 2; i++) { const a = P[i - 1], b = P[i], c = P[i + 1], d = P[i + 2];
       for (let k = 0; k < n; k++) { const t = k / n, f = j => .5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t * t * t); out.push([f(0), f(1)]); } }
@@ -481,7 +490,7 @@ const PLAN = (() => {
   const westPts = [[800, 1272], [700, 1235], [560, 1130], [400, 1150], [215, 1090]];
   // the four paved paths. id / from: which path each one branches off (0 = it starts at the gate)
   const roads = [
-    { name: 'stem', id: 101, from: 0, d: spl([[800, 1510], [800, 1400], [800, 1272]]) },
+    { name: 'stem', id: 101, from: 0, d: spl([[800, 1430], [800, 1350], [800, 1272]]) },
     { name: 'west', id: 102, from: 101, d: spl(westPts) },
     { name: 'east', id: 103, from: 101, d: spl(mir(westPts)) },
     { name: 'north', id: 104, from: 101, d: spl([[800, 1272], [868, 1240], [862, 1180], [800, 1120], [770, 1000], [840, 880], [720, 740], [880, 610], [860, 470], [800, 300]]) } ];
@@ -493,16 +502,16 @@ const PLAN = (() => {
   const leaves = leafDef.map(([nx, ny, ang, L, wd, kind], i) => { const T = [nx + Math.cos(ang) * L, ny + Math.sin(ang) * L], M = [(nx + T[0]) / 2, (ny + T[1]) / 2], px = -Math.sin(ang) * wd, py = Math.cos(ang) * wd;
     const up = bez([nx, ny], [M[0] + px, M[1] + py], T), dn = bez([nx, ny], [M[0] - px, M[1] - py], T); return { i, kind, up, dn, T, M, L, wd, poly: up.concat(dn.slice().reverse()), tip: w(T[0], T[1]), mid: w(M[0], M[1]) }; });
   // how high the ground is meant to be at a few dozen places, and how lumpy: [x, y, metres up, roughness]. Everything between is blended
-  const EP = [[800, 1510, 20, 4], [800, 1400, 24, 4], [800, 1272, 28, 3], [800, 1226, 30, 2], [640, 1240, 27, 3], [960, 1240, 31, 3], [700, 1330, 26, 3], [900, 1330, 27, 3],
+  const EP = [[800, 1430, 22, 4], [800, 1350, 25, 4], [800, 1272, 28, 3], [800, 1226, 30, 2], [640, 1240, 27, 3], [960, 1240, 31, 3], [700, 1330, 26, 3], [900, 1330, 27, 3],
     [560, 1130, 22, 5], [400, 1150, 15, 5], [215, 1090, 9, 3], [95, 1000, 7, 2], [230, 1280, 12, 6], [200, 900, 20, 10],
     [1040, 1130, 50, 8], [1200, 1150, 80, 10], [1385, 1090, 105, 8], [1520, 1000, 125, 20], [1380, 1290, 80, 14], [1400, 900, 118, 18],
     [800, 1120, 37, 5], [770, 1000, 52, 12], [840, 880, 72, 15], [720, 740, 100, 16], [880, 610, 135, 16], [860, 470, 180, 14], [800, 300, 220, 6], [800, 110, 262, 26],
     [200, 300, 125, 28], [1400, 300, 150, 28], [180, 650, 55, 20], [1420, 650, 115, 22], [480, 900, 60, 16], [1120, 900, 92, 16], [500, 500, 120, 20], [1100, 500, 140, 20],
-    [250, 1470, 20, 8], [1350, 1470, 38, 10], [560, 1590, 18, 3], [1080, 1590, 22, 3], [800, 1620, 14, 3]];
+    [250, 1470, 20, 8], [1350, 1470, 38, 10], [560, 1520, 18, 3], [1080, 1520, 22, 3], [800, 1550, 14, 3]];
   const elev = (x, z) => { const [ux, uy] = un(x, z); let s = 0, e = 0, a = 0; for (const p of EP) { const d2 = (p[0] - ux) * (p[0] - ux) + (p[1] - uy) * (p[1] - uy) + 900, k = 1 / (d2 * Math.sqrt(d2)); s += k; e += k * p[2]; a += k * p[3]; } return [e / s, a / s]; };
   // belts: long banks of higher ground planted thick with tall trees, so you can never see the whole place at once: [line, metres higher, how wide]
-  const belts = [{ name: 'West Belt', d: [[430, 1000], [470, 860], [560, 740], [600, 600]], h: 30, s: 26 }, { name: 'East Shoulder', d: [[1170, 1000], [1130, 860], [1040, 740], [1000, 600]], h: 34, s: 26 },
-    { name: 'The Turn', d: [[650, 470], [740, 520], [830, 500]], h: 24, s: 17 }, { name: 'bank', d: [[360, 1552], [540, 1534], [716, 1546]], h: 15, s: 13 }, { name: 'bank', d: [[884, 1546], [1060, 1534], [1240, 1552]], h: 15, s: 13 }];
+  const belts = [{ name: 'West Belt', d: [[430, 1000], [470, 860], [560, 740], [600, 600]], h: 19, s: 26 }, { name: 'East Shoulder', d: [[1170, 1000], [1130, 860], [1040, 740], [1000, 600]], h: 21, s: 26 },
+    { name: 'The Turn', d: [[650, 470], [740, 520], [830, 500]], h: 15, s: 17 }, { name: 'bank', d: [[360, 1480], [540, 1464], [716, 1474]], h: 10, s: 13 }, { name: 'bank', d: [[884, 1474], [1060, 1464], [1240, 1480]], h: 10, s: 13 }];
   for (const b of belts) b.q = spl(b.d, 10);
   const beltAt = (ux, uy) => { let v = 0, near = 1e9; for (const b of belts) { let d2 = 1e9; for (const q of b.q) d2 = Math.min(d2, (q[0] - ux) * (q[0] - ux) + (q[1] - uy) * (q[1] - uy)); v = Math.max(v, b.h * Math.exp(-d2 / (2 * b.s * b.s))); near = Math.min(near, Math.sqrt(d2) / b.s); } return [v, near]; };
   const ridge = (x, z) => { const [ux, uy] = un(x, z); return beltAt(ux, uy)[0]; };
@@ -530,16 +539,16 @@ const PLAN = (() => {
     thicket: { tint: [.78, .86, .7], grass: .4, trees: 6000, pine: .45, size: 1.3, tall: 1.15, col: [.8, .95, .78] },
     marsh: { tint: [.8, .9, .74], grass: 1, trees: 300, pine: 0, size: .9, tall: 1.2, col: [.85, 1.05, .9] } };
   return { K, w, un, roads, leaves, elev, ridge, belts, lakes, bioAt, BIO,
-    gate: w(800, 1510), hall: w(800, 1226), homes: [{ k: 'A', name: 'Lakeside', ...w(215, 1090) }, { k: 'B', name: 'Snowline', ...w(800, 300) }, { k: 'C', name: 'Pinewood', ...w(1385, 1090) }],
+    gate: w(800, 1430), hall: w(800, 1226), homes: [{ k: 'A', name: 'Lakeside', ...w(215, 1090) }, { k: 'B', name: 'Snowline', ...w(800, 300) }, { k: 'C', name: 'Pinewood', ...w(1385, 1090) }],
     masts: [[190, 230], [480, 160], [1120, 160], [1410, 230], [1480, 650], [1450, 1380], [1230, 1340], [380, 1390], [130, 1400], [110, 640]].map(p => w(p[0], p[1])),
-    landmarks: [['hall', 800, 1226, 0], ['garden', 738, 1150, .3], ['statue', 894, 1386, 2.6], ['wheel', 706, 1380, .4], ['dish', 1150, 520, 1], ['cooling', 560, 1596, 0], ['turbines', 1085, 1598, 0]].map(([type, x, y, rot]) => ({ type, rot, ...w(x, y) })),
+    landmarks: [['hall', 800, 1226, 0], ['garden', 738, 1150, .3], ['statue', 894, 1386, 2.6], ['wheel', 706, 1380, .4], ['dish', 1150, 520, 1], ['cooling', 560, 1526, 0], ['turbines', 1085, 1528, 0]].map(([type, x, y, rot]) => ({ type, rot, ...w(x, y) })),
     houses: HSE.map(p => w(p[0], p[1])),
     clubs: [[1, .3, 1], [1, .6, -1], [1, .86, 1], [2, .3, -1], [2, .6, 1], [2, .86, -1], [3, .36, 1], [3, .6, -1], [3, .84, 1]],   // which path (1 west, 2 east, 3 north), how far along it, which side
     town: { ...w(948, 1238), rot: 0 },
     // small places: [kind, x, y, has a note]. Hides are added at the tips of the six hill leaves
-    minors: [['gate', 800, 1488, 1], ['board', 816, 1282, 1], ['bandstand', 742, 1198, 1], ['quarter', 203, 1074, 1], ['quarter', 229, 1108, 0], ['quarter', 788, 286, 1], ['quarter', 814, 316, 0], ['quarter', 1397, 1074, 1], ['quarter', 1371, 1108, 0],
+    minors: [['gate', 800, 1410, 1], ['board', 816, 1282, 1], ['bandstand', 742, 1198, 1], ['quarter', 203, 1074, 1], ['quarter', 229, 1108, 0], ['quarter', 788, 286, 1], ['quarter', 814, 316, 0], ['quarter', 1397, 1074, 1], ['quarter', 1371, 1108, 0],
       ['yard', 246, 1062, 1], ['yard', 830, 300, 1], ['yard', 1354, 1062, 1], ['feeder', 480, 1128, 1], ['feeder', 1120, 1128, 1], ['feeder', 796, 1052, 1], ['stop', 853, 872, 1], ['stop', 874, 520, 1],
-      ['sign', 642, 1172, 1], ['sign', 958, 1172, 1], ['walk', 768, 1108, 1], ['pods', 300, 1132, 1], ['data', 640, 1590, 1], ['kiosk', 1000, 1588, 1]].map(([type, x, y, note]) => ({ type, note: !!note, ...w(x, y) })) };
+      ['sign', 642, 1172, 1], ['sign', 958, 1172, 1], ['walk', 768, 1108, 1], ['pods', 300, 1132, 1], ['data', 640, 1520, 1], ['kiosk', 1000, 1518, 1]].map(([type, x, y, note]) => ({ type, note: !!note, ...w(x, y) })) };
 })();
 
 /* =====================================================================
@@ -696,11 +705,14 @@ const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t =
     for (let it = 0; it < 3 && pts.length > 2; it++) { const q = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; q.push({ x: a.x * .75 + b.x * .25, z: a.z * .75 + b.z * .25 }, { x: a.x * .25 + b.x * .75, z: a.z * .25 + b.z * .75 }); } q.push(pts[pts.length - 1]); pts = q; }
     const P = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)); for (let k = 0; k < n; k++) P.push({ x: lerp(a.x, b.x, k / n), z: lerp(a.z, b.z, k / n) }); } P.push({ x: hs.x, z: hs.z }); hs.line = P;
     for (const q of P) { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL); for (let j = Math.max(0, cj - 2); j <= Math.min(SEG, cj + 2); j++) for (let i = Math.max(0, ci - 2); i <= Math.min(SEG, ci + 2); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z); PATH[j * N1 + i] = Math.max(PATH[j * N1 + i], 1 - smooth(CONFIG.polePath[0], CONFIG.polePath[1], d)); } } }
-  // stray signals: short lines of them down the middle of the roads
+  // stray signals: short lines of them down the middle of the roads, but only on the dead stretches. Never on the run-in to a mast (a burst of speed
+  // is no use when you are about to stop), and never beside anything else you would stop for: a club wall, a notice, a nest, a house, a landmark
+  const stops = [...POSTERS, ...NESTS, ...HOUSES, ...MINORS, ...LANDMARKS, ...(TOWN ? [TOWN] : []), START].map(o => [o.x, o.z, CONFIG.signalClear]).concat(SITE_PICKS.map(o => [o.x, o.z, CONFIG.signalMastClear]));
+  const dead = p => !stops.some(q => Math.abs(q[0] - p.x) < q[2] && Math.abs(q[1] - p.z) < q[2] && Math.hypot(q[0] - p.x, q[1] - p.z) < q[2]);
   let line = 0; for (const R of ROADS) { let acc = 120 + h2(line, 61) * 120, next = 0, left = 0, n = 0;
     for (let i = 1; i < R.length && SIGNALS.length < CONFIG.signalCount; i++) { const d = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); acc += d;
-      if (!left && acc > CONFIG.signalGap) { acc = 0; left = n = 5 + Math.floor(h2(line, 62) * 4); next = 0; line++; }
-      if (left) { next -= d; if (next <= 0) { next = 7; if (Math.hypot(R[i].x - START.x, R[i].z - START.z) > 40) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
+      if (!left && acc > CONFIG.signalGap && dead(R[i]) && dead(R[Math.min(R.length - 1, i + 22)])) { acc = 0; left = n = 5 + Math.floor(h2(line, 62) * 4); next = 0; line++; }
+      if (left) { next -= d; if (next <= 0) { next = 7; if (dead(R[i])) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
   for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
@@ -947,11 +959,11 @@ const terrainLod = [];
         col+=uSunCol*pow(max(dot(R,uSunDir),0.),260.)*1.6*cloudShade(p);
         gl_FragColor=vec4(fog(col,vWp),mix(.78,1.,fr));
       }` }));
-  m.position.y = 0; m.renderOrder = 2; scene.add(m);
+  m.position.y = 0; m.renderOrder = 2; m.userData.sys = 'water'; scene.add(m);
   // the planned lakes: the same water, laid over just the squares of ground each one covers, at its own level
   { const pos = [], idx = []; for (let j = 0; j < SEG; j++) for (let i = 0; i < SEG; i++) { const L = Math.max(LAKEY[j * N1 + i], LAKEY[j * N1 + i + 1], LAKEY[(j + 1) * N1 + i], LAKEY[(j + 1) * N1 + i + 1]); if (L <= 0) continue;
       const x = -W / 2 + i * CELL, z = -W / 2 + j * CELL, b = pos.length / 3; pos.push(x, L, z, x + CELL, L, z, x, L, z + CELL, x + CELL, L, z + CELL); idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
-    if (pos.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const lk = new THREE.Mesh(g, m.material); lk.renderOrder = 2; lk.frustumCulled = false; scene.add(lk); } }
+    if (pos.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const lk = new THREE.Mesh(g, m.material); lk.userData.sys = 'water'; lk.renderOrder = 2; lk.frustumCulled = false; scene.add(lk); } }
 }
 
 /* ---------- props: trees, rocks, masts, drone parts share one shader ---------- */
@@ -1757,11 +1769,7 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   bi: -1, bsong: null, beatN: 0, swayV: 0, bounceK: 1, spotT: 0, tilt: .62 };
 { // start on open ground near the middle
   S.pos.set(START.x, groundAt(START.x, START.z) + 3, START.z);
-  { // face the most open way: low ground behind for the camera to sit over, and nothing tall straight ahead
-    let best = 1e9; const g0 = groundAt(START.x, START.z); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, fx = -Math.sin(a), fz = -Math.cos(a); let back = -99, ahead = -99;
-      for (const d of [3, 6, 9, 13]) back = Math.max(back, groundAt(START.x - fx * d, START.z - fz * d) - g0);
-      for (const d of [10, 25, 45, 70]) ahead = Math.max(ahead, (groundAt(START.x + fx * d, START.z + fz * d) - g0) / d);
-      const sc = Math.max(back, 0) * 2 + Math.max(ahead, 0) * 30 - Math.min(ahead, 0) * 0; if (sc < best) { best = sc; S.yaw = a; } } }
+  S.yaw = 0;   // he lands facing north: the gate arch straight ahead, the Hall beyond it
   if (Q.has('at')) { const s = sites[+Q.get('at')] || sites[0], d = +Q.get('d') || 40; S.pos.set(s.x + d, groundAt(s.x + d, s.z + d * .4) + 2, s.z + d * .4); S.yaw = Math.atan2(d, d * .4); }
   if (Q.has('x') && Q.has('z')) S.pos.set(+Q.get('x'), groundAt(+Q.get('x'), +Q.get('z')) + 3, +Q.get('z'));   // ?seed=…&x=…&z=… puts him at a spot from the position readout
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
@@ -1773,7 +1781,7 @@ addEventListener('keydown', e => { if (e.repeat) return;
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
   if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR')) { pinZoom(false); return; }
   keys[e.code] = true;
-  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
+  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
   if (e.code === 'Digit0') S.wxAuto = true;
   if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); });
@@ -1831,6 +1839,13 @@ function initAudio() {
   el.addEventListener('ended', () => { stopPlay(); if (A.queue.length) playCol(A.queue.shift()); });
   const t = target(); if (t) setSong(t.s.song);
 }
+// the first minute on the ground: a slow warm pad and a few bell notes, made here and not from a file. It sets the place, then gets out of the way
+function arrivalMusic() { if (!A.ctx || A.amb || !CONFIG.arrivalSecs) return; const c = A.ctx, t0 = c.currentTime + .4, L = CONFIG.arrivalSecs, out = c.createGain(), lp = c.createBiquadFilter(); A.amb = out; lp.type = 'lowpass'; lp.frequency.value = 1100; lp.connect(out).connect(A.out);
+  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(CONFIG.arrivalVol, t0 + 5); out.gain.setValueAtTime(CONFIG.arrivalVol, t0 + L - 10); out.gain.linearRampToValueAtTime(0, t0 + L);
+  const chords = [[146.83, 220, 277.18, 329.63], [123.47, 185, 246.94, 293.66], [98, 146.83, 196, 246.94], [110, 164.81, 220, 277.18]], bar = 9, bells = [587.33, 659.25, 739.99, 880, 987.77, 1174.66];
+  for (let k = 0; k * bar < L; k++) { const t = t0 + k * bar; for (const f of chords[k % 4]) for (const det of [-5, 6]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + 3.5); g.gain.linearRampToValueAtTime(0, t + bar + 2.5); o.connect(g).connect(lp); o.start(t); o.stop(t + bar + 2.6); }
+    for (let n = 0; n < 2; n++) { const tb = t + 1.5 + n * 3.6 + Math.random() * 1.2, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = bells[(k * 3 + n * 2 + (Math.random() * 2 | 0)) % bells.length]; g.gain.setValueAtTime(0, tb); g.gain.linearRampToValueAtTime(.09, tb + .02); g.gain.exponentialRampToValueAtTime(.0005, tb + 3.2); o.connect(g).connect(out); o.start(tb); o.stop(tb + 3.3); } }
+  setTimeout(() => { A.amb = null; }, (L + 2) * 1000); }
 function beep(f, vol, len = .07) { if (!A.ctx) return; const t = A.ctx.currentTime, o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(A.out); o.start(t); o.stop(t + len + .02); }
 // the drone talks to itself: a short run of whistles, blips and slides
@@ -2020,7 +2035,7 @@ function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta
   ta.value = ''; fbGrow(); $('fbn').textContent = sent ? 'Thank you. Sent.' : 'Thank you. Kept on this device until the form is set up.'; setTimeout(fbClose, 1600); }
 { const box = $('fb'); for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup', 'wheel']) box.addEventListener(ev, e => e.stopPropagation());   // nothing typed or tapped in the box reaches the game behind it
   box.addEventListener('pointerdown', e => { if (e.target === box) fbClose(); }); $('fbt').addEventListener('input', fbGrow); $('fbt').addEventListener('keydown', e => { if (e.code === 'Escape') fbClose(); });
-  hold($('fbb'), fbOpen); for (const [id, f] of [['fbx', fbClose], ['fbs', fbSend]]) { $(id).addEventListener('click', f); $(id).addEventListener('touchend', e => { e.preventDefault(); f(); }); }
+  hold($('fbb'), fbOpen); hold($('mfb'), fbOpen); for (const [id, f] of [['fbx', fbClose], ['fbs', fbSend]]) { $(id).addEventListener('click', f); $(id).addEventListener('touchend', e => { e.preventDefault(); f(); }); }
   if (fbSet()) { const k = fbKept(); if (k.length) { k.forEach(fbPost); fbKeep([]); } } }
 
 hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
@@ -2189,7 +2204,8 @@ function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('s
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const upLevel = kind => CONFIG.upgrades.slice(0, SAVE.done.length).filter(k => k === kind).length;
 const UPNAME = { speed: 'Speed', recharge: 'Ping Recharge', duration: 'Ping Duration' }, UPSUB = { speed: 'MUSE-8 moves faster', recharge: 'ping is ready sooner', duration: 'ping lasts longer and reaches further' }, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
-const allFound = () => SAVE.done.length >= sites.length;
+const leftToFind = () => [[sites.length - SAVE.done.length, 'song'], [POSTERS.filter(w => !w.done).length, 'poster'], [HOUSES.filter(h => !h.done).length, 'video']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1] + (q[0] > 1 ? 's' : ''));
+const allFound = () => !leftToFind().length;   /* the ship only comes back when every song, every poster and every video is in. Notes, nests and signals are extra */
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
 const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed')) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
@@ -2205,7 +2221,9 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
 function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
-  for (const sg of SIGNALS) { if (sg.done || Math.abs(sg.x - S.pos.x) > 2.6 || Math.abs(sg.z - S.pos.z) > 2.6 || Math.abs(sg.y - S.pos.y) > 5) continue;
+  for (const sg of SIGNALS) { if (sg.done || Math.abs(sg.x - S.pos.x) > CONFIG.signalPull || Math.abs(sg.z - S.pos.z) > CONFIG.signalPull || Math.abs(sg.y - S.pos.y) > 6) continue;
+    { const dx = S.pos.x - sg.x, dz = S.pos.z - sg.z, d = Math.hypot(dx, dz); if (d > CONFIG.signalPull) continue;   /* close enough and it comes to him: the nearer he is, the faster it flies in */
+      if (d > 2.6) { const v = Math.min(d, (10 + (CONFIG.signalPull - d) * 9 + Math.hypot(S.vel.x, S.vel.z)) * dt); sg.x += dx / d * v; sg.z += dz / d * v; sg.y += (S.pos.y - sg.y) * Math.min(1, dt * 6); const P = SIGNALS.pts.geometry.attributes.position; P.setXYZ(sg.id, sg.x, sg.y, sg.z); P.needsUpdate = true; if (Math.hypot(S.pos.x - sg.x, S.pos.z - sg.z) > 2.6) continue; } }
     sg.done = true; SAVE.here.sig.push(sg.id); SIGNALS.pts.geometry.attributes.position.setY(sg.id, -999); SIGNALS.pts.geometry.attributes.position.needsUpdate = true; showPip('signals');
     const c = S.chain && S.chain.line === sg.line && S.time - S.chain.t < CONFIG.signalChain ? S.chain : (S.chain = { line: sg.line, got: 0 }); c.got++; c.t = S.time;
     S.boostT = S.time + CONFIG.signalBoostSecs;
@@ -2260,7 +2278,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if ((inRange || atTablet || atWall || atNote) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
-    toast('♪ ' + t.s.song.t, all ? `song ${n} of ${n} · that's all of them · head back to the pickup spot` : `song ${n} of ${sites.length}`, 4200);
+    toast('♪ ' + t.s.song.t, all ? (allFound() ? `song ${n} of ${n} · that's everything · head back to the pickup spot` : `song ${n} of ${n} · that's all the songs · still to find: ${leftToFind().join(', ')}`) : `song ${n} of ${sites.length}`, 4200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
     S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
@@ -2304,9 +2322,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
   $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
-  $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
+  $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
-  else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,180,84,.22)' : `conic-gradient(rgba(255,180,84,.35) ${ready * 360}deg, rgba(10,16,20,.3) 0)`; }
+  else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */
   drawCompass();
 }
 const cc = $('compass').getContext('2d');
@@ -2438,7 +2456,7 @@ const home = V3(), cCam = V3(), cLook = V3(), gCam = V3(), gLook = V3();
 function startCine() { S.cine = { t: 0, s: -1, m: -1, site: (target() || { s: sites[0] }).s }; document.body.classList.add('cine');
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = beam.visible = true; }
 function endCine() { if (!S.cine) return; S.cine = null; SAVE.intro = true; persist(); document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
-  ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vy = 0; S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; }
+  ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vy = 0; S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; arrivalMusic(); }
 function cineLines(script, c, t) { let si = -1, mi = -1; script.forEach(([t0, who, , d], i) => { if (t >= t0 && t < t0 + d) who === 'ship' ? si = i : mi = i; });
   if (si !== c.s) { c.s = si; $('subS').style.opacity = si < 0 ? 0 : 1; if (si >= 0) { $('subS').textContent = '▸ ' + script[si][2]; shipVoice(5 + script[si][2].length / 7 | 0); } }
   if (mi !== c.m) { c.m = mi; $('subM').style.opacity = mi < 0 ? 0 : 1; if (mi >= 0) { $('subM').textContent = script[mi][2]; chirp(4 + script[mi][2].length / 6 | 0, 1.15); } } }
@@ -2618,7 +2636,7 @@ function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG
   const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   for (const k in LAYERS) { LAYERS[k].visible = SHOWN[k]; LAYERS[k].geometry.instanceCount = Math.max(1, (LAYERS[k].userData.count * (k === 'flowers' ? 1 : g)) | 0); }
   grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g); grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g); }   // fewer blades, each a little wider, so the field looks as full
-function autoQuality(dt) { if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
+function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
   QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;
   const fps = QUAL.n / QUAL.acc, max = CONFIG.quality.length - 1; QUAL.acc = QUAL.n = 0; QUAL.cool = Math.max(0, QUAL.cool - CONFIG.qualityEvery);
@@ -2629,7 +2647,7 @@ function autoQuality(dt) { if (!OPT.auto || QUAL.off || S.paused || !S.started |
   else if (fps >= CONFIG.targetFps * .97 && QUAL.lvl > 0 && !QUAL.cool) { if (++QUAL.good * CONFIG.qualityEvery >= 16) { QUAL.good = 0; QUAL.lvl--; QUAL.cool = 90; applyQuality(); } }   // smooth for a while: try one notch better, then leave it be for a minute and a half
 }
 function frame(now) {
-  requestAnimationFrame(frame); resize();
+  requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
@@ -2670,6 +2688,7 @@ function frame(now) {
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   mgLabel();
   renderer.render(scene, camera); if (fbWant) fbTake();
+  if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT; SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls; SV.tick++; }   /* survey: wait for the graphics card, then stop the clock */
 }
 requestAnimationFrame(frame);
 
@@ -2681,7 +2700,7 @@ $('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${s
 if (HAS_SAVE) { const el = $('newgame'); el.style.display = 'block'; let sure = 0;
   for (const ev of ['click', 'touchend']) el.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); if (Date.now() - sure < 400) return;
     if (!el.classList.contains('sure')) { sure = Date.now(); el.classList.add('sure'); el.textContent = 'erase everything and start over? tap again'; setTimeout(() => { el.classList.remove('sure'); el.textContent = 'new game'; }, 5000); return; }
-    localStorage.setItem('beacon.v2', JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }); }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }); }
 if (false) { /* the 'land somewhere new' option is gone: this is one place, played once */
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
@@ -2702,7 +2721,61 @@ if (Q.has('show')) { S.playing = sites[0]; sites[0].song = { ...sites[0].song, s
 if (Q.has('pip')) { setTimeout(() => { openPip(VIDEOS[0]); if (Q.get('pip') === 'm') { SAVE.col = SAVE.col.length ? SAVE.col : SONGS.map((_, i) => i).filter(i => !SONGS[i].off).slice(0, 23); S.started = true; toggleMedia(true); } }, 1500); }
 if (Q.has('outro')) { startOutro(); S.cine.t = +Q.get('outro'); S.cine.hold = true; }
 if (S.started) refreshPin();
-window.__beacon = { VERSION, READS, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+
+/* ---------- frame survey (Debug → Performance → frame survey) ----------
+   Finds out where the frames go. It flies the camera to a grid of places across the map and looks north, east, south and west
+   from each, and for every view times one whole frame: all the game's own work plus the drawing, waited for until the graphics
+   card has really finished (a normal frame counter can't see past the screen's 60 a second; this can). 16.7 ms is the budget for 60.
+   Then it takes the slowest views and a spread of others, and re-times them with one thing switched off at a time (grass, trees,
+   ground, water, buildings...) and once at half the pixels. What a view gains with a thing off is what that thing costs.
+   The result is a map from above, coloured by cost, with the worst places named (tap one to go and stand there), and a table. */
+function svClass(o) { if (o.userData.sys) return o.userData.sys; if (o === sky) return 'sky'; if (Object.values(LAYERS).includes(o)) return 'grass'; if (o.userData.kind || svLows.has(o)) return 'trees and rocks'; if (svGround.has(o)) return 'ground';
+  if (o.isPoints) return 'points (signals, rain, motes)'; if (o.isSprite) return 'glows and name tags'; return 'buildings and props'; }
+let svLows = new Set(), svGround = new Set();
+async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) return; pause(false); $('sv').style.display = 'flex'; $('svbody').innerHTML = ''; const say = t => { $('svhead').textContent = t; };
+  svLows = new Set(cullList.map(im => im.userData.low).filter(Boolean)); svGround = new Set(terrainLod.flatMap(c => [c.near, c.far]));
+  const keep = { fly: S.fly, yaw: S.yaw, pitch: S.pitch, shown: { ...SHOWN } }; SV.on = true; SV.stop = false; S.fly = { pos: camera.position.clone() };
+  const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
+  const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms; await wait(1); return { ms: Math.min(a, SV.ms), tri: SV.tri, calls: SV.calls }; };
+  const n = +size > 1 ? +size : TOUCH ? 8 : 11, pts = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = PLAN.w(70 + i / (n - 1) * 1460, 130 + j / (n - 1) * 1420); if (Math.abs(p.x) < W / 2 - 60 && Math.abs(p.z) < W / 2 - 60 && sample(H, p.x, p.z) > .5) pts.push(p); }
+  const views = []; let k = 0; for (const p of pts) { p.v = []; for (let d = 0; d < 4 && !SV.stop; d++) { const r = await look(p, d * Math.PI / 2); r.p = p; r.yaw = d * Math.PI / 2; p.v.push(r); views.push(r); } p.ms = Math.max(...p.v.map(v => v.ms)); p.tri = Math.max(...p.v.map(v => v.tri)); p.calls = Math.max(...p.v.map(v => v.calls)); say(`looking around: ${++k} of ${pts.length} places · tap to stop`); if (SV.stop) break; }
+  // what each thing costs: the slowest views and a spread of the rest, timed again with one thing off
+  const sorted = views.slice().sort((a, b) => b.ms - a.ms), set = sorted.slice(0, 8).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 10)) === 3)).slice(0, 18), groups = {};
+  for (const o of scene.children) (groups[svClass(o)] = groups[svClass(o)] || []).push(o);
+  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); }, avg = async () => { let s = 0; for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 2)).ms; } return s / set.length; };
+  const tests = [['fine grass', () => { SHOWN.fine = false; }], ['far grass', () => { SHOWN.far = false; }], ['flowers', () => { SHOWN.flowers = false; }], ['trees', () => { SHOWN.trees = false; }], ['rocks', () => { SHOWN.rocks = false; }]]
+    .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]));
+  const sys = []; let base = 0;
+  if (!SV.stop) { say('timing the slowest views again…'); base = await avg();
+    for (const [name, off, on] of tests) { if (SV.stop) break; say(`switching off: ${name}`); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, keep.shown); applyQuality(); sys.push({ name, ms: base - a }); }
+    if (!SV.stop) { say('half the pixels…'); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = keep.shown.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (how much is fill, not shapes)', ms: base - a, px: true }); } }
+  Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
+  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svShow('ms'); }
+function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const d = Math.hypot(x - p.x, z - p.z); if (d < nd) { nd = d; near = nm; } }; for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, LM_NAME[l.type] || l.type); for (const m of MINORS) see(m.x, m.z, m.type); for (const s of sites) see(s.x, s.z, 'a mast'); see(START.x, START.z, 'the arrival gate');
+  const bio = BIOK[clamp(Math.round((p.z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((p.x + W / 2) / (CELL * BG)), 0, BM - 1)]; return `${Math.round(nd)} m from ${near} (${bio})`; }
+function svReport() { const R = SV.res; if (!R) return ''; const v = R.views.map(q => q.ms).sort((a, b) => a - b), pc = f => v[Math.min(v.length - 1, Math.floor(f * v.length))], worst = R.pts.slice().sort((a, b) => b.ms - a.ms).slice(0, 8), dn = ['north', 'east', 'south', 'west'];
+  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · ${R.pts.length} places, ${R.views.length} views`,
+    `one frame costs: typical ${pc(.5).toFixed(1)} ms · slow (worst tenth) ${pc(.9).toFixed(1)} ms · worst ${v[v.length - 1].toFixed(1)} ms   [16.7 ms = 60 a second, 33 ms = 30]`,
+    `views over the 60-a-second budget: ${v.filter(m => m > 16.7).length} of ${v.length}`, '', 'WORST PLACES', ...worst.map(p => `  ${p.ms.toFixed(1)} ms looking ${dn[p.v.indexOf(p.v.reduce((a, b) => b.ms > a.ms ? b : a))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}`), '',
+    `WHAT COSTS WHAT (average over the ${Math.min(18, R.views.length)} test views, which cost ${R.base.toFixed(1)} ms each)`, ...R.sys.map(q => `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
+function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'Frame survey'; const body = $('svbody'); body.innerHTML = '';
+  const key = { ms: p => p.ms, tri: p => p.tri / 1e6, calls: p => p.calls }[mode], unit = { ms: ' ms', tri: 'M triangles', calls: ' draws' }[mode], vals = R.pts.map(key), lo = mode === 'ms' ? 6 : Math.min(...vals), hi = mode === 'ms' ? Math.max(24, ...vals) : Math.max(...vals);
+  const cv = document.createElement('canvas'), N = 620; cv.width = cv.height = N; const x = cv.getContext('2d'), img = x.createImageData(N, N), ext = PLAN.K * 860, X = wx => (wx / ext * .5 + .5) * N, Z = wz => ((wz + PLAN.K * 30) / ext * .5 + .5) * N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const wx = (i / N - .5) * 2 * ext, wz = (j / N - .5) * 2 * ext - PLAN.K * 30, o = (j * N + i) * 4; let c = [20, 26, 30];
+    if (Math.abs(wx) < W / 2 - 4 && Math.abs(wz) < W / 2 - 4) { const h = sample(H, wx, wz); c = isWet(wx, wz) ? [44, 74, 96] : sample(PAVED, wx, wz) > .4 ? [150, 150, 150] : sample(PATH, wx, wz) > .4 ? [112, 92, 66] : h > 170 ? [150, 156, 160] : [44 + h * .22, 62 + h * .2, 44 + h * .16]; } img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+  x.putImageData(img, 0, 0); const heat = t => { t = clamp(t, 0, 1); return t < .5 ? `rgb(${Math.round(60 + 390 * t)},210,90)` : `rgb(255,${Math.round(210 - 340 * (t - .5))},${Math.round(90 - 100 * (t - .5))})`; };
+  R.pts.forEach((p, i) => { const t = (key(p) - lo) / (hi - lo || 1), cx = X(p.x), cz = Z(p.z); x.globalAlpha = .85; x.fillStyle = heat(t); x.beginPath(); x.arc(cx, cz, 9 + t * 12, 0, 6.3); x.fill(); x.globalAlpha = 1;
+    if (mode === 'ms') { const w = p.v.indexOf(p.v.reduce((a, b) => b.ms > a.ms ? b : a)); x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cz); x.lineTo(cx + [0, 1, 0, -1][w] * 15, cz + [-1, 0, 1, 0][w] * 15); x.stroke(); } });
+  x.font = 'bold 15px ui-monospace,Menlo,monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; R.pts.slice().sort((a, b) => key(b) - key(a)).slice(0, 8).forEach(p => { x.fillStyle = '#000'; x.fillText(key(p).toFixed(mode === 'calls' ? 0 : 1), X(p.x), Z(p.z)); });
+  cv.style.cssText = 'width:min(88vw,64vh);height:auto;border:1px solid rgba(241,234,216,.3);cursor:pointer'; cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), wx = ((e.clientX - r.left) / r.width - .5) * 2 * ext, wz = ((e.clientY - r.top) / r.height - .5) * 2 * ext - PLAN.K * 30; let b = null, bd = 1e9; for (const p of R.pts) { const d = Math.hypot(p.x - wx, p.z - wz); if (d < bd) { bd = d; b = p; } }
+    if (b) { const w = b.v.reduce((a, c) => c.ms > a.ms ? c : a); $('sv').style.display = 'none'; goTo(b.x, b.z, b.x - Math.sin(w.yaw) * 50, b.z - Math.cos(w.yaw) * 50); } });
+  const row = document.createElement('div'); row.className = 'svrow'; for (const [m, t] of [['ms', 'frame cost'], ['tri', 'triangles'], ['calls', 'draw calls']]) { const u = document.createElement('u'); u.textContent = t; if (m === mode) u.className = 'on'; u.onclick = () => svShow(m); row.appendChild(u); }
+  for (const [t, f] of [['copy report', e => { navigator.clipboard?.writeText(svReport()); e.target.textContent = 'copied'; }], ['send to feedback sheet', e => { fbPost({ text: 'FRAME SURVEY\n' + svReport().slice(0, 9000), version: 'Second Spring ' + VERSION, where: fbWhere(), log: '', shot: '' }); e.target.textContent = 'sent'; }], ['run again', () => runSurvey()], ['close', () => { $('sv').style.display = 'none'; }]]) { const u = document.createElement('u'); u.textContent = t; u.onclick = f; row.appendChild(u); }
+  const note = document.createElement('p'); note.textContent = `Green is cheap, red is dear (${lo.toFixed(1)} to ${hi.toFixed(1)}${unit}). The line on each dot points the way the slowest view looks. The eight dearest are numbered. Tap a dot to go and stand there, facing that way.`;
+  const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
+{ $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
+
+window.__beacon = { VERSION, READS, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
