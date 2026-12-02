@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.52.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.53.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -890,11 +890,15 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
   for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) { const k = (j * N1 + i) * 4; for (let c = 0; c < 3; c++) d[k + c] = clamp(bioMix(i, j, B => B.tint[c]) * 127.5, 0, 255); d[k + 3] = PAVED[j * N1 + i] * 255; }
   const t = new THREE.DataTexture(d, N1, N1, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
+const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22] }, CONFIG.look);
+if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb }, uBioShow: { value: 0 }, uBioMap: { value: null },
@@ -903,8 +907,8 @@ const U = {
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
 const ATMOS = /* glsl */`
-  uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg;
+  uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -937,8 +941,11 @@ const ATMOS = /* glsl */`
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
-    float ndl=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
+    alb=mix(alb,alb*vec3(1.18,1.06,.60),uLookGold);                    // poster gold: greens lean olive, like sun-faded print
+    float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
+    float ndl=mix(raw,step(uLookSplit,raw),uLookTwo);                  // the Season rule: a surface is in light or in shadow, nothing between
     vec3 amb=mix(uAmbGnd,uAmbSky,N.y*.5+.5);
+    amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));                  // shadows cool toward violet instead of only darkening
     vec3 dv=wp-uDronePos; vec3 dl=uDroneLight/(1.+dot(dv,dv)*.016);
     return alb*(uSunCol*ndl*cloudShade(wp.xz)+amb+dl);
   }
@@ -2051,7 +2058,8 @@ function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) retur
    SKY + WEATHER SIM
    ===================================================================== */
 // keyed on sun elevation (sin). [el, zenith, horizon/fog, sun, ambSky, ambGnd]
-const PAL = [
+// the day cycle lives in tuning.js (look.pal) so Joe can tune it by hand; these old clear-sky colours are the fallback
+const PAL = CONFIG.look?.pal || [
   [-.30, [.010, .018, .050], [.030, .050, .095], [0, 0, 0],          [.045, .065, .120], [.020, .028, .040]],
   [-.07, [.060, .085, .220], [.380, .270, .330], [0, 0, 0],          [.130, .140, .240], [.060, .055, .075]],
   [ .06, [.200, .300, .560], [.960, .640, .400], [1.05, .56, .26],   [.300, .300, .400], [.150, .120, .090]],

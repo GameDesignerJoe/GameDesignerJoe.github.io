@@ -81,6 +81,22 @@ export default {
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
   minorCount: 18,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalClear: 75, signalMastClear: 190, signalPull: 9,   // signals keep this many metres from anything you would stop for, and this many from a mast. Within the last number of metres, one flies to you
+  // THE LOOK (Season-style poster light — tuned in the Look Lab; ?look=0 in the address bar shows the old light)
+  look: {
+    twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
+    split: .52,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow)
+    gold: .35,              // pushes the greens toward olive-gold like a sun-faded travel poster (0 = the old greens)
+    shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
+    // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
+    // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
+    pal: [
+      [-.30, [.010, .018, .050], [.030, .050, .095], [0, 0, 0],         [.045, .065, .120], [.020, .028, .040]],   // deep night
+      [-.07, [.085, .070, .230], [.400, .210, .360], [0, 0, 0],         [.140, .120, .260], [.055, .050, .080]],   // dusk / first light: violet-rose
+      [ .06, [.330, .235, .520], [.985, .560, .370], [1.05, .52, .24],  [.330, .260, .480], [.160, .110, .095]],   // golden hour: ember horizon, lavender above
+      [ .22, [.450, .360, .700], [.960, .660, .520], [1.08, .86, .62],  [.380, .340, .560], [.190, .160, .115]],   // morning / late afternoon: the Postcard
+      [ .50, [.520, .450, .780], [.930, .760, .620], [1.10, 1.00, .85], [.420, .400, .600], [.215, .190, .135]],   // midday: soft lavender sky, warm peach horizon
+    ],
+  },
   // ATMOSPHERE. Each of these can be set to 0 to switch that effect off
   shade: .5,                // how dark it is under trees (0 none, 1 very)
   mist: .011, mistTop: 60,  // valley mist at dawn, dusk and night: how thick, and the height in metres it thins out by
