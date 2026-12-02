@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.49.1 (1 Dec): broadleaf trees rebuilt as faceted lump-cluster crowns (same places, same speed), alongside map editor stage 1. In ?edit you can click things, move / turn / size them with handles (W E R), type exact numbers, duplicate, delete, add any existing kind, undo and redo. Changes are kept as a draft in the browser; rebuild settles notes and lamps; play from here runs the draft; save map files downloads map.json and map.dat to replace in beacon/. Next: Joe tries it on PC; then stage 2 (edit notes, pick poster / video / song).",
+   "left": "v0.49.2 (1 Dec): conifers rebuilt as ragged offset tiers with trunk gaps; broadleaf crowns brightened with real light/dark lump contrast (the 0.48.1 pass was too subtle). Same places, same speed. Also map editor stage 1. In ?edit you can click things, move / turn / size them with handles (W E R), type exact numbers, duplicate, delete, add any existing kind, undo and redo. Changes are kept as a draft in the browser; rebuild settles notes and lamps; play from here runs the draft; save map files downloads map.json and map.dat to replace in beacon/. Next: Joe tries it on PC; then stage 2 (edit notes, pick poster / video / song).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3207,6 +3207,10 @@
     },
     {
      "t": "Broadleaf trees rebuilt: separate squashed lumps, a green per lump, crisp facets; every tree in the same spot",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "Conifers rebuilt: ragged offset tiers, trunk gaps, alternating greens; broadleaf contrast pushed so it reads",
      "on": "2026-12-01"
     }
    ],
