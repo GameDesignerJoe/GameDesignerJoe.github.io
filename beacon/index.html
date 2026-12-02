@@ -312,7 +312,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.59.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.59.4';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -942,7 +942,19 @@ const ATMOS = /* glsl */`
     col+=uDiscoA*smoothstep(26.,0.,r)*uDiscoS.z*(.09+.1*uDisco.z);                                            // quiet songs: a pool of light he sits in
     return c+col*uDisco.x;
   }
-  float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
+  // GROUND_VERTS: the ground reads its slow-changing noise (cloud shadow, mist, dryness, colour patchiness — features hundreds of
+  // metres wide) once at each terrain corner and blends between, instead of at every pixel. Looks the same, costs far less fill.
+  // Every other material compiles without the flag and is untouched.
+  #ifdef GROUND_VERTS
+  varying float vCloudN,vMistN,vDryG,vN2G;
+  #endif
+  float cloudShade(vec2 xz){
+    #ifdef GROUND_VERTS
+    float c=vCloudN;
+    #else
+    float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r;
+    #endif
+    return mix(1.,smoothstep(.36,.6,c),uShadow); }
   vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114));
     float veg=smoothstep(.0,.14,c.g-max(c.r,c.b)*.92);                 // only the greens go olive: built things keep their brochure colours, like the reference
     return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg); }
@@ -960,7 +972,11 @@ const ATMOS = /* glsl */`
     float hf=exp(-max((wp.y+cameraPosition.y)*.5,0.)/uFogH);
     float f=1.-exp(-d*uFogDen*hf);
     float mh=1.-smoothstep(uMistTop*.25,uMistTop,(wp.y+cameraPosition.y)*.5);                       // valley mist: it lies in the low ground and you climb out of it
+    #ifdef GROUND_VERTS
+    f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*vMistN));
+    #else
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
+    #endif
     f=max(f,smoothstep(110.,560.,d)*.82*hf);                           // and a steady poster band: the distance fades out gradually, like the key art, whatever the weather
     f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
@@ -1030,25 +1046,30 @@ const BCLOUDS = (() => {
 const terrainLod = [];
 /* ---------- terrain mesh ---------- */
 {
-  const tmat = new THREE.ShaderMaterial({ uniforms: U,
-    vertexShader: ATMOS + `varying vec3 vWp,vN; void main(){ vWp=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
+  const tmat = new THREE.ShaderMaterial({ uniforms: U, defines: { GROUND_VERTS: 1 },
+    vertexShader: ATMOS + `varying vec3 vWp,vN; void main(){ vWp=position; vN=normal;
+      vCloudN=texture2D(uNoise,(position.xz-uWindOff*4.)*.0009).r;
+      vMistN=texture2D(uNoise,(position.xz+uWindOff*3.)*.0021).r;
+      vDryG=smoothstep(.5,.8,texture2D(uNoise,position.xz*.0017).r+uDry);
+      vN2G=texture2D(uNoise,position.xz*.0041).g;
+      gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: ATMOS + /* glsl */`
       varying vec3 vWp,vN; uniform float uBlock,uClimb,uBioShow; uniform sampler2D uBioMap;
       void main(){
         vec3 N=normalize(vN); vec4 hm=texture2D(uHmap,hmapUV(vWp.xz));
-        float n1=texture2D(uNoise,vWp.xz*.035).r, n2=texture2D(uNoise,vWp.xz*.0041).g, n3=texture2D(uNoise,vWp.xz*.23).g;
-        float dry=smoothstep(.5,.8,texture2D(uNoise,vWp.xz*.0017).r+uDry);
+        float n1=texture2D(uNoise,vWp.xz*.035).r, n2=vN2G, dry=vDryG;   // the slow-changing noise comes in from the corners (GROUND_VERTS, above)
         vec3 grass=mix(vec3(.17,.29,.06),vec3(.33,.41,.12),n2);
         vec4 bio=texture2D(uBio,hmapUV(vWp.xz));
         grass=mix(grass,vec3(.49,.44,.19),dry*.65)*(.82+.3*n1)*bio.rgb*2.;
-        vec3 dirt=mix(vec3(.29,.20,.12),vec3(.46,.34,.21),n1)*(.8+.35*n3);
-        vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*(.75+.45*n3);
+        // the sub-metre speckle (an extra noise read) is gone: the poster look wants flat washes, not grain. .975 and .95 are what it averaged to
+        vec3 dirt=mix(vec3(.29,.20,.12),vec3(.46,.34,.21),n1)*.975;
+        vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*.975;
         float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
         vec3 alb=mix(dirt,grass,g);
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.5,.78,bio.a))*(.96+.08*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.04));   // paved paths: flat poster blacktop with a pale concrete edge
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.5,.78,bio.a)),smoothstep(.25,.5,bio.a+(n1-.5)*.04));   // paved paths: flat poster blacktop with a pale concrete edge
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
-        alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
+        alb=mix(alb,vec3(.62,.55,.37)*.95,1.-smoothstep(.2,1.7,vWp.y+n1*.8));
         alb=mix(alb,vec3(.9,.93,.97),smoothstep(150.,185.,vWp.y+n1*35.)*(1.-rk*.6));
         alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz);
         if(uBioShow>.5) alb=mix(alb,texture2D(uBioMap,((vWp.xz+uW*.5)/uW*uSeg*.25+.5)/(uSeg*.25+1.)).rgb*(.75+.4*n1),.8);   /* editor: the kinds of country, in flat colours */

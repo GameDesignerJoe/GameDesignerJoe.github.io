@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.59.3 (2 Dec): new Blender gate sign in game (cream/green, beveled lettering, single-primitive glb with vertex colors); postcard art behind the launch screen; veil title text dropped (the art carries it) and NEW GAME restyled to match CONTINUE. Blender MCP connector still hangs on live calls - built via blender --background one-liner instead.",
+      "left": "v0.59.4 (2 Dec): first frame-survey-led perf pass, on the ground shader - slow-changing noise (cloud shadow, mist, dryness, colour patchiness) now read once per terrain corner instead of at every pixel, and the sub-metre speckle cut (the poster look wants flat washes anyway). Survey said fill is 46% of the frame and ground 4.8 ms; re-run it to confirm the gain. Grass (8.1 ms) is the next target.",
       "love": "",
       "star": false,
       "hidden": false,
