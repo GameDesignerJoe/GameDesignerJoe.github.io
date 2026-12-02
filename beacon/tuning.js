@@ -85,7 +85,7 @@ export default {
   look: {
     twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
     split: .52,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow)
-    gold: .35,              // pushes the greens toward olive-gold like a sun-faded travel poster (0 = the old greens)
+    gold: .45,              // pushes the greens toward olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.

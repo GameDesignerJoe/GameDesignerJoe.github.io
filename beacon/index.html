@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.53.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.53.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -940,8 +940,9 @@ const ATMOS = /* glsl */`
     return c+col*uDisco.x;
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
+  vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold); }   // poster gold: mutes the colour and leans it olive, like sun-faded print
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
-    alb=mix(alb,alb*vec3(1.18,1.06,.60),uLookGold);                    // poster gold: greens lean olive, like sun-faded print
+    alb=goldify(alb);
     float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
     float ndl=mix(raw,step(uLookSplit,raw),uLookTwo);                  // the Season rule: a surface is in light or in shadow, nothing between
     vec3 amb=mix(uAmbGnd,uAmbSky,N.y*.5+.5);
@@ -1299,7 +1300,7 @@ function grassLayer(count, flower, far) {
         vec3 V=normalize(wp-cameraPosition);
         c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
-        c*=texture2D(uBio,hmapUV(xz)).rgb*2.*canopy(xz);
+        c*=goldify(texture2D(uBio,hmapUV(xz)).rgb)*2.*canopy(xz);   // the biome tint lands after lit(), so it needs the gold treatment too or the grass stays bright green
         c=discoPaint(pingPaint(c,xz),xz);
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
