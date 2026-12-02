@@ -312,7 +312,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.60.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.60.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1323,6 +1323,10 @@ function grassLayer(count, flower, far) {
       attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uBH,uBW; varying vec3 vC;
       void main(){
         vec2 rel=mod(aOff.xy-uCenter.xz+uG*.5,uG)-uG*.5; vec2 xz=uCenter.xz+rel;
+        // blades behind the camera: thrown out here, before any of the texture reads below are paid for.
+        // (the GPU otherwise runs this whole shader for every blade and only bins the unseen ones afterwards)
+        vec2 fwd=-vec2(viewMatrix[0][2],viewMatrix[2][2]);
+        if(dot(xz-cameraPosition.xz,normalize(fwd))<-8.){ gl_Position=vec4(0.,0.,3.,1.); return; }
         vec4 hm=texture2D(uHmap,hmapUV(xz));
         // each blade gives out at its own distance, so the edge of the patch is a long ragged thinning-out, not a line
         float rl=length(rel), jit=fract(aRnd.x*7.31+aRnd.z*3.17);
@@ -2060,8 +2064,8 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
-addEventListener('mousemove', e => { if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });
-const lockMouse = () => { if (TOUCH || S.mg) return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor */
+addEventListener('mousemove', e => { if (SV.on) return; if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });   /* a running survey owns the view: the mouse can't nudge it */
+const lockMouse = () => { if (TOUCH || S.mg || SV.on) return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey: the mouse stays free for other windows */
 gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
@@ -2353,7 +2357,7 @@ $('media').addEventListener('click', e => { if (e.target === $('media')) toggleM
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); };
-function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paused = on; document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
+function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on;   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
@@ -3174,7 +3178,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   gl.addEventListener('mousedown', e => { if (e.button !== 2 || ED.drag) return; ED.rmb = true; ED.glide = null; $('edq').blur(); try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (er) {} });
   addEventListener('mouseup', e => { if (e.button !== 2) return; ED.rmb = false; if (document.pointerLockElement) document.exitPointerLock(); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) ED.rmb = false; });
-  addEventListener('mousemove', e => { if (ED.rmb && document.pointerLockElement !== gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.5, 1.5); } });   /* if the browser will not hide the mouse, looking still works */
+  addEventListener('mousemove', e => { if (ED.rmb && !SV.on && document.pointerLockElement !== gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.5, 1.5); } });   /* if the browser will not hide the mouse, looking still works */
   gl.addEventListener('wheel', e => { e.preventDefault(); const up = e.deltaY < 0; if (ED.rmb) ED.speed = clamp(ED.speed * (up ? 1.25 : .8), 4, 800); else { ED.glide = null; ED.dolly += (up ? 1 : -1) * Math.max(6, (S.fly.pos.y - groundAt(S.fly.pos.x, S.fly.pos.z)) * .18); } }, { passive: false });
   addEventListener('pagehide', () => { edKeep(); edView(); if (ED.land) edLandKeep(); });
   const go = (id, f) => $(id).addEventListener('click', f), url = (set, drop = []) => { const u = new URL(location.href); for (const k of drop) u.searchParams.delete(k); for (const k in set) u.searchParams.set(k, set[k]); return u.pathname + u.search.replace(/=(&|$)/g, '$1'); };
@@ -3281,6 +3285,7 @@ let svLows = new Set(), svGround = new Set();
 async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) return; pause(false); $('sv').style.display = 'flex'; $('svbody').innerHTML = ''; const say = t => { $('svhead').textContent = t; };
   svLows = new Set(cullList.map(im => im.userData.low).filter(Boolean)); svGround = new Set(terrainLod.flatMap(c => [c.near, c.far]));
   const keep = { fly: S.fly, yaw: S.yaw, pitch: S.pitch, shown: { ...SHOWN } }; SV.on = true; SV.stop = false; S.fly = { pos: camera.position.clone() };
+  try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
   const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms; await wait(1); return { ms: Math.min(a, SV.ms), tri: SV.tri, calls: SV.calls }; };
   const n = +size > 1 ? +size : TOUCH ? 8 : 11, pts = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = PLAN.w(70 + i / (n - 1) * 1460, 130 + j / (n - 1) * 1420); if (Math.abs(p.x) < W / 2 - 60 && Math.abs(p.z) < W / 2 - 60 && sample(H, p.x, p.z) > .5) pts.push(p); }
