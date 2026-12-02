@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.52.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.67.2. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -982,3 +982,18 @@ Also in this build:
 - **Back into the editor where you stopped:** Debug > Map > "editor in menu + F2" switches on a "Map editor" button on the
   pause menu and the F2 key in the game. Either opens the editor at the spot you are standing, looking the same way.
   Off by default, so players never meet it. Debug > Map > map editor does the same without the toggle.
+
+## 0.67.2: posted notes are Companion to Companion (2 Dec)
+
+Rule from Joe: anything found on a post is written by a Companion for another Companion to read, never for a person. It should
+not explain the place; it should show the layer under it: staff looking after a slowly dwindling population with great care
+and a light, unbothered certainty that people cannot look after themselves. Things a person left behind (texts, journals,
+the fridge note, the engineer's note) stay in the person's voice and are found lying about, not posted.
+
+Rewritten to that rule: the gate note (now "Before you go in", a notice to the Companion coming on shift; it no longer lists
+the three homes), the Hall handover, the residents' quarter work order (doors, and Joe's idea that parcels are now
+mis-delivered on purpose because returning one is the only reason anyone visits), the snack stop service note, the garden
+keeper's notes, the bandleader's note to the relief band, the exercise yard keepers' rota, the Walk Trail handlers' notes,
+the Upper Road move order, and the Delegated Choices briefing. Left as they were: Rest Night (a notice to households, the
+one posted piece still addressed to people), and the three that were already Companion-internal (the two "Re:" notes, the
+lift log, the hide log).
