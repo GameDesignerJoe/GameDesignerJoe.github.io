@@ -28,7 +28,7 @@ export default {
   startHour: 9.5,
   weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
   weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
-    clear:    { cover: .28, fog: .00105, rain: 0, wind: .35, fogH: 260 },
+    clear:    { cover: .28, fog: .0030, rain: 0, wind: .35, fogH: 150 },   // poster fog: the distance dissolves into the horizon band (was .00105 / 260 before the Season look)
     overcast: { cover: .85, fog: .0020,  rain: 0, wind: .65, fogH: 200 },
     rain:     { cover: .97, fog: .0042,  rain: 1, wind: 1.0, fogH: 160 },
     fog:      { cover: .60, fog: .0150,  rain: 0, wind: .12, fogH: 38  },
@@ -85,7 +85,7 @@ export default {
   look: {
     twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
     split: .52,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow)
-    gold: .45,              // pushes the greens toward olive-gold like a sun-faded travel poster (0 = the old greens)
+    gold: .6,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.

@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.53.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.53.2';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -980,7 +980,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
       col+=mix(uFogSun,uFogCol,.3)*pow(sd,5.)*.22*(1.-h);
       vec3 cell=floor(d*260.); float st=step(.9972,hash(cell))*smoothstep(.5,.1,length(fract(d*260.)-.5));
       col+=uStars*st*smoothstep(.02,.25,d.y)*(.6+.4*sin(uTime*2.+cell.x));
-      col+=uGlow*(pow(sd,1400.)*5.+pow(sd,160.)*.45+pow(sd,9.)*.1);
+      col+=uGlow*(pow(sd,420.)*2.6+pow(sd,60.)*.7+pow(sd,9.)*.14);   // the poster sun: a fat soft ball with a wide halo, not a pinprick
       float md=max(dot(d,uMoonDir),0.); col+=uMoon*vec3(.8,.87,1.)*(smoothstep(.99965,.9998,md)+pow(md,300.)*.25);
       if(d.y>0.){
         vec2 uv=d.xz/(d.y+.09)*.045-uWindOff*.004;
