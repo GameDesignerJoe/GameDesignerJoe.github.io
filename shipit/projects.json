@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.49.2 (1 Dec): conifers rebuilt as ragged offset tiers with trunk gaps; broadleaf crowns brightened with real light/dark lump contrast (the 0.48.1 pass was too subtle). Same places, same speed. Also map editor stage 1. In ?edit you can click things, move / turn / size them with handles (W E R), type exact numbers, duplicate, delete, add any existing kind, undo and redo. Changes are kept as a draft in the browser; rebuild settles notes and lamps; play from here runs the draft; save map files downloads map.json and map.dat to replace in beacon/. Next: Joe tries it on PC; then stage 2 (edit notes, pick poster / video / song).",
+   "left": "v0.50.0 (1 Dec): map editor stage 2. In ?edit, select a mast, club wall, video house or place and choose its song, poster, video or note, and rewrite a note's words. Save now writes map.json and map.dat straight into the beacon folder (asked for once); Q is select; the camera can go under the ground. Next: Joe tries it; then stage 3 (terrain brush and the non-walkable overlay).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3212,6 +3212,10 @@
     {
      "t": "Conifers rebuilt: ragged offset tiers, trunk gaps, alternating greens; broadleaf contrast pushed so it reads",
      "on": "2026-12-01"
+    },
+    {
+     "t": "Map editor stage 2: choose songs, posters, videos and notes; rewrite notes; save into the folder",
+     "on": "2026-12-01"
     }
    ],
    "docs": "beacon/README.md",
@@ -3263,7 +3267,7 @@
      "done": false
     },
     {
-     "t": "Build the map editor in the game (?edit). Stages 0 and 1 done (map files, fly controls, select / move / turn / size / add / delete / undo). Stages 2 to 7 to go",
+     "t": "Build the map editor in the game (?edit). Stages 0 to 2 done (map files, fly controls, objects, content). Stages 3 to 7 to go: terrain, biomes, roads, asset library, push to Git",
      "done": false
     },
     {

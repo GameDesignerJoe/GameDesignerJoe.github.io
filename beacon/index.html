@@ -32,6 +32,9 @@
   #eddet input{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:2px 5px;margin:-3px 0;outline:none;-webkit-user-select:text;user-select:text} #eddet input:focus{border-color:#ffb454}
   #eddet .edb{display:flex;flex-wrap:wrap;gap:6px;margin:12px 14px 0} #ed u em{font-style:normal;opacity:.55;margin-left:3px} #edtop p{margin:0;color:#7d8a8f;line-height:1.5} #edtop p#edcount{color:#aab3b0}
   body.edit #pin,body.edit #pinbig{display:none!important}
+  #eddet{max-height:64%;overflow-y:auto;scrollbar-width:none} #eddet::-webkit-scrollbar{display:none} #eddet td u{display:inline-block;padding:2px 7px;margin:-3px 0}
+  #eddet .ednt{margin:10px 14px 0;display:flex;flex-direction:column;gap:6px} #eddet .ednt input,#eddet .ednt textarea{margin:0;padding:6px 8px;width:100%;box-sizing:border-box;font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;outline:none;-webkit-user-select:text;user-select:text}
+  #eddet .ednt textarea{resize:none;overflow:hidden;line-height:1.5;min-height:60px} #eddet .ednt textarea:focus{border-color:#ffb454} #eddet .ednt .edb{margin:2px 0 0}
   body.edit #edbar{display:block;position:fixed;left:10px;bottom:8px;font-size:11px;color:#f1ead8;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
   body.edit #edhint{display:block;position:fixed;left:10px;top:8px;font-size:11px;color:#f1ead8;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none;opacity:.85;line-height:1.6}
   .hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65);letter-spacing:.14em;font-size:11px;
@@ -220,14 +223,14 @@
 <div id="ed"><h3>Map editor <small id="edver"></small></h3>
   <div id="edtop"><div><span>Map</span><u id="edbaked">saved file</u><u id="edrules">rules</u></div>
     <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here</u></div>
-    <div><span>Tool</span><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
+    <div><span>Tool</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
     <div><span>Edit</span><u id="edundo">undo</u><u id="edredo">redo</u><u id="edadd">+ add</u></div>
-    <div><span>File</span><u id="edsave">save map files</u><u id="edrebuild">rebuild</u><u id="eddiscard">discard changes</u><u id="edquit">back to game</u></div>
+    <div><span>File</span><u id="edsave">save</u><u id="edfolder">choose folder</u><u id="edrebuild">rebuild</u><u id="eddiscard">discard changes</u><u id="edquit">back to game</u></div>
     <p id="ednote"></p><p id="edcount"></p></div>
   <input id="edq" placeholder="search places" spellcheck="false" autocomplete="off">
   <div id="edlist"></div>
   <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
-<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it</div>
+<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it</div>
 <div id="edbar"></div>
 <div id="veil">
   <h1><small>WELCOME TO</small>SECOND SPRING</h1>
@@ -299,7 +302,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.49.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.50.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -749,7 +752,8 @@ const POSTERS = [];
     const x = p.x - dz * side * 12.5, z = p.z + dx * side * 12.5; POSTERS.push({ x, z, y: sample(H, x, z), rot: Math.atan2(p.x - x, p.z - z), key: f }); }   // three clubs on each arm, facing the path
   // which band is on which wall: ones not collected yet come first, in an order that changes with the map
   const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
-  POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = order[i % order.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
+  const pinned = POSTERS.map(w => BANDS[w.band] ? w.band : null), free = order.filter(k => !pinned.includes(k)), any = free.length ? free : order; let fi = 0;   /* a wall given a band in the editor keeps it; the rest are dealt from what is left */
+  POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = pinned[i] || any[fi++ % any.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
 }
 // ---- 4e-0. the town: where the food came from. Built for Companions and delivery machines, so nothing in it is the size of a person ----
@@ -790,7 +794,8 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
       if (left) { next -= d; if (next <= 0) { next = 7; if (dead(R[i])) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
   for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
-const MAPDOC = BAKED ? BAKED.doc : mapDoc(); if (BAKED) _s = BAKED.doc.rnd;   /* from here on both ways of making the map draw the same random numbers, so the trees stand in the same places */
+const MAPDOC = BAKED ? BAKED.doc : mapDoc(); if (BAKED) _s = BAKED.doc.rnd; for (const id in MAPDOC.notes || {}) { const j = JUNK.find(o => o.id === id); if (j) Object.assign(j, MAPDOC.notes[id]); else JUNK.push({ id, ...MAPDOC.notes[id] }); }   /* notes rewritten or added in the editor */
+/**/   /* from here on both ways of making the map draw the same random numbers, so the trees stand in the same places */
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
 for (let j = 0; j < N1; j++) for (let i = 0; i < N1; i++) {
   const k = j * N1 + i;
@@ -1679,9 +1684,9 @@ const landLights = [], rotors = [];
   const NOTE_AT = { hall: ['hall'], garden: ['garden'], statue: ['journal1'], wheel: ['trail'], dish: ['texts'], cooling: ['lifts'], turbines: ['worry'], village: ['town'], gate: ['three'], board: ['consent'], bandstand: ['bandstand'],
     quarter: ['doors', 'fridge', 'kid'], yard: ['yard', 'bell', 'day12'], feeder: ['snack', 'lost', 'lunch'], stop: ['trailrules', 'walks'], sign: ['ad', 'ledger1'], walk: ['school'], pods: ['ledger2'], data: ['engineer'], kiosk: ['meeting'],
     hide: ['hide', 'somewhere', 'notice', 'journal2', 'note', 'memo'] };
-  NOTE_PLAN.clear(); { const spots = LANDMARKS.map((l, k) => ({ k, type: l.type, x: l.x, z: l.z })).concat(TOWN ? [{ k: 90, type: 'village', x: TOWN.x, z: TOWN.z }] : [], MINORS.filter(m => m.note !== false).map(m => ({ k: m.k, type: m.type, x: m.x, z: m.z })));
-    const by = {}; for (const sp of spots) (by[sp.type] = by[sp.type] || []).push(sp); const used = new Set();
-    for (const t in by) { by[t].sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)); by[t].forEach((sp, i) => { const id = (NOTE_AT[t] || [])[i]; if (id && JUNK.some(j => j.id === id)) { NOTE_PLAN.set(sp.k, id); used.add(id); } }); }
+  NOTE_PLAN.clear(); { const spots = LANDMARKS.map((l, k) => ({ k, type: l.type, x: l.x, z: l.z, pin: l.noteId })).concat(TOWN ? [{ k: 90, type: 'village', x: TOWN.x, z: TOWN.z, pin: TOWN.noteId }] : [], MINORS.filter(m => m.note !== false).map(m => ({ k: m.k, type: m.type, x: m.x, z: m.z, pin: m.noteId }))).filter(sp => sp.pin !== 'none');   /* pin: a note chosen for this place in the editor ('none': no note here) */
+    const by = {}; for (const sp of spots) (by[sp.type] = by[sp.type] || []).push(sp); const used = new Set(); for (const sp of spots) if (sp.pin && JUNK.some(j => j.id === sp.pin)) { NOTE_PLAN.set(sp.k, sp.pin); used.add(sp.pin); }
+    for (const t in by) { by[t].sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)); by[t].forEach((sp, i) => { const id = (NOTE_AT[t] || [])[i]; if (id && !used.has(id) && !NOTE_PLAN.has(sp.k) && JUNK.some(j => j.id === id)) { NOTE_PLAN.set(sp.k, id); used.add(id); } }); }
     const rest = JUNK.filter(j => !used.has(j.id)); for (const sp of spots.filter(q => !NOTE_PLAN.has(q.k)).sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z))) { const j = rest.shift(); if (j) NOTE_PLAN.set(sp.k, j.id); } }
   const notePost = (x, z, k, taken, yFix) => {
       const y = yFix ?? groundAt(x, z); if (y < 1) return;
@@ -1875,12 +1880,13 @@ SAVE.done = SAVE.done.filter(i => i < sites.length);
 { // a saved area may still hold a song that has since been switched off: swap it for one not in use, unless it's already been found
   const spare = SONGS.map((_, i) => i).filter(i => !SONGS[i].off && !SAVE.songs.includes(i) && !SAVE.heard.includes(i));
   SAVE.songs = SAVE.songs.map((si, i) => SONGS[si] && !(SONGS[si].off && !SAVE.done.includes(i)) ? si : (spare.length ? spare.splice((Math.random() * spare.length) | 0, 1)[0] : si)); persist(); }
+SITE_PICKS.forEach((c, i) => { const si = c.song ? SONGS.findIndex(o => o.f === c.song) : -1; if (si < 0 || SAVE.songs[i] === si) return; const j = SAVE.songs.indexOf(si); if (j >= 0) SAVE.songs[j] = SAVE.songs[i]; SAVE.songs[i] = si; });   /* a mast given a song in the editor always plays it */
 sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
 // which video is in which house, decided once per map: never the video of a song this map's masts are playing (so a video always adds to the collection), and ones not seen yet first
 { if (!SAVE.here.hv || SAVE.here.hv.length !== HOUSES.length || SAVE.here.hv.some(id => !VIDEOS.some(v => v.id === id))) { const playing = new Set(SAVE.songs);
     const order = VIDEOS.map(v => [v, (playing.has(v.si) ? 100 : 0) + (SAVE.vids.includes(v.id) ? 10 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
     SAVE.here.hv = HOUSES.map((_, k) => order[k % order.length].id); persist(); }
-  HOUSES.forEach((hs, k) => { hs.video = VIDEOS.find(v => v.id === SAVE.here.hv[k]); }); }
+  HOUSES.forEach((hs, k) => { if (hs.vid && VIDEOS.some(v => v.id === hs.vid)) SAVE.here.hv[k] = hs.vid; hs.video = VIDEOS.find(v => v.id === SAVE.here.hv[k]); }); }   /* hs.vid: a video chosen for this house in the editor */
 /* The counters under the title. Nothing shows all the time: each kind of thing takes its turn at the start and whenever he stands still for a
    few seconds, and the one you just collected stays up for half a minute. */
 const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.length, sites.length] },
@@ -2545,7 +2551,7 @@ function updateDrone(dt) {
     if (EDIT) { const on = ED.rmb ? 1 : 0; f = on * k('KeyW', 'KeyS'); r = on * k('KeyD', 'KeyA'); up = on * k('KeyE', 'KeyQ'); sp = ED.speed * (keys.ShiftLeft || keys.ShiftRight ? 3 : 1);   /* the editor flies like Unreal: only while the right button is held */
       if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
-    const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, EDIT ? 4500 : 900);
+    const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = EDIT ? clamp(P.y, -400, 4500) : clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, 900);   /* the editor's camera may go under the ground, to see how deep a thing is sunk */
     camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
     return 0; }
   // play it with the move hand alone and the camera still ends up behind him: steering sideways slowly swings the view that way
@@ -2849,12 +2855,13 @@ function edShow(it) { const d = it.doc, on = !it.dead, y = edY(it);   /* put wha
   else if (it.parts) { const dx = d.x - it.px, dz = d.z - it.pz, dy = y - it.py; for (const p of it.parts) { p.position.x += dx; p.position.y += dy; p.position.z += dz; p.visible = on; } it.px = d.x; it.pz = d.z; it.py = y; }
   else { if (!it.ghost) { it.ghost = new THREE.Mesh(new THREE.ConeGeometry(1.6, 7, 10), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: .8, fog: false })); scene.add(it.ghost); }   /* no model of its own to move (it is part of one big mesh): a marker stands in until the rebuild */
     it.ghost.material.color.set(on ? 0xffb454 : 0xff3b2a); it.ghost.position.set(d.x, y + 3.5, d.z); it.ghost.rotation.x = on ? Math.PI : 0; it.ghost.visible = on || !!it.live; } }
-const edSnap = d => ({ x: d.x, z: d.z, y: d.y ?? null, rot: d.rot ?? null, sc: d.sc ?? null, foot: d.foot ? { ...d.foot } : null });
+const edSnap = d => ({ x: d.x, z: d.z, y: d.y ?? null, rot: d.rot ?? null, sc: d.sc ?? null, foot: d.foot ? { ...d.foot } : null, song: d.song ?? null, band: d.band ?? null, vid: d.vid ?? null, noteId: d.noteId ?? null, note: d.note ?? null });
 function edPut(d, s) { for (const k in s) { const v = s[k]; if (v == null) delete d[k]; else d[k] = typeof v === 'object' ? { ...v } : v; } }
 function edMoveTo(it, x, z, lift) { const d = it.doc, lim = W / 2 - 20; x = edR4(clamp(x, -lim, lim)); z = edR4(clamp(z, -lim, lim)); if (d.foot) d.foot = { x: edR4(d.foot.x + x - d.x), z: edR4(d.foot.z + z - d.z) };
   if (lift == null) lift = d.y != null ? d.y - groundAt(d.x, d.z) : 0; d.x = x; d.z = z; if (d.y != null) d.y = edR4(groundAt(x, z) + lift); }
 function edEdit(it, fn) { if (!ED.can || it.ro) return; const a = edSnap(it.doc); fn(); const b = edSnap(it.doc); if (JSON.stringify(a) === JSON.stringify(b)) return; ED.undo.push({ t: 'set', u: it.doc.uid, a, b }); ED.redo.length = 0; edShow(it); edChanged(); }
-function edDo(op, dir) { if (op.t === 'set') { const it = ED.byU[op.u]; if (!it) return; edPut(it.doc, dir > 0 ? op.b : op.a); edShow(it); edSelect(it, true); }
+function edDo(op, dir) { if (op.t === 'note') { if (dir > 0) edNoteApply(op.id, op.b, true); else edNoteApply(op.id, op.a.v, op.a.had); }
+  else if (op.t === 'set') { const it = ED.byU[op.u]; if (!it) return; edPut(it.doc, dir > 0 ? op.b : op.a); edShow(it); edSelect(it, true); }
   else { const L = MAPDOC[op.list]; if ((op.t === 'add') === (dir > 0)) { const it = ED.byU[op.e.uid] || edMake(op.list, op.e, null); it.dead = false; if (!L.includes(it.doc)) L.splice(Math.min(op.i, L.length), 0, it.doc); edShow(it); edSelect(it, true); }
     else { const it = ED.byU[op.e.uid]; if (!it) return; const i = L.indexOf(it.doc); if (i >= 0) L.splice(i, 1); it.dead = true; edShow(it); if (ED.sel === it) edSelect(null, true); } }
   edChanged(); }
@@ -2871,9 +2878,9 @@ function edChanged() { ED.n++; edDraw(); edDetails(); edNote(); clearTimeout(ED.
 function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: ED.undo.slice(-300), redo: ED.redo.slice(-300), n: ED.n, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
 function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.edview', JSON.stringify({ p: [P.x, P.y, P.z], yaw: S.yaw, pitch: S.pitch, speed: ED.speed, open: ED.open, mode: ED.mode, sel: ED.sel && ED.sel.doc && ED.sel.doc.uid })); } catch (e) {} }
 function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length };
-  $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length ? `${ED.undo.length} change${ED.undo.length > 1 ? 's' : ''} not in the saved file yet. Rebuild puts notes, lamps and collision right.` : 'No changes yet.';
+  $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length ? `${ED.undo.length} change${ED.undo.length > 1 ? 's' : ''} not in the saved file yet. Rebuild puts notes, lamps and collision right.` : 'No changes yet.'; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
   $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n]]) $(id).style.opacity = on ? 1 : .35;
-  for (const m of ['move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); $('edadd').classList.toggle('on', ED.adding); }
+  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); $('edadd').classList.toggle('on', ED.adding); }
 /* the list */
 function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((P.length - 1) * 3), ro = (g, name, o, far, extra) => ({ ro: true, name, doc: { x: o.x, z: o.z }, K: { g, far }, extra });
   const out = Object.keys(ED_KIND).map(l => [ED_KIND[l].g, ED.items.filter(it => it.list === l && !it.dead && !it.ro)]);
@@ -2883,13 +2890,15 @@ function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((
     ['Trails', PLAN.trails.map((T, i) => ro('Trails', 'Trail ' + (i + 1), mid(T), 240, [['length', len(T) + ' m']]))]];
   return out.concat(ED.ro); }
 function edDraw() { const q = $('edq').value.trim().toLowerCase(), L = $('edlist'), top = L.scrollTop; let sel = null; L.textContent = ''; const row = (cls, text, f, f2) => { const r = document.createElement('div'); r.className = cls; r.textContent = text; r.onclick = f; if (f2) r.ondblclick = f2; L.appendChild(r); return r; };
-  if (ED.adding) { const types = l => [...new Set(MAPDOC[l].map(o => o.type))].filter(t => t !== 'bridge'), head = t => { const h = row('g open', ''); h.innerHTML = '<b></b>'; h.firstChild.textContent = t; };
+  const head = t => { const h = row('g open', ''); h.innerHTML = '<b></b>'; h.firstChild.textContent = t; };
+  if (ED.choose) { const C = ED.choose; head(C.head); row('r', '← leave it as it is', () => { ED.choose = null; edDraw(); }); for (const [label, v] of C.opts) if (!q || label.toLowerCase().includes(q)) { const r = row('r' + (v === C.cur ? ' sel' : ''), label, () => C.pick(v)); if (v === C.cur) sel = r; } if (sel) sel.scrollIntoView({ block: 'nearest' }); return; }
+  if (ED.adding) { const types = l => [...new Set(MAPDOC[l].map(o => o.type))].filter(t => t !== 'bridge');
     head('Add: collectibles'); for (const l of ['masts', 'posters', 'houses', 'nests', 'signals']) row('r', ED_KIND[l].one, () => edAdd(l)); head('Add: landmarks'); for (const t of types('landmarks')) row('r', edCap(t), () => edAdd('landmarks', t));
     head('Add: small places'); for (const t of types('minors')) row('r', edCap(t), () => edAdd('minors', t)); return; }
   for (const [g, items] of edGroups()) { const named = items.map(it => [it, edName(it)]), hit = q ? named.filter(o => (o[1] + ' ' + g).toLowerCase().includes(q)) : named; if (q && !hit.length) continue; const open = q ? true : !!ED.open[g];
     const h = row('g' + (open ? ' open' : ''), '', () => { ED.open[g] = !ED.open[g]; edDraw(); }); h.innerHTML = '<b></b><i></i>'; h.firstChild.textContent = g + (items[0] && items[0].ro ? ' (look only, for now)' : ''); h.lastChild.textContent = q ? `${hit.length} of ${items.length}` : items.length;
     if (open) for (const [it, name] of hit) { const r = row('r' + (it === ED.sel ? ' sel' : ''), name, () => edSelect(it), () => edFocus()); if (it === ED.sel) sel = r; } } if (sel) sel.scrollIntoView({ block: 'nearest' }); }
-function edSelect(it, quiet) { ED.sel = it; if (it && !quiet) { ED.adding = false; } if (it) ED.open[it.K.g] = ED.open[it.K.g] || !quiet; edDraw(); edDetails(); edNote(); }
+function edSelect(it, quiet) { ED.sel = it; if (!quiet) { ED.adding = false; ED.choose = null; } if (it) ED.open[it.K.g] = ED.open[it.K.g] || !quiet; edDraw(); edDetails(); edNote(); }
 const bioKeyAt = (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)];
 function edDetails() { const B = $('eddetb'), it = ED.sel; B.textContent = ''; const say = t => { const p = document.createElement('p'); p.textContent = t; B.appendChild(p); return p; };
   if (!it) { say('Click something, in the view or in the list, to select it. Double-click in the list, or press F, to fly to it.'); return; }
@@ -2898,7 +2907,7 @@ function edDetails() { const B = $('eddetb'), it = ED.sel; B.textContent = ''; c
     i.onchange = () => { const n = parseFloat(i.value); if (isFinite(n)) edEdit(it, () => set(n)); else edDetails(); }; i.onkeydown = e => { if (e.code === 'Enter') i.blur(); }; c.appendChild(i); c.appendChild(document.createTextNode(unit)); };
   txt('name', edName(it)); txt('kind', it.K.g); num('east–west', +d.x.toFixed(1), ' m', v => edMoveTo(it, v, d.z)); num('north–south', +d.z.toFixed(1), ' m', v => edMoveTo(it, d.x, v));
   if (it.K.y && d.y != null) num('above ground', +(d.y - g).toFixed(2), ' m', v => { d.y = edR4(g + v); }); if (it.K.rot && d.rot != null) num('facing', Math.round(((d.rot * 180 / Math.PI) % 360 + 360) % 360), '°', v => { d.rot = edR4(v * Math.PI / 180); });
-  if (it.K.sc) num('size', +(d.sc || 1).toFixed(2), ' ×', v => { d.sc = edR4(clamp(v, .1, 10)); }); txt('ground', g.toFixed(1) + ' m'); txt('country', bioKeyAt(d.x, d.z)); for (const [a, b] of it.extra || []) txt(a, b); B.appendChild(t);
+  if (it.K.sc) num('size', +(d.sc || 1).toFixed(2), ' ×', v => { d.sc = edR4(clamp(v, .1, 10)); }); txt('ground', g.toFixed(1) + ' m'); txt('country', bioKeyAt(d.x, d.z)); for (const [a, b] of it.extra || []) txt(a, b); B.appendChild(t); edContent(it, t, can, B);
   if (can) { const r = document.createElement('div'); r.className = 'edb'; const btn = (t2, f) => { const u = document.createElement('u'); u.textContent = t2; u.onclick = f; r.appendChild(u); };
     if (!it.K.single) { btn('duplicate', edDup); btn('delete', edDel); } if (it.K.y) btn('drop to ground', () => edEdit(it, () => { d.y = edR4(groundAt(d.x, d.z)); })); btn('fly to it', edFocus); B.appendChild(r); }
   else say(it.ro ? 'This kind cannot be changed yet. Press F to fly to it.' : 'Press F to fly to it.'); }
@@ -2941,10 +2950,40 @@ function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z), it = ED
 function edKey(e) { const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ''); if (typing) return; keys[e.code] = true; if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); if (ED.rmb) return;   /* while flying, the letters fly */
   const c = e.ctrlKey || e.metaKey;
   if (c && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? edRedo() : edUndo(); } if (c && e.code === 'KeyY') { e.preventDefault(); return edRedo(); } if (c && e.code === 'KeyD') { e.preventDefault(); return edDup(); } if (c) return;
-  const m = { KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
+  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
   if (e.code === 'End' && ED.sel && ED.sel.K.y) { const it = ED.sel; edEdit(it, () => { it.doc.y = edR4(groundAt(it.doc.x, it.doc.z)); }); } }
-async function edSave() { edKeep(); const o = await bakeMap(), dl = (name, data, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  dl('map.json', o.json, 'application/json'); setTimeout(() => dl('map.dat', o.dat, 'application/octet-stream'), 300); }
+/* stage 2, content: what each thing holds. A mast's song, a wall's poster, a house's video, a place's note (and the note's words).
+   "Any" leaves it to the game, as before. A choice here is written on the thing in the map document and the game honours it. */
+const ED_C = { masts: 'song', posters: 'band', houses: 'vid', landmarks: 'note', minors: 'note', town: 'note' };
+function edNoteNow(it) { const d = it.doc; if (d.noteId === 'none' || d.note === false) return null; if (d.noteId && JUNK.some(j => j.id === d.noteId)) return d.noteId; const lv = it.live; if (!lv) return null;
+  return NOTE_PLAN.get(it.list === 'landmarks' ? LANDMARKS.indexOf(lv) : it.list === 'town' ? 90 : lv.k) || null; }
+function edNoteApply(id, v, keep) { let j = JUNK.find(o => o.id === id); if (!j) { j = { id }; JUNK.push(j); } Object.assign(j, v); MAPDOC.notes = MAPDOC.notes || {}; if (keep) MAPDOC.notes[id] = { ...v }; else delete MAPDOC.notes[id]; }
+function edNoteEdit(id, v) { const j = JUNK.find(o => o.id === id), a = { had: !!(MAPDOC.notes && MAPDOC.notes[id]), v: j ? { kind: j.kind, t: j.t, b: j.b } : { ...v } }; if (j && JSON.stringify(a.v) === JSON.stringify(v)) return;
+  edNoteApply(id, v, true); ED.undo.push({ t: 'note', id, a, b: v }); ED.redo.length = 0; edChanged(); }
+function edContent(it, t, can, B) { const d = it.doc, c = ED_C[it.list]; if (!c) return; const lv = it.live || {};
+  const row = (a, text, f) => { const tr = t.insertRow(); tr.insertCell().textContent = a; const cell = tr.insertCell(); if (can) { const u = document.createElement('u'); u.textContent = text; u.onclick = f; cell.appendChild(u); } else cell.textContent = text; };
+  const choose = (head, opts, key) => () => { ED.adding = false; $('edq').value = ''; ED.choose = { head, opts, cur: d[key] ?? '', pick: v => { ED.choose = null; edEdit(it, () => { if (v === '') delete d[key]; else d[key] = v; if (key === 'noteId' && v && v !== 'none' && d.note === false) d.note = true; }); edDraw(); } }; edDraw(); };
+  if (c === 'song') row('song', d.song ? (SONGS.find(s => s.f === d.song) || {}).t || d.song : 'any' + (lv.song ? ` (this time: ${lv.song.t})` : ''), choose('Which song plays from this mast?', [['Any song (dealt at random each new game)', '']].concat(SONGS.filter(s => !s.off).map(s => [`${s.t} · ${s.a}`, s.f])), 'song'));
+  if (c === 'band') row('poster', d.band && BANDS[d.band] ? BANDS[d.band].name : 'any' + (lv.band ? ` (this time: ${BANDS[lv.band].name})` : ''), choose('Which band is on this wall?', [['Any band', '']].concat(BAND_KEYS.map(k => [`${BANDS[k].name} · ${k}`, k])), 'band'));
+  if (c === 'vid') row('video', d.vid ? (VIDEOS.find(v => v.id === d.vid) || {}).t || d.vid : 'any' + (lv.video ? ` (this time: ${lv.video.t})` : ''), choose('Which video is in this house?', [['Any video', '']].concat(VIDEOS.map(v => [v.t, v.id])), 'vid'));
+  if (c !== 'note') return; const id = edNoteNow(it), J = JUNK.find(j => j.id === id);
+  row('note', d.noteId === 'none' || d.note === false && !d.noteId ? 'none' : d.noteId && J ? J.t : 'automatic' + (J ? ` (now: ${J.t})` : ' (none)'), choose('Which note is found here?', [['Automatic (placed by the rules)', ''], ['No note here', 'none']].concat(JUNK.map(j => [`${j.t} · ${j.kind}`, j.id])), 'noteId'));
+  if (!can) return; const box = document.createElement('div'); box.className = 'ednt'; B.appendChild(box);
+  if (J) { const mk = (tag, v, ph) => { const e = document.createElement(tag); e.value = v || ''; e.placeholder = ph; e.spellcheck = false; box.appendChild(e); return e; }, k = mk('input', J.kind, 'what it is (a letter, a notice…)'), ti = mk('input', J.t, 'title'), b = mk('textarea', J.b, 'the words');
+    const grow = () => { b.style.height = 'auto'; b.style.height = b.scrollHeight + 2 + 'px'; }, keep = () => edNoteEdit(J.id, { kind: k.value, t: ti.value, b: b.value }); b.addEventListener('input', grow); for (const e of [k, ti, b]) e.onchange = keep; setTimeout(grow, 0); }
+  const r = document.createElement('div'); r.className = 'edb'; const u = document.createElement('u'); u.textContent = 'write a new note for here'; r.appendChild(u); box.appendChild(r);
+  u.onclick = () => { const nid = 'n' + Date.now().toString(36); edNoteEdit(nid, { kind: 'Note', t: 'New note', b: '' }); edEdit(it, () => { d.noteId = nid; if (d.note === false) d.note = true; }); }; }
+/* saving straight into the beacon folder (Chrome and Edge can; the folder is asked for once and remembered) */
+const edKV = (k, v) => new Promise((res, rej) => { setTimeout(() => rej(new Error('slow')), 1500); const r = indexedDB.open('beacon-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error);
+  r.onsuccess = () => { try { const st = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), q = v === undefined ? st.get(k) : st.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }; });
+async function edFolder(ask) { if (!window.showDirectoryPicker) return null; let h = null; try { h = await edKV('dir'); } catch (e) {} if (!h || ask) { h = await window.showDirectoryPicker({ id: 'beacon', mode: 'readwrite' }); try { await edKV('dir', h); } catch (e) {} }
+  if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return null; return h; }
+async function edSave(ask) { edKeep(); const o = await bakeMap(), at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); let h = null;
+  try { h = await edFolder(ask === true); } catch (e) { if (e.name === 'AbortError') { ED.msg = 'Not saved: no folder was chosen.'; return edNote(); } }
+  if (h) { try { let looks = true; try { await h.getFileHandle('tuning.js'); } catch (e) { looks = false; } const put = async (name, data) => { const f = await h.getFileHandle(name, { create: true }), w = await f.createWritable(); await w.write(data); await w.close(); }; await put('map.json', o.json); await put('map.dat', o.dat);
+      ED.msg = `Saved into your "${h.name}" folder at ${at}. ` + (looks ? 'Commit and push to put it on the site.' : 'That folder has no tuning.js in it, so it may not be the beacon folder: "choose folder" changes it.'); return edNote(); } catch (e) { ED.msg = 'Could not write into the folder, so the files were downloaded instead. '; } }
+  const dl = (name, data, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  dl('map.json', o.json, 'application/json'); setTimeout(() => dl('map.dat', o.dat, 'application/octet-stream'), 300); ED.msg = (ED.msg || '') + `Downloaded map.json and map.dat at ${at}. They go in the beacon folder.`; edNote(); }
 function edStart() { document.body.classList.add('edit'); S.started = true; home.copy(S.pos); S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; S.hour = 12; vw = 0; resize();
   S.yaw = 0; S.pitch = -.35; S.fly = { pos: V3(START.x, groundAt(START.x, START.z) + 60, START.z + 150) };
   ED.mark = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 600, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: .5, depthTest: false, fog: false })); ED.mark.visible = false; ED.mark.renderOrder = 999; scene.add(ED.mark); ED.gz = edGizmoMake();
@@ -2964,10 +3003,10 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edbaked', () => { try { localStorage.removeItem('beacon.map'); } catch (e) {} location.href = url({}, ['map']); }); go('edrules', () => { location.href = url({ map: 'rules' }); });
   go('edtopv', () => { const P = S.fly.pos; S.yaw = 0; S.pitch = -1.5; ED.glide = { to: V3(P.x * .25, 3300, P.z * .25 + 150), t: 0 }; }); go('edgate', () => edGo(START.x, START.z, 160, -.35));
   go('edplay', () => { edKeep(); const P = S.fly.pos; window.open(url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']), '_blank'); });
-  go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); go('edundo', edUndo); go('edredo', edRedo);
+  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); go('edundo', edUndo); go('edredo', edRedo);
   go('edadd', () => { if (!ED.can) return; ED.adding = !ED.adding; $('edq').value = ''; edDraw(); edNote(); }); go('edrebuild', () => { edKeep(); edView(); location.reload(); });
   go('eddiscard', () => { if (!ED.n) return; if (ED.sure) { try { localStorage.removeItem('beacon.mapdraft'); } catch (e) {} ED.n = 0; edView(); location.reload(); } else { ED.sure = true; $('eddiscard').textContent = 'click again to throw them away'; setTimeout(() => { ED.sure = false; $('eddiscard').textContent = 'discard changes'; }, 3000); } });
-  go('edsave', edSave); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
+  go('edsave', () => edSave()); go('edfolder', () => edSave(true)); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
 function frame(now) {
   requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));

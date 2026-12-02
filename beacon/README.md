@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.49.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.50.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -932,3 +932,26 @@ Known limits: the ground does not follow a moved thing (a mast leaves its butte 
 terrain tools exist. Nests and signals have no model of their own, so an orange marker shows the new spot until a rebuild. Size
 changes the look only, not what you bump into. Adding or deleting a mast, wall or house re-deals songs and can muddle a game in
 progress on the same browser. The editor itself never writes to the game's save.
+
+## 0.50.0: map editor stage 2, content (1 Dec)
+
+Select a thing in the editor and its details now show what it holds, and let you change it:
+
+- **Mast:** which song it plays. "Any" deals one at random each new game, as before.
+- **Club wall:** which band's poster is on it. Walls left on "any" are dealt from the bands not already chosen.
+- **Video house:** which video is in it.
+- **Landmark, small place, the town:** which note is found there ("automatic" leaves it to the placing rules, "no note here"
+  removes it), and the note's own words: what it is, its title and its text can be rewritten in place. "Write a new note for
+  here" makes a fresh one.
+
+Choosing opens the options in the list on the right, with the search box working on them. All of it is undoable and is kept in
+the draft. Rewritten and new notes are stored in `map.json` under `notes`, so a note changed in the editor wins over the text
+in `index.html`.
+
+Also in this build:
+
+- **Save writes straight into the folder.** The first time, "save" asks for the `beacon` folder on the computer and remembers
+  it; after that it writes `map.json` and `map.dat` there directly (Chrome and Edge). It still has to be committed and pushed.
+  "Choose folder" changes it. Other browsers download the two files as before.
+- **Q is select**, with no handles, to match Unreal's Q W E R (select, move, turn, size).
+- **The camera can go under the ground** in the editor, to see how far a thing is sunk.
