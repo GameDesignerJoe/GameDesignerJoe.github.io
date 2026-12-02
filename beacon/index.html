@@ -88,7 +88,7 @@
     border-color:#ffb454;color:#ffb454;opacity:0;transition:opacity .3s}
   body.touch .btn{display:flex} body.touch #keys{display:none}
   #veil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:linear-gradient(rgba(8,12,16,.25),rgba(8,12,16,.7));text-align:center;transition:opacity 1.2s;padding:20px}
+    background:linear-gradient(rgba(8,12,16,.18),rgba(8,12,16,.52)),url(assets/title.jpg) center/cover no-repeat #10151a;text-align:center;transition:opacity 1.2s;padding:20px}
   #veil h1{font-weight:400;letter-spacing:.3em;margin:0 0 0 .3em;font-size:clamp(20px,5.4vw,52px);text-align:center;line-height:1.25} #veil h1 small{display:block;font-size:.42em;letter-spacing:.6em;opacity:.8}
   #veil p{max-width:30em;line-height:1.8;letter-spacing:.08em;font-size:12px;opacity:.85;margin:18px 0 0}
   #veil .go{margin-top:30px;border:1px solid #f1ead8;padding:10px 26px;letter-spacing:.4em;font-size:12px;
@@ -313,7 +313,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.59.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.59.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
