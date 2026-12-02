@@ -272,7 +272,7 @@
   <div class="mcol" id="mmain"><h2>Paused</h2>
     <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
-    <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
+    <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
     <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.53.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.54.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -319,6 +319,7 @@ try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFI
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
 
 const Q = new URLSearchParams(location.search);
+let FRZ = Q.has('tl') ? +Q.get('tl') : null;   // pinned clock hour (null = clock runs). ?tl=16.5 pins from the start; Debug's freeze button toggles it in play
 const TOUCH = matchMedia('(pointer:coarse)').matches || Q.has('touch');
 if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, grassFarCount: 2000, grassFarCountMobile: 2000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
 if (TOUCH) document.body.classList.add('touch');
@@ -940,7 +941,9 @@ const ATMOS = /* glsl */`
     return c+col*uDisco.x;
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
-  vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold); }   // poster gold: mutes the colour and leans it olive, like sun-faded print
+  vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114));
+    float veg=smoothstep(.0,.14,c.g-max(c.r,c.b)*.92);                 // only the greens go olive: built things keep their brochure colours, like the reference
+    return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg); }
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
     alb=goldify(alb);
     float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
@@ -956,6 +959,7 @@ const ATMOS = /* glsl */`
     float f=1.-exp(-d*uFogDen*hf);
     float mh=1.-smoothstep(uMistTop*.25,uMistTop,(wp.y+cameraPosition.y)*.5);                       // valley mist: it lies in the low ground and you climb out of it
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
+    f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
     return mix(c,mix(uFogCol,uFogSun,s*.7),f);
   }
@@ -1111,7 +1115,7 @@ function propMat(o = {}) {
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
         #ifdef LAND
-        alb*=.82+.36*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains
+        alb*=.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
         #endif
@@ -1295,7 +1299,7 @@ function grassLayer(count, flower, far) {
         vec3 base=mix(vec3(.06,.15,.03),vec3(.14,.22,.05),n2);
         vec3 tip=mix(vec3(.26,.42,.09),vec3(.52,.57,.18),n2*.6+aRnd.z*.4);
         tip=mix(tip,vec3(.66,.58,.27),dry*.7); base=mix(base,vec3(.30,.27,.10),dry*.6);
-        vec3 alb=mix(base,tip,y*y*.7+y*.3)*(.85+.3*aRnd.z)*mix(.5,1.,y)*mix(1.,.8,uWet);
+        vec3 alb=mix(base,tip,y*y*.7+y*.3)*(.93+.14*aRnd.z)*mix(.74,1.,y)*mix(1.,.8,uWet);   // gentle per-blade variation so the meadow reads as one mass, not static
         vec3 c=lit(alb,N,wp,.55);
         vec3 V=normalize(wp-cameraPosition);
         c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
@@ -2073,6 +2077,7 @@ function palette(el, out) { let i = 0; while (i < PAL.length - 2 && el > PAL[i +
   for (let k = 1; k < 6; k++) out[k - 1].set(lerp(A_[k][0], B[k][0], t), lerp(A_[k][1], B[k][1], t), lerp(A_[k][2], B[k][2], t)); }
 const pal = [V3(), V3(), V3(), V3(), V3()], grey = V3();
 function updateSky(dt) {
+  if (FRZ != null) { S.hour = FRZ; S.hourTo = null; }   // frozen clock: repeatable screenshots and look tuning
   if (OPT.day) { S.hour = 13; S.hourTo = null; }   // settings: always day
   if (EDIT) { S.hour = 12; S.hourTo = null; S.wxAuto = false; }   /* the editor: always noon, weather only if asked for */
   if (S.hourTo != null) { S.hour += (S.hourTo - S.hour) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(S.hourTo - S.hour) < .02) { S.hour = S.hourTo; S.hourTo = null; } }
@@ -2099,7 +2104,7 @@ function updateSky(dt) {
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
-  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .62 * day; U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
+  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .32 * day;   // cloud shadows kept gentle: the poster look wants a clean lit field U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
   skyU.uGlow.value.copy(sunC).multiplyScalar((1 - oc * .9) * smooth(-.06, .05, el)); skyU.uMoon.value = night * (1 - oc);
@@ -2268,7 +2273,9 @@ function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').
 hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
-hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
+const tset = d => { S.hour = (S.hour + d + 24) % 24; S.hourTo = null; if (FRZ != null) FRZ = S.hour; };
+hold($('tplus'), () => tset(3)); hold($('tminus'), () => tset(-3)); hold($('tplus15'), () => tset(.25)); hold($('tmin15'), () => tset(-.25));
+$('tfreeze').addEventListener('click', () => { FRZ = FRZ == null ? ((S.hour % 24) + 24) % 24 : null; $('tfreeze').textContent = FRZ == null ? 'freeze' : 'frozen ✓'; });
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
 const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
