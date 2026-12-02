@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.55.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.56.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -991,14 +991,38 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
         vec2 uv=d.xz/(d.y+.09)*.045-uWindOff*.004;
         float n=texture2D(uNoise,uv).r*.58+texture2D(uNoise,uv*2.9+.37).g*.3+texture2D(uNoise,uv*7.3).r*.12;
         float th=mix(.78,.22,uCover);
-        float cl=smoothstep(th+.10,th+.15,n)*smoothstep(0.,.14,d.y);   // poster clouds: flat cut-out shapes with a clean edge, no wisps
-        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.32,th+.37,n)); // two tones only: a cream lit face and a shaded base
+        float cl=smoothstep(th+.10,th+.15,n)*smoothstep(0.,.14,d.y);
+        cl*=smoothstep(.55,.8,uCover);                                 // noise clouds belong to overcast weather only: clear skies use the painted billboard clouds
+        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.32,th+.37,n));
         cc+=uGlow*pow(sd,14.)*.3;
         col=mix(col,cc,cl*.9);
       }
       gl_FragColor=vec4(col,1.);
     }` }));
 sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+// key-art clouds: flat cumulus cut-outs with warm shaded undersides, drawn by hand onto canvases and hung in the sky as billboards
+const BCLOUDS = (() => {
+  const make = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
+    const baseY = 168, puffs = []; const n = 5 + ((r() * 4) | 0);
+    for (let i = 0; i < n; i++) puffs.push({ x: 80 + (i / (n - 1)) * 350 + (r() - .5) * 40, y: baseY - 16 - Math.sin(i / (n - 1) * Math.PI) * (40 + r() * 46), R: 30 + r() * 42 });
+    x.fillStyle = '#fff';
+    x.beginPath(); x.rect(puffs[0].x - 20, baseY - 24, puffs[n - 1].x - puffs[0].x + 40, 24);
+    for (const p of puffs) { x.moveTo(p.x + p.R, p.y); x.arc(p.x, p.y, p.R, 0, 7); }
+    x.fill();
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = 'rgba(206,146,126,.55)';   // the warm shaded base
+    x.beginPath(); x.rect(0, baseY - 8, 512, 40);
+    for (const p of puffs) if (r() < .45) { x.moveTo(p.x + p.R * .7, p.y + p.R * .5); x.arc(p.x, p.y + p.R * .5, p.R * .7, 0, 7); }
+    x.fill();
+    return new THREE.CanvasTexture(c); };
+  const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
+  for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: make(i % 4), transparent: true, depthWrite: false, fog: false }));
+    const w = 170 + r() * 220; sp.scale.set(w, w * .4, 1);
+    list.push({ sp, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
+  return list;
+})();
 
 const terrainLod = [];
 /* ---------- terrain mesh ---------- */
@@ -1081,15 +1105,18 @@ const terrainLod = [];
 /* ---------- props: trees, rocks, masts, drone parts share one shader ---------- */
 function propMat(o = {}) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 }, uMap: { value: o.map || null } },
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway;
       #endif
-      varying vec3 vWp,vN,vC,vL,vNl; varying float vS;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
       void main(){
         mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
+        #ifdef MAP
+        vUv=uv;
+        #endif
         #ifdef USE_INSTANCING
         m=m*instanceMatrix;
         #endif
@@ -1112,9 +1139,12 @@ function propMat(o = {}) {
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; uniform vec3 uCol,uEmis; uniform float uSpec;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv; uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
+        #ifdef MAP
+        alb*=texture2D(uMap,vUv).rgb;
+        #endif
         #ifdef LAND
         alb*=.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
@@ -1195,8 +1225,10 @@ const coniferLow = (() => { const b = new GB();
     b.add(facet(jitterH(new THREE.ConeGeometry(r, h, 5, 1, true).rotateY(rot), .45)), M4(ox, y, oz),
       pineCol(r, ox, oz, m), v => smooth(2, 15, v.y) * .4);
   return b.build(); })();
-const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
-  v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
+const rockGeo = (() => { jitter(new THREE.IcosahedronGeometry(1, 1), .45);   // burn only: this draw keeps the map's rnd() sequence exactly as it was
+  // the rock itself: a few big flat planes in light warm stone, so the two-value light splits it into a lit face and a shadow face like the key art
+  return new GB().add(jitterH(new THREE.IcosahedronGeometry(1, 0), .5), M4(0, 0, 0, 1.15, .62, 1.3),
+    v => { const t = v.y * .5 + .5; return [lerp(.42, .68, t), lerp(.39, .62, t), lerp(.40, .60, t)]; }).build(); })();
 
 const cullList = []; let TREES = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
@@ -1373,23 +1405,27 @@ const glowMats = [];
 const dronePoster = new THREE.Group(); drone.add(dronePoster);
 {
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); dronePoster.add(m); return m; };
-  const shell = propMat({ col: [.95, .89, .78], spec: .12, self: 1 }), dark = propMat({ col: [.14, .14, .16], self: 1 });
-  const navy = propMat({ col: [.04, .07, .13], spec: 1.1, self: 1 }), orange = propMat({ col: [1, .5, .08], self: 1 });
+  // the hull detail is painted, not modelled: panel seams, plates, vents and wayfinding marks drawn onto one canvas and wrapped round a smooth sphere, like the key art
+  const hc = document.createElement('canvas'); hc.width = 1024; hc.height = 512; const hx = hc.getContext('2d');
+  hx.fillStyle = '#f3e6cf'; hx.fillRect(0, 0, 1024, 512);
+  hx.strokeStyle = 'rgba(46,46,54,.75)'; hx.lineWidth = 5; hx.lineCap = 'round';
+  for (const y of [182, 330]) { hx.beginPath(); hx.moveTo(0, y); hx.lineTo(1024, y); hx.stroke(); }                            // two clean latitude seams framing the equator band
+  for (let i = 0; i < 6; i++) { const u = i * 170.7 + 85; hx.beginPath(); hx.moveTo(u, 70); hx.lineTo(u + (i % 2 ? 16 : -16), 256); hx.lineTo(u, 442); hx.stroke(); }   // plate seams
+  hx.fillStyle = '#26262d';   // vent clusters live in the top and bottom bands, clear of the eye
+  for (const [u, v] of [[256, 86], [768, 86], [85, 390], [597, 390]]) { hx.strokeRect(u - 12, v - 12, 116, 68); for (let s = 0; s < 3; s++) { hx.beginPath(); hx.roundRect(u, v + s * 20, 92, 12, 6); hx.fill(); } }
+  hx.fillStyle = '#e06818';   // orange ticks on the equator band, triangles up top
+  for (const u of [150, 662]) for (let s = 0; s < 3; s++) { hx.save(); hx.translate(u + s * 30, 238); hx.rotate(-.45); hx.fillRect(0, 0, 14, 42); hx.restore(); }
+  for (const u of [470, 982]) { hx.beginPath(); hx.moveTo(u, 96); hx.lineTo(u + 36, 96); hx.lineTo(u + 18, 130); hx.fill(); }
+  const hullTex = new THREE.CanvasTexture(hc); hullTex.anisotropy = 4; hullTex.colorSpace = THREE.SRGBColorSpace;
+  const shell = propMat({ col: [1, 1, 1], spec: .15, self: 1, map: hullTex }), dark = propMat({ col: [.15, .15, .17], self: 1 });
+  const navy = propMat({ col: [.05, .08, .14], spec: 1.1, self: 1 });
   const glowP = () => { const m = propMat({ col: [0, 0, 0], emis: [.3, .8, 1.4], self: 1 }); glowMats.push(m); return m; };
-  const ball = new THREE.IcosahedronGeometry(.5, 2); ball.computeVertexNormals();   // flat facets, like everything else in the world
-  add(ball, shell);
-  const seam = new THREE.TorusGeometry(.502, .008, 5, 48);
-  add(seam, dark, 0, 0, 0, 0, Math.PI / 2); add(seam, dark, 0, 0, 0, Math.PI / 2 - .55); add(seam, dark, 0, 0, 0, Math.PI / 2 + .55);
+  add(new THREE.SphereGeometry(.5, 40, 24), shell, 0, 0, 0, 0, Math.PI * .22);   // smooth hull; the quarter-turn keeps a clean plate behind the eye
   // the eye: a big dark bezel, deep glass, a full glowing ring
   add(new THREE.CylinderGeometry(.27, .3, .1, 24), dark, 0, 0, -.42, Math.PI / 2);
   add(new THREE.SphereGeometry(.23, 20, 12), navy, 0, 0, -.33);
   add(new THREE.TorusGeometry(.305, .016, 6, 36), glowP(), 0, 0, -.43);
-  // orange wayfinding: a triangle over the eye, ticks on the sides and back
-  add(new THREE.ConeGeometry(.055, .09, 3), orange, 0, .36, -.345, -2.2, 0, 0);
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const m = add(new THREE.BoxGeometry(.03, .013, .085), orange); m.position.setFromSphericalCoords(.505, .62, Math.PI + sx * (.5 + i * .12)); m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); }
-  for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.045, .013, .02), orange, -.1 + i * .1, .3, .39, -.65);
-  // vents and the back plate
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.02, .018, .12), dark, .49 * sx, .1 - i * .055, .1, 0, 0, sx * .2);
+  // the back plate and its glow arc
   add(new THREE.CylinderGeometry(.16, .18, .05, 20), dark, 0, 0, .47, Math.PI / 2);
   add(new THREE.TorusGeometry(.24, .014, 6, 28, 2.2), glowP(), 0, 0, .44, 0, 0, .45);
   // the blue strips low on the hull
@@ -2116,7 +2152,7 @@ function updateSky(dt) {
   const a = (S.hour - 6) / 12 * Math.PI, sun = skyU.uTrueSun.value.set(Math.cos(a) * .92, Math.sin(a), .38).normalize(), el = sun.y;
   skyU.uMoonDir.value.set(-sun.x, -sun.y, sun.z * .6).normalize();
   // weather drift
-  if (S.wxAuto && (S.wxTimer -= dt) < 0) { const o = ['clear', 'clear', 'overcast', 'rain', 'fog', 'overcast']; let n; do n = o[(Math.random() * o.length) | 0]; while (n === S.wxName);
+  if (FRZ == null && S.wxAuto && (S.wxTimer -= dt) < 0) { const o = ['clear', 'clear', 'overcast', 'rain', 'fog', 'overcast']; let n; do n = o[(Math.random() * o.length) | 0]; while (n === S.wxName);   // frozen time freezes the weather too
     S.wxName = n; S.wxTimer = lerp(...CONFIG.weatherHoldSec, Math.random()); }
   const T = CONFIG.weather[S.wxName] || CONFIG.weather.clear, k = 1 - Math.exp(-dt / 9);
   for (const p in T) S.wx[p] = p === 'fog' ? Math.exp(lerp(Math.log(S.wx.fog), Math.log(T.fog), k)) : lerp(S.wx[p], T[p], k);
@@ -2142,6 +2178,10 @@ function updateSky(dt) {
   const lum = .25 + .75 * day;
   skyU.uCloudLit.value.set(1, .98, .95).multiplyScalar(lerp(.07, 1, day)).lerp(tmp.a.copy(sunC).multiplyScalar(.95), el < .25 && el > -.03 ? .55 : .1).multiplyScalar(lerp(1, .72, oc));
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
+  { const cl = tmp.b.copy(skyU.uCloudLit.value);   // the painted billboard clouds ride the same lit colour, drift with the wind, and hold still when time is frozen
+    for (const bc of BCLOUDS) { if (FRZ == null) bc.a += dt * bc.v * (.3 + wx.wind);
+      bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, bc.y, camera.position.z + Math.sin(bc.a) * bc.R);
+      bc.sp.material.color.setRGB(cl.x, cl.y, cl.z); bc.sp.material.opacity = (1 - oc) * lerp(.15, .92, day); } }
   rainU.uRain.value = wx.rain;
   U.uDroneLight.value.set(1, .86, .62).multiplyScalar(drone.visible ? smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25 : 0);   // no lamp on the ground when he isn't there
   const hh = ((S.hour % 24) + 24) % 24; $('clock').textContent = String(hh | 0).padStart(2, '0') + ':' + String(((hh % 1) * 60) | 0).padStart(2, '0');
