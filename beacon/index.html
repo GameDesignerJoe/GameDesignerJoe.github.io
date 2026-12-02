@@ -333,7 +333,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.61.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.61.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1014,7 +1014,7 @@ const ATMOS = /* glsl */`
 const skyU = { ...U, uTrueSun: { value: V3() }, uMoonDir: { value: V3() }, uGlow: { value: V3() }, uMoon: { value: 0 },
   uStars: { value: 0 }, uCover: { value: .3 }, uCloudLit: { value: V3() }, uCloudDark: { value: V3() }, uPeachHi: { value: LOOK.peach } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.ShaderMaterial({
-  uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: false,
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: true,   // depth-tested so it can be drawn LAST (see renderOrder below): the sky only pays for the pixels the world left open
   vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: ATMOS + /* glsl */`
     varying vec3 vD; uniform vec3 uTrueSun,uMoonDir,uGlow,uCloudLit,uCloudDark; uniform float uMoon,uStars,uCover,uPeachHi;
@@ -1040,7 +1040,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
       }
       gl_FragColor=vec4(col,1.);
     }` }));
-sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+sky.renderOrder = 1; sky.frustumCulled = false; scene.add(sky);   // was -10 (sky first, world painted over it: the whole screen paid the sky shader every frame). Now the world draws first and the sky fills in only the gaps
 // key-art clouds: flat cumulus cut-outs with warm shaded undersides, drawn by hand onto canvases and hung in the sky as billboards
 const BCLOUDS = (() => {
   const make = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
@@ -1405,6 +1405,9 @@ const LAYERS = { fine: grassLayer(TOUCH ? CONFIG.grassCountMobile : CONFIG.grass
   far.onBeforeRender = (r, sc, cam) => grassFarU.uCenter.value.set(cam.position.x + (c.x - cam.position.x) * k, 0, cam.position.z + (c.z - cam.position.z) * k); }   // pushed out ahead of the camera the same way the fine layer is, only further
 LAYERS.flowers = grassLayer(TOUCH ? CONFIG.flowerCount / 2 : CONFIG.flowerCount, true);
 for (const k in LAYERS) LAYERS[k].userData.count = LAYERS[k].geometry.instanceCount;
+// grass draws BEFORE the ground (which otherwise sorts arbitrarily against it): a blade's pixels are nearly free, the ground's are
+// dear, so every bit of ground hidden behind grass is work the GPU now skips. Same picture - both are opaque and depth-tested
+for (const k in LAYERS) LAYERS[k].renderOrder = -1;
 
 /* ---------- rain ---------- */
 const rainU = { ...U, uRain: { value: 0 } };
