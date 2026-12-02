@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.51.0 (1 Dec): map editor stage 3. Land brush in ?edit (raise, lower, smooth, level; size and strength; things on the ground ride it), a red overlay for ground too steep to climb, and a draggable bar between the list and the details. Next: Joe tries the brush; then stage 4 (biome paint).",
+   "left": "v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3220,6 +3220,10 @@
     {
      "t": "Map editor stage 3: terrain brush, too-steep overlay, draggable panel divider",
      "on": "2026-12-01"
+    },
+    {
+     "t": "Map editor stage 4: country paint brush; F2 and menu button between game and editor",
+     "on": "2026-12-01"
     }
    ],
    "docs": "beacon/README.md",
@@ -3271,7 +3275,7 @@
      "done": false
     },
     {
-     "t": "Build the map editor in the game (?edit). Stages 0 to 3 done (map files, fly controls, objects, content, terrain). Stages 4 to 7 to go: biomes, roads, asset library, push to Git",
+     "t": "Build the map editor in the game (?edit). Stages 0 to 4 done (map files, fly controls, objects, content, terrain, country paint). Stages 5 to 7 to go: roads, asset library, push to Git",
      "done": false
     },
     {

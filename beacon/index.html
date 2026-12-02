@@ -225,10 +225,11 @@
 
 <div id="ed"><h3>Map editor <small id="edver"></small></h3>
   <div id="edtop"><div><span>Map</span><u id="edbaked">saved file</u><u id="edrules">rules</u></div>
-    <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here</u></div>
+    <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here <em>F2</em></u></div>
     <div><span>Tool</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
     <div><span>Land</span><u id="edraise">raise</u><u id="edlower">lower</u><u id="edsmooth">smooth</u><u id="edlevel">level</u></div>
     <div><span>Brush</span><label>size <input type="range" id="edbs" min="6" max="400" value="60"><b id="edbsv"></b></label><label>strength <input type="range" id="edbk" min="1" max="30" value="10"><b id="edbkv"></b></label></div>
+    <div><span>Country</span><u id="edbio">paint</u><u id="edbiok">pine</u><u id="edbioshow">show colours</u></div>
     <div><span>Show</span><u id="edblock">where he can&rsquo;t go</u></div>
     <div><span>Edit</span><u id="edundo">undo</u><u id="edredo">redo</u><u id="edadd">+ add</u></div>
     <div><span>File</span><u id="edsave">save</u><u id="edfolder">choose folder</u><u id="edrebuild">rebuild</u><u id="eddiscard">discard changes</u><u id="edquit">back to game</u></div>
@@ -237,7 +238,7 @@
   <div id="edlist"></div>
   <div id="edsplit"></div>
   <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
-<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it<br>land: hold left mouse to shape &middot; Shift: the other way &middot; [ ]: brush size</div>
+<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it<br>land: hold left mouse to shape &middot; Shift: the other way &middot; [ ]: brush size &middot; country: Alt+click picks it up &middot; F2: play from here</div>
 <div id="edbar"></div>
 <div id="veil">
   <h1><small>WELCOME TO</small>SECOND SPRING</h1>
@@ -269,7 +270,7 @@
 </div></div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -277,7 +278,7 @@
     <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
-    <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u></div>
+    <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
@@ -309,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.51.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.52.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -896,7 +897,7 @@ const U = {
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
-  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb },
+  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb }, uBioShow: { value: 0 }, uBioMap: { value: null },
   uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
@@ -992,7 +993,7 @@ const terrainLod = [];
   const tmat = new THREE.ShaderMaterial({ uniforms: U,
     vertexShader: ATMOS + `varying vec3 vWp,vN; void main(){ vWp=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN; uniform float uBlock,uClimb;
+      varying vec3 vWp,vN; uniform float uBlock,uClimb,uBioShow; uniform sampler2D uBioMap;
       void main(){
         vec3 N=normalize(vN); vec4 hm=texture2D(uHmap,hmapUV(vWp.xz));
         float n1=texture2D(uNoise,vWp.xz*.035).r, n2=texture2D(uNoise,vWp.xz*.0041).g, n3=texture2D(uNoise,vWp.xz*.23).g;
@@ -1010,6 +1011,7 @@ const terrainLod = [];
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
         alb=mix(alb,vec3(.9,.93,.97),smoothstep(150.,185.,vWp.y+n1*35.)*(1.-rk*.6));
         alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz);
+        if(uBioShow>.5) alb=mix(alb,texture2D(uBioMap,((vWp.xz+uW*.5)/uW*uSeg*.25+.5)/(uSeg*.25+1.)).rgb*(.75+.4*n1),.8);   /* editor: the kinds of country, in flat colours */
         if(uBlock>.5) alb=mix(alb,vec3(1.,.1,.08),.8*step(uClimb,sqrt(max(0.,1.-N.y*N.y))/max(N.y,.001))*(1.-smoothstep(.25,.5,bio.a)));   /* editor: ground too steep for him to climb, in red */
         gl_FragColor=vec4(fog(discoPaint(pingPaint(lit(alb,N,vWp,mix(.2,.55,g*(1.-rk))),vWp.xz),vWp.xz),vWp),1.);
       }` });
@@ -1939,6 +1941,7 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
 addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(e);
+  if (e.code === 'F2' && OPT.ed && !TOUCH && !S.cine) { e.preventDefault(); return toEditor(); }   /* F2: into the map editor, if it has been switched on in Debug */
   if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
     if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
@@ -2245,7 +2248,9 @@ function pause(on) { if (!S.started || S.over || on === S.paused) return; S.paus
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
-function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
+function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getItem('beacon.edview') || '{}') || {}; } catch (e) {} const c = camera.position; v.p = [c.x, c.y + 4, c.z]; v.yaw = S.yaw; v.pitch = S.pitch; sessionStorage.setItem('beacon.edview', JSON.stringify(v)); } catch (e) {}   /* the editor opens where you are standing, looking the way you were looking */
+  const u = new URL(location.href); for (const k of ['demo', 'draft', 'x', 'z', 'yaw', 'pitch', 'alt', 'map', 'reset']) u.searchParams.delete(k); u.searchParams.set('edit', ''); location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }
+function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
@@ -2264,7 +2269,7 @@ hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = 
 hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 { const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
-  $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), () => { location.href = u({ edit: '' }); }); }   /* which map: the saved file, or built again from the rules. And the way into the editor */
+  $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), toEditor); hold($('dedkey'), () => { OPT.ed = !OPT.ed; persist(); refreshMenu(); }); hold($('medit'), toEditor); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; }   /* which map: the saved file, or built again from the rules. And the way into the editor */
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
@@ -2847,7 +2852,7 @@ function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.pau
    (its note, its lamps, what you bump into) is put right by "rebuild", which reloads the editor from the draft in a few seconds.
    "save map files" downloads map.json and map.dat with the changes in; they replace the two files in beacon/.
    ===================================================================== */
-const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0, brush: 'raise', bsize: 60, bstr: 1, me: null, land: false };
+const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0, brush: 'raise', bsize: 60, bstr: 1, me: null, land: false, bio: 'pine' };
 const ED_KIND = { masts: { g: 'Radio masts', one: 'Radio mast (a song)', far: 110, r: 9, up: 8 }, posters: { g: 'Clubs', one: 'Club wall (a poster)', rot: 1, sc: 1, y: 1 }, houses: { g: 'Video houses', one: 'Video house (a video)', rot: 1, sc: 1, y: 1 },
   landmarks: { g: 'Landmarks', far: 200, rot: 1, sc: 1, y: 1 }, town: { g: 'Service town', far: 140, rot: 1, sc: 1, single: 1 }, minors: { g: 'Small places', rot: 1, sc: 1, y: 1 },
   nests: { g: 'Nests', one: 'Nest', far: 40, rot: 1, y: 1, r: 5 }, signals: { g: 'Signals', one: 'Signal', far: 30, r: 2.5 } };
@@ -2869,7 +2874,8 @@ function edPut(d, s) { for (const k in s) { const v = s[k]; if (v == null) delet
 function edMoveTo(it, x, z, lift) { const d = it.doc, lim = W / 2 - 20; x = edR4(clamp(x, -lim, lim)); z = edR4(clamp(z, -lim, lim)); if (d.foot) d.foot = { x: edR4(d.foot.x + x - d.x), z: edR4(d.foot.z + z - d.z) };
   if (lift == null) lift = d.y != null ? d.y - groundAt(d.x, d.z) : 0; d.x = x; d.z = z; if (d.y != null) d.y = edR4(groundAt(x, z) + lift); }
 function edEdit(it, fn) { if (!ED.can || it.ro) return; const a = edSnap(it.doc); fn(); const b = edSnap(it.doc); if (JSON.stringify(a) === JSON.stringify(b)) return; ED.undo.push({ t: 'set', u: it.doc.uid, a, b }); ED.redo.length = 0; edShow(it); edChanged(); }
-function edDo(op, dir) { if (op.t === 'land') { edLandPaste(dir > 0 ? op.b : op.a, op.box); for (const o of op.objs) { const it = ED.byU[o.u]; if (it) { edPut(it.doc, dir > 0 ? o.b : o.a); edShow(it); } } for (const it of ED.items) if (!it.dead && !it.ro && !it.K.y) edShow(it); ED.land = true; clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
+function edDo(op, dir) { if (op.t === 'bio') { edBioPaste(dir > 0 ? op.b : op.a, op.box); ED.land = true; clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
+  else if (op.t === 'land') { edLandPaste(dir > 0 ? op.b : op.a, op.box); for (const o of op.objs) { const it = ED.byU[o.u]; if (it) { edPut(it.doc, dir > 0 ? o.b : o.a); edShow(it); } } for (const it of ED.items) if (!it.dead && !it.ro && !it.K.y) edShow(it); ED.land = true; clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
   else if (op.t === 'note') { if (dir > 0) edNoteApply(op.id, op.b, true); else edNoteApply(op.id, op.a.v, op.a.had); }
   else if (op.t === 'set') { const it = ED.byU[op.u]; if (!it) return; edPut(it.doc, dir > 0 ? op.b : op.a); edShow(it); edSelect(it, true); }
   else { const L = MAPDOC[op.list]; if ((op.t === 'add') === (dir > 0)) { const it = ED.byU[op.e.uid] || edMake(op.list, op.e, null); it.dead = false; if (!L.includes(it.doc)) L.splice(Math.min(op.i, L.length), 0, it.doc); edShow(it); edSelect(it, true); }
@@ -2885,12 +2891,12 @@ function edAdd(list, type) { const src = ED.items.find(it => !it.ro && it.list =
   camera.updateMatrixWorld(); edRay.setFromCamera(edM.set(0, -.15), camera); const g = edGround(edRay.ray, 900), p = g ? g.p : S.fly.pos.clone().addScaledVector(edRay.ray.direction, 80); ED.adding = false; ED.mode = 'move'; edCopy(src, p.x, p.z); }
 /* the draft: the whole document and the undo history, kept in this browser after every change */
 function edChanged() { ED.n++; edDraw(); edDetails(); edNote(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edKeep, 350); }
-function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { const flat = L => L.filter(o => o.t !== 'land').slice(-300); localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: flat(ED.undo), redo: flat(ED.redo), n: ED.n, land: ED.land, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
+function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { const flat = L => L.filter(o => o.t !== 'land' && o.t !== 'bio').slice(-300); localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: flat(ED.undo), redo: flat(ED.redo), n: ED.n, land: ED.land, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
 function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.edview', JSON.stringify({ p: [P.x, P.y, P.z], yaw: S.yaw, pitch: S.pitch, speed: ED.speed, open: ED.open, mode: ED.mode, sel: ED.sel && ED.sel.doc && ED.sel.doc.uid })); } catch (e) {} }
 function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length };
   $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length || ED.land ? `${ED.undo.length ? ED.undo.length + ' change' + (ED.undo.length > 1 ? 's' : '') : 'Reshaped ground'} not in the saved file yet. Rebuild puts trees, grass, notes, lamps and collision right.` : 'No changes yet.'; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
   $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n || ED.land]]) $(id).style.opacity = on ? 1 : .35;
-  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m); $('edblock').classList.toggle('on', U.uBlock.value > .5);
+  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m); $('edblock').classList.toggle('on', U.uBlock.value > .5); $('edbio').classList.toggle('on', ED.mode === 'bio'); $('edbiok').textContent = ED.bio; $('edbioshow').classList.toggle('on', U.uBioShow.value > .5);
   $('edbs').value = ED.bsize; $('edbsv').textContent = Math.round(ED.bsize) + ' m'; $('edbk').value = ED.bstr * 10; $('edbkv').textContent = ED.bstr.toFixed(1); $('edadd').classList.toggle('on', ED.adding); }
 /* the list */
 function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((P.length - 1) * 3), ro = (g, name, o, far, extra) => ({ ro: true, name, doc: { x: o.x, z: o.z }, K: { g, far }, extra });
@@ -2941,6 +2947,7 @@ function edGizmoMake() { const G = new THREE.Group(), mat = c => new THREE.MeshB
   add(new THREE.TorusGeometry(1, .035, 8, 56), 0xffb454, 'rot', 'turn', m => m.rotation.x = Math.PI / 2); add(new THREE.CylinderGeometry(.02, .02, 1, 6).translate(0, 0, 0), 0xffb454, 'rot', 'turn', m => { m.rotation.x = Math.PI / 2; m.position.z = .5; });
   add(new THREE.CylinderGeometry(.03, .03, 1, 8).translate(0, .5, 0), 0xffe08a, 'sc', 'size'); add(new THREE.BoxGeometry(.24, .24, .24).translate(0, 1.1, 0), 0xffe08a, 'sc', 'size'); G.visible = false; scene.add(G); return G; }
 function edDown(e) { if (e.button !== 0 || ED.rmb) return; $('edq').blur(); document.activeElement && document.activeElement.blur && document.activeElement !== document.body && document.activeElement.blur(); const ray = edAim(e), it = ED.sel;
+  if (ED.mode === 'bio') { if (!ED.can) return; const g = edGround(ray); if (g && e.altKey) { ED.bio = bioKeyAt(g.p.x, g.p.z); edNote(); } else if (g) LAND.stroke = { bio: true, before: BIOK.slice(), i0: 1e9, i1: -1, j0: 1e9, j1: -1 }; e.preventDefault(); return; }
   if (ED.mode === 'land') { if (!ED.can) return; const g = edGround(ray); if (g) LAND.stroke = { before: H.slice(), level: g.p.y, i0: 1e9, i1: -1, j0: 1e9, j1: -1, objs: new Map() }; e.preventDefault(); return; }
   if (ED.gz.visible && it) { const h = edRay.intersectObjects(ED.gz.children.filter(m => m.visible), false)[0]; if (h) { const d = it.doc, y = edY(it), P = h.object.userData.h === 'free' ? (edGround(ray) || {}).p : edPlane(ray, y);
       ED.drag = { it, h: h.object.userData.h, a: edSnap(d), x: d.x, z: d.z, y, lift: d.y != null ? d.y - groundAt(d.x, d.z) : 0, rot: d.rot || 0, sc: d.sc || 1, P, my: e.clientY, a0: P ? Math.atan2(P.x - d.x, P.z - d.z) : 0, dist: camera.position.distanceTo(V3(d.x, y, d.z)) }; e.preventDefault(); return; } }
@@ -2955,14 +2962,14 @@ function edMove(e) { ED.me = e; const D = ED.drag; if (!D) return; const ray = e
 function edUp(e) { if (e.button === 0 && LAND.stroke) edLandEnd(); const D = ED.drag; if (!D || e.button !== 0) return; ED.drag = null; const b = edSnap(D.it.doc); if (JSON.stringify(D.a) !== JSON.stringify(b)) { ED.undo.push({ t: 'set', u: D.it.doc.uid, a: D.a, b }); ED.redo.length = 0; edChanged(); } }
 function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z), it = ED.sel;
   $('edbar').textContent = `x ${P.x.toFixed(0)}  z ${P.z.toFixed(0)}  ${y.toFixed(0)} m up  ·  speed ${Math.round(ED.speed)} m/s  ·  ${FPS.v} fps  ·  map from ${!BAKED ? 'the rules' : BAKED.draft ? 'your draft' : 'the saved file'}`;
-  edLandTick(dt); ED.mark.visible = !!it && !it.dead; ED.gz.visible = ED.mark.visible && ED.can && !it.ro && ED.mode !== 'land';
+  edLandTick(dt); ED.mark.visible = !!it && !it.dead; ED.gz.visible = ED.mark.visible && ED.can && !it.ro && ED.mode !== 'land' && ED.mode !== 'bio';
   if (ED.mark.visible) { const d = it.doc, gy = edY(it), dist = Math.max(1, camera.position.distanceTo(tmp.a.set(d.x, gy, d.z))); ED.mark.position.set(d.x, gy + 300, d.z); ED.mark.scale.x = ED.mark.scale.z = Math.max(.6, dist / 420);
     ED.gz.position.set(d.x, gy, d.z); ED.gz.scale.setScalar(dist * .13); ED.gz.rotation.y = ED.mode === 'turn' ? (d.rot || 0) : 0;
     for (const m of ED.gz.children) { const u = m.userData; m.visible = u.mode === ED.mode && (u.h !== 'y' || (it.K.y && d.y != null)) && (u.mode !== 'turn' || (it.K.rot && d.rot != null)) && (u.mode !== 'size' || !!it.K.sc); m.material.color.set(ED.drag && ED.drag.h === u.h ? 0xffffff : u.col); } } }
 function edKey(e) { const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ''); if (typing) return; keys[e.code] = true; if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); if (ED.rmb) return;   /* while flying, the letters fly */
   const c = e.ctrlKey || e.metaKey;
   if (c && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? edRedo() : edUndo(); } if (c && e.code === 'KeyY') { e.preventDefault(); return edRedo(); } if (c && e.code === 'KeyD') { e.preventDefault(); return edDup(); } if (c) return;
-  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
+  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'F2') { e.preventDefault(); return toPlay(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
   if (e.code === 'End' && ED.sel && ED.sel.K.y) { const it = ED.sel; edEdit(it, () => { it.doc.y = edR4(groundAt(it.doc.x, it.doc.z)); }); } }
 /* stage 2, content: what each thing holds. A mast's song, a wall's poster, a house's video, a place's note (and the note's words).
    "Any" leaves it to the game, as before. A choice here is written on the thing in the map document and the game honours it. */
@@ -3006,13 +3013,30 @@ function edLandApply(x, z, dt, flip) { const ST = LAND.stroke, R = ED.bsize, s =
 function edLandSeat(it, ST) { const d = it.doc; if (!ST.objs.has(it)) ST.objs.set(it, { a: edSnap(d), lift: d.y != null ? d.y - sample(ST.before, d.x, d.z) : 0 }); if (it.K.y && d.y != null) d.y = edR4(groundAt(d.x, d.z) + ST.objs.get(it).lift); edShow(it); }   /* what stands on the ground rides it */
 const edLandCut = (arr, b) => { const w = b.i1 - b.i0 + 1, o = new Float32Array(w * (b.j1 - b.j0 + 1)); for (let j = b.j0; j <= b.j1; j++) o.set(arr.subarray(j * N1 + b.i0, j * N1 + b.i1 + 1), (j - b.j0) * w); return o; };
 function edLandPaste(o, b) { const w = b.i1 - b.i0 + 1; for (let j = b.j0; j <= b.j1; j++) H.set(o.subarray((j - b.j0) * w, (j - b.j0 + 1) * w), j * N1 + b.i0); edLandRefresh(b.i0 - 1, b.j0 - 1, b.i1 + 1, b.j1 + 1); }
-function edLandEnd() { const ST = LAND.stroke; LAND.stroke = null; if (!ST || ST.i1 < ST.i0) return; const b = { i0: ST.i0, i1: ST.i1, j0: ST.j0, j1: ST.j1 }, objs = [...ST.objs].map(([it, o]) => ({ u: it.doc.uid, a: o.a, b: edSnap(it.doc) }));
+function edLandEnd() { const ST = LAND.stroke; LAND.stroke = null; if (!ST || ST.i1 < ST.i0) return;
+  if (ST.bio) { const b = { i0: ST.i0, i1: ST.i1, j0: ST.j0, j1: ST.j1 }; ED.undo.push({ t: 'bio', box: b, a: edBioCut(ST.before, b), b: edBioCut(BIOK, b) }); ED.redo.length = 0; ED.land = true; edChanged(); clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); return; } const b = { i0: ST.i0, i1: ST.i1, j0: ST.j0, j1: ST.j1 }, objs = [...ST.objs].map(([it, o]) => ({ u: it.doc.uid, a: o.a, b: edSnap(it.doc) }));
   for (const c of terrainLod) c.near.geometry.computeBoundingSphere(); ED.undo.push({ t: 'land', box: b, a: edLandCut(ST.before, b), b: edLandCut(H, b), objs }); ED.redo.length = 0; ED.land = true; edChanged(); clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
 async function edLandKeep() { clearTimeout(LAND.keepT); if (!ED.land || !ED.can) return; if (LAND.busy) { LAND.again = true; return LAND.busy; }
   LAND.busy = (async () => { try { const o = await bakeMap(); await edKV('land', o.dat); LAND.miss = 0; } catch (e) { if ((LAND.miss = (LAND.miss || 0) + 1) < 3) LAND.again = true; else { ED.fail = true; edNote(); } } })(); await LAND.busy; LAND.busy = null; if (LAND.again) { LAND.again = false; LAND.keepT = setTimeout(edLandKeep, 1500); } }   /* the reshaped ground goes in the draft too (it is too big for the ordinary store, so it has its own) */
-function edLandTick(dt) { const on = ED.mode === 'land' && ED.can && ED.me && ED.me.target === gl && !ED.rmb; LAND.hit = on ? edGround(edAim(ED.me)) : null; if (!LAND.ring) { LAND.ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffb454, depthTest: false, transparent: true, fog: false })); LAND.ring.renderOrder = 998; LAND.ring.frustumCulled = false; scene.add(LAND.ring); }
-  LAND.ring.visible = !!LAND.hit; if (!LAND.hit) return; const p = LAND.hit.p; if (LAND.stroke) edLandApply(p.x, p.z, dt, keys.ShiftLeft || keys.ShiftRight);
+function edLandTick(dt) { const on = (ED.mode === 'land' || ED.mode === 'bio') && ED.can && ED.me && ED.me.target === gl && !ED.rmb; LAND.hit = on ? edGround(edAim(ED.me)) : null; if (!LAND.ring) { LAND.ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffb454, depthTest: false, transparent: true, fog: false })); LAND.ring.renderOrder = 998; LAND.ring.frustumCulled = false; scene.add(LAND.ring); }
+  LAND.ring.visible = !!LAND.hit; if (!LAND.hit) return; const p = LAND.hit.p; if (LAND.stroke) { if (LAND.stroke.bio) edBioApply(p.x, p.z); else edLandApply(p.x, p.z, dt, keys.ShiftLeft || keys.ShiftRight); }
   const a = LAND.ring.geometry.attributes.position; for (let i = 0; i < 72; i++) { const t = i / 72 * 6.2832, x = p.x + Math.cos(t) * ED.bsize, z = p.z + Math.sin(t) * ED.bsize; a.setXYZ(i, x, groundAt(x, z) + .4, z); } a.needsUpdate = true; }
+/* stage 4, country: paint what kind of country a place is (grassland, pine, birch, snow...) with the same round brush. The ground's tint and how much
+   grass grows change as you paint; which trees stand there changes at the next rebuild. Alt+click picks up the country under the mouse.
+   "show" lays flat colours over the ground, one per kind, so the edges are easy to see. */
+const ED_BIOCOL = { wild: [150, 170, 110], grass: [196, 196, 120], hills: [166, 188, 116], park: [140, 200, 130], lake: [120, 180, 190], pine: [70, 120, 80], snow: [235, 238, 242], belt: [40, 80, 56], birch: [214, 222, 176], cedar: [60, 100, 110], heath: [190, 130, 186], aspen: [230, 190, 80], meadow: [220, 210, 110], spruce: [90, 140, 150], reed: [180, 170, 110], marsh: [110, 130, 90], thicket: [100, 70, 60] };
+function edBioMap() { if (!LAND.bioMap) { LAND.bioMap = new THREE.DataTexture(new Uint8Array(BM * BM * 4), BM, BM, THREE.RGBAFormat, THREE.UnsignedByteType); LAND.bioMap.magFilter = LAND.bioMap.minFilter = THREE.NearestFilter; U.uBioMap.value = LAND.bioMap; }
+  const d = LAND.bioMap.image.data; for (let k = 0; k < BM * BM; k++) { const c = ED_BIOCOL[BIOK[k]] || [128, 128, 128]; d[k * 4] = c[0]; d[k * 4 + 1] = c[1]; d[k * 4 + 2] = c[2]; d[k * 4 + 3] = 255; } LAND.bioMap.needsUpdate = true; }
+function edBioRefresh(b) { const i0 = Math.max(0, (b.i0 - 1) * BG), i1 = Math.min(SEG, (b.i1 + 1) * BG), j0 = Math.max(0, (b.j0 - 1) * BG), j1 = Math.min(SEG, (b.j1 + 1) * BG), d = bioTex.image.data, hd = hmapTex.image.data, f = THREE.DataUtils.toHalfFloat;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * N1 + i; for (let c = 0; c < 3; c++) d[k * 4 + c] = clamp(bioMix(i, j, B => B.tint[c]) * 127.5, 0, 255); MASK[k] = TMASK[k] * bioMix(i, j, B => B.grass); hd[k * 4 + 1] = f(MASK[k]); }
+  bioTex.needsUpdate = hmapTex.needsUpdate = true; edBioMap(); }
+function edBioApply(x, z) { const ST = LAND.stroke, R = ED.bsize, g = CELL * BG, ci = Math.round((x + W / 2) / g), cj = Math.round((z + W / 2) / g), n = Math.ceil(R / g), b = { i0: 1e9, i1: -1, j0: 1e9, j1: -1 };
+  for (let j = Math.max(0, cj - n); j <= Math.min(BM - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(BM - 1, ci + n); i++) { if (Math.hypot(-W / 2 + i * g - x, -W / 2 + j * g - z) > R && (i !== ci || j !== cj)) continue; const k = j * BM + i; if (BIOK[k] === ED.bio) continue; BIOK[k] = ED.bio; b.i0 = Math.min(b.i0, i); b.i1 = Math.max(b.i1, i); b.j0 = Math.min(b.j0, j); b.j1 = Math.max(b.j1, j); }
+  if (b.i1 < 0) return; ST.i0 = Math.min(ST.i0, b.i0); ST.i1 = Math.max(ST.i1, b.i1); ST.j0 = Math.min(ST.j0, b.j0); ST.j1 = Math.max(ST.j1, b.j1); edBioRefresh(b); }
+const edBioCut = (arr, b) => { const o = []; for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) o.push(arr[j * BM + i]); return o; };
+function edBioPaste(o, b) { let q = 0; for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) BIOK[j * BM + i] = o[q++]; edBioRefresh(b); }
+function toPlay() { edKeep(); edView(); const P = S.fly.pos, u = new URL(location.href); u.searchParams.delete('edit'); for (const [k, v] of [['demo', ''], ['draft', ''], ['x', P.x.toFixed(0)], ['z', P.z.toFixed(0)], ['yaw', S.yaw.toFixed(2)]]) u.searchParams.set(k, v); $('edplay').textContent = 'starting…';
+  edLandKeep().catch(() => {}).then(() => { location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }); }   /* play in this same tab, on the draft, from where the camera is. F2 (or the menu) comes back to the editor where you stopped */
 /* saving straight into the beacon folder (Chrome and Edge can; the folder is asked for once and remembered) */
 function edKV(k, v) { return new Promise((res, rej) => { setTimeout(() => rej(new Error('slow')), 4000); const r = indexedDB.open('beacon-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error);
   r.onsuccess = () => { try { const st = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), q = v === undefined ? st.get(k) : st.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }; }) }
@@ -3042,8 +3066,10 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   const go = (id, f) => $(id).addEventListener('click', f), url = (set, drop = []) => { const u = new URL(location.href); for (const k of drop) u.searchParams.delete(k); for (const k in set) u.searchParams.set(k, set[k]); return u.pathname + u.search.replace(/=(&|$)/g, '$1'); };
   go('edbaked', () => { try { localStorage.removeItem('beacon.map'); } catch (e) {} location.href = url({}, ['map']); }); go('edrules', () => { location.href = url({ map: 'rules' }); });
   go('edtopv', () => { const P = S.fly.pos; S.yaw = 0; S.pitch = -1.5; ED.glide = { to: V3(P.x * .25, 3300, P.z * .25 + 150), t: 0 }; }); go('edgate', () => edGo(START.x, START.z, 160, -.35));
-  go('edplay', async () => { edKeep(); const tab = window.open('', '_blank'); await edLandKeep(); const P = S.fly.pos; if (tab) { tab.location.href = url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']); return; } window.open(url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']), '_blank'); });
-  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { ED.mode = 'land'; ED.brush = m; edNote(); }); go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
+  go('edplay', toPlay);
+  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => { ED.mode = 'bio'; edNote(); }); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
+  go('edbiok', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'bio'; ED.choose = { head: 'Paint which country?', opts: Object.keys(PLAN.BIO).map(k => [k, k]), cur: ED.bio, pick: v => { ED.choose = null; ED.bio = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
+  go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
   $('edbs').addEventListener('input', () => { ED.bsize = +$('edbs').value; edNote(); }); $('edbk').addEventListener('input', () => { ED.bstr = $('edbk').value / 10; edNote(); });
   { const bar = $('edsplit'), det = $('eddet'), set = h => { h = clamp(h, 70, Math.max(70, $('ed').clientHeight - $('edtop').offsetHeight - 170)); det.style.flexBasis = h + 'px'; return h; }; let h0 = 0, y0 = 0, h = 0; try { h = +localStorage.getItem('beacon.edsplit') || 0; } catch (e) {} set(h || innerHeight * .34);   /* the bar between the list and the details drags up and down, and is remembered */
     bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); h0 = det.offsetHeight; y0 = e.clientY; e.preventDefault(); }); bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) h = set(h0 + y0 - e.clientY); }); bar.addEventListener('pointerup', e => { bar.releasePointerCapture(e.pointerId); try { localStorage.setItem('beacon.edsplit', h); } catch (er) {} }); }

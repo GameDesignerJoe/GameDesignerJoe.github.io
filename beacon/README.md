@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.51.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.52.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -970,3 +970,15 @@ Also in this build:
   tracks get the same pass in the game but are not marked in the overlay, and things he bumps into are not shown.
 - **Panel:** the bar between the list and the details drags up and down and is remembered. Both halves scroll with the
   wheel, with no scrollbar drawn.
+
+## 0.52.0: map editor stage 4, country; and getting in and out (1 Dec)
+
+- **Country brush:** in the Country row, pick a kind (grass, pine, birch, snow and the rest) and "paint", then hold the left
+  mouse button. Uses the same ring and size slider as the land brush. The ground's tint and how much grass grows change as
+  you paint; which trees stand there changes at the next rebuild. Alt+click picks up the country under the mouse.
+  "Show colours" lays a flat colour per kind over the ground so the edges are easy to see. Painted in squares of about 17 m.
+  Each stroke is one undo step (kept until the next rebuild, like the land brush); the painting itself is kept in the draft.
+- **Play from here** (button or F2 in the editor) now plays in the same tab, on the draft, from where the camera is.
+- **Back into the editor where you stopped:** Debug > Map > "editor in menu + F2" switches on a "Map editor" button on the
+  pause menu and the F2 key in the game. Either opens the editor at the spot you are standing, looking the same way.
+  Off by default, so players never meet it. Debug > Map > map editor does the same without the toggle.
