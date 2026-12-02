@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.64.1 (2 Dec): survey measuring buffer now smoothed like the screen (4x) and the clock stops on a full pipeline drain - before this the true-cost numbers read a touch cheaper than the player pays. First uncapped PC survey (0.64.0, pre-fix): typical 1.8 ms a view = ~570 a second, ~14 ms a frame free for atmosphere; one 17.6 ms outlier at x 642 z -1650 looking west (re-run to see if it's real); auto quality stepped back up to full sharpness. Cost-table diffs are at the noise floor at these speeds - it matters again once atmosphere lands. Next: run the survey on the phone; that's the machine that sets the budget.",
+      "left": "v0.65.0 (2 Dec): Blade reach now goes to 2.5, and a new Blade blend slider softens the handover from blades to flat ground - it widens the ragged thinning band at the patch edge and lets new blades rise from almost nothing, so pushing forward no longer shows grass visibly growing in. At 0 the blades stand full-height to the edge; at 1 they thin from almost underfoot. Earlier today: menu back-out levels + ghost-click fix, mute setting, blade-reach fix (0.64), beacon flares cut to post lamps + one-tap new game (0.63.x), recipe defaults + frozen 16:30 clock + no god rays. Joe keeps driving the look sliders against the key art; grass may yet need a different approach, clouds still not 1:1.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3267,6 +3267,10 @@
         },
         {
           "t": "Menu back-out levels + ghost-click fix, mute setting, blade-reach slider fix",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Blade blend slider + reach to 2.5",
           "on": "2026-12-02"
         }
       ],
