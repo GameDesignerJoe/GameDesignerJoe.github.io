@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.61.1 (2 Dec): overdraw pass, look-preserving. The sky was deliberately painted FIRST across the whole screen every frame (renderOrder -10, depthTest off) and the world drawn over it; now it depth-tests and draws last, paying only for the pixels the world leaves open. Grass now draws BEFORE the ground (it sorted arbitrarily against it): blade pixels are nearly free, ground pixels are dear, so ground hidden behind grass is skipped. Verified in a real headless browser - world renders correctly. Also 0.60.2 (same night): survey pins the sky (clear, 13:00, dry, stamped in the header) - the 0.60.1 run caught rain mid-survey and read ~20% dearer, so pre-0.60.2 reports aren't comparable. Confirmed win so far: fine grass 6.1->3.5 ms (behind-camera cull). NEXT: run one survey on 0.60.3 as the clean baseline. Still unpulled: the 75% sharpness lever (fill is ~40% of the frame). Also v0.61.0 (2 Dec): in-game look tuning sliders - Esc > Debug > 'tuning sliders' (or ?lookui) opens a non-pausing panel: game keeps running, mouse is freed, eight sliders drive shadow amount/depth/tint, world gold, sky peach height, cloud peach, fog density and the poster band live. 'copy settings' puts a look{...} recipe on the clipboard to paste to Claude or into tuning.js (peach/cloudPeach/fogMul/band are now real tuning.js fields). Next: Joe drives the sliders at ?tl=16.5 against the key art and sends recipes; grass close-up, clouds and painterlier trees still open. Perf side (0.60.2): the frame survey now pins the sky - clear, 13:00, dry - so runs are comparable; real grass-cull result was fine grass 6.1->3.5 ms; the next survey is the first clean baseline.",
+      "left": "v0.62.0 (2 Dec): the look panel grew into a full art-direction board - 21 sliders in four fold-away sections (Light & Shadow / Color Balance / Sky & Air / Grass & Ground), every slider has its own reset plus a reset-all. New: color balance (exposure, saturation, sun warmth, sky pink, horizon pink<->orange, ambient warmth) bends the whole palette together; grass levers (blade reach, ground detail = the painterly flattener, near dark ring, far flat field) chase the key art's dark-near / flat-light-far meadow. All 17 LOOK fields round-trip through 'copy settings' into tuning.js. Joe's turn: drive it at ?tl=16.5 against the key art and send recipes.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3251,6 +3251,10 @@
         },
         {
           "t": "In-game look tuning panel: non-pausing debug sliders with copy-settings recipe",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Color-balance + grass sliders with per-slider reset in the look panel",
           "on": "2026-12-02"
         }
       ],

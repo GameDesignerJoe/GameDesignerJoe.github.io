@@ -91,6 +91,18 @@ export default {
     cloudPeach: .45,        // how much of the horizon colour the painted clouds soak up
     fogMul: 1,              // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
     band: .82,              // the poster band: how fully the far distance fades into the horizon colour
+    // ---- colour balance: bends the whole palette (sky, fog, clouds, light, distance) together. 0 / 1 = untouched ----
+    exposure: 1,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
+    sat: 1,                 // overall colour saturation (.5 washed out - 1.5 vivid)
+    sunWarm: 0,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1)
+    skyPink: 0,             // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
+    horShift: 0,            // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
+    ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
+    // ---- grass & ground: how detailed vs flat the meadow reads ----
+    bladeReach: 1,          // how far out the grass blades go before flat painted ground takes over (.3 close - 1.5 far)
+    gDetail: 1,             // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
+    nearDark: 0,            // the key art's darker ring of meadow right around the camera (0 off - 1 strong)
+    farFlat: 0,             // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
     pal: [
