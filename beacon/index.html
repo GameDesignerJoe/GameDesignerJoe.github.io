@@ -339,7 +339,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.63.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.63.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1858,9 +1858,8 @@ const landLights = [], rotors = [];
       else { b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
         paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; }
       const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m); paper.visible = !taken; g.add(paper);
-      const glow = mkSprite(0xb4ffcc, 8); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
-      const halo = mkSprite(0x8effb0, 26); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);
-      const ray = mkSprite(0x8effb0, 1); ray.scale.set(1.8, 44, 1); ray.position.set(0, 23, .2); halo.add(ray); ray.scale.set(1.8 / 26, 44 / 26, 1); ray.position.set(0, 20 / 26, 0); ray.material = halo.material;   // and a streak of light going up from it, which shows over walls and trees   // a lamp on the post, bright enough to spot from across a ruin
+      const glow = mkSprite(0xb4ffcc, 2.2); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
+      const halo = mkSprite(0x8effb0, 4); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);   // a little flashing lamp on the post and nothing more: the 26 m halo and the 44 m ray to the sky are gone (2 Dec)
       NOTES.push({ k, x, z, y: yFix, done: taken, paper, glow, halo }); if (yFix == null) addCol(x, z, .35); };
   // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id));
@@ -2690,7 +2689,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
   const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atWall || atNote ? 'take' : 'scan';
-  for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .16 + .5 * fl; }   // a double flash, like a beacon
+  for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
   for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
   if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
@@ -3346,7 +3345,7 @@ $('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${s
 if (HAS_SAVE) { const el = $('newgame'); el.style.display = 'block'; let sure = 0;
   for (const ev of ['click', 'touchend']) el.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); if (Date.now() - sure < 400) return;
     if (!el.classList.contains('sure')) { sure = Date.now(); el.classList.add('sure'); el.textContent = 'erase everything and start over? tap again'; setTimeout(() => { el.classList.remove('sure'); el.textContent = 'new game'; }, 5000); return; }
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }); }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname + '?go'; }); }   // ?go: the fresh page launches itself, no second tap
 if (false) { /* the 'land somewhere new' option is gone: this is one place, played once */
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
@@ -3354,12 +3353,13 @@ const wantIntro = Q.has('intro');   // add ?intro to the address to watch the op
 function launch() { if (S.started) return; S.started = true; drone.visible = true; refreshPin(); initAudio();
   ytLoad();   // started and stopped on this tap, so the phone will let it play when found
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
-  if (!TOUCH) gl.requestPointerLock?.();
+  if (!TOUCH) try { gl.requestPointerLock?.()?.catch?.(() => {}); } catch (e) {}   // on an auto-launch (?go) there's no gesture yet: the first click in play grabs the mouse instead
   if (TOUCH) document.documentElement.requestFullscreen?.().catch(() => {});
   if (!SAVE.intro || wantIntro) startCine();
   else { home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); S.pos.copy(home); } }   // continue: set down right where he stands — no ship, no drop
 $('veil').addEventListener('click', launch); $('veil').addEventListener('touchend', e => { e.preventDefault(); launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
+if (Q.has('go') && !S.started) { history.replaceState(null, '', location.pathname); launch(); }   // straight in after a new-game wipe (the first click in play will grab the mouse, since the browser won't give it to a page load)
 if (EDIT) edStart();
 if (Q.has('cine')) { startCine(); S.cine.t = +Q.get('cine'); S.cine.hold = true; }
 if (!S.started && !S.cine) drone.visible = false;   // the title screen is just the land: he hasn't been dropped off yet
