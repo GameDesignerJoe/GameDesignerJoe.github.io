@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.66.0 (2 Dec): clouds redrawn to the key-art crop's anatomy - a chain of scallops climbing small to big, cream sunlit rim along the lobe tops (body = same silhouette nudged down), flat salmon underside and long wind-stretched tail streaks off both ends; sprites are now long and low (4:1), Cloud shade drives how deep the salmon sits. Grass: Blade density slider (.3-3), and Blade reach now keeps blades-per-metre constant as it grows (draws more blades, up to a 3x buffer; the headroom comes from a private hash so the map's rnd stream - and every tree - stays put). Blade blend (0.65.0) softens the handover. Joe keeps driving sliders against the key art; clouds now close, grass approach still under review.",
+      "left": "v0.66.1 (2 Dec): Joe's second recipe shipped as the tuning defaults - bladeReach 2.5 (whole meadow bladed), bladeBlend 0, gDetail .28; density now anchors to reach 2.5, so the Blade density slider raises blades from today's look up to 3x. He noted blend 0 was only a density workaround, so expect a blend/density retune next session. Also in 0.66: key-art cloud painter (scallop chain, cream rim, wind tails, Cloud shade = salmon depth) and reach-constant density. Open: clouds close but judge at his resolution; grass approach still under review against the key art.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3275,6 +3275,10 @@
         },
         {
           "t": "Key-art cloud painter (rim + tails) and Blade density slider with reach-constant density",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Second look recipe shipped as defaults (reach 2.5)",
           "on": "2026-12-02"
         }
       ],
