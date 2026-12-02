@@ -315,6 +315,7 @@
     <div class="mrow tog" id="oday"><span>Always day</span><u></u></div>
     <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
     <div class="mrow tog" id="oauto"><span>Auto quality</span><u></u></div>
+    <div class="mrow tog" id="omute"><span>Mute sound</span><u></u></div>
     <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mb" id="sback">Back</div></div>
 </div>
@@ -339,7 +340,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.63.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.64.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -529,7 +530,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'muse8' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, mute: false, drone: 'muse8' }, SAVE.opt);   // the settings menu
 if (OPT.droneV !== 2) { OPT.droneV = 2; OPT.drone = 'muse8'; }   // the Blender-built MUSE-8 became the default; one-time bump for saves from before it
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -1344,7 +1345,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
 const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGN: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGk: { value: LOOK.bladeReach }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
 // the far layer shares everything but its own centre and sizes. uNearC is the fine layer's centre, so the two can hand over to each other
-const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide } };
+const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, LOOK.bladeReach)) }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, LOOK.bladeReach)) } };   // a short reach also shrinks the far blades themselves, so the midground never turns into a wall of fat grass
 function grassLayer(count, flower, far) {
   const g = new THREE.InstancedBufferGeometry(), w = 1;
   if (!flower) { g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .75, .5, 0, w * .75, .5, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]); }
@@ -1364,10 +1365,12 @@ function grassLayer(count, flower, far) {
         if(dot(xz-cameraPosition.xz,normalize(fwd))<-8.){ gl_Position=vec4(0.,0.,3.,1.); return; }
         vec4 hm=texture2D(uHmap,hmapUV(xz));
         // each blade gives out at its own distance, so the edge of the patch is a long ragged thinning-out, not a line
-        float rl=length(rel), jit=fract(aRnd.x*7.31+aRnd.z*3.17);
+        float rl=length(rel), jit=fract(aRnd.x*7.31+aRnd.z*3.17), grow=1.;
         #ifdef FAR
         float edge=1.-smoothstep(uG*.2,uG*.5,rl+(jit-.5)*uG*.1);                    // tapers the whole way out: shorter and thinner until nothing
-        edge*=smoothstep(uGN*.28,uGN*.5,length(xz-uNearC.xz)+(jit-.5)*uGN*.12)*smoothstep(uGN*.3,uGN*.5,length(xz-cameraPosition.xz));   // nor anywhere near the camera: fat blades only belong at a distance                  // and stays out of the fine grass's way up close
+        float camd=length(xz-cameraPosition.xz);
+        edge*=smoothstep(uGN*.3,uGN*.6,camd+(jit-.5)*uGN*.12);   // one gate, centred on the camera (two centres made crescent seams at small patches)
+        grow=smoothstep(uGN*.45,uGN*1.6,camd);                   // and the fat far blades only reach full size well past the handover: no chunky wall where the fine grass ends
         #else
         float edge=1.-smoothstep(uG*.31,uG*.5,rl+(jit-.5)*uG*.12);
         #endif
@@ -1377,7 +1380,7 @@ function grassLayer(count, flower, far) {
         #endif
         if(s<.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float y=position.y, ang=aRnd.x*6.2832; vec2 dir=vec2(cos(ang),sin(ang));
-        float ht=uBH*(.55+.95*aRnd.y)*mix(.45,1.,s);   // a fading blade loses some height, not all of it: it thins out by number instead
+        float ht=uBH*(.55+.95*aRnd.y)*mix(.45,1.,s)*mix(.55,1.,grow);   // a fading blade loses some height, not all of it: it thins out by number instead
         if(s<jit*.9+.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float g=gust(xz);
         float bend=(g-.32)*1.5*uWindStr+sin(uTime*2.6+aOff.z*40.)*.07*(.5+uWindStr);
@@ -1387,7 +1390,7 @@ function grassLayer(count, flower, far) {
         ht=(.55+.5*aRnd.y)*s+.25;
         wp.xz+=dir*position.x*.055;
         #else
-        wp.xz+=dir*position.x*uBW*(.7+.6*aRnd.z);
+        wp.xz+=dir*position.x*uBW*(.7+.6*aRnd.z)*mix(.75,1.,grow);
         #endif
         wp.y+=y*ht*(1.-abs(bend)*.25*y);
         wp.xz+=(uWindDir*bend+dir*.12)*y*y*ht*.85;
@@ -2096,7 +2099,12 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
   if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR')) { pinZoom(false); return; }
   keys[e.code] = true;
-  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused); if (e.code === 'Escape' && !S.cine && !S.paused) pause(true);   // Esc only ever opens the menu, so it can't fight the mouse-lock handler below
+  if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
+  if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
+    if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
+    else if ($('lookpanel').style.display === 'flex' && !S.paused) lookPanel(false);
+    else if (S.paused) menuBack();
+    else pause(true); }
   const w = { Digit1: 'clear', Digit2: 'overcast', Digit3: 'rain', Digit4: 'fog' }[e.code]; if (w) { S.wxName = w; S.wxAuto = false; }
   if (e.code === 'Digit0') S.wxAuto = true;
   if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); });
@@ -2138,7 +2146,7 @@ hold($('pstop'), () => userStop());
 const A = { ctx: null, song: null, queue: [] };
 function initAudio() {
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  const ctx = A.ctx = new C(), out = A.out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+  const ctx = A.ctx = new C(), out = A.out = ctx.createGain(); out.gain.value = OPT.mute ? 0 : .9; out.connect(ctx.destination);
   const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(0, Math.random()); return { f: fl, g }; };
@@ -2401,7 +2409,7 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 $('media').addEventListener('click', e => { if (e.target === $('media')) toggleMedia(false); });
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
-const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); };
+const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
 function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on;   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
@@ -2412,7 +2420,7 @@ function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + C
 function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getItem('beacon.edview') || '{}') || {}; } catch (e) {} const c = camera.position; v.p = [c.x, c.y + 4, c.z]; v.yaw = S.yaw; v.pitch = S.pitch; sessionStorage.setItem('beacon.edview', JSON.stringify(v)); } catch (e) {}   /* the editor opens where you are standing, looking the way you were looking */
   const u = new URL(location.href); for (const k of ['demo', 'draft', 'x', 'z', 'yaw', 'pitch', 'alt', 'map', 'reset']) u.searchParams.delete(k); u.searchParams.set('edit', ''); location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
-  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 // ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
 const LOOKP = { depth: 1, violet: 1 };
@@ -2437,7 +2445,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Fog density', .3, 2, .05, () => LOOK.fogMul, v => { LOOK.fogMul = v; }],
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
   ['GRASS & GROUND'],
-  ['Blade reach', .3, 1.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassFarU.uG.value = CONFIG.grassFarPatch * v; }],
+  ['Blade reach', .3, 1.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassU.uGk.value = v; grassFarU.uG.value = CONFIG.grassFarPatch * v;
+    grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, v)); }],
   ['Ground detail', .1, 1.3, .02, () => LOOK.gDetail, v => { LOOK.gDetail = v; U.uGDetail.value = v; }],
   ['Near dark', 0, 1, .02, () => LOOK.nearDark, v => { LOOK.nearDark = v; U.uNearDark.value = v; }],
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
@@ -2466,8 +2475,11 @@ $('lookcopy').addEventListener('click', () => { const t = $('lookout').textConte
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
 if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);   // ?lookui opens the panel straight away (testing)
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
-{ let armed = 0; const off = e => { if (!$('mmain').classList.contains('on') || e.target.closest('.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; pause(false); };   // armed: ignore the same tap that opened the menu
+function menuBack() { if ($('mmain').classList.contains('on')) pause(false); else { page('mmain'); refreshMenu(); } }   // one level up: a submenu goes back to the main page, the main page resumes
+{ let armed = 0; const off = e => { if (e.target.closest('.mcol,.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; menuBack(); };   // a tap on the dim backdrop is Esc: up one level. Dead space inside the panel does nothing. armed: ignore the same tap that opened the menu
   $('menu').addEventListener('touchend', off, { passive: false }); $('menu').addEventListener('click', off); window.__menuArm = () => { armed = performance.now(); }; }
+{ const off = e => { if (e.target !== $('media')) return; e.preventDefault(); toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } };   // same for the media overlay's backdrop
+  $('media').addEventListener('touchend', off, { passive: false }); $('media').addEventListener('click', off); }
 hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
@@ -2506,7 +2518,9 @@ hold($('updbtn'), () => updateApp());
 for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
 checkUpdate();
 // settings
-for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } refreshMenu(); });
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
+function applyMute() { const m = !!OPT.mute; if (A.out) A.out.gain.value = m ? 0 : .9; $('pv').muted = m; try { if (YTP.player) m ? YTP.player.mute() : YTP.player.unMute(); } catch (e) {} }   // one switch for everything: the world, the songs, the videos
+applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
 
 // ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----

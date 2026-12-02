@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.63.2 (2 Dec): the frame survey now measures TRUE drawing cost, uncapped. At 60 fps the browser makes every frame wait for the screen, so the old numbers pegged at ~16 ms and the cost table read all zeros. The survey now draws each view twice more into a buffer the screen never shows and times that - no 60-a-second wall there. Report says what a view costs to draw, what the machine could do a second (e.g. 'about 140 a second - the screen itself stops at 60'), and keeps the as-the-player-sees-it line; worst places, the cost table and the heat map all rank by drawing cost now. Verified end-to-end headless. Run it on the PC and the phone to see real headroom before spending it on atmosphere.",
+      "left": "v0.64.0 (2 Dec): menus now back out one level at a time - Esc or a click on the dim backdrop goes submenu -> main -> game (media and the look panel close first), and fixed the ghost-click that made any menu button sometimes count as 'clicked outside' and dump you back in the game. Mute toggle in Settings (world, songs and videos in one switch). Blade reach truly fixed: the slider never updated the offset-rescale uniform, so anything past the tuning default clumped; far blades now also grow in with distance instead of standing as a chunky wall where the fine grass ends. Also in today: 0.63.2 made the frame survey measure TRUE drawing cost, uncapped (ranks by draw cost; run it on the PC and the phone to see real headroom). Joe keeps driving the look sliders against the key art; he suspects grass may need a different approach entirely, clouds still not 1:1.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3263,6 +3263,10 @@
         },
         {
           "t": "Notice-post halos/rays cut to a small lamp; new game auto-launches",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Menu back-out levels + ghost-click fix, mute setting, blade-reach slider fix",
           "on": "2026-12-02"
         }
       ],
