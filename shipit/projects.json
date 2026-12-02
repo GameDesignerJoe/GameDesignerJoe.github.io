@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.62.0 (2 Dec): the look panel grew into a full art-direction board - 21 sliders in four fold-away sections (Light & Shadow / Color Balance / Sky & Air / Grass & Ground), every slider has its own reset plus a reset-all. New: color balance (exposure, saturation, sun warmth, sky pink, horizon pink<->orange, ambient warmth) bends the whole palette together; grass levers (blade reach, ground detail = the painterly flattener, near dark ring, far flat field) chase the key art's dark-near / flat-light-far meadow. All 17 LOOK fields round-trip through 'copy settings' into tuning.js. Joe's turn: drive it at ?tl=16.5 against the key art and send recipes.",
+      "left": "v0.63.0 (2 Dec): Joe's first look recipe is now the shipped default (sat 1.5, sunWarm 1, skyPink .7, horShift .22, bladeReach .34, gDetail .18, nearDark .42, farFlat .62), clock boots frozen at 16:30, and a cleanup pass from his playtest: god rays pulled entirely, mast beacons cut to one small blinking lamp on the masthead (no more distance flares; landmark lamps pulled back too), hard poster edge where road meets grass, Continue starts you on the ground (no mothership drop), bolder title buttons. Look panel: blade-reach clumping fixed (offsets now rescale with the patch), patch anchors to the camera, new Cloud shade slider redraws the clouds' warm poster bands live, clouds no longer clip to a straight edge, ferris wheel chunked up like the key art. Open: Joe says grass may need a whole different approach; clouds still not 1:1.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3255,6 +3255,10 @@
         },
         {
           "t": "Color-balance + grass sliders with per-slider reset in the look panel",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Playtest cleanup: recipe defaults, frozen clock, no god rays, quiet beacons, hard road edge, chunky wheel",
           "on": "2026-12-02"
         }
       ],

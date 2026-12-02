@@ -89,20 +89,21 @@ export default {
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
     peach: .74,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
     cloudPeach: .45,        // how much of the horizon colour the painted clouds soak up
+    cloudShade: .55,        // how strong the warm poster bands on the clouds' undersides are (0 = pure cream cut-outs)
     fogMul: 1,              // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
     band: .82,              // the poster band: how fully the far distance fades into the horizon colour
     // ---- colour balance: bends the whole palette (sky, fog, clouds, light, distance) together. 0 / 1 = untouched ----
     exposure: 1,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
-    sat: 1,                 // overall colour saturation (.5 washed out - 1.5 vivid)
-    sunWarm: 0,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1)
-    skyPink: 0,             // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
-    horShift: 0,            // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
+    sat: 1.5,               // overall colour saturation (.5 washed out - 2 vivid)
+    sunWarm: 1,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
+    skyPink: .7,            // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
+    horShift: .22,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
-    bladeReach: 1,          // how far out the grass blades go before flat painted ground takes over (.3 close - 1.5 far)
-    gDetail: 1,             // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
-    nearDark: 0,            // the key art's darker ring of meadow right around the camera (0 off - 1 strong)
-    farFlat: 0,             // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
+    bladeReach: .34,        // how far out the grass blades go before flat painted ground takes over (.3 close - 1.5 far)
+    gDetail: .18,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
+    nearDark: .42,          // the key art's darker ring of meadow right around the camera (0 off - 1 strong)
+    farFlat: .62,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
     pal: [
@@ -116,7 +117,7 @@ export default {
   // ATMOSPHERE. Each of these can be set to 0 to switch that effect off
   shade: .5,                // how dark it is under trees (0 none, 1 very)
   mist: .011, mistTop: 60,  // valley mist at dawn, dusk and night: how thick, and the height in metres it thins out by
-  shafts: 1, shaftGrid: 12,   // shafts of light in the woods: how bright, and how many squares across the patch of them round the camera is (0 = none)
+  shafts: 0, shaftGrid: 0,   // god rays: pulled (Dec 2) - they fought the poster look. Put back by raising both (they were 1 and 12)
   moteCount: 520,           // specks of pollen drifting round the camera
   liftSecs: 3.2, tranceVol: .22,   // the lift in a Companions' blind: seconds to the top. And how loud their trance is up there (0 = silent)
   arrivalSecs: 50, arrivalVol: .2,   // the soft music when he first lands: how long, how loud (0 seconds = none)

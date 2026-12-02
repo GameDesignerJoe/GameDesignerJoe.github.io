@@ -91,7 +91,7 @@
     background:linear-gradient(rgba(8,12,16,.18),rgba(8,12,16,.52)),url(assets/title.jpg) center/cover no-repeat #10151a;text-align:center;transition:opacity 1.2s;padding:20px}
   #veil h1{font-weight:400;letter-spacing:.3em;margin:0 0 0 .3em;font-size:clamp(20px,5.4vw,52px);text-align:center;line-height:1.25} #veil h1 small{display:block;font-size:.42em;letter-spacing:.6em;opacity:.8}
   #veil p{max-width:30em;line-height:1.8;letter-spacing:.08em;font-size:12px;opacity:.85;margin:18px 0 0}
-  #veil .go{margin-top:30px;border:1px solid #f1ead8;padding:10px 26px;letter-spacing:.4em;font-size:12px;
+  #veil .go{margin-top:30px;border:2px solid #fff;background:rgba(10,14,18,.55);color:#fff;font-weight:600;padding:12px 30px;letter-spacing:.4em;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.65);
     animation:pulse 2.4s infinite}
   #veil small{margin-top:26px;opacity:.6;letter-spacing:.12em;line-height:2;font-size:10px;text-transform:uppercase}
   @keyframes pulse{50%{opacity:.45}}
@@ -117,7 +117,7 @@
   #skip{right:max(18px,env(safe-area-inset-right));bottom:16px;opacity:0;font-size:10px;padding:8px 12px;border:1px solid rgba(241,234,216,.35)}
   body.over .hud,body.over .btn{display:none!important}
   body.cine .hud:not(.sub):not(#skip){opacity:0!important} body.cine .btn{display:none!important} body.cine #skip{opacity:.75;pointer-events:auto}
-  #newgame{margin-top:14px;border:1px solid #f1ead8;padding:10px 26px;letter-spacing:.4em;font-size:12px;text-transform:uppercase;display:none} #newgame.sure{color:#ffb454;border-color:#ffb454}
+  #newgame{margin-top:14px;border:2px solid rgba(241,234,216,.95);background:rgba(10,14,18,.5);font-weight:600;padding:10px 26px;letter-spacing:.4em;font-size:12px;text-transform:uppercase;display:none} #newgame.sure{color:#ffb454;border-color:#ffb454}
   #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #pip{position:fixed;left:max(18px,env(safe-area-inset-left));top:76px;width:min(32vw,300px);display:none;border:1px solid rgba(241,234,216,.55);background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -339,7 +339,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.62.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.63.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -348,7 +348,7 @@ try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFI
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
 
 const Q = new URLSearchParams(location.search);
-let FRZ = Q.has('tl') ? +Q.get('tl') : null;   // pinned clock hour (null = clock runs). ?tl=16.5 pins from the start; Debug's freeze button toggles it in play
+let FRZ = Q.has('tl') ? +Q.get('tl') : 16.5;   // pinned clock hour (null = clock runs). Pinned to golden hour by default while the look is being tuned; ?tl=x pins elsewhere, Debug's freeze button lets it run
 const TOUCH = matchMedia('(pointer:coarse)').matches || Q.has('touch');
 if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, grassFarCount: 2000, grassFarCountMobile: 2000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
 if (TOUCH) document.body.classList.add('touch');
@@ -922,7 +922,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
   const t = new THREE.DataTexture(d, N1, N1, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
-const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, fogMul: 1, band: .82,
+const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, band: .82,
   exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
@@ -1050,27 +1050,29 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
       gl_FragColor=vec4(col,1.);
     }` }));
 sky.renderOrder = 1; sky.frustumCulled = false; scene.add(sky);   // was -10 (sky first, world painted over it: the whole screen paid the sky shader every frame). Now the world draws first and the sky fills in only the gaps
-// key-art clouds: flat cumulus cut-outs with warm shaded undersides, drawn by hand onto canvases and hung in the sky as billboards
+// key-art clouds: flat cumulus cut-outs with warm banded undersides, drawn by hand onto canvases and hung in the sky as billboards.
+// Everything stays inside the canvas margins (a lobe that crossed the edge used to clip to a dead-straight line).
+const cloudTex = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
+  const baseY = 182, puffs = []; const n = 5 + ((r() * 3) | 0);   // fewer, bigger lobes, like the key art
+  for (let i = 0; i < n; i++) { const t = i / (n - 1); puffs.push({ x: 96 + t * 320 + (r() - .5) * 24, y: baseY - 12 - Math.sin(t * Math.PI) * (24 + r() * 42), R: 40 + r() * 34 }); }
+  x.fillStyle = '#fff';
+  x.beginPath(); x.rect(puffs[0].x, baseY - 26, puffs[n - 1].x - puffs[0].x, 26);   // flat base, ended inside the end lobes so no square corner pokes out
+  for (const p of puffs) { x.moveTo(p.x + p.R, p.y); x.arc(p.x, p.y, p.R, 0, 7); }
+  x.fill();
+  const sh = LOOK.cloudShade;   // the warm underside, in flat poster bands like the key art (Cloud shade slider)
+  x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = `rgba(216,150,128,${(.42 * sh).toFixed(3)})`; x.fillRect(0, baseY - 46, 512, 60);   // wide band across the lower lobes
+  x.fillStyle = `rgba(206,132,118,${(.5 * sh).toFixed(3)})`; x.fillRect(0, baseY - 16, 512, 30);    // deeper strip at the very base
+  x.beginPath(); for (const p of puffs) if (r() < .5) { x.moveTo(p.x + p.R * .68, p.y + p.R * .45); x.arc(p.x + p.R * .1, p.y + p.R * .45, p.R * .58, 0, 7); }
+  x.fillStyle = `rgba(222,160,138,${(.35 * sh).toFixed(3)})`; x.fill();   // an under-curve of shade inside some lobes
+  return new THREE.CanvasTexture(c); };
 const BCLOUDS = (() => {
-  const make = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-    let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
-    const baseY = 176, puffs = []; const n = 7 + ((r() * 4) | 0);
-    for (let i = 0; i < n; i++) puffs.push({ x: 50 + (i / (n - 1)) * 410 + (r() - .5) * 24, y: baseY - 10 - Math.sin(i / (n - 1) * Math.PI) * (22 + r() * 40), R: 36 + r() * 40 });
-    x.fillStyle = '#fff';
-    x.beginPath(); x.rect(puffs[0].x - 20, baseY - 24, puffs[n - 1].x - puffs[0].x + 40, 24);
-    for (const p of puffs) { x.moveTo(p.x + p.R, p.y); x.arc(p.x, p.y, p.R, 0, 7); }
-    x.fill();
-    x.globalCompositeOperation = 'source-atop';
-    x.fillStyle = 'rgba(206,146,126,.55)';   // the warm shaded base
-    x.beginPath(); x.rect(0, baseY - 8, 512, 40);
-    for (const p of puffs) if (r() < .45) { x.moveTo(p.x + p.R * .7, p.y + p.R * .5); x.arc(p.x, p.y + p.R * .5, p.R * .7, 0, 7); }
-    x.fill();
-    return new THREE.CanvasTexture(c); };
   const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
   for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: make(i % 4), transparent: true, depthWrite: false, fog: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(i % 4), transparent: true, depthWrite: false, fog: false }));
     const w = 170 + r() * 220; sp.scale.set(w, w * .4, 1);
-    list.push({ sp, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
+    list.push({ sp, seed: i % 4, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
   return list;
 })();
 
@@ -1100,7 +1102,7 @@ const terrainLod = [];
         float camd=length(vWp.xz-cameraPosition.xz);
         alb*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                              // the key art's darker ring of meadow right around the camera
         alb=mix(alb,vec3(.38,.41,.14)*1.35,uFarFlat*smoothstep(70.,480.,camd)*g);          // and its far field: grassland flattens into one lighter olive-gold (roads and rock stay, they mix in below)
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.5,.78,bio.a)),smoothstep(.25,.5,bio.a+(n1-.5)*.04));   // paved paths: flat poster blacktop with a pale concrete edge
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.55,.62,bio.a)),smoothstep(.42,.5,bio.a+(n1-.5)*.02));   // paved paths: HARD poster edges (tight windows — wide ones smeared the texture's blur into metres of grey), with a thin pale kerb
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*.95,1.-smoothstep(.2,1.7,vWp.y+n1*.8));
@@ -1340,7 +1342,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
 }
 
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
-const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGN: { value: CONFIG.grassPatch * LOOK.bladeReach }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
+const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGN: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGk: { value: LOOK.bladeReach }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
 // the far layer shares everything but its own centre and sizes. uNearC is the fine layer's centre, so the two can hand over to each other
 const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide } };
 function grassLayer(count, flower, far) {
@@ -1353,9 +1355,9 @@ function grassLayer(count, flower, far) {
   g.instanceCount = count;
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: far ? grassFarU : grassU, side: THREE.DoubleSide, defines: far ? { FAR: 1 } : flower ? { FLOWER: 1 } : {},
     vertexShader: ATMOS + /* glsl */`
-      attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uBH,uBW,uNearDark,uFarFlat; varying vec3 vC;
+      attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uGk,uBH,uBW,uNearDark,uFarFlat; varying vec3 vC;
       void main(){
-        vec2 rel=mod(aOff.xy-uCenter.xz+uG*.5,uG)-uG*.5; vec2 xz=uCenter.xz+rel;
+        vec2 rel=mod(aOff.xy*uGk-uCenter.xz+uG*.5,uG)-uG*.5; vec2 xz=uCenter.xz+rel;   // offsets were rolled for the full-size patch: scaled by uGk so a resized patch stays evenly filled instead of clumping in one square
         // blades behind the camera: thrown out here, before any of the texture reads below are paid for.
         // (the GPU otherwise runs this whole shader for every blade and only bins the unseen ones afterwards)
         vec2 fwd=-vec2(viewMatrix[0][2],viewMatrix[2][2]);
@@ -1739,12 +1741,12 @@ const landLights = [], rotors = [];
         for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI; at(jitter(new THREE.IcosahedronGeometry(.5, 0), .2), M4(Math.cos(a) * 2.4, 5 + Math.sin(a) * 2.4, 0), flat(pet[i % 6])); } }
       b.add(new THREE.SphereGeometry(8, 14, 7, 0, 6.283, 0, 1.571), M4(-46, 0, 0), flat([.72, .86, .9])); for (let i = 0; i < 6; i++) b.add(new THREE.TorusGeometry(8.05, .12, 4, 20, Math.PI), M4(-46, 0, 0, 1, 1, 1, 0, i * .524, 0), flat(C.white)); col.push([-46, 0]);   // the glasshouse, where the seedlings are brought on
       col.push([0, 0]); return { geo: b.build(), top: 22, col, cr: 4 }; },
-    wheel() { const b = new GB(), R = 38, Hh = 45; // a ferris wheel, a few cars missing
-      for (const z of [-2.4, 2.4]) { b.add(new THREE.TorusGeometry(R, .8, 6, 56), M4(0, Hh, z), flat(C.white)); b.add(new THREE.TorusGeometry(R * .62, .35, 5, 40), M4(0, Hh, z), flat(C.rust));
-        for (let i = 0; i < 10; i++) b.add(cyl(.3, .3, R * 2, 5), M4(0, Hh, z, 1, 1, 1, 0, 0, i * Math.PI / 10), flat(C.steel)); }
-      b.add(cyl(2.6, 2.6, 9, 14), M4(0, Hh, 0, 1, 1, 1, Math.PI / 2), flat(C.red));
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(b, [sx * 17, -6, sz * 8], [0, Hh, sz * 3.4], 1.0, C.white);
-      for (let i = 0; i < 18; i++) { if ([3, 4, 11].includes(i)) continue; const a = i / 18 * 6.283; b.add(box(3.4, 3.8, 3.8), M4(Math.cos(a) * R, Hh + Math.sin(a) * R - 2.6, 0), flat([[.75, .3, .2], [.8, .7, .3], [.3, .5, .65]][i % 3])); }
+    wheel() { const b = new GB(), R = 38, Hh = 45; // a ferris wheel, a few cars missing — chunky like the key art: thick rims and spokes give the light something to land on
+      for (const z of [-2.4, 2.4]) { b.add(new THREE.TorusGeometry(R, 1.7, 7, 56), M4(0, Hh, z), flat(C.white)); b.add(new THREE.TorusGeometry(R * .62, .9, 6, 40), M4(0, Hh, z), flat(C.rust));
+        for (let i = 0; i < 10; i++) b.add(cyl(.7, .7, R * 2, 6), M4(0, Hh, z, 1, 1, 1, 0, 0, i * Math.PI / 10), flat(C.steel)); }
+      b.add(cyl(3.6, 3.6, 10.5, 14), M4(0, Hh, 0, 1, 1, 1, Math.PI / 2), flat(C.red));
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(b, [sx * 17, -6, sz * 8], [0, Hh, sz * 3.4], 1.8, C.white);
+      for (let i = 0; i < 18; i++) { if ([3, 4, 11].includes(i)) continue; const a = i / 18 * 6.283; b.add(box(5.1, 5.6, 5.4), M4(Math.cos(a) * R, Hh + Math.sin(a) * R - 3.4, 0), flat([[.9, .42, .22], [.92, .78, .3], [.4, .62, .5], [.5, .55, .78]][i % 4])); }
       b.add(box(44, 3, 20), M4(0, .2, 0), flat(C.concrete));
       return { geo: b.build(), top: Hh + R, col: [[-17, 8], [17, 8], [-17, -8], [17, -8], [0, 0]] }; },
     dish() { const b = new GB(), T = M4(0, 40, 0, 1, 1, 1, .62, 0, 0); // a radio telescope, still pointed at something
@@ -2026,8 +2028,7 @@ const sites = [];
   const mat = propMat({ vcol: true, side: THREE.DoubleSide });
   sites.forEach((s, i) => { s.i = i; s.done = false;
     const m = new THREE.Mesh(mastGeo, mat); m.scale.setScalar(1.25); m.position.set(s.x, s.y - .4, s.z); m.rotation.set((rnd() - .5) * .16, rnd() * 6.28, (rnd() - .5) * .16); scene.add(m);
-    addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 5); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light);
-    s.low = [16.5, 11.5].map(h => { const l = mkSprite(0xff3b2a, 3); l.position.set(s.x, s.y + h, s.z); scene.add(l); return l; }); s.parts = [m, s.light, ...s.low]; });
+    addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 1.8); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light); s.parts = [m, s.light]; });   // one small lamp at the masthead: a blink, not a beacon
 }
 // deal this area's songs: random, and never one already heard until the whole collection has been
 if (!SAVE.songs || SAVE.songs.length !== sites.length) {
@@ -2425,14 +2426,15 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
   ['COLOR BALANCE'],
   ['Exposure', .6, 1.5, .01, () => LOOK.exposure, v => { LOOK.exposure = v; }],
-  ['Saturation', .5, 1.5, .01, () => LOOK.sat, v => { LOOK.sat = v; }],
-  ['Sun warmth', -1, 1, .02, () => LOOK.sunWarm, v => { LOOK.sunWarm = v; }],
+  ['Saturation', .5, 2, .01, () => LOOK.sat, v => { LOOK.sat = v; }],
+  ['Sun warmth', -1, 1.5, .02, () => LOOK.sunWarm, v => { LOOK.sunWarm = v; }],
   ['Sky pink', 0, 1, .02, () => LOOK.skyPink, v => { LOOK.skyPink = v; }],
   ['Horizon shift', -1, 1, .02, () => LOOK.horShift, v => { LOOK.horShift = v; }],
   ['Ambient warmth', -1, 1, .02, () => LOOK.ambWarm, v => { LOOK.ambWarm = v; }],
   ['SKY & AIR'],
   ['Peach height', .5, .95, .01, () => LOOK.peach, v => { LOOK.peach = v; skyU.uPeachHi.value = v; }],
   ['Cloud peach', 0, 1, .01, () => LOOK.cloudPeach, v => { LOOK.cloudPeach = v; }],
+  ['Cloud shade', 0, 1, .02, () => LOOK.cloudShade, v => { LOOK.cloudShade = v; for (const bc of BCLOUDS) { bc.sp.material.map.dispose(); bc.sp.material.map = cloudTex(bc.seed); } }],
   ['Fog density', .3, 2, .05, () => LOOK.fogMul, v => { LOOK.fogMul = v; }],
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
   ['GRASS & GROUND'],
@@ -2442,7 +2444,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} fogMul:${f(L.fogMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -2473,6 +2475,7 @@ hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 const tset = d => { S.hour = (S.hour + d + 24) % 24; S.hourTo = null; if (FRZ != null) FRZ = S.hour; };
 hold($('tplus'), () => tset(3)); hold($('tminus'), () => tset(-3)); hold($('tplus15'), () => tset(.25)); hold($('tmin15'), () => tset(-.25));
 $('tfreeze').addEventListener('click', () => { FRZ = FRZ == null ? ((S.hour % 24) + 24) % 24 : null; $('tfreeze').textContent = FRZ == null ? 'freeze' : 'frozen ✓'; });
+$('tfreeze').textContent = FRZ == null ? 'freeze' : 'frozen ✓';   // the clock starts pinned these days, so the button says so
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
 const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
@@ -2693,10 +2696,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
-    const vis = smooth(R, R * .6, d) * lerp(.6, 1, env.night) * Math.exp(-d * S.wx.fog * .35), far = Math.max(1, d / 55);   // grow with distance so a far light is still a visible dot
-    if (s.done) { s.light.material.color.setHex(0x8fd0ff); s.light.material.opacity = .7 * vis; s.light.scale.setScalar(4 * far); s.low.forEach(l => l.material.opacity = 0); }
-    else { const b = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i)), 6); s.light.material.opacity = Math.min(1, .3 + b) * vis; s.light.scale.setScalar((4 + b * 5) * far);
-      s.low.forEach((l, i) => { const q = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i - 1 - i)), 6); l.material.opacity = (.2 + q) * vis; l.scale.setScalar((2.5 + q * 3) * Math.max(1, d / 90)); }); } }
+    const vis = smooth(R, R * .6, d) * lerp(.6, 1, env.night) * Math.exp(-d * S.wx.fog * .35), far = Math.max(1, d / 220);   // a far lamp stays a small dot, never a flare
+    if (s.done) { s.light.material.color.setHex(0x8fd0ff); s.light.material.opacity = .55 * vis; s.light.scale.setScalar(1.4 * far); }
+    else { const b = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i)), 6); s.light.material.opacity = Math.min(1, .25 + b * .75) * vis; s.light.scale.setScalar((1.3 + b * .9) * far); } }
   if (S.upg && S.time >= S.upg.at) { if (!S.over && !S.cine) showUpgrade(S.upg.kind, S.upg.lvl); S.upg = null; }
   // now playing: the line shows for the first few seconds of a song and then gets out of the way. Stop lives beside the pause button.
   $('play').classList.toggle('on', !!S.playing && !S.over && S.time - (S.playT ?? -99) < CONFIG.playShow); $('pstop').style.display = S.playing && !S.over && !S.cine ? '' : 'none';
@@ -2779,7 +2781,7 @@ function updateDrone(dt) {
       if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
     const lim = W / 2 - 5; P.x = clamp(P.x, -lim, lim); P.z = clamp(P.z, -lim, lim); P.y = EDIT ? clamp(P.y, -400, 4500) : clamp(P.y, Math.max(groundAt(P.x, P.z), 0) + 1, 900);   /* the editor's camera may go under the ground, to see how deep a thing is sunk */
-    camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, P.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
+    camera.position.copy(P); look.copy(P).add(dir); camera.lookAt(look); sky.position.copy(P); grassU.uCenter.value.set(P.x - Math.sin(S.yaw) * grassU.uG.value * .25, 0, P.z - Math.cos(S.yaw) * grassU.uG.value * .25);
     return 0; }
   // play it with the move hand alone and the camera still ends up behind him: steering sideways slowly swings the view that way
   if (!S.cine && S.started && S.time - (S.lookT ?? -9) > CONFIG.camFollowWait) { const m = Math.min(1, Math.hypot(f, r));
@@ -2830,7 +2832,7 @@ function updateDrone(dt) {
   camera.position.lerp(camPos, S.time < .1 ? 1 : 1 - Math.exp(-dt * 14));
   look.copy(S.pos).addScaledVector(dir, 14); look.y += .5; camera.lookAt(look);
   sky.position.copy(camera.position);
-  grassU.uCenter.value.set(camera.position.x - Math.sin(S.yaw) * CONFIG.grassPatch * .25, 0, camera.position.z - Math.cos(S.yaw) * CONFIG.grassPatch * .25);
+  grassU.uCenter.value.set(camera.position.x - Math.sin(S.yaw) * grassU.uG.value * .25, 0, camera.position.z - Math.cos(S.yaw) * grassU.uG.value * .25);   // the push-ahead scales with the live patch, so a small patch stays anchored to the camera
   U.uDronePos.value.copy(S.pos).addScaledVector(fwd, 2.5);
   return Math.hypot(S.vel.x, S.vel.z);
 }
@@ -3322,7 +3324,7 @@ function frame(now) {
     for (const sp of HOUSE.lights) sp.material.opacity = n * fl * inside * (sp.userData.s > 20 ? .55 : .95);
     HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
-    l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.45, 1, env.night) * k; l.scale.setScalar(5 * Math.max(1, d / 70)); }
+    l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.3, .7, env.night) * k; l.scale.setScalar(2.2 * Math.max(1, d / 260)); }   // pulled way back: a small lamp, not a blaze
   for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < (EDIT ? 6000 : CONFIG.drawDist) && SHOWN[im.userData.kind], lo = im.userData.low;
     const useLo = lo && SHOWN.lod && d > CONFIG.treeLodDist; im.visible = on && !useLo; if (lo) lo.visible = on && useLo; }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
@@ -3355,7 +3357,7 @@ function launch() { if (S.started) return; S.started = true; drone.visible = tru
   if (!TOUCH) gl.requestPointerLock?.();
   if (TOUCH) document.documentElement.requestFullscreen?.().catch(() => {});
   if (!SAVE.intro || wantIntro) startCine();
-  else if (SAVE.done.length < sites.length) { home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); S.pos.y = home.y + 130; S.drop = 4; ship.visible = beam.visible = true; } }
+  else { home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); S.pos.copy(home); } }   // continue: set down right where he stands — no ship, no drop
 $('veil').addEventListener('click', launch); $('veil').addEventListener('touchend', e => { e.preventDefault(); launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
 if (EDIT) edStart();
