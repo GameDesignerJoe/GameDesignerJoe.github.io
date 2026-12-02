@@ -312,7 +312,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.60.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.60.2';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -3284,7 +3284,10 @@ function svClass(o) { if (o.userData.sys) return o.userData.sys; if (o === sky) 
 let svLows = new Set(), svGround = new Set();
 async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) return; pause(false); $('sv').style.display = 'flex'; $('svbody').innerHTML = ''; const say = t => { $('svhead').textContent = t; };
   svLows = new Set(cullList.map(im => im.userData.low).filter(Boolean)); svGround = new Set(terrainLod.flatMap(c => [c.near, c.far]));
-  const keep = { fly: S.fly, yaw: S.yaw, pitch: S.pitch, shown: { ...SHOWN } }; SV.on = true; SV.stop = false; S.fly = { pos: camera.position.clone() };
+  const keep = { fly: S.fly, yaw: S.yaw, pitch: S.pitch, shown: { ...SHOWN }, wxName: S.wxName, wxAuto: S.wxAuto, wx: S.wx, hour: S.hour, hourTo: S.hourTo, frz: FRZ, wet: U.uWet.value }; SV.on = true; SV.stop = false; S.fly = { pos: camera.position.clone() };
+  // pin the sky: every survey measures the same world — clear weather, 13:00, clock frozen, ground dry — snapped at once, no blend-in.
+  // (one run caught rain mid-survey and read 20% dearer across the board; numbers from different skies can't be compared)
+  S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; FRZ = 13; S.hour = 13; S.hourTo = null; U.uWet.value = 0;
   try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
   const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms; await wait(1); return { ms: Math.min(a, SV.ms), tri: SV.tri, calls: SV.calls }; };
@@ -3301,11 +3304,12 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
     for (const [name, off, on] of tests) { if (SV.stop) break; say(`switching off: ${name}`); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, keep.shown); applyQuality(); sys.push({ name, ms: base - a }); }
     if (!SV.stop) { say('half the pixels…'); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = keep.shown.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (how much is fill, not shapes)', ms: base - a, px: true }); } }
   Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
+  S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
   SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svShow('ms'); }
 function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const d = Math.hypot(x - p.x, z - p.z); if (d < nd) { nd = d; near = nm; } }; for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, LM_NAME[l.type] || l.type); for (const m of MINORS) see(m.x, m.z, m.type); for (const s of sites) see(s.x, s.z, 'a mast'); see(START.x, START.z, 'the arrival gate');
   const bio = BIOK[clamp(Math.round((p.z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((p.x + W / 2) / (CELL * BG)), 0, BM - 1)]; return `${Math.round(nd)} m from ${near} (${bio})`; }
 function svReport() { const R = SV.res; if (!R) return ''; const v = R.views.map(q => q.ms).sort((a, b) => a - b), pc = f => v[Math.min(v.length - 1, Math.floor(f * v.length))], worst = R.pts.slice().sort((a, b) => b.ms - a.ms).slice(0, 8), dn = ['north', 'east', 'south', 'west'];
-  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · ${R.pts.length} places, ${R.views.length} views`,
+  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`,
     `one frame costs: typical ${pc(.5).toFixed(1)} ms · slow (worst tenth) ${pc(.9).toFixed(1)} ms · worst ${v[v.length - 1].toFixed(1)} ms   [16.7 ms = 60 a second, 33 ms = 30]`,
     `views over the 60-a-second budget: ${v.filter(m => m > 16.7).length} of ${v.length}`, '', 'WORST PLACES', ...worst.map(p => `  ${p.ms.toFixed(1)} ms looking ${dn[p.v.indexOf(p.v.reduce((a, b) => b.ms > a.ms ? b : a))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}`), '',
     `WHAT COSTS WHAT (average over the ${Math.min(18, R.views.length)} test views, which cost ${R.base.toFixed(1)} ms each)`, ...R.sys.map(q => `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
