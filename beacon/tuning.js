@@ -101,6 +101,7 @@ export default {
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
     bladeReach: .34,        // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
+    bladeDensity: 1,        // blades per square metre, relative to the look at the reach above (up to 3; raising reach keeps density by drawing more blades until the 3x budget runs out)
     bladeBlend: .35,        // how softly the blades hand over to flat ground: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
     gDetail: .18,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
     nearDark: .42,          // the key art's darker ring of meadow right around the camera (0 off - 1 strong)

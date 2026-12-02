@@ -340,7 +340,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.65.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.66.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -925,7 +925,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, band: .82,
   exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
-  bladeReach: 1, bladeBlend: .35, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
+  bladeReach: 1, bladeBlend: .35, bladeDensity: 1, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
@@ -1051,28 +1051,38 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
       gl_FragColor=vec4(col,1.);
     }` }));
 sky.renderOrder = 1; sky.frustumCulled = false; scene.add(sky);   // was -10 (sky first, world painted over it: the whole screen paid the sky shader every frame). Now the world draws first and the sky fills in only the gaps
-// key-art clouds: flat cumulus cut-outs with warm banded undersides, drawn by hand onto canvases and hung in the sky as billboards.
+// key-art clouds, drawn to the reference crop's anatomy: a chain of scallops climbing from small to big, a cream
+// sunlit rim along the lobe tops (the body is the same silhouette nudged down, so the rim is what's left showing),
+// a flat salmon underside hanging below the cream, and long wind-stretched tail streaks off both ends.
 // Everything stays inside the canvas margins (a lobe that crossed the edge used to clip to a dead-straight line).
-const cloudTex = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+const cloudTex = seed => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
   let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
-  const baseY = 182, puffs = []; const n = 5 + ((r() * 3) | 0);   // fewer, bigger lobes, like the key art
-  for (let i = 0; i < n; i++) { const t = i / (n - 1); puffs.push({ x: 96 + t * 320 + (r() - .5) * 24, y: baseY - 12 - Math.sin(t * Math.PI) * (24 + r() * 42), R: 40 + r() * 34 }); }
-  x.fillStyle = '#fff';
-  x.beginPath(); x.rect(puffs[0].x, baseY - 26, puffs[n - 1].x - puffs[0].x, 26);   // flat base, ended inside the end lobes so no square corner pokes out
-  for (const p of puffs) { x.moveTo(p.x + p.R, p.y); x.arc(p.x, p.y, p.R, 0, 7); }
-  x.fill();
-  const sh = LOOK.cloudShade;   // the warm underside, in flat poster bands like the key art (Cloud shade slider)
-  x.globalCompositeOperation = 'source-atop';
-  x.fillStyle = `rgba(216,150,128,${(.42 * sh).toFixed(3)})`; x.fillRect(0, baseY - 46, 512, 60);   // wide band across the lower lobes
-  x.fillStyle = `rgba(206,132,118,${(.5 * sh).toFixed(3)})`; x.fillRect(0, baseY - 16, 512, 30);    // deeper strip at the very base
-  x.beginPath(); for (const p of puffs) if (r() < .5) { x.moveTo(p.x + p.R * .68, p.y + p.R * .45); x.arc(p.x + p.R * .1, p.y + p.R * .45, p.R * .58, 0, 7); }
-  x.fillStyle = `rgba(222,160,138,${(.35 * sh).toFixed(3)})`; x.fill();   // an under-curve of shade inside some lobes
+  const sh = LOOK.cloudShade, flip = r() < .5, baseY = 172;   // flip: which way the wind stretched it
+  const CREAM = 'rgb(255,232,190)', BODY = `rgb(255,${Math.round(232 - 100 * sh)},${Math.round(190 - 30 * sh)})`;   // Cloud shade = how deep the salmon body sits under the cream rim
+  const n = 7 + ((r() * 3) | 0), puffs = [];
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), tt = flip ? 1 - t : t;   // tt: 0 at the small end, 1 at the big end
+    const R = 14 + Math.pow(tt, 1.6) * (46 + r() * 14) + r() * 5;
+    puffs.push({ x: 185 + t * 650 + (r() - .5) * 20, y: baseY - R * .55 - tt * 24 - (r() - .5) * 8, R }); }
+  const lobes = (ox, oy, k) => { x.beginPath();
+    for (const p of puffs) { x.moveTo(p.x + ox + p.R * k, p.y + oy); x.arc(p.x + ox, p.y + oy, p.R * k, 0, 7); }
+    const x0 = Math.min(puffs[0].x, puffs[n - 1].x) + ox, x1 = Math.max(puffs[0].x, puffs[n - 1].x) + ox;
+    x.rect(x0, baseY + oy - 22, x1 - x0, 22); x.fill(); };
+  const tail = (x0, y0, len, w) => { const x1 = Math.max(12, Math.min(1012, x0 + len));   // a pointy wind streak, clamped inside the canvas
+    x.beginPath(); x.moveTo(x0, y0 - w); x.quadraticCurveTo((x0 + x1) / 2, y0 - w * .4, x1, y0 + w * .2); x.quadraticCurveTo((x0 + x1) / 2, y0 + w * .9, x0, y0 + w); x.closePath(); x.fill(); };
+  const dir = flip ? 1 : -1, smallX = flip ? puffs[n - 1].x : puffs[0].x, bigX = flip ? puffs[0].x : puffs[n - 1].x;
+  x.fillStyle = CREAM;   // the lit pass: full silhouette plus the tails
+  lobes(0, 0, 1);
+  tail(smallX, baseY - 7, dir * (120 + r() * 40), 7);
+  tail(bigX, baseY - 5, -dir * (90 + r() * 50), 6);
+  x.fillStyle = BODY;    // the shade pass: same lobes nudged down (and toward the big end), so the cream survives as a rim along the tops, thickest on the small lit side
+  lobes(-dir * 9, 11, .88);
+  tail(smallX, baseY - 12, dir * (90 + r() * 30), 4);   // a body-coloured streak laid into the cream tail, like the layered strokes in the art
   return new THREE.CanvasTexture(c); };
 const BCLOUDS = (() => {
   const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
   for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(i % 4), transparent: true, depthWrite: false, fog: false }));
-    const w = 170 + r() * 220; sp.scale.set(w, w * .4, 1);
+    const w = 230 + r() * 280; sp.scale.set(w, w * .25, 1);   // long and low, like the wind-stretched clouds in the art (the canvas is 4:1)
     list.push({ sp, seed: i % 4, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
   return list;
 })();
@@ -1350,10 +1360,14 @@ function grassLayer(count, flower, far) {
   const g = new THREE.InstancedBufferGeometry(), w = 1;
   if (!flower) { g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .75, .5, 0, w * .75, .5, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]); }
   else { g.setAttribute('position', new THREE.Float32BufferAttribute([-.25, 0, 0, .25, 0, 0, 0, .9, 0, -.75, 1, 1, .75, 1, 1, 0, .9, 1, 0, 1.1, 1], 3)); g.setIndex([0, 1, 2, 3, 5, 4, 3, 4, 6]); }
-  const off = new Float32Array(count * 3), r2 = new Float32Array(count * 3), G = far ? CONFIG.grassFarPatch : CONFIG.grassPatch;
+  const alloc = Math.ceil(count * 3), off = new Float32Array(alloc * 3), r2 = new Float32Array(alloc * 3), G = far ? CONFIG.grassFarPatch : CONFIG.grassPatch;
   for (let i = 0; i < count; i++) { off[i * 3] = rnd() * G; off[i * 3 + 1] = rnd() * G; off[i * 3 + 2] = rnd(); r2[i * 3] = rnd(); r2[i * 3 + 1] = rnd(); r2[i * 3 + 2] = rnd(); }
+  // the headroom above `count` (for the Blade density slider) comes from a private hash, NOT rnd():
+  // the map's seeded stream must hand out exactly the draws it always has, or every tree on the map moves.
+  let hh = (count * 2654435761 ^ (far ? 977 : flower ? 571 : 353)) >>> 0; const hr = () => ((hh = Math.imul(hh ^ (hh >>> 13), 1274126177) >>> 0) / 4294967296);
+  for (let i = count; i < alloc; i++) { off[i * 3] = hr() * G; off[i * 3 + 1] = hr() * G; off[i * 3 + 2] = hr(); r2[i * 3] = hr(); r2[i * 3 + 1] = hr(); r2[i * 3 + 2] = hr(); }
   g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3)); g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(r2, 3));
-  g.instanceCount = count;
+  g.instanceCount = count; g.userData.alloc = alloc;
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: far ? grassFarU : grassU, side: THREE.DoubleSide, defines: far ? { FAR: 1 } : flower ? { FLOWER: 1 } : {},
     vertexShader: ATMOS + /* glsl */`
       attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uGk,uBlend,uBH,uBW,uNearDark,uFarFlat; varying vec3 vC;
@@ -2446,14 +2460,15 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
   ['GRASS & GROUND'],
   ['Blade reach', .3, 2.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassU.uGk.value = v; grassFarU.uG.value = CONFIG.grassFarPatch * v;
-    grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, v)); }],
+    grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassCounts(); }],
+  ['Blade density', .3, 3, .05, () => LOOK.bladeDensity, v => { LOOK.bladeDensity = v; grassCounts(); }],
   ['Blade blend', 0, 1, .02, () => LOOK.bladeBlend, v => { LOOK.bladeBlend = v; grassU.uBlend.value = v; }],
   ['Ground detail', .1, 1.3, .02, () => LOOK.gDetail, v => { LOOK.gDetail = v; U.uGDetail.value = v; }],
   ['Near dark', 0, 1, .02, () => LOOK.nearDark, v => { LOOK.nearDark = v; U.uNearDark.value = v; }],
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeBlend:${f(L.bladeBlend)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -3053,8 +3068,17 @@ const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, 
 const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, t0: 0 };
 function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
   const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
-  for (const k in LAYERS) { LAYERS[k].visible = SHOWN[k]; LAYERS[k].geometry.instanceCount = Math.max(1, (LAYERS[k].userData.count * (k === 'flowers' ? 1 : g)) | 0); }
-  grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g); grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g); }   // fewer blades, each a little wider, so the field looks as full
+  QUAL.g = g; for (const k in LAYERS) LAYERS[k].visible = SHOWN[k];
+  grassCounts(); }
+// one place decides how many blades draw and how wide they are: quality (fewer blades, each a little wider, so the
+// field looks as full) × the Blade density slider × reach² — growing the patch keeps the blades per square metre,
+// instead of spreading the same blades thinner, up to the 3× buffer headroom allocated above.
+const REACH0 = LOOK.bladeReach || 1;   // the tuning file's reach: what "density 1" looks like
+function grassCounts() { const g = QUAL.g ?? 1, k2 = LOOK.bladeDensity * Math.pow(LOOK.bladeReach / REACH0, 2);
+  for (const k in LAYERS) { const m = LAYERS[k], gq = k === 'flowers' ? 1 : g;
+    m.geometry.instanceCount = Math.max(1, Math.min(m.geometry.userData.alloc, Math.round(m.userData.count * gq * k2))); }
+  grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g);
+  grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g) * Math.max(.7, Math.min(1, LOOK.bladeReach)); }
 function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
   QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;

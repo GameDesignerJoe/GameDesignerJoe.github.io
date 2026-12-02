@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.65.0 (2 Dec): Blade reach now goes to 2.5, and a new Blade blend slider softens the handover from blades to flat ground - it widens the ragged thinning band at the patch edge and lets new blades rise from almost nothing, so pushing forward no longer shows grass visibly growing in. At 0 the blades stand full-height to the edge; at 1 they thin from almost underfoot. Earlier today: menu back-out levels + ghost-click fix, mute setting, blade-reach fix (0.64), beacon flares cut to post lamps + one-tap new game (0.63.x), recipe defaults + frozen 16:30 clock + no god rays. Joe keeps driving the look sliders against the key art; grass may yet need a different approach, clouds still not 1:1.",
+      "left": "v0.66.0 (2 Dec): clouds redrawn to the key-art crop's anatomy - a chain of scallops climbing small to big, cream sunlit rim along the lobe tops (body = same silhouette nudged down), flat salmon underside and long wind-stretched tail streaks off both ends; sprites are now long and low (4:1), Cloud shade drives how deep the salmon sits. Grass: Blade density slider (.3-3), and Blade reach now keeps blades-per-metre constant as it grows (draws more blades, up to a 3x buffer; the headroom comes from a private hash so the map's rnd stream - and every tree - stays put). Blade blend (0.65.0) softens the handover. Joe keeps driving sliders against the key art; clouds now close, grass approach still under review.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3271,6 +3271,10 @@
         },
         {
           "t": "Blade blend slider + reach to 2.5",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Key-art cloud painter (rim + tails) and Blade density slider with reach-constant density",
           "on": "2026-12-02"
         }
       ],
