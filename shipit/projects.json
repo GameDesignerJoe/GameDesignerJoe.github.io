@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.66.1 (2 Dec): Joe's second recipe shipped as the tuning defaults - bladeReach 2.5 (whole meadow bladed), bladeBlend 0, gDetail .28; density now anchors to reach 2.5, so the Blade density slider raises blades from today's look up to 3x. He noted blend 0 was only a density workaround, so expect a blend/density retune next session. Also in 0.66: key-art cloud painter (scallop chain, cream rim, wind tails, Cloud shade = salmon depth) and reach-constant density. Open: clouds close but judge at his resolution; grass approach still under review against the key art.",
+      "left": "v0.67.0 (2 Dec): found why density felt capped - a duplicate variable declaration had silently broken the FAR grass shader since 0.63.0, so its 110k mid-distance blades never drew; fixed, the whole midground fills in again. Blend fully decoupled from density: the blade COUNT now uses fixed bands (edgeN) and Blend only drives the height taper (edgeH), so dragging Blend no longer thins the field. Density headroom raised to 6x (slider .3-6). Joe is tuning on his recipe (reach 2.5, density 3, blend 0 as a workaround he can now undo). Clouds: key-art painter shipped in 0.66. Next recipe from Joe sets the defaults again.",
       "love": "",
       "star": false,
       "hidden": false,
@@ -3279,6 +3279,10 @@
         },
         {
           "t": "Second look recipe shipped as defaults (reach 2.5)",
+          "on": "2026-12-02"
+        },
+        {
+          "t": "Far-grass shader fix (dead since 0.63), blend/density decoupled, 6x density headroom",
           "on": "2026-12-02"
         }
       ],
