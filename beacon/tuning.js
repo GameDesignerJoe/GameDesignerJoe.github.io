@@ -28,13 +28,13 @@ export default {
   startHour: 9.5,
   weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
   weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
-    clear:    { cover: .28, fog: .0030, rain: 0, wind: .35, fogH: 150 },   // poster fog: the distance dissolves into the horizon band (was .00105 / 260 before the Season look)
+    clear:    { cover: .40, fog: .0024, rain: 0, wind: .35, fogH: 150 },   // poster fog: the distance dissolves into the horizon band (was cover .28, fog .00105 / 260 before the Season look)
     overcast: { cover: .85, fog: .0020,  rain: 0, wind: .65, fogH: 200 },
     rain:     { cover: .97, fog: .0042,  rain: 1, wind: 1.0, fogH: 160 },
     fog:      { cover: .60, fog: .0150,  rain: 0, wind: .12, fogH: 38  },
   },
   // foliage
-  grassPatch: 84, grassCount: 150000, grassCountMobile: 60000, bladeH: .95, bladeW: .06,
+  grassPatch: 84, grassCount: 150000, grassCountMobile: 60000, bladeH: .78, bladeW: .078,
   // the far grass: a second, much wider layer of fewer, fatter blades that takes over where the fine grass thins out, so there is no visible edge
   grassFarPatch: 300, grassFarCount: 110000, grassFarCountMobile: 44000, grassFarWide: 4.2, grassFarTall: 1.25,
   flowerCount: 9000, treeCount: 51200, treeCountMobile: 28000, rockCount: 6000,
@@ -84,16 +84,16 @@ export default {
   // THE LOOK (Season-style poster light — tuned in the Look Lab; ?look=0 in the address bar shows the old light)
   look: {
     twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
-    split: .52,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow)
+    split: .43,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow; at .52 flat ground fell into shadow at golden hour)
     gold: .6,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
     pal: [
       [-.30, [.010, .018, .050], [.030, .050, .095], [0, 0, 0],         [.045, .065, .120], [.020, .028, .040]],   // deep night
-      [-.07, [.085, .070, .230], [.400, .210, .360], [0, 0, 0],         [.140, .120, .260], [.055, .050, .080]],   // dusk / first light: violet-rose
-      [ .06, [.330, .235, .520], [.985, .560, .370], [1.05, .52, .24],  [.330, .260, .480], [.160, .110, .095]],   // golden hour: ember horizon, lavender above
-      [ .22, [.450, .360, .700], [.960, .660, .520], [1.08, .86, .62],  [.380, .340, .560], [.190, .160, .115]],   // morning / late afternoon: the Postcard
+      [-.07, [.220, .160, .400], [.720, .400, .440], [0, 0, 0],         [.200, .160, .320], [.070, .060, .090]],   // dusk / first light: rose horizon under soft purple
+      [ .06, [.620, .430, .650], [.970, .660, .440], [1.06, .58, .28],  [.370, .290, .500], [.170, .120, .100]],   // golden hour (the reference image): peach horizon climbing to purple
+      [ .22, [.580, .440, .690], [.960, .660, .520], [1.08, .86, .62],  [.380, .340, .560], [.190, .160, .115]],   // morning / late afternoon: the Postcard
       [ .50, [.520, .450, .780], [.930, .760, .620], [1.10, 1.00, .85], [.420, .400, .600], [.215, .190, .135]],   // midday: soft lavender sky, warm peach horizon
     ],
   },

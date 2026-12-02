@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.53.2 (1 Dec): the Season look is in and matched against the Look Lab — poster fog band swallows the distance (weather.clear fog tripled), gold at .6, a fat soft sun — poster day-cycle palette, hard two-value light with violet shadows, olive-gold greens; every dial hand-editable in tuning.js under look:, and ?look=0 shows the old light. Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
+   "left": "v0.57.0 (2 Dec): look match cycle four — peach climbs two-thirds of the sky, clouds flatter/wider and soaked in horizon peach, a steady gradual fog band like the key art, shorter chunkier grass blades, split at .43 so flat faces catch the light (fixes the dark sign face), MUSE back-plate z-fighting fixed. Joe is remaking MUSE-8 and the gate sign in his Blender session. Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3228,6 +3228,26 @@
     {
      "t": "The Season look: two-value poster light, violet shadows, postcard day cycle, all tunable in tuning.js",
      "on": "2026-12-01"
+    },
+    {
+     "t": "Look match cycle 1: vegetation-only gold, peaks above the fog, calm grass, clean paint, time freeze in Debug",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "Look match cycle 2: poster sky and clouds, rose fog, mass grass, flat road, poster MUSE-8 as default",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "Look match cycle 3: weather freeze fix, painted key-art clouds, painted MUSE-8 hull, chunky warm rocks",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "The gate remade: modelled sign with real extruded lettering, loaded as a GLB like The Kiss",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "Look match cycle 4: peach sky, key-art fog band, flatter peach clouds, calmer grass, z-fight fix",
+     "on": "2026-12-02"
     }
    ],
    "docs": "beacon/README.md",

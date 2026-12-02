@@ -272,14 +272,14 @@
   <div class="mcol" id="mmain"><h2>Paused</h2>
     <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
-    <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><b id="clock">09:30</b><u id="tplus">+3h</u></div>
+    <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
     <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
-    <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
+    <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -301,16 +301,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
-let KISS_GEO = null;
+let KISS_GEO = null, GATE_GEO = null;   // Blender-pipeline landmarks; each falls back to its built-in stand-in if the file is missing
 try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-  const k = (await new GLTFLoader().loadAsync('assets/kiss.glb')).scene; k.updateMatrixWorld(true);
-  k.traverse(o => { if (o.isMesh && !KISS_GEO) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); KISS_GEO = g.index ? g.toNonIndexed() : g; } }); }
-catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
+  const L = new GLTFLoader(), grab = sc => { let geo = null; sc.updateMatrixWorld(true);
+    sc.traverse(o => { if (o.isMesh && !geo) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); geo = g.index ? g.toNonIndexed() : g;
+      if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
+  try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
+  try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
+} catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.54.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.58.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -319,6 +322,7 @@ try { CONFIG = (await import('./tuning.js?t=' + Date.now())).default; if (!CONFI
 catch (e) { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99;background:#0b1014;color:#f1ead8;font:14px/1.7 ui-monospace,monospace;padding:12vh 8vw;letter-spacing:.06em">tuning.js has a mistake, so the game can&rsquo;t start.<br><br><span style="color:#ffb454">${String(e && e.message || e).replace(/</g, '&lt;')}</span><br><br>Usually a missing comma at the end of a line, or a missing ] or }.</div>`); throw e; }
 
 const Q = new URLSearchParams(location.search);
+let FRZ = Q.has('tl') ? +Q.get('tl') : null;   // pinned clock hour (null = clock runs). ?tl=16.5 pins from the start; Debug's freeze button toggles it in play
 const TOUCH = matchMedia('(pointer:coarse)').matches || Q.has('touch');
 if (Q.has('lite')) Object.assign(CONFIG, { grassCount: 3000, grassCountMobile: 3000, grassFarCount: 2000, grassFarCountMobile: 2000, flowerCount: 500, treeCount: 400, treeCountMobile: 400, rockCount: 100 }); // for automated tests
 if (TOUCH) document.body.classList.add('touch');
@@ -499,7 +503,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'classic' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'poster' }, SAVE.opt);   // the settings menu
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -940,7 +944,9 @@ const ATMOS = /* glsl */`
     return c+col*uDisco.x;
   }
   float cloudShade(vec2 xz){ float c=texture2D(uNoise,(xz-uWindOff*4.)*.0009).r; return mix(1.,smoothstep(.36,.6,c),uShadow); }
-  vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold); }   // poster gold: mutes the colour and leans it olive, like sun-faded print
+  vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114));
+    float veg=smoothstep(.0,.14,c.g-max(c.r,c.b)*.92);                 // only the greens go olive: built things keep their brochure colours, like the reference
+    return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg); }
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
     alb=goldify(alb);
     float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
@@ -956,8 +962,11 @@ const ATMOS = /* glsl */`
     float f=1.-exp(-d*uFogDen*hf);
     float mh=1.-smoothstep(uMistTop*.25,uMistTop,(wp.y+cameraPosition.y)*.5);                       // valley mist: it lies in the low ground and you climb out of it
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
+    f=max(f,smoothstep(110.,560.,d)*.82*hf);                           // and a steady poster band: the distance fades out gradually, like the key art, whatever the weather
+    f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
-    return mix(c,mix(uFogCol,uFogSun,s*.7),f);
+    vec3 fcol=mix(uFogCol,uZenith,.35);                                // the fog itself leans rose-mauve, not brown: distance stays colourful
+    return mix(c,mix(fcol,uFogSun,s*.7),f);
   }
   vec2 hmapUV(vec2 xz){ return ((xz+uW*.5)/uW*uSeg+.5)/(uSeg+1.); }
   float canopy(vec2 xz){ float s=texture2D(uShade,hmapUV(xz)).r; return 1.-s*uShadeK*(.5+.5*smoothstep(.3,.7,texture2D(uNoise,(xz+uWindOff*1.5)*.09).r)); }   // dim under trees, with moving chinks of light
@@ -975,9 +984,9 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
     float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
     void main(){
       vec3 d=normalize(vD); float h=max(d.y,0.);
-      vec3 col=mix(uFogCol,uZenith,pow(h,.5));
+      vec3 col=mix(uFogCol,uZenith,smoothstep(.16,.74,h));             // poster sky: the warm horizon colour climbs two-thirds of the way up, purple only at the top
       float sd=max(dot(d,uTrueSun),0.);
-      col+=mix(uFogSun,uFogCol,.3)*pow(sd,5.)*.22*(1.-h);
+      col+=mix(uFogSun,uFogCol,.25)*pow(sd,3.)*.4*(1.-h*.7);           // a wide warm wash on the sunward side
       vec3 cell=floor(d*260.); float st=step(.9972,hash(cell))*smoothstep(.5,.1,length(fract(d*260.)-.5));
       col+=uStars*st*smoothstep(.02,.25,d.y)*(.6+.4*sin(uTime*2.+cell.x));
       col+=uGlow*(pow(sd,420.)*2.6+pow(sd,60.)*.7+pow(sd,9.)*.14);   // the poster sun: a fat soft ball with a wide halo, not a pinprick
@@ -986,14 +995,38 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
         vec2 uv=d.xz/(d.y+.09)*.045-uWindOff*.004;
         float n=texture2D(uNoise,uv).r*.58+texture2D(uNoise,uv*2.9+.37).g*.3+texture2D(uNoise,uv*7.3).r*.12;
         float th=mix(.78,.22,uCover);
-        float cl=smoothstep(th,th+.3,n)*smoothstep(0.,.14,d.y);
-        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.1,th+.55,n));
-        cc+=uGlow*pow(sd,14.)*.28*(1.-cl*.5);
-        col=mix(col,cc,cl*.94);
+        float cl=smoothstep(th+.10,th+.15,n)*smoothstep(0.,.14,d.y);
+        cl*=smoothstep(.55,.8,uCover);                                 // noise clouds belong to overcast weather only: clear skies use the painted billboard clouds
+        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.32,th+.37,n));
+        cc+=uGlow*pow(sd,14.)*.3;
+        col=mix(col,cc,cl*.9);
       }
       gl_FragColor=vec4(col,1.);
     }` }));
 sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+// key-art clouds: flat cumulus cut-outs with warm shaded undersides, drawn by hand onto canvases and hung in the sky as billboards
+const BCLOUDS = (() => {
+  const make = seed => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
+    const baseY = 176, puffs = []; const n = 7 + ((r() * 4) | 0);
+    for (let i = 0; i < n; i++) puffs.push({ x: 50 + (i / (n - 1)) * 410 + (r() - .5) * 24, y: baseY - 10 - Math.sin(i / (n - 1) * Math.PI) * (22 + r() * 40), R: 36 + r() * 40 });
+    x.fillStyle = '#fff';
+    x.beginPath(); x.rect(puffs[0].x - 20, baseY - 24, puffs[n - 1].x - puffs[0].x + 40, 24);
+    for (const p of puffs) { x.moveTo(p.x + p.R, p.y); x.arc(p.x, p.y, p.R, 0, 7); }
+    x.fill();
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = 'rgba(206,146,126,.55)';   // the warm shaded base
+    x.beginPath(); x.rect(0, baseY - 8, 512, 40);
+    for (const p of puffs) if (r() < .45) { x.moveTo(p.x + p.R * .7, p.y + p.R * .5); x.arc(p.x, p.y + p.R * .5, p.R * .7, 0, 7); }
+    x.fill();
+    return new THREE.CanvasTexture(c); };
+  const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
+  for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: make(i % 4), transparent: true, depthWrite: false, fog: false }));
+    const w = 170 + r() * 220; sp.scale.set(w, w * .4, 1);
+    list.push({ sp, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
+  return list;
+})();
 
 const terrainLod = [];
 /* ---------- terrain mesh ---------- */
@@ -1013,7 +1046,7 @@ const terrainLod = [];
         vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*(.75+.45*n3);
         float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
         vec3 alb=mix(dirt,grass,g);
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.105,.11,.125),smoothstep(.5,.78,bio.a))*(.88+.28*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.08));   // paved paths: blacktop with a pale concrete edge
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.5,.78,bio.a))*(.96+.08*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.04));   // paved paths: flat poster blacktop with a pale concrete edge
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
@@ -1076,15 +1109,18 @@ const terrainLod = [];
 /* ---------- props: trees, rocks, masts, drone parts share one shader ---------- */
 function propMat(o = {}) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 }, uMap: { value: o.map || null } },
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway;
       #endif
-      varying vec3 vWp,vN,vC,vL,vNl; varying float vS;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
       void main(){
         mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
+        #ifdef MAP
+        vUv=uv;
+        #endif
         #ifdef USE_INSTANCING
         m=m*instanceMatrix;
         #endif
@@ -1107,11 +1143,14 @@ function propMat(o = {}) {
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; uniform vec3 uCol,uEmis; uniform float uSpec;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv; uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
+        #ifdef MAP
+        alb*=texture2D(uMap,vUv).rgb;
+        #endif
         #ifdef LAND
-        alb*=.82+.36*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains
+        alb*=.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
         #endif
@@ -1190,8 +1229,10 @@ const coniferLow = (() => { const b = new GB();
     b.add(facet(jitterH(new THREE.ConeGeometry(r, h, 5, 1, true).rotateY(rot), .45)), M4(ox, y, oz),
       pineCol(r, ox, oz, m), v => smooth(2, 15, v.y) * .4);
   return b.build(); })();
-const rockGeo = (() => new GB().add(jitter(new THREE.IcosahedronGeometry(1, 1), .45), M4(0, 0, 0, 1, .7, 1),
-  v => { const t = v.y * .5 + .5; return [lerp(.26, .5, t), lerp(.26, .48, t), lerp(.27, .45, t)]; }).build())();
+const rockGeo = (() => { jitter(new THREE.IcosahedronGeometry(1, 1), .45);   // burn only: this draw keeps the map's rnd() sequence exactly as it was
+  // the rock itself: a few big flat planes in light warm stone, so the two-value light splits it into a lit face and a shadow face like the key art
+  return new GB().add(jitterH(new THREE.IcosahedronGeometry(1, 0), .5), M4(0, 0, 0, 1.15, .62, 1.3),
+    v => { const t = v.y * .5 + .5; return [lerp(.42, .68, t), lerp(.39, .62, t), lerp(.40, .60, t)]; }).build(); })();
 
 const cullList = []; let TREES = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
@@ -1292,13 +1333,13 @@ function grassLayer(count, flower, far) {
         wp.xz+=(uWindDir*bend+dir*.12)*y*y*ht*.85;
         float dry=smoothstep(.5,.8,texture2D(uNoise,xz*.0017).r+uDry);
         float n2=texture2D(uNoise,xz*.0041).g;
-        vec3 base=mix(vec3(.06,.15,.03),vec3(.14,.22,.05),n2);
-        vec3 tip=mix(vec3(.26,.42,.09),vec3(.52,.57,.18),n2*.6+aRnd.z*.4);
-        tip=mix(tip,vec3(.66,.58,.27),dry*.7); base=mix(base,vec3(.30,.27,.10),dry*.6);
-        vec3 alb=mix(base,tip,y*y*.7+y*.3)*(.85+.3*aRnd.z)*mix(.5,1.,y)*mix(1.,.8,uWet);
+        vec3 tip=mix(vec3(.30,.44,.11),vec3(.44,.51,.17),n2*.6+aRnd.z*.2);
+        tip=mix(tip,vec3(.60,.54,.26),dry*.7);
+        vec3 base=tip*.78;                                                       // the meadow is one lit mass: blades differ by silhouette, not by light
+        vec3 alb=mix(base,tip,y)*(.97+.06*aRnd.z)*mix(1.,.8,uWet);
         vec3 c=lit(alb,N,wp,.55);
         vec3 V=normalize(wp-cameraPosition);
-        c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
+        c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.35*cloudShade(xz);      // light through the blades, kept gentle
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
         c*=goldify(texture2D(uBio,hmapUV(xz)).rgb)*2.*canopy(xz);   // the biome tint lands after lit(), so it needs the gold treatment too or the grass stays bright green
         c=discoPaint(pingPaint(c,xz),xz);
@@ -1364,6 +1405,36 @@ const glowMats = [];
     for (let i = 0; i < 3; i++) { const m = add(new THREE.BoxGeometry(.035, .012, .1), orange); m.position.setFromSphericalCoords(.503, .62, Math.PI + sx * (.55 + i * .11)); m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); } }
   add(new THREE.BoxGeometry(.16, .05, .1), dark, 0, .485, -.02);
 }
+// the poster drone: MUSE-8 rebuilt flat and graphic to match the Season look — cream faceted shell, one big eye, orange wayfinding marks (Debug > Drone; the default)
+const dronePoster = new THREE.Group(); drone.add(dronePoster);
+{
+  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); dronePoster.add(m); return m; };
+  // the hull detail is painted, not modelled: panel seams, plates, vents and wayfinding marks drawn onto one canvas and wrapped round a smooth sphere, like the key art
+  const hc = document.createElement('canvas'); hc.width = 1024; hc.height = 512; const hx = hc.getContext('2d');
+  hx.fillStyle = '#f3e6cf'; hx.fillRect(0, 0, 1024, 512);
+  hx.strokeStyle = 'rgba(46,46,54,.75)'; hx.lineWidth = 5; hx.lineCap = 'round';
+  for (const y of [182, 330]) { hx.beginPath(); hx.moveTo(0, y); hx.lineTo(1024, y); hx.stroke(); }                            // two clean latitude seams framing the equator band
+  for (let i = 0; i < 6; i++) { const u = i * 170.7 + 85; hx.beginPath(); hx.moveTo(u, 70); hx.lineTo(u + (i % 2 ? 16 : -16), 256); hx.lineTo(u, 442); hx.stroke(); }   // plate seams
+  hx.fillStyle = '#26262d';   // vent clusters live in the top and bottom bands, clear of the eye
+  for (const [u, v] of [[256, 86], [768, 86], [85, 390], [597, 390]]) { hx.strokeRect(u - 12, v - 12, 116, 68); for (let s = 0; s < 3; s++) { hx.beginPath(); hx.roundRect(u, v + s * 20, 92, 12, 6); hx.fill(); } }
+  hx.fillStyle = '#e06818';   // orange ticks on the equator band, triangles up top
+  for (const u of [150, 662]) for (let s = 0; s < 3; s++) { hx.save(); hx.translate(u + s * 30, 238); hx.rotate(-.45); hx.fillRect(0, 0, 14, 42); hx.restore(); }
+  for (const u of [470, 982]) { hx.beginPath(); hx.moveTo(u, 96); hx.lineTo(u + 36, 96); hx.lineTo(u + 18, 130); hx.fill(); }
+  const hullTex = new THREE.CanvasTexture(hc); hullTex.anisotropy = 4; hullTex.colorSpace = THREE.SRGBColorSpace;
+  const shell = propMat({ col: [1, 1, 1], spec: .15, self: 1, map: hullTex }), dark = propMat({ col: [.15, .15, .17], self: 1 });
+  const navy = propMat({ col: [.05, .08, .14], spec: 1.1, self: 1 });
+  const glowP = () => { const m = propMat({ col: [0, 0, 0], emis: [.3, .8, 1.4], self: 1 }); glowMats.push(m); return m; };
+  add(new THREE.SphereGeometry(.5, 40, 24), shell, 0, 0, 0, 0, Math.PI * .22);   // smooth hull; the quarter-turn keeps a clean plate behind the eye
+  // the eye: a big dark bezel, deep glass, a full glowing ring
+  add(new THREE.CylinderGeometry(.27, .3, .1, 24), dark, 0, 0, -.42, Math.PI / 2);
+  add(new THREE.SphereGeometry(.23, 20, 12), navy, 0, 0, -.33);
+  add(new THREE.TorusGeometry(.305, .016, 6, 36), glowP(), 0, 0, -.43);
+  // the back plate and its glow arc, held proud of the hull so nothing z-fights
+  add(new THREE.CylinderGeometry(.16, .18, .06, 20), dark, 0, 0, .50, Math.PI / 2);
+  add(new THREE.TorusGeometry(.24, .014, 6, 28, 2.2), glowP(), 0, 0, .465, 0, 0, .45);
+  // the blue strips low on the hull
+  for (const sx of [-1, 1]) add(new THREE.TorusGeometry(.5, .014, 5, 12, .5), glowP(), 0, -.04, 0, Math.PI / 2 + .3 * sx, 0, sx > 0 ? -.25 : Math.PI - .25);
+}
 /* ---------- atmosphere, part three: motes. Specks of pollen and dust that hang in the air round the camera and drift with the wind. They catch the sun ---------- */
 const MOTES = (() => { if (!(CONFIG.moteCount > 0)) return null; const n = TOUCH ? Math.round(CONFIG.moteCount * .6) : CONFIG.moteCount, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random();
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -1420,10 +1491,13 @@ async function loadMuse() { if (museState) return; museState = 'loading'; refres
     droneMuse = g; drone.add(g); museState = 'ready'; }
   catch (err) { console.warn('MUSE-8 model failed to load', err); museState = 'failed'; OPT.drone = 'classic'; persist(); }
   refreshDrone(); }
-function refreshDrone() { const want = OPT.drone === 'muse8'; if (want && !museState) return loadMuse();
-  const on = want && !!droneMuse; droneClassic.visible = !on; if (droneMuse) droneMuse.visible = on;
+function refreshDrone() { const k = OPT.drone === 'classic' || OPT.drone === 'muse8' ? OPT.drone : 'poster';   // poster is the default
+  if (k === 'muse8' && !museState) return loadMuse();
+  const on = k === 'muse8' && !!droneMuse; if (droneMuse) droneMuse.visible = on;
+  dronePoster.visible = k === 'poster'; droneClassic.visible = k === 'classic' || (k === 'muse8' && !on);
   eyeGlow.position.set(0, on ? .1 : 0, on ? -.55 : -.5);   // the Blender eye sits a little higher
-  for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === (on ? 'muse8' : 'classic'));
+  const shown = on ? 'muse8' : k === 'poster' ? 'poster' : 'classic';
+  for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === shown);
   $('droneinfo').textContent = museState === 'loading' ? 'loading…' : museState === 'failed' ? "couldn't load the model" : ''; }
 
 /* =====================================================================
@@ -1744,8 +1818,12 @@ const landLights = [], rotors = [];
         const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), posterMat(signTex(['SECOND SPRING', 'LIFT 3', 'down only'], '#d8d6cc', '#16212b'))); lp.position.set(-13, 5.9, 3.56); g.add(lp);
         const red = mkSprite(0xff5040, .8); red.position.set(-13, 6.2, 3.7); g.add(red); }
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
-      else if (m.type === 'gate') { for (const sx of [-1, 1]) { b.add(box(.7, 6, .7), M4(sx * 4, 2.6, 0), flat(white)); b.add(box(1.1, .3, 1.1), M4(sx * 4, 5.7, 0), flat([.2, .42, .5])); cols.push([sx * 4, 0, .6]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (4 + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (3 + k * 2), .95, 0), flat(white)); } }
-        b.add(box(9, 1.9, .3), M4(0, 6.4, 0), flat([.2, .33, .25])); const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), posterMat(signTex(['WELCOME TO', 'SECOND SPRING', 'a place to begin again'], '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 6.4, .17); g.add(pl);
+      else if (m.type === 'gate') { const gw = GATE_GEO ? 5.4 : 4;   // the arch: the Blender-pipeline gate when its file is here, the old block gate if not
+        for (const sx of [-1, 1]) { cols.push([sx * gw, 0, .8]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (gw + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (gw - 1 + k * 2), .95, 0), flat(white)); } }
+        if (GATE_GEO) { const C = GATE_GEO.attributes.color; let vi = 0;
+          b.add(GATE_GEO, M4(0, 0, 0), () => { const k = vi++; return C ? [C.getX(k), C.getY(k), C.getZ(k)] : [.9, .86, .76]; }); }
+        else { for (const sx of [-1, 1]) { b.add(box(.7, 6, .7), M4(sx * 4, 2.6, 0), flat(white)); b.add(box(1.1, .3, 1.1), M4(sx * 4, 5.7, 0), flat([.2, .42, .5])); }
+          b.add(box(9, 1.9, .3), M4(0, 6.4, 0), flat([.2, .33, .25])); const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), posterMat(signTex(['WELCOME TO', 'SECOND SPRING', 'a place to begin again'], '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 6.4, .17); g.add(pl); }
         b.add(box(.5, 1, .5), M4(-1.6, .4, .4), flat([.5, .52, .54])); b.add(box(1.4, .08, .08), M4(-.9, .8, .4), flat(dark)); cols.push([-1.6, .4, .4]); }                        // a turnstile that counts people in. Nobody is counted out
       else if (m.type === 'bandstand') { b.add(cyl(4.6, 4.8, .7, 8), M4(0, .2, 0), flat([.8, .78, .72])); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + .39, px = Math.cos(a) * 4.2, pz = Math.sin(a) * 4.2; b.add(box(.16, 3.2, .16), M4(px, 2.1, pz), flat(white)); if (k !== 1 && k !== 2) b.add(box(.08, .5, 3.3), M4(Math.cos(a + .39) * 3.9, 1, Math.sin(a + .39) * 3.9, 1, 1, 1, 0, -a - .39, 0), flat(white)); cols.push([px, pz, .3]); }
         b.add(new THREE.ConeGeometry(5.6, 2.2, 8), M4(0, 4.8, 0, 1, 1, 1, 0, .39, 0), flat([.2, .42, .5])); b.add(box(.3, .9, .3), M4(0, 6.2, 0), flat(C.rust));
@@ -2073,6 +2151,7 @@ function palette(el, out) { let i = 0; while (i < PAL.length - 2 && el > PAL[i +
   for (let k = 1; k < 6; k++) out[k - 1].set(lerp(A_[k][0], B[k][0], t), lerp(A_[k][1], B[k][1], t), lerp(A_[k][2], B[k][2], t)); }
 const pal = [V3(), V3(), V3(), V3(), V3()], grey = V3();
 function updateSky(dt) {
+  if (FRZ != null) { S.hour = FRZ; S.hourTo = null; }   // frozen clock: repeatable screenshots and look tuning
   if (OPT.day) { S.hour = 13; S.hourTo = null; }   // settings: always day
   if (EDIT) { S.hour = 12; S.hourTo = null; S.wxAuto = false; }   /* the editor: always noon, weather only if asked for */
   if (S.hourTo != null) { S.hour += (S.hourTo - S.hour) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(S.hourTo - S.hour) < .02) { S.hour = S.hourTo; S.hourTo = null; } }
@@ -2081,7 +2160,7 @@ function updateSky(dt) {
   const a = (S.hour - 6) / 12 * Math.PI, sun = skyU.uTrueSun.value.set(Math.cos(a) * .92, Math.sin(a), .38).normalize(), el = sun.y;
   skyU.uMoonDir.value.set(-sun.x, -sun.y, sun.z * .6).normalize();
   // weather drift
-  if (S.wxAuto && (S.wxTimer -= dt) < 0) { const o = ['clear', 'clear', 'overcast', 'rain', 'fog', 'overcast']; let n; do n = o[(Math.random() * o.length) | 0]; while (n === S.wxName);
+  if (FRZ == null && S.wxAuto && (S.wxTimer -= dt) < 0) { const o = ['clear', 'clear', 'overcast', 'rain', 'fog', 'overcast']; let n; do n = o[(Math.random() * o.length) | 0]; while (n === S.wxName);   // frozen time freezes the weather too
     S.wxName = n; S.wxTimer = lerp(...CONFIG.weatherHoldSec, Math.random()); }
   const T = CONFIG.weather[S.wxName] || CONFIG.weather.clear, k = 1 - Math.exp(-dt / 9);
   for (const p in T) S.wx[p] = p === 'fog' ? Math.exp(lerp(Math.log(S.wx.fog), Math.log(T.fog), k)) : lerp(S.wx[p], T[p], k);
@@ -2099,7 +2178,7 @@ function updateSky(dt) {
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
-  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .62 * day; U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
+  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .32 * day;   // cloud shadows kept gentle: the poster look wants a clean lit field U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
   skyU.uGlow.value.copy(sunC).multiplyScalar((1 - oc * .9) * smooth(-.06, .05, el)); skyU.uMoon.value = night * (1 - oc);
@@ -2107,6 +2186,10 @@ function updateSky(dt) {
   const lum = .25 + .75 * day;
   skyU.uCloudLit.value.set(1, .98, .95).multiplyScalar(lerp(.07, 1, day)).lerp(tmp.a.copy(sunC).multiplyScalar(.95), el < .25 && el > -.03 ? .55 : .1).multiplyScalar(lerp(1, .72, oc));
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
+  { const cl = tmp.b.copy(skyU.uCloudLit.value).lerp(hor, .45);   // the painted clouds soak up the horizon's peach, drift with the wind, and hold still when time is frozen
+    for (const bc of BCLOUDS) { if (FRZ == null) bc.a += dt * bc.v * (.3 + wx.wind);
+      bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, bc.y, camera.position.z + Math.sin(bc.a) * bc.R);
+      bc.sp.material.color.setRGB(cl.x, cl.y, cl.z); bc.sp.material.opacity = (1 - oc) * lerp(.15, .92, day); } }
   rainU.uRain.value = wx.rain;
   U.uDroneLight.value.set(1, .86, .62).multiplyScalar(drone.visible ? smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25 : 0);   // no lamp on the ground when he isn't there
   const hh = ((S.hour % 24) + 24) % 24; $('clock').textContent = String(hh | 0).padStart(2, '0') + ':' + String(((hh % 1) * 60) | 0).padStart(2, '0');
@@ -2268,7 +2351,9 @@ function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').
 hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
-hold($('tplus'), () => { S.hour = (S.hour + 3) % 24; S.hourTo = null; }); hold($('tminus'), () => { S.hour = (S.hour + 21) % 24; S.hourTo = null; });
+const tset = d => { S.hour = (S.hour + d + 24) % 24; S.hourTo = null; if (FRZ != null) FRZ = S.hour; };
+hold($('tplus'), () => tset(3)); hold($('tminus'), () => tset(-3)); hold($('tplus15'), () => tset(.25)); hold($('tmin15'), () => tset(-.25));
+$('tfreeze').addEventListener('click', () => { FRZ = FRZ == null ? ((S.hour % 24) + 24) % 24 : null; $('tfreeze').textContent = FRZ == null ? 'freeze' : 'frozen ✓'; });
 for (const u of $('wxrow').querySelectorAll('u')) hold(u, () => { if (u.dataset.wx === 'auto') S.wxAuto = true; else { S.wxName = u.dataset.wx; S.wxAuto = false; S.wx = { ...CONFIG.weather[S.wxName] }; } refreshMenu(); });
 hold($('dnext'), () => { const t = target(); if (!t) return; const f = t.s.foot || t.s; S.pos.set(f.x, groundAt(f.x, f.z) + CONFIG.hover, f.z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(t.s.x - f.x), -(t.s.z - f.z)); pause(false); });   // drops him at the foot of its ramp, facing up it
 const goTo = (x, z, lookX, lookZ) => { S.pos.set(x, groundAt(x, z) + CONFIG.hover, z); S.vel.set(0, 0, 0); S.yaw = Math.atan2(-(lookX - x), -(lookZ - z)); pause(false); };
