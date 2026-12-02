@@ -301,16 +301,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
-let KISS_GEO = null;
+let KISS_GEO = null, GATE_GEO = null;   // Blender-pipeline landmarks; each falls back to its built-in stand-in if the file is missing
 try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-  const k = (await new GLTFLoader().loadAsync('assets/kiss.glb')).scene; k.updateMatrixWorld(true);
-  k.traverse(o => { if (o.isMesh && !KISS_GEO) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); KISS_GEO = g.index ? g.toNonIndexed() : g; } }); }
-catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
+  const L = new GLTFLoader(), grab = sc => { let geo = null; sc.updateMatrixWorld(true);
+    sc.traverse(o => { if (o.isMesh && !geo) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); geo = g.index ? g.toNonIndexed() : g;
+      if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
+  try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
+  try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
+} catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.56.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.56.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1814,8 +1817,12 @@ const landLights = [], rotors = [];
         const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), posterMat(signTex(['SECOND SPRING', 'LIFT 3', 'down only'], '#d8d6cc', '#16212b'))); lp.position.set(-13, 5.9, 3.56); g.add(lp);
         const red = mkSprite(0xff5040, .8); red.position.set(-13, 6.2, 3.7); g.add(red); }
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
-      else if (m.type === 'gate') { for (const sx of [-1, 1]) { b.add(box(.7, 6, .7), M4(sx * 4, 2.6, 0), flat(white)); b.add(box(1.1, .3, 1.1), M4(sx * 4, 5.7, 0), flat([.2, .42, .5])); cols.push([sx * 4, 0, .6]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (4 + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (3 + k * 2), .95, 0), flat(white)); } }
-        b.add(box(9, 1.9, .3), M4(0, 6.4, 0), flat([.2, .33, .25])); const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), posterMat(signTex(['WELCOME TO', 'SECOND SPRING', 'a place to begin again'], '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 6.4, .17); g.add(pl);
+      else if (m.type === 'gate') { const gw = GATE_GEO ? 5.4 : 4;   // the arch: the Blender-pipeline gate when its file is here, the old block gate if not
+        for (const sx of [-1, 1]) { cols.push([sx * gw, 0, .8]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (gw + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (gw - 1 + k * 2), .95, 0), flat(white)); } }
+        if (GATE_GEO) { const C = GATE_GEO.attributes.color; let vi = 0;
+          b.add(GATE_GEO, M4(0, 0, 0), () => { const k = vi++; return C ? [C.getX(k), C.getY(k), C.getZ(k)] : [.9, .86, .76]; }); }
+        else { for (const sx of [-1, 1]) { b.add(box(.7, 6, .7), M4(sx * 4, 2.6, 0), flat(white)); b.add(box(1.1, .3, 1.1), M4(sx * 4, 5.7, 0), flat([.2, .42, .5])); }
+          b.add(box(9, 1.9, .3), M4(0, 6.4, 0), flat([.2, .33, .25])); const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), posterMat(signTex(['WELCOME TO', 'SECOND SPRING', 'a place to begin again'], '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 6.4, .17); g.add(pl); }
         b.add(box(.5, 1, .5), M4(-1.6, .4, .4), flat([.5, .52, .54])); b.add(box(1.4, .08, .08), M4(-.9, .8, .4), flat(dark)); cols.push([-1.6, .4, .4]); }                        // a turnstile that counts people in. Nobody is counted out
       else if (m.type === 'bandstand') { b.add(cyl(4.6, 4.8, .7, 8), M4(0, .2, 0), flat([.8, .78, .72])); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + .39, px = Math.cos(a) * 4.2, pz = Math.sin(a) * 4.2; b.add(box(.16, 3.2, .16), M4(px, 2.1, pz), flat(white)); if (k !== 1 && k !== 2) b.add(box(.08, .5, 3.3), M4(Math.cos(a + .39) * 3.9, 1, Math.sin(a + .39) * 3.9, 1, 1, 1, 0, -a - .39, 0), flat(white)); cols.push([px, pz, .3]); }
         b.add(new THREE.ConeGeometry(5.6, 2.2, 8), M4(0, 4.8, 0, 1, 1, 1, 0, .39, 0), flat([.2, .42, .5])); b.add(box(.3, .9, .3), M4(0, 6.2, 0), flat(C.rust));

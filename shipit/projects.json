@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.56.0 (1 Dec): look match cycle three — freezing time now freezes the weather too (the grey-sky drift while frozen is fixed), hand-drawn billboard cumulus replace noise clouds in clear skies, MUSE-8 hull detail is painted onto a smooth sphere (no more triangles), rocks are big warm two-tone facets. Still wanted: the gate sign remade in Blender. Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
+   "left": "v0.56.1 (1 Dec): the welcome gate is a real modelled sign now (assets/second_spring_gate.glb) — cream pillars, green frame and pinstripe, extruded WELCOME TO / SECOND SPRING lettering, matching the key art; built in code with the trees pipeline and merged in like The Kiss, with the old block gate as fallback. GLBs without normals now merge in cleanly. Also cycle three — freezing time now freezes the weather too (the grey-sky drift while frozen is fixed), hand-drawn billboard cumulus replace noise clouds in clear skies, MUSE-8 hull detail is painted onto a smooth sphere (no more triangles), rocks are big warm two-tone facets. Still wanted: the gate sign remade in Blender. Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3239,6 +3239,10 @@
     },
     {
      "t": "Look match cycle 3: weather freeze fix, painted key-art clouds, painted MUSE-8 hull, chunky warm rocks",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "The gate remade: modelled sign with real extruded lettering, loaded as a GLB like The Kiss",
      "on": "2026-12-01"
     }
    ],
