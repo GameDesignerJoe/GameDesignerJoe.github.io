@@ -87,6 +87,10 @@ export default {
     split: .43,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow; at .52 flat ground fell into shadow at golden hour)
     gold: .6,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
+    peach: .74,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
+    cloudPeach: .45,        // how much of the horizon colour the painted clouds soak up
+    fogMul: 1,              // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
+    band: .82,              // the poster band: how fully the far distance fades into the horizon colour
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
     pal: [

@@ -267,6 +267,26 @@
   <div id="tposters"></div>
   <div id="tjunk"><div id="jlist"></div><div id="jread"></div></div>
 </div></div>
+<style>
+  /* the look panel: live art-direction sliders over the running game (Debug > Look). It never pauses; the mouse is freed while it is up */
+  #lookpanel{display:none;position:fixed;right:14px;top:56px;z-index:40;flex-direction:column;gap:7px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.35);border-radius:10px;padding:12px 14px;font-size:11px;letter-spacing:.06em;color:#e8e2d0;width:258px}
+  #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
+  #lookpanel #lookrows{display:flex;flex-direction:column;gap:7px}
+  #lookpanel .lrow{display:flex;align-items:center;gap:8px}
+  #lookpanel .lrow label{flex:0 0 94px;opacity:.75;text-transform:uppercase;font-size:9px;letter-spacing:.12em}
+  #lookpanel .lrow input{flex:1;min-width:0;accent-color:#f4e2aa;height:12px;margin:0}
+  #lookpanel .lrow output{flex:0 0 32px;text-align:right;font-size:10px}
+  #lookpanel .lout{font:9px/1.6 ui-monospace,monospace;opacity:.75;word-break:break-all;user-select:all}
+  #lookpanel .lbtns{display:flex;gap:8px}
+  #lookpanel .lbtns u{flex:1;cursor:pointer;text-decoration:none;text-align:center;padding:6px 0;border-radius:999px;border:1px solid rgba(244,226,170,.4)}
+  #lookpanel .lbtns u.gold{background:#f4e2aa;color:#1c1812;border-color:#f4e2aa;font-weight:600}
+</style>
+<div id="lookpanel">
+  <b>LOOK TUNING</b>
+  <div id="lookrows"></div>
+  <div class="lout" id="lookout"></div>
+  <div class="lbtns"><u class="gold" id="lookcopy">copy settings</u><u id="lookclose">close</u></div>
+</div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
     <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
@@ -279,6 +299,7 @@
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
+    <div class="mrow"><span>Look</span><u id="dlook">tuning sliders</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -312,7 +333,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.60.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.61.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -895,14 +916,14 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
   const t = new THREE.DataTexture(d, N1, N1, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
-const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22] }, CONFIG.look);
+const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, fogMul: 1, band: .82 }, CONFIG.look);
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb }, uBioShow: { value: 0 }, uBioMap: { value: null },
@@ -912,7 +933,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -978,7 +999,7 @@ const ATMOS = /* glsl */`
     #else
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
     #endif
-    f=max(f,smoothstep(110.,560.,d)*.82*hf);                           // and a steady poster band: the distance fades out gradually, like the key art, whatever the weather
+    f=max(f,smoothstep(110.,560.,d)*uBand*hf);                         // and a steady poster band: the distance fades out gradually, like the key art, whatever the weather
     f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
     vec3 fcol=mix(uFogCol,uZenith,.35);                                // the fog itself leans rose-mauve, not brown: distance stays colourful
@@ -991,16 +1012,16 @@ const ATMOS = /* glsl */`
 
 /* ---------- sky ---------- */
 const skyU = { ...U, uTrueSun: { value: V3() }, uMoonDir: { value: V3() }, uGlow: { value: V3() }, uMoon: { value: 0 },
-  uStars: { value: 0 }, uCover: { value: .3 }, uCloudLit: { value: V3() }, uCloudDark: { value: V3() } };
+  uStars: { value: 0 }, uCover: { value: .3 }, uCloudLit: { value: V3() }, uCloudDark: { value: V3() }, uPeachHi: { value: LOOK.peach } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: false,
   vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: ATMOS + /* glsl */`
-    varying vec3 vD; uniform vec3 uTrueSun,uMoonDir,uGlow,uCloudLit,uCloudDark; uniform float uMoon,uStars,uCover;
+    varying vec3 vD; uniform vec3 uTrueSun,uMoonDir,uGlow,uCloudLit,uCloudDark; uniform float uMoon,uStars,uCover,uPeachHi;
     float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
     void main(){
       vec3 d=normalize(vD); float h=max(d.y,0.);
-      vec3 col=mix(uFogCol,uZenith,smoothstep(.16,.74,h));             // poster sky: the warm horizon colour climbs two-thirds of the way up, purple only at the top
+      vec3 col=mix(uFogCol,uZenith,smoothstep(.16,uPeachHi,h));        // poster sky: the warm horizon colour climbs most of the way up (uPeachHi), purple only at the top
       float sd=max(dot(d,uTrueSun),0.);
       col+=mix(uFogSun,uFogCol,.25)*pow(sd,3.)*.4*(1.-h*.7);           // a wide warm wash on the sunward side
       vec3 cell=floor(d*260.); float st=step(.9972,hash(cell))*smoothstep(.5,.1,length(fract(d*260.)-.5));
@@ -2065,7 +2086,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (SV.on) return; if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });   /* a running survey owns the view: the mouse can't nudge it */
-const lockMouse = () => { if (TOUCH || S.mg || SV.on) return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey: the mouse stays free for other windows */
+const lockMouse = () => { if (TOUCH || S.mg || SV.on || $('lookpanel').style.display === 'flex') return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey, nor while the look panel is up: the mouse stays free */
 gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
@@ -2202,7 +2223,7 @@ function updateSky(dt) {
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
-  U.uFogDen.value = wx.fog * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .32 * day;   // cloud shadows kept gentle: the poster look wants a clean lit field U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
+  U.uFogDen.value = wx.fog * LOOK.fogMul * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .32 * day;   /* cloud shadows kept gentle: the poster look wants a clean lit field */ U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
   skyU.uGlow.value.copy(sunC).multiplyScalar((1 - oc * .9) * smooth(-.06, .05, el)); skyU.uMoon.value = night * (1 - oc);
@@ -2210,7 +2231,7 @@ function updateSky(dt) {
   const lum = .25 + .75 * day;
   skyU.uCloudLit.value.set(1, .98, .95).multiplyScalar(lerp(.07, 1, day)).lerp(tmp.a.copy(sunC).multiplyScalar(.95), el < .25 && el > -.03 ? .55 : .1).multiplyScalar(lerp(1, .72, oc));
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
-  { const cl = tmp.b.copy(skyU.uCloudLit.value).lerp(hor, .45);   // the painted clouds soak up the horizon's peach, drift with the wind, and hold still when time is frozen
+  { const cl = tmp.b.copy(skyU.uCloudLit.value).lerp(hor, LOOK.cloudPeach);   // the painted clouds soak up the horizon's peach, drift with the wind, and hold still when time is frozen
     for (const bc of BCLOUDS) { if (FRZ == null) bc.a += dt * bc.v * (.3 + wx.wind);
       bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, bc.y, camera.position.z + Math.sin(bc.a) * bc.R);
       bc.sp.material.color.setRGB(cl.x, cl.y, cl.z); bc.sp.material.opacity = (1 - oc) * lerp(.15, .92, day); } }
@@ -2369,6 +2390,34 @@ function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getI
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
+// ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
+const LOOKP = { depth: 1, violet: 1 };
+function lookShadow() { const t = LOOK.shadowTint; U.uLookShadow.value.set(...t.map(c => (1 + (c - 1) * LOOKP.violet) * LOOKP.depth)); }
+const LOOK_SLIDERS = [
+  ['Shadow amount', .3, .72, .01, () => LOOK.split, v => { LOOK.split = v; U.uLookSplit.value = v; }],
+  ['Shadow depth', .5, 1.6, .01, () => LOOKP.depth, v => { LOOKP.depth = v; lookShadow(); }],
+  ['Shadow tint', 0, 1, .01, () => LOOKP.violet, v => { LOOKP.violet = v; lookShadow(); }],
+  ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
+  ['Peach height', .5, .95, .01, () => LOOK.peach, v => { LOOK.peach = v; skyU.uPeachHi.value = v; }],
+  ['Cloud peach', 0, 1, .01, () => LOOK.cloudPeach, v => { LOOK.cloudPeach = v; }],
+  ['Fog density', .3, 2, .05, () => LOOK.fogMul, v => { LOOK.fogMul = v; }],
+  ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
+];
+function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2);
+  $('lookout').textContent = `look{ split:${f(LOOK.split)} gold:${f(LOOK.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(LOOK.peach)} cloudPeach:${f(LOOK.cloudPeach)} fogMul:${f(LOOK.fogMul)} band:${f(LOOK.band)} }`; }
+for (const [name, min, max, step, get] of LOOK_SLIDERS) { const row = document.createElement('div'); row.className = 'lrow';
+  row.innerHTML = `<label>${name}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${get()}"><output>${(+get()).toFixed(2)}</output>`;
+  $('lookrows').appendChild(row); }
+$('lookrows').addEventListener('input', e => { const rows = [...$('lookrows').children], i = rows.indexOf(e.target.parentElement); if (i < 0) return;
+  const v = +e.target.value; LOOK_SLIDERS[i][5](v); e.target.nextElementSibling.textContent = v.toFixed(2); lookOut(); });
+function lookPanel(on) { $('lookpanel').style.display = on ? 'flex' : 'none';
+  if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
+$('dlook').addEventListener('click', () => lookPanel(true));
+$('lookclose').addEventListener('click', () => lookPanel(false));
+$('lookcopy').addEventListener('click', () => { const t = $('lookout').textContent;
+  const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
+if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);   // ?lookui opens the panel straight away (testing)
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
 { let armed = 0; const off = e => { if (!$('mmain').classList.contains('on') || e.target.closest('.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; pause(false); };   // armed: ignore the same tap that opened the menu
   $('menu').addEventListener('touchend', off, { passive: false }); $('menu').addEventListener('click', off); window.__menuArm = () => { armed = performance.now(); }; }
