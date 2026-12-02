@@ -50,6 +50,10 @@ const STAGES=[
     "t": "Write the full idea of the game it becomes in a few lines"
    },
    {
+    "t": "Pick 2 or 3 reference images or games for the look: \"it should feel like these\"",
+    "k": "refs"
+   },
+   {
     "t": "Has a Google Doc linked for its notes",
     "k": "notesdoc"
    }
@@ -71,7 +75,12 @@ const STAGES=[
     "t": "Write the cut list: what's out, and stays out"
    },
    {
-    "t": "Choose the look and feel"
+    "t": "Lock the look: a LOOK.md in the game's folder with the references, palette, two fonts, icon style, how buttons and panels look, and how things move",
+    "k": "look"
+   },
+   {
+    "t": "Build one screen to final quality, good enough for a store page",
+    "k": "beauty"
    }
   ]
  },
@@ -97,6 +106,14 @@ const STAGES=[
    },
    {
     "t": "No placeholder art or text left"
+   },
+   {
+    "t": "Every screen follows LOOK.md",
+    "k": "lookmatch"
+   },
+   {
+    "t": "Clear of AI defaults: none of the tells on the AI-default list",
+    "k": "aitells"
    }
   ]
  },
@@ -128,6 +145,10 @@ const STAGES=[
    },
    {
     "t": "Someone else has played it"
+   },
+   {
+    "t": "A new player gets through the first session without asking where to tap (watch them, count the moments, fix each one)",
+    "k": "ux"
    },
    {
     "t": "Their feedback is written in the notes"
@@ -196,6 +217,14 @@ const STAGES=[
    {
     "t": "Name checked in the App Store and Google Play",
     "g": 1
+   },
+   {
+    "t": "Store-page test: a screenshot holds up next to the references in LOOK.md",
+    "k": "store"
+   },
+   {
+    "t": "Polish is in: transitions, loading and empty states, feedback on every tap",
+    "k": "polish"
    },
    {
     "t": "Gallery shots taken",
@@ -288,6 +317,7 @@ const NOT_TRACKED="";
 // The skills in .claude/skills that this page can launch. "per" ones show under More on a project's page.
 const SKILLS=[
  {"key":"gate-check","name":"Gate check","per":true,"kinds":["game","tabletop"],"button":"Gate Check","all":"Check them all","what":"Works out which gate a game is really in, from its code and its notes, and writes the checklist for getting through it.","say":"gate check Buzzers"},
+ {"key":"look","name":"Look","per":true,"kinds":["game","tabletop"],"button":"Work on the look","what":"Writes the game's LOOK.md with you from references (palette, fonts, buttons, motion, words), and checks its screens against it and against the list of AI defaults.","say":"lock the look for Crunch"},
  {"key":"game-gallery","name":"Game gallery","per":true,"kinds":["game","tabletop"],"button":"Take gallery shots","what":"Plays through a game and takes about ten deliberately different screenshots into its media folder. Leaves your own files alone.","say":"take gallery shots for Vye Duel"},
  {"key":"ship-it","name":"Ship It","what":"Keeps this page's data in step with the repo. It runs whenever a button here opens Claude Code, and after any work on one of your apps.","say":"star Buzzers, or add a multiplayer test to Buzzers' checklist"},
  {"key":"add-portfolio-entry","name":"Add portfolio entry","what":"Adds a finished app to the front page of your site, with a screenshot and a tile.","say":"add Crunch to the portfolio"}

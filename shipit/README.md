@@ -35,11 +35,11 @@ and `shots/` (one current screenshot per project, from `tools/shoot.py`),
 | # | Gate | Through it when |
 |---|---|---|
 | 1 | Incubation | There's a razor line and a toy you can touch |
-| 2 | Prototype | The fun is found, he knows what game this becomes, and it has a Google Doc |
-| 3 | Preproduction | Everything it needs is listed and the feature list is locked |
-| 4 | Production | Everything on the locked list is built |
-| 5 | Alpha | Whole and playable on a phone, other people have played it, it has a feedback button, and the money plan is written |
-| 6 | Beta | Fixes only. Cleaned up, store-ready, money plan built in |
+| 2 | Prototype | The fun is found, he knows what game this becomes, it has a Google Doc, and references for the look are picked |
+| 3 | Preproduction | Everything it needs is listed, the feature list is locked, and the look is locked in a LOOK.md with one screen built to final quality |
+| 4 | Production | Everything on the locked list is built, every screen follows LOOK.md, and it's clear of AI defaults |
+| 5 | Alpha | Whole and playable on a phone, other people have played it and got through the first session without asking where to tap, it has a feedback button, and the money plan is written |
+| 6 | Beta | Fixes only. Cleaned up, polished, store-ready (its screenshots hold up next to its references), money plan built in |
 | 7 | Release I: itch.io | It's public and strangers are playing it |
 | 8 | Release II: Google Play | It's on the first store |
 | 9 | Release III: App Store | The goal |
@@ -156,6 +156,16 @@ for his yes before writing. For "check them all" it does not stop or ask: it wri
 each game as it goes and reports once at the end. A checklist goes
 stale as the game changes, so keep it true in the same push as any work: tick what is
 now true, add what the work revealed, remove what no longer applies.
+
+## The look
+
+Joe's games are judged on how they look and feel, and UI built from Claude's defaults
+"looks very AI". So the look has its own yes/no items at every gate (above), and each
+game gets a `LOOK.md` in its folder at Preproduction: references, palette, fonts,
+icons, buttons and panels, motion and words, on one page. Any session that changes a
+game's UI reads its LOOK.md first and builds to it. The `look` skill writes and checks
+it, and `.claude/skills/look/ai-defaults.md` is the shared list of AI tells a
+Production game must be clear of.
 
 ## Moving through a gate
 

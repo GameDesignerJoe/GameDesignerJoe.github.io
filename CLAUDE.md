@@ -23,6 +23,14 @@ Adding or re-ordering an app on `index.html` has its own skill:
 covers the screenshot capture, the tile markup, and the CSS constraints that clip
 silently (the 18-character grid title, most notably).
 
+## The look of each game
+
+Before changing any game's UI, read its `LOOK.md` (in the game's folder or its
+`docs/`) and build to it: its colours, fonts and shapes only. If a game has no LOOK.md
+yet, don't fall back on generic app defaults (system fonts, emoji icons, gradient
+buttons, rounded cards everywhere): see `.claude/skills/look/`, which has the AI-default
+list and how to write a LOOK.md.
+
 ## Ship It!
 
 `shipit/` is Joe's tracker for every app in this repo, and `shipit/projects.json`

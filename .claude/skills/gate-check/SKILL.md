@@ -75,6 +75,24 @@ when" lines and starting items are in `shipit/config.js`.
   it's there.
 - **Alpha: the money plan is written.** Beta: it is built in. There is no money gate.
   Each release gate carries its own money check for that platform.
+- **The look** (see the `look` skill and its `ai-defaults.md`). Art and UX are checked
+  at every gate, as plain yes/no items:
+  - *Prototype:* 2 or 3 references for the look are named. Grey boxes are fine.
+  - *Preproduction:* a `LOOK.md` exists in the game's folder (or its `docs/`), and one
+    screen is built to final quality. A game at Preproduction or later with no
+    LOOK.md gets "Lock the look" high on its list, whatever its gate.
+  - *Production:* every screen follows LOOK.md, and the game is clear of AI defaults.
+    Run `ai-defaults.md` over the CSS, HTML and strings and over phone screenshots of
+    every screen you reach. Put the failing numbers and where they are in the item
+    (e.g. "Clear of AI defaults: 3 gradients, 11 emoji, 13 'Puzzle Complete!'").
+    A tell that LOOK.md chooses on purpose is not a failure. With no LOOK.md, judge
+    against the list alone and say so.
+  - *Alpha:* "A new player gets through the first session without asking where to tap"
+    stays unticked until Joe has watched someone. From your own play, add the places a
+    first-timer might stall to the item, or to backlog if they belong to a later gate.
+  - *Beta:* the store-page test is Joe's call: never tick it yourself.
+  - For a game below Production, note the worst AI tells you saw in backlog as
+    "For Production: …" so they aren't lost.
 
 ## Check them all (several games)
 
