@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.50.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.51.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -955,3 +955,18 @@ Also in this build:
   "Choose folder" changes it. Other browsers download the two files as before.
 - **Q is select**, with no handles, to match Unreal's Q W E R (select, move, turn, size).
 - **The camera can go under the ground** in the editor, to see how far a thing is sunk.
+
+## 0.51.0: map editor stage 3, the ground (1 Dec)
+
+- **Land brush:** raise, lower, smooth, level. Pick one in the Land row, then hold the left mouse button on the ground. An
+  orange ring shows the brush. Sliders set size (6 to 400 m) and strength; `[` and `]` change size; Shift turns raise into
+  lower and back. "Level" pulls the ground to the height where the stroke began (for pads and terraces).
+- The ground, its shading and everything standing on it follow as you paint. Trees, grass cover and lake edges are put
+  right by a rebuild.
+- Each stroke is one undo step. Ground undo lasts until the next rebuild or reload; the reshaped ground itself is kept in
+  the draft (in the browser's larger store) and comes back after a rebuild, in "play from here", and in "save".
+- **Show > where he can't go:** paints red every bit of ground steeper than `maxClimb` in `tuning.js`, the slope MUSE-8
+  refuses. It updates live while the brush works. Paved paths are left clear because he is never stopped on a road; dirt
+  tracks get the same pass in the game but are not marked in the overlay, and things he bumps into are not shown.
+- **Panel:** the bar between the list and the details drags up and down and is remembered. Both halves scroll with the
+  wheel, with no scrollbar drawn.

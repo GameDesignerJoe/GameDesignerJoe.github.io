@@ -32,7 +32,10 @@
   #eddet input{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:2px 5px;margin:-3px 0;outline:none;-webkit-user-select:text;user-select:text} #eddet input:focus{border-color:#ffb454}
   #eddet .edb{display:flex;flex-wrap:wrap;gap:6px;margin:12px 14px 0} #ed u em{font-style:normal;opacity:.55;margin-left:3px} #edtop p{margin:0;color:#7d8a8f;line-height:1.5} #edtop p#edcount{color:#aab3b0}
   body.edit #pin,body.edit #pinbig{display:none!important}
-  #eddet{max-height:64%;overflow-y:auto;scrollbar-width:none} #eddet::-webkit-scrollbar{display:none} #eddet td u{display:inline-block;padding:2px 7px;margin:-3px 0}
+  #eddet{flex:0 0 34%;min-height:0;overflow-y:auto;scrollbar-width:none;border-top:0!important} #edtop{flex:0 0 auto} #edlist{min-height:50px}
+  #edsplit{flex:0 0 9px;cursor:row-resize;background:#18222a;border-top:1px solid #2a363d;border-bottom:1px solid #2a363d;position:relative;touch-action:none} #edsplit::after{content:'';position:absolute;left:50%;top:3px;width:34px;height:1px;margin-left:-17px;background:#7d8a8f;box-shadow:0 2px 0 #7d8a8f} #edsplit:hover{background:#22303a}
+  #edtop label{color:#aab3b0;display:flex;align-items:center;gap:6px} #edtop label b{font-weight:normal;color:#f1ead8;min-width:38px} #edtop input[type=range]{width:74px;accent-color:#ffb454;margin:0}
+  #eddet h3{position:sticky;top:0;background:#11181d;z-index:1} #eddet::-webkit-scrollbar{display:none} #eddet td u{display:inline-block;padding:2px 7px;margin:-3px 0}
   #eddet .ednt{margin:10px 14px 0;display:flex;flex-direction:column;gap:6px} #eddet .ednt input,#eddet .ednt textarea{margin:0;padding:6px 8px;width:100%;box-sizing:border-box;font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;outline:none;-webkit-user-select:text;user-select:text}
   #eddet .ednt textarea{resize:none;overflow:hidden;line-height:1.5;min-height:60px} #eddet .ednt textarea:focus{border-color:#ffb454} #eddet .ednt .edb{margin:2px 0 0}
   body.edit #edbar{display:block;position:fixed;left:10px;bottom:8px;font-size:11px;color:#f1ead8;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
@@ -224,13 +227,17 @@
   <div id="edtop"><div><span>Map</span><u id="edbaked">saved file</u><u id="edrules">rules</u></div>
     <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here</u></div>
     <div><span>Tool</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
+    <div><span>Land</span><u id="edraise">raise</u><u id="edlower">lower</u><u id="edsmooth">smooth</u><u id="edlevel">level</u></div>
+    <div><span>Brush</span><label>size <input type="range" id="edbs" min="6" max="400" value="60"><b id="edbsv"></b></label><label>strength <input type="range" id="edbk" min="1" max="30" value="10"><b id="edbkv"></b></label></div>
+    <div><span>Show</span><u id="edblock">where he can&rsquo;t go</u></div>
     <div><span>Edit</span><u id="edundo">undo</u><u id="edredo">redo</u><u id="edadd">+ add</u></div>
     <div><span>File</span><u id="edsave">save</u><u id="edfolder">choose folder</u><u id="edrebuild">rebuild</u><u id="eddiscard">discard changes</u><u id="edquit">back to game</u></div>
     <p id="ednote"></p><p id="edcount"></p></div>
   <input id="edq" placeholder="search places" spellcheck="false" autocomplete="off">
   <div id="edlist"></div>
+  <div id="edsplit"></div>
   <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
-<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it</div>
+<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it<br>land: hold left mouse to shape &middot; Shift: the other way &middot; [ ]: brush size</div>
 <div id="edbar"></div>
 <div id="veil">
   <h1><small>WELCOME TO</small>SECOND SPRING</h1>
@@ -302,7 +309,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.50.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.51.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -606,7 +613,8 @@ const MAPSRC = (() => { let v = Q.get('map'); try { v = v || localStorage.getIte
 const pl2 = a => { const P = []; for (let i = 0; i < a.length; i += 2) P.push({ x: a[i], z: a[i + 1] }); return P; };
 async function loadBaked() { try { const get = (f, as) => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r[as]() : null);
     let [doc, buf] = await Promise.all([get('map.json', 'json'), get('map.dat', 'arrayBuffer')]); if (!doc || !buf || doc.grid !== SEG || doc.world !== W) return null;
-    let draft = null; if (EDIT || Q.has('draft')) try { draft = JSON.parse(localStorage.getItem('beacon.mapdraft') || 'null'); if (draft && draft.doc && draft.doc.grid === SEG && draft.doc.world === W) doc = draft.doc; else draft = null; } catch (e) { draft = null; }   /* the editor (and "play from here") use the draft kept in this browser, if there is one */
+    let draft = null; if (EDIT || Q.has('draft')) try { draft = JSON.parse(localStorage.getItem('beacon.mapdraft') || 'null'); if (draft && draft.doc && draft.doc.grid === SEG && draft.doc.world === W) doc = draft.doc; else draft = null; } catch (e) { draft = null; }
+    if (draft && draft.land) try { const d = await edKV('land'); if (d && d.byteLength) buf = d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength); } catch (e) {}   /* ...and the draft's reshaped ground */   /* the editor (and "play from here") use the draft kept in this browser, if there is one */
     let raw = new Uint8Array(buf); if (raw[0] === 0x1f && raw[1] === 0x8b) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const n = N1 * N1, bm = SEG / doc.bg + 1; if (raw.length !== n * 6 + bm * bm) return null;
     const hq = new Uint16Array(raw.buffer, 0, n), lq = new Uint16Array(raw.buffer, n * 2, n), B = { doc, H: new Float32Array(n), LAKEY: new Float32Array(n), PATH: new Float32Array(n), PAVED: new Float32Array(n), biok: new Array(bm * bm) };
@@ -616,7 +624,7 @@ async function loadBaked() { try { const get = (f, as) => fetch(f, { cache: 'no-
     B.start = c(doc.start); B.masts = c(doc.masts); B.landmarks = c(doc.landmarks); B.posters = c(doc.posters); B.town = c(doc.town); B.minors = c(doc.minors); B.nests = c(doc.nests); B.signals = c(doc.signals);
     B.houses = doc.houses.map(h => ({ ...h, line: h.line && pl2(h.line) })); B.lakes = c(doc.lakes);
     B.roads = doc.roads.map(r => Object.assign(pl2(r.p), { par: r.par, paved: r.paved, zz: r.zz.slice(), joinAt: r.joinAt })); B.trails = doc.trails.map(t => Object.assign(pl2(t.p), { leaf: t.leaf }));
-    for (const sg of B.signals) sg.n = B.signals.filter(o => o.line === sg.line).length; B.draft = draft && { undo: draft.undo, redo: draft.redo, n: draft.n };
+    for (const sg of B.signals) sg.n = B.signals.filter(o => o.line === sg.line).length; B.draft = draft && { undo: draft.undo, redo: draft.redo, n: draft.n, land: draft.land };
     return B; } catch (e) { console.warn('baked map not loaded, building from the rules', e); return null; } }
 const BAKED = MAPSRC === 'rules' ? null : await loadBaked();
 /* the document: everything above as plain data. Built from the rules when they were run, or simply the file that was loaded */
@@ -888,7 +896,7 @@ const U = {
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
-  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG },
+  uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb },
   uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
@@ -984,7 +992,7 @@ const terrainLod = [];
   const tmat = new THREE.ShaderMaterial({ uniforms: U,
     vertexShader: ATMOS + `varying vec3 vWp,vN; void main(){ vWp=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN;
+      varying vec3 vWp,vN; uniform float uBlock,uClimb;
       void main(){
         vec3 N=normalize(vN); vec4 hm=texture2D(uHmap,hmapUV(vWp.xz));
         float n1=texture2D(uNoise,vWp.xz*.035).r, n2=texture2D(uNoise,vWp.xz*.0041).g, n3=texture2D(uNoise,vWp.xz*.23).g;
@@ -1002,6 +1010,7 @@ const terrainLod = [];
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
         alb=mix(alb,vec3(.9,.93,.97),smoothstep(150.,185.,vWp.y+n1*35.)*(1.-rk*.6));
         alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz);
+        if(uBlock>.5) alb=mix(alb,vec3(1.,.1,.08),.8*step(uClimb,sqrt(max(0.,1.-N.y*N.y))/max(N.y,.001))*(1.-smoothstep(.25,.5,bio.a)));   /* editor: ground too steep for him to climb, in red */
         gl_FragColor=vec4(fog(discoPaint(pingPaint(lit(alb,N,vWp,mix(.2,.55,g*(1.-rk))),vWp.xz),vWp.xz),vWp),1.);
       }` });
   // cut into chunks so the parts behind you aren't drawn
@@ -2838,7 +2847,7 @@ function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.pau
    (its note, its lamps, what you bump into) is put right by "rebuild", which reloads the editor from the draft in a few seconds.
    "save map files" downloads map.json and map.dat with the changes in; they replace the two files in beacon/.
    ===================================================================== */
-const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0 };
+const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0, brush: 'raise', bsize: 60, bstr: 1, me: null, land: false };
 const ED_KIND = { masts: { g: 'Radio masts', one: 'Radio mast (a song)', far: 110, r: 9, up: 8 }, posters: { g: 'Clubs', one: 'Club wall (a poster)', rot: 1, sc: 1, y: 1 }, houses: { g: 'Video houses', one: 'Video house (a video)', rot: 1, sc: 1, y: 1 },
   landmarks: { g: 'Landmarks', far: 200, rot: 1, sc: 1, y: 1 }, town: { g: 'Service town', far: 140, rot: 1, sc: 1, single: 1 }, minors: { g: 'Small places', rot: 1, sc: 1, y: 1 },
   nests: { g: 'Nests', one: 'Nest', far: 40, rot: 1, y: 1, r: 5 }, signals: { g: 'Signals', one: 'Signal', far: 30, r: 2.5 } };
@@ -2860,7 +2869,8 @@ function edPut(d, s) { for (const k in s) { const v = s[k]; if (v == null) delet
 function edMoveTo(it, x, z, lift) { const d = it.doc, lim = W / 2 - 20; x = edR4(clamp(x, -lim, lim)); z = edR4(clamp(z, -lim, lim)); if (d.foot) d.foot = { x: edR4(d.foot.x + x - d.x), z: edR4(d.foot.z + z - d.z) };
   if (lift == null) lift = d.y != null ? d.y - groundAt(d.x, d.z) : 0; d.x = x; d.z = z; if (d.y != null) d.y = edR4(groundAt(x, z) + lift); }
 function edEdit(it, fn) { if (!ED.can || it.ro) return; const a = edSnap(it.doc); fn(); const b = edSnap(it.doc); if (JSON.stringify(a) === JSON.stringify(b)) return; ED.undo.push({ t: 'set', u: it.doc.uid, a, b }); ED.redo.length = 0; edShow(it); edChanged(); }
-function edDo(op, dir) { if (op.t === 'note') { if (dir > 0) edNoteApply(op.id, op.b, true); else edNoteApply(op.id, op.a.v, op.a.had); }
+function edDo(op, dir) { if (op.t === 'land') { edLandPaste(dir > 0 ? op.b : op.a, op.box); for (const o of op.objs) { const it = ED.byU[o.u]; if (it) { edPut(it.doc, dir > 0 ? o.b : o.a); edShow(it); } } for (const it of ED.items) if (!it.dead && !it.ro && !it.K.y) edShow(it); ED.land = true; clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
+  else if (op.t === 'note') { if (dir > 0) edNoteApply(op.id, op.b, true); else edNoteApply(op.id, op.a.v, op.a.had); }
   else if (op.t === 'set') { const it = ED.byU[op.u]; if (!it) return; edPut(it.doc, dir > 0 ? op.b : op.a); edShow(it); edSelect(it, true); }
   else { const L = MAPDOC[op.list]; if ((op.t === 'add') === (dir > 0)) { const it = ED.byU[op.e.uid] || edMake(op.list, op.e, null); it.dead = false; if (!L.includes(it.doc)) L.splice(Math.min(op.i, L.length), 0, it.doc); edShow(it); edSelect(it, true); }
     else { const it = ED.byU[op.e.uid]; if (!it) return; const i = L.indexOf(it.doc); if (i >= 0) L.splice(i, 1); it.dead = true; edShow(it); if (ED.sel === it) edSelect(null, true); } }
@@ -2875,12 +2885,13 @@ function edAdd(list, type) { const src = ED.items.find(it => !it.ro && it.list =
   camera.updateMatrixWorld(); edRay.setFromCamera(edM.set(0, -.15), camera); const g = edGround(edRay.ray, 900), p = g ? g.p : S.fly.pos.clone().addScaledVector(edRay.ray.direction, 80); ED.adding = false; ED.mode = 'move'; edCopy(src, p.x, p.z); }
 /* the draft: the whole document and the undo history, kept in this browser after every change */
 function edChanged() { ED.n++; edDraw(); edDetails(); edNote(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edKeep, 350); }
-function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: ED.undo.slice(-300), redo: ED.redo.slice(-300), n: ED.n, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
+function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { const flat = L => L.filter(o => o.t !== 'land').slice(-300); localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: flat(ED.undo), redo: flat(ED.redo), n: ED.n, land: ED.land, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
 function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.edview', JSON.stringify({ p: [P.x, P.y, P.z], yaw: S.yaw, pitch: S.pitch, speed: ED.speed, open: ED.open, mode: ED.mode, sel: ED.sel && ED.sel.doc && ED.sel.doc.uid })); } catch (e) {} }
 function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length };
-  $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length ? `${ED.undo.length} change${ED.undo.length > 1 ? 's' : ''} not in the saved file yet. Rebuild puts notes, lamps and collision right.` : 'No changes yet.'; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
-  $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n]]) $(id).style.opacity = on ? 1 : .35;
-  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); $('edadd').classList.toggle('on', ED.adding); }
+  $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length || ED.land ? `${ED.undo.length ? ED.undo.length + ' change' + (ED.undo.length > 1 ? 's' : '') : 'Reshaped ground'} not in the saved file yet. Rebuild puts trees, grass, notes, lamps and collision right.` : 'No changes yet.'; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
+  $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n || ED.land]]) $(id).style.opacity = on ? 1 : .35;
+  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m); $('edblock').classList.toggle('on', U.uBlock.value > .5);
+  $('edbs').value = ED.bsize; $('edbsv').textContent = Math.round(ED.bsize) + ' m'; $('edbk').value = ED.bstr * 10; $('edbkv').textContent = ED.bstr.toFixed(1); $('edadd').classList.toggle('on', ED.adding); }
 /* the list */
 function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((P.length - 1) * 3), ro = (g, name, o, far, extra) => ({ ro: true, name, doc: { x: o.x, z: o.z }, K: { g, far }, extra });
   const out = Object.keys(ED_KIND).map(l => [ED_KIND[l].g, ED.items.filter(it => it.list === l && !it.dead && !it.ro)]);
@@ -2930,27 +2941,28 @@ function edGizmoMake() { const G = new THREE.Group(), mat = c => new THREE.MeshB
   add(new THREE.TorusGeometry(1, .035, 8, 56), 0xffb454, 'rot', 'turn', m => m.rotation.x = Math.PI / 2); add(new THREE.CylinderGeometry(.02, .02, 1, 6).translate(0, 0, 0), 0xffb454, 'rot', 'turn', m => { m.rotation.x = Math.PI / 2; m.position.z = .5; });
   add(new THREE.CylinderGeometry(.03, .03, 1, 8).translate(0, .5, 0), 0xffe08a, 'sc', 'size'); add(new THREE.BoxGeometry(.24, .24, .24).translate(0, 1.1, 0), 0xffe08a, 'sc', 'size'); G.visible = false; scene.add(G); return G; }
 function edDown(e) { if (e.button !== 0 || ED.rmb) return; $('edq').blur(); document.activeElement && document.activeElement.blur && document.activeElement !== document.body && document.activeElement.blur(); const ray = edAim(e), it = ED.sel;
+  if (ED.mode === 'land') { if (!ED.can) return; const g = edGround(ray); if (g) LAND.stroke = { before: H.slice(), level: g.p.y, i0: 1e9, i1: -1, j0: 1e9, j1: -1, objs: new Map() }; e.preventDefault(); return; }
   if (ED.gz.visible && it) { const h = edRay.intersectObjects(ED.gz.children.filter(m => m.visible), false)[0]; if (h) { const d = it.doc, y = edY(it), P = h.object.userData.h === 'free' ? (edGround(ray) || {}).p : edPlane(ray, y);
       ED.drag = { it, h: h.object.userData.h, a: edSnap(d), x: d.x, z: d.z, y, lift: d.y != null ? d.y - groundAt(d.x, d.z) : 0, rot: d.rot || 0, sc: d.sc || 1, P, my: e.clientY, a0: P ? Math.atan2(P.x - d.x, P.z - d.z) : 0, dist: camera.position.distanceTo(V3(d.x, y, d.z)) }; e.preventDefault(); return; } }
   edSelect(edPick(ray)); }
-function edMove(e) { const D = ED.drag; if (!D) return; const ray = edAim(e), it = D.it, d = it.doc, sn = e.ctrlKey, r1 = v => sn ? Math.round(v) : v;
+function edMove(e) { ED.me = e; const D = ED.drag; if (!D) return; const ray = edAim(e), it = D.it, d = it.doc, sn = e.ctrlKey, r1 = v => sn ? Math.round(v) : v;
   if (D.h === 'free') { const g = edGround(ray); if (g && D.P) edMoveTo(it, r1(D.x + g.p.x - D.P.x), r1(D.z + g.p.z - D.P.z), D.lift); }
   else if (D.h === 'x' || D.h === 'z') { const P = edPlane(ray, D.y); if (P && D.P) edMoveTo(it, D.h === 'x' ? r1(D.x + P.x - D.P.x) : D.x, D.h === 'z' ? r1(D.z + P.z - D.P.z) : D.z, D.lift); }
   else if (D.h === 'y') { if (d.y != null) { const v = D.y - (e.clientY - D.my) * D.dist * .0016; d.y = edR4(sn ? Math.round(v * 2) / 2 : v); } }
   else if (D.h === 'rot') { const P = edPlane(ray, D.y); if (P && D.P) { let a = D.rot + Math.atan2(P.x - d.x, P.z - d.z) - D.a0; if (sn) a = Math.round(a / (Math.PI / 12)) * Math.PI / 12; d.rot = edR4(a); } }
   else if (D.h === 'sc') { let v = clamp(D.sc * Math.exp(-(e.clientY - D.my) / 160), .1, 10); if (sn) v = Math.round(v * 10) / 10; d.sc = edR4(v); }
   edShow(it); }
-function edUp(e) { const D = ED.drag; if (!D || e.button !== 0) return; ED.drag = null; const b = edSnap(D.it.doc); if (JSON.stringify(D.a) !== JSON.stringify(b)) { ED.undo.push({ t: 'set', u: D.it.doc.uid, a: D.a, b }); ED.redo.length = 0; edChanged(); } }
+function edUp(e) { if (e.button === 0 && LAND.stroke) edLandEnd(); const D = ED.drag; if (!D || e.button !== 0) return; ED.drag = null; const b = edSnap(D.it.doc); if (JSON.stringify(D.a) !== JSON.stringify(b)) { ED.undo.push({ t: 'set', u: D.it.doc.uid, a: D.a, b }); ED.redo.length = 0; edChanged(); } }
 function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z), it = ED.sel;
   $('edbar').textContent = `x ${P.x.toFixed(0)}  z ${P.z.toFixed(0)}  ${y.toFixed(0)} m up  ·  speed ${Math.round(ED.speed)} m/s  ·  ${FPS.v} fps  ·  map from ${!BAKED ? 'the rules' : BAKED.draft ? 'your draft' : 'the saved file'}`;
-  ED.mark.visible = !!it && !it.dead; ED.gz.visible = ED.mark.visible && ED.can && !it.ro;
+  edLandTick(dt); ED.mark.visible = !!it && !it.dead; ED.gz.visible = ED.mark.visible && ED.can && !it.ro && ED.mode !== 'land';
   if (ED.mark.visible) { const d = it.doc, gy = edY(it), dist = Math.max(1, camera.position.distanceTo(tmp.a.set(d.x, gy, d.z))); ED.mark.position.set(d.x, gy + 300, d.z); ED.mark.scale.x = ED.mark.scale.z = Math.max(.6, dist / 420);
     ED.gz.position.set(d.x, gy, d.z); ED.gz.scale.setScalar(dist * .13); ED.gz.rotation.y = ED.mode === 'turn' ? (d.rot || 0) : 0;
     for (const m of ED.gz.children) { const u = m.userData; m.visible = u.mode === ED.mode && (u.h !== 'y' || (it.K.y && d.y != null)) && (u.mode !== 'turn' || (it.K.rot && d.rot != null)) && (u.mode !== 'size' || !!it.K.sc); m.material.color.set(ED.drag && ED.drag.h === u.h ? 0xffffff : u.col); } } }
 function edKey(e) { const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ''); if (typing) return; keys[e.code] = true; if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); if (ED.rmb) return;   /* while flying, the letters fly */
   const c = e.ctrlKey || e.metaKey;
   if (c && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? edRedo() : edUndo(); } if (c && e.code === 'KeyY') { e.preventDefault(); return edRedo(); } if (c && e.code === 'KeyD') { e.preventDefault(); return edDup(); } if (c) return;
-  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
+  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
   if (e.code === 'End' && ED.sel && ED.sel.K.y) { const it = ED.sel; edEdit(it, () => { it.doc.y = edR4(groundAt(it.doc.x, it.doc.z)); }); } }
 /* stage 2, content: what each thing holds. A mast's song, a wall's poster, a house's video, a place's note (and the note's words).
    "Any" leaves it to the game, as before. A choice here is written on the thing in the map document and the game honours it. */
@@ -2973,9 +2985,37 @@ function edContent(it, t, can, B) { const d = it.doc, c = ED_C[it.list]; if (!c)
     const grow = () => { b.style.height = 'auto'; b.style.height = b.scrollHeight + 2 + 'px'; }, keep = () => edNoteEdit(J.id, { kind: k.value, t: ti.value, b: b.value }); b.addEventListener('input', grow); for (const e of [k, ti, b]) e.onchange = keep; setTimeout(grow, 0); }
   const r = document.createElement('div'); r.className = 'edb'; const u = document.createElement('u'); u.textContent = 'write a new note for here'; r.appendChild(u); box.appendChild(r);
   u.onclick = () => { const nid = 'n' + Date.now().toString(36); edNoteEdit(nid, { kind: 'Note', t: 'New note', b: '' }); edEdit(it, () => { d.noteId = nid; if (d.note === false) d.note = true; }); }; }
+/* stage 3, the ground. A round brush under the mouse: raise, lower, smooth, or level (pull the ground to the height where the stroke began).
+   Hold the left button to work; Shift turns raise into lower and back; [ and ] change the size. The ground, its shading, the grass's footing
+   and everything standing on it follow as you go. Trees, lake edges and where grass grows are put right by a rebuild.
+   A stroke is one undo step (ground undo is kept until the next rebuild; the reshaped ground itself is kept in the draft). */
+const LAND = { stroke: null, ring: null, hit: null, keepT: 0 };
+function edLandRefresh(i0, j0, i1, j1) { i0 = Math.max(0, i0); j0 = Math.max(0, j0); i1 = Math.min(SEG, i1); j1 = Math.min(SEG, j1); const d = hmapTex.image.data, f = THREE.DataUtils.toHalfFloat;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * N1 + i, hx = H[j * N1 + Math.max(i - 1, 0)] - H[j * N1 + Math.min(i + 1, SEG)], hz = H[Math.max(j - 1, 0) * N1 + i] - H[Math.min(j + 1, SEG) * N1 + i], l = Math.hypot(hx, 2 * CELL, hz);
+    NRM[k * 3] = hx / l; NRM[k * 3 + 1] = 2 * CELL / l; NRM[k * 3 + 2] = hz / l; d[k * 4] = f(H[k]); d[k * 4 + 2] = f(NRM[k * 3]); d[k * 4 + 3] = f(NRM[k * 3 + 2]); }
+  hmapTex.needsUpdate = true; const CH = 16, CS = SEG / CH, n = CS + 1;
+  for (let cj = Math.max(0, Math.floor((j0 - 1) / CS)); cj <= Math.min(CH - 1, Math.floor(j1 / CS)); cj++) for (let ci = Math.max(0, Math.floor((i0 - 1) / CS)); ci <= Math.min(CH - 1, Math.floor(i1 / CS)); ci++) { const g = terrainLod[cj * CH + ci].near.geometry, P = g.attributes.position, Nn = g.attributes.normal;
+    for (let j = Math.max(0, j0 - cj * CS); j <= Math.min(CS, j1 - cj * CS); j++) for (let i = Math.max(0, i0 - ci * CS); i <= Math.min(CS, i1 - ci * CS); i++) { const k = j * n + i, q = (cj * CS + j) * N1 + ci * CS + i; P.array[k * 3 + 1] = H[q]; Nn.array[k * 3] = NRM[q * 3]; Nn.array[k * 3 + 1] = NRM[q * 3 + 1]; Nn.array[k * 3 + 2] = NRM[q * 3 + 2]; }
+    P.needsUpdate = Nn.needsUpdate = true; } }
+function edLandApply(x, z, dt, flip) { const ST = LAND.stroke, R = ED.bsize, s = ED.bstr, n = Math.ceil(R / CELL), ci = Math.round((x + W / 2) / CELL), cj = Math.round((z + W / 2) / CELL), i0 = Math.max(2, ci - n), i1 = Math.min(SEG - 2, ci + n), j0 = Math.max(2, cj - n), j1 = Math.min(SEG - 2, cj + n); if (i0 > i1 || j0 > j1) return;
+  let kind = ED.brush; if (flip && kind === 'raise') kind = 'lower'; else if (flip && kind === 'lower') kind = 'raise';
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(-W / 2 + i * CELL - x, -W / 2 + j * CELL - z) / R; if (d >= 1) continue; const w = .5 + .5 * Math.cos(Math.PI * d), k = j * N1 + i;
+    if (kind === 'raise') H[k] += s * 10 * w * dt; else if (kind === 'lower') H[k] -= s * 10 * w * dt; else if (kind === 'level') H[k] = lerp(H[k], ST.level, 1 - Math.exp(-s * 6 * w * dt));
+    else H[k] = lerp(H[k], (H[k - 1] + H[k + 1] + H[k - N1] + H[k + N1] + (H[k - N1 - 1] + H[k - N1 + 1] + H[k + N1 - 1] + H[k + N1 + 1]) * .7) / 6.8, 1 - Math.exp(-s * 10 * w * dt)); }
+  ST.i0 = Math.min(ST.i0, i0); ST.i1 = Math.max(ST.i1, i1); ST.j0 = Math.min(ST.j0, j0); ST.j1 = Math.max(ST.j1, j1); edLandRefresh(i0 - 1, j0 - 1, i1 + 1, j1 + 1); for (const it of ED.items) if (!it.dead && !it.ro && Math.abs(it.doc.x - x) < R + 8 && Math.abs(it.doc.z - z) < R + 8) edLandSeat(it, ST); }
+function edLandSeat(it, ST) { const d = it.doc; if (!ST.objs.has(it)) ST.objs.set(it, { a: edSnap(d), lift: d.y != null ? d.y - sample(ST.before, d.x, d.z) : 0 }); if (it.K.y && d.y != null) d.y = edR4(groundAt(d.x, d.z) + ST.objs.get(it).lift); edShow(it); }   /* what stands on the ground rides it */
+const edLandCut = (arr, b) => { const w = b.i1 - b.i0 + 1, o = new Float32Array(w * (b.j1 - b.j0 + 1)); for (let j = b.j0; j <= b.j1; j++) o.set(arr.subarray(j * N1 + b.i0, j * N1 + b.i1 + 1), (j - b.j0) * w); return o; };
+function edLandPaste(o, b) { const w = b.i1 - b.i0 + 1; for (let j = b.j0; j <= b.j1; j++) H.set(o.subarray((j - b.j0) * w, (j - b.j0 + 1) * w), j * N1 + b.i0); edLandRefresh(b.i0 - 1, b.j0 - 1, b.i1 + 1, b.j1 + 1); }
+function edLandEnd() { const ST = LAND.stroke; LAND.stroke = null; if (!ST || ST.i1 < ST.i0) return; const b = { i0: ST.i0, i1: ST.i1, j0: ST.j0, j1: ST.j1 }, objs = [...ST.objs].map(([it, o]) => ({ u: it.doc.uid, a: o.a, b: edSnap(it.doc) }));
+  for (const c of terrainLod) c.near.geometry.computeBoundingSphere(); ED.undo.push({ t: 'land', box: b, a: edLandCut(ST.before, b), b: edLandCut(H, b), objs }); ED.redo.length = 0; ED.land = true; edChanged(); clearTimeout(LAND.keepT); LAND.keepT = setTimeout(edLandKeep, 2500); }
+async function edLandKeep() { clearTimeout(LAND.keepT); if (!ED.land || !ED.can) return; if (LAND.busy) { LAND.again = true; return LAND.busy; }
+  LAND.busy = (async () => { try { const o = await bakeMap(); await edKV('land', o.dat); LAND.miss = 0; } catch (e) { if ((LAND.miss = (LAND.miss || 0) + 1) < 3) LAND.again = true; else { ED.fail = true; edNote(); } } })(); await LAND.busy; LAND.busy = null; if (LAND.again) { LAND.again = false; LAND.keepT = setTimeout(edLandKeep, 1500); } }   /* the reshaped ground goes in the draft too (it is too big for the ordinary store, so it has its own) */
+function edLandTick(dt) { const on = ED.mode === 'land' && ED.can && ED.me && ED.me.target === gl && !ED.rmb; LAND.hit = on ? edGround(edAim(ED.me)) : null; if (!LAND.ring) { LAND.ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffb454, depthTest: false, transparent: true, fog: false })); LAND.ring.renderOrder = 998; LAND.ring.frustumCulled = false; scene.add(LAND.ring); }
+  LAND.ring.visible = !!LAND.hit; if (!LAND.hit) return; const p = LAND.hit.p; if (LAND.stroke) edLandApply(p.x, p.z, dt, keys.ShiftLeft || keys.ShiftRight);
+  const a = LAND.ring.geometry.attributes.position; for (let i = 0; i < 72; i++) { const t = i / 72 * 6.2832, x = p.x + Math.cos(t) * ED.bsize, z = p.z + Math.sin(t) * ED.bsize; a.setXYZ(i, x, groundAt(x, z) + .4, z); } a.needsUpdate = true; }
 /* saving straight into the beacon folder (Chrome and Edge can; the folder is asked for once and remembered) */
-const edKV = (k, v) => new Promise((res, rej) => { setTimeout(() => rej(new Error('slow')), 1500); const r = indexedDB.open('beacon-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error);
-  r.onsuccess = () => { try { const st = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), q = v === undefined ? st.get(k) : st.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }; });
+function edKV(k, v) { return new Promise((res, rej) => { setTimeout(() => rej(new Error('slow')), 4000); const r = indexedDB.open('beacon-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => rej(r.error);
+  r.onsuccess = () => { try { const st = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), q = v === undefined ? st.get(k) : st.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }; }) }
 async function edFolder(ask) { if (!window.showDirectoryPicker) return null; let h = null; try { h = await edKV('dir'); } catch (e) {} if (!h || ask) { h = await window.showDirectoryPicker({ id: 'beacon', mode: 'readwrite' }); try { await edKV('dir', h); } catch (e) {} }
   if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return null; return h; }
 async function edSave(ask) { edKeep(); const o = await bakeMap(), at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); let h = null;
@@ -2988,7 +3028,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   S.yaw = 0; S.pitch = -.35; S.fly = { pos: V3(START.x, groundAt(START.x, START.z) + 60, START.z + 150) };
   ED.mark = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 600, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: .5, depthTest: false, fog: false })); ED.mark.visible = false; ED.mark.renderOrder = 999; scene.add(ED.mark); ED.gz = edGizmoMake();
   const live = { masts: sites, posters: POSTERS, houses: HOUSES, landmarks: LANDMARKS, minors: MINORS, nests: NESTS, signals: SIGNALS }; for (const l in live) MAPDOC[l].forEach((d, i) => edMake(l, d, live[l][i])); if (MAPDOC.town) edMake('town', MAPDOC.town, TOWN);
-  if (BAKED && BAKED.draft) { ED.undo = BAKED.draft.undo || []; ED.redo = BAKED.draft.redo || []; ED.n = BAKED.draft.n || 0; }
+  if (BAKED && BAKED.draft) { ED.undo = BAKED.draft.undo || []; ED.redo = BAKED.draft.redo || []; ED.n = BAKED.draft.n || 0; ED.land = !!BAKED.draft.land; }
   try { const v = JSON.parse(sessionStorage.getItem('beacon.edview') || 'null'); if (v) { S.fly.pos.set(...v.p); S.yaw = v.yaw; S.pitch = v.pitch; ED.speed = v.speed || 60; ED.open = v.open || {}; ED.mode = v.mode || 'move'; ED.sel = ED.byU[v.sel] || null; } } catch (e) {}
   $('edver').textContent = 'v' + VERSION; $('ed' + (BAKED ? 'baked' : 'rules')).classList.add('on'); edDraw(); edDetails(); edNote();
   const box = $('ed'); for (const ev of ['keydown', 'keyup', 'wheel', 'pointerdown', 'mousedown']) box.addEventListener(ev, e => e.stopPropagation()); $('edq').addEventListener('input', edDraw);
@@ -2998,14 +3038,18 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) ED.rmb = false; });
   addEventListener('mousemove', e => { if (ED.rmb && document.pointerLockElement !== gl) { S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.5, 1.5); } });   /* if the browser will not hide the mouse, looking still works */
   gl.addEventListener('wheel', e => { e.preventDefault(); const up = e.deltaY < 0; if (ED.rmb) ED.speed = clamp(ED.speed * (up ? 1.25 : .8), 4, 800); else { ED.glide = null; ED.dolly += (up ? 1 : -1) * Math.max(6, (S.fly.pos.y - groundAt(S.fly.pos.x, S.fly.pos.z)) * .18); } }, { passive: false });
-  addEventListener('pagehide', () => { edKeep(); edView(); });
+  addEventListener('pagehide', () => { edKeep(); edView(); if (ED.land) edLandKeep(); });
   const go = (id, f) => $(id).addEventListener('click', f), url = (set, drop = []) => { const u = new URL(location.href); for (const k of drop) u.searchParams.delete(k); for (const k in set) u.searchParams.set(k, set[k]); return u.pathname + u.search.replace(/=(&|$)/g, '$1'); };
   go('edbaked', () => { try { localStorage.removeItem('beacon.map'); } catch (e) {} location.href = url({}, ['map']); }); go('edrules', () => { location.href = url({ map: 'rules' }); });
   go('edtopv', () => { const P = S.fly.pos; S.yaw = 0; S.pitch = -1.5; ED.glide = { to: V3(P.x * .25, 3300, P.z * .25 + 150), t: 0 }; }); go('edgate', () => edGo(START.x, START.z, 160, -.35));
-  go('edplay', () => { edKeep(); const P = S.fly.pos; window.open(url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']), '_blank'); });
-  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); go('edundo', edUndo); go('edredo', edRedo);
-  go('edadd', () => { if (!ED.can) return; ED.adding = !ED.adding; $('edq').value = ''; edDraw(); edNote(); }); go('edrebuild', () => { edKeep(); edView(); location.reload(); });
-  go('eddiscard', () => { if (!ED.n) return; if (ED.sure) { try { localStorage.removeItem('beacon.mapdraft'); } catch (e) {} ED.n = 0; edView(); location.reload(); } else { ED.sure = true; $('eddiscard').textContent = 'click again to throw them away'; setTimeout(() => { ED.sure = false; $('eddiscard').textContent = 'discard changes'; }, 3000); } });
+  go('edplay', async () => { edKeep(); const tab = window.open('', '_blank'); await edLandKeep(); const P = S.fly.pos; if (tab) { tab.location.href = url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']); return; } window.open(url({ demo: '', draft: '', x: P.x.toFixed(0), z: P.z.toFixed(0), yaw: S.yaw.toFixed(2) }, ['edit']), '_blank'); });
+  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { ED.mode = 'land'; ED.brush = m; edNote(); }); go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
+  $('edbs').addEventListener('input', () => { ED.bsize = +$('edbs').value; edNote(); }); $('edbk').addEventListener('input', () => { ED.bstr = $('edbk').value / 10; edNote(); });
+  { const bar = $('edsplit'), det = $('eddet'), set = h => { h = clamp(h, 70, Math.max(70, $('ed').clientHeight - $('edtop').offsetHeight - 170)); det.style.flexBasis = h + 'px'; return h; }; let h0 = 0, y0 = 0, h = 0; try { h = +localStorage.getItem('beacon.edsplit') || 0; } catch (e) {} set(h || innerHeight * .34);   /* the bar between the list and the details drags up and down, and is remembered */
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); h0 = det.offsetHeight; y0 = e.clientY; e.preventDefault(); }); bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) h = set(h0 + y0 - e.clientY); }); bar.addEventListener('pointerup', e => { bar.releasePointerCapture(e.pointerId); try { localStorage.setItem('beacon.edsplit', h); } catch (er) {} }); }
+  go('edundo', edUndo); go('edredo', edRedo);
+  go('edadd', () => { if (!ED.can) return; ED.adding = !ED.adding; $('edq').value = ''; edDraw(); edNote(); }); go('edrebuild', async () => { edKeep(); edView(); $('edrebuild').textContent = 'rebuilding…'; await edLandKeep(); location.reload(); });
+  go('eddiscard', () => { if (!ED.n && !ED.land) return; if (ED.sure) { try { localStorage.removeItem('beacon.mapdraft'); } catch (e) {} ED.n = 0; ED.land = false; clearTimeout(LAND.keepT); edView(); edKV('land', 0).catch(() => {}).then(() => location.reload()); } else { ED.sure = true; $('eddiscard').textContent = 'click again to throw them away'; setTimeout(() => { ED.sure = false; $('eddiscard').textContent = 'discard changes'; }, 3000); } });
   go('edsave', () => edSave()); go('edfolder', () => edSave(true)); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
 function frame(now) {
   requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
@@ -3137,7 +3181,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__beacon = { VERSION, ED, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__beacon = { VERSION, ED, LAND, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
