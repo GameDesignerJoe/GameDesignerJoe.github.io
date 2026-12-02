@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.54.0 (1 Dec): matching the game to the postcard render, cycle one — gold only mutes greens now (built things keep their colours), peaks ride above the fog band, calmer grass, cleaner paint, softer cloud shadows, reference hour 16:30. Debug menu gained ±15m time steps and a freeze button (?tl=16.5 pins from the address bar). Still to match: MUSE-8 model, painterly trees, hand-drawn clouds. Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
+   "left": "v0.55.0 (1 Dec): look match cycle two — poster sky (peach owns the lower half), flat cut-out clouds, rose fog instead of brown, the meadow reads as one lit mass, flat blacktop, and a new poster MUSE-8 (cream faceted shell, big eye, orange marks) as the default drone (Debug > Drone has poster / classic / Blender). Before that: v0.52.0 (1 Dec): map editor stage 4. Country (biome) paint brush with a flat-colour overlay; play from here runs in the same tab (F2); Debug > Map > 'editor in menu + F2' puts a Map editor button on the pause menu and F2 in the game, both opening the editor where you stand. Next: Joe tries it; then stage 5 (road splines that cut the ground).",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3231,6 +3231,10 @@
     },
     {
      "t": "Look match cycle 1: vegetation-only gold, peaks above the fog, calm grass, clean paint, time freeze in Debug",
+     "on": "2026-12-01"
+    },
+    {
+     "t": "Look match cycle 2: poster sky and clouds, rose fog, mass grass, flat road, poster MUSE-8 as default",
      "on": "2026-12-01"
     }
    ],

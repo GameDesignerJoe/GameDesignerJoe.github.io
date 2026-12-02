@@ -28,7 +28,7 @@ export default {
   startHour: 9.5,
   weatherHoldSec: [70, 130],// how long each weather lasts before drifting on
   weather: {                // cover 0-1, fog density, rain 0-1, wind 0-1, fog layer height (m)
-    clear:    { cover: .40, fog: .0030, rain: 0, wind: .35, fogH: 150 },   // poster fog: the distance dissolves into the horizon band (was cover .28, fog .00105 / 260 before the Season look)
+    clear:    { cover: .40, fog: .0024, rain: 0, wind: .35, fogH: 150 },   // poster fog: the distance dissolves into the horizon band (was cover .28, fog .00105 / 260 before the Season look)
     overcast: { cover: .85, fog: .0020,  rain: 0, wind: .65, fogH: 200 },
     rain:     { cover: .97, fog: .0042,  rain: 1, wind: 1.0, fogH: 160 },
     fog:      { cover: .60, fog: .0150,  rain: 0, wind: .12, fogH: 38  },

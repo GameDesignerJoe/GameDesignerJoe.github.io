@@ -279,7 +279,7 @@
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
-    <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
+    <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -310,7 +310,7 @@ catch (err) { console.warn('The Kiss model failed to load; using the block statu
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.54.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.55.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -500,7 +500,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'classic' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'poster' }, SAVE.opt);   // the settings menu
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -961,7 +961,8 @@ const ATMOS = /* glsl */`
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
     f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
-    return mix(c,mix(uFogCol,uFogSun,s*.7),f);
+    vec3 fcol=mix(uFogCol,uZenith,.35);                                // the fog itself leans rose-mauve, not brown: distance stays colourful
+    return mix(c,mix(fcol,uFogSun,s*.7),f);
   }
   vec2 hmapUV(vec2 xz){ return ((xz+uW*.5)/uW*uSeg+.5)/(uSeg+1.); }
   float canopy(vec2 xz){ float s=texture2D(uShade,hmapUV(xz)).r; return 1.-s*uShadeK*(.5+.5*smoothstep(.3,.7,texture2D(uNoise,(xz+uWindOff*1.5)*.09).r)); }   // dim under trees, with moving chinks of light
@@ -979,9 +980,9 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
     float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
     void main(){
       vec3 d=normalize(vD); float h=max(d.y,0.);
-      vec3 col=mix(uFogCol,uZenith,pow(h,.5));
+      vec3 col=mix(uFogCol,uZenith,smoothstep(.10,.62,h));             // poster sky: the warm horizon colour owns the lower half, purple only up top
       float sd=max(dot(d,uTrueSun),0.);
-      col+=mix(uFogSun,uFogCol,.3)*pow(sd,5.)*.22*(1.-h);
+      col+=mix(uFogSun,uFogCol,.25)*pow(sd,3.)*.4*(1.-h*.7);           // a wide warm wash on the sunward side
       vec3 cell=floor(d*260.); float st=step(.9972,hash(cell))*smoothstep(.5,.1,length(fract(d*260.)-.5));
       col+=uStars*st*smoothstep(.02,.25,d.y)*(.6+.4*sin(uTime*2.+cell.x));
       col+=uGlow*(pow(sd,420.)*2.6+pow(sd,60.)*.7+pow(sd,9.)*.14);   // the poster sun: a fat soft ball with a wide halo, not a pinprick
@@ -990,10 +991,10 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 20), new THREE.Sh
         vec2 uv=d.xz/(d.y+.09)*.045-uWindOff*.004;
         float n=texture2D(uNoise,uv).r*.58+texture2D(uNoise,uv*2.9+.37).g*.3+texture2D(uNoise,uv*7.3).r*.12;
         float th=mix(.78,.22,uCover);
-        float cl=smoothstep(th,th+.3,n)*smoothstep(0.,.14,d.y);
-        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.1,th+.55,n));
-        cc+=uGlow*pow(sd,14.)*.28*(1.-cl*.5);
-        col=mix(col,cc,cl*.94);
+        float cl=smoothstep(th+.10,th+.15,n)*smoothstep(0.,.14,d.y);   // poster clouds: flat cut-out shapes with a clean edge, no wisps
+        vec3 cc=mix(uCloudLit,uCloudDark,smoothstep(th+.32,th+.37,n)); // two tones only: a cream lit face and a shaded base
+        cc+=uGlow*pow(sd,14.)*.3;
+        col=mix(col,cc,cl*.9);
       }
       gl_FragColor=vec4(col,1.);
     }` }));
@@ -1017,7 +1018,7 @@ const terrainLod = [];
         vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*(.75+.45*n3);
         float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
         vec3 alb=mix(dirt,grass,g);
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.105,.11,.125),smoothstep(.5,.78,bio.a))*(.88+.28*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.08));   // paved paths: blacktop with a pale concrete edge
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.5,.78,bio.a))*(.96+.08*n3),smoothstep(.25,.5,bio.a+(n1-.5)*.04));   // paved paths: flat poster blacktop with a pale concrete edge
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*(.8+.3*n3),1.-smoothstep(.2,1.7,vWp.y+n1*.8));
@@ -1296,13 +1297,13 @@ function grassLayer(count, flower, far) {
         wp.xz+=(uWindDir*bend+dir*.12)*y*y*ht*.85;
         float dry=smoothstep(.5,.8,texture2D(uNoise,xz*.0017).r+uDry);
         float n2=texture2D(uNoise,xz*.0041).g;
-        vec3 base=mix(vec3(.06,.15,.03),vec3(.14,.22,.05),n2);
-        vec3 tip=mix(vec3(.26,.42,.09),vec3(.52,.57,.18),n2*.6+aRnd.z*.4);
-        tip=mix(tip,vec3(.66,.58,.27),dry*.7); base=mix(base,vec3(.30,.27,.10),dry*.6);
-        vec3 alb=mix(base,tip,y*y*.7+y*.3)*(.93+.14*aRnd.z)*mix(.74,1.,y)*mix(1.,.8,uWet);   // gentle per-blade variation so the meadow reads as one mass, not static
+        vec3 tip=mix(vec3(.30,.44,.11),vec3(.44,.51,.17),n2*.6+aRnd.z*.2);
+        tip=mix(tip,vec3(.60,.54,.26),dry*.7);
+        vec3 base=tip*.78;                                                       // the meadow is one lit mass: blades differ by silhouette, not by light
+        vec3 alb=mix(base,tip,y)*(.97+.06*aRnd.z)*mix(1.,.8,uWet);
         vec3 c=lit(alb,N,wp,.55);
         vec3 V=normalize(wp-cameraPosition);
-        c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.9*cloudShade(xz);       // light through the blades
+        c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.35*cloudShade(xz);      // light through the blades, kept gentle
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
         c*=goldify(texture2D(uBio,hmapUV(xz)).rgb)*2.*canopy(xz);   // the biome tint lands after lit(), so it needs the gold treatment too or the grass stays bright green
         c=discoPaint(pingPaint(c,xz),xz);
@@ -1368,6 +1369,32 @@ const glowMats = [];
     for (let i = 0; i < 3; i++) { const m = add(new THREE.BoxGeometry(.035, .012, .1), orange); m.position.setFromSphericalCoords(.503, .62, Math.PI + sx * (.55 + i * .11)); m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); } }
   add(new THREE.BoxGeometry(.16, .05, .1), dark, 0, .485, -.02);
 }
+// the poster drone: MUSE-8 rebuilt flat and graphic to match the Season look — cream faceted shell, one big eye, orange wayfinding marks (Debug > Drone; the default)
+const dronePoster = new THREE.Group(); drone.add(dronePoster);
+{
+  const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); dronePoster.add(m); return m; };
+  const shell = propMat({ col: [.95, .89, .78], spec: .12, self: 1 }), dark = propMat({ col: [.14, .14, .16], self: 1 });
+  const navy = propMat({ col: [.04, .07, .13], spec: 1.1, self: 1 }), orange = propMat({ col: [1, .5, .08], self: 1 });
+  const glowP = () => { const m = propMat({ col: [0, 0, 0], emis: [.3, .8, 1.4], self: 1 }); glowMats.push(m); return m; };
+  const ball = new THREE.IcosahedronGeometry(.5, 2); ball.computeVertexNormals();   // flat facets, like everything else in the world
+  add(ball, shell);
+  const seam = new THREE.TorusGeometry(.502, .008, 5, 48);
+  add(seam, dark, 0, 0, 0, 0, Math.PI / 2); add(seam, dark, 0, 0, 0, Math.PI / 2 - .55); add(seam, dark, 0, 0, 0, Math.PI / 2 + .55);
+  // the eye: a big dark bezel, deep glass, a full glowing ring
+  add(new THREE.CylinderGeometry(.27, .3, .1, 24), dark, 0, 0, -.42, Math.PI / 2);
+  add(new THREE.SphereGeometry(.23, 20, 12), navy, 0, 0, -.33);
+  add(new THREE.TorusGeometry(.305, .016, 6, 36), glowP(), 0, 0, -.43);
+  // orange wayfinding: a triangle over the eye, ticks on the sides and back
+  add(new THREE.ConeGeometry(.055, .09, 3), orange, 0, .36, -.345, -2.2, 0, 0);
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const m = add(new THREE.BoxGeometry(.03, .013, .085), orange); m.position.setFromSphericalCoords(.505, .62, Math.PI + sx * (.5 + i * .12)); m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); }
+  for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.045, .013, .02), orange, -.1 + i * .1, .3, .39, -.65);
+  // vents and the back plate
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.02, .018, .12), dark, .49 * sx, .1 - i * .055, .1, 0, 0, sx * .2);
+  add(new THREE.CylinderGeometry(.16, .18, .05, 20), dark, 0, 0, .47, Math.PI / 2);
+  add(new THREE.TorusGeometry(.24, .014, 6, 28, 2.2), glowP(), 0, 0, .44, 0, 0, .45);
+  // the blue strips low on the hull
+  for (const sx of [-1, 1]) add(new THREE.TorusGeometry(.5, .014, 5, 12, .5), glowP(), 0, -.04, 0, Math.PI / 2 + .3 * sx, 0, sx > 0 ? -.25 : Math.PI - .25);
+}
 /* ---------- atmosphere, part three: motes. Specks of pollen and dust that hang in the air round the camera and drift with the wind. They catch the sun ---------- */
 const MOTES = (() => { if (!(CONFIG.moteCount > 0)) return null; const n = TOUCH ? Math.round(CONFIG.moteCount * .6) : CONFIG.moteCount, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random();
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -1424,10 +1451,13 @@ async function loadMuse() { if (museState) return; museState = 'loading'; refres
     droneMuse = g; drone.add(g); museState = 'ready'; }
   catch (err) { console.warn('MUSE-8 model failed to load', err); museState = 'failed'; OPT.drone = 'classic'; persist(); }
   refreshDrone(); }
-function refreshDrone() { const want = OPT.drone === 'muse8'; if (want && !museState) return loadMuse();
-  const on = want && !!droneMuse; droneClassic.visible = !on; if (droneMuse) droneMuse.visible = on;
+function refreshDrone() { const k = OPT.drone === 'classic' || OPT.drone === 'muse8' ? OPT.drone : 'poster';   // poster is the default
+  if (k === 'muse8' && !museState) return loadMuse();
+  const on = k === 'muse8' && !!droneMuse; if (droneMuse) droneMuse.visible = on;
+  dronePoster.visible = k === 'poster'; droneClassic.visible = k === 'classic' || (k === 'muse8' && !on);
   eyeGlow.position.set(0, on ? .1 : 0, on ? -.55 : -.5);   // the Blender eye sits a little higher
-  for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === (on ? 'muse8' : 'classic'));
+  const shown = on ? 'muse8' : k === 'poster' ? 'poster' : 'classic';
+  for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === shown);
   $('droneinfo').textContent = museState === 'loading' ? 'loading…' : museState === 'failed' ? "couldn't load the model" : ''; }
 
 /* =====================================================================
