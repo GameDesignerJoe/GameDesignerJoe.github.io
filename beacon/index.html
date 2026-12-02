@@ -340,7 +340,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.64.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.64.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -3352,11 +3352,11 @@ function frame(now) {
     // ~16 ms whatever the view really costs. So draw the same view twice more into a buffer the screen never shows - no waiting
     // there - and time that. This is the number the survey reports; the screen's cap hides headroom, this measures it
     const sz = renderer.getDrawingBufferSize(SV.v2 || (SV.v2 = new THREE.Vector2()));
-    if (!SV.rt || SV.rt.width !== sz.x || SV.rt.height !== sz.y) { if (SV.rt) SV.rt.dispose(); SV.rt = new THREE.WebGLRenderTarget(sz.x, sz.y); }
+    if (!SV.rt || SV.rt.width !== sz.x || SV.rt.height !== sz.y) { if (SV.rt) SV.rt.dispose(); SV.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4 }); }   // samples: 4 so the buffer is smoothed like the screen is - without it the survey reads cheaper than the player pays
     renderer.setRenderTarget(SV.rt); const dT = performance.now();
     renderer.render(scene, camera); renderer.render(scene, camera);
-    renderer.readRenderTargetPixels(SV.rt, 0, 0, 1, 1, SV.px); SV.draw = (performance.now() - dT) / 2;
-    renderer.setRenderTarget(null); SV.tick++; }
+    renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);   // one pixel off the main buffer: makes the graphics card finish EVERYTHING queued, the two test draws included, before the clock stops
+    SV.draw = (performance.now() - dT) / 2; SV.tick++; }
 }
 requestAnimationFrame(frame);
 
