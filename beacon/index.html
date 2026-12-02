@@ -340,7 +340,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.67.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.67.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -3075,12 +3075,13 @@ function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG
 // one place decides how many blades draw and how wide they are: quality (fewer blades, each a little wider, so the
 // field looks as full) × the Blade density slider × reach² — growing the patch keeps the blades per square metre,
 // instead of spreading the same blades thinner, up to the 6× buffer headroom allocated above.
-const REACH0 = LOOK.bladeReach || 1;   // the tuning file's reach: what "density 1" looks like
+const REACH0 = 1;   // density is ABSOLUTE: 1 = the stock blade budget at patch size 1, whatever tuning ships. (It used to anchor to the tuning file's reach, which silently rescaled every copied recipe when the default moved)
 function grassCounts() { const g = QUAL.g ?? 1, k2 = LOOK.bladeDensity * Math.pow(LOOK.bladeReach / REACH0, 2);
   for (const k in LAYERS) { const m = LAYERS[k], gq = k === 'flowers' ? 1 : g;
     m.geometry.instanceCount = Math.max(1, Math.min(m.geometry.userData.alloc, Math.round(m.userData.count * gq * k2))); }
   grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g);
   grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g) * Math.max(.7, Math.min(1, LOOK.bladeReach)); }
+grassCounts();   // apply tuning.js's density and reach from the first frame (nothing else calls this until quality changes or a slider moves)
 function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
   QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;

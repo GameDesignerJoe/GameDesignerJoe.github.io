@@ -100,11 +100,11 @@ export default {
     horShift: .22,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
-    bladeReach: 2.5,        // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
-    bladeDensity: 1,        // blades per square metre, relative to the look at the reach above (up to 6; raising reach keeps density by drawing more blades until the 6x budget runs out)
+    bladeReach: 1.08,       // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
+    bladeDensity: .82,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
     bladeBlend: 0,          // how softly the blades hand over to flat ground: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
-    gDetail: .28,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
-    nearDark: .42,          // the key art's darker ring of meadow right around the camera (0 off - 1 strong)
+    gDetail: .10,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
+    nearDark: .78,          // the key art's darker ring of meadow right around the camera (0 off - 1 strong)
     farFlat: .62,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
