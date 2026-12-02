@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -3122,7 +3122,7 @@
       "stage": 1,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "v0.59.4 (2 Dec): first frame-survey-led perf pass, on the ground shader - slow-changing noise (cloud shadow, mist, dryness, colour patchiness) now read once per terrain corner instead of at every pixel, and the sub-metre speckle cut (the poster look wants flat washes anyway). Survey said fill is 46% of the frame and ground 4.8 ms; re-run it to confirm the gain. Grass (8.1 ms) is the next target.",
+      "left": "v0.60.0 (2 Dec): poster-style MUSE-8 rebuilt in Blender from the turnaround sheet (13.3k tris, modeled panel seams, emissive strips) checked in as assets/muse8_test.glb; it's the Debug > Drone 'MUSE-8 (Blender)' option and now the default for everyone (one-time save bump; poster drone stands in while the GLB loads). Built headless in Claude's cloud Blender - the PC's Blender MCP and CLI runner both still hang. Also v0.59.4 (2 Dec): first frame-survey-led perf pass, on the ground shader - slow-changing noise read once per terrain corner instead of at every pixel, sub-metre speckle cut. Survey said fill is 46% of the frame and ground 4.8 ms; re-run it to confirm the gain. Grass (8.1 ms) is the next target.",
       "love": "",
       "star": false,
       "hidden": false,

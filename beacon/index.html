@@ -312,7 +312,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.59.4';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.60.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, tri: 0, calls: 0, px: new Uint8Array(4), res: null };   // the frame survey's state (the survey itself is at the bottom)
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -502,7 +502,8 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'poster' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, drone: 'muse8' }, SAVE.opt);   // the settings menu
+if (OPT.droneV !== 2) { OPT.droneV = 2; OPT.drone = 'muse8'; }   // the Blender-built MUSE-8 became the default; one-time bump for saves from before it
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- seeded random + noise ---------- */
@@ -1497,7 +1498,7 @@ for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xf
   const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; o.renderOrder = 6; m.cone = o;   // drawn after the water, or the river paints over them
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
-// debug: MUSE-8 built in Blender (assets/muse8_test.glb), the first Blender-to-web test. Loaded only when picked.
+// MUSE-8 built in Blender (assets/muse8_test.glb) in the game's poster style — the hero model, and the default. Loaded on demand.
 // Its materials are rebuilt as propMats so it takes the fog and sun like everything else; the glowing parts join glowMats,
 // so they take the song's colours and flash red on a steep slope just like the built-in drone's lights.
 let droneMuse = null, museState = '';
@@ -1507,16 +1508,15 @@ async function loadMuse() { if (museState) return; museState = 'loading'; refres
     g.traverse(o => { if (!o.isMesh) return; const s = o.material, e = s.emissive, glows = e && (e.r + e.g + e.b) * (s.emissiveIntensity || 1) > .1;
       if (glows) { const m = propMat({ col: [0, 0, 0], emis: [.25, .7, 1.3], self: 1 }); glowMats.push(m); o.material = m; }
       else o.material = propMat({ col: [s.color.r, s.color.g, s.color.b], spec: .3 + (s.metalness || 0) * .6, self: 1 }); });
-    g.scale.setScalar(.5); g.rotation.y = Math.PI;   // Blender body is radius 1, ours is .5; the GLB faces +z, he faces -z
+    g.rotation.y = Math.PI;   // the GLB faces +z, he faces -z; this Blender body is already radius .5, so no rescale
     droneMuse = g; drone.add(g); museState = 'ready'; }
   catch (err) { console.warn('MUSE-8 model failed to load', err); museState = 'failed'; OPT.drone = 'classic'; persist(); }
   refreshDrone(); }
-function refreshDrone() { const k = OPT.drone === 'classic' || OPT.drone === 'muse8' ? OPT.drone : 'poster';   // poster is the default
+function refreshDrone() { const k = OPT.drone === 'classic' || OPT.drone === 'poster' ? OPT.drone : 'muse8';   // the Blender MUSE-8 is the default
   if (k === 'muse8' && !museState) return loadMuse();
   const on = k === 'muse8' && !!droneMuse; if (droneMuse) droneMuse.visible = on;
-  dronePoster.visible = k === 'poster'; droneClassic.visible = k === 'classic' || (k === 'muse8' && !on);
-  eyeGlow.position.set(0, on ? .1 : 0, on ? -.55 : -.5);   // the Blender eye sits a little higher
-  const shown = on ? 'muse8' : k === 'poster' ? 'poster' : 'classic';
+  dronePoster.visible = k === 'poster' || (k === 'muse8' && !on); droneClassic.visible = k === 'classic';   // the poster drone stands in while the GLB loads
+  const shown = on ? 'muse8' : k === 'classic' ? 'classic' : 'poster';
   for (const u of $('dronerow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.drone === shown);
   $('droneinfo').textContent = museState === 'loading' ? 'loading…' : museState === 'failed' ? "couldn't load the model" : ''; }
 
