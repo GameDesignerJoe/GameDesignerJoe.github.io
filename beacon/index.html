@@ -364,7 +364,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.91.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.91.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -3039,7 +3039,7 @@ wornBuild();
 const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
 const stkViewOn = () => $('media').style.display === 'flex' && mediaTab === 'stickers';
 function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
-  drone.rotation.set(0, 0, 0); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch); c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
+  drone.rotation.set(0, 0, 0); drone.position.set(S.pos.x, S.pos.y + 600, S.pos.z); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch);   /* held far up in clear air for his picture, so no ground, grass or wall is ever in the way; he is put back the moment the tab closes */ c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
 function stkRender() { const cv = $('stkview'), px = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320; if (cv.width !== px) cv.width = cv.height = px; stkCam();
   const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa);
   const s = Math.min(gl.width, gl.height); cv.getContext('2d').drawImage(gl, (gl.width - s) / 2, (gl.height - s) / 2, s, s, 0, 0, px, px); }
@@ -3863,7 +3863,7 @@ function frame(now) {
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
-  if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
+  if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env);
