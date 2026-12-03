@@ -347,7 +347,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.71.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.71.2';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -946,7 +946,7 @@ const U = {
   uNoise: { value: noiseTex }, uHmap: { value: hmapTex }, uBio: { value: bioTex }, uW: { value: W }, uSeg: { value: SEG }, uBlock: { value: 0 }, uClimb: { value: CONFIG.maxClimb }, uBioShow: { value: 0 }, uBioMap: { value: null },
   uDry: { value: WORLD.dry }, uDiscoA: { value: V3(1, 1, 1) }, uDiscoB: { value: V3(1, 1, 1) }, uDiscoS: { value: V3(1, 1, 0) }, uDiscoK: { value: 1 },   // show colours, and rainbow / spots / softness
   uDisco: { value: new THREE.Vector4(0, 0, 0, 0) }, uDiscoPos: { value: V3() },   // intensity / beat ring radius / beat / hue  +  x, z, clock
-  uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(1, .7, .28) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
+  uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(.2, .55, 1) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
@@ -2681,7 +2681,7 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1;
-  const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.55, .82, 1] : [1, .7, .28]; U.uPingCol.value.set(...pc); }   // amber: a song. pink: a poster. pale blue: the way home
+  const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.95, .98, 1] : [.2, .55, 1]; U.uPingCol.value.set(...pc); }   // MUSE blue: a song (it was amber, which vanished into the golden ground). pink: a poster. white: the way home
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
 function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
