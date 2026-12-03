@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.83.4';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.5';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2682,7 +2682,9 @@ hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
 refreshDrone();
 for (const u of $('drawrow').querySelectorAll('u')) hold(u, () => { SHOWN[u.dataset.k] = !SHOWN[u.dataset.k]; applyQuality(); refreshMenu(); });   // not saved: these are for measuring, and come back on at the next load
-for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +u.dataset.r; applyQuality(); refreshMenu(); });
+for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +u.dataset.r;
+  if (!SHOWN.res && !OPT.auto) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
+  applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
 // ---- update: a copy saved to the phone's Home Screen keeps showing its old page. This fetches the newest files past the cache and reloads onto them. ----
