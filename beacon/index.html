@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.83.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.4';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2547,7 +2547,7 @@ function fbWhere() { const P = S.pos; let near = '', nd = 400; const see = (x, z
   for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, l.type); for (const m of MINORS) see(m.x, m.z, m.type); see(START.x, START.z, 'arrival gate');
   return [`at x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)}${near ? ` (${Math.round(nd)} m from ${near})` : ''}`, `country: ${BIOK[clamp(Math.round((P.z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((P.x + W / 2) / (CELL * BG)), 0, BM - 1)]}`,
     Object.entries(PIPS).map(([k, v]) => { const [a, b] = v.n(); return `${k} ${a}/${b}`; }).join(' '), `hour ${S.hour.toFixed(1)} played ${Math.round(S.time / 60)} min${S.started ? '' : ' (title screen)'}${S.mg ? ' in mini-game ' + S.mg : ''}`,
-    `${innerWidth}x${innerHeight} ${innerWidth > innerHeight ? 'landscape' : 'portrait'} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · fps ${FPS.v}`].join(' | '); }
+    `${innerWidth}x${innerHeight} ${innerWidth > innerHeight ? 'landscape' : 'portrait'} ${TOUCH ? 'touch' : 'keyboard'} · ${sharpWord()} · fps ${FPS.v}`].join(' | '); }
 function fbSnap() { const cv = $('gl'); try { for (const [w, q] of [[320, .7], [280, .6], [240, .5], [200, .45], [160, .4]]) { const k = Math.min(1, w / Math.max(cv.width, cv.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cv.width * k)); c.height = Math.max(1, Math.round(cv.height * k));
       c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); const b = c.toDataURL('image/jpeg', q).split(',')[1] || ''; if (b.length <= 40000) return b; } } catch (e) {} return ''; }
 const fbSet = () => !!(FEEDBACK_FORM.action && FEEDBACK_FORM.fields.text);
@@ -2907,7 +2907,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     U.uPingCone.value.set(Math.sin(b), -Math.cos(b), Math.cos(w / 2 * Math.PI / 180)); } else U.uPingCone.value.set(0, 1, 2);
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
-    if (OPT.pos || S.fly) { el.innerHTML = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: <b style="color:${FPS.v >= 55 ? '#7fd46a' : FPS.v >= 30 ? '#ffb454' : '#ff5a49'}">${FPS.v}</b>`; } }   // green at 55+, amber in between, red under 30 - readable at a glance
+    if (OPT.pos || S.fly) { el.innerHTML = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · ${sharpWord()} · FPS: <b style="color:${FPS.v >= 55 ? '#7fd46a' : FPS.v >= 30 ? '#ffb454' : '#ff5a49'}">${FPS.v}</b>`; } }   // green at 55+, amber in between, red under 30 - readable at a glance
   pinMe();
   let onDeck = false; for (const D of DECKS) { if (D.dir) { D.t = clamp(D.t + D.dir * dt / CONFIG.liftSecs, 0, 1); D.pad.position.y = lerp(.12, 2.98, D.t); if (D.t === 0 || D.t === 1) { D.dir = 0; beep(D.t ? 880 : 440, .05, .2); } } if (D.onDeck(S.pos.x, S.pos.z) && S.pos.y > D.y1 - 1.5) onDeck = true; }
   trance(onDeck);
@@ -3236,6 +3236,7 @@ const FPS = { n: 0, t: 0, v: 0 };
    sits under the target it gives up some sharpness, then some grass, one notch at a time, and tries a notch back up once things are smooth. */
 const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, lod: true, res: 0 };
 const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, t0: 0 };
+function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : OPT.auto ? `sharpness auto, now ${Math.round(CONFIG.quality[QUAL.lvl][0] * 100)}%` : 'sharpness 100%, auto off'; }   // the one true state of the sharpness knobs, in the debug menu's own words
 function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
   const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   QUAL.g = g; for (const k in LAYERS) LAYERS[k].visible = SHOWN[k];
@@ -3737,7 +3738,7 @@ function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const 
 function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 'east', 'south', 'west'];
   const dv = R.views.map(q => q.draw ?? q.ms).sort((a, b) => a - b), pcd = f => dv[Math.min(dv.length - 1, Math.floor(f * dv.length))], worst = R.pts.slice().sort((a, b) => (b.draw ?? b.ms) - (a.draw ?? a.ms)).slice(0, 8), wview = p => p.v.reduce((a, b) => (b.draw ?? b.ms) > (a.draw ?? a.ms) ? b : a);
   const typ = pcd(.5), fps = ms => Math.round(1000 / ms), under = dv.filter(m => m > 16.7).length;
-  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`, '',
+  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · ${sharpWord()} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`, '',
     `FRAMES A SECOND this machine can draw (your screen shows at most 60):`,
     `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
     `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
