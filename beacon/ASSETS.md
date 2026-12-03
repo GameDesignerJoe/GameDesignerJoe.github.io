@@ -77,3 +77,10 @@ Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 3. Export `.glb`, check its triangle count and that it is matte (`metallicFactor 0`).
 4. Wire it in with a fallback to the stand-in if the file fails to load, like the gate.
 5. Check it in the game at `?tl=16.5` beside the key art, bump `VERSION`, and tick it off here.
+
+## Trying a model before it is wired in
+
+Any `.glb` can be dragged onto the map editor's view (`?edit`) to see it in the world at once, at any size, without
+touching code. It is drawn with the same prop material as everything else. That is the quick check for step 5 above;
+replacing a stand-in for good is still step 4.
+

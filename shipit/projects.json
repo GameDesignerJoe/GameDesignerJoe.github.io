@@ -3122,7 +3122,7 @@
    "stage": 1,
    "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
    "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-   "left": "v0.69.0 (2 Dec): map editor stage 5. Paths (blacktop, dirt tracks, trails) can be selected, bent by dragging points, drawn new, switched between blacktop and dirt, cut into the ground with a button, and deleted; the painted surface repaints itself. Next: Joe tries it; then stage 6 (asset library, Blender models). Before that: v0.68.0 (2 Dec, later): beacon/ASSETS.md is the Blender asset list - 21 models in build order (repeated scenery first, then repeated places, landmarks, service side last), each to LOOK.md's prop recipe; The Kiss flagged for a redo (baked crease shading breaks the no-baked-light rule). #1 the broadleaf tree is in the game: assets/broadleaf.glb + broadleaf_low.glb, built by tools/blender/broadleaf.py, loaded as instances (TREE_GLB / glbTree) with the in-code tree still built so the rnd() stream and the map don't move; ?oldtrees compares. Second pass after Joe's first look (arms-at-sides silhouet",
+   "left": "v0.70.0 (2 Dec): map editor stage 6. '+ add' opens a library with a picture of every placeable thing and its source (Claude / Blender / Handmade); a .glb dragged onto the view lands in the world as a model that can be moved, sized and saved (save copies it into beacon/assets). Next: Joe tries dropping a Blender model in; then stage 7 (push to Git, time of day, weather). Before that: v0.69.0 (2 Dec): map editor stage 5. Paths (blacktop, dirt tracks, trails) can be selected, bent by dragging points, drawn new, switched between blacktop and dirt, cut into the ground with a button, and deleted; the painted surface repaints itself. Next: Joe tries it; then stage 6 (asset library, Blender models). Before that: v0.68.0 (2 Dec, later): beacon/ASSETS.md is the Blender asset list - 21 models in build order (repeated scenery first, then repeated places, landmarks, service side last), ",
    "love": "",
    "star": false,
    "hidden": false,
@@ -3300,6 +3300,10 @@
     {
      "t": "Map editor stage 5: editable paths (bend, draw, surface, cut into the ground)",
      "on": "2026-12-02"
+    },
+    {
+     "t": "Map editor stage 6: asset library with thumbnails; drop in .glb models",
+     "on": "2026-12-02"
     }
    ],
    "docs": "beacon/README.md, beacon/LOOK.md",
@@ -3351,7 +3355,7 @@
      "done": false
     },
     {
-     "t": "Build the map editor in the game (?edit). Stages 0 to 5 done (map files, fly controls, objects, content, terrain, country paint, paths). Stages 6 and 7 to go: asset library, push to Git",
+     "t": "Build the map editor in the game (?edit). Stages 0 to 6 done (map files, fly controls, objects, content, terrain, country paint, paths, asset library). Stage 7 to go: push to Git, time of day, weather",
      "done": false
     },
     {

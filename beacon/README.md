@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.69.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.70.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1032,3 +1032,23 @@ Paved paths, dirt tracks and trails can now be bent, added and removed in the ed
   edit the line is redrawn through those points, which can shift the rest of it by a metre or two.
 - Signals, club walls and the pole lines to video houses do not follow a moved path. Move them by hand.
 - Also: the grass mask now follows the land brush live (grass leaves ground that has become too steep).
+
+## 0.70.0: map editor stage 6, the library (2 Dec)
+
+- **The library.** "+ add" in the editor now opens a picture of every kind of thing that can be put on the map, in groups
+  (collectibles, landmarks, small places, models), each with where it came from: Claude (built in code), Blender (a model
+  file) or Handmade. Click one and it is put down in the middle of the view. The search box narrows it. The pictures are
+  taken from the game itself, so they show what you will get. Nests and signals have no picture (they are part of one big
+  mesh).
+- **Bring in a model.** Drag a `.glb` file from a folder onto the view. It lands where it is dropped, joins the library under
+  Models, and can be moved, turned, sized, duplicated and deleted like anything else. Its details show the file, its
+  triangle count and how tall and wide it stands, and let you mark it Blender / Handmade / Claude and say whether he
+  bumps into it.
+- **Where the file goes.** A dropped model is kept in the browser so rebuild and "play from here" work at once. "Save"
+  copies it into `beacon/assets/` beside the map (when a folder has been chosen); otherwise copy the file there by hand.
+- **In the map file:** `props` (each placed model: file, position, facing, size, solid) and `assets` (name and source per
+  file). The game loads them through `propGeo()`: every mesh in the file is merged and drawn with the game's prop material,
+  coloured by vertex colours or each part's flat material colour. Textures are not used, which matches `LOOK.md`.
+- Limits: `.glb` only (Blender: File > Export > glTF 2.0, format "glTF Binary"). Collision is one circle. No animation.
+  This does not replace the built-in stand-ins (the Hall, the wheel and so on): swapping one of those for a model is
+  still wired in code, as the gate and The Kiss are.
