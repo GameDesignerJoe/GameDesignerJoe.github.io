@@ -510,6 +510,14 @@ with a yagi), a second, bigger dish on a stand, two cabinets, a cable drum and a
 upright (a lean would float the shack) and turns its door down its dirt spur, so the road arrives between the shack and the
 big dish; the shack, dish and cabinets are solid. The rnd() draws are unchanged. `?oldtrees` brings back the old mast.
 
+**0.79.0: the Blender club.** #8 on the asset list: `assets/club.glb` (1,216 tris), built by `tools/blender/club.py`. The broken
+wall is now a whole small venue: four cream walls and a flat roof with a green parapet, an open doorway under a green canopy
+and a salmon sign box, side windows, a warm inside about 10 x 9 m (room for about 15 at humanScale 2), a raised salmon stage
+in the back-left corner and a green-topped L bar in the back-right. The poster and its glow are where they were, on the front
+wall left of the door. The building is deeper than the old wall's 8 m tree clearing, and widening the clearing would change
+the rnd() draws, so trees and rocks inside its footprint are taken out after they're drawn. Walls solid, doorway open.
+`?oldtrees` brings back the old wall.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
