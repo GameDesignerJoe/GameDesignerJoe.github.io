@@ -57,6 +57,7 @@
   #pips i.on{background:var(--pc);border-color:var(--pc);opacity:1;box-shadow:0 0 8px var(--pc)}
   #stn{display:none;right:max(18px,env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));text-align:right} body.touch #stn{top:calc(66px + env(safe-area-inset-top))}   /* the station tuned in, under the buttons */
   #stn{gap:11px;align-items:flex-start;justify-content:flex-end} #stn em{flex:none;width:58px;height:81px;box-sizing:border-box;font-style:normal;background-size:cover;border:1px solid rgba(244,226,170,.45)} #stn em.none{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:9px;line-height:1.4;letter-spacing:.06em;text-align:center;background:rgba(10,12,16,.84);padding:4px}
+  #stn span{display:block} #stna{opacity:.75;margin-top:2px}
   #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
@@ -225,7 +226,7 @@
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="unlock"><b id="unlf"></b><span id="unlt"></span><i id="unls"></i></div>
-<div class="hud" id="stn"><div><b id="stnf"></b><span id="stnt"></span></div><em id="stnp"></em></div>
+<div class="hud" id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
 <div class="hud" id="upg"></div>
 <div class="hud" id="pos"></div>
@@ -359,7 +360,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.88.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.89.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2415,7 +2416,7 @@ function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.ba
   renderMedia(); return true; }
 function radioTune(id) { A.queue = []; radioSet(id, null); radioNext(); }
 function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
-  if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t + ' · ' + S.playing.song.a; const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
+  if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t; $('stna').textContent = wait ? '' : S.playing.song.a;   /* the song on one line, the band under it */ const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
 const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
@@ -2801,6 +2802,7 @@ function songSays() { if (!S.playing || !A.el || A.wait || S.paused || S.cine ||
   const t = A.el.currentTime, d = A.el.duration || 0; if (A.song !== sg || S.cmtN > 1 || S.time < (S.sayUntil || 0) + 1.5) return;
   if (S.cmtN === 0 ? t > 9 && t < 60 : d > 60 && t > d * .56 && t < d - 12) { say(L[S.cmtN], 4.2); S.cmtN++; }
   else if (S.cmtN === 0 && t >= 60) S.cmtN = 1; }                                     /* joined late (a replay scrubbed on): skip to the second */
+const WEE = ['Wee!', 'Wheee!', 'Whoa-ho!', 'Again! Again!', 'Tumbling!', 'Weeeee!'];
 const LINES = [
   'Yes!',
   'I love this song!',
@@ -3117,7 +3119,18 @@ function updateDrone(dt) {
   drone.position.copy(S.pos); drone.position.y += bob + S.beat * S.show * .4 * S.bounceK;
   const vf = S.vel.dot(fwd) / CONFIG.speed, vr = S.vel.dot(right) / CONFIG.speed;
   S.spin *= Math.exp(-dt * 1.6); const twirl = S.spin > .01 ? (1 - Math.pow(1 - S.spin, 3)) * Math.PI * 4 : 0;
-  drone.rotation.set(lerp(drone.rotation.x, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15), S.yaw + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
+  /* which way he faces is his own (S.face): it follows the view while he is being moved, and stays put while he is not,
+     so standing still and looking round swings the camera about him and you get to see his face and his sides */
+  if (S.face == null || S.cine) S.face = S.yaw; if (wl > .01 || S.drop > 0) { const dy = Math.atan2(Math.sin(S.yaw - S.face), Math.cos(S.yaw - S.face)); S.face += dy * (1 - Math.exp(-dt * 9)); }
+  /* off a steep drop he goes head over heels ("Wee!") and rights himself at the bottom. Only the model turns: the controls and the camera are untouched */
+  { const sp2 = Math.hypot(S.vel.x, S.vel.z), ah = sp2 > 2 ? Math.max(groundAt(S.pos.x + S.vel.x / sp2 * 4, S.pos.z + S.vel.z / sp2 * 4), 0) : g0, down = (g0 - ah) / 4;
+    const falling = S.drop <= 0 && S.time > 1 && ((S.pos.y - gy > .7 && S.vy < -5) || (down > CONFIG.tumbleSlope && sp2 > 4));
+    S.fallT = falling ? (S.fallT || 0) + dt : Math.max(0, (S.fallT || 0) - dt * 3);
+    if (!S.tumble && S.fallT > .14) { S.tumble = 1; S.roll = S.roll || 0; if (S.time - (S.weeT ?? -99) > CONFIG.weeGap && S.time > (S.sayUntil || 0)) { S.weeT = S.time; say(WEE[(S.weeN = ((S.weeN ?? -1) + 1) % WEE.length)], 1.8, 1.7); } }
+    if (S.tumble === 1) { S.roll -= dt * CONFIG.tumbleSpin * clamp(.6 + sp2 / 14 + Math.max(0, -S.vy) / 30, .6, 1.4); if (!falling && S.fallT <= 0) { S.tumble = 2; S.rollTo = Math.floor(S.roll / 6.2832) * 6.2832; } }   /* forwards, the way he is going */
+    else if (S.tumble === 2) { S.roll = lerp(S.roll, S.rollTo, 1 - Math.exp(-dt * 6)); if (falling && S.fallT > .14) S.tumble = 1; else if (Math.abs(S.roll - S.rollTo) < .02) { S.roll = 0; S.tumble = 0; } } }
+  S.rx = lerp(S.rx ?? 0, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15);
+  drone.rotation.set(S.rx + (S.roll || 0), S.face + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
   // chase camera
   camPos.copy(S.pos).addScaledVector(dir, -CONFIG.camDist).addScaledVector(right, .55); camPos.y += CONFIG.camUp;
   camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .9);

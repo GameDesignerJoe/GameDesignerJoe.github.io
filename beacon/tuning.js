@@ -66,6 +66,9 @@ export default {
   // the hunt
   siteCount: 10,
   // getting around
+  tumbleSlope: .5,          // how steep a way down has to be before he tumbles down it (drop over run; .5 is about 27 degrees). A sheer drop always does
+  tumbleSpin: 7,            // how fast he goes head over heels (radians a second at a middling speed; 6.28 is one whole turn)
+  weeGap: 7,                // seconds before he will shout "Wee!" again
   maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
   butte: { h: 20, top: 26, cliff: 20, ramp: 125, rampWidth: .42 },   // every station stands on one: height, flat top radius, how wide the cliff band is, ramp length, ramp width (radians each side)
   landmarks: 7,             // how many big ruins per map (there are eight kinds; the bridge only appears if there's a river to cross)

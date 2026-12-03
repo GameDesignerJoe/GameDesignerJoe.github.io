@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.88.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.89.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1271,3 +1271,12 @@ Still as they were: the other eight masts sit on the outer ring. Spreading those
   turn, its mirror on the west path, half way along the west arm, and two on the north stem. They were placed by the same
   rule as the first nine (12.5 m off a paved path, facing it) and can be dragged in the editor.
 - If more bands are added than there are clubs, the extra bands go without a wall in any one game. Add a club per band.
+
+**0.89.0: "Wee!", and a look at his face.**
+- Off a sheer drop, or down anything steeper than `tumbleSlope`, MUSE-8 shouts one of six lines ("Wee!", "Wheee!", ...) and
+  goes head over heels, then finishes the turn and rights himself when the ground levels out. Only the model turns: the
+  controls and the camera are exactly as they were. `tumbleSlope`, `tumbleSpin` and `weeGap` are in tuning.js.
+- He has his own facing now (`S.face`). While he is being moved it follows the view as before. While he is standing
+  still it stays put, so looking round (mouse or right stick) swings the camera about him and you can see his front and
+  sides. Start moving and he turns to face the way the camera looks.
+- The station readout puts the band on its own line under the song.
