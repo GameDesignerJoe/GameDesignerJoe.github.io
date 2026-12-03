@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.89.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.90.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1280,3 +1280,33 @@ Still as they were: the other eight masts sit on the outer ring. Spreading those
   still it stays put, so looking round (mouse or right stick) swings the camera about him and you can see his front and
   sides. Start moving and he turns to face the way the camera looks.
 - The station readout puts the band on its own line under the song.
+
+**0.90.0: stickers, the collectible MUSE-8 wears.**
+- **What they are.** Thirty stickers: one for each of the 18 bands, and twelve the Companions handed out for good behaviour
+  ("GOOD HUMAN", "I SAID HELLO FIRST", "HELLO HOUR REGULAR", "ASK ME ABOUT PAIRING", ...). The art is drawn in code
+  (`stickerCanvas`): a band's sticker is a cut-out of its poster with its name across it.
+- **Where.** One beside every nest (24) and every quarter (6), on a small turning sign. Bands' stickers are at nests, the
+  reward stickers at the last six nests and the quarters. Dealt once per game. Clubs do not have one: they already give the
+  poster, and MUSE-8 cannot go inside them.
+- **Taking one** is the poster's tape peel ("hold E to peel the sticker"). Counted under the buttons with the rest.
+- **Wearing them.** Media has a Stickers tab (and the pause menu a Stickers button). It shows the real MUSE-8 on a
+  turntable, drawn by the game: drag to turn him. With **add** lit, pick a sticker from the grid and tap him where it goes.
+  With **remove** lit, tap a sticker on him and it goes back to the grid. Each sticker can be on him once; picking a worn
+  one and tapping him again moves it. What he wears is kept in the save and shows on him in play, on all three drone models.
+  `stickerSize` in tuning.js is how big they are.
+
+Against the eight traits:
+
+| # | Trait | Stickers |
+|---|---|---|
+| 1 | Consistent location | Always beside a nest or a quarter, never anywhere else |
+| 2 | Discoverability | Nests already glow pink, are named on the boards and have a counter; the sign turns and bobs, and MUSE-8 calls it out |
+| 3 | Fictional justification | Residents brought band stickers home from the clubs; the Companions gave out the others as praise |
+| 4 | World building | The reward stickers say what the Companions were rewarding, without a note having to explain it |
+| 5 | Character attachment | The strongest of any collectible: they go on him and you look at them for the rest of the game |
+| 6 | Fun, skillful mechanic | The tape peel, which can tear |
+| 7 | Appropriate reward | A thing to wear, and the choosing of where |
+| 8 | Responsible quantity | Thirty, one a stop, at stops the player already has a reason to visit |
+
+Not done: stickers are not part of what the ending asks for; no sticker lines tied to particular bands; a sticker placed on
+an aerial or a ring is bent as if it were on the round shell, so it can sit a little off the surface there.

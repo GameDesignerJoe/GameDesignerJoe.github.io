@@ -163,6 +163,9 @@
   #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc,#mg.peel #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))}
   #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
   body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
+  #tstick{display:none;flex-direction:column;align-items:center;gap:10px} #stkview{width:min(64vw,44vh,400px);aspect-ratio:1;display:block;background:#14181d;border:1px solid rgba(244,226,170,.35);touch-action:none;cursor:grab}   /* stickers: him on a turntable, what you have found underneath */
+  #stkbar{display:flex;gap:8px} #stkbar u.on{border-color:#ffb454;color:#ffb454} #stkhint{margin:0;font-size:10px;letter-spacing:.08em;text-transform:none;opacity:.8;text-align:center;max-width:min(86vw,460px)}
+  #stkgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(90vw,520px);max-height:24vh;overflow-y:auto;scrollbar-width:none;padding:2px} #stkgrid::-webkit-scrollbar{display:none} #stkgrid img{width:58px;height:58px;display:block;cursor:pointer;border:1px solid transparent;padding:2px;box-sizing:content-box} #stkgrid img.sel{border-color:#ffb454;background:rgba(255,180,84,.14)} #stkgrid img.worn{opacity:.4}
   #mtabs{display:flex;gap:8px;margin-bottom:14px} #mtabs u.on{border-color:#ffb454;color:#ffb454}
   #tposters{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw} #tposters img,#tposters i{height:min(27vh,220px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
   #tposters i{border:1px dashed rgba(241,234,216,.35);box-shadow:none;display:flex;align-items:center;justify-content:center;font-style:normal;opacity:.5;font-size:20px;box-sizing:border-box}
@@ -279,10 +282,11 @@
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
-  <div id="mtabs"><u data-t="songs">Stations</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
+  <div id="mtabs"><u data-t="songs">Stations</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="stickers">Stickers</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
   <div id="tsongs"><div id="mlist"></div></div>
   <div id="tvideos"><div id="mvids"></div></div>
   <div id="tposters"></div>
+  <div id="tstick"><canvas id="stkview" width="320" height="320"></canvas><div id="stkbar"><u id="stkadd">add</u><u id="stkrem">remove</u></div><p id="stkhint"></p><div id="stkgrid"></div></div>
   <div id="tjunk"><div id="jlist"></div><div id="jread"></div></div>
 </div></div>
 <style>
@@ -313,7 +317,7 @@
 </div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mstk">Stickers</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -360,7 +364,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.89.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.90.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2501,7 +2505,7 @@ const wrap180 = a => ((a + 540) % 360) - 180;
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
 function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
-  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
+  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('tstick').style.display = mediaTab === 'stickers' ? 'flex' : 'none'; if (mediaTab === 'stickers') return renderStickers(); $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
     for (const k of shown) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
@@ -2605,7 +2609,7 @@ function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta
   hold($('fbb'), fbOpen); hold($('mfb'), fbOpen); for (const [id, f] of [['fbx', fbClose], ['fbs', fbSend]]) { $(id).addEventListener('click', f); $(id).addEventListener('touchend', e => { e.preventDefault(); f(); }); }
   if (fbSet()) { const k = fbKept(); if (k.length) { k.forEach(fbPost); fbKeep([]); } } }
 
-hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
+hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mstk'), () => { S.mediaDirect = false; mediaTab = 'stickers'; toggleMedia(true); renderMedia(); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
 hold($('pin'), () => pinZoom(true));
 { const el = $('pinbig'); let g = null;   // g: the gesture in progress
   const pts = e => [...e.touches].map(t => [t.clientX, t.clientY]), dist = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mid = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
@@ -2873,7 +2877,7 @@ const MGS = {
   // ---- peel: four strips of tape hold the poster up, each pointing straight out from its corner. Pull one off slowly and smoothly, out along its own length.
   //      Yank it or drag it sideways and it tears: what you had peeled comes away, the rest stays stuck, and you have to take hold of the stub and go again ----
   peel: { h: 290,
-    open(st, wall) { st.img = posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
+    open(st, wall) { st.img = wall.img || posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
     grab(t) { const [cx, cy] = this.corner(t), k = (23 - 46 * (1 - t.p)) * .7071; return [cx + t.sx * k, cy + t.sy * k]; },   /* where the loose end is: the corner to begin with, further out once some has come off */
     corner(t) { return [165 + t.sx * 92, 143 + t.sy * 128]; },
     down(st, px, py) { st.cur = null; let bd = 44; for (const t of st.tape) { const [gx, gy] = this.grab(t), d = Math.hypot(px - gx, py - gy); if (t.p < 1 && d < bd) { bd = d; st.cur = t; } } st.lx = px; st.ly = py; st.lt = performance.now(); },
@@ -2924,6 +2928,71 @@ function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started)
       ch.forEach((st, k) => setTimeout(() => { beep(261.6 * Math.pow(2, st / 12), .07, .7); beep(523.2 * Math.pow(2, st / 12), .02, .5); }, k * 45)); }
     if (c.got >= sg.n) { S.chain = null; S.pingT = -99; persist(); setTimeout(() => chirp(5, 1.4), 180); toast('Signal chain · ' + sg.n, 'ping recharged', 2600); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; }   // the whole line in one run: ping is ready again
     else if (SAVE.here.sig.length % 4 === 0) persist(); } }
+/* ---------- stickers ----------
+   The collectible MUSE-8 gets to wear. One for every band (the ones residents brought home from the clubs) and a dozen the Companions gave out
+   for good behaviour. Each of the 24 nests and the six quarters has one, on a little turning sign beside it; taking it is the same slow peel as a poster.
+   Media > Stickers shows him on a turntable with what has been found underneath: pick one, tap him, and it is stuck there for the rest of the game.
+   Against the eight traits: always at a nest or a quarter; a sign that turns and catches the light; fans' and Companions' leftovers; the reward stickers
+   say what the Companions were praising; they go on HIM; a peel that can tear; you wear the reward; thirty, one a stop. */
+const PROG_STICKERS = ['GOOD HUMAN', 'I WALKED TODAY', 'HELLO HOUR REGULAR', 'ASK ME ABOUT PAIRING', 'I SAID HELLO FIRST', 'ATE SOMETHING GREEN', 'DANCED WITH A STRANGER', 'STAYED FOR THE SLOW ONE', 'MY COMPANION IS PROUD OF ME', 'TWO NIGHTS, ONE NEST', 'ALIGNED', 'A PLACE TO BEGIN AGAIN'];
+const STICKERS = [...BAND_KEYS.map(k => ({ id: 'b:' + k, band: k, name: BANDS[k].name })), ...PROG_STICKERS.map((t, i) => ({ id: 'p:' + i, text: t, name: t.toLowerCase() }))], STK_BY = {}; for (const s of STICKERS) STK_BY[s.id] = s;
+const stickerCan = {}, STICKS = [];
+function stickerCanvas(id) { if (stickerCan[id]) return stickerCan[id]; const st = STK_BY[id], n = STICKERS.indexOf(st), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256;
+  const shape = (r, kind) => { x.beginPath(); if (kind === 0) x.arc(128, 128, r, 0, 6.2832); else if (kind === 1) x.roundRect(128 - r * .92, 128 - r * .92, r * 1.84, r * 1.84, r * .28); else if (kind === 2) { for (let i = 0; i < 6; i++) x.lineTo(128 + Math.cos(i * 1.0472 + .5236) * r * 1.04, 128 + Math.sin(i * 1.0472 + .5236) * r * 1.04); x.closePath(); }
+    else { for (let i = 0; i < 28; i++) { const rr = r * (i % 2 ? .9 : 1.04); x.lineTo(128 + Math.cos(i * .2244) * rr, 128 + Math.sin(i * .2244) * rr); } x.closePath(); } };
+  const kind = st.band ? n % 3 : (n % 2 ? 3 : 0); x.fillStyle = '#fbf8ee'; shape(122, kind); x.fill(); x.save(); shape(108, kind); x.clip();   /* the white edge a cut-out sticker has */
+  if (st.band) { x.drawImage(posterCanvas(st.band), 0, 90, 512, 512, 12, 12, 232, 232); x.fillStyle = 'rgba(12,14,18,.86)'; x.fillRect(0, 150, 256, 50); x.fillStyle = '#fbf8ee'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 30px Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif'; x.fillText(st.name.toUpperCase(), 128, 176, 196); }
+  else { const pal = [['#f0e6c8', '#2a5234'], ['#2a5234', '#f0e6c8'], ['#e89c7c', '#2b1d2e'], ['#f4e2aa', '#6b5a8c']][n % 4]; x.fillStyle = pal[0]; x.fillRect(0, 0, 256, 256); x.strokeStyle = pal[1]; x.lineWidth = 5; shape(98, kind); x.stroke(); x.fillStyle = pal[1]; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const words = st.text.split(' '), lines = []; let cur = ''; for (const w of words) { if ((cur + ' ' + w).trim().length > 11 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } lines.push(cur);
+    const fs = lines.length > 3 ? 26 : lines.length > 2 ? 31 : 38; x.font = `bold ${fs}px Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif`; lines.forEach((l, i) => x.fillText(l, 128, 122 + (i - (lines.length - 1) / 2) * fs * 1.06, 168));
+    x.font = '11px ui-monospace,Menlo,Consolas,monospace'; x.fillText('SECOND SPRING', 128, 204); x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 5 : 12; x.lineTo(128 + Math.sin(i * .6283) * rr, 52 - Math.cos(i * .6283) * rr); } x.fill(); }
+  x.restore(); return stickerCan[id] = c; }
+const stickerMats = {}, stickerMat = id => stickerMats[id] || (stickerMats[id] = (() => { const t = new THREE.CanvasTexture(stickerCanvas(id)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }); })());
+const stickerSheet = id => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 512; c.height = 712; x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 512, 712); x.fillStyle = 'rgba(20,24,29,.08)'; for (let i = 0; i < 712; i += 28) x.fillRect(0, i, 512, 1); x.drawImage(stickerCanvas(id), 56, 156, 400, 400); return c; };   /* what the peel game shows: the sticker on its backing sheet */
+SAVE.stk = SAVE.stk || []; SAVE.worn = SAVE.worn || []; SAVE.here.stk = SAVE.here.stk || [];
+{ /* which sticker is where: bands' stickers at nests, the Companions' reward stickers at the last few nests and the quarters. Dealt once a game, like the posters */
+  const seed = SAVE.here.pdeal || 7, mix = (a, salt) => a.map((o, i) => [o, h2(i + salt, seed)]).sort((p, q) => p[1] - q[1]).map(e => e[0]), HS = CONFIG.humanScale;
+  const spots = [...mix(NESTS, 11).map(n => ({ x: n.x + Math.sin(n.rot + 2.3) * 3.1 * HS, z: n.z + Math.cos(n.rot + 2.3) * 3.1 * HS })), ...MINORS.filter(m => m.type === 'quarter').map(m => ({ x: m.x + (Math.sin(m.rot) * 6.5 - Math.cos(m.rot) * 3.2) * HS, z: m.z + (Math.cos(m.rot) * 6.5 + Math.sin(m.rot) * 3.2) * HS }))];
+  const deal = [...mix(STICKERS.filter(s => s.band), 23), ...mix(STICKERS.filter(s => !s.band), 37)], post = propMat({ col: [.11, .12, .13], self: 1 }), back = propMat({ col: [.94, .9, .78], self: 1 });
+  spots.forEach((p, k) => { const st = deal[k]; if (!st) return; const y = Math.max(groundAt(p.x, p.z), 0), g = new THREE.Group(), sp = new THREE.Group(); g.position.set(p.x, y, p.z);
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.5, .12), post); pole.position.y = .75; g.add(pole); sp.position.y = 2.15; g.add(sp);
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.36, .07), back); sp.add(bd); for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), stickerMat(st.id)); m.position.z = s * .045; m.rotation.y = s > 0 ? 0 : Math.PI; sp.add(m); }
+    scene.add(g); addCol(p.x, p.z, .35); STICKS.push({ x: p.x, z: p.z, y, k, id: st.id, band: st.band, done: SAVE.here.stk.includes(k), grp: g, spin: sp, get img() { return this._img || (this._img = stickerSheet(st.id)); } }); if (SAVE.here.stk.includes(k)) sp.visible = false; }); }
+PIPS.stickers = { label: 'Stickers', col: '#fbf8ee', text: true, n: () => [SAVE.here.stk.length, STICKS.length] }; PIP_ORDER.splice(PIP_ORDER.indexOf('nests') + 1, 0, 'stickers');
+const STICKER_LINES = ['For my shell!', 'That is going right on my front.', 'Peeled it in one. Professional.', 'I am going to look so good.', 'Another one for the casing.', 'Sticky. Excellent.'];
+/* what he is wearing: each a small patch bent to his shell, kept in the save as a spot on him (in his own measurements) and a tilt */
+const wornGrp = new THREE.Group(); drone.add(wornGrp);
+function wornPatch(w) { const P = new THREE.Vector3(...w.p), r = P.length() + .007, n = P.clone().normalize(), up = Math.abs(n.y) > .95 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0), a = new THREE.Vector3().crossVectors(up, n).normalize(), b = new THREE.Vector3().crossVectors(n, a);
+  const ca = Math.cos(w.a || 0), sa = Math.sin(w.a || 0), A = a.clone().multiplyScalar(ca).addScaledVector(b, sa), Bv = b.clone().multiplyScalar(ca).addScaledVector(a, -sa), N = 7, S2 = CONFIG.stickerSize, pos = [], uv = [], idx = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / (N - 1), v = j / (N - 1), q = n.clone().multiplyScalar(r).addScaledVector(A, (u - .5) * S2).addScaledVector(Bv, (v - .5) * S2).normalize().multiplyScalar(r); pos.push(q.x, q.y, q.z); uv.push(u, v); }
+  for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const k = j * N + i; idx.push(k, k + 1, k + N, k + 1, k + N + 1, k + N); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, stickerMat(w.id)); m.userData.worn = w; return m; }
+function wornBuild() { for (const m of [...wornGrp.children]) { wornGrp.remove(m); m.geometry.dispose(); } for (const w of SAVE.worn) if (STK_BY[w.id]) wornGrp.add(wornPatch(w)); }
+wornBuild();
+/* the turntable: the real MUSE-8, drawn by the game itself from a camera that goes round him, and copied into the little picture in the Media window */
+const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
+const stkViewOn = () => $('media').style.display === 'flex' && mediaTab === 'stickers';
+function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
+  drone.rotation.set(0, 0, 0); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch); c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
+function stkRender() { const cv = $('stkview'), px = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320; if (cv.width !== px) cv.width = cv.height = px; stkCam();
+  const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa);
+  const s = Math.min(gl.width, gl.height); cv.getContext('2d').drawImage(gl, (gl.width - s) / 2, (gl.height - s) / 2, s, s, 0, 0, px, px); }
+function stkPick(e, list) { const cv = $('stkview'), r = cv.getBoundingClientRect(), asp = stkCam(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = -((e.clientY - r.top) / r.height * 2 - 1);
+  STKV.ray.setFromCamera(new THREE.Vector2(asp >= 1 ? nx / asp : nx, asp >= 1 ? ny : ny * asp), STKV.cam); return STKV.ray.intersectObjects(list, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return true; }); }
+function stkTap(e) { if (STKV.mode === 'remove') { const h = stkPick(e, wornGrp.children); if (!h) return; SAVE.worn = SAVE.worn.filter(w => w !== h.object.userData.worn); persist(); wornBuild(); beep(420, .05, .12); return renderMedia(); }
+  if (!STKV.sel) return; const h = stkPick(e, [dronePoster, droneClassic, droneMuse].filter(Boolean)); if (!h) return; const p = drone.worldToLocal(h.point.clone());
+  SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornBuild(); beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
+{ const cv = $('stkview'); cv.addEventListener('pointerdown', e => { e.preventDefault(); STKV.drag = { x: e.clientX, y: e.clientY, moved: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { const d = STKV.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; if (d.moved > 6) { STKV.yaw -= dx * .011; STKV.pitch = clamp(STKV.pitch + dy * .009, -1.2, 1.3); } });
+  const up = e => { const d = STKV.drag; STKV.drag = null; if (d && d.moved <= 6) stkTap(e); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { STKV.drag = null; });
+  hold($('stkadd'), () => { STKV.mode = 'add'; renderMedia(); }); hold($('stkrem'), () => { STKV.mode = 'remove'; STKV.sel = null; renderMedia(); }); }
+const stkThumb = {};
+function renderStickers() { const G = $('stkgrid'), own = STICKERS.filter(s => SAVE.stk.includes(s.id)); G.textContent = ''; $('mcount').textContent = own.length + ' of ' + STICKS.length + ' stickers';
+  $('stkadd').classList.toggle('on', STKV.mode === 'add'); $('stkrem').classList.toggle('on', STKV.mode === 'remove');
+  $('stkhint').textContent = !own.length ? 'none yet. look beside the nests and the quarters.' : STKV.mode === 'remove' ? (SAVE.worn.length ? 'tap a sticker on him to take it off. it goes back below.' : 'he is not wearing any.') : STKV.sel ? 'now tap him where it goes. drag to turn him.' : 'pick a sticker, then tap him where it goes. drag to turn him.';
+  for (const s of own) { const im = document.createElement('img'); im.src = stkThumb[s.id] || (stkThumb[s.id] = stickerCanvas(s.id).toDataURL('image/png')); im.alt = s.name; im.draggable = false; im.className = (STKV.sel === s.id ? 'sel ' : '') + (SAVE.worn.some(w => w.id === s.id) ? 'worn' : '');
+    im.addEventListener('click', () => { STKV.mode = 'add'; STKV.sel = STKV.sel === s.id ? null : s.id; renderMedia(); });   /* a click, not a press: the grid has to be able to scroll under a finger */ G.appendChild(im); } }
+function updateStickers() { const dim = lerp(1, .5, smooth(.2, .8, S.night || 0)); for (const id in stickerMats) stickerMats[id].color.setScalar(dim); for (const k of STICKS) if (!k.done && Math.abs(k.x - S.pos.x) < 300 && Math.abs(k.z - S.pos.z) < 300) { k.spin.rotation.y = S.time * .9 + k.k; k.spin.position.y = 2.15 + Math.sin(S.time * 1.6 + k.k) * .12; } }
 const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
 function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dusk = smooth(.1, .7, S.night || 0);
   for (const n of NESTS) { const d = Math.hypot(n.x - S.pos.x, n.z - S.pos.z); if (d > 400) continue; const fl = .8 + .2 * Math.sin(S.time * 5 + n.id);
@@ -2932,6 +3001,7 @@ function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dus
       toast('Nest song · ' + SAVE.here.nests.length + ' of ' + NESTS.length, 'a slow one, for two', 4200); say(NEST_LINES[(Math.random() * NEST_LINES.length) | 0], 3.2, 1.1); } } }
 // He notices things before he reaches them: one line the first time each uncollected thing comes into easy view, and not too many in a row.
 const HI = { song: ['There it is!', 'I can hear it from here.', 'Just what I’m looking for.', 'That mast is singing.', 'Ooh ooh ooh.'],
+  sticker: ['Is that a sticker?', 'Ooh. That would look good on me.', 'Something shiny on a stick!'],
   poster: ['What’s this?', 'Is that a poster?', 'Somebody played here!', 'Oh, nice!'], video: ['The lights are on…', 'Is somebody home?', 'What’s in there?'],
   junk: ['What’s this? …Oh.', 'Paper. Probably nothing.', 'Something pinned up over there.'], nest: ['Oh, nice!', 'I hear something slow.', 'Cosy.', 'Somebody left the music on.'] };
 function noteChime(dt) { for (const sp of TAGS) { const d = Math.hypot(sp.position.x - S.pos.x, sp.position.z - S.pos.z); sp.visible = d < CONFIG.tagDist && !S.cine; if (sp.visible) sp.material.opacity = smooth(CONFIG.tagDist, CONFIG.tagDist * .6, d); }
@@ -2942,8 +3012,8 @@ function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) re
       if (S.time - (S.hiT ?? -99) < CONFIG.hiGap) continue; S.hiT = S.time; const pool = HI[kind]; let i; do { i = (Math.random() * pool.length) | 0; } while (pool.length > 1 && pool[i] === S.hiLast); S.hiLast = pool[i]; say(pool[i], 2.8, 1.2); return; } };
   if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
   if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
-  see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); approach(); noteChime(dt);
+  see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); see(STICKS, 'sticker', 24, 6); }
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); updateStickers(); approach(); noteChime(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -2956,7 +3026,10 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5 && (n.y == null || Math.abs(n.y - S.pos.y) < 2.6)) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
+  let atStick = null; if (live && !inRange && !atWall && !atNote && !atTablet) for (const k of STICKS) if (!k.done && Math.hypot(k.x - S.pos.x, k.z - S.pos.z) < 4.6) atStick = k;
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
+  if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers');
+    toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
@@ -2968,7 +3041,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
-  if ((inRange || atTablet || atWall || atNote) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if ((inRange || atTablet || atWall || atNote || atStick) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     unlockShow(t.s.stn, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} unlocked`);
@@ -2982,10 +3055,10 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  const act = inRange || atTablet || atWall || atNote; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atWall || atNote ? 'take' : 'scan';
+  const act = inRange || atTablet || atWall || atNote || atStick; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atWall || atNote || atStick ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
   for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : atStick ? (TOUCH ? 'hold take' : 'hold E to peel the sticker') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
@@ -3723,6 +3796,7 @@ function frame(now) {
   requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
+  if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
   if (S.paused) { last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
@@ -3876,7 +3950,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
