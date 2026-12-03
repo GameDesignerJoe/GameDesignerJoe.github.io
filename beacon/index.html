@@ -173,7 +173,7 @@
   body.over #pip,body.cine #pip{display:none!important}
   #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.66);text-transform:uppercase;letter-spacing:.22em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #media{z-index:6}
-  .mcol{display:none;flex-direction:column;align-items:center;gap:9px} .mcol.on{display:flex}
+  .mcol{display:none;flex-direction:column;align-items:center;gap:9px;max-height:100dvh;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} .mcol::-webkit-scrollbar{display:none} .mcol>*{flex:none} .mcol.on{display:flex}   /* a page taller than the screen (Debug on a phone) scrolls under the finger, no bar */
   .mcol h2{font-weight:400;letter-spacing:.5em;font-size:15px;margin:0 0 8px .5em}
   .mb{border:1px solid rgba(241,234,216,.6);padding:9px 0;width:230px;text-align:center}
   .mrow{display:flex;align-items:center;gap:8px;width:min(92vw,520px)} .mrow span{width:92px;opacity:.65;font-size:10px;text-align:right;margin-right:6px}
@@ -312,7 +312,7 @@
 </div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="dbgb">Debug</div><div class="mb" id="setb">Settings</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -2360,7 +2360,10 @@ function initAudio() {
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 3.5;
     src.connect(A.dry).connect(out); src.connect(bp).connect(A.radio).connect(out);
     A.an = ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .55; A.buf = new Uint8Array(256); src.connect(A.an); } catch (e) { el.volume = 0; }
-  el.addEventListener('ended', () => { stopPlay(); if (RADIO.st) radioNext(); else if (A.queue.length) playCol(A.queue.shift()); });
+  el.addEventListener('ended', () => { if (!(el.duration > 0) || el.currentTime < el.duration - 2) { if (S.playing) el.play().catch(() => {}); return; }   /* phones can say "ended" for a song that has not even loaded; only a song that reached its end moves the station on */
+    stopPlay(); if (RADIO.st) radioNext(); else if (A.queue.length) playCol(A.queue.shift()); });
+  el.addEventListener('playing', () => { A.wait = false; A.miss = 0; const nx = RADIO.st && S.playing && (RADIO.bag[0] || null); if (nx && A.warm !== nx) { A.warm = nx; setTimeout(() => fetch(songUrl(nx)).catch(() => {}), 6000); } });   /* once a song is going, the next one starts downloading, so the change-over is not a silence */
+  el.addEventListener('error', () => { if (!S.playing || !A.song) return; const song = A.song; A.miss = (A.miss || 0) + 1; setTimeout(() => { if (A.song !== song || !S.playing) return; if (A.miss <= 3) { el.src = songUrl(song); el.loop = false; el.play().catch(() => {}); } else { A.miss = 0; stopPlay(); if (RADIO.st) radioNext(); } }, 1500); });
   const t = target(); if (t) setSong(t.s.song);
 }
 // the first minute on the ground: a slow warm pad and a few bell notes, made here and not from a file. It sets the place, then gets out of the way
@@ -2399,7 +2402,7 @@ function whimper() { if (!A.ctx) return; const c = A.ctx; let t = c.currentTime 
 const ramp = (p, v, tc = .4) => p && A.ctx && p.setTargetAtTime(v, A.ctx.currentTime, tc);
 const songUrl = song => 'songs/' + encodeURIComponent(song.f);
 function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.el.src = songUrl(song); A.el.loop = true; A.el.play().catch(() => {}); }
-function startPlay(site) { S.playing = site; S.playT = S.time; if (!A.el) return; if (A.song !== site.song) { A.song = site.song; A.el.src = songUrl(site.song); }
+function startPlay(site) { S.playing = site; S.playT = S.time; if (!A.el) return; if (A.song !== site.song) { A.song = site.song; A.el.src = songUrl(site.song); A.wait = true; }
   A.el.loop = false; try { A.el.currentTime = 0; } catch (e) {} A.el.play().catch(() => {}); if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else A.el.volume = 1; }
 const playCol = i => { startPlay({ song: SONGS[i], light: null }); renderMedia(); };   // play something out of the collection
 /* ---------- the radio ----------
@@ -2407,12 +2410,12 @@ const playCol = i => { startPlay({ song: SONGS[i], light: null }); renderMedia()
 const RADIO = { st: null, bag: [], last: null, shown: '' };
 function radioBag(st, last) { const b = st.songs.slice(); for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } if (b.length > 1 && b[0] === last) b.push(b.shift()); return b; }
 function radioSet(id, song) { const st = STN[id]; if (!st) return; RADIO.st = st; RADIO.last = song || null; RADIO.bag = radioBag(st, song).filter(q => q !== song); }   /* song: the one already playing, so it is not next */
-function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.bag.length) RADIO.bag = radioBag(st, RADIO.last); const song = RADIO.last = RADIO.bag.shift();
+function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.bag.length) RADIO.bag = radioBag(st, RADIO.last); const song = RADIO.last = RADIO.bag.shift(); if (!RADIO.bag.length) RADIO.bag = radioBag(st, song);   /* the bag is never empty, so the song after this one is always known (and can be fetched ahead) */
   const site = sites.find(q => q.stn === st && q.done), near = site && Math.hypot(S.pos.x - site.x, S.pos.z - site.z) < 140; if (near) { site.song = song; startPlay(site); } else startPlay({ song, light: null });   /* still at its mast: the lights carry on */
   renderMedia(); return true; }
 function radioTune(id) { A.queue = []; radioSet(id, null); radioNext(); }
-function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), key = on ? st.id + S.playing.song.f + has : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
-  if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = S.playing.song.t + ' · ' + S.playing.song.a; const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
+function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
+  if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t + ' · ' + S.playing.song.a; const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
 const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
