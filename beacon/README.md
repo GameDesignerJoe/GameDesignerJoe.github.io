@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.87.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.88.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1260,3 +1260,14 @@ sits under Settings, and the now-playing line no longer sits on the position rea
   everywhere else (same woods, same rules, different individual trees). The editor's Rebuild does the same.
 
 Still as they were: the other eight masts sit on the outer ring. Spreading those inward is a drag-and-drop job in the editor.
+
+**0.88.0: MUSE-8 talks about the songs, and every band has a club.**
+- `SONG_SAYS` holds two lines for each of the 44 songs, written from the song's style and title only (lines tied to lyrics
+  and time stamps come later). The first is said about nine seconds in, the second a little past half way. He waits if he
+  is already saying something, and stays quiet in menus, mini-games and the opening and ending. A new song needs a row in
+  `SONG_SAYS` under its title, or he says nothing about it.
+- Six more clubs, fifteen in all, which is exactly the number of bands with a song on the air, so each game's deal now puts
+  every playing band's poster on a wall. New ones: east of the Hall on the north path, on the east path before the town
+  turn, its mirror on the west path, half way along the west arm, and two on the north stem. They were placed by the same
+  rule as the first nine (12.5 m off a paved path, facing it) and can be dragged in the editor.
+- If more bands are added than there are clubs, the extra bands go without a wall in any one game. Add a club per band.

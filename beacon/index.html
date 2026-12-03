@@ -359,7 +359,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.87.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.88.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2748,6 +2748,59 @@ applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
 
 // ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----
+/* ---------- what MUSE-8 says about each song ----------
+   Two lines a song, made from its style and its title (not its words: lines tied to lyrics and their time stamps come later).
+   The first comes a few seconds in, the second past the half-way mark; he waits his turn if he is already talking. Keyed by song title. */
+const SONG_SAYS = {
+  'Dear Mr. Coulton': ['A fan letter you can sing. I should write to the ship.', 'I hope he wrote back. I would write back.'],
+  'Be Uncertain': ['Be uncertain? I am 61% sure I like this.', 'Now 94%. The uncertainty is going down.'],
+  'Nerdy Is Sexy': ['I catalogue things for a living. Just saying.', 'Glasses stay on. I do not have glasses. I want glasses.'],
+  'Crunchyroll & Pho': ['Two things I have never tasted. Both sound loud.', 'Soup and cartoons. Humans had it figured out.'],
+  'Show Me That Dad Bod': ['I am a sphere. I feel seen.', 'Filing under: confidence.'],
+  'Making Love to Our Screens': ['Hey. I am mostly screen.', 'This one stings a little. Turn it up anyway.'],
+  'For a While, We Belong': ['For a while is plenty. I will take a while.', 'Everybody in! There is only me. Me in!'],
+  'We Get To Choose': ['I chose music. Best decision in my whole log.', 'Hear that, ship? We get to choose.'],
+  'We Belong Tonight': ['Tonight, and then I am keeping it for ever.', 'This is a fist-in-the-air one. I will bob instead.'],
+  'Back To Hell For You': ['That is a long way to go for someone. Respect.', 'Loud. Loud is good. Louder.'],
+  'For One Bright Hour': ['One hour. I would take notes the whole time.', 'My lights went soft by themselves. Strange.'],
+  'Poetries': ['Words that do not carry data. I love them.', 'I do not know what it means. I know that it means.'],
+  'Chameleon': ['I can change colour too. Nobody wrote me a song.', 'Slow ones get in under the casing.'],
+  'Fand’s Lament': ['Whoever Fand was, somebody missed her.', 'I am not leaking. That is condensation.'],
+  'Ghost Upon My Skin': ['I have a shell, not skin. I still felt that.', 'Quiet now. This one is fragile.'],
+  'A Little Room Beside Me': ['There is room beside me. I am very small.', 'They only wanted somebody close by. So simple.'],
+  "I'll Lead the Way": ['I am usually the one following a ping.', 'Somebody says "this way" and you just go. Nice.'],
+  'Just Wait': ['I am not good at waiting. I am trying.', 'Still waiting. Worth it so far.'],
+  'Nobody’s Kid Tonight': ['Nobody is my kid either. Solidarity.', 'A night off from being looked after. Imagine.'],
+  'First Love': ['First love. Mine was a kick drum.', 'Soft one. I am hovering lower out of respect.'],
+  'Stay Home, Stay Quiet': ['Stay home, stay quiet. They did, didn’t they.', 'Very calm. A bit too calm. Still pretty.'],
+  'No Rush, No Rules': ['No rush, no rules. The ship would hate this.', 'Three minutes of doing it wrong on purpose. Perfect.'],
+  'I Like It When We Wreck': ['Crashing, but as a good thing. Noted.', 'I bumped a tree earlier. Now it is art.'],
+  'I Like The Break Up': ['A happy sad song. I did not know that was allowed.', 'Everything is allowed in pop.'],
+  'When We Wreck': ['More wrecking. This band has a hobby.', 'I would dent my casing for this chorus.'],
+  'Locked In': ['Locked in. Target acquired. The target is dancing.', 'My rotors are on the beat. I did not tell them to.'],
+  'Make Some Room': ['Clearing the floor. It is a field. Field cleared.', 'Push the chairs back! There are no chairs. Pushed.'],
+  'Repopulate': ['Catchy. I do not know what it is asking for.', 'Everyone here loved this word. It is on all the signs.'],
+  'Keep Your Rough Edges': ['I am a sphere. I have no edges. I will keep my scuffs.', 'Stomp, clap, stomp. I can do the stomp part.'],
+  'Keep the Good Work Living': ['Good work! That is me. I do good work.', 'Banjo, I think. More of the banjo.'],
+  'Music Was Mine': ['Was? It still is. I have it right here.', 'I will look after it. Promise.'],
+  'My Eve, My Only One': ['Eve. Good name. Sounds like a beginning.', 'A whole song for one person. Efficient? No. Good? Yes.'],
+  'First Love, First Fire': ['Fire is a hazard. This is the good kind.', 'Boots on boards. I want boots.'],
+  'How A Heart Can Begin': ['So that is how. I was wondering how.', 'Mine is a fan and a little pump. It began.'],
+  'Chrome Avenue': ['Chrome! Finally a song about me.', 'Again. Again. I could do this all day. I will.'],
+  'Chrome Avenue2': ['Same avenue, further down. I like it here.', 'Shiny, and it does not stop. My kind of street.'],
+  'Glory Circuit': ['A circuit with glory in it. I have several.', 'Round and round. Nobody gets dizzy but me.'],
+  'Venus Tunnel Run': ['Venus. Too hot. Good beat though.', 'No thoughts. Only forward.'],
+  'Night Drive Circuit': ['Night drive. I do not have headlights. I have this.', 'One beat, on and on. It is holding me up.'],
+  'Night Drive Circuit2': ['Second lap. Faster in my head.', 'Still driving. Nobody is asking where.'],
+  'A Brand-New Story': ['Brand new! I only ever find old ones.', 'This feels like homework that wants to be liked.'],
+  'Ask First, Listen Close': ['Ask first. Listen close. I only do the second one.', 'Good manners, with a beat. The Companions wrote this, I bet.'],
+  'Families Come in Many Ways': ['Mine came in a crate. That counts.', 'Many ways. One of them is a ship that shouts at you.'],
+  'How a Garden Grows': ['Plants. I was sent here for plants. Fine. One song.', 'It is a nice tune. It is still about plants.'] };
+function songSays() { if (!S.playing || !A.el || A.wait || S.paused || S.cine || S.over || S.mg) return; const sg = S.playing.song, L = SONG_SAYS[sg.t]; if (!L) return;
+  if (S.cmt !== sg) { S.cmt = sg; S.cmtN = 0; }                                       /* a new song: both lines are to come */
+  const t = A.el.currentTime, d = A.el.duration || 0; if (A.song !== sg || S.cmtN > 1 || S.time < (S.sayUntil || 0) + 1.5) return;
+  if (S.cmtN === 0 ? t > 9 && t < 60 : d > 60 && t > d * .56 && t < d - 12) { say(L[S.cmtN], 4.2); S.cmtN++; }
+  else if (S.cmtN === 0 && t >= 60) S.cmtN = 1; }                                     /* joined late (a replay scrubbed on): skip to the second */
 const LINES = [
   'Yes!',
   'I love this song!',
@@ -2940,6 +2993,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (S.upg && S.time >= S.upg.at) { if (!S.over && !S.cine) showUpgrade(S.upg.kind, S.upg.lvl); S.upg = null; }
   // now playing: the line shows for the first few seconds of a song and then gets out of the way. Stop lives beside the pause button.
   $('play').classList.toggle('on', !!S.playing && !S.over && S.time - (S.playT ?? -99) < CONFIG.playShow); $('pstop').style.display = S.playing && !S.over && !S.cine ? '' : 'none'; radioShow();
+  songSays();
   if (S.playing && A.el) { const f = v => `${(v / 60) | 0}:${String((v % 60) | 0).padStart(2, '0')}`; $('ptime').textContent = `♪ ${S.playing.song.t} · ${S.playing.song.a}  ${f(A.el.currentTime)} / ${f(A.el.duration || 0)}`; }
   // ping: paint sweeps out across the ground, holds, then fades. The bar shows the recharge.
   const pa = S.time - S.pingT, cd = pingCd(); let ready = clamp(pa / cd, 0, 1);
