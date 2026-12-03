@@ -55,6 +55,8 @@
   #pips span{font-size:9px;letter-spacing:.22em;color:var(--pc);margin-right:5px;min-width:5.2em}
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
   #pips i.on{background:var(--pc);border-color:var(--pc);opacity:1;box-shadow:0 0 8px var(--pc)}
+  #stn{display:none;right:max(18px,env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));text-align:right} body.touch #stn{top:calc(66px + env(safe-area-inset-top))}   /* the station tuned in, under the buttons */
+  #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
@@ -144,7 +146,7 @@
   #mhead{display:flex;gap:16px;align-items:baseline;text-transform:uppercase;margin-bottom:12px} #mhead b{font-weight:600;letter-spacing:.3em;font-size:13px} #mcount{opacity:.6;margin-right:auto}
   #media u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:5px 10px;text-transform:uppercase;font-size:10px}
   #mlist,#mvids{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,auto);gap:3px 30px;justify-content:start}
-  #mlist div,#mvids div{padding:4px 2px;white-space:nowrap} #mlist div.now,#mvids div.now{color:#ffb454}
+  #mlist div,#mvids div{padding:4px 2px;white-space:nowrap} #mlist div.now,#mvids div.now{color:#ffb454} #mlist div.off{opacity:.38} #mlist div span{display:block;padding:3px 0 2px 17px;font-size:10px;opacity:.85}
   #mvh{margin:14px 0 6px;text-transform:uppercase;opacity:.6;letter-spacing:.3em;font-size:10px}
   #mvids{grid-template-rows:repeat(3,auto)} .mempty{opacity:.55}
   #pin{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:min(19vw,170px);display:none;border:1px solid rgba(241,234,216,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;cursor:pointer;line-height:0}
@@ -219,6 +221,7 @@
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
+<div class="hud" id="stn"><b id="stnf"></b><span id="stnt"></span></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
 <div class="hud" id="upg"></div>
 <div class="hud" id="pos"></div>
@@ -271,7 +274,7 @@
 <div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
-  <div id="mtabs"><u data-t="songs">Songs</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
+  <div id="mtabs"><u data-t="songs">Stations</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
   <div id="tsongs"><div id="mlist"></div></div>
   <div id="tvideos"><div id="mvids"></div></div>
   <div id="tposters"></div>
@@ -352,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.81.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.82.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -375,50 +378,63 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 // "off":1 takes a song out of the playlist without deleting it.
 // Each line is read off the file's name, "Beacon - STYLE - BAND - SONG.mp3": "a" is the band, "style" picks the light show (see STYLES further down).
 // After adding or renaming songs, run tools/analyze_songs.py so songs/beats.json has their beats.
-const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Complicit Hypocrite","style":"alternative"},
-  {"f":"Beacon - Alternative - The Overdue Notices - Be Uncertain.mp3","t":"Be Uncertain","a":"The Overdue Notices","style":"alternative"},
-  {"f":"Beacon - Alternative - The Overdue Notices - Nerdy Is Sexy.mp3","t":"Nerdy Is Sexy","a":"The Overdue Notices","style":"alternative"},
-  {"f":"Beacon - Anthem - Low Strung Guitars - Making Love to Our Screens.mp3","t":"Making Love to Our Screens","a":"Low Strung Guitars","style":"anthem"},
-  {"f":"Beacon - Anthem - Lighthouse Union - For a While, We Belong.mp3","t":"For a While, We Belong","a":"Lighthouse Union","style":"anthem"},
-  {"f":"Beacon - Anthem - Lighthouse Union - We Get To Choose.mp3","t":"We Get To Choose","a":"Lighthouse Union","style":"anthem"},
-  {"f":"Beacon - Anthem - Low Strung Guitars - We Belong Tonight.mp3","t":"We Belong Tonight","a":"Low Strung Guitars","style":"anthem"},
-  {"f":"Beacon - Anthem - Velvet Forklift - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Velvet Forklift","style":"anthem"},
-  {"f":"Beacon - Ballad - Kitchen Light - For One Bright Hour.mp3","t":"For One Bright Hour","a":"Kitchen Light","style":"ballad"},
-  {"f":"Beacon - Ballad - Kitchen Light - Poetries.mp3","t":"Poetries","a":"Kitchen Light","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - Chameleon.mp3","t":"Chameleon","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - Just Wait.mp3","t":"Just Wait","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - The Overdue Notices - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"The Overdue Notices","style":"ballad"},
-  {"f":"Beacon - Ballad - Lighthouse Union - A Little Room Beside Me.mp3","t":"A Little Room Beside Me","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballad - Soft Static - First Love.mp3","t":"First Love","a":"Soft Static","style":"ballad"},
-  {"f":"Beacon - Ballad - Velvet Forklift - Stay Home, Stay Quiet.mp3","t":"Stay Home, Stay Quiet","a":"Velvet Forklift","style":"ballad"},
-  {"f":"Beacon - Pop - Billy Boi - No Rush, No Rules.mp3","t":"No Rush, No Rules","a":"Billy Boi","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax - When We Wreck.mp3","t":"When We Wreck","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Wrong Way Right - Locked In.mp3","t":"Locked In","a":"Wrong Way Right","style":"pop"},
-  {"f":"Beacon - Pop - Wrong Way Right - Make Some Room.mp3","t":"Make Some Room","a":"Wrong Way Right","style":"pop"},
-  {"f":"Beacon - Pop - Wrong Way Right - Repopulate.mp3","t":"Repopulate","a":"Wrong Way Right","style":"pop"},
-  {"f":"Beacon - Stomp - Soft Static - Keep Your Rough Edges.mp3","t":"Keep Your Rough Edges","a":"Soft Static","style":"stomp"},
-  {"f":"Beacon - Stomp - Soft Static - Keep the Good Work Living.mp3","t":"Keep the Good Work Living","a":"Soft Static","style":"stomp"},
-  {"f":"Beacon - Stomp - Soft Static - Music Was Mine.mp3","t":"Music Was Mine","a":"Soft Static","style":"stomp"},
-  {"f":"Beacon - Stomp - Soft Static - My Eve, My Only One.mp3","t":"My Eve, My Only One","a":"Soft Static","style":"stomp"},
-  {"f":"Beacon - Stomp - The Whiskey Daughters - First Love, First Fire.mp3","t":"First Love, First Fire","a":"The Whiskey Daughters","style":"stomp"},
-  {"f":"Beacon - Stomp - The Whiskey Daughters - How A Heart Can Begin.mp3","t":"How A Heart Can Begin","a":"The Whiskey Daughters","style":"stomp"},
-  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue.mp3","t":"Chrome Avenue","a":"A-tom-ic","style":"techno"},
-  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue2.mp3","t":"Chrome Avenue2","a":"A-tom-ic","style":"techno"},
-  {"f":"Beacon - Techno - C-EK - Glory Circuit.mp3","t":"Glory Circuit","a":"C-EK","style":"techno"},
-  {"f":"Beacon - Techno - C-EK - Venus Tunnel Run.mp3","t":"Venus Tunnel Run","a":"C-EK","style":"techno"},
-  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit.mp3","t":"Night Drive Circuit","a":"Quivering Beam","style":"techno"},
-  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit2.mp3","t":"Night Drive Circuit2","a":"Quivering Beam","style":"techno"},
-  {"f":"Beacon - Teen - Cabbi Ibbac - A Brand-New Story.mp3","t":"A Brand-New Story","a":"Cabbi Ibbac","style":"teen"},
-  {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen"},
-  {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen"},
-  {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen"}];
+const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Complicit Hypocrite","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Alternative - The Overdue Notices - Be Uncertain.mp3","t":"Be Uncertain","a":"The Overdue Notices","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Alternative - The Overdue Notices - Nerdy Is Sexy.mp3","t":"Nerdy Is Sexy","a":"The Overdue Notices","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Anthem - Low Strung Guitars - Making Love to Our Screens.mp3","t":"Making Love to Our Screens","a":"Low Strung Guitars","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Anthem - Lighthouse Union - For a While, We Belong.mp3","t":"For a While, We Belong","a":"Lighthouse Union","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Anthem - Lighthouse Union - We Get To Choose.mp3","t":"We Get To Choose","a":"Lighthouse Union","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Anthem - Low Strung Guitars - We Belong Tonight.mp3","t":"We Belong Tonight","a":"Low Strung Guitars","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Anthem - Velvet Forklift - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Velvet Forklift","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Ballad - Kitchen Light - For One Bright Hour.mp3","t":"For One Bright Hour","a":"Kitchen Light","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Kitchen Light - Poetries.mp3","t":"Poetries","a":"Kitchen Light","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Chameleon.mp3","t":"Chameleon","a":"Lighthouse Union","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Lighthouse Union","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Lighthouse Union","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Lighthouse Union - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Lighthouse Union","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Just Wait.mp3","t":"Just Wait","a":"Lighthouse Union","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Ballad - The Overdue Notices - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"The Overdue Notices","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Ballad - Lighthouse Union - A Little Room Beside Me.mp3","t":"A Little Room Beside Me","a":"Lighthouse Union","style":"ballad","st":"KSOB"},
+  {"f":"Beacon - Ballad - Soft Static - First Love.mp3","t":"First Love","a":"Soft Static","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Ballad - Velvet Forklift - Stay Home, Stay Quiet.mp3","t":"Stay Home, Stay Quiet","a":"Velvet Forklift","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Pop - Billy Boi - No Rush, No Rules.mp3","t":"No Rush, No Rules","a":"Billy Boi","style":"pop","st":"KPOP"},
+  {"f":"Beacon - Alternative - Glitter Tax - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Glitter Tax","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Pop - Glitter Tax - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Glitter Tax","style":"pop","st":"KPOP"},
+  {"f":"Beacon - Pop - Glitter Tax - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Glitter Tax","style":"pop","st":"KPOP"},
+  {"f":"Beacon - Alternative - Complicit Hypocrite - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Complicit Hypocrite","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Pop - Glitter Tax - When We Wreck.mp3","t":"When We Wreck","a":"Glitter Tax","style":"pop","st":"KPOP"},
+  {"f":"Beacon - Pop - Wrong Way Right - Locked In.mp3","t":"Locked In","a":"Wrong Way Right","style":"pop","st":"KDAN"},
+  {"f":"Beacon - Pop - Wrong Way Right - Make Some Room.mp3","t":"Make Some Room","a":"Wrong Way Right","style":"pop","st":"KDAN"},
+  {"f":"Beacon - Pop - Wrong Way Right - Repopulate.mp3","t":"Repopulate","a":"Wrong Way Right","style":"pop","st":"KDAN"},
+  {"f":"Beacon - Stomp - Soft Static - Keep Your Rough Edges.mp3","t":"Keep Your Rough Edges","a":"Soft Static","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - Soft Static - Keep the Good Work Living.mp3","t":"Keep the Good Work Living","a":"Soft Static","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - Soft Static - Music Was Mine.mp3","t":"Music Was Mine","a":"Soft Static","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - Soft Static - My Eve, My Only One.mp3","t":"My Eve, My Only One","a":"Soft Static","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - First Love, First Fire.mp3","t":"First Love, First Fire","a":"The Whiskey Daughters","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - How A Heart Can Begin.mp3","t":"How A Heart Can Begin","a":"The Whiskey Daughters","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue.mp3","t":"Chrome Avenue","a":"A-tom-ic","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue2.mp3","t":"Chrome Avenue2","a":"A-tom-ic","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Techno - C-EK - Glory Circuit.mp3","t":"Glory Circuit","a":"C-EK","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Techno - C-EK - Venus Tunnel Run.mp3","t":"Venus Tunnel Run","a":"C-EK","style":"techno","st":"KUNZ"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit.mp3","t":"Night Drive Circuit","a":"Quivering Beam","style":"techno","st":"KUNZ"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit2.mp3","t":"Night Drive Circuit2","a":"Quivering Beam","style":"techno","st":"KUNZ"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - A Brand-New Story.mp3","t":"A Brand-New Story","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"}];
+// the ten stations. Each mast broadcasts one; finding the mast unlocks the station for good. "st" on a song above says which station plays it.
+const STATIONS = [
+  { id: 'KHLR', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
+  { id: 'KHRT', freq: '93.7',  tag: 'Songs to sit closer to.' },
+  { id: 'KWRK', freq: '94.7',  tag: 'Brand-new stories. Home by ten.' },
+  { id: 'KSOB', freq: '98.6',  tag: 'Body temperature. Bring a tissue. Bring a friend.' },
+  { id: 'KNRD', freq: '101.1', tag: 'Glasses stay on.' },
+  { id: 'KPMP', freq: '105.5', tag: 'Stand up. No, together.' },
+  { id: 'KUNZ', freq: '106.9', tag: 'No thoughts. Two bodies. One beat.' },
+  { id: 'KLUP', freq: '107.9', tag: 'Again. Again. Again.' },
+  { id: 'KDAN', freq: '114.2', tag: 'Push the chairs back.' },
+  { id: 'KPOP', freq: '121.1', tag: 'Three minutes. No rules.' }], STN = {};
+for (const st of STATIONS) { st.songs = SONGS.filter(q => q.st === st.id && !q.off); STN[st.id] = st; }
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
@@ -2184,19 +2200,13 @@ const sites = [];
       for (const [x, z, r] of [[3.5, .9, 1.5], [5.35, .6, .6], [-3.3, 1.4, .9]]) { const p = V3(x, 0, z).applyMatrix4(m.matrix); addCol(p.x, p.z, r * 1.25); } }
     addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 1.8); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light); s.parts = [m, s.light]; });   // one small lamp at the masthead: a blink, not a beacon
 }
-// deal this area's songs: random, and never one already heard until the whole collection has been
-if (!SAVE.songs || SAVE.songs.length !== sites.length) {
-  const on = SONGS.map((_, i) => i).filter(i => !SONGS[i].off); let pool = on.filter(i => !SAVE.heard.includes(i));
-  if (pool.length < sites.length) { SAVE.heard = []; pool = on; }
-  for (let i = pool.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  SAVE.songs = pool.slice(0, sites.length); SAVE.done = []; persist();
-}
+// deal the stations: each mast broadcasts one, a different way round each new game. SAVE.stn[i] is mast i's station; SAVE.songs[i] is the song it is in the middle of when found
+if (!SAVE.stn || SAVE.stn.length !== sites.length || SAVE.stn.some(id => !STN[id]) || !SAVE.songs || SAVE.songs.length !== sites.length || SAVE.songs.some((si, i) => !SONGS[si] || SONGS[si].st !== SAVE.stn[i])) {
+  const ids = STATIONS.map(q => q.id); for (let i = ids.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  SAVE.stn = sites.map((_, i) => ids[i % ids.length]); SAVE.songs = SAVE.stn.map(id => { const L = STN[id].songs; return SONGS.indexOf(L[(Math.random() * L.length) | 0]); }); SAVE.done = []; persist(); }
 SAVE.done = SAVE.done.filter(i => i < sites.length);
-{ // a saved area may still hold a song that has since been switched off: swap it for one not in use, unless it's already been found
-  const spare = SONGS.map((_, i) => i).filter(i => !SONGS[i].off && !SAVE.songs.includes(i) && !SAVE.heard.includes(i));
-  SAVE.songs = SAVE.songs.map((si, i) => SONGS[si] && !(SONGS[si].off && !SAVE.done.includes(i)) ? si : (spare.length ? spare.splice((Math.random() * spare.length) | 0, 1)[0] : si)); persist(); }
-SITE_PICKS.forEach((c, i) => { const si = c.song ? SONGS.findIndex(o => o.f === c.song) : -1; if (si < 0 || SAVE.songs[i] === si) return; const j = SAVE.songs.indexOf(si); if (j >= 0) SAVE.songs[j] = SAVE.songs[i]; SAVE.songs[i] = si; });   /* a mast given a song in the editor always plays it */
-sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
+SITE_PICKS.forEach((c, i) => { const si = c.song ? SONGS.findIndex(o => o.f === c.song) : -1; if (si < 0) return; const id = SONGS[si].st, j = SAVE.stn.indexOf(id); if (j >= 0 && j !== i) { SAVE.stn[j] = SAVE.stn[i]; SAVE.songs[j] = SONGS.indexOf(STN[SAVE.stn[j]].songs[0]); } SAVE.stn[i] = id; SAVE.songs[i] = si; });   /* a mast given a song in the editor broadcasts that song's station, and is playing that song when found */
+sites.forEach(s => { s.stn = STN[SAVE.stn[s.i]]; s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
 // which video is in which house, decided once per map: never the video of a song this map's masts are playing (so a video always adds to the collection), and ones not seen yet first
 { if (!SAVE.here.hv || SAVE.here.hv.length !== HOUSES.length || SAVE.here.hv.some(id => !VIDEOS.some(v => v.id === id))) { const playing = new Set(SAVE.songs);
     const order = VIDEOS.map(v => [v, (playing.has(v.si) ? 100 : 0) + (SAVE.vids.includes(v.id) ? 10 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
@@ -2204,7 +2214,7 @@ sites.forEach(s => { s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.include
   HOUSES.forEach((hs, k) => { if (hs.vid && VIDEOS.some(v => v.id === hs.vid)) SAVE.here.hv[k] = hs.vid; hs.video = VIDEOS.find(v => v.id === SAVE.here.hv[k]); }); }   /* hs.vid: a video chosen for this house in the editor */
 /* The counters under the title. Nothing shows all the time: each kind of thing takes its turn at the start and whenever he stands still for a
    few seconds, and the one you just collected stays up for half a minute. */
-const PIPS = { songs: { label: 'Songs', col: '#ffb454', n: () => [SAVE.done.length, sites.length] },
+const PIPS = { songs: { label: 'Stations', col: '#ffb454', n: () => [SAVE.done.length, sites.length] },
   posters: { label: 'Posters', col: '#ff8fd0', n: () => [POSTERS.filter(w => w.done).length, POSTERS.length] },
   videos: { label: 'Videos', col: '#8fd0ff', n: () => [HOUSES.filter(o => o.done).length, HOUSES.length] },
   junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
@@ -2311,7 +2321,7 @@ function initAudio() {
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 3.5;
     src.connect(A.dry).connect(out); src.connect(bp).connect(A.radio).connect(out);
     A.an = ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .55; A.buf = new Uint8Array(256); src.connect(A.an); } catch (e) { el.volume = 0; }
-  el.addEventListener('ended', () => { stopPlay(); if (A.queue.length) playCol(A.queue.shift()); });
+  el.addEventListener('ended', () => { stopPlay(); if (RADIO.st) radioNext(); else if (A.queue.length) playCol(A.queue.shift()); });
   const t = target(); if (t) setSong(t.s.song);
 }
 // the first minute on the ground: a slow warm pad and a few bell notes, made here and not from a file. It sets the place, then gets out of the way
@@ -2353,7 +2363,17 @@ function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.
 function startPlay(site) { S.playing = site; S.playT = S.time; if (!A.el) return; if (A.song !== site.song) { A.song = site.song; A.el.src = songUrl(site.song); }
   A.el.loop = false; try { A.el.currentTime = 0; } catch (e) {} A.el.play().catch(() => {}); if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else A.el.volume = 1; }
 const playCol = i => { startPlay({ song: SONGS[i], light: null }); renderMedia(); };   // play something out of the collection
-const userStop = () => { A.queue = []; stopPlay(); renderMedia(); };
+/* ---------- the radio ----------
+   Tuning in plays a station's songs one after another in a shuffled order, every song once before any comes round again, and never the same song twice running. */
+const RADIO = { st: null, bag: [], last: null, shown: '' };
+function radioBag(st, last) { const b = st.songs.slice(); for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } if (b.length > 1 && b[0] === last) b.push(b.shift()); return b; }
+function radioSet(id, song) { const st = STN[id]; if (!st) return; RADIO.st = st; RADIO.last = song || null; RADIO.bag = radioBag(st, song).filter(q => q !== song); }   /* song: the one already playing, so it is not next */
+function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.bag.length) RADIO.bag = radioBag(st, RADIO.last); const song = RADIO.last = RADIO.bag.shift();
+  const site = sites.find(q => q.stn === st && q.done), near = site && Math.hypot(S.pos.x - site.x, S.pos.z - site.z) < 140; if (near) { site.song = song; startPlay(site); } else startPlay({ song, light: null });   /* still at its mast: the lights carry on */
+  renderMedia(); return true; }
+function radioTune(id) { A.queue = []; radioSet(id, null); radioNext(); }
+function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), key = on ? st.id + S.playing.song.f : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'block' : 'none'; if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = S.playing.song.t + ' · ' + S.playing.song.a; } }
+const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
 
 /* =====================================================================
@@ -2436,7 +2456,7 @@ const wrap180 = a => ((a + 540) % 360) - 180;
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
 function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
-  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
+  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
     for (const k of shown) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
@@ -2458,9 +2478,10 @@ function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.d
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
     SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
-  const L = $('mlist'), now = S.playing && S.playing.song; L.textContent = ''; $('mcount').textContent = SAVE.col.length + ' of ' + SONGS.filter(x => !x.off).length + ' songs';
-  if (!SAVE.col.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Find a station.'; L.appendChild(d); }
-  SAVE.col.forEach(i => { const d = document.createElement('div'); d.textContent = (SONGS[i] === now ? '▶ ' : '♪ ') + SONGS[i].t + ' · ' + SONGS[i].a; if (SONGS[i] === now) d.className = 'now'; hold(d, () => { A.queue = []; playCol(i); }); L.appendChild(d); }); }
+  const L = $('mlist'), got = new Set(sites.filter(q => q.done).map(q => q.stn)); L.textContent = ''; $('mcount').textContent = got.size + ' of ' + STATIONS.length + ' stations';
+  for (const st of STATIONS) { const d = document.createElement('div'), on = got.has(st), live = on && RADIO.st === st && !!S.playing;   /* every station on the dial: the ones found can be tuned in, the rest are static */
+    d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) hold(d, () => radioTune(st.id)); L.appendChild(d);
+    if (live) { const n = document.createElement('span'); n.textContent = S.playing.song.t + ' · ' + S.playing.song.a; d.appendChild(n); } } }
 function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
@@ -2771,7 +2792,7 @@ function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('s
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
 const upLevel = kind => CONFIG.upgrades.slice(0, SAVE.done.length).filter(k => k === kind).length;
 const UPNAME = { speed: 'Speed', recharge: 'Ping Recharge', duration: 'Ping Duration' }, UPSUB = { speed: 'MUSE-8 moves faster', recharge: 'ping is ready sooner', duration: 'ping lasts longer and reaches further' }, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
-const leftToFind = () => [[sites.length - SAVE.done.length, 'song'], [POSTERS.filter(w => !w.done).length, 'poster'], [HOUSES.filter(h => !h.done).length, 'video']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1] + (q[0] > 1 ? 's' : ''));
+const leftToFind = () => [[sites.length - SAVE.done.length, 'station'], [POSTERS.filter(w => !w.done).length, 'poster'], [HOUSES.filter(h => !h.done).length, 'video']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1] + (q[0] > 1 ? 's' : ''));
 const allFound = () => !leftToFind().length;   /* the ship only comes back when every song, every poster and every video is in. Notes, nests and signals are extra */
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
 const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
@@ -2843,9 +2864,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
   if ((inRange || atTablet || atWall || atNote) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
-  if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; persist(); drawPips(); renderMedia();
+  if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
-    toast('♪ ' + t.s.song.t, all ? (allFound() ? `song ${n} of ${n} · that's everything · head back to the pickup spot` : `song ${n} of ${n} · that's all the songs · still to find: ${leftToFind().join(', ')}`) : `song ${n} of ${sites.length}`, 4200);
+    toast(t.s.stn.freq + ' ' + t.s.stn.id, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} · ${t.s.stn.tag}`, 5200);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
     S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
@@ -2868,7 +2889,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     else { const b = Math.pow(Math.max(0, Math.sin(S.time * 2.2 + s.i)), 6); s.light.material.opacity = Math.min(1, .25 + b * .75) * vis; s.light.scale.setScalar((1.3 + b * .9) * far); } }
   if (S.upg && S.time >= S.upg.at) { if (!S.over && !S.cine) showUpgrade(S.upg.kind, S.upg.lvl); S.upg = null; }
   // now playing: the line shows for the first few seconds of a song and then gets out of the way. Stop lives beside the pause button.
-  $('play').classList.toggle('on', !!S.playing && !S.over && S.time - (S.playT ?? -99) < CONFIG.playShow); $('pstop').style.display = S.playing && !S.over && !S.cine ? '' : 'none';
+  $('play').classList.toggle('on', !!S.playing && !S.over && S.time - (S.playT ?? -99) < CONFIG.playShow); $('pstop').style.display = S.playing && !S.over && !S.cine ? '' : 'none'; radioShow();
   if (S.playing && A.el) { const f = v => `${(v / 60) | 0}:${String((v % 60) | 0).padStart(2, '0')}`; $('ptime').textContent = `♪ ${S.playing.song.t} · ${S.playing.song.a}  ${f(A.el.currentTime)} / ${f(A.el.duration || 0)}`; }
   // ping: paint sweeps out across the ground, holds, then fades. The bar shows the recharge.
   const pa = S.time - S.pingT, cd = pingCd(); let ready = clamp(pa / cd, 0, 1);
@@ -2922,7 +2943,7 @@ const CREDITS = () => [ // [small label, lines...]
 ];
 let ended = false;
 function showEnd() { if (ended) return; ended = true; const n = sites.length;
-  $('endh').textContent = `All ${n} songs recovered`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
+  $('endh').textContent = `All ${n} stations back on the air`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
   const L = $('endlist'); L.textContent = ''; for (const i of SAVE.done) { const d = document.createElement('div'); d.textContent = '♪ ' + sites[i].song.t; L.appendChild(d); }
   const C = $('credits'); C.innerHTML = CREDITS().map(([lab, ...lines]) => (lab ? `<small>${lab}</small>` : '') + lines.map(l => `<div>${l}</div>`).join('')).join('');
   const e = $('end'), panel = () => { C.style.display = 'none'; $('endpanel').classList.add('on'); };
@@ -3726,7 +3747,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

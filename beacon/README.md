@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.74.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.82.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1162,3 +1162,39 @@ Next: ten radio stations (station shown top right, Stations in the Media window,
   window shows the posters in this game, not all eighteen. A wall can still be given a band in the editor, and more walls
   can be added there.
 - **Saved games start again** (`beacon.v4`). Settings carry over.
+
+## 0.82.0: radio stations (2 Dec)
+
+The masts are radio stations now. Each of the ten masts broadcasts one station; finding the mast unlocks that station for
+good, and it can be tuned in from anywhere.
+
+| Station | Songs | What is on it |
+|---|---|---|
+| 92.1 KHLR | 6 | Stomp |
+| 93.7 KHRT | 5 | Softer ballads |
+| 94.7 KWRK | 4 | Teen (Cabbi Ibbac) |
+| 98.6 KSOB | 6 | Ballads |
+| 101.1 KNRD | 5 | Alternative |
+| 105.5 KPMP | 5 | Anthem |
+| 106.9 KUNZ | 3 | Techno |
+| 107.9 KLUP | 3 | Techno |
+| 114.2 KDAN | 3 | Pop (Wrong Way Right) |
+| 121.1 KPOP | 4 | Pop |
+
+Stations and which song is on which come from Joe's sheet (the Station column). In the code: `st` on each song in `SONGS`,
+and the `STATIONS` table beside it (frequency, call sign, tag line; the tag lines are Claude's first drafts).
+
+- **Finding a mast** works as before (ping, get close, tune it in). It is playing one of its station's songs when found;
+  when that ends the station carries on. The counter top left reads Stations.
+- **Smart shuffle:** a station plays every one of its songs once, in a shuffled order, before any comes round again, and
+  never the same song twice running. While MUSE-8 is still by the mast, the mast's light show follows each new song.
+- **Top right:** the station tuned in (frequency and call sign) with the song and band under it, while it is playing.
+- **Media window:** Songs is now Stations. All ten are listed in dial order; found ones can be tuned in with a click, the
+  rest read as static. Clicking the station already playing skips to its next song. "Stop" turns the radio off.
+- **Each new game** deals the stations onto the masts a different way round. A mast given a song in the editor broadcasts
+  that song's station.
+- Two files renamed to match the sheet: Crunchyroll & Pho is now Alternative, and Show Me That Dad Bod is now
+  Alternative by Complicit Hypocrite.
+
+Not done yet: hearing a station fade as MUSE-8 moves away from its mast, static between stations, a dial to turn, and
+anything the Companions might say between songs.
