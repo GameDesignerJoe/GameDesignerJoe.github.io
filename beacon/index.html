@@ -341,13 +341,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.70.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.71.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1343,12 +1343,12 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
     if (y < .5 || sample(PATH, x, z) > .15) continue; const s = .4 + rnd() * rnd() * 4.5, v = .8 + rnd() * .4;
     rocks.push({ x, y: y - s * .15, z, rx: rnd() * 3, ry: rnd() * 6.28, rz: rnd() * 3, sx: s, sy: s * (.6 + rnd() * .5), c: [v, v, v] }); }
   /* Blender trees swap in here, after the in-code ones were built (building them draws rnd(), so they're always built: the map must not move).
-     A GLB's vertex colours become aCol; sway follows height the way the in-code crown's does. ?oldtrees shows the in-code trees for comparing. */
-  const glbTree = (n, stand) => { const g = !Q.has('oldtrees') && TREE_GLB[n]; if (!g) return stand; const P = g.attributes.position, C = g.attributes.color, col = [], sw = [];
-    for (let i = 0; i < P.count; i++) { col.push(...(C ? [C.getX(i), C.getY(i), C.getZ(i)] : [.3, .42, .1])); sw.push(smooth(3, 10, P.getY(i)) * .55); }
+     A GLB's vertex colours become aCol; sway follows height the way the in-code tree's does (sw: [from, to, amount]). ?oldtrees shows the in-code trees for comparing. */
+  const glbTree = (n, stand, sw0 = [3, 10, .55]) => { const g = !Q.has('oldtrees') && TREE_GLB[n]; if (!g) return stand; const P = g.attributes.position, C = g.attributes.color, col = [], sw = [];
+    for (let i = 0; i < P.count; i++) { col.push(...(C ? [C.getX(i), C.getY(i), C.getZ(i)] : [.3, .42, .1])); sw.push(smooth(sw0[0], sw0[1], P.getY(i)) * sw0[2]); }
     const o = new THREE.BufferGeometry(); o.setAttribute('position', P); o.setAttribute('normal', g.attributes.normal);
     o.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(col), 3)); o.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(sw), 1)); return o; };
-  scatter(glbTree('broadleaf', broadleafGeo), leaf, 24, glbTree('broadleaf_low', broadleafLow), 'trees'); scatter(coniferGeo, pine, 24, coniferLow, 'trees'); scatter(rockGeo, rocks, 12);
+  scatter(glbTree('broadleaf', broadleafGeo), leaf, 24, glbTree('broadleaf_low', broadleafLow), 'trees'); scatter(glbTree('conifer', coniferGeo, [2, 15, .4]), pine, 24, glbTree('conifer_low', coniferLow, [2, 15, .4]), 'trees'); scatter(rockGeo, rocks, 12);
   TREES = leaf.concat(pine);
   // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim ----
   { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;

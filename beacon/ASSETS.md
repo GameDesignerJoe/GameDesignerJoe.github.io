@@ -30,7 +30,7 @@ and the map must not move. Each asset's Blender source lives in `tools/blender/`
 | # | Asset | Replaces | Count | Budget (near / far) | Status |
 |---|---|---|---|---|---|
 | 1 | Broadleaf tree: round lumpy crown on a short trunk, as in the key art | `broadleafGeo` / `broadleafLow` | thousands | 492 / 126 tris (the in-code one was ~420 / 108) | 🔨 in the game (0.68.0), second pass: bigger and lopsided after Joe's first look ("a person standing with their arms at their side"). Waiting on his look at 16:30. `broadleaf.glb` / `broadleaf_low.glb`, built by `tools/blender/broadleaf.py`. `?oldtrees` shows the old ones |
-| 2 | Conifer: ragged tiers | `coniferGeo` / `coniferLow` | thousands (belts are 15,000/km²) | ~250 / ~40 tris | ⬜ |
+| 2 | Conifer: ragged tiers | `coniferGeo` / `coniferLow` | thousands (belts are 15,000/km²) | 132 / 46 tris (the in-code one was ~96 / 46) | 🔨 in the game (0.71.0), waiting on Joe's look. `conifer.glb` / `conifer_low.glb`, built by `tools/blender/conifer.py`: five off-centre tiers, ragged drooping skirts, a leaning tip, tier colours that don't step dark to light. `?oldtrees` shows the old ones |
 | 3 | Boulder: a few big flat planes, as in the key art | `rockGeo` | `rockCount` | ~40 tris | ⬜ |
 | 4 | Birch: tall, thin, pale (the birch and aspen leaves) | broadleaf tinted tall | thousands | ~250 / ~50 tris | ⬜ |
 

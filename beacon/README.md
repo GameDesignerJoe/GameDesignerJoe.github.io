@@ -471,6 +471,11 @@ lumps low on either side, which read as a person with arms at their sides and re
 crown is about 20% bigger (13 m tall) and lopsided: nine lumps at different heights, one dark one, small sprigs
 breaking the outline. Each instance spins at random, so the asymmetry varies the forest.
 
+**0.71.0: the Blender conifer.** #2 on the asset list: `assets/conifer.glb` (132 tris) and `conifer_low.glb`
+(46 tris), built by `tools/blender/conifer.py`. Same 15 m height as before, so the belts still hide what they hid.
+Five tiers set off-centre with ragged, drooping skirts and a leaning tip; tier colours don't step dark to light,
+so a belt doesn't repeat one pattern. `?oldtrees` now swaps back both trees.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept

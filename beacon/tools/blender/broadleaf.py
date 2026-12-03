@@ -88,7 +88,11 @@ for o in (NEAR, FAR): o.data.materials.append(mat)
 FAR.location.x = 12
 
 def export(ob, path):
-    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    for s in bpy.data.scenes:   # clear selection everywhere: a mesh left selected in another scene's view layer would ride along
+        for vl in s.view_layers:
+            for o in vl.objects:
+                if o is not None: o.select_set(False, view_layer=vl)
+    bpy.context.window.scene = ob.users_scene[0]; ob.select_set(True); bpy.context.view_layer.objects.active = ob
     loc = ob.location.copy(); ob.location = (0, 0, 0)
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format='GLB', export_yup=True,
         export_normals=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT')
