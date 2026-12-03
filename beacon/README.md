@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.71.4. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.72.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1074,3 +1074,21 @@ full); when it fills, the plate's edge and the "Q · ping" label turn gold and i
 **0.71.4: "Press Q to ping" trainer.** On a keyboard, a small plate sits up and to the left of MUSE-8 saying "Press Q to
 ping", from the moment he has landed and the ping is ready until the first ping of that save (`SAVE.pinged`). A new game
 shows it again. Not shown on touch, where the ping is a button.
+
+## 0.72.0: the new song set is hooked up (2 Dec)
+
+Joe replaced the songs folder: 44 files named `Beacon - STYLE - BAND - SONG.mp3` (17 carried over and renamed, 27 new, 16
+removed). The game's song table still pointed at the old names, so no song could play. Fixed:
+
+- **Song table rebuilt from the file names.** Band and style now come from the name, not from a style-to-band table.
+  Two misspelt styles in names are read as intended (`Anhem` as Anthem, `Ballard` as Ballad); the files are not renamed.
+- **Seven styles:** Alternative (3), Anthem (5), Ballad (11), Pop (9), Stomp (6), Techno (6), Teen (4). Fifteen bands.
+- **Light shows:** Techno and Stomp have their own; Alternative uses Rock's and Teen uses Pop's.
+- **Beats re-analysed** for all 44 (`songs/beats.json`), so the light show lands on the beat again.
+- **Videos:** 11 of the 18 music videos still match a song in the set. Seven are videos of songs that were removed
+  (Machine of Me, Designosaur, The Offering, I've Never Been Here, Black Seed, Whiskey Dictator, The Money's Great). They
+  still play; whether they stay is Joe's call.
+- **Posters** still show the nine old band names; the nine new bands have no poster. Not changed.
+- A saved game keeps its found-song count, but which song each mast plays will have changed.
+
+Next: ten radio stations (station shown top right, Stations in the Media window, tune in, smart shuffle).

@@ -352,7 +352,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.71.4';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.72.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -373,40 +373,52 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 
 // every song in beacon/songs. Add a file there, add a line here (at the end, so saved games keep pointing at the right songs).
 // "off":1 takes a song out of the playlist without deleting it.
-// "style" picks its light show: pop, rock, groove, anthem, dream or ballad (see STYLES further down). These are a first guess from the audio.
-const SONGS = [{"f":"Tantamount - 30 Days Overdue - 01 - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Tantamount","style":"anthem"},
-  {"f":"Tantamount - 30 Days Overdue - 02 - Locked In.mp3","t":"Locked In","a":"Tantamount","style":"rock"},
-  {"f":"Tantamount - 30 Days Overdue - 03 - Fitted Sheet.mp3","t":"Fitted Sheet","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 01 - Poetries.mp3","t":"Poetries","a":"Tantamount","style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 02 - Machine of Me.mp3","t":"Machine of Me","a":"Tantamount","style":"rock"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 03 - Designosaur.mp3","t":"Designosaur","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 04 - We Get To Choose.mp3","t":"We Get To Choose","a":"Tantamount","style":"anthem"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 05 - Whiskey Dictator.mp3","t":"Whiskey Dictator","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 06 - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Tantamount","style":"dream"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 07 - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 08 - Black Seed.mp3","t":"Black Seed","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 09 - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 10 - Just Wait.mp3","t":"Just Wait","a":"Tantamount","style":"anthem"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 11 - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Tantamount","style":"rock"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 12 - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"Tantamount","style":"rock"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 13 - Being a Nerd in the 80’s.mp3","t":"Being a Nerd in the 80’s","a":"Tantamount","style":"rock"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 14 - When We Wreck.mp3","t":"When We Wreck","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 15 - The Offering.mp3","t":"The Offering","a":"Tantamount","style":"dream"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 16 - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 17 - The Floor.mp3","t":"The Floor","a":"Tantamount","off":1,"style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 18 - The Money’s Great.mp3","t":"The Money’s Great","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 19 - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 20 - Burn Your Lifetime Away.mp3","t":"Burn Your Lifetime Away","a":"Tantamount","style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 21 - Can’t Get Away.mp3","t":"Can’t Get Away","a":"Tantamount","style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 22 - Music Was Mine.mp3","t":"Music Was Mine","a":"Tantamount","style":"dream"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Chameleon.mp3","t":"Chameleon","a":"Tantamount","style":"anthem"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 23 - Did The Sun Run Away.mp3","t":"Did The Sun Run Away","a":"Tantamount","style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 24 - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 25 - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Tantamount","style":"pop"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 26 - No One Showed Up.mp3","t":"No One Showed Up","a":"Tantamount","off":1,"style":"rock"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 27 - The Version You Want.mp3","t":"The Version You Want","a":"Tantamount","off":1,"style":"ballad"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 28 - Trailer Park Drama.mp3","t":"Trailer Park Drama","a":"Tantamount","style":"groove"},
-  {"f":"Tantamount - 30 Songs In 30 Days - 30 - I've Never Been Here.mp3","t":"I've Never Been Here","a":"Tantamount","style":"anthem"}];
+// Each line is read off the file's name, "Beacon - STYLE - BAND - SONG.mp3": "a" is the band, "style" picks the light show (see STYLES further down).
+// After adding or renaming songs, run tools/analyze_songs.py so songs/beats.json has their beats.
+const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Complicit Hypocrite","style":"alternative"},
+  {"f":"Beacon - Alternative - The Overdue Notices - Be Uncertain.mp3","t":"Be Uncertain","a":"The Overdue Notices","style":"alternative"},
+  {"f":"Beacon - Alternative - The Overdue Notices - Nerdy Is Sexy.mp3","t":"Nerdy Is Sexy","a":"The Overdue Notices","style":"alternative"},
+  {"f":"Beacon - Anhem - Low Strung Guitars - Making Love to Our Screens.mp3","t":"Making Love to Our Screens","a":"Low Strung Guitars","style":"anthem"},
+  {"f":"Beacon - Anthem - Lighthouse Union - For a While, We Belong.mp3","t":"For a While, We Belong","a":"Lighthouse Union","style":"anthem"},
+  {"f":"Beacon - Anthem - Lighthouse Union - We Get To Choose.mp3","t":"We Get To Choose","a":"Lighthouse Union","style":"anthem"},
+  {"f":"Beacon - Anthem - Low Strung Guitars - We Belong Tonight.mp3","t":"We Belong Tonight","a":"Low Strung Guitars","style":"anthem"},
+  {"f":"Beacon - Anthem - Velvet Forklift - Back To Hell For You.mp3","t":"Back To Hell For You","a":"Velvet Forklift","style":"anthem"},
+  {"f":"Beacon - Ballad - Kitchen Light - For One Bright Hour.mp3","t":"For One Bright Hour","a":"Kitchen Light","style":"ballad"},
+  {"f":"Beacon - Ballad - Kitchen Light - Poetries.mp3","t":"Poetries","a":"Kitchen Light","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Chameleon.mp3","t":"Chameleon","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Fand’s Lament.mp3","t":"Fand’s Lament","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Ghost Upon My Skin.mp3","t":"Ghost Upon My Skin","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - Just Wait.mp3","t":"Just Wait","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - The Overdue Notices - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"The Overdue Notices","style":"ballad"},
+  {"f":"Beacon - Ballard - Lighthouse Union - A Little Room Beside Me.mp3","t":"A Little Room Beside Me","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballard - Soft Static - First Love.mp3","t":"First Love","a":"Soft Static","style":"ballad"},
+  {"f":"Beacon - Ballard - Velvet Forklift - Stay Home, Stay Quiet.mp3","t":"Stay Home, Stay Quiet","a":"Velvet Forklift","style":"ballad"},
+  {"f":"Beacon - Pop - Billy Boi - No Rush, No Rules.mp3","t":"No Rush, No Rules","a":"Billy Boi","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax- When We Wreck.mp3","t":"When We Wreck","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Wrong Way Right - Locked In.mp3","t":"Locked In","a":"Wrong Way Right","style":"pop"},
+  {"f":"Beacon - Pop - Wrong Way Right - Make Some Room.mp3","t":"Make Some Room","a":"Wrong Way Right","style":"pop"},
+  {"f":"Beacon - Pop - Wrong Way Right - Repopulate.mp3","t":"Repopulate","a":"Wrong Way Right","style":"pop"},
+  {"f":"Beacon - Stomp - Soft Static - Keep Your Rough Edges.mp3","t":"Keep Your Rough Edges","a":"Soft Static","style":"stomp"},
+  {"f":"Beacon - Stomp - Soft Static - Keep the Good Work Living.mp3","t":"Keep the Good Work Living","a":"Soft Static","style":"stomp"},
+  {"f":"Beacon - Stomp - Soft Static - Music Was Mine.mp3","t":"Music Was Mine","a":"Soft Static","style":"stomp"},
+  {"f":"Beacon - Stomp - Soft Static - My Eve, My Only One.mp3","t":"My Eve, My Only One","a":"Soft Static","style":"stomp"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - First Love, First Fire.mp3","t":"First Love, First Fire","a":"The Whiskey Daughters","style":"stomp"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - How A Heart Can Begin.mp3","t":"How A Heart Can Begin","a":"The Whiskey Daughters","style":"stomp"},
+  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue.mp3","t":"Chrome Avenue","a":"A-tom-ic","style":"techno"},
+  {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue2.mp3","t":"Chrome Avenue2","a":"A-tom-ic","style":"techno"},
+  {"f":"Beacon - Techno - C-EK - Glory Circuit.mp3","t":"Glory Circuit","a":"C-EK","style":"techno"},
+  {"f":"Beacon - Techno - C-EK - Venus Tunnel Run.mp3","t":"Venus Tunnel Run","a":"C-EK","style":"techno"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit.mp3","t":"Night Drive Circuit","a":"Quivering Beam","style":"techno"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit2.mp3","t":"Night Drive Circuit2","a":"Quivering Beam","style":"techno"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - A Brand-New Story.mp3","t":"A Brand-New Story","a":"Cabbi Ibbac","style":"teen"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen"}];
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
@@ -446,8 +458,8 @@ const BANDS = {
   ballad: { name: 'Kitchen Light',        tag: 'SONGS FOR THE LAST ONE AWAKE',  venue: 'Back room at Odell’s · seated' },
 };
 const BAND_KEYS = Object.keys(BANDS);
-for (const s of SONGS) s.a = (BANDS[s.style] || BANDS.pop).name;
-for (const v of VIDEOS) { const sg = SONGS.find(q => q.t === v.song); v.si = sg ? SONGS.indexOf(sg) : -1; v.style = sg ? sg.style : v.style; v.a = (BANDS[v.style] || BANDS.pop).name; }
+/* the band and the style are read from each file's name: "Beacon - STYLE - BAND - SONG.mp3" (a misspelt style in a name, Anhem or Ballard, is put right in the table above) */
+for (const v of VIDEOS) { const sg = SONGS.find(q => q.t === v.song); v.si = sg ? SONGS.indexOf(sg) : -1; v.style = sg ? sg.style : v.style; v.a = sg ? sg.a : (BANDS[v.style] || BANDS.pop).name; }
 // ---- junk: the notes other people left behind. MUSE-8 does not care about any of it.
 //      They are found in THIS order, whichever ruin you visit first: every notice post hands over the next one you don't have. The last is the reveal. ----
 const JUNK = [
@@ -2984,7 +2996,7 @@ const OUT = { lift: 7.5, inside: 18.5, music: 21, triple: 30, leave: 39, end: 45
 const SHOW = { src: null, scale: 1, gain: 1 };   // lets the light show pour out of the ship instead of him
 function startOutro() { if (S.cine || S.over) return; stopPlay();
   // the song the ship dances to: the last upbeat one found here, or failing that the last one
-  const found = SAVE.done.map(i => sites[i]).filter(Boolean), party = [...found].reverse().find(x => ['pop', 'rock', 'groove'].includes(x.song.style)) || found[found.length - 1] || sites[0];
+  const found = SAVE.done.map(i => sites[i]).filter(Boolean), party = [...found].reverse().find(x => ['pop', 'rock', 'groove', 'alternative', 'techno', 'stomp', 'teen'].includes(x.song.style)) || found[found.length - 1] || sites[0];
   S.cine = { t: 0, s: -1, m: -1, kind: 'outro', site: party }; document.body.classList.add('cine'); S.vel.set(0, 0, 0);
   pickupBeam.visible = pickupRing.visible = false;
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = true; chirp(6, 1.3); }
@@ -3043,8 +3055,11 @@ const STYLES = {
   groove: { pal: [[1, .1, .7], [.1, .85, 1], [1, .78, .12]], every: 2, snap: .6, spots: 1.2, spotSpeed: .7, lasers: 3, spin: .7, tilt: .55, ring: 2, soft: 0, flash: .8, decay: 4, bounce: .8, sway: 1.6, flood: .9 },
   anthem: { pal: [[1, .78, .3], [1, .97, .85], [.5, .75, 1]], every: 4, snap: .3, spots: .5, spotSpeed: .5, lasers: 6, spin: .35, tilt: .28, ring: 4, soft: .4, flash: 1, decay: 3, bounce: .6, sway: .8, flood: 1 },
   dream:  { pal: [[.25, .9, .8], [.9, .5, .9], [.45, .6, 1]], every: 4, snap: 0, spots: .55, spotSpeed: .3, lasers: 3, spin: .15, tilt: .4, ring: 4, soft: .8, flash: .35, decay: 2, bounce: .2, sway: .7, flood: .7 },
+  techno: { pal: [[.1, .95, 1], [1, .1, .85], [.75, 1, .2]], every: 1, snap: 1, spots: .8, spotSpeed: 1.8, lasers: 6, spin: 2.1, tilt: .7, ring: 1, soft: 0, flash: 1.4, decay: 8, bounce: 1.1, sway: .5, flood: 1.1 },
+  stomp:  { pal: [[1, .62, .18], [.95, .25, .12], [1, .93, .75]], every: 1, snap: .8, spots: 1, spotSpeed: .9, lasers: 3, spin: .8, tilt: .5, ring: 2, soft: .15, flash: 1.1, decay: 5, bounce: 1.4, sway: 1.3, flood: 1 },
   ballad: { pal: [[.25, .4, 1], [.55, .35, .9], [1, .68, .38]], every: 8, snap: 0, spots: 0, spotSpeed: .2, lasers: 2, spin: .07, tilt: .12, ring: 4, soft: 1, flash: .25, decay: 1.6, bounce: 0, sway: .35, flood: .6 },
 };
+STYLES.alternative = STYLES.rock; STYLES.teen = STYLES.pop;   /* styles that share a light show */
 // where every beat of every song falls, worked out ahead of time by tools/analyze_songs.py
 let BEATS = {}; fetch('songs/beats.json').then(r => r.json()).then(j => BEATS = j).catch(() => {});
 const hueCol = new THREE.Color(), blue = new THREE.Color(.2, .62, 1.25), warm = V3(1, .86, .62), colA = V3(1, 1, 1), colB = V3(1, 1, 1), tgtA = V3(), tgtB = V3();
