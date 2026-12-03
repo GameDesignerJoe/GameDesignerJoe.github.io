@@ -340,7 +340,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.67.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.67.4';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1113,7 +1113,13 @@ const terrainLod = [];
         float camd=length(vWp.xz-cameraPosition.xz);
         alb*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                              // the key art's darker ring of meadow right around the camera
         alb=mix(alb,vec3(.38,.41,.14)*1.35,uFarFlat*smoothstep(70.,480.,camd)*g);          // and its far field: grassland flattens into one lighter olive-gold (roads and rock stay, they mix in below)
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.55,.62,bio.a)),smoothstep(.42,.5,bio.a+(n1-.5)*.02));   // paved paths: HARD poster edges (tight windows — wide ones smeared the texture's blur into metres of grey), with a thin pale kerb
+        // the paved mask, blurred over one ground cell before thresholding: PAVED is painted as nearest-ROAD-POINT distance,
+        // so it scallops between the points, and a hard threshold on the raw value shredded the blacktop into shards
+        float cs=uW/uSeg;
+        float pav=(bio.a*2.
+          +texture2D(uBio,hmapUV(vWp.xz+vec2(cs,0.))).a+texture2D(uBio,hmapUV(vWp.xz-vec2(cs,0.))).a
+          +texture2D(uBio,hmapUV(vWp.xz+vec2(0.,cs))).a+texture2D(uBio,hmapUV(vWp.xz-vec2(0.,cs))).a)/6.;
+        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.52,.6,pav)),smoothstep(.38,.48,pav+(n1-.5)*.02));   // paved paths: HARD poster edges (tight windows — wide ones smeared the texture's blur into metres of grey), with a thin pale kerb
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*.95,1.-smoothstep(.2,1.7,vWp.y+n1*.8));
