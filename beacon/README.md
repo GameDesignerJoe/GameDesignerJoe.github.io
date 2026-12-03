@@ -549,6 +549,8 @@ sill and head ran flush with the side walls; its floor board was a 2 mm sheet a 
 walls' outsides), the club (door frame flush with the step and footing), the snack stop (towel flush with the bike's console).
 Every model in `assets/` now passes. The asset scripts also run under `blender -b` now (no window needed).
 
+**0.93.0: the Blender exercise yard.** #13 on the asset list: `assets/yard.glb` (2,076 tris), built by `tools/blender/yard.py`: cream fence posts with green caps and rails, the gate left open into the yard between two taller posts, a concrete drinking fountain at person height (cream bowl, green spout, salmon button), one salmon ball, a green bench facing in, and a treadmill with grass growing through the belt. Same plan and fountain collider as the old yard; `?oldtrees` shows the old one. `tools/blender/preview.py` now also renders from a windowless Blender (`blender -b`).
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept

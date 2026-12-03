@@ -358,13 +358,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.92.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.93.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2059,7 +2059,7 @@ const landLights = [], rotors = [];
       notePost(x, z, k, taken); }); }
   // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
-    const POD = !Q.has('oldtrees') && TREE_GLB.pod, HIDE = !Q.has('oldtrees') && TREE_GLB.hide, SNACK = !Q.has('oldtrees') && TREE_GLB.snack;   // the Blender resident pod and hide, when they loaded
+    const POD = !Q.has('oldtrees') && TREE_GLB.pod, HIDE = !Q.has('oldtrees') && TREE_GLB.hide, SNACK = !Q.has('oldtrees') && TREE_GLB.snack, YARD = !Q.has('oldtrees') && TREE_GLB.yard;   // the Blender resident pod and hide, when they loaded
     for (const m of MINORS) { const b = new GB(), g = new THREE.Group(), HS = m.type === 'board' || m.type === 'sign' ? 1 : CONFIG.humanScale; g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; g.scale.setScalar(HS * (m.sc || 1)); scene.add(g); m.grp = g; const cols = [];   /* HS: things made for people are people-sized */
       if (m.type === 'walk') { for (let x = -5; x <= 5; x += 2.5) { b.add(box(.2, 1.5, .2), M4(x, .45, 0), flat(white)); b.add(box(.34, .34, .06), M4(x, 1.05, .14), flat(C.rust)); cols.push([x, 0, .3]); } b.add(box(10.4, .08, .08), M4(0, 1.2, 0), flat(dark));
         for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
@@ -2085,6 +2085,7 @@ const landLights = [], rotors = [];
         b.add(new THREE.ConeGeometry(5.6, 2.2, 8), M4(0, 4.8, 0, 1, 1, 1, 0, .39, 0), flat([.2, .42, .5])); b.add(box(.3, .9, .3), M4(0, 6.2, 0), flat(C.rust));
         for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) b.add(box(1.9, .06, 1.9), M4(-2.85 + i * 1.9, .03, 6.5 + k * 1.9), flat((i + k) % 2 ? [.86, .84, .78] : [.3, .2, .22]));                                     // a dance floor laid out on the grass
         b.add(box(.5, 1.1, .4), M4(-1.2, 1.1, -1), flat(dark)); b.add(box(.5, 1.1, .4), M4(1.2, 1.1, -1), flat(dark)); for (const [x, z] of [[-4, 6], [4, 6], [-4, 13.5], [4, 13.5]]) { b.add(box(.1, 3, .1), M4(x, 1.5, z), flat(dark)); const l = mkSprite(0xffd9a0, 1.1); l.position.set(x, 3.1, z); g.add(l); } }
+      else if (m.type === 'yard' && YARD) { glbInto(b, YARD, M4(0, 0, 0)); cols.push([-3, -3, .6]); }   // the Blender yard: fence, open gate, fountain, ball, bench, treadmill
       else if (m.type === 'yard') { for (let k = 0; k < 4; k++) { const a = k * 1.5708, c = Math.cos(a), sn = Math.sin(a); for (let i = -3; i <= 3; i++) { if (k === 0 && Math.abs(i) < 1) continue; b.add(box(.12, 1.2, .12), M4(c * 7 - sn * i * 2.33, .5, sn * 7 + c * i * 2.33), flat(white)); }
           if (k) for (const y of [.5, 1]) b.add(box(.06, .06, 14), M4(c * 7, y, sn * 7, 1, 1, 1, 0, -a, 0), flat(white)); else for (const sg of [-1, 1]) for (const y of [.5, 1]) b.add(box(.06, .06, 5.8), M4(7, y, sg * 4.1), flat(white)); }
         b.add(cyl(.28, .34, 1.1, 8), M4(-3, .5, -3), flat([.6, .62, .64])); b.add(cyl(.6, .3, .2, 10), M4(-3, 1.15, -3), flat([.5, .7, .8])); cols.push([-3, -3, .6]);                                                    // a water fountain at exactly person height

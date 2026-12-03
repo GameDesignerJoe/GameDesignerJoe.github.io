@@ -52,7 +52,10 @@ def preview(items, out, size=(1280, 720), cam_dist=None, cam_h=2.2, look_h=None)
     try: sc.view_settings.view_transform = 'Standard'   # no filmic wash: closer to the game's flat colour
     except TypeError: pass
     r.image_settings.file_format = 'PNG'; r.filepath = out
-    win = bpy.context.window; prev = win.scene; win.scene = sc
+    win = bpy.context.window
+    if not win:   # blender -b: no window to switch, render the scene directly
+        bpy.ops.render.render(write_still=True, scene=sc.name); return out
+    prev = win.scene; win.scene = sc
     try: bpy.ops.render.render(write_still=True, scene=sc.name)
     finally: win.scene = prev
     return out
