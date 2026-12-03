@@ -10,7 +10,7 @@ import bpy, bmesh, math, os
 from mathutils import Vector
 
 sc = bpy.data.scenes.get("SS_Birch") or bpy.data.scenes.new("SS_Birch")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 for n in ("birch", "birch_low", "aspen", "aspen_low"):
     o = bpy.data.objects.get(n)
     if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)

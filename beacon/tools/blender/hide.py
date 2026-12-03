@@ -12,7 +12,7 @@ import bpy, bmesh, math, random
 from mathutils import Vector
 
 sc = bpy.data.scenes.get("SS_Hide") or bpy.data.scenes.new("SS_Hide")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("hide")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 
@@ -52,11 +52,11 @@ def build(name):
         beam(V(xa, .4, za), V(xb, 2.6, zb), .12, CREAM); beam(V(xb, .4, zb), V(xa, 2.6, za), .12, CREAM)
     # ---- floor and walls ----
     box(-1.8, 1.8, 2.76, 2.98, -1.6, 1.6, CREAM)                           # deck, cream edge reads as a band
-    box(-1.7, 1.7, 2.979, 2.981, -1.5, 1.5, FLOOR)
+    box(-1.64, 1.64, 2.98, 3.0, -1.38, 1.38, FLOOR)   # a real 2 cm board on the deck, inside the walls (a 2 mm sheet, or one flush with the walls' outsides, z-fought)
     T = .12
     box(-1.7, 1.7, 2.98, 3.9, 1.5 - T, 1.5, WALL); box(-1.7, 1.7, 4.45, 5.25, 1.5 - T, 1.5, WALL)   # front, under and over the slit
     for x in (-1.7, -.55, .55, 1.7): box(x - .07, x + .07, 3.9, 4.45, 1.5 - T, 1.52, CREAM)         # slit posts
-    box(-1.76, 1.76, 3.84, 3.92, 1.44, 1.62, CREAM); box(-1.76, 1.76, 4.43, 4.51, 1.44, 1.62, CREAM)  # slit sill and head, cream
+    box(-1.73, 1.73, 3.84, 3.92, 1.44, 1.62, CREAM); box(-1.73, 1.73, 4.43, 4.51, 1.44, 1.62, CREAM)  # slit sill and head, cream (ends kept off the side walls' faces)
     for sx in (-1, 1):
         box(sx * 1.7 - T / 2, sx * 1.7 + T / 2, 2.98, 5.25, -1.5, 1.5, WALL)
     box(-1.7, -.6, 2.98, 5.25, -1.5, -1.5 + T, WALL); box(.6, 1.7, 2.98, 5.25, -1.5, -1.5 + T, WALL); box(-.6, .6, 4.6, 5.25, -1.5, -1.5 + T, WALL)   # back, with the lift door

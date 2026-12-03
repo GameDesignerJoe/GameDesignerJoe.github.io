@@ -11,7 +11,7 @@ import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
 sc = bpy.data.scenes.get("SS_NoticePost") or bpy.data.scenes.new("SS_NoticePost")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("notice_post")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 

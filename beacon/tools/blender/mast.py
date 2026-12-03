@@ -15,7 +15,7 @@ import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
 sc = bpy.data.scenes.get("SS_Mast") or bpy.data.scenes.new("SS_Mast")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("mast")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 
@@ -77,7 +77,7 @@ def build(name):
     for i in range(NB):
         col = CREAM if i % 2 == 0 else GREEN
         for k in range(3):
-            beam(leg(k, ys[i]), leg(k, ys[i + 1]) + (leg(k, ys[i + 1]) - leg(k, ys[i])).normalized() * .12, .40, col)   # legs, a touch long so bays overlap
+            beam(leg(k, ys[i]), leg(k, ys[i + 1]), .40, col)   # legs, end to end: overlapping them made the two colours z-fight
             beam(leg(k, ys[i + 1]), leg((k + 1) % 3, ys[i + 1]), .28, col)                                              # ring
             a, b = (leg(k, ys[i]), leg((k + 1) % 3, ys[i + 1])) if i % 2 == 0 else (leg((k + 1) % 3, ys[i]), leg(k, ys[i + 1]))
             beam(a, b, .24, col)                                                                                     # one diagonal a face, zigzagging

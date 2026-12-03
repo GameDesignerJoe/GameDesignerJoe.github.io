@@ -11,7 +11,7 @@ import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
 sc = bpy.data.scenes.get("SS_Nest") or bpy.data.scenes.new("SS_Nest")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("nest")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 

@@ -10,7 +10,7 @@ import bpy, bmesh, math
 from mathutils import Vector
 
 sc = bpy.data.scenes.get("SS_Pod") or bpy.data.scenes.new("SS_Pod")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("pod")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 

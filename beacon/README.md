@@ -538,6 +538,17 @@ cream frame round the deep-green back, a ledge, a green gable roof). The letteri
 game's own; each arm now carries its lettering on both faces, so it reads the right way from either side. The board's two
 posts are solid. `?oldtrees` brings back the old signs.
 
+**0.86.0: the Blender snack stop, and no more z-fighting in the new models.** #12 on the asset list: `assets/snack.glb`
+(608 tris), built by `tools/blender/snack.py`: a cream feeder with a hopper of kibble showing through a green-framed window,
+a dark screen, one big salmon button and a chute into a bowl on the ground; beside it the exercise bike nobody rode, a towel
+still folded on the bars and grass growing up through it. Same layout and colliders as before.
+Joe saw the mast's legs flicker cream/green: each bay's legs ran 12 cm into the next, so two colours shared the same faces.
+`tools/zfight.py` (plain Python: `python tools/zfight.py [names]`) now finds that in any `.glb`: faces of two parts that line
+up in the same plane, facing the same way, that nothing covers. Fixed with it: the mast (legs end to end), the hide (the slit's
+sill and head ran flush with the side walls; its floor board was a 2 mm sheet a hair above the deck, and then flush with the
+walls' outsides), the club (door frame flush with the step and footing), the snack stop (towel flush with the bike's console).
+Every model in `assets/` now passes. The asset scripts also run under `blender -b` now (no window needed).
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept

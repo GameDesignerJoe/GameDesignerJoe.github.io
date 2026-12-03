@@ -14,7 +14,7 @@ import bpy, bmesh, math
 from mathutils import Vector
 
 sc = bpy.data.scenes.get("SS_Club") or bpy.data.scenes.new("SS_Club")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 o = bpy.data.objects.get("club")
 if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
 
@@ -49,7 +49,7 @@ def build(name):
         for k in range(n): m = (k + 1) % n; bm.faces.new([lo[k], lo[m], hi[m], hi[k]])[ci] = PAL.index(col)
         bm.faces.new(hi)[ci] = PAL.index(top or col); bm.faces.new(lo[::-1])[ci] = PAL.index(col)
     # ---- footing and floor: down into the ground so a slope never shows a gap ----
-    box(X0 - .1, X1 + .1, -1.5, YF - .02, ZB - .1, ZF + .1, CONC)
+    box(X0 - .1, X1 + .1, -1.5, YF - .02, ZB - .1, ZF + .12, CONC)   # front face kept off the door frame's (z .35)
     box(IN[0], IN[1], YF - .02, YF, IN[2], IN[3], FLOOR)
     # ---- walls ----
     W = dict(warm_inside=True)
@@ -69,7 +69,7 @@ def build(name):
     box(X0 + T, DX0, 0, YW, ZF - T, ZF, CREAM, **W); box(DX1, X1 - T, 0, YW, ZF - T, ZF, CREAM, **W); box(DX0, DX1, DY, YW, ZF - T, ZF, CREAM, **W)
     # green door frame proud of the front, and a step
     box(DX0 - .16, DX0, 0, DY + .16, ZF, ZF + .1, GREEN); box(DX1, DX1 + .16, 0, DY + .16, ZF, ZF + .1, GREEN); box(DX0 - .16, DX1 + .16, DY, DY + .16, ZF, ZF + .1, GREEN)
-    box(DX0 - .3, DX1 + .3, -.3, YF, ZF, ZF + 1.0, CONC)
+    box(DX0 - .3, DX1 + .3, -.3, YF, ZF + .1, ZF + 1.0, CONC)   # the step starts in front of the frame, not flush with its back
     # a green plinth band round the outside
     box(X0 - .06, X1 + .06, 0, .5, ZF, ZF + .06, GREEN); box(X0 - .06, X1 + .06, 0, .5, ZB - .06, ZB, GREEN)
     box(X0 - .06, X0, 0, .5, ZB, ZF, GREEN); box(X1, X1 + .06, 0, .5, ZB, ZF, GREEN)

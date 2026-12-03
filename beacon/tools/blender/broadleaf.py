@@ -11,7 +11,7 @@ ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
     if "__file__" in globals() else None
 
 sc = bpy.data.scenes.get("SS_Broadleaf") or bpy.data.scenes.new("SS_Broadleaf")
-bpy.context.window.scene = sc
+if bpy.context.window: bpy.context.window.scene = sc   # (no window when run with blender -b)
 for n in ("broadleaf", "broadleaf_low"):   # rebuild just the trees; leave any lights set up for judging
     o = bpy.data.objects.get(n)
     if o: me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
