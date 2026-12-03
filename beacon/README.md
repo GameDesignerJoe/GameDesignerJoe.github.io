@@ -551,6 +551,8 @@ Every model in `assets/` now passes. The asset scripts also run under `blender -
 
 **0.93.0: the Blender exercise yard.** #13 on the asset list: `assets/yard.glb` (2,076 tris), built by `tools/blender/yard.py`: cream fence posts with green caps and rails, the gate left open into the yard between two taller posts, a concrete drinking fountain at person height (cream bowl, green spout, salmon button), one salmon ball, a green bench facing in, and a treadmill with grass growing through the belt. Same plan and fountain collider as the old yard; `?oldtrees` shows the old one. `tools/blender/preview.py` now also renders from a windowless Blender (`blender -b`).
 
+**0.95.0: the Blender video house.** #14 on the asset list: `assets/house.glb` (1,964 tris), built by `tools/blender/house.py`: a cream cottage with a deep-green roof and a chimney, every window lit (green frames, window boxes), the front open under a lintel so you can walk in to the tablet, a porch lamp; inside the table, an armchair, a rug, a standard lamp; olive bushes pressed round it. Same plan as the old house, so the tablet, the glows, the room lights and the phone line (now landing on a post on the ridge) all fit; the front wall stubs are solid. `?oldtrees` shows the old one.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
