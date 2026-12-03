@@ -1,0 +1,79 @@
+# Welcome to Second Spring: asset list
+
+Everything in the world that should become a Blender model, in the order to build it.
+Every model is built to `LOOK.md`'s prop recipe: flat colours from the palette families,
+matte, chunky, silhouette first, Y-up, origin at ground centre, facing −Y in Blender,
+one mesh, `.glb` into `assets/`. Judge each one in the game at the gate at 16:30
+(`?tl=16.5`) against `docs/key-art.png`, not just in Blender.
+
+**Status:** ✅ in the game · 🔨 being built · ⬜ not started · ♻️ needs a redo
+
+## Done
+
+| Asset | File | Notes |
+|---|---|---|
+| MUSE-8 | `muse8_test.glb` | The hero. |
+| Arrival gate | `second_spring_gate.glb` | 3.3 MB: the heaviest file by far. Check its triangle count against the 15k landmark budget. |
+| The Kiss | `kiss.glb` | ♻️ Built before LOOK.md. It bakes crease shading into its vertex colours, which LOOK.md now rules out ("no baked lighting or AO"). Redo the colours flat, or keep it as a deliberate exception. Joe's call. |
+
+## 1. Scenery repeated thousands of times (do first)
+
+These cover most of the screen, so one model changes the whole map. They are drawn as
+instances, tinted per biome by the instance colour, so **paint them in light, near-neutral
+colours**: the `BIO` table multiplies them toward olive, gold, blue-green or autumn.
+Each needs a **near** version and a **far low-detail** version (the game swaps between
+them already). Loader: `TREE_GLB` at the top of the script, swapped in by `glbTree()` where
+the trees are scattered. The GLB's vertex colours become `aCol` and sway is worked out from
+height. The in-code trees are still built either way, because building them draws `rnd()`
+and the map must not move. Each asset's Blender source lives in `tools/blender/`.
+
+| # | Asset | Replaces | Count | Budget (near / far) | Status |
+|---|---|---|---|---|---|
+| 1 | Broadleaf tree: round lumpy crown on a short trunk, as in the key art | `broadleafGeo` / `broadleafLow` | thousands | 492 / 126 tris (the in-code one was ~420 / 108) | 🔨 in the game (0.68.0), second pass: bigger and lopsided after Joe's first look ("a person standing with their arms at their side"). Waiting on his look at 16:30. `broadleaf.glb` / `broadleaf_low.glb`, built by `tools/blender/broadleaf.py`. `?oldtrees` shows the old ones |
+| 2 | Conifer: ragged tiers | `coniferGeo` / `coniferLow` | thousands (belts are 15,000/km²) | ~250 / ~40 tris | ⬜ |
+| 3 | Boulder: a few big flat planes, as in the key art | `rockGeo` | `rockCount` | ~40 tris | ⬜ |
+| 4 | Birch: tall, thin, pale (the birch and aspen leaves) | broadleaf tinted tall | thousands | ~250 / ~50 tris | ⬜ |
+
+## 2. Places repeated across the map
+
+Built once, placed many times. Budget ≤ 3k tris each unless noted. Everything made for
+people is at `humanScale: 2`.
+
+| # | Asset | Count | What it is | Status |
+|---|---|---|---|---|
+| 5 | Notice post with lamp | 34 | Post, pinned note, small double-flash lamp. The thing you steer to. | ⬜ |
+| 6 | Nest | 24 | A pod for two: pillows, glasses, candles, a speaker | ⬜ |
+| 7 | Radio mast | 10 | Hilltop lattice. Keep it chunky (no member under ~0.5 m); one red blink lamp | ⬜ |
+| 8 | Club wall | 9 | A broken venue wall the poster is pasted on | ⬜ |
+| 9 | Resident pod (a residents' quarter) | 6 | Domes; a lead hook by every door | ⬜ |
+| 10 | Observation hide | 6 | A screened hut on stilts | ⬜ |
+| 11 | Fingerpost and "You are here" board | every 430 m | Painted cream and green, lettering stays in code | ⬜ |
+| 12 | Snack stop / feeder | 3 | Dispenser plus the exercise bike nobody rode | ⬜ |
+| 13 | Exercise yard | 3 | Fenced grass, a human-height fountain, one ball | ⬜ |
+| 14 | Video house | 3 | A house in a thicket with every light on | ⬜ |
+| 15 | Walk stop | 2 | A shelter with one post to wait at | ⬜ |
+
+## 3. Landmarks (one each, ≤ 15k tris)
+
+| # | Asset | What it is | Status |
+|---|---|---|---|
+| 16 | Big wheel | In the key art, at left: cream frame, fat spokes, boxy pastel cabins | ⬜ |
+| 17 | The Hall | A stand-in now. In the key art: cream building with a small tower, behind the gate | ⬜ |
+| 18 | Bandstand | Beside the Hall | ⬜ |
+| 19 | The garden | Paired hives, twin-stem arches, one big open flower and a bee | ⬜ |
+| 20 | Glen Village kit | Knee-high shops, pizza cars, drone pads, food trucks, one person-height takeout counter. A kit of parts rather than one model | ⬜ |
+| 21 | Dish | Broadcast centre on the east side | ⬜ |
+
+## 4. Service side (hidden from residents; last)
+
+Cooling towers, turbines, data hall, charging kiosk, lift head ("Lift 3 · down only").
+Kept behind a planted bank, so seen least. The stand-ins can stay longest.
+
+## How one asset gets done
+
+1. Build in Blender to the recipe, painting with per-face colours from the palette.
+2. Look at it from 50 m and from 300 m in Blender. Does the outline still read? Does
+   each big face split cleanly into light and shadow?
+3. Export `.glb`, check its triangle count and that it is matte (`metallicFactor 0`).
+4. Wire it in with a fallback to the stand-in if the file fails to load, like the gate.
+5. Check it in the game at `?tl=16.5` beside the key art, bump `VERSION`, and tick it off here.

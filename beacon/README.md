@@ -461,7 +461,15 @@ right, the menu button at top right.
 ## URL switches (for looking at conditions)
 
 `?t=18` hour, `?w=clear|overcast|rain|fog`, `?at=2` start beside station 2,
-`?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title.
+`?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title,
+`?oldtrees` the in-code broadleaf instead of the Blender one (0.68.0, for comparing).
+
+**0.68.0: the asset list, and the first Blender tree.** `ASSETS.md` lists every model still to build, in order.
+#1, the broadleaf tree, is in: `assets/broadleaf.glb` (492 tris) and `broadleaf_low.glb` (126 tris) for far
+forests, built by `tools/blender/broadleaf.py` to LOOK.md's prop recipe. The first pass had two matching dark
+lumps low on either side, which read as a person with arms at their sides and repeated across a field. Now the
+crown is about 20% bigger (13 m tall) and lopsided: nine lumps at different heights, one dark one, small sprigs
+breaking the outline. Each instance spins at random, so the asymmetry varies the forest.
 
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
