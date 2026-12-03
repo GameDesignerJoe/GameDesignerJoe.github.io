@@ -346,13 +346,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.74.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.75.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1361,7 +1361,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
     const y = groundAt(x, z), s = (.7 + rnd() * .8) * B.size, v = .82 + rnd() * .22;
     const isPine = B.pine < 0 ? (y > WORLD.pineLine + rnd() * 25 || fbm(x * .003 + 900, z * .003, 2) > .58) : rnd() < B.pine;
     const autumn = !isPine && B.pine < 0 && rnd() < .05;
-    (isPine ? pine : leaf).push({ x, y: y - .3, z, ry: rnd() * 6.28, sx: s, sy: s * (.9 + rnd() * .4) * B.tall,
+    (isPine ? pine : leaf).push({ x, y: y - .3, z, bio: B, ry: rnd() * 6.28, sx: s, sy: s * (.9 + rnd() * .4) * B.tall,
       c: autumn ? [2.1, .85, .3] : [v * (.9 + rnd() * .2) * B.col[0], v * B.col[1], v * (.8 + rnd() * .3) * B.col[2]] });
   }
   for (let i = 0; i < CONFIG.rockCount; i++) { const x = (rnd() - .5) * W * .9, z = (rnd() - .5) * W * .9, y = groundAt(x, z);
@@ -1373,7 +1373,13 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
     for (let i = 0; i < P.count; i++) { col.push(...(C ? [C.getX(i), C.getY(i), C.getZ(i)] : [.3, .42, .1])); sw.push(smooth(sw0[0], sw0[1], P.getY(i)) * sw0[2]); }
     const o = new THREE.BufferGeometry(); o.setAttribute('position', P); o.setAttribute('normal', g.attributes.normal);
     o.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(col), 3)); o.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(sw), 1)); return o; };
-  scatter(glbTree('broadleaf', broadleafGeo), leaf, 24, glbTree('broadleaf_low', broadleafLow), 'trees'); scatter(glbTree('conifer', coniferGeo, [2, 15, .4]), pine, 24, glbTree('conifer_low', coniferLow, [2, 15, .4]), 'trees');
+  /* birch and aspen woods get the Blender birch (ASSETS.md #4). Each colourway carries its own crown colour and height, so the
+     biome's tint and stretch come back off those trees (a tint would turn white bark orange under aspen gold). Draws unchanged */
+  const BIRCH = ['birch', 'aspen'].map(k => ({ B: PLAN.BIO[k], geo: glbTree(k, null, [4, 16, .55]), low: glbTree(k + '_low', null, [4, 16, .55]), list: [] })).filter(b => b.B && b.geo);
+  const leafOnly = leaf.filter(t => { const b = BIRCH.find(b => b.B === t.bio); if (!b) return true;
+    t.c = t.c.map((v, i) => v / b.B.col[i]); t.sy /= b.B.tall; b.list.push(t); return false; });
+  scatter(glbTree('broadleaf', broadleafGeo), leafOnly, 24, glbTree('broadleaf_low', broadleafLow), 'trees');
+  for (const b of BIRCH) if (b.list.length) scatter(b.geo, b.list, 24, b.low || b.geo, 'trees'); scatter(glbTree('conifer', coniferGeo, [2, 15, .4]), pine, 24, glbTree('conifer_low', coniferLow, [2, 15, .4]), 'trees');
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
   scatter(boulder || rockGeo, rocks, 12);

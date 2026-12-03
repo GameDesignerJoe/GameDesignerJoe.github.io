@@ -483,6 +483,13 @@ tumbling any way up, so the flat tops stay up; the tumble's rnd() draws still ha
 `?oldtrees` swaps back the old rock as well. From here on every asset gets a preview render
 (`tools/blender/preview.py`) for Joe to approve before it ships.
 
+**0.75.0: the Blender birch.** #4 on the asset list, in two colourways: `assets/birch.glb` (fresh yellow-green) and
+`assets/aspen.glb` (gold), 450 tris each, with `_low` versions at 98, built by `tools/blender/birch.py`. A slender white
+trunk with dark bands and a narrow, upright, lopsided crown. Trees in the birch and aspen leaves draw these; until now
+those leaves drew the broadleaf stretched 1.7x and tinted, and a tint would turn white bark orange under aspen gold. So
+each colourway carries its own colour and height, and the game divides the biome's tint and stretch back out for those
+trees (every tree is now tagged with its biome, `bio`; no new rnd() draws). `?oldtrees` brings back the old trees.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
