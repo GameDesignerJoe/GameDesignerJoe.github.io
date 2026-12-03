@@ -346,13 +346,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.80.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.81.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2005,7 +2005,7 @@ const landLights = [], rotors = [];
       notePost(x, z, k, taken); }); }
   // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
-    const POD = !Q.has('oldtrees') && TREE_GLB.pod;   // the Blender resident pod, when it loaded
+    const POD = !Q.has('oldtrees') && TREE_GLB.pod, HIDE = !Q.has('oldtrees') && TREE_GLB.hide;   // the Blender resident pod and hide, when they loaded
     for (const m of MINORS) { const b = new GB(), g = new THREE.Group(), HS = m.type === 'board' || m.type === 'sign' ? 1 : CONFIG.humanScale; g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; g.scale.setScalar(HS * (m.sc || 1)); scene.add(g); m.grp = g; const cols = [];   /* HS: things made for people are people-sized */
       if (m.type === 'walk') { for (let x = -5; x <= 5; x += 2.5) { b.add(box(.2, 1.5, .2), M4(x, .45, 0), flat(white)); b.add(box(.34, .34, .06), M4(x, 1.05, .14), flat(C.rust)); cols.push([x, 0, .3]); } b.add(box(10.4, .08, .08), M4(0, 1.2, 0), flat(dark));
         for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
@@ -2044,11 +2044,13 @@ const landLights = [], rotors = [];
       else if (m.type === 'sign') { const msg = SIGNS[m.k % SIGNS.length]; for (const sx of [-1, 1]) b.add(box(.2, 3.4, .2), M4(sx * 2.3, 1.4, 0), flat([.3, .22, .15])); b.add(box(5.2, 2.5, .14), M4(0, 2.3, 0), flat([.2, .33, .25])); cols.push([-2.3, 0, .3], [2.3, 0, .3]);
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(msg, '#e9e4d2', '#1f3a2c'))); pl.position.set(0, 2.3, .09); g.add(pl); }
       else if (m.type === 'hide') { const wall = [.3, .36, .26], wood = [.3, .22, .15];   // a Companions' blind: a box on legs with a slit to watch through, and a lift at the back, because nothing that uses it has ever needed stairs
+        if (HIDE) glbInto(b, HIDE, M4(0, 0, 0)); else {   // the Blender hide (ASSETS.md #10): same plan, reed fringe, the lift kept
         for (const [x, z] of [[-1.5, -1.3], [1.5, -1.3], [-1.5, 1.3], [1.5, 1.3]]) { b.add(box(.2, 3, .2), M4(x, 1.4, z), flat(wood)); strut(b, [x, .2, z], [x * .3, 2.8, z], .06, wood); }
         b.add(box(3.5, .16, 3.1), M4(0, 2.9, 0), flat([.36, .27, .18])); b.add(box(3.5, .9, .12), M4(0, 3.45, 1.5), flat(wall)); b.add(box(3.5, .7, .12), M4(0, 4.8, 1.5), flat(wall));
         for (const sx of [-1, 1]) { b.add(box(.12, 2.2, 3.1), M4(sx * 1.7, 4.05, 0), flat(wall)); b.add(box(.95, 2.2, .12), M4(sx * 1.28, 4.05, -1.5), flat(wall)); } b.add(box(4.1, .14, 3.8), M4(0, 5.25, 0, 1, 1, 1, .1, 0, 0), flat([.2, .22, .2]));
         b.add(box(1.2, .5, .5), M4(-.9, 3.25, .9), flat([.2, .22, .24])); b.add(cyl(.09, .12, .5, 8), M4(.9, 3.25, 1.1, 1, 1, 1, .5), flat(C.dark)); b.add(box(.5, .04, .36), M4(-.9, 3.52, .9), flat([.5, .9, .7]));       // a console, a scope, and a screen left on
         for (const sx of [-1, 1]) b.add(box(.1, 3.3, .1), M4(sx * 1, 1.6, -2.55), flat(C.dark));                                                                                                                  // the lift's two rails
+        }
         for (let x = -1.6; x <= 1.61; x += .8) cols.push([x, 1.5, .42]); for (const sx of [-1, 1]) { for (let z = -1.2; z <= 1.21; z += .8) cols.push([sx * 1.7, z, .42]); cols.push([sx * 1.3, -1.5, .42]); }
         const pad = new THREE.Mesh(box(1.8, .14, 1.7), propMat({ col: [.72, .74, .76] })); pad.position.set(0, .12, -2.5); g.add(pad); const lamp = mkSprite(0x9fe8ff, .5); lamp.position.set(0, .3, 0); pad.add(lamp);
         const cr = Math.cos(m.rot), sr = Math.sin(m.rot), loc = (x, z) => [((x - m.x) * cr - (z - m.z) * sr) / HS, ((x - m.x) * sr + (z - m.z) * cr) / HS];

@@ -525,6 +525,12 @@ six in the old arc, doors to the lamp; the pods by the lake use it for their thr
 into each place's merged mesh (`glbInto()`). The lamp and the bed left out to air are unchanged. `?oldtrees` brings back the
 old domes.
 
+**0.81.0: the Blender observation hide.** #10 on the asset list: `assets/hide.glb` (924 tris), built by `tools/blender/hide.py`.
+The keepers' blind on four X-braced cream stilts: olive walls so it sits back into the wood, a cream-framed watching slit, a
+deep-green roof with a fringe of olive-gold reeds hanging off every eave, and inside a console with its screen left on, a
+scope and a bench. At the back, the lift instead of stairs: cream rails, a salmon car parked at the bottom, a call button.
+Same plan as the old one, so its colliders and the keepers' log on the floor still fit. `?oldtrees` brings back the old hide.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
