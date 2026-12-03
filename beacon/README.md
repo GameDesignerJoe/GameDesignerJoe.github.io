@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.86.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.87.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1243,3 +1243,20 @@ again, and a failed download is retried three times before skipping. While a son
 "tuning in…". Once a song is playing, the next one starts downloading in the background so the change-over is not a
 silence. Also: any menu page taller than the screen scrolls under the finger with no bar (Debug clipped on phones), Debug
 sits under Settings, and the now-playing line no longer sits on the position readout in portrait.
+
+**0.87.0: the first station is straight ahead of the gate.** Changes to `map.json` and `map.dat` only.
+- A knoll (19 m) now stands on the old straight between the gate and the Hall, about 115 m in. A mast is on top of it, so
+  the first ping points at something you can already see.
+- The paved path bends west round the knoll and comes back to its old line just before The Count board. A dirt track
+  carries straight on from the bend, up the face, to the mast.
+- Thick mixed wood ("thicket" country) fills both sides of the bend from lake to lake, so the Hall and the town are hidden
+  from the gate. The knoll's top and its north and north-east sides are open meadow: from the mast you look down on the
+  Hall and across the east lake to the town.
+- The stray signals that ran up the old straight follow the bend.
+- Two masts moved, none added: the one that stood at (-924, 1122) is the knoll mast, and the one at (946, 1012) now stands
+  at the west end of the town's little street, with a short dirt track from the east path. Their old dirt tracks stop at
+  the forks that lead on to the two corner masts.
+- Because trees are dealt out across the whole map in one pass, reshaping this corner reshuffles which trees stand where
+  everywhere else (same woods, same rules, different individual trees). The editor's Rebuild does the same.
+
+Still as they were: the other eight masts sit on the outer ring. Spreading those inward is a drag-and-drop job in the editor.
