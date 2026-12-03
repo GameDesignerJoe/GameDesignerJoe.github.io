@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.91.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.92.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1331,3 +1331,16 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
   of the way to the crown's middle green when the model loads; the .glb and `broadleaf.py` are unchanged.
 
 **0.91.1: the sticker turntable no longer shows the ground.** When MUSE-8 was sitting low, the ground cut him in half in the Stickers picture. He is now held high in clear air while that picture is drawn, and put back when the tab closes.
+
+**0.92.0: stickers ride the roads; the blue stray signals are gone.**
+- Each line of five to eight blue orbs is now one floating, turning sticker (two on the five longest lines, one at each end):
+  24 in all. These are the stickers that were beside the nests (the Companions' reward stickers, the Second Spring ones, and
+  bands with no club this game). Nests keep their nest songs and no longer have a sticker.
+- Going through one takes it: no button, no peel. It drifts toward MUSE-8 as the orbs did. It gives the long speed burst
+  (`signalBoost`, `signalBoostSecs` x 1.8) and recharges the ping, and he shouts one of eight lines ("Stickers!", "Band swag!").
+- The stickers inside clubs, by masts and at the quarters are unchanged and still peeled.
+- The signals are still in `map.json` and the editor: a line of signals is now where a road sticker goes (its middle orb, or
+  its two ends). The Signals counter is off the screen.
+- Which sticker is where changed, so sticker books start again (everything else in a save is kept).
+- The Stickers button is off the pause menu: stickers are reached from the Media window only.
+- **Dark spots on trees, properly this time.** The black hexagons were whole facets on the shadow side of a crown dropping to flat shadow. The shadow side of trees and rocks now keeps some sun (`treeShade` in tuning.js, .4). Still two values, no black holes.

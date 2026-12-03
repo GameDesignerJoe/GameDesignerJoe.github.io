@@ -66,6 +66,7 @@ export default {
   // the hunt
   siteCount: 10,
   // getting around
+  treeShade: .4,            // how much sun the shadow side of a tree or rock keeps (0: flat shadow, each shaded facet a dark hole; 1: no shadow side at all)
   stickerSize: .24,         // how big a sticker is on MUSE-8, in metres (he is 1 m across)
   tumbleSlope: .5,          // how steep a way down has to be before he tumbles down it (drop over run; .5 is about 27 degrees). A sheer drop always does
   tumbleSpin: 7,            // how fast he goes head over heels (radians a second at a middling speed; 6.28 is one whole turn)

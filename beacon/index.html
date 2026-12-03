@@ -317,7 +317,7 @@
 </div>
 <div id="menu">
   <div class="mcol" id="mmain"><h2>Paused</h2>
-    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mstk">Stickers</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
+    <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
@@ -364,7 +364,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.91.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.92.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -997,7 +997,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1008,7 +1008,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1284,7 +1284,7 @@ function propMat(o = {}) {
         #ifdef VLIT
         // faceted things (trees, rocks): light worked out once per corner instead of at every pixel. On a flat facet the
         // answer is the same at every pixel anyway, so this is the identical picture for a fraction of the work
-        { float raw=clamp((dot(vN,uSunDir)+.8)/1.8,0.,1.); float ndl=mix(raw,step(uLookSplit,raw),uLookTwo);
+        { float raw=clamp((dot(vN,uSunDir)+.8)/1.8,0.,1.); float ndl=mix(raw,mix(uTreeShade,1.,step(uLookSplit,raw)),uLookTwo);   // still two values, but a crown's shadow side keeps some sun (uTreeShade): at none, each shaded facet was a black hole in the tree
           vec3 amb=mix(uAmbGnd,uAmbSky,vN.y*.5+.5); amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));
           vec3 dv=vWp-uDronePos; vLitL=uSunCol*ndl*cloudShade(vWp.xz)+amb+uDroneLight/(1.+dot(dv,dv)*.016); }
         #endif
@@ -2617,7 +2617,7 @@ function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta
   hold($('fbb'), fbOpen); hold($('mfb'), fbOpen); for (const [id, f] of [['fbx', fbClose], ['fbs', fbSend]]) { $(id).addEventListener('click', f); $(id).addEventListener('touchend', e => { e.preventDefault(); f(); }); }
   if (fbSet()) { const k = fbKept(); if (k.length) { k.forEach(fbPost); fbKeep([]); } } }
 
-hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mstk'), () => { S.mediaDirect = false; mediaTab = 'stickers'; toggleMedia(true); renderMedia(); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
+hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
 hold($('pin'), () => pinZoom(true));
 { const el = $('pinbig'); let g = null;   // g: the gesture in progress
   const pts = e => [...e.touches].map(t => [t.clientX, t.clientY]), dist = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mid = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
@@ -2926,7 +2926,8 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
 function unlockShow(st, sub) { const el = $('unlock'); $('unlf').textContent = st.freq + ' ' + st.id; $('unlt').textContent = st.tag; $('unls').textContent = sub; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 5200); }
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
-function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
+function updateSignals(dt) { if (SIGNALS.pts) SIGNALS.pts.visible = false; return;   /* the stray signals were too abstract: a sticker rides each line now (updateStickers). The rest of this is kept for reference */
+  if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
   for (const sg of SIGNALS) { if (sg.done || Math.abs(sg.x - S.pos.x) > CONFIG.signalPull || Math.abs(sg.z - S.pos.z) > CONFIG.signalPull || Math.abs(sg.y - S.pos.y) > 6) continue;
     { const dx = S.pos.x - sg.x, dz = S.pos.z - sg.z, d = Math.hypot(dx, dz); if (d > CONFIG.signalPull) continue;   /* close enough and it comes to him: the nearer he is, the faster it flies in */
       if (d > 2.6) { const v = Math.min(d, (10 + (CONFIG.signalPull - d) * 9 + Math.hypot(S.vel.x, S.vel.z)) * dt); sg.x += dx / d * v; sg.z += dz / d * v; sg.y += (S.pos.y - sg.y) * Math.min(1, dt * 6); const P = SIGNALS.pts.geometry.attributes.position; P.setXYZ(sg.id, sg.x, sg.y, sg.z); P.needsUpdate = true; if (Math.hypot(S.pos.x - sg.x, S.pos.z - sg.z) > 2.6) continue; } }
@@ -3006,7 +3007,7 @@ function stickerCanvas(id) { if (stickerCan[id]) return stickerCan[id]; const st
   x.restore(); return stickerCan[id] = c; }
 const stickerMats = {}, stickerMat = id => stickerMats[id] || (stickerMats[id] = (() => { const t = new THREE.CanvasTexture(stickerCanvas(id)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }); })());
 const stickerSheet = id => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 512; c.height = 712; x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 512, 712); x.fillStyle = 'rgba(20,24,29,.08)'; for (let i = 0; i < 712; i += 28) x.fillRect(0, i, 512, 1); x.drawImage(stickerCanvas(id), 56, 156, 400, 400); return c; };   /* what the peel game shows: the sticker on its backing sheet */
-if (SAVE.stkV !== 2) { SAVE.stkV = 2; SAVE.stk = []; SAVE.worn = []; SAVE.here.stk = []; }   /* the first night's thirty were replaced by this set: start the sticker book again */
+if (SAVE.stkV !== 3) { SAVE.stkV = 3; SAVE.stk = []; SAVE.worn = []; SAVE.here.stk = []; }   /* the first night's thirty were replaced by this set: start the sticker book again */
 SAVE.stk = SAVE.stk || []; SAVE.worn = SAVE.worn || []; SAVE.here.stk = SAVE.here.stk || [];
 { /* which sticker is where. A band's two are inside the club that has its poster; a station's bumper sticker is beside its mast; each home's two are at its quarters;
      everything else (bands with no club this game, the Companions' reward stickers, the Second Spring ones) is dealt round the nests. Dealt once a game, like the posters */
@@ -3018,13 +3019,16 @@ SAVE.stk = SAVE.stk || []; SAVE.worn = SAVE.worn || []; SAVE.here.stk = SAVE.her
   const qs = MINORS.filter(m => m.type === 'quarter'), seen = {}; for (const m of qs) { const h = PLAN.homes.reduce((a, b) => Math.hypot(b.x - m.x, b.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? b : a), v = seen[h.k] ? 'i' : 'n'; seen[h.k] = 1;
     put(m.x + (Math.sin(m.rot) * 6.5 - Math.cos(m.rot) * 3.2) * HS, m.z + (Math.cos(m.rot) * 6.5 + Math.sin(m.rot) * 3.2) * HS, STK_BY['h:' + h.k + ':' + v]); }
   const pool = [...mix(STICKERS.filter(s => s.band && !used.has(s.id)), 23), ...mix(STICKERS.filter(s => (s.kind === 'prog' || s.kind === 'ss' || s.kind === 'home' || s.kind === 'stn') && !used.has(s.id)), 37)];
-  mix(NESTS, 11).forEach((n, i) => put(n.x + Math.sin(n.rot + 2.3) * 3.1 * HS, n.z + Math.cos(n.rot + 2.3) * 3.1 * HS, mix(pool, 5)[i]));
+  { /* the rest ride the roads, where the blue stray signals used to be: one sticker to a line of signals (two on the longest lines, one at each end), picked up just by going through it, and good for a burst of speed */
+    const lines = {}; for (const sg of SIGNALS) (lines[sg.line] = lines[sg.line] || []).push(sg); const L = Object.values(lines).map(a => a.sort((p, q) => p.idx - q.idx)).sort((a, b) => b.length - a.length), deal = mix(pool, 5), extra = Math.max(0, deal.length - L.length); let n = 0;
+    L.forEach((a, i) => { for (const sg of i < extra ? [a[0], a[a.length - 1]] : [a[a.length >> 1]]) { const st = deal[n++]; if (st && !used.has(st.id)) { used.add(st.id); spots.push({ x: sg.x, z: sg.z, st, road: true }); } } }); }
   const post = propMat({ col: [.11, .12, .13], self: 1 }), back = propMat({ col: [.94, .9, .78], self: 1 });
   spots.forEach((p, k) => { const st = p.st, y = Math.max(groundAt(p.x, p.z), 0), g = new THREE.Group(), sp = new THREE.Group(); g.position.set(p.x, y, p.z);
-    const pole = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.5, .12), post); pole.position.y = .75; g.add(pole); sp.position.y = 2.15; g.add(sp);
+    if (!p.road) { const pole = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.5, .12), post); pole.position.y = .75; g.add(pole); } const sy = p.road ? 1.7 : 2.15; sp.position.y = sy; g.add(sp);
     const bd = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.36, .07), back); sp.add(bd); for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), stickerMat(st.id)); m.position.z = s * .045; m.rotation.y = s > 0 ? 0 : Math.PI; sp.add(m); }
-    scene.add(g); addCol(p.x, p.z, .35); STICKS.push({ x: p.x, z: p.z, y, k, id: st.id, band: st.band, done: SAVE.here.stk.includes(k), grp: g, spin: sp, get img() { return this._img || (this._img = stickerSheet(st.id)); } }); if (SAVE.here.stk.includes(k)) sp.visible = false; }); }
-PIPS.stickers = { label: 'Stickers', col: '#fbf8ee', text: true, n: () => [SAVE.here.stk.length, STICKS.length] }; PIP_ORDER.splice(PIP_ORDER.indexOf('nests') + 1, 0, 'stickers');
+    scene.add(g); if (!p.road) addCol(p.x, p.z, .35); STICKS.push({ x: p.x, z: p.z, y, k, sy, road: !!p.road, id: st.id, band: st.band, done: SAVE.here.stk.includes(k), grp: g, spin: sp, get img() { return this._img || (this._img = stickerSheet(st.id)); } }); if (SAVE.here.stk.includes(k)) sp.visible = false; }); }
+PIPS.stickers = { label: 'Stickers', col: '#fbf8ee', text: true, n: () => [SAVE.here.stk.length, STICKS.length] }; PIP_ORDER.splice(PIP_ORDER.indexOf('nests') + 1, 0, 'stickers'); if (PIP_ORDER.includes('signals')) PIP_ORDER.splice(PIP_ORDER.indexOf('signals'), 1);
+const SWAG_LINES = ['Stickers!', 'Band swag!', 'Free merch!', 'Swag!', 'Ooh, sticky!', 'Mine!', 'Merch table!', 'For the shell!'];
 const STICKER_LINES = ['For my shell!', 'That is going right on my front.', 'Peeled it in one. Professional.', 'I am going to look so good.', 'Another one for the casing.', 'Sticky. Excellent.'];
 /* what he is wearing: each a small patch bent to his shell, kept in the save as a spot on him (in his own measurements) and a tilt */
 const wornGrp = new THREE.Group(); drone.add(wornGrp);
@@ -3055,10 +3059,16 @@ function stkTap(e) { if (STKV.mode === 'remove') { const h = stkPick(e, wornGrp.
 const stkThumb = {};
 function renderStickers() { const G = $('stkgrid'), own = STICKERS.filter(s => SAVE.stk.includes(s.id)); G.textContent = ''; $('mcount').textContent = own.length + ' of ' + STICKS.length + ' stickers';
   $('stkadd').classList.toggle('on', STKV.mode === 'add'); $('stkrem').classList.toggle('on', STKV.mode === 'remove');
-  $('stkhint').textContent = !own.length ? 'none yet. look inside the clubs, by the masts, and beside the nests and the quarters.' : STKV.mode === 'remove' ? (SAVE.worn.length ? 'tap a sticker on him to take it off. it goes back below.' : 'he is not wearing any.') : STKV.sel ? 'now tap him where it goes. drag to turn him.' : 'pick a sticker, then tap him where it goes. drag to turn him.';
+  $('stkhint').textContent = !own.length ? 'none yet. look along the paths, inside the clubs, by the masts and at the quarters.' : STKV.mode === 'remove' ? (SAVE.worn.length ? 'tap a sticker on him to take it off. it goes back below.' : 'he is not wearing any.') : STKV.sel ? 'now tap him where it goes. drag to turn him.' : 'pick a sticker, then tap him where it goes. drag to turn him.';
   for (const s of own) { const im = document.createElement('img'); im.src = stkThumb[s.id] || (stkThumb[s.id] = stickerCanvas(s.id).toDataURL('image/png')); im.alt = s.name; im.draggable = false; im.className = (STKV.sel === s.id ? 'sel ' : '') + (SAVE.worn.some(w => w.id === s.id) ? 'worn' : '');
     im.addEventListener('click', () => { STKV.mode = 'add'; STKV.sel = STKV.sel === s.id ? null : s.id; renderMedia(); });   /* a click, not a press: the grid has to be able to scroll under a finger */ G.appendChild(im); } }
-function updateStickers() { const dim = lerp(1, .5, smooth(.2, .8, S.night || 0)); for (const id in stickerMats) stickerMats[id].color.setScalar(dim); for (const k of STICKS) if (!k.done && Math.abs(k.x - S.pos.x) < 300 && Math.abs(k.z - S.pos.z) < 300) { k.spin.rotation.y = S.time * .9 + k.k; k.spin.position.y = 2.15 + Math.sin(S.time * 1.6 + k.k) * .12; } }
+function updateStickers(dt = .016) { const dim = lerp(1, .5, smooth(.2, .8, S.night || 0)); for (const id in stickerMats) stickerMats[id].color.setScalar(dim);
+  for (const k of STICKS) { if (k.done || Math.abs(k.x - S.pos.x) > 300 || Math.abs(k.z - S.pos.z) > 300) continue; k.spin.rotation.y = S.time * (k.road ? 1.6 : .9) + k.k; k.spin.position.y = k.sy + Math.sin(S.time * 1.6 + k.k) * (k.road ? .25 : .12); if (!k.road || S.cine || S.over || !S.started) continue;
+    const dx = S.pos.x - k.x, dz = S.pos.z - k.z, d = Math.hypot(dx, dz); if (d > CONFIG.signalPull) continue;
+    if (d > 2.6) { const v = Math.min(d, (10 + (CONFIG.signalPull - d) * 9 + Math.hypot(S.vel.x, S.vel.z)) * dt); k.x += dx / d * v; k.z += dz / d * v; k.grp.position.set(k.x, k.grp.position.y + (S.pos.y - 1.7 - k.grp.position.y) * Math.min(1, dt * 6), k.z); continue; }   /* it comes to him, the way the signals did: easy to clip at speed */
+    k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers'); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; S.pingT = -99;
+    toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · ping recharged`, 3600); for (let q = 0; q < 4; q++) setTimeout(() => beep(523.2 * Math.pow(2, [0, 4, 7, 12][q] / 12), .06, .5), q * 55);
+    S.hops = [S.time, S.time + .4]; say(SWAG_LINES[(S.swagN = ((S.swagN ?? -1) + 1) % SWAG_LINES.length)], 2.2, 1.7); } }
 const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
 function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dusk = smooth(.1, .7, S.night || 0);
   for (const n of NESTS) { const d = Math.hypot(n.x - S.pos.x, n.z - S.pos.z); if (d > 400) continue; const fl = .8 + .2 * Math.sin(S.time * 5 + n.id);
@@ -3079,7 +3089,7 @@ function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) re
   if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
   if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
   see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); see(STICKS, 'sticker', 24, 6); }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); updateStickers(); approach(); noteChime(dt);
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); updateStickers(dt); approach(); noteChime(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -3092,7 +3102,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5 && (n.y == null || Math.abs(n.y - S.pos.y) < 2.6)) atNote = n;
   const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
-  let atStick = null; if (live && !inRange && !atWall && !atNote && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && d < bd) { bd = d; atStick = k; } } }
+  let atStick = null; if (live && !inRange && !atWall && !atNote && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && !k.road && d < bd) { bd = d; atStick = k; } } }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
   if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers');
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
