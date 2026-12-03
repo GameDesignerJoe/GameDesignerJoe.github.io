@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.83.5';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.6';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1231,12 +1231,15 @@ const terrainLod = [];
 function propMat(o = {}) {
   return new THREE.ShaderMaterial({
     uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 }, uMap: { value: o.map || null } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway;
       #endif
       varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
+      #ifdef VLIT
+      varying vec3 vLitL;
+      #endif
       void main(){
         mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
         #ifdef MAP
@@ -1261,10 +1264,21 @@ function propMat(o = {}) {
         vC*=instanceColor;
         #endif
         vWp=wp.xyz; vN=normalize(mat3(m)*normal);
+        #ifdef VLIT
+        // faceted things (trees, rocks): light worked out once per corner instead of at every pixel. On a flat facet the
+        // answer is the same at every pixel anyway, so this is the identical picture for a fraction of the work
+        { float raw=clamp((dot(vN,uSunDir)+.8)/1.8,0.,1.); float ndl=mix(raw,step(uLookSplit,raw),uLookTwo);
+          vec3 amb=mix(uAmbGnd,uAmbSky,vN.y*.5+.5); amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));
+          vec3 dv=vWp-uDronePos; vLitL=uSunCol*ndl*cloudShade(vWp.xz)+amb+uDroneLight/(1.+dot(dv,dv)*.016); }
+        #endif
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv; uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
+      varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
+      #ifdef VLIT
+      varying vec3 vLitL;
+      #endif
+      uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
         #ifdef MAP
@@ -1275,6 +1289,9 @@ function propMat(o = {}) {
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
         #endif
+        #ifdef VLIT
+        vec3 c=goldify(alb)*vLitL;   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
+        #else
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
         vec3 c=alb*(uSunCol*ndl+mix(uAmbGnd,uAmbSky,N.y*.5+.5)*1.05+length(uDroneLight)*.12);
@@ -1283,6 +1300,7 @@ function propMat(o = {}) {
         #endif
         vec3 V=normalize(cameraPosition-vWp);
         c+=uSpec*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
+        #endif
         c+=uEmis;
         #ifdef LAND
         gl_FragColor=vec4(mix(c,fog(c,vWp),.62),1.);   // the big ruins show through haze further than the land does: they're what you steer by
@@ -1364,7 +1382,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const buckets = new Map();
   for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
     (buckets.get(k) || buckets.set(k, []).get(k)).push(it); }
-  const mat = propMat({ vcol: true }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+  const mat = propMat({ vcol: true, vlit: true }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();   // vlit: 51k trees and rocks are faceted, so corner lighting is the same picture for far less fill work
   for (const arr of buckets.values()) { const im = new THREE.InstancedMesh(geo, mat, arr.length);
     arr.forEach((it, i) => { e.set(it.rx || 0, it.ry, it.rz || 0); im.setMatrixAt(i, m4.compose(V3(it.x, it.y, it.z), q.setFromEuler(e), V3(it.sx, it.sy, it.sx)));
       im.setColorAt(i, col.setRGB(...it.c)); });
