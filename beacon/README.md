@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.67.3. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.69.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1010,3 +1010,25 @@ lift log, the hide log).
 that is the mystery that unfolds. It is now arrival logistics only (take your human to the Hall for check-in, staying together
 can be arranged, report to orientation, "sacred charge", "alignment is crucial for success"). The dwindling numbers and the
 "never let one feel looked after" material are out of the gate note; hold them for notes found deeper in.
+
+## 0.69.0: map editor stage 5, paths (2 Dec)
+
+Paved paths, dirt tracks and trails can now be bent, added and removed in the editor.
+
+- **Select a path:** click it in the view, or pick it in the list (Paved paths, Dirt tracks, Trails). Its points show as
+  orange balls on an orange line.
+- **Bend it:** drag a ball. **Add a point:** click the line. **Remove a point:** click a ball (it turns white), press Delete.
+  With no ball selected, Delete removes the whole path.
+- **Draw a new one:** "+ blacktop", "+ dirt track" or "+ trail", then click the ground for each point. Enter or double-click
+  finishes, Backspace takes the last point back, Esc gives up.
+- **Surface:** a path's details switch it between blacktop and dirt. The painted surface (blacktop, bare dirt, no grass) is
+  worked out again from all paths together after every change, so a moved path leaves no stain. Checked: repainting the whole
+  map from the lines gives exactly the surface that was baked.
+- **Cut into the ground:** a button in the path's details. It levels the land along the path so it is never steeper than
+  `roadGrade`, the way the rules did. It is not automatic, so a path can be tried in a few places first. One undo step.
+  The old cut under a path that has been moved stays (smooth it with the land brush).
+- All of it undoes, and the path history survives a rebuild. The game reads the same lines for fingerposts and the poster map.
+- The first time a path is selected its draggable points are found from its finished line (only where it bends); after an
+  edit the line is redrawn through those points, which can shift the rest of it by a metre or two.
+- Signals, club walls and the pole lines to video houses do not follow a moved path. Move them by hand.
+- Also: the grass mask now follows the land brush live (grass leaves ground that has become too steep).
