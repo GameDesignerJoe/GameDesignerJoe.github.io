@@ -497,6 +497,12 @@ roof, and a cream lamp housing so the glow has a source. The note and the glow a
 same places, so taking a note works as before. Notes left by a person still sit on the in-code bench. `?oldtrees` brings
 back the old post as well.
 
+**0.77.0: the Blender nest.** #6 on the asset list: `assets/nest.glb` (346 tris), built by `tools/blender/nest.py`.
+A squashed cream dome with a warm inside and deep-green trim on the doorway edges, on a green base ring, with a salmon
+cushion, two plump pillows, two glasses, three candles and a speaker with a grille. The opening, the layout and the
+collision are the old pod's, so nothing around the 24 nests moves; the model's triangles go straight into the one merged
+nest mesh. `?oldtrees` brings back the old pod.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept

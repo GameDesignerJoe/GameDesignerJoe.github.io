@@ -346,13 +346,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.76.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.77.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2116,10 +2116,17 @@ const landLights = [], rotors = [];
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- nests: a low open pod, two pillows, two glasses, candles, and a little speaker still playing ----
   { const b = new GB(), o = new THREE.Object3D();
+    /* the Blender nest (ASSETS.md #6), when it loaded: its triangles and colours go straight into the merged mesh, placed like the old pod */
+    const NG = !Q.has('oldtrees') && TREE_GLB.nest, nv = V3(), nn = V3(), nm3 = new THREE.Matrix3();
+    const addGLB = (g, m4) => { const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color; nm3.getNormalMatrix(m4);
+      for (let i = 0; i < P.count; i++) { nv.fromBufferAttribute(P, i).applyMatrix4(m4); nn.fromBufferAttribute(N, i).applyMatrix3(nm3).normalize();
+        b.p.push(nv.x, nv.y, nv.z); b.n.push(nn.x, nn.y, nn.z); b.c.push(C ? C.getX(i) : .8, C ? C.getY(i) : .74, C ? C.getZ(i) : .56); b.s.push(0); } };
     for (const n of NESTS) { o.position.set(n.x, n.y, n.z); o.rotation.set(0, n.rot, 0); o.scale.setScalar(CONFIG.humanScale); o.updateMatrix(); const at = (geo, m4, col) => b.add(geo, o.matrix.clone().multiply(m4), col);
+      if (NG) addGLB(NG, o.matrix); else {
       at(new THREE.SphereGeometry(2.3, 9, 5, 0, 4.4, 0, 1.571), M4(0, -.05, 0), v => { const k = .86 + .14 * Math.sin(v.y * 3); return [.86 * k, .74 * k, .7 * k]; }); at(new THREE.CylinderGeometry(2.2, 2.3, .16, 12), M4(0, .06, 0), flat([.5, .36, .3]));
       for (const sx of [-1, 1]) { at(box(.7, .16, .5), M4(sx * .5, .26, -.9), flat([.92, .9, .86])); at(box(.07, .22, .07), M4(sx * .3, .27, .5), flat([.8, .9, .95])); }
-      at(box(.34, .4, .3), M4(1.3, .34, .2), flat([.16, .17, .19])); at(box(.2, .2, .04), M4(1.3, .36, .36), flat([.5, .5, .52])); addCol(n.x, n.z, 1.1 * CONFIG.humanScale);
+      at(box(.34, .4, .3), M4(1.3, .34, .2), flat([.16, .17, .19])); at(box(.2, .2, .04), M4(1.3, .36, .36), flat([.5, .5, .52])); }
+      addCol(n.x, n.z, 1.1 * CONFIG.humanScale);
       n.done = SAVE.here.nests.includes(n.id); n.glow = mkSprite(0xffb0c8, 2.6); n.glow.position.set(n.x, n.y + 1.1 * CONFIG.humanScale, n.z); scene.add(n.glow); n.star = mkSprite(0xffd0e0, 1.1); n.star.position.set(n.x, n.y + 4.2 * CONFIG.humanScale, n.z); n.star.visible = !n.done; scene.add(n.star); }
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
   // ---- stray signals: one cloud of points, so 120 of them cost a single draw ----
