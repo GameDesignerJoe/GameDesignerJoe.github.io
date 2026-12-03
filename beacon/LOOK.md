@@ -1,0 +1,126 @@
+# Welcome to Second Spring — look
+
+**In one line:** a sun-faded travel poster you can walk into — golden hour held forever,
+flat paint, soft machines, nothing in a hurry.
+
+> **The source of truth for numbers is `tuning.js`'s `look:` block**, not this file.
+> Joe drives the in-game sliders (Esc → Debug → "tuning sliders", or `?lookui`) at the
+> reference hour (`?tl=16.5`), presses **copy settings**, and the recipe goes into
+> `tuning.js`. This document says what the look *is* and how to build *to* it. Don't
+> transcribe slider values here; they move.
+
+## References
+
+- **`docs/key-art.png` — the north star.** A GPT paintover of a real game screenshot,
+  blessed by Joe (Dec 2026). When a change is "done" is judged by standing at the gate
+  at 16:30 (`?tl=16.5` is the default now) and comparing against this image. Match it
+  before inventing.
+- **Season: A Letter to the Future** — the feeling Joe is after: painterly calm,
+  bicycle-pace melancholy. We take its *mood*, not its painterly texture work — our
+  version is flatter, more "postcard resort".
+- **The game itself at the gate, 16:30** — once a change lands, it IS the reference for
+  everything beside it. New things must sit *in* this painting, not on top of it.
+
+## Palette
+
+The world is lit by a five-colour day palette (`tuning.js` → `look.pal`), so almost
+nothing has a fixed on-screen colour. These are the *albedo families* props are painted
+in — approximate hexes from the key art, for picking vertex colours:
+
+| Role | Colour | Use |
+|---|---|---|
+| Cream | `#f0e6c8` | structures: the wheel, the gate, pillars, boards, MUSE-8's hull |
+| Deep green | `#2a5234` | trim and lettering on cream: sign frames, caps, plinths |
+| Olive-gold | `#aca245` → `#6b7030` | the meadow, trees; greens are always pushed toward gold (never pure green) |
+| Salmon / peach | `#e89c7c` | warm shade: cloud undersides, lit dust, dusk faces |
+| Violet | `#6b5a8c` | cool shade: cast shadows tint this way, far mountains |
+| Poster blacktop | `#1d1f22` | roads: flat, near-black, hard edged, with a thin pale kerb |
+| MUSE blue | `#2a6adf` glow | THE accent. Reserved for the drone's lens/trim and collected-site lamps. Nothing else gets to be this blue |
+| Signal red | `#ff3b2a` | tiny blinking lamps only — a dot, never a flare |
+
+UI: gold `#f4e2aa` text/accents on near-black `rgba(10,12,16,.84)` panels, body text
+`#e8e2d0`.
+
+## Light (this is the style)
+
+- **Two-value lighting.** Every surface is either *in light* or *in shadow* — one hard
+  line, no gradient between. The line's position, the shadow's depth, and its violet
+  tint are tuning values. If a new thing shades smoothly, it's wrong.
+- **One hour.** The game currently boots with the clock pinned at 16:30 — the key art's
+  hour. Everything is judged there first, other hours second.
+- **Shadows are a colour, not a darkness.** They cool toward violet (`shadowTint`).
+- **Distance is paint.** Fog + the "poster band" melt the far field into the horizon
+  colour; the ground flattens into one olive-gold wash (`farFlat`, `gDetail`). Detail
+  belongs near the camera (`nearDark` ring), flatness far away.
+- **No god rays, no bloom flares.** Pulled on purpose (Dec 2026). Lights in the world
+  are small dots that blink; they never grow with distance or beam into the sky.
+
+## Props — how to build anything new (READ THIS BEFORE MODELLING)
+
+The style lives or dies here. Whether built in code (`GB` + `box/cyl/strut` + `flat()`)
+or in Blender and dropped in as a GLB, every prop follows the same recipe:
+
+1. **Flat colours, no textures.** Vertex colours (or per-face material colours in
+   Blender), 2–4 colours per prop, all from the palette families above. No UV textures,
+   no gradients painted into the mesh, no baked lighting or AO — the game's `lit()`
+   does ALL shading, and baked shading fights the two-value light.
+2. **Matte, always.** glTF defaults to metallic; set `metallicFactor 0`,
+   `roughnessFactor ~.9` (the in-repo generators patch this — copy that). Nothing in
+   Second Spring is shiny except MUSE-8's lens.
+3. **Chunky beats fine.** The two-value light needs surfaces big enough to split into
+   a lit side and a shadow side. Thick rims, fat spokes, big boxy cabins (the ferris
+   wheel had to be rebuilt chunkier for exactly this). A member thinner than ~0.5 m
+   reads as noise, not structure.
+4. **Silhouette first.** Props are seen from 50–400 m across a flat field. If a detail
+   doesn't change the outline or add a colour block, it's wasted triangles.
+5. **Budgets:** landmark ≤ 15k tris, ordinary prop ≤ 3k. Smooth-shade organic lumps
+   (tree crowns), flat-shade built things — visible facets on structures are fine and
+   on-style; visible *triangles* on something meant to be smooth (MUSE's ball) are not.
+6. **GLB pipeline:** Y-up, origin at ground centre, facing **−Y in Blender** (= +Z in
+   game). One mesh preferred. Drop the file in `assets/` — the loader computes normals
+   if they're missing and merges it like any landmark. Same filename = drop-in swap
+   (`muse8_test.glb`, `second_spring_gate.glb`).
+7. **In-code builders: respect the rnd() stream.** Geometry builders draw from the
+   map's seeded random stream. Adding or removing a `rnd()` call moves every tree on
+   the map. Use fixed constants, `jitterH()`, or a private hash (see `grassLayer`'s
+   headroom fill) for new variation.
+
+## Sky and clouds
+
+Clouds are **hand-painted canvas cut-outs** on billboards, built to the key art's
+anatomy: a chain of scallops climbing small→big, a cream sunlit rim along the lobe
+tops, a flat salmon underside, long wind-stretched tails. Long and low (4:1). They
+take the horizon colour and hold still when the clock is pinned. Never volumetric,
+never white-fluffy, never clipped straight at an edge.
+
+## UI
+
+- Monospace, uppercase, letter-spaced labels; gold on near-black; thin 1px gold-tinted
+  borders; square corners.
+- Panels size themselves to their content — **never a box Joe has to resize, never a
+  visible scrollbar** (his standing rule). Long panels fold into sections instead.
+- Menus back out one level at a time (Esc / backdrop click); clicks on dead space
+  inside a panel do nothing.
+- Subtitles: italic serif on a dark strip with a gold tick — the one deliberately
+  bookish voice in the UI.
+
+## Words
+
+- MUSE-8 is a Companion; posted notes are written Companion-to-Companion (warm,
+  observant, a little formal — never jokey mascot-speak).
+- Signage is painted: "WELCOME TO SECOND SPRING — *a place to begin again*" sets the
+  register. Title case for place names, lowercase for asides.
+
+## Not this (from `.claude/skills/look/ai-defaults.md`, by number)
+
+- **3** generic gradients (the sky earns its gradient; UI never does) · **6/7** rounded
+  cards with soft shadows everywhere · **11** emoji as icons · **12** stock icon sets ·
+  **17** confetti.
+- 3D-specific: no textures, no PBR shine, no realistic clouds, no god rays, no pure
+  `#00ff00`-family greens, no light that grows with distance, no smooth three-point
+  shading. When in doubt: would it print on a 1960s national-park poster?
+
+---
+*Status: being tuned — Joe is converging the game on `docs/key-art.png` recipe by
+recipe. This doc describes the system; `tuning.js` holds today's values. Still open:
+grass may get a rethink, clouds judged close but not 1:1.*
