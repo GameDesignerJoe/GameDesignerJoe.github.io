@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.90.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.91.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1310,3 +1310,22 @@ Against the eight traits:
 
 Not done: stickers are not part of what the ending asks for; no sticker lines tied to particular bands; a sticker placed on
 an aerial or a ring is bent as if it were on the round shell, so it can sit a little off the surface there.
+
+**0.91.0: seventy stickers, and three fixes from the feedback sheet.** This replaces 0.90.0's set of thirty and where they were.
+- **The set (70).** Two for each of the 18 bands: its name as a wordmark, and a logo (each band has its own colours and
+  mark in `BAND_LOGO`; the marks are drawn by `MARKS`). A bumper sticker for each of the ten stations. The twelve reward
+  stickers from the Companions. Six for Second Spring itself, including the place's new logo: a half sun on the horizon with
+  one shoot and two leaves leaning together (`MARKS.sprout`). Two for each of the three homes.
+- **Where.** A band's two are inside the club that has its poster this game (one in front of the stage, one by the bar).
+  A station's is beside its mast, on the way up. A home's two are at its two quarters. Everything else is dealt round the
+  24 nests. One rule for the player: wherever people gathered, there is a sticker.
+- **The ending now needs every sticker**, with every station, poster and video. The count shows under the buttons.
+- A sticker is worn once: picking a worn one and tapping him again moves it.
+- Debug > Go to has "next sticker".
+- Saves from 0.90.0 start their sticker book again (the old thirty no longer exist).
+- **Grass through floors.** No grass grows inside the clubs, the nests, the homes' pods or the bandstand (`FLOORM`). Only the
+  grass is cleared, not where trees may stand, so no tree moves.
+- **Dark shards on dirt tracks.** Bare ground was lit with a harder cut-off than grass, so a dirt track over a rise broke into
+  dark triangles of shadow. Gentle bare ground is now lit like the grass beside it.
+- **Dark spots on broadleaf trees.** The model's one deliberately dark lump went near black in shadow. Its colour is lifted most
+  of the way to the crown's middle green when the model loads; the .glb and `broadleaf.py` are unchanged.
