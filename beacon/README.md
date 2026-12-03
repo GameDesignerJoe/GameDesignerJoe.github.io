@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.92.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.94.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1346,3 +1346,15 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - Which sticker is where changed, so sticker books start again (everything else in a save is kept).
 - The Stickers button is off the pause menu: stickers are reached from the Media window only.
 - **Dark spots on trees, properly this time.** The black hexagons were whole facets on the shadow side of a crown dropping to flat shadow. The shadow side of trees and rocks now keeps some sun (`treeShade` in tuning.js, .4). Still two values, no black holes.
+
+**0.94.0: six notes from the feedback sheet (3 Dec).**
+- **Stickers are just stickers.** No post and no white board: the cut-out sticker turns in the air on its own.
+- **No tape peel for stickers.** Every sticker is taken by going through it, and every one gives the speed burst. No hop.
+- **None at the clubs.** Clubs are for posters. Bands' stickers are beside the nests (24) and at the big landmarks (6); the
+  last six ride the roads with the Companions' and the Second Spring ones (24 road stickers); stations' are by their masts
+  (10) and homes' at their quarters (6). Still 70. Sticker books start again.
+- **Tune in at a mast you already have.** Near an unlocked mast whose station is not the one playing, "press E to tune in
+  · 107.9 KLUP" (a Tune button on touch) puts that station on.
+- **Indoor camera.** Inside a club the camera comes in until it is in the room with him, drops a little, and centres.
+  It eases back out when he leaves.
+- **Counters are words.** Every counter under the title reads "Stations (2 of 10)"; the rows of diamonds are gone.
