@@ -352,7 +352,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.73.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.74.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -378,7 +378,7 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coulton.mp3","t":"Dear Mr. Coulton","a":"Complicit Hypocrite","style":"alternative"},
   {"f":"Beacon - Alternative - The Overdue Notices - Be Uncertain.mp3","t":"Be Uncertain","a":"The Overdue Notices","style":"alternative"},
   {"f":"Beacon - Alternative - The Overdue Notices - Nerdy Is Sexy.mp3","t":"Nerdy Is Sexy","a":"The Overdue Notices","style":"alternative"},
-  {"f":"Beacon - Anhem - Low Strung Guitars - Making Love to Our Screens.mp3","t":"Making Love to Our Screens","a":"Low Strung Guitars","style":"anthem"},
+  {"f":"Beacon - Anthem - Low Strung Guitars - Making Love to Our Screens.mp3","t":"Making Love to Our Screens","a":"Low Strung Guitars","style":"anthem"},
   {"f":"Beacon - Anthem - Lighthouse Union - For a While, We Belong.mp3","t":"For a While, We Belong","a":"Lighthouse Union","style":"anthem"},
   {"f":"Beacon - Anthem - Lighthouse Union - We Get To Choose.mp3","t":"We Get To Choose","a":"Lighthouse Union","style":"anthem"},
   {"f":"Beacon - Anthem - Low Strung Guitars - We Belong Tonight.mp3","t":"We Belong Tonight","a":"Low Strung Guitars","style":"anthem"},
@@ -391,15 +391,15 @@ const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coult
   {"f":"Beacon - Ballad - Lighthouse Union - I'll Lead the Way.mp3","t":"I'll Lead the Way","a":"Lighthouse Union","style":"ballad"},
   {"f":"Beacon - Ballad - Lighthouse Union - Just Wait.mp3","t":"Just Wait","a":"Lighthouse Union","style":"ballad"},
   {"f":"Beacon - Ballad - The Overdue Notices - Nobody’s Kid Tonight.mp3","t":"Nobody’s Kid Tonight","a":"The Overdue Notices","style":"ballad"},
-  {"f":"Beacon - Ballard - Lighthouse Union - A Little Room Beside Me.mp3","t":"A Little Room Beside Me","a":"Lighthouse Union","style":"ballad"},
-  {"f":"Beacon - Ballard - Soft Static - First Love.mp3","t":"First Love","a":"Soft Static","style":"ballad"},
-  {"f":"Beacon - Ballard - Velvet Forklift - Stay Home, Stay Quiet.mp3","t":"Stay Home, Stay Quiet","a":"Velvet Forklift","style":"ballad"},
+  {"f":"Beacon - Ballad - Lighthouse Union - A Little Room Beside Me.mp3","t":"A Little Room Beside Me","a":"Lighthouse Union","style":"ballad"},
+  {"f":"Beacon - Ballad - Soft Static - First Love.mp3","t":"First Love","a":"Soft Static","style":"ballad"},
+  {"f":"Beacon - Ballad - Velvet Forklift - Stay Home, Stay Quiet.mp3","t":"Stay Home, Stay Quiet","a":"Velvet Forklift","style":"ballad"},
   {"f":"Beacon - Pop - Billy Boi - No Rush, No Rules.mp3","t":"No Rush, No Rules","a":"Billy Boi","style":"pop"},
   {"f":"Beacon - Pop - Glitter Tax - Crunchyroll & Pho.mp3","t":"Crunchyroll & Pho","a":"Glitter Tax","style":"pop"},
   {"f":"Beacon - Pop - Glitter Tax - I Like It When We Wreck.mp3","t":"I Like It When We Wreck","a":"Glitter Tax","style":"pop"},
   {"f":"Beacon - Pop - Glitter Tax - I Like The Break Up.mp3","t":"I Like The Break Up","a":"Glitter Tax","style":"pop"},
   {"f":"Beacon - Pop - Glitter Tax - Show Me That Dad Bod.mp3","t":"Show Me That Dad Bod","a":"Glitter Tax","style":"pop"},
-  {"f":"Beacon - Pop - Glitter Tax- When We Wreck.mp3","t":"When We Wreck","a":"Glitter Tax","style":"pop"},
+  {"f":"Beacon - Pop - Glitter Tax - When We Wreck.mp3","t":"When We Wreck","a":"Glitter Tax","style":"pop"},
   {"f":"Beacon - Pop - Wrong Way Right - Locked In.mp3","t":"Locked In","a":"Wrong Way Right","style":"pop"},
   {"f":"Beacon - Pop - Wrong Way Right - Make Some Room.mp3","t":"Make Some Room","a":"Wrong Way Right","style":"pop"},
   {"f":"Beacon - Pop - Wrong Way Right - Repopulate.mp3","t":"Repopulate","a":"Wrong Way Right","style":"pop"},
@@ -431,7 +431,6 @@ const VIDEOS = [
   { id: "hwrbnl36cbA", yt: "hwrbnl36cbA", t: "We Get To Choose", song: "We Get To Choose" },
   { id: "FeTOVeoydwQ", yt: "FeTOVeoydwQ", t: "Ghost Upon My Skin", song: "Ghost Upon My Skin" },
   { id: "w6qffJP5VDs", yt: "w6qffJP5VDs", t: "Nobody’s Kid Tonight", song: "Nobody’s Kid Tonight" },
-  { id: "RSUsKMzdVYc", yt: "RSUsKMzdVYc", t: "The Offering", song: "The Offering" },
   { id: "GpBMK8HtBMA", yt: "GpBMK8HtBMA", t: "Chameleon", song: "Chameleon" },
   { id: "5Owon0YmUvo", yt: "5Owon0YmUvo", t: "Just Wait", song: "Just Wait" },
   { id: "g45pXSi1c8U", yt: "g45pXSi1c8U", t: "Fand’s Lament", song: "Fand’s Lament" },
@@ -440,7 +439,6 @@ const VIDEOS = [
   { id: "9Gls5C8BtyM", yt: "9Gls5C8BtyM", t: "When We Wreck", song: "When We Wreck" },
   { id: "zrZyTUg1cz8", yt: "zrZyTUg1cz8", t: "Show Me That Dad Bod", song: "Show Me That Dad Bod" },
   { id: "eBPtnNwwWk4", yt: "eBPtnNwwWk4", t: "Crunchyroll & Pho", song: "Crunchyroll & Pho" },
-  { id: "qZy-gGmr3Lo", yt: "qZy-gGmr3Lo", t: "Whiskey Dictator", song: "Whiskey Dictator" },
   { id: "wQnX-zr7tCw", yt: "wQnX-zr7tCw", t: "Dear Mr. Coulton", song: "Dear Mr. Coulton" },
   { id: "xUYpAr7Os6c", yt: "xUYpAr7Os6c", t: "The Money’s Great", song: "The Money’s Great" },
   { id: "eQzMq-torho", yt: "eQzMq-torho", t: "Red Button", style: 'rock' },
@@ -455,6 +453,15 @@ const BANDS = {
   synth:  { name: 'Dial Tone',            tag: 'PLEASE HOLD',                   venue: 'The Exchange · all night' },
   folk:   { name: 'Paper Lanterns',       tag: 'SONGS TO WALK HOME TO',         venue: 'The Orchard Stage · at dusk' },
   punk:   { name: 'Night Bus Choir',      tag: 'LAST STOP',                     venue: 'Depot 9 · standing only' },
+  lowstrung: { name: 'Low Strung Guitars',   tag: 'TUNED DOWN, TURNED UP',  venue: 'The Grange Hall · bring a chair' },
+  billyboi:  { name: 'Billy Boi',            tag: 'NO RUSH, NO RULES',      venue: 'The Roller Rink · all ages' },
+  wrongway:  { name: 'Wrong Way Right',      tag: 'U-TURN',                 venue: 'Exit 9 Drive-In · park anywhere' },
+  whiskey:   { name: 'The Whiskey Daughters', tag: 'BOOTS ON THE BOARDS',   venue: 'The Feed Store · mind the floor' },
+  atomic:    { name: 'A-tom-ic',             tag: 'HALF-LIFE',              venue: 'Sublevel 3 · midnight' },
+  cek:       { name: 'C-EK',                 tag: 'GLORY CIRCUIT',          venue: 'The Substation · no re-entry' },
+  beam:      { name: 'Quivering Beam',       tag: 'NIGHT DRIVE',            venue: 'Car Park C · follow the lights' },
+  cabbi:     { name: 'Cabbi Ibbac',          tag: 'a brand-new story',      venue: 'The School Gym · home by ten' },
+  complicit: { name: 'Complicit Hypocrite',  tag: 'WE KNOW, WE KNOW',       venue: 'The Annex · upstairs' },
   ballad: { name: 'Kitchen Light',        tag: 'SONGS FOR THE LAST ONE AWAKE',  venue: 'Back room at Odell’s · seated' },
 };
 const BAND_KEYS = Object.keys(BANDS);
@@ -542,8 +549,8 @@ JUNK.push(
   JUNK.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); }
 
 /* ---------- save: which area, which stations found, which songs heard ---------- */
-const SAVE_KEY = 'beacon.v3';   /* v3: the one fixed map. Older saves were for random maps and are left behind (settings are carried over) */
-let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (!SAVE.seed) { const old = JSON.parse(localStorage.getItem('beacon.v2') || '{}'); if (old.opt) SAVE.opt = old.opt; } } catch (e) {}
+const SAVE_KEY = 'beacon.v4';   /* v4 (2 Dec): the song set was replaced, so saved games start again */ //   /* v3: the one fixed map. Older saves were for random maps and are left behind (settings are carried over) */
+let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (!SAVE.seed) { const old = JSON.parse(localStorage.getItem('beacon.v3') || localStorage.getItem('beacon.v2') || '{}'); if (old.opt) SAVE.opt = old.opt; } } catch (e) {}
 const newSeed = () => CONFIG.mapSeed;   /* there is one map now: the seed only decides the small bumps in the ground and where each tree stands */
 if (Q.has('reset') || !SAVE.seed) SAVE = { seed: newSeed(), area: 1, done: [], songs: null, heard: [], intro: Q.has('reset') ? false : !!SAVE.intro, opt: SAVE.opt };   // settings survive a new game
 else if (!(SAVE.done || []).length && !(SAVE.here && ['posters', 'junk', 'sig', 'nests', 'vids'].some(k => (SAVE.here[k] || []).length))) { SAVE.seed = newSeed(); SAVE.songs = null; }   // nothing found here yet: land somewhere new every time
@@ -816,7 +823,8 @@ const POSTERS = [];
 { if (BAKED) POSTERS.push(...BAKED.posters); else for (const [ri, f, side] of PLAN.clubs) { const R = ROADS[ri], i = clamp(Math.round(f * R.length), 4, R.length - 8), p = R[i], q = R[i + 3]; let dx = q.x - p.x, dz = q.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const x = p.x - dz * side * 12.5, z = p.z + dx * side * 12.5; POSTERS.push({ x, z, y: sample(H, x, z), rot: Math.atan2(p.x - x, p.z - z), key: f }); }   // three clubs on each arm, facing the path
   // which band is on which wall: ones not collected yet come first, in an order that changes with the map
-  const order = BAND_KEYS.map((k, i) => [k, (SAVE.posters.includes(k) ? 10 : 0) + h2(i, 4242)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+  if (!SAVE.here.pdeal) { SAVE.here.pdeal = 1 + Math.floor(Math.random() * 9999); persist(); } const onAir = new Set(SONGS.filter(q => !q.off).map(q => q.a));   /* there are more bands than walls now, so each new game deals a different set; a band with no song in the set only gets a wall if the others run out */
+  const order = BAND_KEYS.map((k, i) => [k, (onAir.has(BANDS[k].name) ? 0 : 100) + (SAVE.posters.includes(k) ? 10 : 0) + h2(i, SAVE.here.pdeal)]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
   const pinned = POSTERS.map(w => BANDS[w.band] ? w.band : null), free = order.filter(k => !pinned.includes(k)), any = free.length ? free : order; let fi = 0;   /* a wall given a band in the editor keeps it; the rest are dealt from what is left */
   POSTERS.forEach((w, i) => { w.i = 100 + i; w.k = i; w.band = pinned[i] || any[fi++ % any.length]; w.done = SAVE.here.posters.includes(i); w.poster = true;
     w.fx = w.x + Math.sin(w.rot) * 2.2; w.fz = w.z + Math.cos(w.rot) * 2.2; });   // fx,fz: where you stand in front of it
@@ -1663,6 +1671,38 @@ function posterCanvas(key) { if (posterCan[key]) return posterCan[key];
   else if (key === 'punk') { x.fillStyle = '#f2d21c'; x.fillRect(0, 0, W2, H2); x.fillStyle = '#111'; for (let i = 0; i < 9; i++) x.fillRect(rn() * W2 - 40, rn() * 420, 60 + rn() * 160, 10 + rn() * 26);
     let yy = 150; words.forEach((wd, i) => { x.save(); x.translate(W2 / 2 + (i % 2 ? 26 : -22), yy); x.rotate((rn() - .5) * .14); x.font = `118px ${IMP}`; const tw = Math.min(440, x.measureText(wd).width + 40); x.fillStyle = '#111'; x.fillRect(-tw / 2, -100, tw, 124); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(wd, 0, 0, 400); x.restore(); yy += 150; });
     x.fillStyle = '#d6201a'; x.fillRect(0, 590, W2, 60); lines([B.tag], IMP, 636, 50, 40, '#fff'); lines([B.venue.toUpperCase()], MONO, 686, 16, 20, '#111'); }
+  else if (key === 'lowstrung') { x.fillStyle = '#5a1f14'; x.fillRect(0, 0, W2, H2); x.fillStyle = '#2a0e08'; x.beginPath(); x.arc(W2 / 2, 250, 120, 0, 6.3); x.fill(); x.strokeStyle = '#e8c98a'; x.lineWidth = 5; x.beginPath(); x.arc(W2 / 2, 250, 132, 0, 6.3); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(W2 / 2, 250, 146, 0, 6.3); x.stroke();
+    for (let i = 0; i < 6; i++) { const y0 = 170 + i * 32; x.strokeStyle = i < 3 ? '#f4e2aa' : '#c9a25a'; x.lineWidth = 1.5 + i * .7; x.beginPath(); x.moveTo(0, y0); x.quadraticCurveTo(W2 / 2, y0 + 26 + i * 9, W2, y0); x.stroke(); }   // six strings, sagging
+    x.fillStyle = '#2a0e08'; x.fillRect(0, 462, W2, 250); lines(words, SER, 534, 70, 64, '#f4e2aa'); lines([B.tag + ' · ' + B.venue.toUpperCase()], MONO, 696, 14, 18, '#c9a25a'); }
+  else if (key === 'billyboi') { x.fillStyle = '#37b8ff'; x.fillRect(0, 0, W2, H2); x.save(); x.rotate(-.35); for (let i = -4; i < 18; i++) { x.fillStyle = i % 2 ? '#fff' : '#ff6fb1'; x.fillRect(-300, i * 44, 1100, 22); } x.restore(); x.fillStyle = '#ffe14a'; x.beginPath(); x.arc(W2 / 2, 270, 170, 0, 6.3); x.fill(); x.strokeStyle = '#1b2a6b'; x.lineWidth = 8; x.stroke();
+    x.fillStyle = '#1b2a6b'; x.beginPath(); x.arc(W2 / 2 - 60, 236, 16, 0, 6.3); x.fill(); x.beginPath(); x.arc(W2 / 2 + 60, 236, 16, 0, 6.3); x.fill(); x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.arc(W2 / 2, 266, 98, .3, Math.PI - .3); x.stroke();
+    x.fillStyle = '#1b2a6b'; x.fillRect(0, 470, W2, 242); x.textAlign = 'center'; words.forEach((wd, i) => { fit(wd, IMP, W2 - 90, 108); x.fillStyle = '#ff6fb1'; x.fillText(wd, W2 / 2 + 6, 566 + i * 86 + 6); x.fillStyle = '#fff'; x.fillText(wd, W2 / 2, 566 + i * 86); }); lines([B.tag + ' · ' + B.venue.toUpperCase()], MONO, 696, 14, 18, '#ffe14a'); }
+  else if (key === 'wrongway') { x.fillStyle = '#16181c'; x.fillRect(0, 0, W2, H2); x.save(); x.translate(W2 / 2, 245); x.rotate(Math.PI / 4); x.fillStyle = '#ffc928'; x.fillRect(-150, -150, 300, 300); x.strokeStyle = '#16181c'; x.lineWidth = 10; x.strokeRect(-132, -132, 264, 264); x.restore();
+    x.strokeStyle = '#16181c'; x.lineWidth = 26; x.lineCap = 'butt'; x.beginPath(); x.moveTo(W2 / 2 + 46, 330); x.lineTo(W2 / 2 + 46, 226); x.arc(W2 / 2, 226, 46, 0, Math.PI, true); x.lineTo(W2 / 2 - 46, 262); x.stroke(); x.fillStyle = '#16181c'; x.beginPath(); x.moveTo(W2 / 2 - 88, 256); x.lineTo(W2 / 2 - 4, 256); x.lineTo(W2 / 2 - 46, 314); x.fill();   // a U-turn sign
+    x.fillStyle = '#ffc928'; x.fillRect(0, 466, W2, 8); lines(words, IMP, 548, 80, 64, '#fff'); lines([B.tag + ' · ' + B.venue.toUpperCase()], MONO, 700, 13, 16, '#ffc928'); }
+  else if (key === 'whiskey') { x.fillStyle = '#ecdcb4'; x.fillRect(0, 0, W2, H2); x.strokeStyle = '#3b2415'; x.lineWidth = 8; x.strokeRect(22, 22, W2 - 44, H2 - 44); x.lineWidth = 2; x.strokeRect(36, 36, W2 - 72, H2 - 72);
+    x.fillStyle = '#a3261c'; x.textAlign = 'center'; x.font = `24px ${SER}`; x.fillText('★  ONE NIGHT ONLY  ★', W2 / 2, 96); x.fillStyle = '#3b2415'; x.fillRect(70, 118, W2 - 140, 4); lines(words, SER, 232, 108, 112, '#3b2415', W2 - 120); x.fillRect(70, 490, W2 - 140, 4);
+    x.fillStyle = '#a3261c'; x.font = `38px ${SER}`; x.fillText('★ ★ ★', W2 / 2, 548); lines([B.tag], IMP, 610, 50, 40, '#a3261c', W2 - 110); lines([B.venue.toUpperCase()], MONO, 656, 16, 20, '#3b2415'); }
+  else if (key === 'atomic') { x.fillStyle = '#07080d'; x.fillRect(0, 0, W2, H2); x.lineWidth = 7; ['#27e0ff', '#ff3fa4', '#b6ff3a'].forEach((col, i) => { x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 18; x.beginPath(); x.ellipse(W2 / 2, 270, 196, 64, i * Math.PI / 3, 0, 6.3); x.stroke(); });
+    x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.beginPath(); x.arc(W2 / 2, 270, 22, 0, 6.3); x.fill(); x.shadowBlur = 0; lines(words, IMP, 592, 120, 90, '#fff'); lines([B.tag], MONO, 646, 22, 24, '#b6ff3a'); lines([B.venue.toUpperCase()], MONO, 680, 15, 20, '#27e0ff'); }
+  else if (key === 'cek') { x.fillStyle = '#06140e'; x.fillRect(0, 0, W2, H2); x.strokeStyle = '#38e07a'; x.fillStyle = '#38e07a'; x.lineWidth = 3;
+    for (let i = 0; i < 46; i++) { let px = 20 + Math.floor(rn() * 24) * 20, py = 20 + Math.floor(rn() * 24) * 20; x.beginPath(); x.arc(px, py, 5, 0, 6.3); x.fill(); x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 3; k++) { if (k % 2) py += (rn() < .5 ? -1 : 1) * 20 * (1 + Math.floor(rn() * 3)); else px += (rn() < .5 ? -1 : 1) * 20 * (1 + Math.floor(rn() * 4)); x.lineTo(px, py); } x.stroke(); }   // a circuit board
+    x.fillStyle = '#06140e'; x.fillRect(40, 180, W2 - 80, 200); x.lineWidth = 4; x.strokeRect(40, 180, W2 - 80, 200); x.font = `170px ${IMP}`; x.textAlign = 'center'; x.fillStyle = '#eafff1'; x.fillText(B.name.toUpperCase(), W2 / 2, 342, W2 - 130);
+    x.fillStyle = '#06140e'; x.fillRect(0, 524, W2, 188); lines([B.tag], IMP, 604, 64, 50, '#38e07a'); lines([B.venue.toUpperCase()], MONO, 662, 16, 20, '#eafff1'); }
+  else if (key === 'beam') { const g = x.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, '#05061a'); g.addColorStop(.62, '#1a1147'); g.addColorStop(.625, '#0a0a12'); g.addColorStop(1, '#0a0a12'); x.fillStyle = g; x.fillRect(0, 0, W2, H2);
+    x.strokeStyle = '#ffe76a'; x.shadowColor = '#ffe76a'; x.shadowBlur = 22; x.lineWidth = 6; x.beginPath(); x.moveTo(W2 / 2, 0); for (let yy = 14; yy <= 442; yy += 14) x.lineTo(W2 / 2 + (rn() - .5) * (yy / 442) * 96, yy); x.stroke(); x.shadowBlur = 0;   // one beam, not quite steady
+    x.strokeStyle = '#3fd0ff'; x.lineWidth = 2; for (let i = -5; i <= 5; i++) { x.beginPath(); x.moveTo(W2 / 2 + i * 8, 446); x.lineTo(W2 / 2 + i * 130, H2); x.stroke(); }
+    x.fillStyle = 'rgba(10,10,18,.84)'; x.fillRect(0, 500, W2, 212); lines(words, IMP, 580, 96, 80, '#3fd0ff'); lines([B.tag + ' · ' + B.venue.toUpperCase()], MONO, 694, 14, 18, '#ffe76a'); }
+  else if (key === 'cabbi') { x.fillStyle = '#fbf8ee'; x.fillRect(0, 0, W2, H2); x.strokeStyle = '#9cc4ea'; x.lineWidth = 2; for (let yy = 70; yy < H2; yy += 34) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W2, yy); x.stroke(); } x.strokeStyle = '#ef6a6a'; x.beginPath(); x.moveTo(70, 0); x.lineTo(70, H2); x.stroke();   // a page from a school notebook
+    x.fillStyle = '#d8d2c0'; for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(32, 130 + i * 230, 13, 0, 6.3); x.fill(); }
+    const heart = (hx, hy, s2, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(hx, hy + s2 * .9); x.bezierCurveTo(hx - s2 * 1.6, hy - s2 * .3, hx - s2 * .6, hy - s2 * 1.3, hx, hy - s2 * .4); x.bezierCurveTo(hx + s2 * .6, hy - s2 * 1.3, hx + s2 * 1.6, hy - s2 * .3, hx, hy + s2 * .9); x.fill(); };
+    for (let i = 0; i < 9; i++) heart(120 + rn() * 350, 70 + rn() * 190, 12 + rn() * 22, ['#ff5d8f', '#7a5cff', '#ffb02e'][i % 3]);
+    x.save(); x.translate(W2 / 2 + 24, 410); x.rotate(-.07); x.textAlign = 'center'; words.forEach((wd, i) => { x.font = `italic bold 120px ${SER}`; x.fillStyle = i % 2 ? '#7a5cff' : '#ff5d8f'; x.fillText(wd[0] + wd.slice(1).toLowerCase(), 0, i * 112, W2 - 140); }); x.restore();
+    x.font = `22px ${SER}`; x.fillStyle = '#2b3a67'; x.textAlign = 'center'; x.fillText(B.tag.toLowerCase(), W2 / 2 + 24, 626); x.font = `16px ${MONO}`; x.fillText(B.venue, W2 / 2 + 24, 664); }
+  else if (key === 'complicit') { x.fillStyle = '#f2efe6'; x.fillRect(0, 0, W2, H2); x.fillStyle = '#111'; x.fillRect(0, 0, W2 / 2, H2); x.textAlign = 'center';
+    const split = (txt, yy) => { for (const [x0, col] of [[0, '#f2efe6'], [W2 / 2, '#111']]) { x.save(); x.beginPath(); x.rect(x0, 0, W2 / 2, H2); x.clip(); x.fillStyle = col; x.fillText(txt, W2 / 2, yy); x.restore(); } };   // each half is the other half's colours
+    words.forEach((wd, i) => { fit(wd, IMP, W2 - 60, 112); split(wd, 250 + i * 124); }); x.fillStyle = '#d6201a'; x.fillRect(60, 84, W2 - 120, 30); x.fillRect(60, 436, W2 - 120, 12);
+    x.save(); x.translate(W2 / 2, 546); x.rotate(-.06); x.fillStyle = '#d6201a'; x.fillRect(-190, -42, 380, 72); x.font = `48px ${IMP}`; x.fillStyle = '#f2efe6'; x.fillText(B.tag, 0, 12, 350); x.restore(); x.font = `16px ${MONO}`; split(B.venue.toUpperCase(), 662); }
   else { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, W2, H2); const g = x.createRadialGradient(W2 / 2, 250, 10, W2 / 2, 250, 260); g.addColorStop(0, '#ffd77a'); g.addColorStop(.35, 'rgba(255,215,122,.5)'); g.addColorStop(1, 'rgba(233,220,192,0)'); x.fillStyle = g; x.fillRect(0, 0, W2, 520);
     x.strokeStyle = '#3a2c20'; x.lineWidth = 3; x.beginPath(); x.moveTo(W2 / 2, 0); x.lineTo(W2 / 2, 180); x.stroke(); x.fillStyle = '#3a2c20'; x.beginPath(); x.moveTo(W2 / 2 - 60, 232); x.lineTo(W2 / 2 + 60, 232); x.lineTo(W2 / 2 + 26, 180); x.lineTo(W2 / 2 - 26, 180); x.fill(); x.fillStyle = '#fff3c8'; x.beginPath(); x.arc(W2 / 2, 238, 20, 0, Math.PI); x.fill();
     x.fillStyle = '#3a2c20'; x.fillRect(120, 440, W2 - 240, 6); x.fillRect(150, 446, 8, 60); x.fillRect(W2 - 158, 446, 8, 60);
@@ -2354,8 +2394,8 @@ let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
 function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
   $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('mall').style.display = $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
-  if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); $('mcount').textContent = SAVE.posters.length + ' of ' + BAND_KEYS.length + ' posters';
-    for (const k of BAND_KEYS) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
+  if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
+    for (const k of shown) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
         hold(im, () => { if (posterBig === k) { signZoom({ img: () => posterFlip ? posterBack(k) : posterCanvas(k) }, true); return; } posterBig = k; posterFlip = false; renderMedia(); });   /* a tap on the open poster zooms it; the button does the flipping */ f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
       else { const e = document.createElement('i'); e.textContent = '?'; f.appendChild(e); const c = document.createElement('figcaption'); c.textContent = ' '; f.appendChild(c); }
@@ -2753,7 +2793,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
   if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
-    toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${SAVE.posters.length} of ${BAND_KEYS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
+    toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
   if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => j.id === NOTE_PLAN.get(n.k) && !SAVE.junk.includes(j.id)) || JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
@@ -3643,7 +3683,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

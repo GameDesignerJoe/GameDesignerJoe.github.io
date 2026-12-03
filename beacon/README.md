@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.72.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.74.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1099,3 +1099,18 @@ removed). The game's song table still pointed at the old names, so no song could
 - A saved game keeps its found-song count, but which song each mast plays will have changed.
 
 Next: ten radio stations (station shown top right, Stations in the Media window, tune in, smart shuffle).
+
+## 0.74.0: song clean-up, nine new posters, saves reset (2 Dec)
+
+- **File names fixed:** `Anhem` to `Anthem` (1 file), `Ballard` to `Ballad` (3 files), and the missing space in
+  `Glitter Tax - When We Wreck`. The song table and `beats.json` follow. "Chrome Avenue2" and "Night Drive Circuit2" are
+  songs of their own, not second takes.
+- **Videos removed:** The Offering and Whiskey Dictator. 16 videos remain; five are still of songs no longer in the set
+  (Machine of Me, Designosaur, I've Never Been Here, Black Seed, The Money's Great), kept on Joe's say.
+- **Posters for the nine new bands:** Low Strung Guitars, Billy Boi, Wrong Way Right, The Whiskey Daughters, A-tom-ic,
+  C-EK, Quivering Beam, Cabbi Ibbac, Complicit Hypocrite. Each has its own drawn design, tour line and venue.
+- **Eighteen bands, nine walls.** Each new game deals a different nine onto the club walls, bands with a song in the set
+  first (the three with none, Dial Tone, Paper Lanterns and Night Bus Choir, only appear if the others run out). The Media
+  window shows the posters in this game, not all eighteen. A wall can still be given a band in the editor, and more walls
+  can be added there.
+- **Saved games start again** (`beacon.v4`). Settings carry over.
