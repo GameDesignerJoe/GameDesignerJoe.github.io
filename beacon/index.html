@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.83.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -427,13 +427,13 @@ const STATIONS = [
   { id: 'KHLR', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
   { id: 'KHRT', freq: '93.7',  tag: 'Songs to sit closer to.' },
   { id: 'KWRK', freq: '94.7',  tag: 'Brand-new stories. Home by ten.' },
+  { id: 'KDAN', freq: '96.5',  tag: 'Push the chairs back.' },
   { id: 'KSOB', freq: '98.6',  tag: 'Body temperature. Bring a tissue. Bring a friend.' },
+  { id: 'KPOP', freq: '99.9',  tag: 'Three minutes. No rules.' },
   { id: 'KNRD', freq: '101.1', tag: 'Glasses stay on.' },
   { id: 'KPMP', freq: '105.5', tag: 'Stand up. No, together.' },
   { id: 'KUNZ', freq: '106.9', tag: 'No thoughts. Two bodies. One beat.' },
-  { id: 'KLUP', freq: '107.9', tag: 'Again. Again. Again.' },
-  { id: 'KDAN', freq: '114.2', tag: 'Push the chairs back.' },
-  { id: 'KPOP', freq: '121.1', tag: 'Three minutes. No rules.' }], STN = {};
+  { id: 'KLUP', freq: '107.9', tag: 'Again. Again. Again.' }], STN = {};
 for (const st of STATIONS) { st.songs = SONGS.filter(q => q.st === st.id && !q.off); STN[st.id] = st; }
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.

@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.82.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.83.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1185,8 +1185,8 @@ good, and it can be tuned in from anywhere.
 | 105.5 KPMP | 5 | Anthem |
 | 106.9 KUNZ | 3 | Techno |
 | 107.9 KLUP | 3 | Techno |
-| 114.2 KDAN | 3 | Pop (Wrong Way Right) |
-| 121.1 KPOP | 4 | Pop |
+| 96.5 KDAN | 3 | Pop (Wrong Way Right) |
+| 99.9 KPOP | 4 | Pop |
 
 Stations and which song is on which come from Joe's sheet (the Station column). In the code: `st` on each song in `SONGS`,
 and the `STATIONS` table beside it (frequency, call sign, tag line; the tag lines are Claude's first drafts).
@@ -1205,3 +1205,6 @@ and the `STATIONS` table beside it (frequency, call sign, tag line; the tag line
 
 Not done yet: hearing a station fade as MUSE-8 moves away from its mast, static between stations, a dial to turn, and
 anything the Companions might say between songs.
+
+**0.83.1: the dial fits.** KDAN moved from 114.2 to 96.5 and KPOP from 121.1 to 99.9, so every station is on the real FM
+band (88 to 108). Decided by Joe: a station never fades with distance from its mast, and Companion DJs come later.
