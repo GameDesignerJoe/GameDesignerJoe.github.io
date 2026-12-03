@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.84.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.84.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2707,7 +2707,7 @@ for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone =
 refreshDrone();
 for (const u of $('drawrow').querySelectorAll('u')) hold(u, () => { SHOWN[u.dataset.k] = !SHOWN[u.dataset.k]; applyQuality(); refreshMenu(); });   // not saved: these are for measuring, and come back on at the next load
 for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +u.dataset.r;
-  if (!SHOWN.res && !OPT.auto) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
+  if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
@@ -2724,7 +2724,7 @@ hold($('updbtn'), () => updateApp());
 for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
 checkUpdate();
 // settings
-for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
 function applyMute() { const m = !!OPT.mute; if (A.out) A.out.gain.value = m ? 0 : .9; $('pv').muted = m; try { if (YTP.player) m ? YTP.player.mute() : YTP.player.unMute(); } catch (e) {} }   // one switch for everything: the world, the songs, the videos
 applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
@@ -3261,8 +3261,8 @@ const FPS = { n: 0, t: 0, v: 0 };
    SHOWN is the debug menu's on/off switches, for finding out what costs frames. QUAL is the automatic part: when the frame rate
    sits under the target it gives up some sharpness, then some grass, one notch at a time, and tries a notch back up once things are smooth. */
 const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, lod: true, res: 0 };
-const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, t0: 0 };
-function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : OPT.auto ? `sharpness auto, now ${Math.round(CONFIG.quality[QUAL.lvl][0] * 100)}%` : 'sharpness 100%, auto off'; }   // the one true state of the sharpness knobs, in the debug menu's own words
+const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, offT: 0, t0: 0 };
+function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? 'sharpness 100%, auto off' : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round(CONFIG.quality[QUAL.lvl][0] * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
 function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
   const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   QUAL.g = g; for (const k in LAYERS) LAYERS[k].visible = SHOWN[k];
@@ -3277,14 +3277,15 @@ function grassCounts() { const g = QUAL.g ?? 1, k2 = LOOK.bladeDensity * Math.po
   grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g);
   grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g) * Math.max(.7, Math.min(1, LOOK.bladeReach)); }
 grassCounts();   // apply tuning.js's density and reach from the first frame (nothing else calls this until quality changes or a slider moves)
-function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || QUAL.off || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
+function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
+  if (QUAL.off) { QUAL.offT -= dt; if (QUAL.offT > 0) return; QUAL.off = false; QUAL.fps0 = 0; }   // giving up is a two-minute nap now, never retirement: the old latch pinned 100% for the whole session with 'auto' still on the readout
   QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;
   const fps = QUAL.n / QUAL.acc, max = CONFIG.quality.length - 1; QUAL.acc = QUAL.n = 0; QUAL.cool = Math.max(0, QUAL.cool - CONFIG.qualityEvery);
-  if (QUAL.lvl === 0 && !QUAL.fps0) QUAL.fps0 = fps;
+  if (QUAL.lvl === 0) QUAL.fps0 = fps;                          // refreshed at every full-quality check, so 'is blurring even helping' compares against now, not a golden moment from an hour ago
   if (fps < CONFIG.targetFps * .92) { QUAL.good = 0;
-    if (QUAL.lvl < max) { QUAL.lvl++; applyQuality(); }
-    else if (QUAL.fps0 && fps < QUAL.fps0 * 1.15) { QUAL.off = true; QUAL.lvl = 0; applyQuality(); } }   // gave up everything and got nothing back: whatever is slow, it isn't this. Put it all back and stop
+    if (QUAL.lvl < max) { QUAL.lvl = Math.min(max, QUAL.lvl + (fps < CONFIG.targetFps * .75 ? 2 : 1)); applyQuality(); }   // far under target: take two steps at once
+    else if (QUAL.fps0 && QUAL.fps0 < CONFIG.targetFps * .85 && fps < QUAL.fps0 * 1.15) { QUAL.off = true; QUAL.offT = 120; QUAL.lvl = 0; applyQuality(); } }   // gave up everything and got nothing back: whatever is slow right now, it isn't pixels. Rest two minutes, then care again. (The fps0 guard matters: a full-quality reading capped at 60 by the screen made this test impossible to pass, which is how the old latch fired on healthy machines)
   else if (fps >= CONFIG.targetFps * .97 && QUAL.lvl > 0 && !QUAL.cool) { if (++QUAL.good * CONFIG.qualityEvery >= 16) { QUAL.good = 0; QUAL.lvl--; QUAL.cool = 90; applyQuality(); } }   // smooth for a while: try one notch better, then leave it be for a minute and a half
 }
 
