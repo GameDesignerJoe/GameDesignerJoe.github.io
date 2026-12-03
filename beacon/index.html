@@ -339,20 +339,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
 let KISS_GEO = null, GATE_GEO = null, GLBL = null;   // Blender-pipeline landmarks; each falls back to its built-in stand-in if the file is missing
-const TREE_GLB = {};   // Blender-pipeline scenery drawn as instances (ASSETS.md tier 1): name -> raw geometry; the in-code tree stands in for any that fail
+const TREE_GLB = {}; let NOTICE_GEO = null;   // NOTICE_GEO: the Blender notice post (ASSETS.md #5), set where the trees swap in   // Blender-pipeline scenery drawn as instances (ASSETS.md tier 1): name -> raw geometry; the in-code tree stands in for any that fail
 try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const L = GLBL = new GLTFLoader(), grab = sc => { let geo = null; sc.updateMatrixWorld(true);
     sc.traverse(o => { if (o.isMesh && !geo) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); geo = g.index ? g.toNonIndexed() : g;
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.75.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.76.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1383,6 +1383,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
   scatter(boulder || rockGeo, rocks, 12);
+  NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
   TREES = leaf.concat(pine);
   // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim ----
   { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
@@ -1975,7 +1976,7 @@ const landLights = [], rotors = [];
         paper = new THREE.Mesh(geo, propMat({ col: colr })); paper.position.set(.3, .56, .04); paper.rotation.y = .5; if (/Text/.test(kd)) { const scr = new THREE.Mesh(new THREE.PlaneGeometry(.075, .15).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9fd8ff })); scr.position.y = .008; paper.add(scr); } }
       else { b.add(box(.14, 2, .14), M4(0, 1, 0), flat([.3, .22, .15])); b.add(box(1.1, .8, .08), M4(0, 1.75, .08), flat([.42, .3, .2])); b.add(box(1.3, .1, .3), M4(0, 2.2, .08), flat([.3, .17, .13]));
         paper = new THREE.Mesh(box(.5, .62, .02), propMat({ col: [.86, .84, .76] })); paper.position.set(.08, 1.74, .14); paper.rotation.z = -.07; }
-      const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m); paper.visible = !taken; g.add(paper);
+      const m = new THREE.Mesh((!left && NOTICE_GEO) || b.build(), mat); m.frustumCulled = false; g.add(m); paper.visible = !taken; g.add(paper);   /* the Blender post keeps the paper and glow where they were: board face under the paper, lamp under the glow */
       const glow = mkSprite(0xb4ffcc, 2.2); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
       const halo = mkSprite(0x8effb0, 4); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);   // a little flashing lamp on the post and nothing more: the 26 m halo and the 44 m ray to the sky are gone (2 Dec)
       NOTES.push({ k, x, z, y: yFix, done: taken, paper, glow, halo }); if (yFix == null) addCol(x, z, .35); };

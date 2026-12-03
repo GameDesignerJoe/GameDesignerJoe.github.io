@@ -41,7 +41,7 @@ people is at `humanScale: 2`.
 
 | # | Asset | Count | What it is | Status |
 |---|---|---|---|---|
-| 5 | Notice post with lamp | 34 | Post, pinned note, small double-flash lamp. The thing you steer to. | ⬜ |
+| 5 | Notice post with lamp | 34 | Post, pinned note, small double-flash lamp. The thing you steer to. | ✅ 0.76.0. `notice_post.glb` (100 tris), built by `tools/blender/notice_post.py`: two green posts, a cream frame round a deep-green board so the paper pops, a gable roof, a lamp housing under the glow. The paper and glow stay in code, in the same places. Notes left by a person sit on a bench instead; the bench is still the in-code one |
 | 6 | Nest | 24 | A pod for two: pillows, glasses, candles, a speaker | ⬜ |
 | 7 | Radio mast | 10 | Hilltop lattice. Keep it chunky (no member under ~0.5 m); one red blink lamp | ⬜ |
 | 8 | Club wall | 9 | A broken venue wall the poster is pasted on | ⬜ |

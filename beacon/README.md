@@ -490,6 +490,13 @@ those leaves drew the broadleaf stretched 1.7x and tinted, and a tint would turn
 each colourway carries its own colour and height, and the game divides the biome's tint and stretch back out for those
 trees (every tree is now tagged with its biome, `bio`; no new rnd() draws). `?oldtrees` brings back the old trees.
 
+**0.76.0: the Blender notice post.** #5 on the asset list, the first of the repeated places: `assets/notice_post.glb`
+(100 tris), built by `tools/blender/notice_post.py`. LOOK.md's signage colours: two deep-green posts and a rail, a cream
+frame round a deep-green board so the cream note pops (the old board was brown under a brown-ish note), a green gable
+roof, and a cream lamp housing so the glow has a source. The note and the glow are still the game's own, in exactly the
+same places, so taking a note works as before. Notes left by a person still sit on the in-code bench. `?oldtrees` brings
+back the old post as well.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
