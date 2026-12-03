@@ -60,10 +60,11 @@
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
     background:rgba(10,16,20,.25)}
   #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%)}
-  #pingbar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:10px}
-  #pingbar i{display:block;width:130px;height:3px;background:rgba(150,156,160,.5);margin:0 auto 7px}   /* grey: the empty bar, always the same */
+  #pingbar{left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:13px;letter-spacing:.16em;padding:10px 16px 9px;background:rgba(10,12,16,.72);border:1px solid rgba(244,226,170,.18);border-radius:2px}   /* on a keyboard this is the only sign the ping is ready, so it is a proper plate, not a hairline */
+  #pingbar.ready{border-color:rgba(255,215,106,.75);animation:pingpop .45s ease-out} @keyframes pingpop{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.09)}100%{transform:translateX(-50%) scale(1)}}
+  #pingbar i{display:block;width:240px;height:9px;background:rgba(150,156,160,.45);margin:0 auto 8px}   /* grey: the empty bar, always the same */
   #pingbar b{display:block;height:100%;width:0;background:#ff8a3c}   /* orange while it fills */
-  #pingbar b.full{background:#ffd76a;box-shadow:0 0 6px rgba(255,215,106,.7)}   /* gold, and still, when it is ready */
+  #pingbar b.full{background:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.85)}   /* gold, and still, when it is ready */
   body.touch #pingbar{display:none}
   #toast small{display:block;margin-top:9px;font-size:10px;letter-spacing:.22em;opacity:.8}
   #prompt{left:50%;top:62%;transform:translateX(-50%);text-align:center;font-size:12px;opacity:0;transition:opacity .3s}
@@ -347,7 +348,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.71.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.71.3';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2789,7 +2790,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
   $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'lift' ? 'R · ' + S.offer.word : S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
-  $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .45; if (S.fly) ready = 1;
+  $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .5; $('pinglbl').style.color = ready >= 1 || S.fly ? '#ffd76a' : ''; $('pingbar').classList.toggle('ready', ready >= 1 || !!S.fly); if (S.fly) ready = 1;
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */
   drawCompass();
