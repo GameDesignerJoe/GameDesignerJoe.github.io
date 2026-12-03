@@ -355,7 +355,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.83.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.3';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2907,7 +2907,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     U.uPingCone.value.set(Math.sin(b), -Math.cos(b), Math.cos(w / 2 * Math.PI / 180)); } else U.uPingCone.value.set(0, 1, 2);
   // debug readout for screenshots: which map, and exactly where
   { const P = S.fly ? S.fly.pos : S.pos, el = $('pos'); el.style.display = OPT.pos || S.fly ? '' : 'none';
-    if (OPT.pos || S.fly) el.textContent = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: ${FPS.v}`; }
+    if (OPT.pos || S.fly) { el.innerHTML = `${S.fly ? 'cam' : 'pos'} x ${P.x.toFixed(0)} z ${P.z.toFixed(0)} h ${P.y.toFixed(0)} · seed ${SAVE.seed} · v${VERSION} · ${(renderer.info.render.triangles / 1e6).toFixed(2)}M tris · Q${OPT.auto ? (QUAL.off ? '-' : QUAL.lvl) : 'x'} · FPS: <b style="color:${FPS.v >= 55 ? '#7fd46a' : FPS.v >= 30 ? '#ffb454' : '#ff5a49'}">${FPS.v}</b>`; } }   // green at 55+, amber in between, red under 30 - readable at a glance
   pinMe();
   let onDeck = false; for (const D of DECKS) { if (D.dir) { D.t = clamp(D.t + D.dir * dt / CONFIG.liftSecs, 0, 1); D.pad.position.y = lerp(.12, 2.98, D.t); if (D.t === 0 || D.t === 1) { D.dir = 0; beep(D.t ? 880 : 440, .05, .2); } } if (D.onDeck(S.pos.x, S.pos.z) && S.pos.y > D.y1 - 1.5) onDeck = true; }
   trance(onDeck);
@@ -3385,7 +3385,7 @@ function edMove(e) { ED.me = e; rdMove(e); const D = ED.drag; if (!D) return; co
   edShow(it); }
 function edUp(e) { if (e.button === 0) rdUp(); if (e.button === 0 && LAND.stroke) edLandEnd(); const D = ED.drag; if (!D || e.button !== 0) return; ED.drag = null; const b = edSnap(D.it.doc); if (JSON.stringify(D.a) !== JSON.stringify(b)) { ED.undo.push({ t: 'set', u: D.it.doc.uid, a: D.a, b }); ED.redo.length = 0; edChanged(); } }
 function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z), it = ED.sel;
-  $('edbar').textContent = `x ${P.x.toFixed(0)}  z ${P.z.toFixed(0)}  ${y.toFixed(0)} m up  ·  speed ${Math.round(ED.speed)} m/s  ·  ${FPS.v} fps  ·  map from ${!BAKED ? 'the rules' : BAKED.draft ? 'your draft' : 'the saved file'}`;
+  $('edbar').innerHTML = `x ${P.x.toFixed(0)}  z ${P.z.toFixed(0)}  ${y.toFixed(0)} m up  ·  speed ${Math.round(ED.speed)} m/s  ·  <b style="color:${FPS.v >= 55 ? '#7fd46a' : FPS.v >= 30 ? '#ffb454' : '#ff5a49'}">${FPS.v} fps</b>  ·  map from ${!BAKED ? 'the rules' : BAKED.draft ? 'your draft' : 'the saved file'}`;
   edLandTick(dt); rdTick(); ED.mark.visible = !!it && !it.dead && !it.road; ED.gz.visible = ED.mark.visible && ED.can && !it.ro && ED.mode !== 'land' && ED.mode !== 'bio';
   if (ED.mark.visible) { const d = it.doc, gy = edY(it), dist = Math.max(1, camera.position.distanceTo(tmp.a.set(d.x, gy, d.z))); ED.mark.position.set(d.x, gy + 300, d.z); ED.mark.scale.x = ED.mark.scale.z = Math.max(.6, dist / 420);
     ED.gz.position.set(d.x, gy, d.z); ED.gz.scale.setScalar(dist * .13); ED.gz.rotation.y = ED.mode === 'turn' ? (d.rot || 0) : 0;
@@ -3652,7 +3652,8 @@ function frame(now) {
     // ~16 ms whatever the view really costs. So draw the same view twice more into a buffer the screen never shows - no waiting
     // there - and time that. This is the number the survey reports; the screen's cap hides headroom, this measures it
     const sz = renderer.getDrawingBufferSize(SV.v2 || (SV.v2 = new THREE.Vector2()));
-    if (!SV.rt || SV.rt.width !== sz.x || SV.rt.height !== sz.y) { if (SV.rt) SV.rt.dispose(); SV.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4 }); }   // samples: 4 so the buffer is smoothed like the screen is - without it the survey reads cheaper than the player pays
+    if (SV.smp === undefined) SV.smp = g.getParameter(g.SAMPLES) | 0;   // how much smoothing the screen's own buffer really uses (we're bound to it right here)
+    if (!SV.rt || SV.rt.width !== sz.x || SV.rt.height !== sz.y) { if (SV.rt) SV.rt.dispose(); SV.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: SV.smp }); }   // smoothed exactly like the screen - more and the survey reads dearer than the player pays, less and it reads cheaper
     renderer.setRenderTarget(SV.rt); const dT = performance.now();
     renderer.render(scene, camera); renderer.render(scene, camera);
     renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);   // one pixel off the main buffer: makes the graphics card finish EVERYTHING queued, the two test draws included, before the clock stops
@@ -3719,23 +3720,31 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); }, avg = async () => { let s = 0; for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 2)).draw; } return s / set.length; };   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
   const tests = [['fine grass', () => { SHOWN.fine = false; }], ['far grass', () => { SHOWN.far = false; }], ['flowers', () => { SHOWN.flowers = false; }], ['trees', () => { SHOWN.trees = false; }], ['rocks', () => { SHOWN.rocks = false; }]]
     .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]));
-  const sys = []; let base = 0;
-  if (!SV.stop) { say('timing the slowest views again…'); base = await avg();
-    for (const [name, off, on] of tests) { if (SV.stop) break; say(`switching off: ${name}`); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, keep.shown); applyQuality(); sys.push({ name, ms: base - a }); }
-    if (!SV.stop) { say('half the pixels…'); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = keep.shown.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (how much is fill, not shapes)', ms: base - a, px: true }); } }
+  // each thing is weighed against its own FRESH baseline taken right next to it in time. A survey runs for minutes and the
+  // machine itself drifts (the graphics card warms up and slows down), so one baseline from the start poisons the late rows -
+  // that is how a run once claimed the sky was saving 21 ms
+  const sys = []; let base = 0, bn = 0;
+  if (!SV.stop) { for (const [name, off, on] of tests) { if (SV.stop) break; say(`weighing: ${name}`);
+      const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, keep.shown); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
+    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = keep.shown.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
+    if (bn) base /= bn; }
   Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
   if (SV.rt) { SV.rt.dispose(); SV.rt = null; }   // and the measuring buffer is handed back
   SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svShow('ms'); }
 function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const d = Math.hypot(x - p.x, z - p.z); if (d < nd) { nd = d; near = nm; } }; for (const h of PLAN.homes) see(h.x, h.z, h.name); for (const l of LANDMARKS) see(l.x, l.z, LM_NAME[l.type] || l.type); for (const m of MINORS) see(m.x, m.z, m.type); for (const s of sites) see(s.x, s.z, 'a mast'); see(START.x, START.z, 'the arrival gate');
   const bio = BIOK[clamp(Math.round((p.z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((p.x + W / 2) / (CELL * BG)), 0, BM - 1)]; return `${Math.round(nd)} m from ${near} (${bio})`; }
-function svReport() { const R = SV.res; if (!R) return ''; const v = R.views.map(q => q.ms).sort((a, b) => a - b), pc = f => v[Math.min(v.length - 1, Math.floor(f * v.length))], dn = ['north', 'east', 'south', 'west'];
+function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 'east', 'south', 'west'];
   const dv = R.views.map(q => q.draw ?? q.ms).sort((a, b) => a - b), pcd = f => dv[Math.min(dv.length - 1, Math.floor(f * dv.length))], worst = R.pts.slice().sort((a, b) => (b.draw ?? b.ms) - (a.draw ?? a.ms)).slice(0, 8), wview = p => p.v.reduce((a, b) => (b.draw ?? b.ms) > (a.draw ?? a.ms) ? b : a);
-  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`,
-    `drawing one view costs: typical ${pcd(.5).toFixed(1)} ms · slow (worst tenth) ${pcd(.9).toFixed(1)} ms · worst ${dv[dv.length - 1].toFixed(1)} ms   [16.7 ms = 60 a second, 33 ms = 30]`,
-    `so this machine could do about ${Math.round(1000 / pcd(.5))} a second typically, ${Math.round(1000 / dv[dv.length - 1])} in the worst spot - the screen itself stops at 60`,
-    `as the player sees it (capped by the screen): typical ${pc(.5).toFixed(1)} ms · views over the 60-a-second budget: ${v.filter(m => m > 16.7).length} of ${v.length}`, '', 'WORST PLACES (by drawing cost)', ...worst.map(p => `  ${(p.draw ?? p.ms).toFixed(1)} ms looking ${dn[p.v.indexOf(wview(p))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}`), '',
-    `WHAT COSTS WHAT (average drawing cost over the ${Math.min(18, R.views.length)} test views, which take ${R.base.toFixed(1)} ms each)`, ...R.sys.map(q => `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
+  const typ = pcd(.5), fps = ms => Math.round(1000 / ms), under = dv.filter(m => m > 16.7).length;
+  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · quality ${OPT.auto ? QUAL.lvl : 'x'} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`, '',
+    `FRAMES A SECOND this machine can draw (your screen shows at most 60):`,
+    `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
+    `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
+    typ > 16.7 ? `  so ${(typ - 16.7).toFixed(1)} ms must be won back; the table below is the shopping list. Spots that would dip under 60: ${under} of ${dv.length}` : `  leaving ${(16.7 - typ).toFixed(1)} ms a frame to spend on new things. Spots that would dip under 60: ${under} of ${dv.length}`,
+    '', 'WORST PLACES (slowest first)', ...worst.map(p => `  ${fps(p.draw ?? p.ms)} a second (${(p.draw ?? p.ms).toFixed(1)} ms) looking ${dn[p.v.indexOf(wview(p))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}`), '',
+    `WHAT COSTS WHAT, out of a typical frame's ${R.base.toFixed(1)} ms (each thing weighed against its own fresh baseline)`,
+    ...R.sys.map(q => Math.abs(q.ms) < .5 ? `    ~0 ms   -  ${q.name} (too small to measure)` : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
 function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'Frame survey'; const body = $('svbody'); body.innerHTML = '';
   const key = { ms: p => p.draw ?? p.ms, tri: p => p.tri / 1e6, calls: p => p.calls }[mode], unit = { ms: ' ms to draw', tri: 'M triangles', calls: ' draws' }[mode], vals = R.pts.map(key), lo = mode === 'ms' ? 4 : Math.min(...vals), hi = mode === 'ms' ? Math.max(18, ...vals) : Math.max(...vals);
   const cv = document.createElement('canvas'), N = 620; cv.width = cv.height = N; const x = cv.getContext('2d'), img = x.createImageData(N, N), ext = PLAN.K * 860, X = wx => (wx / ext * .5 + .5) * N, Z = wz => ((wz + PLAN.K * 30) / ext * .5 + .5) * N;
