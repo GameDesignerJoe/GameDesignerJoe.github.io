@@ -29,9 +29,9 @@ and the map must not move. Each asset's Blender source lives in `tools/blender/`
 
 | # | Asset | Replaces | Count | Budget (near / far) | Status |
 |---|---|---|---|---|---|
-| 1 | Broadleaf tree: round lumpy crown on a short trunk, as in the key art | `broadleafGeo` / `broadleafLow` | thousands | 492 / 126 tris (the in-code one was ~420 / 108) | 🔨 in the game (0.68.0), second pass: bigger and lopsided after Joe's first look ("a person standing with their arms at their side"). Waiting on his look at 16:30. `broadleaf.glb` / `broadleaf_low.glb`, built by `tools/blender/broadleaf.py`. `?oldtrees` shows the old ones |
-| 2 | Conifer: ragged tiers | `coniferGeo` / `coniferLow` | thousands (belts are 15,000/km²) | 132 / 46 tris (the in-code one was ~96 / 46) | 🔨 in the game (0.71.0), waiting on Joe's look. `conifer.glb` / `conifer_low.glb`, built by `tools/blender/conifer.py`: five off-centre tiers, ragged drooping skirts, a leaning tip, tier colours that don't step dark to light. `?oldtrees` shows the old ones |
-| 3 | Boulder: a few big flat planes, as in the key art | `rockGeo` | `rockCount` | ~40 tris | ⬜ |
+| 1 | Broadleaf tree: round lumpy crown on a short trunk, as in the key art | `broadleafGeo` / `broadleafLow` | thousands | 492 / 126 tris (the in-code one was ~420 / 108) | ✅ 0.68.0. Second pass: bigger and lopsided after Joe's first look ("a person standing with their arms at their side"). `broadleaf.glb` / `broadleaf_low.glb`, built by `tools/blender/broadleaf.py`. `?oldtrees` shows the old ones |
+| 2 | Conifer: ragged tiers | `coniferGeo` / `coniferLow` | thousands (belts are 15,000/km²) | 132 / 46 tris (the in-code one was ~96 / 46) | ✅ 0.71.0. `conifer.glb` / `conifer_low.glb`, built by `tools/blender/conifer.py`: five off-centre tiers, ragged drooping skirts, a leaning tip, tier colours that don't step dark to light. `?oldtrees` shows the old ones |
+| 3 | Boulder: a few big flat planes, as in the key art | `rockGeo` | `rockCount` | 30 tris (one version; rocks have no far model) | ✅ 0.73.0. `boulder.glb`, built by `tools/blender/boulder.py`: low, wide slab, broad tilted top, a shoulder ring so each side is two planes; colour by facet (light top, mid sides, two darker). With it loaded, rocks only tilt a little instead of tumbling any way up. `?oldtrees` swaps back to the old rock too |
 | 4 | Birch: tall, thin, pale (the birch and aspen leaves) | broadleaf tinted tall | thousands | ~250 / ~50 tris | ⬜ |
 
 ## 2. Places repeated across the map
@@ -74,13 +74,15 @@ Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 1. Build in Blender to the recipe, painting with per-face colours from the palette.
 2. Look at it from 50 m and from 300 m in Blender. Does the outline still read? Does
    each big face split cleanly into light and shadow?
-3. Export `.glb`, check its triangle count and that it is matte (`metallicFactor 0`).
-4. Wire it in with a fallback to the stand-in if the file fails to load, like the gate.
-5. Check it in the game at `?tl=16.5` beside the key art, bump `VERSION`, and tick it off here.
+3. Render a preview with `tools/blender/preview.py` (copies at the game's size range, low warm
+   sun, olive ground) and show it to Joe. He approves from the picture before anything ships.
+4. Export `.glb`, check its triangle count and that it is matte (`metallicFactor 0`).
+5. Wire it in with a fallback to the stand-in if the file fails to load, like the gate.
+6. Check it in the game at `?tl=16.5` beside the key art, bump `VERSION`, and tick it off here.
 
 ## Trying a model before it is wired in
 
 Any `.glb` can be dragged onto the map editor's view (`?edit`) to see it in the world at once, at any size, without
-touching code. It is drawn with the same prop material as everything else. That is the quick check for step 5 above;
-replacing a stand-in for good is still step 4.
+touching code. It is drawn with the same prop material as everything else. That is the quick check for step 6 above;
+replacing a stand-in for good is still step 5.
 

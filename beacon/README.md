@@ -476,6 +476,13 @@ breaking the outline. Each instance spins at random, so the asymmetry varies the
 Five tiers set off-centre with ragged, drooping skirts and a leaning tip; tier colours don't step dark to light,
 so a belt doesn't repeat one pattern. `?oldtrees` now swaps back both trees.
 
+**0.73.0: the Blender boulder.** #3 on the asset list: `assets/boulder.glb` (30 tris), built by
+`tools/blender/boulder.py`. A low, wide slab like the key art's rocks: broad tilted top, each side broken into two
+planes, coloured by facet (light top, mid sides, two darker). With it loaded, rocks only tilt a little instead of
+tumbling any way up, so the flat tops stay up; the tumble's rnd() draws still happen, so the map doesn't move.
+`?oldtrees` swaps back the old rock as well. From here on every asset gets a preview render
+(`tools/blender/preview.py`) for Joe to approve before it ships.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
