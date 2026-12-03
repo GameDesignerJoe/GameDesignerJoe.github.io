@@ -56,6 +56,7 @@
   #pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #f1ead8;opacity:.55;box-sizing:border-box}
   #pips i.on{background:var(--pc);border-color:var(--pc);opacity:1;box-shadow:0 0 8px var(--pc)}
   #stn{display:none;right:max(18px,env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));text-align:right} body.touch #stn{top:calc(66px + env(safe-area-inset-top))}   /* the station tuned in, under the buttons */
+  #stn{gap:11px;align-items:flex-start;justify-content:flex-end} #stn em{flex:none;width:58px;height:81px;box-sizing:border-box;font-style:normal;background-size:cover;border:1px solid rgba(244,226,170,.45)} #stn em.none{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:9px;line-height:1.4;letter-spacing:.06em;text-align:center;background:rgba(10,12,16,.84);padding:4px}
   #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
@@ -67,6 +68,8 @@
   #pingtip{display:none;left:0;top:0;will-change:transform;white-space:nowrap;padding:9px 13px 9px 14px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.45);border-radius:2px;color:#f4e2aa;font-size:14px;letter-spacing:.1em;text-transform:none}   /* the trainer beside MUSE-8 until the first ping */
   #pingtip b{display:inline-block;margin:0 4px;padding:1px 8px 2px;border:1px solid #f4e2aa;border-bottom-width:3px;border-radius:3px;font-weight:normal;color:#fff}
   #pingtip::after{content:'';position:absolute;right:-1px;bottom:-9px;border:9px solid transparent;border-top-color:rgba(10,12,16,.84);border-right:0;border-bottom:0}
+  #unlock{left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s;white-space:nowrap;background:rgba(10,12,16,.84);padding:20px 40px 18px}   /* a station unlocked: the middle of the screen, in big letters */
+  #unlock.on{opacity:1} #unlock b{display:block;font-weight:normal;font-size:clamp(34px,6vw,68px);letter-spacing:.12em;color:#f4e2aa;text-shadow:0 2px 14px rgba(0,0,0,.75)} #unlock span{display:block;margin-top:8px;font-size:clamp(14px,1.7vw,20px);letter-spacing:.06em;text-transform:none;font-style:italic} #unlock i{display:block;margin-top:12px;font-style:normal;font-size:11px;opacity:.85} body.tall #unlock{white-space:normal;width:82vw;padding:16px 14px}
   #pingbar i{display:block;width:240px;height:9px;background:rgba(150,156,160,.45);margin:0 auto 8px}   /* grey: the empty bar, always the same */
   #pingbar b{display:block;height:100%;width:0;background:#ff8a3c}   /* orange while it fills */
   #pingbar b.full{background:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.85)}   /* gold, and still, when it is ready */
@@ -221,7 +224,8 @@
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
-<div class="hud" id="stn"><b id="stnf"></b><span id="stnt"></span></div>
+<div class="hud" id="unlock"><b id="unlf"></b><span id="unlt"></span><i id="unls"></i></div>
+<div class="hud" id="stn"><div><b id="stnf"></b><span id="stnt"></span></div><em id="stnp"></em></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
 <div class="hud" id="upg"></div>
 <div class="hud" id="pos"></div>
@@ -355,7 +359,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.84.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.85.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2233,6 +2237,13 @@ if (!SAVE.stn || SAVE.stn.length !== sites.length || SAVE.stn.some(id => !STN[id
 SAVE.done = SAVE.done.filter(i => i < sites.length);
 SITE_PICKS.forEach((c, i) => { const si = c.song ? SONGS.findIndex(o => o.f === c.song) : -1; if (si < 0) return; const id = SONGS[si].st, j = SAVE.stn.indexOf(id); if (j >= 0 && j !== i) { SAVE.stn[j] = SAVE.stn[i]; SAVE.songs[j] = SONGS.indexOf(STN[SAVE.stn[j]].songs[0]); } SAVE.stn[i] = id; SAVE.songs[i] = si; });   /* a mast given a song in the editor broadcasts that song's station, and is playing that song when found */
 sites.forEach(s => { s.stn = STN[SAVE.stn[s.i]]; s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
+{ /* each station's call sign in big letters on the roof of its shack, readable from the road and from behind */
+  let roof = 3.2; if (MAST_GEO) { const P = MAST_GEO.attributes.position; roof = 0; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x > 2.1 && x < 4.4 && z > -.5 && z < 2.4 && y < 6) roof = Math.max(roof, y); } }   /* the shack's own roof, not the aerial pole standing on its corner */
+  for (const s of sites) { const c = document.createElement('canvas'); c.width = 512; c.height = 176; const x = c.getContext('2d'); x.fillStyle = '#14181d'; x.fillRect(0, 0, 512, 176); x.strokeStyle = '#f4e2aa'; x.lineWidth = 8; x.strokeRect(8, 8, 496, 160);
+    x.fillStyle = '#f4e2aa'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 112px Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif'; x.fillText(s.stn.id.split('').join(' '), 256, 82, 440); x.font = '26px ui-monospace,Menlo,Consolas,monospace'; x.fillText(s.stn.freq + ' FM', 256, 148);
+    const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; const mat = posterMat(tex), mast = s.parts[0], at = MAST_GEO ? [3.4, roof + .56, .82] : [1.6, 3.6, 0];
+    for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.7, .93), mat); pl.position.set(at[0], at[1], at[2] + (ry ? -.03 : .03)); pl.rotation.y = ry; mast.add(pl); }
+    for (const sx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(.09, .2, .09), new THREE.MeshBasicMaterial({ color: 0x14181d })); leg.position.set(at[0] + sx * 1.1, at[1] - .52, at[2]); mast.add(leg); } } }
 // which video is in which house, decided once per map: never the video of a song this map's masts are playing (so a video always adds to the collection), and ones not seen yet first
 { if (!SAVE.here.hv || SAVE.here.hv.length !== HOUSES.length || SAVE.here.hv.some(id => !VIDEOS.some(v => v.id === id))) { const playing = new Set(SAVE.songs);
     const order = VIDEOS.map(v => [v, (playing.has(v.si) ? 100 : 0) + (SAVE.vids.includes(v.id) ? 10 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
@@ -2287,6 +2298,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
   if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR')) { pinZoom(false); return; }
   keys[e.code] = true;
+  if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
   if (e.code === 'KeyQ') ping(); if (e.code === 'KeyR') openOffer(); if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
@@ -2398,7 +2410,9 @@ function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.ba
   const site = sites.find(q => q.stn === st && q.done), near = site && Math.hypot(S.pos.x - site.x, S.pos.z - site.z) < 140; if (near) { site.song = song; startPlay(site); } else startPlay({ song, light: null });   /* still at its mast: the lights carry on */
   renderMedia(); return true; }
 function radioTune(id) { A.queue = []; radioSet(id, null); radioNext(); }
-function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), key = on ? st.id + S.playing.song.f : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'block' : 'none'; if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = S.playing.song.t + ' · ' + S.playing.song.a; } }
+function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), key = on ? st.id + S.playing.song.f + has : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
+  if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = S.playing.song.t + ' · ' + S.playing.song.a; const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
+    pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
 const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
 
@@ -2837,6 +2851,7 @@ function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
   S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1;
   const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.95, .98, 1] : [.2, .55, 1]; U.uPingCol.value.set(...pc); }   // MUSE blue: a song (it was amber, which vanished into the golden ground). pink: a poster. white: the way home
+function unlockShow(st, sub) { const el = $('unlock'); $('unlf').textContent = st.freq + ' ' + st.id; $('unlt').textContent = st.tag; $('unls').textContent = sub; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 5200); }
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, ms); }
 function updateSignals(dt) { if (!SIGNALS.pts || S.cine || S.over || !S.started) return; SIGNALS.pts.material.opacity = .8 + .2 * Math.sin(S.time * 3.2); SIGNALS.pts.material.size = 3.4 + .7 * Math.sin(S.time * 2.1);
@@ -2897,7 +2912,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if ((inRange || atTablet || atWall || atNote) && wants && !mg) { S.scan += dt / (CONFIG.minigames && (inRange || atWall || (atTablet && !atTablet.done)) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
-    toast(t.s.stn.freq + ' ' + t.s.stn.id, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} · ${t.s.stn.tag}`, 5200);
+    unlockShow(t.s.stn, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} unlocked`);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
     S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
@@ -2944,7 +2959,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
   $('pinglbl').textContent = S.fly ? 'Q · spawn here' : offer ? (S.offer.kind === 'lift' ? 'R · ' + S.offer.word : S.offer.kind === 'poster' ? 'R · look at it' : S.offer.kind === 'sign' ? 'R · read the sign' : 'R · read it') + '   Q · ping' : 'Q · ping'; $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
-  { const tip = $('pingtip'), on = !TOUCH && !EDIT && !SAVE.pinged && S.started && !S.paused && !S.over && !S.cine && !S.mg && !S.fly && S.drop <= 0 && ready >= 1;   /* "Press Q to ping", up and to the left of him, until he has pinged once */
+  { const tip = $('pingtip'), on = !TOUCH && !EDIT && !SAVE.pinged && S.started && !S.paused && !S.over && !S.cine && !S.mg && !S.fly && S.drop <= 0 && ready >= 1 && $('prompt').style.opacity !== '1';   /* "Press Q to ping" (it steps aside while there is something to press E for), up and to the left of him, until he has pinged once */
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .5; $('pinglbl').style.color = ready >= 1 || S.fly ? '#ffd76a' : ''; $('pingbar').classList.toggle('ready', ready >= 1 || !!S.fly); if (S.fly) ready = 1;

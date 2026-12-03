@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.83.2. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.85.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1211,3 +1211,16 @@ band (88 to 108). Decided by Joe: a station never fades with distance from its m
 
 **0.83.2: the ping trainer no longer shakes.** It was put on whole pixels every frame, straight from MUSE-8's position, with a
 bobbing animation on top. It now glides after him with a little lag, on fractions of a pixel, and does not bob.
+
+**0.85.0: five things from Joe's feedback sheet.**
+- Keys belong to the mini-game while one is open. Typing M in the hack password used to open the Media window (and Q
+  pinged, F opened feedback, P paused). Only Escape gets through now.
+- The Count board near the Hall is turned round, so its face meets people walking in from the gate (`map.json`, the
+  board's `rot`). Its note post went round with it.
+- Unlocking a station puts its frequency and call sign in the middle of the screen in big letters (`#unlock`,
+  `unlockShow`), with its tag line and "station n of 10 unlocked" under it, in place of the small toast.
+- "Press Q to ping" steps aside while there is a "Press E" prompt up, so the two never sit on top of each other.
+- Every mast's shack has its station's call sign on the roof, readable from the front and the back. The sign is built
+  after the stations are dealt, so it always matches what the mast plays.
+- The station readout (top right) shows the band's poster once that poster has been found, and a dashed
+  "missing band poster" slot until then.
