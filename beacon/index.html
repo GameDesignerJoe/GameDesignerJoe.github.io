@@ -339,20 +339,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
 let KISS_GEO = null, GATE_GEO = null, GLBL = null;   // Blender-pipeline landmarks; each falls back to its built-in stand-in if the file is missing
-const TREE_GLB = {}; let NOTICE_GEO = null;   // NOTICE_GEO: the Blender notice post (ASSETS.md #5), set where the trees swap in   // Blender-pipeline scenery drawn as instances (ASSETS.md tier 1): name -> raw geometry; the in-code tree stands in for any that fail
+const TREE_GLB = {}; let NOTICE_GEO = null, MAST_GEO = null;   // NOTICE_GEO: the Blender notice post (ASSETS.md #5), set where the trees swap in   // Blender-pipeline scenery drawn as instances (ASSETS.md tier 1): name -> raw geometry; the in-code tree stands in for any that fail
 try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const L = GLBL = new GLTFLoader(), grab = sc => { let geo = null; sc.updateMatrixWorld(true);
     sc.traverse(o => { if (o.isMesh && !geo) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); geo = g.index ? g.toNonIndexed() : g;
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.77.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.78.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1383,6 +1383,7 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
   scatter(boulder || rockGeo, rocks, 12);
+  MAST_GEO = glbTree('mast', null, [0, 1, 0]);   // used by the mast sites; no sway
   NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
   TREES = leaf.concat(pine);
   // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim ----
@@ -2151,8 +2152,14 @@ const sites = [];
     .add(new THREE.CylinderGeometry(.03, .03, 14, 4), M4(2.6, 6.3, 0, 1, 1, 1, 0, 0, .4), () => [.15, .15, .15])
     .add(new THREE.CylinderGeometry(.03, .03, 14, 4), M4(-1.3, 6.3, 2.2, 1, 1, 1, .34, 0, -.2), () => [.15, .15, .15]).build();
   const mat = propMat({ vcol: true, side: THREE.DoubleSide });
+  /* the Blender mast (ASSETS.md #7): a little station, tower plus shack, dish and cabinets. It stands upright (a lean would float the shack),
+     and turns its shack door down the dirt spur toward the road's end, so the road arrives between the shack and the big dish.
+     The same rnd() draws are made either way, so the map doesn't move. */
+  const MG = MAST_GEO;
   sites.forEach((s, i) => { s.i = i; s.done = false;
-    const m = new THREE.Mesh(mastGeo, mat); m.scale.setScalar(1.25); m.position.set(s.x, s.y - .4, s.z); m.rotation.set((rnd() - .5) * .16, rnd() * 6.28, (rnd() - .5) * .16); scene.add(m);
+    const m = new THREE.Mesh(MG || mastGeo, mat); m.scale.setScalar(1.25); m.position.set(s.x, s.y - .4, s.z); m.rotation.set((rnd() - .5) * .16, rnd() * 6.28, (rnd() - .5) * .16); scene.add(m);
+    if (MG) { m.rotation.x *= .1; m.rotation.z *= .1; if (s.foot) m.rotation.y = Math.atan2(s.foot.x - s.x, s.foot.z - s.z); m.updateMatrix();
+      for (const [x, z, r] of [[3.5, .9, 1.5], [5.35, .6, .6], [-3.3, 1.4, .9]]) { const p = V3(x, 0, z).applyMatrix4(m.matrix); addCol(p.x, p.z, r * 1.25); } }
     addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 1.8); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light); s.parts = [m, s.light]; });   // one small lamp at the masthead: a blink, not a beacon
 }
 // deal this area's songs: random, and never one already heard until the whole collection has been

@@ -503,6 +503,13 @@ cushion, two plump pillows, two glasses, three candles and a speaker with a gril
 collision are the old pod's, so nothing around the 24 nests moves; the model's triangles go straight into the one merged
 nest mesh. `?oldtrees` brings back the old pod.
 
+**0.78.0: the Blender radio mast.** #7 on the asset list: `assets/mast.glb` (1,468 tris), built by `tools/blender/mast.py`.
+More than a pole now, a small station: a chunky three-legged lattice banded cream and green, panel antennas, a dish halfway
+up and a lamp box under the red blink; at its foot an outhouse-sized shack (salmon door, green lean-to roof, an antenna pole
+with a yagi), a second, bigger dish on a stand, two cabinets, a cable drum and a cable tray. With it loaded each mast stands
+upright (a lean would float the shack) and turns its door down its dirt spur, so the road arrives between the shack and the
+big dish; the shack, dish and cabinets are solid. The rnd() draws are unchanged. `?oldtrees` brings back the old mast.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
