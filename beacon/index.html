@@ -346,13 +346,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.79.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.80.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1275,6 +1275,10 @@ function propMat(o = {}) {
         #endif
       }` });
 }
+/* a Blender model's triangles and colours added into a GB merge, placed by m4 (no sway) */
+function glbInto(b, g, m4) { const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m4);
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m4); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
+    b.p.push(v.x, v.y, v.z); b.n.push(n.x, n.y, n.z); b.c.push(C ? C.getX(i) : .8, C ? C.getY(i) : .74, C ? C.getZ(i) : .56); b.s.push(0); } return b; }
 class GB { // tiny geometry merger with per-vertex colour + sway
   constructor() { this.p = []; this.n = []; this.c = []; this.s = []; }
   add(geo, mat, colFn, swayFn = () => 0, nrmFn) {
@@ -2001,6 +2005,7 @@ const landLights = [], rotors = [];
       notePost(x, z, k, taken); }); }
   // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
+    const POD = !Q.has('oldtrees') && TREE_GLB.pod;   // the Blender resident pod, when it loaded
     for (const m of MINORS) { const b = new GB(), g = new THREE.Group(), HS = m.type === 'board' || m.type === 'sign' ? 1 : CONFIG.humanScale; g.position.set(m.x, m.y, m.z); g.rotation.y = m.rot; g.scale.setScalar(HS * (m.sc || 1)); scene.add(g); m.grp = g; const cols = [];   /* HS: things made for people are people-sized */
       if (m.type === 'walk') { for (let x = -5; x <= 5; x += 2.5) { b.add(box(.2, 1.5, .2), M4(x, .45, 0), flat(white)); b.add(box(.34, .34, .06), M4(x, 1.05, .14), flat(C.rust)); cols.push([x, 0, .3]); } b.add(box(10.4, .08, .08), M4(0, 1.2, 0), flat(dark));
         for (const sx of [-1, 1]) b.add(box(.22, 4, .22), M4(sx * 6.6, 1.7, 0), flat(white)); b.add(box(13.6, .7, .14), M4(0, 3.6, 0), flat([.2, .42, .5])); b.add(box(9, .1, 2.4), M4(0, .02, 1.6), flat([.5, .47, .4])); cols.push([-6.6, 0, .35], [6.6, 0, .35]); }
@@ -2013,6 +2018,7 @@ const landLights = [], rotors = [];
         for (const sx of [-1, 1]) b.add(box(.3, 1.2, 6), M4(-13 + sx * 3.6, .5, 6.4), flat([.9, .75, .15])); for (const z of [-2, 2]) cols.push([-15, z, 2.4], [-11, z, 2.4]);
         const lp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), posterMat(signTex(['SECOND SPRING', 'LIFT 3', 'down only'], '#d8d6cc', '#16212b'))); lp.position.set(-13, 5.9, 3.56); g.add(lp);
         const red = mkSprite(0xff5040, .8); red.position.set(-13, 6.2, 3.7); g.add(red); }
+      else if (m.type === 'pods' && POD) { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { glbInto(b, POD, M4(x, -.1, z, r / 2.3, r / 2.3, r / 2.3)); cols.push([x, z, r * .85]); } }   // the Blender pod (ASSETS.md #9), each with its own hook
       else if (m.type === 'pods') { for (const [x, z, r] of [[-4.2, -1, 2.6], [2.2, -2.6, 2.9], [3.6, 3, 2.3]]) { b.add(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.8 * k, .78 * k, .72 * k]; }); b.add(box(.9, 1.7, .2), M4(x, .8, z + r - .1), flat(dark)); cols.push([x, z, r * .85]); } b.add(box(.2, 1.5, .2), M4(-.6, .45, 3.6), flat(white)); b.add(box(.34, .34, .06), M4(-.6, 1.05, 3.74), flat(C.rust)); }
       else if (m.type === 'gate') { const gw = GATE_GEO ? 5.4 : 4;   // the arch: the Blender-pipeline gate when its file is here, the old block gate if not
         for (const sx of [-1, 1]) { cols.push([sx * gw, 0, .8]); for (let k = 1; k <= 3; k++) { b.add(box(.14, 1.1, .14), M4(sx * (gw + k * 2), .5, 0), flat(white)); b.add(box(2, .08, .08), M4(sx * (gw - 1 + k * 2), .95, 0), flat(white)); } }
@@ -2030,6 +2036,8 @@ const landLights = [], rotors = [];
         b.add(cyl(.28, .34, 1.1, 8), M4(-3, .5, -3), flat([.6, .62, .64])); b.add(cyl(.6, .3, .2, 10), M4(-3, 1.15, -3), flat([.5, .7, .8])); cols.push([-3, -3, .6]);                                                    // a water fountain at exactly person height
         b.add(jitter(new THREE.IcosahedronGeometry(.55, 1), .02), M4(2.2, .5, 1.4), flat([.82, .2, .16])); b.add(box(2.4, .12, .5), M4(2, .5, -4.6), flat([.42, .3, .2])); for (const sx of [-1, 1]) b.add(box(.1, .5, .4), M4(2 + sx, .25, -4.6), flat(dark));
         b.add(box(1.6, .3, .7), M4(-3.6, .25, 3.4), flat(dark)); b.add(box(.08, 1.2, .08), M4(-4.3, .8, 3.4), flat(dark)); b.add(box(.08, 1.2, .08), M4(-4.3, .8, 3.9), flat(dark)); }                               // and a treadmill, facing the view
+      else if (m.type === 'quarter' && POD) { for (let i = 0; i < 6; i++) { const a = (i - 2.5) * .42, x = Math.sin(a) * 13, z = -Math.cos(a) * 13 + 11; glbInto(b, POD, M4(x, -.1, z, 1, 1, 1, 0, -a, 0)); cols.push([x, z, 2.1]); }   // the Blender pod, doors to the lamp
+        b.add(box(.14, 3.4, .14), M4(0, 1.6, 4), flat(dark)); const l = mkSprite(0xffd9a0, 1.6); l.position.set(0, 3.5, 4); g.add(l); b.add(box(2, .5, .9), M4(3, .2, 3), flat([.92, .9, .86])); b.add(box(.6, .16, .5), M4(2.4, .52, 3), flat(white)); }
       else if (m.type === 'quarter') { for (let i = 0; i < 6; i++) { const a = (i - 2.5) * .42, x = Math.sin(a) * 13, z = -Math.cos(a) * 13 + 11, rr = 2.3; b.add(new THREE.SphereGeometry(rr, 9, 5, 0, 6.283, 0, 1.571), M4(x, -.1, z), v => { const k = .85 + .15 * Math.sin(v.y * 3); return [.82 * k, .8 * k, .74 * k]; });
           b.add(box(.9, 1.7, .2), M4(x - Math.sin(a) * (rr - .1), .8, z + Math.cos(a) * (rr - .1), 1, 1, 1, 0, -a, 0), flat(dark)); b.add(box(.1, 1.3, .1), M4(x - Math.sin(a) * 3.3 + 1, .6, z + Math.cos(a) * 3.3), flat(white)); b.add(box(.3, .3, .06), M4(x - Math.sin(a) * 3.3 + 1, 1.1, z + Math.cos(a) * 3.3 + .08), flat(C.rust)); cols.push([x, z, rr * .9]); }   // a hook by every door
         b.add(box(.14, 3.4, .14), M4(0, 1.6, 4), flat(dark)); const l = mkSprite(0xffd9a0, 1.6); l.position.set(0, 3.5, 4); g.add(l); b.add(box(2, .5, .9), M4(3, .2, 3), flat([.92, .9, .86])); b.add(box(.6, .16, .5), M4(2.4, .52, 3), flat(white)); }   // and one bed, made, left outside to air

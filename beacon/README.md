@@ -518,6 +518,13 @@ wall left of the door. The building is deeper than the old wall's 8 m tree clear
 the rnd() draws, so trees and rocks inside its footprint are taken out after they're drawn. Walls solid, doorway open.
 `?oldtrees` brings back the old wall.
 
+**0.80.0: the Blender resident pod.** #9 on the asset list: `assets/pod.glb` (616 tris), built by `tools/blender/pod.py`.
+One cream dome home on a green base ring, with an arched porch, a green door with a cream porthole, two portholes on its
+flanks, a vent on top, and beside the door a green hook post with a salmon lead hanging on it. Each residents' quarter sets
+six in the old arc, doors to the lamp; the pods by the lake use it for their three domes at the old sizes. Their triangles go
+into each place's merged mesh (`glbInto()`). The lamp and the bed left out to air are unchanged. `?oldtrees` brings back the
+old domes.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
