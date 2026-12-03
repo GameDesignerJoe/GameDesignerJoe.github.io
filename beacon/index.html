@@ -199,7 +199,7 @@
   /* phone held upright (body.tall) */
   body.tall #gl2{left:50%!important;bottom:16%} body.tall #gr2{left:50%!important;bottom:auto;top:22%}   /* the hint rings stack the way the touch zones do: move below, look above */
   body.tall #pos{left:12px;right:12px;white-space:normal;text-align:center;line-height:1.6;bottom:max(8px,env(safe-area-inset-bottom))}
-  body.tall #subM{bottom:auto;top:43%} body.tall #subS{top:15%;max-width:86vw} body.tall #toast{top:32%}
+  body.tall #subM{bottom:auto;top:43%} body.tall #subS{top:15%;max-width:86vw} body.tall #toast{top:32%} body.tall #play{bottom:calc(92px + env(safe-area-inset-bottom))}
   body.tall .mrow{flex-wrap:wrap;justify-content:center;width:94vw} body.tall .mrow span{width:100%;text-align:center;margin:4px 0 0}
   body.tall #mcard{max-width:94vw;max-height:94vh} body.tall #mhead,body.tall #mtabs{flex-wrap:wrap;gap:8px}
   body.tall #mlist,body.tall #mvids{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:1fr;max-height:58vh;overflow-y:auto;scrollbar-width:none} body.tall #mlist::-webkit-scrollbar{display:none}
@@ -359,7 +359,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.86.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.86.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
