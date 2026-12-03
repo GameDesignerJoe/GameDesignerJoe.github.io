@@ -349,13 +349,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.82.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.83.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2120,10 +2120,13 @@ const landLights = [], rotors = [];
     const armTex = (t, d) => { const c = document.createElement('canvas'); c.width = 384; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 384, 80); x.fillStyle = '#1f3a2c'; x.font = '40px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 14, 42, 250); x.textAlign = 'right'; x.font = '30px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(d + ' m', 372, 43); return new THREE.CanvasTexture(c); };
     const spots = []; let n = 0; for (const R of ROADS) { let acc = 200; for (let i = 6; i < R.length - 6; i++) { acc += Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); if (acc < CONFIG.fingerGap) continue; acc = 0; const q = R[i + 2]; let dx = q.x - R[i].x, dz = q.z - R[i].z; const L = Math.hypot(dx, dz) || 1, sd = n++ % 2 ? 1 : -1, x = R[i].x - dz / L * sd * 5.5, z = R[i].z + dx / L * sd * 5.5;
         if (groundAt(x, z) < 1 || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40)) continue; spots.push({ x, z, face: Math.atan2(R[i].x - x, R[i].z - z) }); } }
+    /* the Blender signs (ASSETS.md #11): a post, one arm model per destination with the lettering on both faces, and the board's frame and roof */
+    const FP = !Q.has('oldtrees') && TREE_GLB.finger_post, FA = !Q.has('oldtrees') && TREE_GLB.finger_arm, FB = !Q.has('oldtrees') && TREE_GLB.board;
     const b = new GB(); spots.forEach((sp, si) => { const y = groundAt(sp.x, sp.z); addCol(sp.x, sp.z, .3);
       if (si % CONFIG.boardEvery === 1) { // a board: the patch of Second Spring around it, with what's in it
-        const g = new THREE.Group(); g.position.set(sp.x, y, sp.z); g.rotation.y = sp.face; scene.add(g); for (const sx of [-1, 1]) b.add(box(.2, 3.6, .2), M4(sp.x + Math.cos(sp.face) * sx * 1.8, y + 1.6, sp.z - Math.sin(sp.face) * sx * 1.8), flat([.3, .22, .15]));
-        const c = document.createElement('canvas'); c.width = c.height = 1024; const tex = new THREE.CanvasTexture(c), back = new THREE.Mesh(box(3.9, 3.9, .12), propMat({ col: [.2, .33, .25] })); back.position.set(0, 2.6, 0); g.add(back);
+        const g = new THREE.Group(); g.position.set(sp.x, y, sp.z); g.rotation.y = sp.face; scene.add(g);
+        if (FB) { g.updateMatrix(); glbInto(b, FB, g.matrix); for (const sx of [-1, 1]) addCol(sp.x + Math.cos(sp.face) * sx * 2.22, sp.z - Math.sin(sp.face) * sx * 2.22, .3); } else for (const sx of [-1, 1]) b.add(box(.2, 3.6, .2), M4(sp.x + Math.cos(sp.face) * sx * 1.8, y + 1.6, sp.z - Math.sin(sp.face) * sx * 1.8), flat([.3, .22, .15]));
+        const c = document.createElement('canvas'); c.width = c.height = 1024; const tex = new THREE.CanvasTexture(c); if (!FB) { const back = new THREE.Mesh(box(3.9, 3.9, .12), propMat({ col: [.2, .33, .25] })); back.position.set(0, 2.6, 0); g.add(back); }
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), posterMat(tex)); pl.position.set(0, 2.6, .08); g.add(pl); const wc = {};
         const draw = () => { const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); const K = sketch(x, 512, 512, SAVE.seed + si * 17), M = [16, 70, 480 - 44], span = CONFIG.boardSpan; x.fillStyle = '#ece6d6'; x.fillRect(0, 0, 512, 512);
           x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, 512, 58); x.fillStyle = '#ece6d6'; x.font = '34px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(CONFIG.reserveName.toUpperCase(), 16, 40); x.font = 'italic 15px Georgia,serif'; x.textAlign = 'right'; x.fillText('a place to begin again', 496, 38); x.textAlign = 'left';
@@ -2133,10 +2136,12 @@ const landLights = [], rotors = [];
           const hx = mx(sp.x), hy = mz(sp.z); x.fillStyle = '#c8402a'; x.beginPath(); x.arc(hx, hy, 6, 0, 6.3); x.fill(); K.label('you are here', hx, hy, 15, '#c8402a', 10, M);
           K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.4)', 1.4, true); x.font = '12px Georgia,serif'; x.fillStyle = '#555'; x.fillText('Residents: please stay on the paths. You will be collected.', 16, 502); const ax = 486, ay = 96; K.pen(K.ink, 2); x.beginPath(); x.moveTo(ax, ay + 16); x.lineTo(ax, ay - 14); x.moveTo(ax - 5, ay - 7); x.lineTo(ax, ay - 15); x.lineTo(ax + 5, ay - 7); x.stroke(); K.text('N', ax - 5, ay - 20, 14); tex.needsUpdate = true; };
         draw(); BOARDS.push(draw); READS.push({ x: sp.x, z: sp.z, img: () => c }); return; }
-      b.add(box(.18, 3.4, .18), M4(sp.x, y + 1.5, sp.z), flat([.3, .22, .15])); b.add(box(.3, .12, .3), M4(sp.x, y + 3.25, sp.z), flat([.2, .33, .25]));
+      if (FP) glbInto(b, FP, M4(sp.x, y, sp.z)); else { b.add(box(.18, 3.4, .18), M4(sp.x, y + 1.5, sp.z), flat([.3, .22, .15])); b.add(box(.3, .12, .3), M4(sp.x, y + 3.25, sp.z), flat([.2, .33, .25])); }
       const near = places.map(p => ({ p, d: Math.hypot(p.x - sp.x, p.z - sp.z) })).filter(e => e.d > 25).sort((a, c) => a.d - c.d).filter((e, i, A) => A.findIndex(q => q.p.name === e.p.name) === i).slice(0, 3);
       near.forEach((e, i) => { const a = Math.atan2(e.p.x - sp.x, e.p.z - sp.z), arm = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .4), posterMat(armTex(e.p.name, Math.round(e.d / 10) * 10))); arm.material.side = THREE.DoubleSide;
-        arm.position.set(sp.x + Math.sin(a) * 1.05, y + 2.95 - i * .5, sp.z + Math.cos(a) * 1.05); arm.rotation.y = a - Math.PI / 2; scene.add(arm); });
+        arm.position.set(sp.x + Math.sin(a) * 1.05, y + 2.95 - i * .5, sp.z + Math.cos(a) * 1.05); arm.rotation.y = a - Math.PI / 2; scene.add(arm);
+        if (FA) { arm.updateMatrix(); glbInto(b, FA, arm.matrix); const nx = Math.sin(a - Math.PI / 2) * .05, nz = Math.cos(a - Math.PI / 2) * .05;   // lettering on both faces of the board
+          arm.material.side = THREE.FrontSide; const bk = arm.clone(); bk.rotation.y += Math.PI; bk.position.x -= nx; bk.position.z -= nz; arm.position.x += nx; arm.position.z += nz; scene.add(bk); } });
       READS.push({ x: sp.x, z: sp.z, img: () => { const c = document.createElement('canvas'), H2 = 150 + near.length * 150; c.width = 900; c.height = H2; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 900, H2); x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, 900, 96);
         x.fillStyle = '#e9e4d2'; x.font = '54px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(CONFIG.reserveName.toUpperCase(), 30, 52); x.font = 'italic 24px Georgia,serif'; x.textAlign = 'right'; x.fillText('this way, and this way, and this way', 870, 54);
         near.forEach((e, i) => { const cy = 180 + i * 150, a = Math.atan2(e.p.x - sp.x, -(e.p.z - sp.z)), pt = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(((a * 180 / Math.PI) + 360) % 360 / 45) % 8];

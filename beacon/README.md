@@ -531,6 +531,13 @@ deep-green roof with a fringe of olive-gold reeds hanging off every eave, and in
 scope and a bench. At the back, the lift instead of stairs: cream rails, a salmon car parked at the bottom, a call button.
 Same plan as the old one, so its colliders and the keepers' log on the floor still fit. `?oldtrees` brings back the old hide.
 
+**0.83.0: the Blender fingerpost and "You are here" board.** #11 on the asset list, built by `tools/blender/fingerpost.py`:
+`finger_post.glb` (80 tris: a cream post, green bands, a ball finial, a footing), `finger_arm.glb` (40 tris: a pointed
+deep-green board with a cream face, one per destination, turned to point at it) and `board.glb` (184 tris: cream posts, a
+cream frame round the deep-green back, a ledge, a green gable roof). The lettering and the hand-drawn map are still the
+game's own; each arm now carries its lettering on both faces, so it reads the right way from either side. The board's two
+posts are solid. `?oldtrees` brings back the old signs.
+
 ## The four collectibles against the eight traits (29 Nov 2026, v0.28.5)
 
 A read of the design as built, not of how it plays. The older songs-only review is kept
