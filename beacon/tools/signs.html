@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Second Spring signs</title>
+<style>body{background:#6f7a4a;margin:16px;font:13px monospace;color:#10140c}h2{margin:18px 0 6px;color:#f0e6c8}canvas{display:block;margin:0 4px 4px 0;box-shadow:0 2px 0 #0004;display:inline-block}figure{display:inline-block;margin:0 14px 12px 0}figcaption{color:#e8e2d0;opacity:.85}</style>
+<h2>Clubs: the roof sign, by day and at dusk</h2><div id=clubs></div>
+<h2>Clubs: the door board (who is on tonight)</h2><div id=doors></div>
+<h2>Radio stations: the shack-roof board, by day and at dusk</h2><div id=stns></div>
+<script type=module>
+// preview sheet for signs.js; the band and station lists mirror index.html's BANDS and STATIONS
+import { clubSign, doorSign, stationSign } from '../signs.js';
+const BANDS = { pop: ['Glitter Tax', 'Harbor Hall · two nights only'], rock: ['The Overdue Notices', 'The Boiler Room · doors at 8'], groove: ['Velvet Forklift', 'Low Tide Social Club · late'], anthem: ['Lighthouse Union', 'Riverside Fairground · rain or shine'], dream: ['Soft Static', 'The Planetarium · bring a blanket'], synth: ['Dial Tone', 'The Exchange · all night'], folk: ['Paper Lanterns', 'The Orchard Stage · at dusk'], punk: ['Night Bus Choir', 'Depot 9 · standing only'], lowstrung: ['Low Strung Guitars', 'The Grange Hall · bring a chair'], billyboi: ['Billy Boi', 'The Roller Rink · all ages'], wrongway: ['Wrong Way Right', 'Exit 9 Drive-In · park anywhere'], whiskey: ['The Whiskey Daughters', 'The Feed Store · mind the floor'], atomic: ['A-tom-ic', 'Sublevel 3 · midnight'], cek: ['C-EK', 'The Substation · no re-entry'], beam: ['Quivering Beam', 'Car Park C · follow the lights'], cabbi: ['Cabbi Ibbac', 'The School Gym · home by ten'], complicit: ['Complicit Hypocrite', 'The Annex · upstairs'], ballad: ['Kitchen Light', 'Back room at Odell’s · seated'] };
+const STATIONS = [['KHLR','92.1','Mind the floor. Mind each other.'],['KHRT','93.7','Songs to sit closer to.'],['KWRK','94.7','Brand-new stories. Home by ten.'],['KDAN','96.5','Push the chairs back.'],['KSOB','98.6','Body temperature. Bring a tissue. Bring a friend.'],['KPOP','99.9','Three minutes. No rules.'],['KNRD','101.1','Glasses stay on.'],['KPMP','105.5','Stand up. No, together.'],['KUNZ','106.9','No thoughts. Two bodies. One beat.'],['KLUP','107.9','Again. Again. Again.']];
+const night = s => { const c = document.createElement('canvas'); c.width = s.base.width; c.height = s.base.height; const x = c.getContext('2d'); x.filter = 'brightness(.32) saturate(.8)'; x.drawImage(s.base, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'lighter'; x.drawImage(s.glow, 0, 0); return c; };
+const put = (id, cs, cap, w) => { const f = document.createElement('figure'); for (const c of cs) { c.style.width = w + 'px'; f.append(c); } const t = document.createElement('figcaption'); t.textContent = cap; f.append(t); document.getElementById(id).append(f); };
+for (const [k, [name, venue]] of Object.entries(BANDS)) { const s = clubSign(k, { name, venue }); put('clubs', [s.base, night(s)], k + ' · ' + name, 300); }
+for (const [k, [name, venue]] of Object.entries(BANDS)) { const s = doorSign(k, { name, venue }); put('doors', [s.base, night(s)], k, 200); }
+for (const [id, freq, tag] of STATIONS) { const s = stationSign({ id, freq, tag }); put('stns', [s.base, night(s)], id, 300); }
+</script>

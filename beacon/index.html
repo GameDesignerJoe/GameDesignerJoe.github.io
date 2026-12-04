@@ -365,6 +365,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import { clubSign, doorSign, stationSign } from './signs.js';   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
@@ -376,13 +377,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync(new URLSearchParams(location.search).has('oldkiss') ? 'tools/blender/src/kiss_source.glb' : 'assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }   // ?oldkiss: the first one (its baked-shade colours read as plain grey now)
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling', 'turbine_tower', 'turbine_rotor', 'data', 'kiosk'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'broadleaf_far', 'conifer_far', 'birch_far', 'aspen_far', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling', 'turbine_tower', 'turbine_rotor', 'data', 'kiosk'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.129.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.130.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1500,13 +1501,14 @@ const tsKindOf = t => TSYS.kinds[t.k] ? t.k : 'broadleaf';   /* a kind whose mod
 const tsHome = t => t.k === 'rock' ? ROCKS : TREES;
 const tsY = t => groundAt(t.x, t.z) - (t.k === 'rock' ? t.sx * .15 : .3);   /* a rock sits a little into the ground, as the rules sank it */
 function tsWrite(bk, i, t) { const S = TSYS; S.e.set(t.rx || 0, t.ry, t.rz || 0); bk.im.setMatrixAt(i, S.m4.compose(S.v1.set(t.x, t.y, t.z), S.q.setFromEuler(S.e), S.v2.set(t.sx, t.sy, t.sx))); bk.im.setColorAt(i, S.col.setRGB(t.c[0], t.c[1], t.c[2]));
-  bk.im.instanceMatrix.needsUpdate = true; if (bk.im.instanceColor) { bk.im.instanceColor.needsUpdate = true; if (bk.lo && !bk.lo.instanceColor) bk.lo.instanceColor = bk.im.instanceColor; } }
-function tsDropBucket(bk) { const i = cullList.indexOf(bk.im); if (i >= 0) cullList.splice(i, 1); scene.remove(bk.im); if (bk.lo) scene.remove(bk.lo); bk.im.dispose(); TSYS.b.delete(bk.key); }
+  bk.im.instanceMatrix.needsUpdate = true; if (bk.im.instanceColor) { bk.im.instanceColor.needsUpdate = true; if (bk.lo && !bk.lo.instanceColor) bk.lo.instanceColor = bk.im.instanceColor; if (bk.fa && !bk.fa.instanceColor) bk.fa.instanceColor = bk.im.instanceColor; } }
+function tsDropBucket(bk) { const i = cullList.indexOf(bk.im); if (i >= 0) cullList.splice(i, 1); scene.remove(bk.im); if (bk.lo) scene.remove(bk.lo); if (bk.fa) scene.remove(bk.fa); bk.im.dispose(); TSYS.b.delete(bk.key); }
 function tsRebucket(key, kind, list, cap) { const S = TSYS, K = S.kinds[kind] || S.kinds.broadleaf; if (!S.mat) S.mat = propMat({ vcol: true, vlit: true });
-  const bk = { key, kind, list, cap, im: new THREE.InstancedMesh(K.geo, S.mat, cap), lo: null }; bk.im.count = list.length; bk.im.userData.kind = K.ud || 'trees';
+  const bk = { key, kind, list, cap, im: new THREE.InstancedMesh(K.geo, S.mat, cap), lo: null, fa: null }; bk.im.count = list.length; bk.im.userData.kind = K.ud || 'trees';
   list.forEach((t, i) => { t._b = bk; t._i = i; tsWrite(bk, i, t); });
   bk.im.computeBoundingSphere(); bk.im.boundingSphere.radius += 6;
   if (K.low && K.low !== K.geo) { const lo = bk.lo = new THREE.InstancedMesh(K.low, S.mat, cap); lo.count = bk.im.count; lo.instanceMatrix = bk.im.instanceMatrix; if (bk.im.instanceColor) lo.instanceColor = bk.im.instanceColor; lo.boundingSphere = bk.im.boundingSphere; lo.visible = false; scene.add(lo); bk.im.userData.low = lo; }
+  if (K.far) { const fa = bk.fa = new THREE.InstancedMesh(K.far, S.mat, cap); fa.count = bk.im.count; fa.instanceMatrix = bk.im.instanceMatrix; if (bk.im.instanceColor) fa.instanceColor = bk.im.instanceColor; fa.boundingSphere = bk.im.boundingSphere; fa.visible = false; scene.add(fa); bk.im.userData.far = fa; }   /* past treeFarDist: two crossed cards (tools/blender/fartrees.py) */
   scene.add(bk.im); cullList.push(bk.im); S.b.set(key, bk); return bk; }
 function tsBuild() { for (const bk of [...TSYS.b.values()]) tsDropBucket(bk); const groups = new Map();
   const place = (t, i) => { t._ti = i; t.y = tsY(t); const key = tsKindOf(t) + ':' + tsCellOf(t.x, t.z); (groups.get(key) || groups.set(key, []).get(key)).push(t); };
@@ -1515,12 +1517,12 @@ function tsBuild() { for (const bk of [...TSYS.b.values()]) tsDropBucket(bk); co
   tsShade(); }
 function tsAdd(t) { if (t._b) return; t.y = tsY(t); const kind = tsKindOf(t), key = kind + ':' + tsCellOf(t.x, t.z); let bk = TSYS.b.get(key);
   if (!bk || bk.list.length >= bk.cap) { const list = bk ? bk.list : []; if (bk) tsDropBucket(bk); list.push(t); bk = tsRebucket(key, kind, list, Math.max(12, Math.ceil(list.length * 1.5))); }
-  else { t._b = bk; t._i = bk.list.length; bk.list.push(t); tsWrite(bk, t._i, t); bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count;
+  else { t._b = bk; t._i = bk.list.length; bk.list.push(t); tsWrite(bk, t._i, t); bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count; if (bk.fa) bk.fa.count = bk.im.count;
     const bs = bk.im.boundingSphere; if (bs) bs.radius = Math.max(bs.radius, Math.hypot(t.x - bs.center.x, t.y - bs.center.y, t.z - bs.center.z) + 22 * Math.max(1, t.sy)); }
   const home = tsHome(t); if (t._ti == null || home[t._ti] !== t) { t._ti = home.length; home.push(t); } }
 function tsRemove(t) { const bk = t._b; if (!bk) return; const li = t._i, last = bk.list.pop();
   if (last !== t) { bk.list[li] = last; last._i = li; tsWrite(bk, li, last); }
-  bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count; t._b = null;
+  bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count; if (bk.fa) bk.fa.count = bk.im.count; t._b = null;
   const home = tsHome(t), ti = t._ti, tl = home.pop(); if (tl !== t) { home[ti] = tl; tl._ti = ti; } t._ti = null; }
 function tsSeat(x0, z0, x1, z1) { for (const L of [TREES, ROCKS]) for (const t of L) if (t._b && t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1) { t.y = tsY(t); tsWrite(t._b, t._i, t); } }   /* reshaped ground: the trees and rocks on it ride it */
 function tsNear(x, z, R, out) { out.length = 0; const r2 = R * R; for (const L of [TREES, ROCKS]) for (const t of L) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) out.push(t); } return out; }
@@ -1569,9 +1571,9 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   const BIRCH = ['birch', 'aspen'].map(k => ({ key: k, B: PLAN.BIO[k], geo: glbTree(k, null, [4, 16, .55]), low: glbTree(k + '_low', null, [4, 16, .55]), list: [] })).filter(b => b.B && b.geo);
   leaf.forEach(t => { const b = BIRCH.find(b => b.B === t.bio); if (!b) return;
     t.c = t.c.map((v, i) => v / b.B.col[i]); t.sy /= b.B.tall; t.k = b.key; b.list.push(t); });
-  TSYS.kinds = { broadleaf: { geo: glbTree('broadleaf', broadleafGeo), low: glbTree('broadleaf_low', broadleafLow) },
-    conifer: { geo: glbTree('conifer', coniferGeo, [2, 15, .4]), low: glbTree('conifer_low', coniferLow, [2, 15, .4]) } };
-  for (const b of BIRCH) TSYS.kinds[b.key] = { geo: b.geo, low: b.low || b.geo };
+  TSYS.kinds = { broadleaf: { geo: glbTree('broadleaf', broadleafGeo), low: glbTree('broadleaf_low', broadleafLow), far: glbTree('broadleaf_far', null) },
+    conifer: { geo: glbTree('conifer', coniferGeo, [2, 15, .4]), low: glbTree('conifer_low', coniferLow, [2, 15, .4]), far: glbTree('conifer_far', null, [2, 15, .4]) } };
+  for (const b of BIRCH) TSYS.kinds[b.key] = { geo: b.geo, low: b.low || b.geo, far: glbTree(b.key + '_far', null, [4, 16, .55]) };
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
   TSYS.kinds.rock = { geo: boulder || rockGeo, low: null, ud: 'rocks', boulder: !!boulder };   /* boulder: hand-planted rocks get the same gentle tilt the rules gave */
@@ -1590,7 +1592,10 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   TREES = BAKED && BAKED.trees ? BAKED.trees.filter(t => sample(TMASK, t.x, t.z) >= .5 && !(CLUB_GEO && inClub(t))) : leaf.concat(pine);
   ROCKS = BAKED && BAKED.rocks ? BAKED.rocks.filter(r => groundAt(r.x, r.z) >= .3 && sample(PATH, r.x, r.z) <= .3 && !(CLUB_GEO && inClub(r))) : rocks;
   if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => h2(i, 9) < r); }
-    if (ROCKS.length > CONFIG.rockCount * 1.1) { const r = CONFIG.rockCount / ROCKS.length; ROCKS = ROCKS.filter((t, i) => h2(i, 11) < r); } }   /* a phone draws the same forest, thinned the same way every time */
+    if (ROCKS.length > CONFIG.rockCount * 1.1) { const r = CONFIG.rockCount / ROCKS.length; ROCKS = ROCKS.filter((t, i) => h2(i, 11) < r); }   /* a phone draws the same forest, thinned the same way every time */
+    /* the outskirts: out in the ring of mountains (past 80% of the way to the edge) a growing share of trees is left out, down to
+       outskirtKeep at the rim. Hashed on where each tree stands, so it is the same forest every load */
+    const k0 = CONFIG.outskirtKeep ?? 1; if (k0 < 1) TREES = TREES.filter(t => { const r = Math.hypot(t.x, t.z) / (W / 2); return r < .8 || h2(Math.round(t.x * 3), Math.round(t.z * 3) + 77) < lerp(1, k0, smooth(.8, 1, r)); }); }
   tsBuild();
   /* ---- cast shadows. A second, finer ground texture (2048 across the map, about 2 m a dot) holds where the sun is blocked. Each tree throws the shape of its crown,
      slid away from the sun and stretched by how low the sun is, with a thin line back to its foot; clubs and masts throw theirs the same way. It is redrawn only when the sun has
@@ -1845,15 +1850,48 @@ pickupBeam.visible = false; pickupBeam.frustumCulled = false; pickupBeam.renderO
 const pickupRing = new THREE.Mesh(new THREE.RingGeometry(CONFIG.pickupRange - .7, CONFIG.pickupRange, 48).rotateX(-Math.PI / 2),
   new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
 pickupRing.visible = false; pickupRing.renderOrder = 6; scene.add(pickupRing);
-// the ship that drops him off and comes back for him
+// the ship that drops him off and comes back for him. Joe's drawing (Dec 2026, "Close Encounters of the fourth kind"): a
+// dark violet stacked saucer, a crown of spires with red tips, red and magenta window bands, a row of pale windows round
+// the rim, a big pale ring underneath, and a red emblem. Mostly it is lights: they chase round it and breathe while he
+// rides down (shipLights, every frame it is out). Built here rather than in Blender because nearly every part is a lamp
+// the game drives. The hull is matte and flat-faceted like everything else; the lights are small dots and bands, never flares.
 const ship = new THREE.Group(); ship.visible = false; ship.rotation.y = .6; scene.add(ship);
 {
-  const hull = propMat({ col: [.2, .21, .24], spec: .5, self: 1 }), strip = propMat({ col: [0, 0, 0], emis: [.5, .9, 1.4], self: 1 }); ship.strip = strip; ship.lamps = [];
-  const add = (g, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.frustumCulled = false; ship.add(o); };
-  add(new THREE.SphereGeometry(1, 40, 20), hull, 0, 0, 0, 70, 9, 30); add(new THREE.SphereGeometry(1, 24, 14), hull, -18, 7, 0, 26, 7, 14);
-  add(new THREE.CylinderGeometry(9, 13, 6, 28), hull, 0, -8, 0); add(new THREE.TorusGeometry(10.5, .7, 8, 40).rotateX(Math.PI / 2), strip, 0, -11, 0);
-  for (const z of [-14, 14]) { add(new THREE.CylinderGeometry(5, 6, 22, 16).rotateZ(Math.PI / 2), hull, 58, 0, z); const sp = mkSprite(0x66c8ff, 40); sp.position.set(72, 0, z); ship.add(sp); }
-  for (let i = 0; i < 14; i++) { const sp = mkSprite(i % 3 ? 0xfff0c0 : 0xff5a3a, 5), a = i / 14 * 6.283; sp.position.set(Math.cos(a) * 66, -1.5, Math.sin(a) * 28); ship.add(sp); ship.lamps.push(sp); }
+  const hull = propMat({ col: [.24, .2, .3], side: THREE.DoubleSide }), trim = propMat({ col: [.34, .28, .4] }), dark = propMat({ col: [.06, .05, .08] });
+  const lit = e => propMat({ col: [0, 0, 0], emis: e, self: 1 });
+  const strip = lit([.55, .75, 1]), red = lit([1.4, .15, .12]), mag = lit([1.1, .2, 1]), rim = lit([.7, .9, 1]), cross = lit([1.5, .12, .1]);
+  ship.strip = strip; ship.mats = { red, mag, rim, cross }; ship.lamps = []; ship.belly = []; ship.tips = [];
+  const add = (g, m, x = 0, y = 0, z = 0, ry = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry; o.frustumCulled = false; ship.add(o); return o; };
+  const facets = g => { g = g.toNonIndexed(); g.computeVertexNormals(); return g; };
+  // the hull, bottom to top: belly, lower cone, the wide disc and its rim, two drums, the dome
+  const prof = [[0, -11], [12, -11], [20, -10.2], [24, -9], [40, -5.5], [64, -1.2], [67, -.6], [67, .6], [64, 1.2], [40, 5], [34, 5.4], [34, 11], [30, 11.6], [22, 13.8], [20, 14], [20, 19], [17, 19.6], [10, 24], [0, 25.5]];
+  add(facets(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32)), hull);
+  add(new THREE.CylinderGeometry(67.3, 67.3, 1, 64, 1, true), rim);   // the rim's window row, a pale band
+  add(new THREE.TorusGeometry(32, .7, 6, 48).rotateX(Math.PI / 2), mag, 0, -7.2); add(new THREE.CylinderGeometry(20.2, 20.2, .9, 32, 1, true), mag, 0, 16.5);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; add(new THREE.BoxGeometry(3.4, 2, .5), red, Math.sin(a) * 34.1, 8.2, Math.cos(a) * 34.1, a); }   // the upper drum's windows
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; add(new THREE.BoxGeometry(2.6, 2.2, 3), trim, Math.sin(a) * 51, -3.3, Math.cos(a) * 51, a); }   // ribs under the disc
+  // underneath: the big ring, and the emblem inside it, a red cross of panels on a dark disc
+  add(new THREE.TorusGeometry(16, 1.7, 10, 48).rotateX(Math.PI / 2), strip, 0, -11.2);
+  add(new THREE.CircleGeometry(12.5, 32).rotateX(Math.PI / 2), dark, 0, -11.15); add(new THREE.RingGeometry(10.5, 12, 32).rotateX(Math.PI / 2), cross, 0, -11.25);
+  for (let k = 0; k < 4; k++) add(new THREE.PlaneGeometry(3, 8).rotateX(Math.PI / 2).translate(0, 0, 5.5), cross, 0, -11.3, 0, k * Math.PI / 2);
+  // the crown of spires, red at the tips
+  const spire = (x, z, h, r) => { add(facets(new THREE.ConeGeometry(r, h, 6)), trim, x, 24.5 + h / 2, z); const t = mkSprite(0xff3b2a, 3); t.position.set(x, 25.1 + h, z); ship.add(t); ship.tips.push(t); };
+  spire(0, 0, 28, 2.4); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3; spire(Math.sin(a) * 8, Math.cos(a) * 8, 12 + (k % 3) * 4, 1.5); }
+  // lamps: forty round the rim (they chase), thirty-two in the colours under the disc (they turn)
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, sp = mkSprite(0xfff0c0, 4); sp.position.set(Math.sin(a) * 68.4, 0, Math.cos(a) * 68.4); ship.add(sp); ship.lamps.push(sp); }
+  for (let i = 0; i < 32; i++) { const a = (i + .5) / 32 * Math.PI * 2, sp = mkSprite(0xffffff, 5); sp.position.set(Math.sin(a) * 45, -5.6, Math.cos(a) * 45); ship.add(sp); ship.belly.push(sp); }
+}
+const shipCol = new THREE.Color();
+function shipLights(t, beamOn) {   // the ship's lights while it is out; the light show takes over the rim lamps and the ring when it starts
+  const M = ship.mats, br = (a, f, p) => a + (1 - a) * (.5 + .5 * Math.sin(t * f + p));
+  M.red.uniforms.uEmis.value.set(1.4, .15, .12).multiplyScalar(br(.35, 2.1, 0)); M.mag.uniforms.uEmis.value.set(1.1, .2, 1).multiplyScalar(br(.3, 2.1, Math.PI));
+  M.rim.uniforms.uEmis.value.set(.7, .9, 1).multiplyScalar(br(.55, 1.3, 0)); M.cross.uniforms.uEmis.value.set(1.5, .12, .1).multiplyScalar(br(.5, 3.2, 0));
+  ship.belly.forEach((l, i) => { const p = .5 + .5 * Math.sin(t * 4 - i * .9); shipCol.setHSL((i / 32 + t * .08) % 1, .9, .62); l.material.color.copy(shipCol); l.scale.setScalar(2.5 + 12 * p * p); });
+  ship.tips.forEach((l, i) => l.scale.setScalar((t * 1.1 + i * .23) % 1 < .3 ? 4 : .6));
+  if (SHOW.src) return;
+  ship.lamps.forEach((l, i) => { const ph = ((i / 40 - t * .45) % 1 + 1) % 1, b = Math.pow(Math.max(0, Math.cos(ph * Math.PI * 2)), 6), r = i % 5 === 0;
+    l.material.color.setRGB(r ? 1 : 1, r ? .25 : .94, r ? .18 : .78); l.scale.setScalar(2.5 + 11 * b); });
+  ship.strip.uniforms.uEmis.value.set(.55, .75, 1).multiplyScalar((beamOn ? 1.6 : 1) * br(.6, 5, 0));
 }
 // light show hardware: six beams fanned into the sky, and a halo
 const lasers = new THREE.Group(), laserMats = []; scene.add(lasers);
@@ -1974,6 +2012,13 @@ function posterTex(key) { const src = posterCanvas(key), c = document.createElem
 function posterMat(tex) { return new THREE.ShaderMaterial({ uniforms: { ...U, uMap: { value: tex } },
   vertexShader: `varying vec2 vUv; varying vec3 vWp,vN; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWp=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
   fragmentShader: ATMOS + `varying vec2 vUv; varying vec3 vWp,vN; uniform sampler2D uMap; void main(){ vec3 alb=texture2D(uMap,vUv).rgb; vec3 c=lit(alb,normalize(vN),vWp,.8); gl_FragColor=vec4(fog(c,vWp),1.); }` }); }
+/* a painted sign with neon (signs.js): the board takes the world's light like a poster, and its glow layer is added on top,
+   faint by day and full at dusk (SIGN_GLOW follows the night in updateHunt) */
+const SIGN_GLOW = { value: .15 };
+function signMat(sg) { const t = new THREE.CanvasTexture(sg.base), gl = new THREE.CanvasTexture(sg.glow); t.anisotropy = gl.anisotropy = 4;
+  return new THREE.ShaderMaterial({ uniforms: { ...U, uMap: { value: t }, uGlow: { value: gl }, uSignGlow: SIGN_GLOW },
+  vertexShader: `varying vec2 vUv; varying vec3 vWp,vN; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWp=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: ATMOS + `varying vec2 vUv; varying vec3 vWp,vN; uniform sampler2D uMap,uGlow; uniform float uSignGlow; void main(){ vec3 alb=texture2D(uMap,vUv).rgb; vec3 c=lit(alb,normalize(vN),vWp,.8)+texture2D(uGlow,vUv).rgb*uSignGlow; gl_FragColor=vec4(fog(c,vWp),1.); }` }); }
 /* ---------- the back of a poster: somebody's hand-drawn map of where the other bands were playing ----------
    Drawn from this map's own roads, water, ruins and walls, so it is right for every seed. Only a poster taken off a wall on this map
    has this map on its back; one carried in from another area shows somewhere else. */
@@ -2206,6 +2251,13 @@ const landLights = [], rotors = [];
       const wall = (x, z) => { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, .6 * (w.sc || 1)); };
       for (let x = -5.4; x <= 5.4; x += 1.08) { if (x < 1.0 || x > 4.2) wall(x, 0); wall(x, -9.8); }   // front (the doorway left open) and back
       for (let z = -1; z >= -8.8; z -= 1.1) { wall(-5.4, z); wall(5.4, z); }
+      /* its signs (signs.js): the venue's name on a board standing on the roof behind the front parapet, and who is on tonight
+         over the door, painted on the club model's sign box. Each in the club's own style, neon lit at dusk */
+      const sk = signMat(clubSign(w.band, BANDS[w.band])), dk = signMat(doorSign(w.band, BANDS[w.band])), iron = propMat({ col: [.07, .07, .08] });
+      const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
+      add(new THREE.PlaneGeometry(7.2, 1.8), sk, 0, 8.05, -.12); add(new THREE.BoxGeometry(7.4, 2.0, .16), iron, 0, 8.05, -.22);
+      for (const x of [-2.6, 2.6]) add(new THREE.BoxGeometry(.18, 1.5, .18), iron, x, 6.6, -.22);
+      add(new THREE.PlaneGeometry(2.9, .72), dk, 2.6, 5.375, .6);
     } else {
     const tone = v => { const k = .86 + .2 * h2(Math.round(v.x * 3) + w.i, Math.round(v.y * 3)); return [C.concrete[0] * k, C.concrete[1] * k, C.concrete[2] * k]; };
     // the wall is a row of slabs broken off at different heights, tallest behind the poster
@@ -2362,7 +2414,7 @@ const landLights = [], rotors = [];
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(5.6, 1.4, 1); sp.position.set(x, y, z); sp.renderOrder = 7; sp.visible = false; scene.add(sp); TAGS.push(sp); };
     const SUB = { Lakeside: 'Second Spring A · home, for now', Snowline: 'Second Spring B · home, for now', Pinewood: 'Second Spring C · home, for now', 'the hall': 'everyone welcome · all day', 'the garden': 'it only takes two', 'the big wheel': 'rides for two', 'glen radio': 'music at dusk, every dusk', 'the old town': 'closed · everything is delivered now', 'the kiss': 'meet someone here', 'lovers’ bridge': 'walk it together', notice: 'please read', 'the count': 'residents of Second Spring', 'keepers’ hide': 'quiet, please', 'walk trail': 'two abreast, if you can find a second', 'snack stop': 'and one exercise bike', 'resident pods': 'sleeps two', 'walk stop': 'wait here to be collected', 'the gate': 'welcome · please come in', bandstand: 'dancing nightly, in theory', 'exercise yard': 'fresh water · one ball', 'residents’ quarter': 'home, for now', 'the village': 'everything delivered' };
     for (const p of all) { const n = NOTES.find(q => q.k === p.k); if (!n) continue; p.svc ? tag('Service', p.name === 'data hall' ? 'Lift 3 · down only' : 'Companions only', n.x, groundAt(n.x, n.z) + 3.9, n.z, '#9fb4c2') : tag(p.name, SUB[p.name], n.x, groundAt(n.x, n.z) + 3.9, n.z); }
-    for (const w of POSTERS) tag(BANDS[w.band].venue.split(' · ')[0].replace(/^Back room at /, ''), 'club · ' + BANDS[w.band].name, w.x, w.y + 7.2, w.z, '#ffb8de');
+    if (!CLUB_GEO) for (const w of POSTERS) tag(BANDS[w.band].venue.split(' · ')[0].replace(/^Back room at /, ''), 'club · ' + BANDS[w.band].name, w.x, w.y + 7.2, w.z, '#ffb8de');   /* a Blender club carries its own signs */
     for (const n of NESTS) tag('Nest ' + (n.id + 1), 'for two', n.x, n.y + 3.3 * CONFIG.humanScale, n.z, '#ffc4d6');
     const armTex = (t, d) => { const c = document.createElement('canvas'); c.width = 384; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#e9e4d2'; x.fillRect(0, 0, 384, 80); x.fillStyle = '#1f3a2c'; x.font = '40px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 14, 42, 250); x.textAlign = 'right'; x.font = '30px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(d + ' m', 372, 43); return new THREE.CanvasTexture(c); };
     const spots = []; let n = 0; for (const R of ROADS) { let acc = 200; for (let i = 6; i < R.length - 6; i++) { acc += Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); if (acc < CONFIG.fingerGap) continue; acc = 0; const q = R[i + 2]; let dx = q.x - R[i].x, dz = q.z - R[i].z; const L = Math.hypot(dx, dz) || 1, sd = n++ % 2 ? 1 : -1, x = R[i].x - dz / L * sd * 5.5, z = R[i].z + dx / L * sd * 5.5;
@@ -2459,12 +2511,11 @@ if (!SAVE.stn || SAVE.stn.length !== sites.length || SAVE.stn.some(id => !STN[id
 SAVE.done = SAVE.done.filter(i => i < sites.length);
 SITE_PICKS.forEach((c, i) => { const si = c.song ? SONGS.findIndex(o => o.f === c.song) : -1; if (si < 0) return; const id = SONGS[si].st, j = SAVE.stn.indexOf(id); if (j >= 0 && j !== i) { SAVE.stn[j] = SAVE.stn[i]; SAVE.songs[j] = SONGS.indexOf(STN[SAVE.stn[j]].songs[0]); } SAVE.stn[i] = id; SAVE.songs[i] = si; });   /* a mast given a song in the editor broadcasts that song's station, and is playing that song when found */
 sites.forEach(s => { s.stn = STN[SAVE.stn[s.i]]; s.song = SONGS[SAVE.songs[s.i]]; s.done = SAVE.done.includes(s.i); });
-{ /* each station's call sign in big letters on the roof of its shack, readable from the road and from behind */
+{ /* each station's sign on the roof of its shack, readable from the road and from behind: its call letters, frequency and line, in its own style */
   let roof = 3.2; if (MAST_GEO) { const P = MAST_GEO.attributes.position; roof = 0; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x > 2.1 && x < 4.4 && z > -.5 && z < 2.4 && y < 6) roof = Math.max(roof, y); } }   /* the shack's own roof, not the aerial pole standing on its corner */
-  for (const s of sites) { const c = document.createElement('canvas'); c.width = 512; c.height = 176; const x = c.getContext('2d'); x.fillStyle = '#14181d'; x.fillRect(0, 0, 512, 176); x.strokeStyle = '#f4e2aa'; x.lineWidth = 8; x.strokeRect(8, 8, 496, 160);
-    x.fillStyle = '#f4e2aa'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 112px Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif'; x.fillText(s.stn.id.split('').join(' '), 256, 82, 440); x.font = '26px ui-monospace,Menlo,Consolas,monospace'; x.fillText(s.stn.freq + ' FM', 256, 148);
-    const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; const mat = posterMat(tex), mast = s.parts[0], at = MAST_GEO ? [3.4, roof + .56, .82] : [1.6, 3.6, 0];
-    for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.7, .93), mat); pl.position.set(at[0], at[1], at[2] + (ry ? -.03 : .03)); pl.rotation.y = ry; mast.add(pl); }
+  for (const s of sites) { /* each station's own board, built round its music (signs.js), neon lit at dusk */
+    const mat = signMat(stationSign(s.stn)), mast = s.parts[0], at = MAST_GEO ? [3.4, roof + .56, .82] : [1.6, 3.6, 0];
+    for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.76, .93), mat); pl.position.set(at[0], at[1], at[2] + (ry ? -.03 : .03)); pl.rotation.y = ry; mast.add(pl); }
     for (const sx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(.09, .2, .09), new THREE.MeshBasicMaterial({ color: 0x14181d })); leg.position.set(at[0] + sx * 1.1, at[1] - .52, at[2]); mast.add(leg); } } }
 // which video is in which house, decided once per map: never the video of a song this map's masts are playing (so a video always adds to the collection), and ones not seen yet first
 { if (!SAVE.here.hv || SAVE.here.hv.length !== HOUSES.length || SAVE.here.hv.some(id => !VIDEOS.some(v => v.id === id))) { const playing = new Set(SAVE.songs);
@@ -3497,7 +3548,7 @@ function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) re
   if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
   if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
   see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); see(STICKS, 'sticker', 24, 6); }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; updateNests(dt); updateStickers(dt); approach(); noteChime(dt);
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; SIGN_GLOW.value = lerp(.15, 1.5, env.night); updateNests(dt); updateStickers(dt); approach(); noteChime(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -3751,6 +3802,7 @@ function updateCine(dt) {
   // ship, the beam, and him riding down it
   const shipY = home.y + 150, leave = Math.max(0, t - 30.5);
   ship.position.set(home.x, shipY + leave * leave * 45, home.z);
+  ship.rotation.y = .6 + t * .05; shipLights(t, t < 21);
   S.pos.set(home.x, lerp(shipY - 14, home.y, smooth(1.5, 21, t)), home.z);
   const bh = shipY - home.y + 12; beam.position.set(home.x, home.y - 6 + bh / 2, home.z); beam.scale.y = bh / 1200;
   beam.scale.x = beam.scale.z = .55;   // thinner than the pickup beam, and faint whenever the camera is right beside it
@@ -3810,6 +3862,7 @@ function updateOutro(dt) {
   // the ship: drops in, hangs there, starts bouncing on the beat, then leaves nose-first
   ship.position.set(home.x - Math.cos(.6) * lv * lv * 70, shipY + arrive * arrive * 520 + (big ? S.beat * 9 : 0) + lv * lv * 30, home.z + Math.sin(.6) * lv * lv * 70);
   ship.rotation.z = big ? S.swayV * .05 : 0;
+  shipLights(t, beam.visible);
   // him: up the beam and inside
   S.pos.set(home.x, lerp(home.y, shipY - 12, smooth(OUT.lift, OUT.inside, t)), home.z); drone.visible = t < OUT.inside;
   drone.position.copy(S.pos); drone.position.y += Math.sin(S.time * 1.7) * .07;
@@ -4400,8 +4453,14 @@ function frame(now) {
     HOUSE.beacon.material.opacity = n * .8 * smooth(CONFIG.houseGlowDist, CONFIG.houseGlowDist * .6, d) * Math.exp(-d * S.wx.fog * .2) * smooth(25, 90, d); HOUSE.beacon.scale.setScalar(26 * Math.max(1, d / 160)); }
   for (const l of landLights) { const d = l.position.distanceTo(camera.position), k = .6 + .4 * Math.sin(S.time * 1.1 + l.position.x);   // a slow white lamp on top of each, seen from a long way off
     l.material.opacity = smooth(3400, 2400, d) * Math.exp(-d * S.wx.fog * .22) * lerp(.3, .7, env.night) * k; l.scale.setScalar(2.2 * Math.max(1, d / 260)); }   // pulled way back: a small lamp, not a blaze
-  for (const im of cullList) { const d = im.boundingSphere.center.distanceTo(camera.position) - im.boundingSphere.radius, on = d < (EDIT ? 6000 : CONFIG.drawDist) && SHOWN[im.userData.kind], lo = im.userData.low;
-    const useLo = lo && SHOWN.lod && d > CONFIG.treeLodDist; im.visible = on && !useLo; if (lo) lo.visible = on && useLo; }
+  { /* how far the haze leaves anything to see: past where the fog (fog() in ATMOS, with its height falloff) has covered 98% of a
+       forest, it is only sky colour, so it isn't drawn at all. Worked per forest cell from its own height: hills stand out of the haze longer */
+    const den = U.uFogDen.value, fh = U.uFogH.value, top = U.uHazeTop.value, cy = camera.position.y, gone = Math.log(50);
+    for (const im of cullList) { const c = im.boundingSphere.center, d = c.distanceTo(camera.position) - im.boundingSphere.radius, lo = im.userData.low, fa = im.userData.far;
+      const hf = lerp(Math.exp(-Math.max((c.y + im.boundingSphere.radius * .3 + cy) * .5, 0) / fh), 1, top), haze = den > 0 && (top > .99 || c.y + im.boundingSphere.radius < 110) ? gone / (den * hf) : 1e9;   /* above 110 m tall things ride out of the haze (fog() lets them), so those cells are left alone */
+      const on = d < (EDIT ? 6000 : Math.min(CONFIG.drawDist, haze, im.userData.kind === 'rocks' ? CONFIG.rockDist ?? 1e9 : 1e9)) && SHOWN[im.userData.kind];
+      const tier = !SHOWN.lod || !lo ? 0 : fa && d > CONFIG.treeFarDist ? 2 : d > CONFIG.treeLodDist ? 1 : 0;   /* 0 near, 1 low (fartrees.py _low), 2 crossed cards (_far) */
+      im.visible = on && tier === 0; if (lo) lo.visible = on && tier === 1; if (fa) fa.visible = on && tier === 2; } }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
@@ -4464,7 +4523,7 @@ function svClass(o) { if (o.userData.sys) return o.userData.sys; if (o === sky) 
   if (o.isPoints) return 'points (signals, rain, motes)'; if (o.isSprite) return 'glows and name tags'; return 'buildings and props'; }
 let svLows = new Set(), svGround = new Set();
 async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) return; pause(false); $('sv').style.display = 'flex'; $('svbody').innerHTML = ''; const say = t => { $('svhead').textContent = t; };
-  svLows = new Set(cullList.map(im => im.userData.low).filter(Boolean)); svGround = new Set(terrainLod.flatMap(c => [c.near, c.far]));
+  svLows = new Set(cullList.flatMap(im => [im.userData.low, im.userData.far]).filter(Boolean)); svGround = new Set(terrainLod.flatMap(c => [c.near, c.far]));
   const keep = { fly: S.fly, yaw: S.yaw, pitch: S.pitch, shown: { ...SHOWN }, wxName: S.wxName, wxAuto: S.wxAuto, wx: S.wx, hour: S.hour, hourTo: S.hourTo, frz: FRZ, wet: U.uWet.value }; SV.on = true; SV.stop = false; S.fly = { pos: camera.position.clone() };
   // pin the sky: every survey measures the same world — clear weather, 13:00, clock frozen, ground dry — snapped at once, no blend-in.
   // (one run caught rain mid-survey and read 20% dearer across the board; numbers from different skies can't be compared)
