@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.104.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.105.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1338,9 +1338,10 @@ function propMat(o = {}) {
       }` });
 }
 /* a Blender model's triangles and colours added into a GB merge, placed by m4 (no sway) */
-function glbInto(b, g, m4) { const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m4);
+function glbInto(b, g, m4, paint) {   // paint: [r, g, b] for the model's KEY (magenta) faces, one colour per placement
+  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m4);
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m4); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-    b.p.push(v.x, v.y, v.z); b.n.push(n.x, n.y, n.z); b.c.push(C ? C.getX(i) : .8, C ? C.getY(i) : .74, C ? C.getZ(i) : .56); b.s.push(0); } return b; }
+    b.p.push(v.x, v.y, v.z); b.n.push(n.x, n.y, n.z); const key = paint && C && C.getX(i) > .99 && C.getY(i) < .01 && C.getZ(i) > .99; b.c.push(key ? paint[0] : C ? C.getX(i) : .8, key ? paint[1] : C ? C.getY(i) : .74, key ? paint[2] : C ? C.getZ(i) : .56); b.s.push(0); } return b; }
 class GB { // tiny geometry merger with per-vertex colour + sway
   constructor() { this.p = []; this.n = []; this.c = []; this.s = []; }
   add(geo, mat, colFn, swayFn = () => 0, nrmFn) {
@@ -1940,8 +1941,10 @@ const landLights = [], rotors = [];
       // food trucks round the forecourt, shutters up, each the right height for a person to lean on
       const paint = [[.86, .5, .42], [.46, .68, .76], [.93, .8, .46], [.6, .78, .56], [.8, .6, .8], [.92, .9, .84]];
       [[-36, 26, .5], [-24, 34, .2], [24, 34, -.2], [36, 26, -.5], [-40, 12, 1.2], [40, 12, -1.2]].forEach(([x, z, ry], i) => { const T = M4(x, 0, z, 1, 1, 1, 0, ry, 0), at = (g, m, c) => b.add(g, T.clone().multiply(m), c);
+        const FT = !Q.has('oldtrees') && TREE_GLB.food_truck; if (FT) glbInto(b, FT, T, paint[i]); else {
         at(box(7.4, 3.2, 2.9), M4(0, 2.5, 0), flat(paint[i])); at(box(2, 2.2, 2.7), M4(4.6, 2, 0), flat(paint[i])); at(box(1.6, .9, 2.4), M4(4.9, 2.7, 0), flat(glass)); at(box(4.6, 1.5, .2), M4(-.4, 3, 1.5), flat(C.dark)); at(box(5.2, .12, 1.8), M4(-.4, 3.9, 2.3, 1, 1, 1, .25), flat(C.white)); at(box(4.8, .14, .7), M4(-.4, 2.1, 1.8), flat([.5, .47, .4]));
-        for (const wx of [-2.4, 2.2, 4.6]) for (const wz of [-1.3, 1.3]) at(cyl(.62, .62, .4, 10), M4(wx, .62, wz, 1, 1, 1, Math.PI / 2), flat(C.dark)); col.push([x, z]); });
+        for (const wx of [-2.4, 2.2, 4.6]) for (const wz of [-1.3, 1.3]) at(cyl(.62, .62, .4, 10), M4(wx, .62, wz, 1, 1, 1, Math.PI / 2), flat(C.dark)); }
+        col.push([x, z]); });
       for (const [x, z] of [[-14, 30], [0, 33], [14, 30], [-28, 20], [28, 20]]) { b.add(cyl(1.5, 1.5, .14, 12), M4(x, 1.5, z), flat(C.white)); b.add(cyl(.12, .16, 1.5, 6), M4(x, .8, z), flat(C.dark)); for (const a of [0, 3.14]) b.add(box(.9, .1, .9), M4(x + Math.cos(a) * 2, .9, z + Math.sin(a) * 2), flat(C.rust)); }   // tables for two
       for (const sx of [-1, 1]) for (const z of [-2, 36]) { b.add(cyl(.14, .18, 9, 6), M4(sx * 44, 4.5, z), flat(C.dark)); col.push([sx * 44, z]); }
       for (let i = 0; i < 22; i++) { const t = i / 21, x = lerp(-44, 44, t); b.add(box(.7, .9, .05), M4(x, 8.6 - Math.sin(t * Math.PI) * 2.2, 36), flat(paint[i % 6])); }                                           // bunting
@@ -2166,21 +2169,26 @@ const landLights = [], rotors = [];
       if (m.type === 'hide') { const q = V3(-.2, 0, .2).applyMatrix4(g.matrixWorld); notePost(q.x, q.z, m.k, SAVE.here.junk.includes(m.k) || !any, m.y + 2.98 * HS); continue; }   /* what the keepers wrote is up where the keepers sit */   /* the second ring of pods at each home shares the first one's notice post */
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
-  if (TOWN) { const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; g.scale.setScalar(CONFIG.humanScale * (TOWN.sc || 1)); scene.add(g); TOWN.grp = g;
+  if (TOWN) { const VK = !Q.has('oldtrees') && TREE_GLB.village_shop && ['shop', 'pizza', 'pad', 'car', 'house', 'counter'].every(n => TREE_GLB['village_' + n]) && (n => TREE_GLB['village_' + n]);   // the Blender village kit (ASSETS.md #20), placed where the old boxes went
+    const b = new GB(), g = new THREE.Group(), r = (a, c) => h2(a * 7 + 31, c + 5), cols = []; g.position.set(TOWN.x, groundAt(TOWN.x, TOWN.z), TOWN.z); g.rotation.y = TOWN.rot; g.scale.setScalar(CONFIG.humanScale * (TOWN.sc || 1)); scene.add(g); TOWN.grp = g;
     const paint = [[.86, .52, .45], [.5, .7, .78], [.9, .8, .5], [.6, .78, .58], [.8, .62, .8], [.92, .9, .84]], dk = [.15, .16, .18], red = [.78, .16, .12], yel = [.95, .78, .2];
     b.add(box(44, .08, 3.2), M4(0, .03, 0), flat([.24, .25, .27])); for (let x = -20; x <= 20; x += 2.5) b.add(box(1, .02, .12), M4(x, .08, 0), flat([.9, .88, .8]));                      // the little street
     for (const sz of [-1, 1]) for (let i = 0; i < 10; i++) { const x = -19.5 + i * 4.3 + r(i, sz) * .5, pizza = (i + (sz > 0 ? 1 : 0)) % 3 === 0, wdt = 2.6 + r(i, sz + 3) * .8, ht = 1 + r(i, sz + 6) * .5, col = pizza ? [.93, .9, .84] : paint[(i * 2 + (sz > 0 ? 3 : 0)) % paint.length];
+      if (VK) glbInto(b, VK(pizza ? 'pizza' : 'shop'), M4(x, 0, sz * 3.6, wdt / 3, ht / 1.25, 1, 0, sz > 0 ? Math.PI : 0, 0), col); else {
       b.add(box(wdt, ht, 1.7), M4(x, ht / 2, sz * 3.6), flat(col)); b.add(box(wdt + .2, .08, 1), M4(x, ht - .12, sz * 2.75, 1, 1, 1, sz * .35, 0, 0), flat(pizza ? red : dk));                 // shop and awning
       b.add(box(.34, .55, .05), M4(x - wdt * .25, .28, sz * 2.74), flat(dk)); b.add(box(wdt * .4, .3, .05), M4(x + wdt * .2, .55, sz * 2.74), flat([.55, .75, .85]));                          // a door you could post a letter through, and a window
-      if (pizza) b.add(new THREE.CylinderGeometry(.34, .34, .06, 10), M4(x, ht + .5, sz * 3.6, 1, 1, 1, Math.PI / 2, 0, 0), flat(yel)); cols.push([x, sz * 3.7, 1.05]);
-      if (i % 2 === 0) { const px = x + 1.7; b.add(box(.06, 2.4, .06), M4(px, 1.2, sz * 4.3), flat(dk)); b.add(new THREE.CylinderGeometry(.55, .55, .05, 10), M4(px, 2.42, sz * 4.3), flat([.85, .86, .88]));         // a drone pad on a pole
+      if (pizza) b.add(new THREE.CylinderGeometry(.34, .34, .06, 10), M4(x, ht + .5, sz * 3.6, 1, 1, 1, Math.PI / 2, 0, 0), flat(yel)); } cols.push([x, sz * 3.7, 1.05]);
+      if (i % 2 === 0 && VK) glbInto(b, VK('pad'), M4(x + 1.7, 0, sz * 4.3));
+      else if (i % 2 === 0) { const px = x + 1.7; b.add(box(.06, 2.4, .06), M4(px, 1.2, sz * 4.3), flat(dk)); b.add(new THREE.CylinderGeometry(.55, .55, .05, 10), M4(px, 2.42, sz * 4.3), flat([.85, .86, .88]));         // a drone pad on a pole
         b.add(box(.36, .1, .36), M4(px, 2.52, sz * 4.3), flat(dk)); for (const [ox, oz] of [[-.24, -.24], [.24, -.24], [-.24, .24], [.24, .24]]) b.add(new THREE.CylinderGeometry(.13, .13, .02, 6), M4(px + ox, 2.6, sz * 4.3 + oz), flat([.6, .62, .65])); } }
     for (let i = 0; i < 9; i++) { const x = -18 + i * 4.4 + r(i, 40) * 1.5, z = (i % 3 === 1 ? 0.75 : (i % 2 ? 1.9 : -1.9)), ya = i % 3 === 1 ? 0 : (r(i, 41) - .5) * .5;                              // pizza cars
+      if (VK) glbInto(b, VK('car'), M4(x, 0, z, 1, 1, 1, 0, ya, 0)); else {
       b.add(box(.9, .26, .46), M4(x, .24, z, 1, 1, 1, 0, ya, 0), flat(red)); b.add(box(.42, .2, .4), M4(x - .08, .46, z, 1, 1, 1, 0, ya, 0), flat([.75, .86, .9])); b.add(box(.3, .1, .3), M4(x - .08, .62, z, 1, 1, 1, 0, ya, 0), flat(yel));
-      for (const [ox, oz] of [[-.3, -.24], [.3, -.24], [-.3, .24], [.3, .24]]) b.add(new THREE.CylinderGeometry(.1, .1, .06, 8), M4(x + ox, .1, z + oz, 1, 1, 1, Math.PI / 2, 0, 0), flat(dk)); if (z !== 0.75) cols.push([x, z, .5]); }
-    for (const [x, z] of [[-13, -12], [2, -12.5], [-6, 12], [12, 12.5]]) { const wall = [.82, .8, .74]; b.add(box(6, 3.4, 5), M4(x, 1.7, z), flat(wall)); for (const sx of [-1, 1]) b.add(box(3.6, .2, 5.6), M4(x + sx * 1.6, 3.95, z, 1, 1, 1, 0, 0, -sx * .5), flat([.36, .24, .2]));   // the houses: person-sized, and suddenly enormous
-      const f = z < 0 ? 1 : -1; b.add(box(1, 2.1, .1), M4(x - 1.2, 1.05, z + f * 2.52), flat([.3, .2, .16])); b.add(box(.55, .5, .1), M4(x + 1.3, .5, z + f * 2.52), flat(dk)); b.add(box(1.4, 1, .1), M4(x + 1.3, 2.1, z + f * 2.52), flat([.55, .75, .85])); cols.push([x - 1.6, z, 2.6], [x + 1.6, z, 2.6]); }
-    b.add(box(2.4, .1, 1), M4(20.5, 1.1, 4), flat([.5, .52, .54])); for (const sx of [-1, 1]) b.add(box(.12, 2.6, .12), M4(20.5 + sx * 1.1, 1.3, 4.4), flat(dk)); b.add(box(2.8, .12, 1.6), M4(20.5, 2.6, 4), flat(red)); cols.push([20.5, 4, 1.3]);          // the one counter at person height: collect your own takeout, for exercise
+      for (const [ox, oz] of [[-.3, -.24], [.3, -.24], [-.3, .24], [.3, .24]]) b.add(new THREE.CylinderGeometry(.1, .1, .06, 8), M4(x + ox, .1, z + oz, 1, 1, 1, Math.PI / 2, 0, 0), flat(dk)); } if (z !== 0.75) cols.push([x, z, .5]); }
+    for (const [x, z] of [[-13, -12], [2, -12.5], [-6, 12], [12, 12.5]]) { const wall = [.82, .8, .74]; if (VK) glbInto(b, VK('house'), M4(x, 0, z, 1, 1, 1, 0, z < 0 ? 0 : Math.PI, 0)); else { b.add(box(6, 3.4, 5), M4(x, 1.7, z), flat(wall)); for (const sx of [-1, 1]) b.add(box(3.6, .2, 5.6), M4(x + sx * 1.6, 3.95, z, 1, 1, 1, 0, 0, -sx * .5), flat([.36, .24, .2]));   // the houses: person-sized, and suddenly enormous
+      const f = z < 0 ? 1 : -1; b.add(box(1, 2.1, .1), M4(x - 1.2, 1.05, z + f * 2.52), flat([.3, .2, .16])); b.add(box(.55, .5, .1), M4(x + 1.3, .5, z + f * 2.52), flat(dk)); b.add(box(1.4, 1, .1), M4(x + 1.3, 2.1, z + f * 2.52), flat([.55, .75, .85])); } cols.push([x - 1.6, z, 2.6], [x + 1.6, z, 2.6]); }
+    if (VK) glbInto(b, VK('counter'), M4(20.5, 0, 4)); else {
+    b.add(box(2.4, .1, 1), M4(20.5, 1.1, 4), flat([.5, .52, .54])); for (const sx of [-1, 1]) b.add(box(.12, 2.6, .12), M4(20.5 + sx * 1.1, 1.3, 4.4), flat(dk)); b.add(box(2.8, .12, 1.6), M4(20.5, 2.6, 4), flat(red)); } cols.push([20.5, 4, 1.3]);          // the one counter at person height: collect your own takeout, for exercise
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me);
     for (const sx of [-1, 1]) b.add(box(.2, 3.2, .2), M4(-23 + sx * 2.3, 1.4, 5), flat(dk)); const sp = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.2), posterMat(signTex(['GLEN VILLAGE', 'EVERYTHING DELIVERED', 'pizza cars have right of way'], '#e9e4d2', '#7a1f18'))); sp.position.set(-23, 2.4, 5); sp.rotation.y = -Math.PI / 2; g.add(sp);
     const sb = new THREE.Mesh(box(5.2, 2.5, .14), propMat({ col: [.3, .12, .1] })); sb.position.set(-23.08, 2.4, 5); sb.rotation.y = -Math.PI / 2; g.add(sb); for (const zz of [2.7, 7.3]) { const po = new THREE.Mesh(box(.2, 3.6, .2), propMat({ col: dk })); po.position.set(-23.1, 1.5, zz); g.add(po); }
