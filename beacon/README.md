@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.117.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.118.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1496,4 +1496,16 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - **Juke.** Sideways speed builds and drops at `juke` (7) instead of `accel` (2.6), which now only governs forwards and back.
 - All five are in tuning.js and are live sliders under Movement at the bottom of the Look panel; the read-out adds a
   `move{...}` block. Judged from stills only: the feel has not been played by hand.
+
+**0.118.0: a Movement tuner, Finish off, clouds fixed.**
+- **Movement tuning.** Debug > Movement > tuning sliders. The Look panel in a second mode: speed, run boost, run-up time,
+  pick-up and juke; the four bank numbers; camera swing, swing wait, level, mouse and stick turn, distance, height and
+  closest zoom; hover height, hop, tumble slope, tumble spin and the gap between "Wee!"s. Typed numbers, reset and copy work
+  as in Look; the read-out is a `move{...}` block. An eye switched off puts that row back to what shipped. The bank and juke
+  sliders that sat at the bottom of Look moved here. Juke is no longer held at or above pick-up.
+- **Finish.** Paper grain is cut. Soften, Lift darks and Cap whites ship at 0 on every machine, so the extra full-screen
+  step is not drawn unless one of them is raised.
+- **Clouds.** They are drawn at the very back of the picture, so ground, hills and mountains always cover them (they sat in
+  the world 600 to 1000 m out and stuck through anything further away). And they keep their colour with Finish off: the
+  built-in brightening step had been turning them white whenever the picture went straight to the screen.
 

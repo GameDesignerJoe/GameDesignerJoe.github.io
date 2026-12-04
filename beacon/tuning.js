@@ -50,7 +50,7 @@ export default {
   runUp: 4,                              // seconds of holding full push before he reaches top speed. He starts at `speed` and builds to speed x run
   speed: 11.57, run: 1.5, accel: 2.6,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 17 m/s)
                                          // on a phone AND on a keyboard: a stick pushed all the way, or any held key, is a run. A gentle push is a walk. No sprint button
-  // how he leans and sways. All five are also sliders: Debug > Look > Movement
+  // how he leans and sways. These, with speed, the camera and the tumble, are live sliders: Debug > Movement
   bank: .6,                              // how far he tips into a sideways move (.6 is about 35 degrees at full sideways speed; the old lean was .32; 0 = upright)
   bankYaw: .3,                           // how far his nose comes round into it at the same time (0 = he only tips)
   bankSnap: 10,                          // how quickly the tip arrives and leaves (higher is snappier; the old one was about 6)
@@ -123,7 +123,7 @@ export default {
     builtSoft: .3,          // how wide the line between lit and shaded is on built things (0 a knife edge)
     stain: .15,             // weather blotches on built things (1 was the old amount; it made cream paint look dirty)
     musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
-    // soften, lift, cap, grain: the finishing pass (Look > Finish). On by default on a computer, off on phones; set them here to force either
+    // soften, lift, cap: the finishing pass (Look > Finish). All off as shipped, so the extra full-screen step is not drawn; set any above 0 here to turn it on
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)
