@@ -11,13 +11,23 @@
 #   3. if that is still over TARGET, collapse the green toward TARGET (the cream is never collapsed, and a vertex on
 #      the border between the two stays put, so the letters keep their outline against the panel);
 #   4. triangulate, flat-shaded, the two colours as vertex colours (LOOK.md: no baked shade).
+# The tagline ("a place to begin again") is not kept: in the original it was small italic letters sitting on the lower
+# trim, hard to read and hidden by the frame from the ground (and some 30k of the specks). It is cut out and set again
+# upright in Gill Sans, the sign's own face (TAG_FONT; Blender's built-in font if that file is missing), about twice
+# the size and lifted clear of the trim, in the gap under SECOND SPRING. The new letters are never collapsed.
 # Set GATE_RAW = 1 in the environment to build the original unchanged (for before/after renders).
 import bpy, bmesh, math, os
 from mathutils import Vector
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "second_spring_gate_source.glb")
 FLAT = 4.0        # degrees: faces this close to flat with their neighbour merge
-TARGET = 5000     # triangles to aim for (9k and 5k both read the same as the original up close, even the small line)
+TARGET = 8000     # triangles to aim for: about 5k for the big letters and trim (the old 5k-in-all read the same as the original up close), the rest the new tagline
+TAG = "a place to begin again"
+TAG_FONT = "C:/Windows/Fonts/GIL_____.TTF"   # Gill Sans MT, regular
+TAG_SIZE = .3     # font size, m: lowercase about 13 cm, ascenders about 21 cm (was about 12 cm in all)
+TAG_BASE = 5.43   # baseline height, m: descenders clear the inner trim (top 5.29), ascenders clear SECOND SPRING (5.71)
+# The sign's face: the panel at y = -.186 (Blender), the letters standing .068 proud of it toward -Y (the front)
+FACE_Y, DEPTH = -.186, .068
 
 sc = bpy.data.scenes.get("SS_Gate") or bpy.data.scenes.new("SS_Gate")
 if bpy.context.window: bpy.context.window.scene = sc
@@ -44,6 +54,25 @@ for f in bm.faces: f[ci] = fcol[f.index]
 raw = os.environ.get("GATE_RAW") == "1"
 if not raw:
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+    # cut the old tagline: green faces wholly inside its box on the front face (the trim's long faces reach past it)
+    green0 = max(range(len(PAL)), key=lambda k: fcol.count(k))
+    old = [f for f in bm.faces if f[ci] == green0 and all(abs(v.co.x) < 1.1 and 5.245 < v.co.z < 5.48 and v.co.y < FACE_Y + .002 for v in f.verts)]
+    bmesh.ops.delete(bm, geom=old, context='FACES')
+    print('GATE old tagline faces cut', len(old))
+    # set it again: upright, bigger, higher
+    cu = bpy.data.curves.new("gate_tag", 'FONT'); cu.body = TAG; cu.size = TAG_SIZE; cu.align_x = 'CENTER'
+    if os.path.exists(TAG_FONT): cu.font = bpy.data.fonts.load(TAG_FONT, check_existing=True)
+    cu.extrude = DEPTH / 2; cu.resolution_u = 2; cu.fill_mode = 'BOTH'
+    to = bpy.data.objects.new("gate_tag", cu); sc.collection.objects.link(to)
+    to.rotation_euler = (math.radians(90), 0, 0); to.location = (0, FACE_Y - DEPTH / 2, TAG_BASE)
+    dg = sc.view_layers[0].depsgraph; dg.update()
+    tme = bpy.data.meshes.new_from_object(to.evaluated_get(dg)); tme.transform(to.matrix_world)
+    bpy.data.objects.remove(to, do_unlink=True); bpy.data.curves.remove(cu)
+    tg = bm.faces.layers.int.new("tg"); had = set(bm.faces)
+    bm.from_mesh(tme); bpy.data.meshes.remove(tme)
+    new = [f for f in bm.faces if f not in had]
+    for f in new: f[ci] = green0; f[tg] = 1
+    zs = [v.co.z for f in new for v in f.verts]; print('GATE new tagline', len(new), 'faces, z', round(min(zs), 3), round(max(zs), 3))
     # merge flat same-colour neighbours (material index carries the colour, so dissolve stops at every colour border)
     for f in bm.faces: f.material_index = f[ci]
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(FLAT), use_dissolve_boundaries=False,
@@ -60,7 +89,8 @@ if not raw and n > TARGET:
     # collapse the green only: the cream (lettering, trim) is held by a vertex group the decimate leaves alone
     idx = me.attributes["ci"].data
     green = max(range(len(PAL)), key=lambda k: sum(1 for p in me.polygons if idx[p.index].value == k))
-    keep = {v for p in me.polygons if idx[p.index].value != green for v in p.vertices}
+    tgd = me.attributes["tg"].data if "tg" in me.attributes else None
+    keep = {v for p in me.polygons if idx[p.index].value != green or (tgd and tgd[p.index].value) for v in p.vertices}
     vg = ob.vertex_groups.new(name="green"); vg.add([v.index for v in me.vertices if v.index not in keep], 1.0, 'REPLACE')
     md = ob.modifiers.new("dec", 'DECIMATE'); md.ratio = TARGET / n; md.vertex_group = "green"; md.use_collapse_triangulate = True
     dg = sc.view_layers[0].depsgraph; dg.update()
@@ -71,7 +101,7 @@ ca = me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER'); idx = me.attribute
 for p in me.polygons:
     p.use_smooth = False
     for li in p.loop_indices: ca.data[li].color = PAL[idx[p.index].value]
-for a in [a.name for a in me.attributes if a.name in ("ci", "sharp_edge") or (a.domain in ('POINT', 'CORNER') and a.data_type in ('FLOAT_COLOR', 'BYTE_COLOR') and a.name != "Col")]:
+for a in [a.name for a in me.attributes if a.name in ("ci", "tg", "sharp_edge") or (a.domain in ('POINT', 'CORNER') and a.data_type in ('FLOAT_COLOR', 'BYTE_COLOR') and a.name != "Col")]:
     me.attributes.remove(me.attributes[a])
 me.color_attributes.active_color = me.color_attributes["Col"]
 me.materials.clear()
