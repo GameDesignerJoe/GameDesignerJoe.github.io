@@ -183,6 +183,8 @@
   .mrow u{text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:6px 9px;font-size:10px;letter-spacing:.14em} .mrow u.on{border-color:#ffb454;color:#ffb454}
   .mrow b{font-weight:400;min-width:4em;text-align:center}
   .mrow u{white-space:nowrap} #drawrow{flex-wrap:wrap;justify-content:center;max-width:94vw}
+  /* the Debug page: every row starts at the same left edge, so the labels make one column and the buttons another; a long row wraps under its own first button */
+  body:not(.tall) #mdbg .mrow{width:min(94vw,700px);flex-wrap:wrap;justify-content:flex-start;box-sizing:border-box;padding-left:106px;max-width:none} body:not(.tall) #mdbg .mrow span{flex:0 0 92px;margin-left:-106px}
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #mnow{font-size:15px;line-height:1;padding:4px 10px 5px!important}
@@ -323,14 +325,12 @@
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
-    <div class="mrow"><span>Area</span><u id="dnext">go to next station</u><u id="dnew">new area</u></div>
-    <div class="mrow"><span>Go to</span><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
+    <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
-    <div class="mrow"><span>Look</span><u id="dlook">tuning sliders</u></div>
-    <div class="mrow"><span>Movement</span><u id="dmove">tuning sliders</u></div>
+    <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u><u id="dspot">weigh this spot</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -367,7 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.121.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.122.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3012,7 +3012,6 @@ hold($('dstick'), () => { const k = STICKS.find(k => !k.done); if (k) goTo(k.x +
 hold($('dposter'), () => { const w = POSTERS.find(w => !w.done); if (w) goTo(w.x + Math.sin(w.rot) * 11, w.z + Math.cos(w.rot) * 11, w.x, w.z); });
 hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = Math.hypot(START.x - n.x, START.z - n.z) || 1; goTo(n.x + (START.x - n.x) / d * 9, n.z + (START.z - n.z) / d * 9, n.x, n.z); } });
 hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
-hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 { const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
   $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), toEditor); hold($('dedkey'), () => { OPT.ed = !OPT.ed; persist(); refreshMenu(); }); hold($('medit'), toEditor); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; }   /* which map: the saved file, or built again from the rules. And the way into the editor */
 gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
