@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.96.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.97.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -990,7 +990,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -998,7 +998,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1009,7 +1009,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1253,11 +1253,11 @@ function propMat(o = {}) {
     defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
-      attribute vec3 aCol; attribute float aSway;
+      attribute vec3 aCol; attribute float aSway; attribute vec3 aRound, aMean;   // aRound/aMean: a crown's one-round-shape normal and its one colour (zero on anything that is not a crown)
       #endif
       varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
       #ifdef VLIT
-      varying vec3 vLitL;
+      varying vec3 vSunL,vAmbL,vDl; varying float vRaw;
       #endif
       void main(){
         mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
@@ -1277,25 +1277,28 @@ function propMat(o = {}) {
         wp.xz+=uWindDir*aSway*s;
         wp.xyz+=normal*sin(uTime*3.1+position.y*2.+o.x)*.035*aSway*(.3+uWindStr);
         #endif
-        vC=aCol;
+        float crown=step(.5,dot(aRound,aRound)); vC=mix(aCol,aMean,crown*uCrownFlat);
         #endif
         #ifdef USE_INSTANCING_COLOR
         vC*=instanceColor;
         #endif
         vWp=wp.xyz; vN=normalize(mat3(m)*normal);
         #ifdef VLIT
+        #ifdef VCOL
+        vN=normalize(mat3(m)*mix(normal,aRound,crown*uCrownRound));   // Crown round: a crown is lit as one round shape, so it has one lit side and one shaded side with a single soft line between, not a light per facet
+        #endif
         // faceted things (trees, rocks): light worked out once per corner instead of at every pixel. On a flat facet the
         // answer is the same at every pixel anyway, so this is the identical picture for a fraction of the work
-        { float raw=clamp((dot(vN,uSunDir)+.8)/1.8,0.,1.); float ndl=mix(raw,mix(uTreeShade,1.,step(uLookSplit,raw)),uLookTwo);   // still two values, but a crown's shadow side keeps some sun (uTreeShade): at none, each shaded facet was a black hole in the tree
-          vec3 amb=mix(uAmbGnd,uAmbSky,vN.y*.5+.5); amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));
-          vec3 dv=vWp-uDronePos; vLitL=uSunCol*ndl*cloudShade(vWp.xz)+amb+uDroneLight/(1.+dot(dv,dv)*.016); }
+        // the parts of the light that do not depend on the lit/shade cut are worked out per corner; the cut itself is made per pixel (below), so on a round crown it is one clean curve
+        { vRaw=clamp((dot(vN,uSunDir)+.8)/1.8,0.,1.); vAmbL=mix(uAmbGnd,uAmbSky,vN.y*.5+.5);
+          vec3 dv=vWp-uDronePos; vSunL=uSunCol*cloudShade(vWp.xz); vDl=uDroneLight/(1.+dot(dv,dv)*.016); }
         #endif
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader: ATMOS + /* glsl */`
       varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
       #ifdef VLIT
-      varying vec3 vLitL;
+      varying vec3 vSunL,vAmbL,vDl; varying float vRaw;
       #endif
       uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
       void main(){
@@ -1309,7 +1312,8 @@ function propMat(o = {}) {
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
         #endif
         #ifdef VLIT
-        vec3 c=goldify(alb)*vLitL;   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
+        float ndlV=mix(vRaw,mix(uTreeShade,1.,smoothstep(uLookSplit-.025,uLookSplit+.025,vRaw)),uLookTwo);
+        vec3 c=goldify(alb)*(vSunL*ndlV+vAmbL*mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndlV))+vDl);   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
         #else
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
@@ -1429,6 +1433,15 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   const glbTree = (n, stand, sw0 = [3, 10, .55], lift = /^broadleaf/.test(n)) => { const g = !Q.has('oldtrees') && TREE_GLB[n]; if (!g) return stand; const P = g.attributes.position, C = g.attributes.color, col = [], sw = [];
     for (let i = 0; i < P.count; i++) { const c3 = C ? [C.getX(i), C.getY(i), C.getZ(i)] : [.3, .42, .1]; if (lift && Math.abs(c3[0] - .21) < .025 && Math.abs(c3[1] - .31) < .03) { c3[0] = .268; c3[1] = .392; c3[2] = .086; } col.push(...c3);   /* lift: the broadleaf's dark lump read as a black hole in shadow, so it is brought most of the way up to the middle green */ sw.push(smooth(sw0[0], sw0[1], P.getY(i)) * sw0[2]); }
     const o = new THREE.BufferGeometry(); o.setAttribute('position', P); o.setAttribute('normal', g.attributes.normal);
+    { /* a crown as one round shape: every leaf corner gets the normal an egg of the crown's size would have there (a cone's, for a conifer), and the crown's average colour.
+         Trunks, bark and rocks get zeros, which the shader reads as "not a crown" */
+      const rn = new Float32Array(P.count * 3), mn = new Float32Array(P.count * 3), leafy = i => col[i * 3 + 1] > col[i * 3] * 1.12 && col[i * 3 + 1] > col[i * 3 + 2] * 1.5, cone = /^conifer/.test(n);
+      let c = [0, 0, 0], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], m = [0, 0, 0], k = 0;
+      for (let i = 0; i < P.count; i++) if (leafy(i)) { const q = [P.getX(i), P.getY(i), P.getZ(i)]; for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], q[a]); hi[a] = Math.max(hi[a], q[a]); m[a] += col[i * 3 + a]; } k++; }
+      if (k > 8 && !/^boulder/.test(n)) { for (let a = 0; a < 3; a++) { c[a] = (lo[a] + hi[a]) / 2; m[a] /= k; } const r = [0, 1, 2].map(a => Math.max(.5, (hi[a] - lo[a]) / 2));
+        for (let i = 0; i < P.count; i++) if (leafy(i)) { let x = (P.getX(i) - c[0]) / (r[0] * r[0]), y = cone ? .32 / Math.max(r[0], r[2]) : (P.getY(i) - c[1]) / (r[1] * r[1]) + .12 / r[1], z = (P.getZ(i) - c[2]) / (r[2] * r[2]); const l = Math.hypot(x, y, z) || 1;
+          rn[i * 3] = x / l; rn[i * 3 + 1] = y / l; rn[i * 3 + 2] = z / l; mn[i * 3] = m[0]; mn[i * 3 + 1] = m[1]; mn[i * 3 + 2] = m[2]; } }
+      o.setAttribute('aRound', new THREE.BufferAttribute(rn, 3)); o.setAttribute('aMean', new THREE.BufferAttribute(mn, 3)); }
     o.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(col), 3)); o.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(sw), 1)); return o; };
   /* birch and aspen woods get the Blender birch (ASSETS.md #4). Each colourway carries its own crown colour and height, so the
      biome's tint and stretch come back off those trees (a tint would turn white bark orange under aspen gold). Draws unchanged */
@@ -2667,6 +2680,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Shadow amount', .3, .72, .01, () => LOOK.split, v => { LOOK.split = v; U.uLookSplit.value = v; }],
   ['Shadow depth', .5, 1.6, .01, () => LOOKP.depth, v => { LOOKP.depth = v; lookShadow(); }],
   ['Shadow tint', 0, 1, .01, () => LOOKP.violet, v => { LOOKP.violet = v; lookShadow(); }],
+  ['Crown round', 0, 1, .02, () => LOOK.crownRound, v => { LOOK.crownRound = v; U.uCrownRound.value = v; }],
+  ['Crown one colour', 0, 1, .02, () => LOOK.crownFlat, v => { LOOK.crownFlat = v; U.uCrownFlat.value = v; }],
+  ['Tree shade', 0, 1, .02, () => U.uTreeShade.value, v => { U.uTreeShade.value = v; }],
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
   ['COLOR BALANCE'],
   ['Exposure', .6, 1.5, .01, () => LOOK.exposure, v => { LOOK.exposure = v; }],
@@ -2698,7 +2714,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';

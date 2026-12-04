@@ -105,6 +105,8 @@ export default {
     skyPink: .7,            // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
     horShift: .22,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
+    crownRound: 1,          // tree crowns lit as one round shape (1) or a light per facet, the old lumpy look (0)
+    crownFlat: .85,         // how far a crown's leaf colours are pulled to its one average colour (0 - 1)
     worldLight: 1,          // how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left alone: brightness without exposure (.5 - 1.8)
     greenWarm: 0,           // the greens take on the sun: redder and less acid, toward the key art's olive-gold field (0 off - 1.5)
     skySoft: 0,             // takes the candy out of the sky and haze only (0 - 1)

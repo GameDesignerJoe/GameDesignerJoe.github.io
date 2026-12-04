@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.96.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.97.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1374,3 +1374,14 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
   the field at (168,141,57) and the low sky at (255,174,133) against the key art's (166,138,63) and (250,165,132).
 
 **0.96.1: Look panel, typed numbers and an eye per slider.** Each row's number is a field: click it, type, Enter (Escape puts it back). A typed number is taken as typed, even past the ends of the slider. The eye beside reset switches that one slider off (the game gets the shipped value) and on again without losing its setting; an off row is dimmed and its eye is struck through. "Copy settings" copies what the game is showing, so switch rows back on before copying.
+
+**0.97.0: two-tone trees (key-art pass, step 1 of 8).**
+- A tree's crown is now lit as one round shape: every leaf corner gets the normal an egg the size of the crown would have
+  there (a cone's, on a conifer). The crown has one lit side and one shaded side with a single soft curved line between
+  them, the way the key art paints it, in place of a separate light on every facet. The lumps are still in the outline.
+- The lit/shade cut for trees and rocks is made per pixel now (it was per corner), so that line is clean. The parts of the
+  light that do not depend on the cut are still worked out per corner.
+- A crown's four leaf greens are pulled 85% of the way to their average, so it reads as one colour.
+- Three sliders in Look > Light & shadow: **Crown round** (0 is the old per-facet look), **Crown one colour**, and
+  **Tree shade** (how much sun the shaded side keeps; it was only in tuning.js).
+- Not covered: aspen crowns (their gold reads as bark to the detector) and the in-code fallback trees (`?oldtrees`).
