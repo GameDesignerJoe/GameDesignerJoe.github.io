@@ -73,9 +73,9 @@ Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 |---|---|
 | Cooling towers | ✅ 0.108.0. `cooling.glb` (3,936 tris), built by `tools/blender/cooling.py`: two faceted cream hyperboloid shells, each on a ring of raked concrete legs in a shallow pond, a cream lip at the top, the east one steaming; the chimney in salmon and cream bands with two green galleries; a cream plant house with a green roof edge, dark high windows and a roll-up door, two fat green pipes out to the towers on piers. Same plan, colliders and lamp as before. `?oldtrees` shows the old one |
 | Turbines | ✅ 0.109.0. Two parts, built by `tools/blender/turbine.py`: `turbine_tower` (244 tris, placed three times) a tapering cream tower with a green band and a green door on a concrete pad, a cream nacelle with a chamfered top, a green stripe, a vent and a tiny red lamp; `turbine_rotor` (232 tris, still turning) a cream hub and spinner and three cream blades, broad at the root and narrow at the tip, with salmon tips. Same places, hub height and colliders as before. `?oldtrees` shows the old ones |
-| Data hall | ⬜ |
+| Data hall | ✅ 0.110.0. Built by `tools/blender/datahall.py` as `data.glb` (532 tris, together with the lift head): a grey-cream hall on a concrete plinth with a green parapet, dark louvre bands front and back, a green door, three cream roof units with dark fan wells, a green antenna with a small dish (its green lamp stays in code). `?oldtrees` shows the old one |
 | Charging kiosk | ⬜ |
-| Lift head ("Lift 3 · down only") | ⬜ |
+| Lift head ("Lift 3 · down only") | ✅ 0.110.0. In `data.glb` with the data hall: a heavy concrete block with a cap, great dark doors shut in a recess under a lintel, a yellow and dark hazard band, a ramp with yellow kerbs. The sign and its red lamp stay in code |
 
 ## How one asset gets done
 
