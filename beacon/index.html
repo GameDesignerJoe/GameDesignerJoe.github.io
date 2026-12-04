@@ -382,7 +382,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.128.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.129.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2577,7 +2577,7 @@ function initAudio() {
   const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(0, Math.random()); return { f: fl, g }; };
-  A.wind = noise('bandpass', 420, .5); A.wind2 = noise('bandpass', 1400, 1.2); A.rain = noise('highpass', 2600, .3); A.hiss = noise('bandpass', 3200, .8);
+  A.wind = noise('bandpass', 420, .5); A.wind2 = noise('bandpass', 1400, 1.2); A.rain = noise('highpass', 2600, .3); A.hiss = noise('bandpass', 3200, .8); A.static = noise('bandpass', 2200, 1.1);
   A.hum = ctx.createGain(); A.hum.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; A.hum.connect(lp).connect(out);
   A.osc = [88, 132.5, 177].map((f, i) => { const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = i ? .5 : .25; o.connect(g).connect(A.hum); o.start(); return o; });
   // one player for the songs. It starts (silently) on the launch tap so phones let us fade songs in later.
@@ -2625,11 +2625,20 @@ function whimper() { if (!A.ctx) return; const c = A.ctx; let t = c.currentTime 
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .02); g.gain.linearRampToValueAtTime(0, t + d);
     o.connect(g).connect(A.out); o.start(t); v.start(t); o.stop(t + d + .02); v.stop(t + d + .02); t += d + .05; }
   S.chirpUntil = 0; S.chirpT = Math.max(S.chirpT, 2.5); }
+/* tuning in: a burst of radio static swept across the dial, with a whistle sliding down through it. It holds until the song has actually started (at least .7 s, at most 6), so a slow download
+   sounds like a station being found, not like a silence. All made here from noise: there is no sound file */
+function tuneStatic() { const c = A.ctx, n = A.static; if (!c || !n) return; const t = c.currentTime, g = n.g.gain, f = n.f.frequency; A.tuneN = (A.tuneN || 0) + 1; const me = A.tuneN;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.2, t + .05); f.cancelScheduledValues(t); f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(3800, t + .4); f.exponentialRampToValueAtTime(1500, t + .75); f.exponentialRampToValueAtTime(2600, t + 1.3);
+  try { const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2600, t); o.frequency.exponentialRampToValueAtTime(500, t + .55); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.035, t + .06); og.gain.linearRampToValueAtTime(0, t + .6); o.connect(og).connect(A.out); o.start(t); o.stop(t + .65); } catch (e) {}
+  if (A.dry) { A.dry.gain.cancelScheduledValues(t); A.dry.gain.setValueAtTime(Math.min(A.dry.gain.value, .15), t); }   /* whatever was on drops under the static; the new song then comes up out of it */
+  const t0 = performance.now(), end = () => { if (A.tuneN !== me) return; const dt = performance.now() - t0; if (dt < 700 || (A.wait && A.el && dt < 6000)) return setTimeout(end, 120); g.setTargetAtTime(0, c.currentTime, .16); }; setTimeout(end, 700); }
 const ramp = (p, v, tc = .4) => p && A.ctx && p.setTargetAtTime(v, A.ctx.currentTime, tc);
 const songUrl = song => 'songs/' + encodeURIComponent(song.f);
 function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.el.src = songUrl(song); A.el.loop = true; A.el.play().catch(() => {}); }
-function startPlay(site) { S.playing = site; S.playT = S.time; if (!A.el) return; if (A.song !== site.song) { A.song = site.song; A.el.src = songUrl(site.song); A.wait = true; }
-  A.el.loop = false; try { A.el.currentTime = 0; } catch (e) {} A.el.play().catch(() => {}); if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else A.el.volume = 1; }
+function startPlay(site, mid) { S.playing = site; S.playT = S.time; if (!A.el) return; const fresh = A.song !== site.song; if (fresh) { A.song = site.song; A.el.src = songUrl(site.song); A.wait = true; }
+  A.el.loop = false; if (mid) { const el = A.el, song = site.song, frac = .12 + Math.random() * .5, seek = () => { if (A.song !== song) return; const d = el.duration; if (d > 40) try { el.currentTime = d * frac; } catch (e) {} };   /* tuned in part way through: somewhere between an eighth and five eighths of the way in, as a real station would be. It has to wait until the song's length is known */
+    if (fresh || el.readyState < 1) el.addEventListener('loadedmetadata', seek, { once: true }); else seek(); } else try { A.el.currentTime = 0; } catch (e) {}
+  A.el.play().catch(() => {}); if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else A.el.volume = 1; }
 const playCol = i => { startPlay({ song: SONGS[i], light: null }); renderMedia(); };   // play something out of the collection
 /* ---------- the radio ----------
    Tuning in plays a station's songs one after another in a shuffled order, every song once before any comes round again, and never the same song twice running. */
@@ -2637,9 +2646,10 @@ const RADIO = { st: null, bag: [], last: null, shown: '' };
 function radioBag(st, last) { const b = st.songs.slice(); for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } if (b.length > 1 && b[0] === last) b.push(b.shift()); return b; }
 function radioSet(id, song) { const st = STN[id]; if (!st) return; RADIO.st = st; RADIO.last = song || null; RADIO.bag = radioBag(st, song).filter(q => q !== song); }   /* song: the one already playing, so it is not next */
 function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.bag.length) RADIO.bag = radioBag(st, RADIO.last); const song = RADIO.last = RADIO.bag.shift(); if (!RADIO.bag.length) RADIO.bag = radioBag(st, song);   /* the bag is never empty, so the song after this one is always known (and can be fetched ahead) */
-  const site = sites.find(q => q.stn === st && q.done), near = site && Math.hypot(S.pos.x - site.x, S.pos.z - site.z) < 140; if (near) { site.song = song; startPlay(site); } else startPlay({ song, light: null });   /* still at its mast: the lights carry on */
+  const site = sites.find(q => q.stn === st && q.done), near = site && Math.hypot(S.pos.x - site.x, S.pos.z - site.z) < 140; const mid = RADIO.mid; RADIO.mid = false; if (near) { site.song = song; startPlay(site, mid); } else startPlay({ song, light: null }, mid);   /* still at its mast: the lights carry on */
   renderMedia(); return true; }
-function radioTune(id) { A.queue = []; radioSet(id, null); radioNext(); }
+function radioTune(id) { A.queue = []; radioSet(id, null); const T = SAVE.tuneLast || (SAVE.tuneLast = {}); if (RADIO.bag.length > 1 && RADIO.bag[0].f === T[id]) RADIO.bag.push(RADIO.bag.shift());   /* never the song this station opened with the last time you tuned to it (kept in the save, so it holds across visits) */
+  tuneStatic(); RADIO.mid = true; radioNext(); if (RADIO.last) { T[id] = RADIO.last.f; persist(); } }
 function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
   if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t; $('stna').textContent = wait ? '' : S.playing.song.a;   /* the song on one line, the band under it */ const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
@@ -3522,7 +3532,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     const n = SAVE.done.length, all = n === sites.length;
     unlockShow(t.s.stn, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} unlocked`);
     const kind = CONFIG.upgrades[n - 1]; if (kind) S.upg = { at: S.time + CONFIG.upgradeDelay, kind, lvl: upLevel(kind) };   // announced a few seconds later, once the song has had its moment
-    S.spin = 1; startPlay(t.s); if (all) S.allT = S.time;
+    S.spin = 1; tuneStatic(); startPlay(t.s, true); (SAVE.tuneLast || (SAVE.tuneLast = {}))[t.s.stn.id] = t.s.song.f; persist(); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
   // all found: the pickup spot lights up where he was dropped off, and the ship comes when he gets back to it
   { const on = live && allFound(), pd = Math.hypot(PICKUP.x - S.pos.x, PICKUP.z - S.pos.z), py = Math.max(groundAt(PICKUP.x, PICKUP.z), 0);
