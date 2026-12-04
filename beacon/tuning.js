@@ -168,7 +168,7 @@ export default {
   minigames: true,          // false = collect everything by holding the button, the old way
   hackTries: 5, hackLock: 15,   // guesses at a tablet's password before it locks you out, and for how many seconds
   peelSpeed: 170,           // peeling tape off a poster faster than this tears it (higher = more forgiving)
-  houseCount: 3,            // houses out in the forest, each with a music video on a tablet
+  houseCount: 3,            // unused (see the note at the top): the map file has five houses, each with a music video on a tablet
   houseDim: .12,            // how bright the house lights stay once he is inside (1 = no dimming), so the room isn't washed out
   houseGlowDist: 1600,      // at night the video house's lights can be seen from this far (metres)
   houseRoadMax: 650,        // a video house is never further than this from a road, so its line of poles is a walk, not a trek

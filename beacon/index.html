@@ -387,7 +387,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.138.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.139.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -469,26 +469,15 @@ for (const st of STATIONS) { st.songs = SONGS.filter(q => q.st === st.id && !q.o
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
-// music videos, on YouTube (Joe's playlist "Songs I Wrote"). Each is found on a tablet in a house out in the forest. `song` is the SONGS title it is a video of,
-// which is how it gets its band and how a map avoids handing you the video of a song its own radio masts are playing. Two repeats in the playlist are left out.
+// music videos: five, kept in the videos folder as 720p files (4 Dec; they used to stream from YouTube, and the player can still take a `yt` id in place of `src`).
+// Each is found on a tablet in a house out in the forest: five houses, five videos. `song` is the SONGS title it is a video of, which is how it gets its band and
+// how a map avoids handing you the video of a song its own radio masts are playing. The ids are the old YouTube ids, kept so a save still knows which ones it has seen.
 const VIDEOS = [
-  { id: "LEffe8vwaHM", yt: "LEffe8vwaHM", t: "Poetries", song: "Poetries" },
-  { id: "QEavZ4jQKMs", yt: "QEavZ4jQKMs", t: "Machine of Me", song: "Machine of Me" },
-  { id: "2kKnBHAtSzI", yt: "2kKnBHAtSzI", t: "Designosaur", song: "Designosaur" },
-  { id: "hwrbnl36cbA", yt: "hwrbnl36cbA", t: "We Get To Choose", song: "We Get To Choose" },
-  { id: "FeTOVeoydwQ", yt: "FeTOVeoydwQ", t: "Ghost Upon My Skin", song: "Ghost Upon My Skin" },
-  { id: "w6qffJP5VDs", yt: "w6qffJP5VDs", t: "Nobody’s Kid Tonight", song: "Nobody’s Kid Tonight" },
-  { id: "GpBMK8HtBMA", yt: "GpBMK8HtBMA", t: "Chameleon", song: "Chameleon" },
-  { id: "5Owon0YmUvo", yt: "5Owon0YmUvo", t: "Just Wait", song: "Just Wait" },
-  { id: "g45pXSi1c8U", yt: "g45pXSi1c8U", t: "Fand’s Lament", song: "Fand’s Lament" },
-  { id: "sbij7oVfnuI", yt: "sbij7oVfnuI", t: "I've Never Been Here", song: "I've Never Been Here" },
-  { id: "NrdDW0oF_dI", yt: "NrdDW0oF_dI", t: "Black Seed", song: "Black Seed" },
-  { id: "9Gls5C8BtyM", yt: "9Gls5C8BtyM", t: "When We Wreck", song: "When We Wreck" },
-  { id: "zrZyTUg1cz8", yt: "zrZyTUg1cz8", t: "Show Me That Dad Bod", song: "Show Me That Dad Bod" },
-  { id: "eBPtnNwwWk4", yt: "eBPtnNwwWk4", t: "Crunchyroll & Pho", song: "Crunchyroll & Pho" },
-  { id: "wQnX-zr7tCw", yt: "wQnX-zr7tCw", t: "Dear Mr. Coulton", song: "Dear Mr. Coulton" },
-  { id: "xUYpAr7Os6c", yt: "xUYpAr7Os6c", t: "The Money’s Great", song: "The Money’s Great" },
-  { id: "eQzMq-torho", yt: "eQzMq-torho", t: "Red Button", style: 'rock' },
+  { id: "LEffe8vwaHM", src: "videos/poetries.mp4", t: "Poetries", song: "Poetries" },
+  { id: "FeTOVeoydwQ", src: "videos/ghost-upon-my-skin.mp4", t: "Ghost Upon My Skin", song: "Ghost Upon My Skin" },
+  { id: "w6qffJP5VDs", src: "videos/nobodys-kid-tonight.mp4", t: "Nobody’s Kid Tonight", song: "Nobody’s Kid Tonight" },
+  { id: "zrZyTUg1cz8", src: "videos/show-me-that-dad-bod.mp4", t: "Show Me That Dad Bod", song: "Show Me That Dad Bod" },
+  { id: "eBPtnNwwWk4", src: "videos/crunchyroll-and-pho.mp4", t: "Crunchyroll & Pho", song: "Crunchyroll & Pho" },
 ];
 // ---- the bands. Every song belongs to one, by its style. The names and posters are placeholders for Joe to replace. ----
 const BANDS = {
