@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.100.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.101.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1402,3 +1402,18 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - **Rock warmth.** Grey things in the scatter (rocks, pale bark) take the sun's orange on their lit side; the shaded side
   keeps the violet shadow tint. Not checked on a rock up close.
 - Sliders in Look > Light & shadow: **Cast shadows**, **Shadow length**, **Rock warmth**.
+
+**0.101.0: Joe's notes on the key-art pass (3 Dec, evening).**
+- **Blown out.** The shipped Look defaults were still the older recipe (exposure 1.35, saturation 1.50, near dark -.98, green
+  warmth 0), which is what a fresh load showed. Defaults in tuning.js are now the measured recipe: exposure 1.00, saturation
+  1.30, sky pink .46, horizon shift .30, peach height .60, green warmth .75, sky softness .16, haze over peaks .80, near dark
+  0, fog density .95.
+- **Moving shadows under trees.** The dimming under a canopy had chinks of light that drifted with the wind. They hold still
+  now and are much fainter, so they do not fight the cast shadows.
+- **Rocks.** A rock is lit in level bands: its top catches the sun, its sides fall to shade, with a lean toward the sun's
+  side. A light per triangle was drawing spikes up its faces. Slider: Rock level light (0 is the old way).
+- **Fly camera.** Q and E lower and raise it; R spawns him where the camera is (the on-screen button still does too).
+- **Look panel eye.** Off now means "no effect" (0, or 1 for sliders that multiply), not the shipped value, so it is a real
+  A/B. The slider and its number stay where they were.
+- **Not fixed: the dark oval on the knoll in the fly camera.** It is the patch of fine grass blades that follows the camera,
+  seen from high above; it is not one of the new cast shadows. To look at next.
