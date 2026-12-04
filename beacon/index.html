@@ -382,7 +382,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.125.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.126.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1201,15 +1201,16 @@ const cloudTex = seed => { const K = TOUCH ? 1 : 2, c = document.createElement('
   x.fillStyle = CREAM; shape(1, 0, 0);                                                          // the lit pass: the whole silhouette
   x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = BODY;                      // the body: the same mass, lower and slid toward the blunt end, kept inside the silhouette, so the cream survives as a band along every swell
   shape(.74, (flip ? -1 : 1) * 12, 5); x.restore();
-  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; return tex; };
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; tex.premultiplyAlpha = true; return tex; };   /* sent premultiplied: a straight-alpha edge blends its colour with the empty black beside it when the picture is shrunk, which drew a dark, crawling fringe round every cloud */
 const BCLOUDS = (() => {
   const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
   for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(i % 4), transparent: true, depthWrite: false, fog: false }));
+    /* a flat card standing in the sky, not a sprite: a sprite turns to face the view, so every cloud swivelled as you looked around. A card is fixed, square-on to where you stand, and only its place in the frame changes when you turn, like something painted on the sky */
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudTex(i % 4), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); sp.frustumCulled = false;
     /* two fixes. They are paint on the sky, so they are drawn at the very back of the picture: a hill, a mountain or the ground in front always covers them, wherever you stand
        (they used to sit in the world at 600-1000 m and stick through whatever was further off than that). And their colour is written as it is, like everything else here:
        the built-in brightening step turned them white whenever the finishing pass was off */
-    sp.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z = gl_Position.w * .999985;'); sh.fragmentShader = sh.fragmentShader.replace('#include <colorspace_fragment>', ''); };
+    sp.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z = gl_Position.w * .999985;'); sh.fragmentShader = sh.fragmentShader.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb *= opacity;'); };   /* the picture is premultiplied (above), so its fade has to reach the colour too */
     const w = 230 + r() * 280; sp.scale.set(w, w * .25, 1);   // long and low, like the wind-stretched clouds in the art (the canvas is 4:1)
     list.push({ sp, w, low: i % 2, seed: i % 4, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
   return list;
@@ -2711,7 +2712,7 @@ function updateSky(dt) {
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
   { const cl = tmp.b.copy(skyU.uCloudLit.value).lerp(hor, LOOK.cloudPeach);   // the painted clouds soak up the horizon's peach, drift with the wind, and hold still when time is frozen
     for (const bc of BCLOUDS) { if (FRZ == null) bc.a += dt * bc.v * (.3 + wx.wind);
-      bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, lerp(bc.y, bc.y * .42 + 40, LOOK.cloudLow * bc.low), camera.position.z + Math.sin(bc.a) * bc.R); bc.sp.scale.set(bc.w * LOOK.cloudSize, bc.w * .25 * LOOK.cloudSize, 1);   /* Cloud size, and Cloud low: how far every other cloud is brought down toward the horizon, where the key art keeps its long ones */
+      bc.sp.rotation.y = Math.atan2(-Math.cos(bc.a), -Math.sin(bc.a)); bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, lerp(bc.y, bc.y * .42 + 40, LOOK.cloudLow * bc.low), camera.position.z + Math.sin(bc.a) * bc.R); bc.sp.scale.set(bc.w * LOOK.cloudSize, bc.w * .25 * LOOK.cloudSize, 1);   /* Cloud size, and Cloud low: how far every other cloud is brought down toward the horizon, where the key art keeps its long ones */
       bc.sp.material.color.setRGB(cl.x, cl.y, cl.z); bc.sp.material.opacity = (1 - oc) * lerp(.15, .92, day); } }
   rainU.uRain.value = wx.rain;
   U.uDroneLight.value.set(1, .86, .62).multiplyScalar(drone.visible ? smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25 : 0);   // no lamp on the ground when he isn't there
