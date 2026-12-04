@@ -300,8 +300,9 @@
   #lookpanel .lsec.shut::before{content:'\25B8 '}
   #lookpanel .lrow{display:flex;align-items:center;gap:7px}
   #lookpanel .lrow label{flex:0 0 94px;opacity:.75;text-transform:uppercase;font-size:9px;letter-spacing:.12em}
-  #lookpanel .lrow input{flex:1;min-width:0;accent-color:#f4e2aa;height:12px;margin:0}
-  #lookpanel .lrow output{flex:0 0 34px;text-align:right;font-size:10px}
+  #lookpanel .lrow input[type=range]{flex:1;min-width:0;accent-color:#f4e2aa;height:12px;margin:0}
+  #lookpanel .lrow .lnum{flex:0 0 40px;width:40px;min-width:0;height:auto;text-align:right;font:inherit;font-size:10px;color:inherit;background:transparent;border:0;border-bottom:1px solid rgba(244,226,170,.25);padding:1px 0;outline:none} #lookpanel .lrow .lnum:focus{border-bottom-color:#f4e2aa;background:rgba(244,226,170,.08)}
+  #lookpanel .leye{flex:0 0 auto;cursor:pointer;text-decoration:none;opacity:.6;line-height:0} #lookpanel .leye:hover{opacity:1} #lookpanel .leye .lslash{display:none} #lookpanel .lrow.off .lslash{display:inline} #lookpanel .lrow.off .leye{opacity:1;color:#ffb454} #lookpanel .lrow.off label,#lookpanel .lrow.off input{opacity:.35}
   #lookpanel .lreset{flex:0 0 auto;cursor:pointer;text-decoration:none;opacity:.45;font-size:11px;line-height:1}
   #lookpanel .lreset:hover{opacity:1}
   #lookpanel .lout{font:9px/1.6 ui-monospace,monospace;opacity:.75;word-break:break-all;user-select:all}
@@ -364,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.96.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.96.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2705,12 +2706,17 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
     $('lookrows').append(h, box); continue; }
   def[6] = +def[4]();   // what tuning.js shipped with: what this row's reset returns to
   const row = document.createElement('div'); row.className = 'lrow'; row._def = def;
-  row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[6]}"><output>${def[6].toFixed(2)}</output><u class="lreset" title="reset">↺</u>`;
+  row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[6]}"><input class="lnum" type="text" inputmode="decimal" value="${def[6].toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off and on (its setting is kept)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = def[6];
   sec.appendChild(row); } }
-function lookSet(row, v) { const d = row._def; d[5](v); row.querySelector('input').value = v; row.querySelector('output').textContent = (+v).toFixed(2); }
-$('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.tagName !== 'INPUT') return; lookSet(row, +e.target.value); lookOut(); });
-$('lookrows').addEventListener('click', e => { if (!e.target.classList.contains('lreset')) return; lookSet(e.target.closest('.lrow'), e.target.closest('.lrow')._def[6]); lookOut(); });
-$('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) lookSet(row, row._def[6]); lookOut(); });
+function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? d[6] : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
+function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? row._def[6] : row._v); }
+$('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });
+$('lookrows').addEventListener('change', e => { const row = e.target.closest('.lrow'); if (!row || !e.target.classList.contains('lnum')) return; const v = parseFloat(e.target.value); lookSet(row, isFinite(v) ? v : row._v); lookOut(); });   /* a typed number is taken as typed, even past the ends of the slider */
+$('lookrows').addEventListener('keydown', e => { if (!e.target.classList.contains('lnum')) return; e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = (+e.target.closest('.lrow')._v).toFixed(2); e.target.blur(); } });   /* typing here must not drive the game */
+$('lookrows').addEventListener('keyup', e => { if (e.target.classList.contains('lnum')) e.stopPropagation(); });
+$('lookrows').addEventListener('focusin', e => { if (e.target.classList.contains('lnum')) e.target.select(); });
+$('lookrows').addEventListener('click', e => { const eye = e.target.closest('.leye'); if (eye) { lookEye(eye.closest('.lrow')); return lookOut(); } if (!e.target.classList.contains('lreset')) return; lookSet(e.target.closest('.lrow'), e.target.closest('.lrow')._def[6]); lookOut(); });
+$('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
 function lookPanel(on) { $('lookpanel').style.display = on ? 'flex' : 'none';
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
 $('dlook').addEventListener('click', () => lookPanel(true));
