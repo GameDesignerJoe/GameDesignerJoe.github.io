@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.101.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.102.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1926,6 +1926,8 @@ const landLights = [], rotors = [];
     b.add(cyl(r, r, L, 6), new THREE.Matrix4().compose(a.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(yv, d.clone().normalize()), V3(1, 1, 1)), flat(c)); };
   const BUILD = {
     hall() { const b = new GB(), col = [], cream = [.9, .87, .78], roof = [.2, .33, .25], glass = [.5, .68, .74]; // the Hall: the one building made for everybody at once. Doors wide enough for a crowd, and nobody in it
+      const HG = !Q.has('oldtrees') && TREE_GLB.hall; if (HG) { glbInto(b, HG, M4(0, 0, 0)); for (let i = 0; i < 7; i++) col.push([-26 + i * 26 / 3, 13.6]); }   // the Blender hall (ASSETS.md #17): cream walls, salmon roofs, the tower and its clock, a porch on seven columns
+      else {
       b.add(box(86, .6, 64), M4(0, .1, 6), flat(C.concrete));                                                    // the forecourt
       b.add(box(52, 13, 24), M4(0, 6.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(-33, 4.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(33, 4.5, -6), flat(cream));
       for (const sx of [-1, 1]) { b.add(box(30, .6, 27), M4(sx * 12.6, 16.6, -6, 1, 1, 1, 0, 0, -sx * .34), flat(roof)); b.add(box(11, .5, 18), M4(sx * (33 + sx * -4.6), 10.4, -6, 1, 1, 1, 0, 0, -sx * .3), flat(roof)); b.add(box(11, .5, 18), M4(sx * (33 + sx * 4.6), 10.4, -6, 1, 1, 1, 0, 0, sx * .3), flat(roof)); }
@@ -1933,6 +1935,7 @@ const landLights = [], rotors = [];
       b.add(box(58, 1, 9), M4(0, 12.6, 10.4), flat(roof)); for (let x = -26; x <= 26; x += 8.66) { b.add(cyl(.75, .85, 12, 10), M4(x, 6, 13.6), flat(C.white)); col.push([x, 13.6]); }   // the porch, on seven columns
       for (let k = 0; k < 4; k++) b.add(box(40 - k * 2, .45, 2), M4(0, .4 + k * .45, 17 - k * 1.6), flat([.78, .76, .7]));                                  // steps
       b.add(box(7, 30, 7), M4(-33, 15, -6), flat(cream)); b.add(new THREE.ConeGeometry(6.4, 9, 4), M4(-33, 34.5, -6, 1, 1, 1, 0, .785, 0), flat(roof)); b.add(cyl(2.4, 2.4, .4, 20), M4(-33, 24, -2.4, 1, 1, 1, Math.PI / 2), flat(C.white)); b.add(box(.3, 2, .2), M4(-33, 24.8, -2.1), flat(C.dark)); b.add(box(1.5, .3, .2), M4(-32.3, 24, -2.1), flat(C.dark));   // a clock tower. The clock says ten to two
+      }
       for (let x = -24; x <= 24; x += 8) for (let z = -14; z <= 2; z += 8) col.push([x, z]); for (const sx of [-1, 1]) for (const z of [-10, -2]) col.push([sx * 33, z]);
       // food trucks round the forecourt, shutters up, each the right height for a person to lean on
       const paint = [[.86, .5, .42], [.46, .68, .76], [.93, .8, .46], [.6, .78, .56], [.8, .6, .8], [.92, .9, .84]];

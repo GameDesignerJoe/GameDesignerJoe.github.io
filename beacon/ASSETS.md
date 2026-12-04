@@ -58,7 +58,7 @@ people is at `humanScale: 2`.
 | # | Asset | What it is | Status |
 |---|---|---|---|
 | 16 | Big wheel | In the key art, at left: cream frame, fat spokes, boxy pastel cabins | ✅ 0.100.0. `wheel.glb` (3,216 tris), built by `tools/blender/wheel.py`: thick cream rims and a cream inner ring, twelve fat spokes a side, a salmon hub on a green axle, cream A-frame legs with green braces; fifteen big boxy cabins (yellow, sage, salmon, peach) with cream roofs and skirts riding on the rim, three missing with just their brackets left; a platform with green steps and a ticket booth. Same size, plan and colliders as the old wheel. `?oldtrees` shows the old one |
-| 17 | The Hall | A stand-in now. In the key art: cream building with a small tower, behind the gate | ⬜ |
+| 17 | The Hall | A stand-in now. In the key art: cream building with a small tower, behind the gate | ✅ 0.102.0. `hall.glb` (1,062 tris), built by `tools/blender/hall.py`: a cream gabled hall with salmon roofs and green ridge caps, a wing either side, a tower over the left wing with a salmon spire, belfry openings and a clock at ten to two; the whole front wall dark glass behind cream mullions, green doors, a round green window in the gable, a porch on seven columns with steps down to the forecourt. Only the building: the food trucks, tables and bunting stay in code (the village kit, #20). Same plan and colliders as the old hall. `?oldtrees` shows the old one |
 | 18 | Bandstand | Beside the Hall | ⬜ |
 | 19 | The garden | Paired hives, twin-stem arches, one big open flower and a bee | ⬜ |
 | 20 | Glen Village kit | Knee-high shops, pizza cars, drone pads, food trucks, one person-height takeout counter. A kit of parts rather than one model | ⬜ |
