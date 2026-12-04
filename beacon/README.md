@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.97.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.98.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1385,3 +1385,16 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - Three sliders in Look > Light & shadow: **Crown round** (0 is the old per-facet look), **Crown one colour**, and
   **Tree shade** (how much sun the shaded side keeps; it was only in tuning.js).
 - Not covered: aspen crowns (their gold reads as bark to the detector) and the in-code fallback trees (`?oldtrees`).
+
+**0.98.0: cast shadows and warm rocks (key-art pass, steps 2 and 3 of 8).**
+- **Cast shadows.** A second ground texture (`CAST`, 2048 across the map, about 2 m a dot) holds where the sun is blocked.
+  Each tree throws the shape of its crown, slid away from the sun and stretched by how low the sun is, with a thin line back
+  to its foot; clubs and masts throw theirs the same way. The ground and the grass read it. It is redrawn only when the sun
+  has moved about three degrees, so there is no shadow map and nothing is drawn twice. Shadows fade under cloud and at dusk.
+- The shadow's colour is measured off the key art: the field's own colour times (.76, .80, 1.57), lighter and more violet
+  than removing the sun would give. In a wood the shadows run together and the floor stays a colour.
+- Not casting yet: rocks, the gate, the Hall and other buildings, landmarks, and MUSE-8 (2 m a dot is too coarse for small
+  things; they need their own ground decals).
+- **Rock warmth.** Grey things in the scatter (rocks, pale bark) take the sun's orange on their lit side; the shaded side
+  keeps the violet shadow tint. Not checked on a rock up close.
+- Sliders in Look > Light & shadow: **Cast shadows**, **Shadow length**, **Rock warmth**.

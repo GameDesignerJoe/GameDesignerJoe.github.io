@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.97.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.98.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -990,15 +990,15 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
-  uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
+  uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1009,9 +1009,9 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm;
   uniform vec2 uWindDir,uWindOff;
-  uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
+  uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
   vec3 pingPaint(vec3 c,vec2 xz){
     if(uPing.w<=0.) return c;
@@ -1083,6 +1083,7 @@ const ATMOS = /* glsl */`
     return mix(c,mix(fcol,uFogSun,s*.7),f);
   }
   vec2 hmapUV(vec2 xz){ return ((xz+uW*.5)/uW*uSeg+.5)/(uSeg+1.); }
+  vec3 castShade(vec2 xz){ return mix(vec3(1.),uCastCol,texture2D(uCast,xz/uW+.5).r*uCastAmt); }   // cast shadows: where a tree, a club or a mast stands between this ground and the sun, the sun's part of the light is taken away
   float canopy(vec2 xz){ float s=texture2D(uShade,hmapUV(xz)).r; return 1.-s*uShadeK*(.5+.5*smoothstep(.3,.7,texture2D(uNoise,(xz+uWindOff*1.5)*.09).r)); }   // dim under trees, with moving chinks of light
   float gust(vec2 xz){ return texture2D(uNoise,(xz-uWindOff*8.)*.006).g; }
 `;
@@ -1191,7 +1192,7 @@ const terrainLod = [];
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*.95,1.-smoothstep(.2,1.7,vWp.y+n1*.8));
         alb=mix(alb,vec3(.9,.93,.97),smoothstep(150.,185.,vWp.y+n1*35.)*(1.-rk*.6));
-        alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz);
+        alb*=mix(1.,.7,uWet)*mix(.4,1.,smoothstep(-3.5,.2,vWp.y))*canopy(vWp.xz)*castShade(vWp.xz);
         if(uBioShow>.5) alb=mix(alb,texture2D(uBioMap,((vWp.xz+uW*.5)/uW*uSeg*.25+.5)/(uSeg*.25+1.)).rgb*(.75+.4*n1),.8);   /* editor: the kinds of country, in flat colours */
         if(uBlock>.5) alb=mix(alb,vec3(1.,.1,.08),.8*step(uClimb,sqrt(max(0.,1.-N.y*N.y))/max(N.y,.001))*(1.-smoothstep(.25,.5,bio.a)));   /* editor: ground too steep for him to climb, in red */
         gl_FragColor=vec4(fog(discoPaint(pingPaint(lit(alb,N,vWp,mix(.2,.55,max(g,.85)*(1.-rk))),vWp.xz),vWp.xz),vWp),1.);
@@ -1313,7 +1314,8 @@ function propMat(o = {}) {
         #endif
         #ifdef VLIT
         float ndlV=mix(vRaw,mix(uTreeShade,1.,smoothstep(uLookSplit-.025,uLookSplit+.025,vRaw)),uLookTwo);
-        vec3 c=goldify(alb)*(vSunL*ndlV+vAmbL*mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndlV))+vDl);   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
+        float stone=1.-smoothstep(.03,.11,max(alb.r,max(alb.g,alb.b))-min(alb.r,min(alb.g,alb.b)));   // grey things: rocks, pale bark
+        vec3 c=goldify(alb)*(vSunL*mix(vec3(1.),vec3(1.3,.9,.6),uRockWarm*stone)*ndlV+vAmbL*mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndlV))+vDl);   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
         #else
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
@@ -1400,6 +1402,7 @@ const rockGeo = (() => { jitter(new THREE.IcosahedronGeometry(1, 1), .45);   // 
   return new GB().add(jitterH(new THREE.IcosahedronGeometry(1, 0), .5), M4(0, 0, 0, 1.15, .62, 1.3),
     v => { const t = v.y * .5 + .5; return [lerp(.42, .68, t), lerp(.39, .62, t), lerp(.40, .60, t)]; }).build(); })();
 
+const CAST = { N: 2048, dir: null, bake: null }; CAST.tex = new THREE.DataTexture(new Uint8Array(CAST.N * CAST.N), CAST.N, CAST.N, THREE.RedFormat, THREE.UnsignedByteType); CAST.tex.magFilter = CAST.tex.minFilter = THREE.LinearFilter; CAST.d = CAST.tex.image.data; U.uCast.value = CAST.tex;
 const cullList = []; let TREES = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
 function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
   const buckets = new Map();
@@ -1462,6 +1465,18 @@ function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split
   MAST_GEO = glbTree('mast', null, [0, 1, 0]);   // used by the mast sites; no sway
   NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
   TREES = leaf.concat(pine);
+  /* ---- cast shadows. A second, finer ground texture (2048 across the map, about 2 m a dot) holds where the sun is blocked. Each tree throws the shape of its crown,
+     slid away from the sun and stretched by how low the sun is, with a thin line back to its foot; clubs and masts throw theirs the same way. It is redrawn only when the sun has
+     moved a few degrees, so it costs nothing per frame beyond one texture read in the ground and grass. No shadow maps, nothing rendered twice. */
+  CAST.bake = sun => { const N = CAST.N, d = CAST.d || (CAST.d = new Uint8Array(N * N)); d.fill(0); const hl = Math.hypot(sun.x, sun.z); if (sun.y < .06 || hl < .01) return CAST.tex.needsUpdate = true;
+    const ux = -sun.x / hl, uz = -sun.z / hl, cot = Math.min(4.2, hl / sun.y) * LOOK.castLen, px = N / W, str = Math.min(3.4, Math.hypot(1, cot));   /* cot: metres of shadow per metre of height; str: how far a round crown stretches along the ground */
+    const blob = (x, z, h, r, k = 235) => { const cx = (x + ux * h * cot + W / 2) * px, cz = (z + uz * h * cot + W / 2) * px, ra = r * str * px, rb = r * px, R = Math.ceil(ra) + 1;
+      for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(N - 1, Math.ceil(cz + R)); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(N - 1, Math.ceil(cx + R)); i++) { const dx = i - cx, dz = j - cz, a = (dx * ux + dz * uz) / ra, b = (-dx * uz + dz * ux) / rb, e = a * a + b * b; if (e < 1.25) { const v = k * Math.min(1, (1.25 - e) * 2.4), q = j * N + i; if (v > d[q]) d[q] = v; } } };
+    const stem = (x, z, h, r) => { const n = Math.max(2, Math.ceil(h * cot * px / .7)); for (let i = 1; i <= n; i++) blob(x, z, h * i / n, r, 200); };
+    for (const t of TREES) { const hc = 7.2 * t.sy, rc = 3.5 * t.sx; blob(t.x, t.z, hc, rc); blob(t.x, t.z, hc * .72, rc * .8); stem(t.x, t.z, hc * .6, .55); }
+    for (const w of POSTERS) { const c = Math.cos(w.rot), s = Math.sin(w.rot), k = w.sc || 1; for (const [lx, lz] of [[-2.7, -2.5], [2.7, -2.5], [-2.7, -7.3], [2.7, -7.3]]) for (const h of [1.2, 2.6, 4.2]) blob(w.x + (lx * c + lz * s) * k, w.z + (-lx * s + lz * c) * k, h * k, 3.4 * k); }
+    for (const m of sites) stem(m.x, m.z, 24, 1.1);
+    CAST.tex.needsUpdate = true; };
   // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim ----
   { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
       for (let j = Math.max(0, cj - R); j <= Math.min(SEG, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(SEG, ci + R); i++) { const d2 = (-W / 2 + i * CELL - t.x) ** 2 + (-W / 2 + j * CELL - t.z) ** 2; sh[j * N1 + i] += .8 * Math.exp(-d2 / (2 * s2)); } }
@@ -1555,7 +1570,7 @@ function grassLayer(count, flower, far) {
         vec3 V=normalize(wp-cameraPosition);
         c+=alb*uSunCol*pow(max(dot(V,uSunDir),0.),3.)*y*.35*cloudShade(xz);      // light through the blades, kept gentle
         c+=uSunCol*vec3(1.,.95,.7)*smoothstep(.6,1.,g)*y*y*.07*uWindStr;          // sheen on the gust front
-        c*=goldify(texture2D(uBio,hmapUV(xz)).rgb)*2.*canopy(xz);   // the biome tint lands after lit(), so it needs the gold treatment too or the grass stays bright green
+        c*=goldify(texture2D(uBio,hmapUV(xz)).rgb)*2.*canopy(xz)*castShade(xz);   // the biome tint lands after lit(), so it needs the gold treatment too or the grass stays bright green
         c=discoPaint(pingPaint(c,xz),xz);
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
@@ -2499,6 +2514,9 @@ function updateSky(dt) {
   const moonI = night * .5;
   if (el > -.03) { U.uSunDir.value.copy(sun); U.uSunCol.value.copy(sunC).multiplyScalar(1 - oc * .86); }
   else { U.uSunDir.value.copy(skyU.uMoonDir.value); U.uSunCol.value.set(.20, .28, .45).multiplyScalar(moonI * (1 - oc * .8)); }
+  /* cast shadows follow the sun: redrawn when it has moved about three degrees; they fade out under cloud and as the sun goes down. What a shadow leaves is the sky's light with the shadow tint on it */
+  if (CAST.bake && el > .03 && (!CAST.dir || CAST.dir.dot(sun) < .9986)) { CAST.dir = sun.clone(); CAST.bake(sun); }
+  U.uCastAmt.value = LOOK.cast * smooth(.02, .12, el) * (1 - oc * .9); U.uCastCol.value.set(.74, .79, 1.45);   /* measured off the key art: its cast shadow on the field is the field's own colour x (.76, .80, 1.57), lighter and far more violet than taking the sun away would give. In a wood the shadows run together and the floor stays a colour, not a hole */
   U.uAmbSky.value.copy(ambS).multiplyScalar(1 + oc * .18); U.uAmbGnd.value.copy(ambG).multiplyScalar(1 + oc * .1);
   U.uZenith.value.copy(zen); U.uFogCol.value.copy(hor);
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
@@ -2683,6 +2701,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Crown round', 0, 1, .02, () => LOOK.crownRound, v => { LOOK.crownRound = v; U.uCrownRound.value = v; }],
   ['Crown one colour', 0, 1, .02, () => LOOK.crownFlat, v => { LOOK.crownFlat = v; U.uCrownFlat.value = v; }],
   ['Tree shade', 0, 1, .02, () => U.uTreeShade.value, v => { U.uTreeShade.value = v; }],
+  ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
+  ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
+  ['Shadow length', .3, 2, .02, () => LOOK.castLen, v => { LOOK.castLen = v; CAST.dir = null; }],
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
   ['COLOR BALANCE'],
   ['Exposure', .6, 1.5, .01, () => LOOK.exposure, v => { LOOK.exposure = v; }],
@@ -2714,7 +2735,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -4063,7 +4084,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
