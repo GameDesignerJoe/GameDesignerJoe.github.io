@@ -48,16 +48,16 @@ export default {
   ],
   // drone
   runUp: 4,                              // seconds of holding full push before he reaches top speed. He starts at `speed` and builds to speed x run
-  speed: 11.57, run: 1.5, accel: 2.6,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 17 m/s)
+  speed: 10.1, run: 1.24, accel: 3.5,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 12.5 m/s). Joe's 4 Dec movement tune
                                          // on a phone AND on a keyboard: a stick pushed all the way, or any held key, is a run. A gentle push is a walk. No sprint button
   // how he leans and sways. These, with speed, the camera and the tumble, are live sliders: Debug > Movement
-  bank: .6,                              // how far he tips into a sideways move (.6 is about 35 degrees at full sideways speed; the old lean was .32; 0 = upright)
+  bank: .93,                             // how far he tips into a sideways move (.93 is about 53 degrees at full sideways speed; the old lean was .32; 0 = upright)
   bankYaw: .3,                           // how far his nose comes round into it at the same time (0 = he only tips)
   bankSnap: 10,                          // how quickly the tip arrives and leaves (higher is snappier; the old one was about 6)
   bankLead: .5,                          // how much of the tip follows the stick itself rather than his actual sideways speed: higher shows a tap sooner
   juke: 7,                               // how quickly he picks up and drops sideways speed. accel (2.6) is forwards and back; set this to 2.6 for the old drift
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
-  hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
+  hover: 1.55, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
   gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
   halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
@@ -66,7 +66,7 @@ export default {
   camDist: 6.4, camUp: 1.5, fov: 62,
   zoomIn: .3,                      // mouse wheel or a two-finger pinch on the look side brings the camera in on MUSE-8: this is how close, as a share of camDist (.3 = about 2 m)
   fovTall: 54,                     // phone held upright: how many degrees you see from side to side (the lens widens top to bottom to make room)
-  camFollow: 1.4,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). 1.4 is a quarter turn in a little over a second
+  camFollow: 2.25,                 // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). 1.4 is a quarter turn in a little over a second
   camFollowWait: .4,               // seconds after you last moved the camera yourself before it starts doing that
   camLevel: .35,                   // how fast it drifts back to looking level while you travel (0 = never)
   mouseSens: .0022, stickLook: [2.4, 1.5],
@@ -75,7 +75,7 @@ export default {
   // getting around
   treeShade: .4,            // how much sun the shadow side of a tree or rock keeps (0: flat shadow, each shaded facet a dark hole; 1: no shadow side at all)
   stickerSize: .24,         // how big a sticker is on MUSE-8, in metres (he is 1 m across)
-  tumbleSlope: .5,          // how steep a way down has to be before he tumbles down it (drop over run; .5 is about 27 degrees). A sheer drop always does
+  tumbleSlope: .3,          // how steep a way down has to be before he tumbles down it (drop over run; .3 is about 17 degrees, .5 about 27). A sheer drop always does
   tumbleSpin: 7,            // how fast he goes head over heels (radians a second at a middling speed; 6.28 is one whole turn)
   weeGap: 7,                // seconds before he will shout "Wee!" again
   maxClimb: .78,            // steepest ground he can go up (rise over run: .78 is about 38 degrees; it was .6, about 31). Anything steeper, he has to find another way
