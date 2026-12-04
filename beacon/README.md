@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.105.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.106.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1423,5 +1423,14 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - **Fly camera.** Q and E lower and raise it; R spawns him where the camera is (the on-screen button still does too).
 - **Look panel eye.** Off now means "no effect" (0, or 1 for sliders that multiply), not the shipped value, so it is a real
   A/B. The slider and its number stay where they were.
-- **Not fixed: the dark oval on the knoll in the fly camera.** It is the patch of fine grass blades that follows the camera,
-  seen from high above; it is not one of the new cast shadows. To look at next.
+- (The dark oval on the knoll was misread here as a fly-camera artefact. It was the hill's own shaded side; fixed in the next entry.)
+
+**0.106.0: the dark oval behind the hill, and shadows for small things.**
+- **The dark oval** was the side of the knoll that faces away from the sun. The ground used the same hard rule as buildings
+  (in light or in shadow, nothing between), so the whole lee slope dropped to near black with a knife edge. The ground and the
+  grass now keep most of their sun on a shaded slope (`hillShade`, .3; slider **Hill shade**; 1 is the old cut).
+- **MUSE-8 has a shadow.** An oval on the ground under him, slid away from the sun by how high he is hovering, worked out
+  exactly in the ground and grass shaders (no texture: he is a metre across).
+- **More things cast:** rocks (a soft smudge, as fine as the 2 m shadow texture allows), the gate's posts and beam, the
+  video houses, and the big landmarks as rough round shapes. The Hall, clubs' exact outlines and the town are still rough or missing.
+- The fly camera's key is Shift+D (it always was; it is in Debug too).
