@@ -121,6 +121,7 @@
     text-shadow:0 1px 4px rgba(0,0,0,.7);text-transform:uppercase}
   #end h1{font-weight:400;letter-spacing:.4em;margin:0;font-size:clamp(16px,3.6vw,30px)}
   #end p{letter-spacing:.2em;font-size:11px;opacity:.85;margin:10px 0 14px}
+  #dbgquit{display:none;position:fixed;z-index:60;right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;background:rgba(10,16,20,.25);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer} #dbgquit em{font-style:normal;color:#ffb454} body.touch #dbgquit em{display:none}   /* only while an ending started from Debug is playing */
   #end{overflow:hidden;background:linear-gradient(rgba(6,10,14,.55),rgba(6,10,14,.8))!important}
   #credits{position:absolute;left:0;right:0;top:100%;text-align:center;line-height:1.9;letter-spacing:.22em;font-size:clamp(11px,1.7vw,15px)}
   #credits.roll{animation:roll 30s linear forwards}
@@ -281,6 +282,7 @@
   <div id="updveil">a newer version is ready &middot; tap to update</div>
   <div id="newgame">new game</div>
 </div>
+<div id="dbgquit"><em>[Esc]</em> back to the game</div>
 <div id="end">
   <div id="credits"></div>
   <div id="endpanel">
@@ -383,7 +385,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.133.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.134.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3189,7 +3191,13 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
-hold($('doutro'), () => { pause(false); stopPlay(); startOutro(); });
+hold($('doutro'), () => { pause(false); stopPlay(); S.dbgEnd = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch }; startOutro(); if (S.cine) $('dbgquit').style.display = 'block'; else S.dbgEnd = null; });
+/* the ending played from Debug can be left: Esc, or the button top right, at any point in the scene or the credits, puts him back where he was with nothing changed. The real ending still only offers New game */
+function dbgEndQuit() { const d = S.dbgEnd; if (!d) return; if (S.cine && S.cine.kind === 'outro') endOutro(); S.dbgEnd = null; $('dbgquit').style.display = 'none';
+  S.over = null; ended = false; document.body.classList.remove('over', 'cine'); const e = $('end'), C = $('credits'); e.style.display = 'none'; e.style.opacity = 0; C.classList.remove('roll'); C.style.display = ''; $('endpanel').classList.remove('on');
+  stopPlay(); if (A.el) A.el.loop = false; ship.visible = beam.visible = false; drone.visible = true; refreshDrone(); S.pos.copy(d.pos); S.yaw = d.yaw; S.pitch = d.pitch; S.vel.set(0, 0, 0); lockMouse(); }
+addEventListener('keydown', e => { if (S.dbgEnd && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); dbgEndQuit(); } }, true);
+for (const t of ['click', 'touchend']) $('dbgquit').addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); dbgEndQuit(); });
 // ---- update: a copy saved to the phone's Home Screen keeps showing its old page. This fetches the newest files past the cache and reloads onto them. ----
 let latest = null;
 const fresh = url => fetch(url, { cache: 'reload' });   // 'reload' = skip the cache AND replace what's stored there
