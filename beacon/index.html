@@ -383,7 +383,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.130.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.131.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2686,7 +2686,8 @@ function tuneStatic() { const c = A.ctx, n = A.static; if (!c || !n) return; con
 const ramp = (p, v, tc = .4) => p && A.ctx && p.setTargetAtTime(v, A.ctx.currentTime, tc);
 const songUrl = song => 'songs/' + encodeURIComponent(song.f);
 function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.el.src = songUrl(song); A.el.loop = true; A.el.play().catch(() => {}); }
-function startPlay(site, mid) { S.playing = site; S.playT = S.time; if (!A.el) return; const fresh = A.song !== site.song; if (fresh) { A.song = site.song; A.el.src = songUrl(site.song); A.wait = true; }
+function startPlay(site, mid) { if (pipEl.style.display && pipEl.style.display !== 'none') { A.vidHeld = null; closePip(); }   /* choosing a song while a video is up closes the video */
+  S.playing = site; S.playT = S.time; if (!A.el) return; const fresh = A.song !== site.song; if (fresh) { A.song = site.song; A.el.src = songUrl(site.song); A.wait = true; }
   A.el.loop = false; if (mid) { const el = A.el, song = site.song, frac = .12 + Math.random() * .5, seek = () => { if (A.song !== song) return; const d = el.duration; if (d > 40) try { el.currentTime = d * frac; } catch (e) {} };   /* tuned in part way through: somewhere between an eighth and five eighths of the way in, as a real station would be. It has to wait until the song's length is known */
     if (fresh || el.readyState < 1) el.addEventListener('loadedmetadata', seek, { once: true }); else seek(); } else try { A.el.currentTime = 0; } catch (e) {}
   A.el.play().catch(() => {}); if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else A.el.volume = 1; }
@@ -2824,6 +2825,8 @@ function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started 
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
 const pipEl = $('pip'), pv = $('pv');
 const duck = on => { if (A.out) ramp(A.out.gain, on ? .3 : .9, .4); };   // everything else goes quiet under a video
+/* and the song stops for it: a video and a song never play over each other. The song is held where it was and carries on when the video is closed */
+const songHold = on => { const el = A.el; if (!el) return; if (on) { if (S.playing && !el.paused) { A.vidHeld = S.playing; el.pause(); } } else if (A.vidHeld) { const h = A.vidHeld; A.vidHeld = null; if (S.playing === h) el.play().catch(() => {}); } };
 // YouTube videos play in YouTube's own player, loaded the first time it is needed. A video kept as a file in the repo (v.src) still works too.
 const YTP = { ready: null, player: null, want: null };
 function ytLoad() { if (YTP.ready) return YTP.ready; YTP.ready = new Promise((res, rej) => { if (window.YT && window.YT.Player) return res();
@@ -2833,17 +2836,18 @@ function ytPlay(v) { YTP.want = v.yt; $('ptap').style.display = 'none';
   ytLoad().then(() => { if (YTP.want !== v.yt) return;
     if (YTP.player && YTP.player.loadVideoById) { YTP.player.loadVideoById(v.yt); return; }
     YTP.player = new YT.Player('pytp', { videoId: v.yt, width: '100%', height: '100%', playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 },
-      events: { onReady: e => { try { e.target.playVideo(); } catch (x) {} }, onStateChange: e => { if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
+      events: { onReady: e => { try { YTP.want ? e.target.playVideo() : e.target.stopVideo(); } catch (x) {} },   /* closed while it was still loading: it must not start up unseen */
+        onStateChange: e => { if (!YTP.want && (e.data === 1 || e.data === 3)) { try { e.target.stopVideo(); } catch (x) {} return; } if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
         onError: () => { $('pcap').textContent = 'YouTube would not play this one'; } } }); })
     .catch(() => { $('pcap').textContent = 'Can’t reach YouTube right now'; }); }
 function openPip(v) { if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
-  $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = pipEl.classList.contains('big') ? 'flex' : 'block'; $('pin').style.display = 'none';
+  $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = pipEl.classList.contains('big') ? 'flex' : 'block'; $('pin').style.display = 'none'; songHold(true);
   if (v.yt) { pv.pause(); ytPlay(v); return; }
   if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
 const pipPause = on => { try { if (pipEl.classList.contains('yt')) { if (YTP.player && YTP.player.pauseVideo) on ? YTP.player.pauseVideo() : YTP.player.playVideo(); } else on ? pv.pause() : pv.play().catch(() => {}); } catch (e) {} };
 const pipPlaying = () => { try { return pipEl.classList.contains('yt') ? !!(YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === 1) : !pv.paused; } catch (e) { return false; } };
-function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); refreshPin(); }
+function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); songHold(false); refreshPin(); }
 const pipBig = () => { const big = pipEl.classList.toggle('big'); pipEl.style.display = big ? 'flex' : 'block'; };   // full screen and back. YouTube's player keeps its own taps, so there is a button for it as well
 hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
 hold(pv, () => { pipBig(); if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });
@@ -2923,7 +2927,7 @@ const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.t
 function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on;   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
-  else { toggleMediaOff(); if (A.el) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
+  else { toggleMediaOff(); if (A.el && !A.vidHeld) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
@@ -4605,7 +4609,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
