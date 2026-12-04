@@ -295,6 +295,8 @@
   /* the look panel: live art-direction sliders over the running game (Debug > Look). It never pauses; the mouse is freed while it is up */
   #lookpanel{display:none;position:fixed;right:14px;top:56px;z-index:40;flex-direction:column;gap:7px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.35);border-radius:10px;padding:12px 14px;font-size:11px;letter-spacing:.06em;color:#e8e2d0;width:280px;max-height:calc(100dvh - 70px);box-sizing:border-box}
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
+  #looktip{display:none;position:fixed;z-index:41;right:302px;width:230px;box-sizing:border-box;padding:9px 11px;background:rgba(10,12,16,.92);border:1px solid rgba(244,226,170,.35);border-radius:2px;color:#e8e2d0;font-size:11px;line-height:1.5;letter-spacing:.03em;text-transform:none;pointer-events:none}   /* what a tuning slider does: beside the panel, level with the row under the pointer */
+  #looktip b{display:block;margin-bottom:3px;font-weight:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f4e2aa}
   #lookpanel>*{flex:none} #lookpanel #lookout{max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
   #lookpanel #lookrows{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding-right:2px} #lookpanel #lookrows::-webkit-scrollbar{display:none} #lookpanel #lookrows>*{flex:none}   /* the sliders scroll (no bar); the title, the read-out and the buttons stay put */
   #lookpanel .lbox{display:flex;flex-direction:column;gap:6px} #lookpanel [hidden]{display:none!important}
@@ -313,6 +315,7 @@
   #lookpanel .lbtns u{flex:1;cursor:pointer;text-decoration:none;text-align:center;padding:6px 0;border-radius:999px;border:1px solid rgba(244,226,170,.4)}
   #lookpanel .lbtns u.gold{background:#f4e2aa;color:#1c1812;border-color:#f4e2aa;font-weight:600}
 </style>
+<div id="looktip"></div>
 <div id="lookpanel">
   <b>LOOK TUNING</b>
   <div id="lookrows"></div>
@@ -367,7 +370,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.123.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.124.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2857,6 +2860,80 @@ function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').
 // ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
 const LOOKP = { depth: 1, violet: 1 };
 function lookShadow() { const t = LOOK.shadowTint; U.uLookShadow.value.set(...t.map(c => (1 + (c - 1) * LOOKP.violet) * LOOKP.depth)); }
+/* one plain sentence per slider, shown beside the panel when the pointer is over that row (or its name is tapped on a phone) */
+const LOOK_TIPS = {
+  'Shadow amount': 'Where the line between light and shadow falls. Higher puts more of every surface in shadow.',
+  'Shadow depth': 'How dark the shadow side is. Lower is deeper, higher is lighter.',
+  'Shadow tint': 'How violet shadows are. 0 is plain darker, 1 is strongly purple-blue.',
+  'Crown round': 'Lights each tree crown as one round shape with a lit side and a shaded side. 0 is the old look, a light per leaf-lump.',
+  'Crown one colour': 'Pulls all the greens in one crown toward a single colour, so a tree reads as two tones.',
+  'Tree shade': 'How much light the shaded side of a tree keeps. 0 is darkest.',
+  'Hill shade': 'How dark the side of a hill facing away from the sun goes. 0 is none, 1 is a hard dark cut.',
+  'Cast shadows': 'How dark the shadows thrown on the ground by trees, rocks and buildings are. 0 removes them.',
+  'Rock warmth': 'How much of the sun\'s orange rocks and pale bark pick up on their lit side.',
+  'Built shade': 'How much sun the shaded faces of built things keep (landmarks, clubs, masts, houses). 0 is the old near-navy.',
+  'Built edge': 'How wide the line between lit and shaded is on built things. 0 is a knife edge.',
+  'Weathering': 'The blotchy stain painted over built things. 0 is clean paint, 1 is the old dirty look.',
+  'MUSE-8 painted': 'Lights MUSE-8 in two flat tones with no gloss, like the rest of the picture. 0 is a smooth shiny ball.',
+  'MUSE-8 wear': 'How strong the scuffs and wear on MUSE-8\'s hull are.',
+  'Rock level light': 'Lights rocks in level bands (top in sun, sides in shade) instead of a light per triangle.',
+  'Shadow length': 'How long cast shadows are. 1 is true to where the sun sits.',
+  'World gold': 'Pushes every green toward a muted olive-gold, like a sun-faded poster.',
+  'Exposure': 'Overall brightness of everything, sky included.',
+  'Saturation': 'How vivid every colour is. Lower is washed out.',
+  'Sun warmth': 'The colour of sunlight. Up is more orange, down is cooler.',
+  'Sky pink': 'The top of the sky. 0 is violet, 1 is pink-mauve like the key art.',
+  'Horizon shift': 'The horizon, fog and far mountains. Up pushes orange, down pushes pink.',
+  'Ambient warmth': 'The colour of the light that reaches shadows. Up is warmer, down is cooler.',
+  'World light': 'Brightness of the ground, trees and buildings only. The sky, fog and clouds are left alone.',
+  'Green warmth': 'Greens take on the sun: redder and less acid, toward the key art\'s field.',
+  'Sky softness': 'Takes the candy out of the sky and haze without touching the land.',
+  'Peach height': 'How far up the sky the warm horizon colour climbs before it turns purple.',
+  'Cloud peach': 'How much of the horizon\'s colour the clouds soak up.',
+  'Cloud shade': 'How far a cloud\'s body drops from its cream top toward salmon. 0 is all cream.',
+  'Fog density': 'How thick the distance haze is.',
+  'Fog height': 'How high the haze climbs up hills and mountains.',
+  'Cloud size': 'How big the painted clouds are.',
+  'Cloud low': 'How far every other cloud is brought down toward the horizon.',
+  'Far silhouette': 'Far trees lose their lit and shaded sides and become one flat shape.',
+  'Poster band': 'How completely the far distance fades into the horizon colour.',
+  'Haze over peaks': 'At 1 the haze ignores height, so far mountain tops fade out too.',
+  'Blade reach': 'How far from the camera grass blades are drawn before flat painted ground takes over.',
+  'Blade density': 'How many blades are drawn. Costs frame rate as it goes up.',
+  'Blade blend': 'How softly the blades fade out where they hand over to flat ground.',
+  'Blade contrast': 'How much each blade differs from its neighbours. 0 washes them into one tone.',
+  'Grass match': 'Paints the blades the ground\'s own colour and shrinks them with distance, so field and blades read as one wash.',
+  'Ground detail': 'Patchiness of the ground colour. Lower is flatter, more like paint.',
+  'Near dark': 'A darker ring of meadow right around the camera. Negative brightens it instead.',
+  'Far flat': 'The far field flattens into one lighter olive-gold.',
+  'Flower amount': 'How many meadow flowers there are.',
+  'Flower palette': 'Pulls the flower colours toward orange and gold.',
+  'Soften': 'Blurs every edge a touch across the whole screen. Any Finish slider above 0 adds a full-screen step that costs frame rate.',
+  'Lift darks': 'No pure black: the darkest tones are raised. Adds the full-screen step.',
+  'Cap whites': 'No pure white: the brightest tones are held down. Adds the full-screen step.',
+  'Speed': 'His speed at an easy push, in metres a second.',
+  'Run boost': 'What a full, held push multiplies his speed by. Top speed is Speed times this.',
+  'Run-up time': 'Seconds of holding a full push before he reaches top speed.',
+  'Pick-up': 'How quickly he gains and loses speed forwards and back. Low is floaty, high is instant.',
+  'Juke': 'The same for side to side. Higher makes a tap left or right snappier.',
+  'Bank': 'How far he tips into a sideways move. 0 keeps him upright.',
+  'Bank nose turn': 'How far his nose swings into a sideways move while he tips.',
+  'Bank snap': 'How quickly the tip arrives and leaves.',
+  'Bank on the tap': 'How much the tip follows the stick itself rather than his real sideways speed. Higher shows a tap sooner.',
+  'Camera swing': 'How fast the camera comes round behind him when you steer without touching the look controls. 0 never.',
+  'Swing wait': 'Seconds after you last moved the camera yourself before it starts swinging on its own.',
+  'Camera level': 'How fast the camera drifts back to level while he travels. 0 never.',
+  'Mouse turn': 'How far the view turns for a given mouse movement.',
+  'Stick turn': 'How fast the view turns on a phone\'s look stick.',
+  'Camera distance': 'How far behind him the camera sits, in metres.',
+  'Camera height': 'How far above him the camera sits, in metres.',
+  'Zoom closest': 'How close the wheel or a pinch brings the camera, as a share of Camera distance.',
+  'Hover height': 'How high off the ground he floats, in metres.',
+  'Hop': 'How high Space lifts him.',
+  'Tumble slope': 'How steep a way down has to be before he rolls. Lower makes him tumble on gentler slopes.',
+  'Tumble spin': 'How fast he goes head over heels. 6.3 is one full turn a second.',
+  'Wee gap': 'Seconds before he will shout "Wee!" again.',
+};
 const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; rows are [name, min, max, step, get, set] (+ [6], the reset value, captured below)
   ['LIGHT & SHADOW'],
   ['Shadow amount', .3, .72, .01, () => LOOK.split, v => { LOOK.split = v; U.uLookSplit.value = v; }],
@@ -2951,7 +3028,7 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
     h.dataset.mode = box.dataset.mode = mv ? 'move' : 'look'; $('lookrows').append(h, box); continue; }
   def.move = mv;
   def[6] = +def[4]();   // what tuning.js shipped with: what this row's reset returns to
-  const row = document.createElement('div'); row.className = 'lrow'; row._def = def;
+  const row = document.createElement('div'); row.className = 'lrow'; row._def = def; row.dataset.tip = LOOK_TIPS[def[0]] || '';
   row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[6]}"><input class="lnum" type="text" inputmode="decimal" value="${def[6].toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off (no effect) and on again; its setting is kept"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = def[6];
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
@@ -2982,9 +3059,14 @@ $('lookrows').addEventListener('keydown', e => { if (!e.target.classList.contain
 $('lookrows').addEventListener('keyup', e => { if (e.target.classList.contains('lnum')) e.stopPropagation(); });
 $('lookrows').addEventListener('focusin', e => { if (e.target.classList.contains('lnum')) e.target.select(); });
 $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.leye'); if (eye) { lookEye(eye.closest('.lrow')); return lookOut(); } if (!e.target.classList.contains('lreset')) return; lookSet(e.target.closest('.lrow'), e.target.closest('.lrow')._def[6]); lookOut(); });
+{ const tip = $('looktip'), show = row => { if (!row || !row.dataset.tip) { tip.style.display = 'none'; tip._row = null; return; } if (tip._row === row) return; tip._row = row; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = row._def[0]; tip.append(b, row.dataset.tip); tip.style.display = 'block';
+    if (innerWidth < 620) { tip.style.right = '14px'; tip.style.width = '280px'; tip.style.top = Math.max(6, $('lookpanel').getBoundingClientRect().top - tip.offsetHeight - 6) + 'px'; }   /* no room beside the panel on a phone: it sits above it */
+    else { tip.style.right = '302px'; tip.style.width = '230px'; tip.style.top = clamp(row.getBoundingClientRect().top - 8, 6, innerHeight - tip.offsetHeight - 6) + 'px'; } };
+  $('lookrows').addEventListener('mouseover', e => show(e.target.closest('.lrow'))); $('lookpanel').addEventListener('mouseleave', () => show(null)); $('lookrows').addEventListener('scroll', () => show(null));
+  $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
 $('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (!!row._def.move !== (LOOKMODE === 'move')) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
 function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : 'LOOK TUNING'; for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
-  $('lookpanel').style.display = on ? 'flex' : 'none';
+  $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
 $('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
