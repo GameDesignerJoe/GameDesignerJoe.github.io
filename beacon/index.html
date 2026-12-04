@@ -383,7 +383,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.131.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.132.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3481,20 +3481,31 @@ const wornFit = new Map(), wornRay = new THREE.Raycaster(), wornO = new THREE.Ve
 function wornSurf(dir) { const model = [droneMuse, droneClassic, dronePoster].find(m => m && m.visible); if (!model) return null;
   wornO.copy(dir).multiplyScalar(1.4); drone.localToWorld(wornO); drone.localToWorld(wornC.set(0, 0, 0)); wornD.copy(wornC).sub(wornO).normalize(); wornRay.set(wornO, wornD); wornRay.far = wornO.distanceTo(wornC);
   const h = wornRay.intersectObject(model, true).find(q => { for (let o = q.object; o; o = o.parent) if (!o.visible) return false; return true; }); return h ? drone.worldToLocal(h.point.clone()).length() : null; }
-/* A sticker is laid ON him: its patch is measured against the shell at a grid of spots and sits just proud of the highest thing under it, following the surface down by no more than
-   a sticker's give (1.4 cm). So it bridges a seam, rides up over the belt or a panel edge, and is never left under the shell (it used to be one ball-shaped patch at the height of the spot you tapped,
-   which buried it wherever the shell beside that spot stood higher, or entirely if the tap went down a seam) */
-function wornPatch(w) { const P = new THREE.Vector3(...w.p), r0 = P.length(), n = P.clone().normalize(), up = Math.abs(n.y) > .95 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0), a = new THREE.Vector3().crossVectors(up, n).normalize(), b = new THREE.Vector3().crossVectors(n, a);
-  const ca = Math.cos(w.a || 0), sa = Math.sin(w.a || 0), A = a.clone().multiplyScalar(ca).addScaledVector(b, sa), Bv = b.clone().multiplyScalar(ca).addScaledVector(a, -sa), N = 11, G = 5, S2 = CONFIG.stickerSize, pos = [], uv = [], idx = [];
-  const dirAt = (u, v) => n.clone().multiplyScalar(r0).addScaledVector(A, (u - .5) * S2).addScaledVector(Bv, (v - .5) * S2).normalize();
-  const model = [droneMuse, droneClassic, dronePoster].find(m => m && m.visible), key = [w.id, w.p, w.a, model ? model.uuid : '', S2].join('|'); let R = wornFit.get(key);   /* measured once per sticker, spot and body: laying one more sticker does not measure the rest again */
-  if (!R) { R = []; let top = 0; drone.updateMatrixWorld(true); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const h = wornSurf(dirAt(i / (G - 1), j / (G - 1))); R.push(h); if (h != null) top = Math.max(top, h); }
-    if (!top) top = r0; for (let k = 0; k < R.length; k++) R[k] = Math.max(R[k] ?? 0, top - .014); if (model) wornFit.set(key, R); }
-  const rAt = (u, v) => { const x = u * (G - 1), y = v * (G - 1), i = Math.min(G - 2, x | 0), j = Math.min(G - 2, y | 0), fx = x - i, fy = y - j, q = (ii, jj) => R[jj * G + ii]; return lerp(lerp(q(i, j), q(i + 1, j), fx), lerp(q(i, j + 1), q(i + 1, j + 1), fx), fy) + .006; };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / (N - 1), v = j / (N - 1), q = dirAt(u, v).multiplyScalar(rAt(u, v)); pos.push(q.x, q.y, q.z); uv.push(u, v); }
+/* A sticker is laid ON him like a decal. Its patch is measured against the shell at every one of its 13 x 13 corners (a ray each), then each corner takes the highest reading among itself and its
+   neighbours. That one step does three jobs: a raised edge between two corners (the lens rim, the belt) is covered rather than poking through, an open seam is bridged rather than followed down,
+   and the sticker lifts a little early before a step up, as a real one tents. Measuring takes a moment (169 rays), so it is done once per sticker and spot and kept; stickers from a save are
+   measured a few at a time after loading and sit on a plain ball-shaped patch until their turn. */
+const WN = 13;
+function wornDirs(w) { const P = new THREE.Vector3(...w.p), r0 = P.length(), n = P.clone().normalize(), up = Math.abs(n.y) > .95 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0), a = new THREE.Vector3().crossVectors(up, n).normalize(), b = new THREE.Vector3().crossVectors(n, a);
+  const ca = Math.cos(w.a || 0), sa = Math.sin(w.a || 0), A = a.clone().multiplyScalar(ca).addScaledVector(b, sa), Bv = b.clone().multiplyScalar(ca).addScaledVector(a, -sa), S2 = CONFIG.stickerSize;
+  return { r0, dirAt: (u, v) => n.clone().multiplyScalar(r0).addScaledVector(A, (u - .5) * S2).addScaledVector(Bv, (v - .5) * S2).normalize() }; }
+const wornKey = w => { const model = [droneMuse, droneClassic, dronePoster].find(m => m && m.visible); return model ? [w.id, w.p, w.a, model.uuid, CONFIG.stickerSize].join('|') : null; };
+function wornMeasure(w) { const key = wornKey(w); if (!key) return null; let F = wornFit.get(key); if (F) return F; const { r0, dirAt } = wornDirs(w), N = WN, R = new Float32Array(N * N); drone.updateMatrixWorld(true);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) R[j * N + i] = wornSurf(dirAt(i / (N - 1), j / (N - 1))) ?? -1;
+  const nb = (src, i, j, f) => { let m = f(src[j * N + i]); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const x = i + di, y = j + dj; if (x >= 0 && y >= 0 && x < N && y < N) m = Math.max(m, f(src[y * N + x])); } return m; };
+  const D = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const m = nb(R, i, j, v => v); D[j * N + i] = m > 0 ? m : r0; }
+  F = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let sum = 0, c = 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const x = i + di, y = j + dj; if (x >= 0 && y >= 0 && x < N && y < N) { sum += D[y * N + x]; c++; } }
+    F[j * N + i] = Math.max(D[j * N + i] - .004, sum / c) + .006; }   /* eased a touch so it is not stepped like a staircase, but never back below what it has to clear */
+  wornFit.set(key, F); return F; }
+const wornTodo = []; let wornTimer = 0;
+function wornPatch(w) { const { r0, dirAt } = wornDirs(w), N = WN, key = wornKey(w), F = key && wornFit.get(key), pos = [], uv = [], idx = [];
+  if (!F && key && !wornTodo.includes(w)) wornTodo.push(w);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / (N - 1), v = j / (N - 1), q = dirAt(u, v).multiplyScalar(F ? F[j * N + i] : r0 + .007); pos.push(q.x, q.y, q.z); uv.push(u, v); }
   for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const k = j * N + i; idx.push(k, k + 1, k + N, k + 1, k + N + 1, k + N); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, stickerMat(w.id)); m.userData.worn = w; return m; }
-function wornBuild() { for (const m of [...wornGrp.children]) { wornGrp.remove(m); m.geometry.dispose(); } for (const w of SAVE.worn) if (STK_BY[w.id]) wornGrp.add(wornPatch(w)); }
+function wornBuild() { for (const m of [...wornGrp.children]) { wornGrp.remove(m); m.geometry.dispose(); } for (const w of SAVE.worn) if (STK_BY[w.id]) wornGrp.add(wornPatch(w));
+  if (wornTodo.length && !wornTimer) wornTimer = setTimeout(function step() { wornTimer = 0; const t0 = performance.now(); let did = false; while (wornTodo.length && performance.now() - t0 < 14) { const w = wornTodo.shift(); if (SAVE.worn.includes(w) && wornMeasure(w)) did = true; }
+    if (did || wornTodo.length) wornBuild(); }, 120); }
 wornBuild();
 /* the turntable: the real MUSE-8, drawn by the game itself from a camera that goes round him, and copied into the little picture in the Media window */
 const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, zoom: 1, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
@@ -3508,7 +3519,7 @@ function stkPick(e, list) { const cv = $('stkview'), r = cv.getBoundingClientRec
   STKV.ray.setFromCamera(new THREE.Vector2(asp >= 1 ? nx / asp : nx, asp >= 1 ? ny : ny * asp), STKV.cam); return STKV.ray.intersectObjects(list, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return true; }); }
 function stkTap(e) { if (STKV.mode === 'remove') { const h = stkPick(e, wornGrp.children); if (!h) return; SAVE.worn = SAVE.worn.filter(w => w !== h.object.userData.worn); persist(); wornBuild(); beep(420, .05, .12); return renderMedia(); }
   if (!STKV.sel) return; const h = stkPick(e, [dronePoster, droneClassic, droneMuse].filter(Boolean)); if (!h) return; const p = drone.worldToLocal(h.point.clone());
-  SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornBuild(); beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
+  SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornMeasure(SAVE.worn[SAVE.worn.length - 1]); wornBuild();   /* the one just placed is fitted at once */ beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
 { const cv = $('stkview'), pts = new Map(); let pinch = null;   /* wheel, or two fingers, brings the picture in up to four times so a sticker can be looked at properly; turn him to bring another one to the middle */
   const gap = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   cv.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); STKV.zoom = clamp(STKV.zoom * Math.exp(-e.deltaY * .0015), 1, 4); }, { passive: false });
