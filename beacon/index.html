@@ -383,7 +383,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.132.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.133.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2920,7 +2920,6 @@ hold($('pin'), () => pinZoom(true));
   el.addEventListener('mouseup', e => { if (md && !md.moved) pinZoom(false); md = null; e.stopPropagation(); }); }
 for (const u of $('mtabs').querySelectorAll('u')) hold(u, () => { mediaTab = u.dataset.t; posterBig = null; renderMedia(); });
 hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1); playCol(SAVE.col[0]); });
-$('media').addEventListener('click', e => { if (e.target === $('media')) toggleMedia(false); });
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
@@ -3155,9 +3154,13 @@ $('lookcopy').addEventListener('click', () => { const t = $('lookout').textConte
 if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);   // ?lookui opens the panel straight away (testing)
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
 function menuBack() { if ($('mmain').classList.contains('on')) pause(false); else { page('mmain'); refreshMenu(); } }   // one level up: a submenu goes back to the main page, the main page resumes
-{ let armed = 0; const off = e => { if (e.target.closest('.mcol,.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; menuBack(); };   // a tap on the dim backdrop is Esc: up one level. Dead space inside the panel does nothing. armed: ignore the same tap that opened the menu
+{ let armed = 0, downIn = false; for (const t of ['mousedown', 'touchstart']) $('menu').addEventListener(t, e => { downIn = !!e.target.closest('.mcol,.mb,u'); }, true);   /* the same guard as the media window below: a press that began on a button or the panel is never a tap on the backdrop */
+  const off = e => { if (downIn || e.target.closest('.mcol,.mb,u')) return; e.preventDefault(); if (performance.now() - armed < 350) return; menuBack(); };   // a tap on the dim backdrop is Esc: up one level. Dead space inside the panel does nothing. armed: ignore the same tap that opened the menu
   $('menu').addEventListener('touchend', off, { passive: false }); $('menu').addEventListener('click', off); window.__menuArm = () => { armed = performance.now(); }; }
-{ const off = e => { if (e.target !== $('media')) return; e.preventDefault(); toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } };   // same for the media overlay's backdrop
+{ /* a tap on the backdrop closes it, but only a tap that both STARTED and ended on the backdrop. Pressing a tab changes the page under the pointer at once (each page is a different height,
+     so the tabs move), and the release then lands on the backdrop: the browser reports that as a click on the backdrop, which used to close the window */
+  let downOn = null; for (const t of ['mousedown', 'touchstart']) $('media').addEventListener(t, e => { downOn = e.target; }, true);
+  const off = e => { if (e.target !== $('media') || downOn !== $('media')) return; e.preventDefault(); toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } };   // same for the media overlay's backdrop
   $('media').addEventListener('touchend', off, { passive: false }); $('media').addEventListener('click', off); }
 hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
