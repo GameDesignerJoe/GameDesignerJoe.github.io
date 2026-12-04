@@ -50,6 +50,12 @@ export default {
   runUp: 4,                              // seconds of holding full push before he reaches top speed. He starts at `speed` and builds to speed x run
   speed: 11.57, run: 1.5, accel: 2.6,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 17 m/s)
                                          // on a phone AND on a keyboard: a stick pushed all the way, or any held key, is a run. A gentle push is a walk. No sprint button
+  // how he leans and sways. All five are also sliders: Debug > Look > Movement
+  bank: .6,                              // how far he tips into a sideways move (.6 is about 35 degrees at full sideways speed; the old lean was .32; 0 = upright)
+  bankYaw: .3,                           // how far his nose comes round into it at the same time (0 = he only tips)
+  bankSnap: 10,                          // how quickly the tip arrives and leaves (higher is snappier; the old one was about 6)
+  bankLead: .5,                          // how much of the tip follows the stick itself rather than his actual sideways speed: higher shows a tap sooner
+  juke: 7,                               // how quickly he picks up and drops sideways speed. accel (2.6) is forwards and back; set this to 2.6 for the old drift
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
   hover: 2.0, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier

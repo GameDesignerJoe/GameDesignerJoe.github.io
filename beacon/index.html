@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.116.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.117.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2834,9 +2834,15 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Lift darks', 0, .3, .005, () => LOOK.lift, v => { LOOK.lift = v; }],
   ['Cap whites', 0, .3, .005, () => LOOK.cap, v => { LOOK.cap = v; }],
   ['Paper grain', 0, 1, .02, () => LOOK.grain, v => { LOOK.grain = v; }],
+  ['MOVEMENT'],
+  ['Bank', 0, 1.2, .01, () => CONFIG.bank, v => { CONFIG.bank = v; }],
+  ['Bank nose turn', 0, 1, .01, () => CONFIG.bankYaw, v => { CONFIG.bankYaw = v; }],
+  ['Bank snap', 2, 20, .1, () => CONFIG.bankSnap, v => { CONFIG.bankSnap = v; }],
+  ['Bank on the tap', 0, 1, .02, () => CONFIG.bankLead, v => { CONFIG.bankLead = v; }],
+  ['Juke', 2.6, 16, .1, () => CONFIG.juke, v => { CONFIG.juke = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }  move{ bank:${f(CONFIG.bank)} bankYaw:${f(CONFIG.bankYaw)} bankSnap:${f(CONFIG.bankSnap)} bankLead:${f(CONFIG.bankLead)} juke:${f(CONFIG.juke)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -3423,7 +3429,9 @@ function updateDrone(dt) {
   if (wl > .01) { // climbing takes some of his speed
     const g1 = Math.max(groundAt(S.pos.x + want.x / wl * 5, S.pos.z + want.z / wl * 5), 0); sp *= clamp(1 - ((g1 - g0) / 5 - .2) * 1.1, .6, 1); }
   want.multiplyScalar(sp);
-  const a = 1 - Math.exp(-dt * CONFIG.accel); S.vel.x = lerp(S.vel.x, want.x, a); S.vel.z = lerp(S.vel.z, want.z, a); S.vel.y = 0;
+  { const a = 1 - Math.exp(-dt * CONFIG.accel), aj = 1 - Math.exp(-dt * Math.max(CONFIG.accel, CONFIG.juke));   /* the juke: side to side answers quicker than forwards and back, so a tap left or right is a skater's sway, not a slow drift */
+    const vF = lerp(S.vel.x * fwd.x + S.vel.z * fwd.z, want.x * fwd.x + want.z * fwd.z, a), vR = lerp(S.vel.x * right.x + S.vel.z * right.z, want.x * right.x + want.z * right.z, aj);
+    S.vel.x = fwd.x * vF + right.x * vR; S.vel.z = fwd.z * vF + right.z * vR; S.vel.y = 0; }
   { // too steep to climb: take away whatever part of his motion is uphill. He can still slide along the foot of it, or come down it.
     // (on a road he's never stopped: roads are the promise that there is a way)
     const e = 2.5, px = S.pos.x + S.vel.x * .12, pz = S.pos.z + S.vel.z * .12, G = (x, z) => Math.max(groundAt(x, z), 0);
@@ -3457,7 +3465,11 @@ function updateDrone(dt) {
     if (S.tumble === 1) { S.roll -= dt * CONFIG.tumbleSpin * clamp(.6 + sp2 / 14 + Math.max(0, -S.vy) / 30, .6, 1.4); if (!falling && S.fallT <= 0) { S.tumble = 2; S.rollTo = Math.floor(S.roll / 6.2832) * 6.2832; } }   /* forwards, the way he is going */
     else if (S.tumble === 2) { S.roll = lerp(S.roll, S.rollTo, 1 - Math.exp(-dt * 6)); if (falling && S.fallT > .14) S.tumble = 1; else if (Math.abs(S.roll - S.rollTo) < .02) { S.roll = 0; S.tumble = 0; } } }
   S.rx = lerp(S.rx ?? 0, S.pitch * .3 - vf * .18 + clamp(S.vy * .05, -.35, .35), .15);
-  drone.rotation.set(S.rx + (S.roll || 0), S.face + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
+  /* the bank: he leans into a sideways move like a sled on a banked run, and his nose comes round a little with it. Only the model: where he is does not change.
+     Part of the lean follows the stick itself (bankLead), so a tap shows at once, before he has picked up any sideways speed */
+  { const sig = clamp(lerp(vr, r * (.6 + .4 * Math.min(1, Math.abs(vf))), CONFIG.bankLead), -1.3, 1.3), k = 1 - Math.exp(-dt * CONFIG.bankSnap);
+    S.bankS = lerp(S.bankS || 0, S.cine ? 0 : sig, k); S.swayS = lerp(S.swayS || 0, S.swayV * .22 * S.show, 1 - Math.exp(-dt * 6)); }
+  drone.rotation.set(S.rx + (S.roll || 0), S.face + Math.sin(S.time * .6) * .03 + twirl - S.bankS * CONFIG.bankYaw, -S.bankS * CONFIG.bank + S.swayS, 'YXZ');
   // chase camera
   /* indoors (a club) the camera comes in until it is inside the same room as him, instead of sitting out past the wall looking at brick */
   S.zoomS = lerp(S.zoomS || 0, S.cine ? 0 : S.zoom || 0, 1 - Math.exp(-dt * 9)); const zk = lerp(1, CONFIG.zoomIn, S.zoomS);   /* wheel or pinch: the camera comes in to zoomIn of its usual distance, and its lift and side-step shrink with it so he stays where he was on screen, only bigger */
