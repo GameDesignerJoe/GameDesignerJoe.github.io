@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.103.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.104.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1960,7 +1960,8 @@ const landLights = [], rotors = [];
       for (let k = 0; k < 4; k++) { const T = M4(Math.sin(k * 1.571) * 33, 0, Math.cos(k * 1.571) * 33, 1, 1, 1, 0, k * 1.571, 0), at = (g, m, c) => b.add(g, T.clone().multiply(m), c); for (const sx of [-1, 1]) at(cyl(.2, .26, 5, 6), M4(sx * 2.4, 2.5, 0), flat([.3, .42, .26])); at(new THREE.TorusGeometry(2.4, .2, 6, 16, Math.PI), M4(0, 5, 0), flat([.3, .42, .26]));
         for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI; at(jitter(new THREE.IcosahedronGeometry(.5, 0), .2), M4(Math.cos(a) * 2.4, 5 + Math.sin(a) * 2.4, 0), flat(pet[i % 6])); } }
       b.add(new THREE.SphereGeometry(8, 14, 7, 0, 6.283, 0, 1.571), M4(-46, 0, 0), flat([.72, .86, .9])); for (let i = 0; i < 6; i++) b.add(new THREE.TorusGeometry(8.05, .12, 4, 20, Math.PI), M4(-46, 0, 0, 1, 1, 1, 0, i * .524, 0), flat(C.white)); col.push([-46, 0]);   // the glasshouse, where the seedlings are brought on
-      col.push([0, 0]); return { geo: b.build(), top: 22, col, cr: 4 }; },
+      col.push([0, 0]); const GG = !Q.has('oldtrees') && TREE_GLB.garden; if (GG) { const g2 = new GB(); glbInto(g2, GG, M4(0, 0, 0)); return { geo: g2.build(), top: 22, col, cr: 4 }; }   // the Blender garden (ASSETS.md #19). The old one above is still built and thrown away: its jitter() draws rnd(), and every tree on the map depends on that count
+      return { geo: b.build(), top: 22, col, cr: 4 }; },
     wheel() { const b = new GB(), R = 38, Hh = 45; // a ferris wheel, a few cars missing — chunky like the key art: thick rims and spokes give the light something to land on
       const WG = !Q.has('oldtrees') && TREE_GLB.wheel; if (WG) { glbInto(b, WG, M4(0, 0, 0)); return { geo: b.build(), top: Hh + R + 3.5, col: [[-17, 8], [17, 8], [-17, -8], [17, -8], [0, 0]] }; }   // the Blender wheel (ASSETS.md #16): cream rims, fat spokes, big pastel cabins riding on the rim, three missing
       for (const z of [-2.4, 2.4]) { b.add(new THREE.TorusGeometry(R, 1.7, 7, 56), M4(0, Hh, z), flat(C.white)); b.add(new THREE.TorusGeometry(R * .62, .9, 6, 40), M4(0, Hh, z), flat(C.rust));
