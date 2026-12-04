@@ -1509,3 +1509,29 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
   the world 600 to 1000 m out and stuck through anything further away). And they keep their colour with Finish off: the
   built-in brightening step had been turning them white whenever the picture went straight to the screen.
 
+
+
+**0.119.0: trees are data, and the editor paints them live (map editor stage 7).** The last big thing still grown from the
+seed every load is now part of the map itself. On the first save the trees as they stand are written to a third map file,
+`map.trees.dat` (18 bytes a tree, gzipped, under half a megabyte); from then on the game loads them instead of growing
+them, down to the centimetre. Without the file nothing changes - trees grow from the seed exactly as before - and old
+installed copies of the game never look for it. The growing code still runs either way, drawing the same random numbers,
+so the rocks and grass stand exactly where they always did.
+- **Country paint now plants live.** Each repainted square drops its old trees and grows the new country's on the spot, at
+  that country's own thickness (the same clumping rules the seed used, hashed from the square itself, so the same paint
+  always grows the same wood). No rebuild.
+- **A Trees row in the editor: plant and erase by hand.** Pick a kind (broadleaf, conifer, birch, aspen, or the country's
+  own mix), then hold the left button to spray; brush size is size, strength is trees a second, and the local country still
+  sets their size and tint so they belong where they land. Erase clears everything under the brush; Shift flips plant and
+  erase while held. A stroke is one undo step.
+- The dark forest floor and the cast shadows redraw themselves a moment after each stroke; the land brush now carries the
+  trees on it as the ground moves. Trees live in the browser draft beside the reshaped ground (and are flushed on the way
+  out if the tab closes mid-thought), so nothing is lost, and "save map files" writes all three files.
+- On load, saved trees that have lost their footing since (a road drawn through the wood, ground reshaped into a cliff, a
+  club moved onto them) are quietly culled; everything else is untouched. Hand planting is allowed closer to buildings
+  than the seed ever grew - the eraser is the other half of that freedom.
+- Phones draw the same forest, thinned by a fixed hash to their tree budget, so a phone and a PC now agree on which trees
+  exist. One honest change on the first load after baking: the handful of trees that used to poke up through club
+  buildings are gone for good.
+- Checked headless before shipping: bake -> reload compared every tree (27,738 of them) at under 0.2 mm of drift; brush
+  plant/erase, country replant, undo/redo pairs, the browser draft surviving a tab reload, and discard were all exercised.
