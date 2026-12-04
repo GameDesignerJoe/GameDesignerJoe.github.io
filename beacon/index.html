@@ -291,9 +291,10 @@
 </div></div>
 <style>
   /* the look panel: live art-direction sliders over the running game (Debug > Look). It never pauses; the mouse is freed while it is up */
-  #lookpanel{display:none;position:fixed;right:14px;top:56px;z-index:40;flex-direction:column;gap:7px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.35);border-radius:10px;padding:12px 14px;font-size:11px;letter-spacing:.06em;color:#e8e2d0;width:280px}
+  #lookpanel{display:none;position:fixed;right:14px;top:56px;z-index:40;flex-direction:column;gap:7px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.35);border-radius:10px;padding:12px 14px;font-size:11px;letter-spacing:.06em;color:#e8e2d0;width:280px;max-height:calc(100dvh - 70px);box-sizing:border-box}
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
-  #lookpanel #lookrows{display:flex;flex-direction:column;gap:6px}
+  #lookpanel>*{flex:none} #lookpanel #lookout{max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
+  #lookpanel #lookrows{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding-right:2px} #lookpanel #lookrows::-webkit-scrollbar{display:none} #lookpanel #lookrows>*{flex:none}   /* the sliders scroll (no bar); the title, the read-out and the buttons stay put */
   #lookpanel .lbox{display:flex;flex-direction:column;gap:6px}
   #lookpanel .lsec{margin-top:2px;font-size:9px;letter-spacing:.2em;opacity:.55;cursor:pointer;user-select:none}
   #lookpanel .lsec::before{content:'\25BE '}
