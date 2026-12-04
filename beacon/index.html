@@ -367,7 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.120.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.121.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -699,23 +699,36 @@ const W = CONFIG.worldSize, SEG = CONFIG.terrainSeg, N1 = SEG + 1, CELL = W / SE
    and the game simply loads them:
      map.json       every placed thing: masts, roads, trails, lakes, landmarks, clubs, houses, small places, nests, signals
      map.dat        the ground itself: height, lake level, dirt, blacktop and kind of country for every square (packed, gzipped)
-     map.trees.dat  every tree: kind, where it stands, its turn, size and colour (packed, gzipped). Without this file the
-                    trees are still grown from the seed, exactly as before; with it they are simply loaded, and the editor
-                    can plant and remove them one by one.
+     map.trees.dat  every tree and rock: kind, where it stands, its turn and tilt, size and colour (packed, gzipped).
+                    Without this file both are still grown from the seed, exactly as before; with it they are simply
+                    loaded, and the editor can plant and remove them one by one.
    The map editor (add ?edit to the address) changes those files. The rules that first made the map are all still here: add ?map=rules to the
    address (or Debug > Map) and the map is built from the plan and tuning.js again, exactly as before, for comparing or for re-baking. */
 const MAPSRC = (() => { let v = Q.get('map'); try { v = v || localStorage.getItem('beacon.map'); } catch (e) {} return v === 'rules' ? 'rules' : 'baked'; })();
-/* trees as data: 18 bytes a tree. Positions are full floats; turn, size and colour are packed to steps far below what the eye can see */
+/* trees and rocks as data: 18 bytes a tree, 19 a rock, in two sections of the one file. Positions are full floats;
+   turn, size and colour are packed to steps far below what the eye can see. A file with no rock section (or none at all)
+   simply means those are still grown from the seed. tsPack reads the live TREES and ROCKS lists. */
 const TKIND = ['broadleaf', 'conifer', 'birch', 'aspen'];
-function tsPack(list) { const n = list.length, out = new Uint8Array(8 + 18 * n), dv = new DataView(out.buffer); dv.setUint32(0, 0x42545231); dv.setUint32(4, n, true);
-  const xz = new Float32Array(out.buffer, 8, n * 2), sc = new Uint16Array(out.buffer, 8 + 8 * n, n * 2), ry = new Uint16Array(out.buffer, 8 + 12 * n, n), co = out.subarray(8 + 14 * n, 8 + 17 * n), kd = out.subarray(8 + 17 * n, 8 + 18 * n);
-  list.forEach((t, i) => { xz[i * 2] = t.x; xz[i * 2 + 1] = t.z; sc[i * 2] = clamp(Math.round(t.sx * 2048), 0, 65535); sc[i * 2 + 1] = clamp(Math.round(t.sy * 2048), 0, 65535);
-    ry[i] = clamp(Math.round((((t.ry % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 65535), 0, 65535); for (let c = 0; c < 3; c++) co[i * 3 + c] = clamp(Math.round(t.c[c] * 100), 0, 255); kd[i] = Math.max(0, TKIND.indexOf(t.k)); });
+const tsA16 = a => clamp(Math.round((((a % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 65535), 0, 65535);
+function tsPack() { const n = TREES.length, m = ROCKS.length, rOff = (8 + 18 * n + 3) & ~3, out = new Uint8Array(rOff + 8 + 19 * m), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x42545231); dv.setUint32(4, n, true);
+  { const xz = new Float32Array(out.buffer, 8, n * 2), sc = new Uint16Array(out.buffer, 8 + 8 * n, n * 2), ry = new Uint16Array(out.buffer, 8 + 12 * n, n), co = out.subarray(8 + 14 * n, 8 + 17 * n), kd = out.subarray(8 + 17 * n, 8 + 18 * n);
+    TREES.forEach((t, i) => { xz[i * 2] = t.x; xz[i * 2 + 1] = t.z; sc[i * 2] = clamp(Math.round(t.sx * 2048), 0, 65535); sc[i * 2 + 1] = clamp(Math.round(t.sy * 2048), 0, 65535);
+      ry[i] = tsA16(t.ry); for (let c = 0; c < 3; c++) co[i * 3 + c] = clamp(Math.round(t.c[c] * 100), 0, 255); kd[i] = Math.max(0, TKIND.indexOf(t.k)); }); }
+  dv.setUint32(rOff, 0x42524b31); dv.setUint32(rOff + 4, m, true);
+  { const q = rOff + 8, xz = new Float32Array(out.buffer, q, m * 2), sc = new Uint16Array(out.buffer, q + 8 * m, m * 2), ro = new Uint16Array(out.buffer, q + 12 * m, m * 3), vv = out.subarray(q + 18 * m, q + 19 * m);
+    ROCKS.forEach((r, i) => { xz[i * 2] = r.x; xz[i * 2 + 1] = r.z; sc[i * 2] = clamp(Math.round(r.sx * 2048), 0, 65535); sc[i * 2 + 1] = clamp(Math.round(r.sy * 2048), 0, 65535);
+      ro[i * 3] = tsA16(r.rx || 0); ro[i * 3 + 1] = tsA16(r.ry); ro[i * 3 + 2] = tsA16(r.rz || 0); vv[i] = clamp(Math.round(r.c[0] * 100), 0, 255); }); }
   return out; }
+const tsA = u => { const a = u / 65535 * 6.2832; return a > 3.1416 ? a - 6.2832 : a; };   /* small negative tilts come back as small negatives */
 function tsUnpack(raw) { if (raw.length < 8) return null; const al = (raw.byteOffset % 4) ? raw.slice() : raw, dv = new DataView(al.buffer, al.byteOffset, al.byteLength); if (dv.getUint32(0) !== 0x42545231) return null;
-  const n = dv.getUint32(4, true); if (al.length < 8 + 18 * n) return null; const b = al.buffer, o = al.byteOffset;
-  const xz = new Float32Array(b, o + 8, n * 2), sc = new Uint16Array(b, o + 8 + 8 * n, n * 2), ry = new Uint16Array(b, o + 8 + 12 * n, n), co = al.subarray(8 + 14 * n, 8 + 17 * n), kd = al.subarray(8 + 17 * n, 8 + 18 * n), out = [];
-  for (let i = 0; i < n; i++) out.push({ k: TKIND[kd[i]] || 'broadleaf', x: xz[i * 2], z: xz[i * 2 + 1], ry: ry[i] / 65535 * 6.2832, sx: sc[i * 2] / 2048, sy: sc[i * 2 + 1] / 2048, c: [co[i * 3] / 100, co[i * 3 + 1] / 100, co[i * 3 + 2] / 100] });
+  const n = dv.getUint32(4, true); if (al.length < 8 + 18 * n) return null; const b = al.buffer, o = al.byteOffset, out = { trees: [], rocks: null };
+  { const xz = new Float32Array(b, o + 8, n * 2), sc = new Uint16Array(b, o + 8 + 8 * n, n * 2), ry = new Uint16Array(b, o + 8 + 12 * n, n), co = al.subarray(8 + 14 * n, 8 + 17 * n), kd = al.subarray(8 + 17 * n, 8 + 18 * n);
+    for (let i = 0; i < n; i++) out.trees.push({ k: TKIND[kd[i]] || 'broadleaf', x: xz[i * 2], z: xz[i * 2 + 1], ry: ry[i] / 65535 * 6.2832, sx: sc[i * 2] / 2048, sy: sc[i * 2 + 1] / 2048, c: [co[i * 3] / 100, co[i * 3 + 1] / 100, co[i * 3 + 2] / 100] }); }
+  const rOff = (8 + 18 * n + 3) & ~3;
+  if (al.length >= rOff + 8 && dv.getUint32(rOff) === 0x42524b31) { const m = dv.getUint32(rOff + 4, true);
+    if (al.length >= rOff + 8 + 19 * m) { out.rocks = []; const q = o + rOff + 8, xz = new Float32Array(b, q, m * 2), sc = new Uint16Array(b, q + 8 * m, m * 2), ro = new Uint16Array(b, q + 12 * m, m * 3), vv = al.subarray(rOff + 8 + 18 * m, rOff + 8 + 19 * m);
+      for (let i = 0; i < m; i++) { const v = vv[i] / 100; out.rocks.push({ k: 'rock', x: xz[i * 2], z: xz[i * 2 + 1], rx: tsA(ro[i * 3]), ry: ro[i * 3 + 1] / 65535 * 6.2832, rz: tsA(ro[i * 3 + 2]), sx: sc[i * 2] / 2048, sy: sc[i * 2 + 1] / 2048, c: [v, v, v] }); } } }
   return out; }
 const pl2 = a => { const P = []; for (let i = 0; i < a.length; i += 2) P.push({ x: a[i], z: a[i + 1] }); return P; };
 async function loadBaked() { try { const get = (f, as) => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r[as]() : null);
@@ -728,7 +741,7 @@ async function loadBaked() { try { const get = (f, as) => fetch(f, { cache: 'no-
     const hq = new Uint16Array(raw.buffer, 0, n), lq = new Uint16Array(raw.buffer, n * 2, n), B = { doc, H: new Float32Array(n), LAKEY: new Float32Array(n), PATH: new Float32Array(n), PAVED: new Float32Array(n), biok: new Array(bm * bm) };
     for (let j = 0; j < N1; j++) { let v = 0; for (let i = 0; i < N1; i++) { const k = j * N1 + i; v = (v + hq[k]) & 65535; B.H[k] = v / 100 - 50; B.LAKEY[k] = lq[k] / 100; B.PATH[k] = raw[n * 4 + k] / 255; B.PAVED[k] = raw[n * 5 + k] / 255; } }
     for (let i = 0; i < bm * bm; i++) B.biok[i] = doc.bioKeys[raw[n * 6 + i]];
-    B.trees = null; if (tbuf) try { let tr = new Uint8Array(tbuf); if (tr[0] === 0x1f && tr[1] === 0x8b) tr = new Uint8Array(await new Response(new Blob([tr]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); B.trees = tsUnpack(tr); } catch (e) { console.warn('baked trees not read; growing them from the seed', e); }
+    B.trees = null; B.rocks = null; if (tbuf) try { let tr = new Uint8Array(tbuf); if (tr[0] === 0x1f && tr[1] === 0x8b) tr = new Uint8Array(await new Response(new Blob([tr]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); const P = tsUnpack(tr); if (P) { B.trees = P.trees; B.rocks = P.rocks; } } catch (e) { console.warn('baked trees not read; growing them from the seed', e); }
     const c = o => JSON.parse(JSON.stringify(o));   /* the game writes on these as it goes, so it gets copies: the document stays as it was saved */
     B.start = c(doc.start); B.masts = c(doc.masts); B.landmarks = c(doc.landmarks); B.posters = c(doc.posters); B.town = c(doc.town); B.minors = c(doc.minors); B.nests = c(doc.nests); B.signals = c(doc.signals); B.props = c(doc.props || []);
     B.houses = doc.houses.map(h => ({ ...h, line: h.line && pl2(h.line) })); B.lakes = c(doc.lakes);
@@ -1458,56 +1471,49 @@ const rockGeo = (() => { jitter(new THREE.IcosahedronGeometry(1, 1), .45);   // 
     v => { const t = v.y * .5 + .5; return [lerp(.42, .68, t), lerp(.39, .62, t), lerp(.40, .60, t)]; }).build(); })();
 
 const CAST = { N: 2048, dir: null, bake: null }; CAST.tex = new THREE.DataTexture(new Uint8Array(CAST.N * CAST.N), CAST.N, CAST.N, THREE.RedFormat, THREE.UnsignedByteType); CAST.tex.magFilter = CAST.tex.minFilter = THREE.LinearFilter; CAST.d = CAST.tex.image.data; U.uCast.value = CAST.tex;
-const cullList = []; let TREES = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
-/* ---------- the trees themselves, as editable data ----------
-   Every tree is one small record: kind, where it stands, its turn, size and colour. They still draw as instanced meshes in
-   24x24 ground cells (and the low-triangle far version still shares the near version's buffers), but the cells are now live:
-   a single tree can be added or taken away at any moment, which is what lets the editor's brushes paint forests in real time.
-   tsShade redraws the under-canopy darkness from the list; the cast shadows rebake themselves the moment CAST.dir is cleared. */
+const cullList = []; let TREES = [], ROCKS = [], SHAFTS = null; const NOTE_PLAN = new Map();   // which note is at which spot (filled in where the notice posts are built)
+/* ---------- the trees and rocks themselves, as editable data ----------
+   Every tree and rock is one small record: kind, where it stands, its turn and tilt, size and colour. They still draw as
+   instanced meshes in 24x24 ground cells (and a tree's low-triangle far version still shares the near version's buffers),
+   but the cells are now live: a single one can be added or taken away at any moment, which is what lets the editor's
+   brushes paint in real time. Trees live in TREES, rocks in ROCKS (rocks cast no canopy shade and biome paint leaves them
+   alone); tsShade redraws the forest-floor darkness, and the cast shadows rebake the moment CAST.dir is cleared. */
 const TSYS = { kinds: {}, b: new Map(), mat: null, grid: 24, inClub: null, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), col: new THREE.Color(), v1: V3(), v2: V3() };
 const tsCellOf = (x, z) => clamp(((x + W / 2) / W * TSYS.grid) | 0, 0, TSYS.grid - 1) + TSYS.grid * clamp(((z + W / 2) / W * TSYS.grid) | 0, 0, TSYS.grid - 1);
 const tsKindOf = t => TSYS.kinds[t.k] ? t.k : 'broadleaf';   /* a kind whose model never loaded falls back to the broadleaf */
-function tsWrite(bk, i, t) { const S = TSYS; S.e.set(0, t.ry, 0); bk.im.setMatrixAt(i, S.m4.compose(S.v1.set(t.x, t.y, t.z), S.q.setFromEuler(S.e), S.v2.set(t.sx, t.sy, t.sx))); bk.im.setColorAt(i, S.col.setRGB(t.c[0], t.c[1], t.c[2]));
+const tsHome = t => t.k === 'rock' ? ROCKS : TREES;
+const tsY = t => groundAt(t.x, t.z) - (t.k === 'rock' ? t.sx * .15 : .3);   /* a rock sits a little into the ground, as the rules sank it */
+function tsWrite(bk, i, t) { const S = TSYS; S.e.set(t.rx || 0, t.ry, t.rz || 0); bk.im.setMatrixAt(i, S.m4.compose(S.v1.set(t.x, t.y, t.z), S.q.setFromEuler(S.e), S.v2.set(t.sx, t.sy, t.sx))); bk.im.setColorAt(i, S.col.setRGB(t.c[0], t.c[1], t.c[2]));
   bk.im.instanceMatrix.needsUpdate = true; if (bk.im.instanceColor) { bk.im.instanceColor.needsUpdate = true; if (bk.lo && !bk.lo.instanceColor) bk.lo.instanceColor = bk.im.instanceColor; } }
 function tsDropBucket(bk) { const i = cullList.indexOf(bk.im); if (i >= 0) cullList.splice(i, 1); scene.remove(bk.im); if (bk.lo) scene.remove(bk.lo); bk.im.dispose(); TSYS.b.delete(bk.key); }
 function tsRebucket(key, kind, list, cap) { const S = TSYS, K = S.kinds[kind] || S.kinds.broadleaf; if (!S.mat) S.mat = propMat({ vcol: true, vlit: true });
-  const bk = { key, kind, list, cap, im: new THREE.InstancedMesh(K.geo, S.mat, cap), lo: null }; bk.im.count = list.length; bk.im.userData.kind = 'trees';
+  const bk = { key, kind, list, cap, im: new THREE.InstancedMesh(K.geo, S.mat, cap), lo: null }; bk.im.count = list.length; bk.im.userData.kind = K.ud || 'trees';
   list.forEach((t, i) => { t._b = bk; t._i = i; tsWrite(bk, i, t); });
   bk.im.computeBoundingSphere(); bk.im.boundingSphere.radius += 6;
   if (K.low && K.low !== K.geo) { const lo = bk.lo = new THREE.InstancedMesh(K.low, S.mat, cap); lo.count = bk.im.count; lo.instanceMatrix = bk.im.instanceMatrix; if (bk.im.instanceColor) lo.instanceColor = bk.im.instanceColor; lo.boundingSphere = bk.im.boundingSphere; lo.visible = false; scene.add(lo); bk.im.userData.low = lo; }
   scene.add(bk.im); cullList.push(bk.im); S.b.set(key, bk); return bk; }
-function tsBuild(list) { for (const bk of [...TSYS.b.values()]) tsDropBucket(bk); const groups = new Map();
-  list.forEach((t, i) => { t._ti = i; t.y = groundAt(t.x, t.z) - .3; const key = tsKindOf(t) + ':' + tsCellOf(t.x, t.z); (groups.get(key) || groups.set(key, []).get(key)).push(t); });
+function tsBuild() { for (const bk of [...TSYS.b.values()]) tsDropBucket(bk); const groups = new Map();
+  const place = (t, i) => { t._ti = i; t.y = tsY(t); const key = tsKindOf(t) + ':' + tsCellOf(t.x, t.z); (groups.get(key) || groups.set(key, []).get(key)).push(t); };
+  TREES.forEach(place); ROCKS.forEach(place);
   for (const [key, L] of groups) tsRebucket(key, key.slice(0, key.indexOf(':')), L, EDIT ? Math.ceil(L.length * 1.2) + 8 : L.length);
   tsShade(); }
-function tsAdd(t) { if (t._b) return; t.y = groundAt(t.x, t.z) - .3; const kind = tsKindOf(t), key = kind + ':' + tsCellOf(t.x, t.z); let bk = TSYS.b.get(key);
+function tsAdd(t) { if (t._b) return; t.y = tsY(t); const kind = tsKindOf(t), key = kind + ':' + tsCellOf(t.x, t.z); let bk = TSYS.b.get(key);
   if (!bk || bk.list.length >= bk.cap) { const list = bk ? bk.list : []; if (bk) tsDropBucket(bk); list.push(t); bk = tsRebucket(key, kind, list, Math.max(12, Math.ceil(list.length * 1.5))); }
   else { t._b = bk; t._i = bk.list.length; bk.list.push(t); tsWrite(bk, t._i, t); bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count;
     const bs = bk.im.boundingSphere; if (bs) bs.radius = Math.max(bs.radius, Math.hypot(t.x - bs.center.x, t.y - bs.center.y, t.z - bs.center.z) + 22 * Math.max(1, t.sy)); }
-  if (t._ti == null || TREES[t._ti] !== t) { t._ti = TREES.length; TREES.push(t); } }
+  const home = tsHome(t); if (t._ti == null || home[t._ti] !== t) { t._ti = home.length; home.push(t); } }
 function tsRemove(t) { const bk = t._b; if (!bk) return; const li = t._i, last = bk.list.pop();
   if (last !== t) { bk.list[li] = last; last._i = li; tsWrite(bk, li, last); }
   bk.im.count = bk.list.length; if (bk.lo) bk.lo.count = bk.im.count; t._b = null;
-  const ti = t._ti, tl = TREES.pop(); if (tl !== t) { TREES[ti] = tl; tl._ti = ti; } t._ti = null; }
-function tsSeat(x0, z0, x1, z1) { for (const t of TREES) if (t._b && t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1) { t.y = groundAt(t.x, t.z) - .3; tsWrite(t._b, t._i, t); } }   /* reshaped ground: the trees on it ride it */
-function tsNear(x, z, R, out) { out.length = 0; const r2 = R * R; for (const t of TREES) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) out.push(t); } return out; }
+  const home = tsHome(t), ti = t._ti, tl = home.pop(); if (tl !== t) { home[ti] = tl; tl._ti = ti; } t._ti = null; }
+function tsSeat(x0, z0, x1, z1) { for (const L of [TREES, ROCKS]) for (const t of L) if (t._b && t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1) { t.y = tsY(t); tsWrite(t._b, t._i, t); } }   /* reshaped ground: the trees and rocks on it ride it */
+function tsNear(x, z, R, out) { out.length = 0; const r2 = R * R; for (const L of [TREES, ROCKS]) for (const t of L) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) out.push(t); } return out; }
 function tsClear(x, z, r) { const S = TSYS, ck = tsCellOf(x, z), r2 = r * r;   /* room to plant? Only this cell is checked: a near-miss across a cell edge is rare and harmless */
   for (const kd in S.kinds) { const bk = S.b.get(kd + ':' + ck); if (!bk) continue; for (const t of bk.list) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) return false; } } return true; }
 function tsShade() { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
     for (let j = Math.max(0, cj - R); j <= Math.min(SEG, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(SEG, ci + R); i++) { const d2 = (-W / 2 + i * CELL - t.x) ** 2 + (-W / 2 + j * CELL - t.z) ** 2; sh[j * N1 + i] += .8 * Math.exp(-d2 / (2 * s2)); } }
   let tx = U.uShade.value; if (!tx || !tx.userData.ts) { tx = new THREE.DataTexture(new Uint8Array(N1 * N1), N1, N1, THREE.RedFormat, THREE.UnsignedByteType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.userData.ts = 1; U.uShade.value = tx; }
   const d = tx.image.data; for (let k = 0; k < d.length; k++) d[k] = Math.min(255, sh[k] * 255); tx.needsUpdate = true; }
-function scatter(geo, list, grid = 16, lowGeo = null, kind = 'rocks') { // split into grid cells so off-screen forests get culled
-  const buckets = new Map();
-  for (const it of list) { const k = (clamp(((it.x + W / 2) / W * grid) | 0, 0, grid - 1)) + grid * clamp(((it.z + W / 2) / W * grid) | 0, 0, grid - 1);
-    (buckets.get(k) || buckets.set(k, []).get(k)).push(it); }
-  const mat = propMat({ vcol: true, vlit: true }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();   // vlit: 51k trees and rocks are faceted, so corner lighting is the same picture for far less fill work
-  for (const arr of buckets.values()) { const im = new THREE.InstancedMesh(geo, mat, arr.length);
-    arr.forEach((it, i) => { e.set(it.rx || 0, it.ry, it.rz || 0); im.setMatrixAt(i, m4.compose(V3(it.x, it.y, it.z), q.setFromEuler(e), V3(it.sx, it.sy, it.sx)));
-      im.setColorAt(i, col.setRGB(...it.c)); });
-    im.computeBoundingSphere(); im.boundingSphere.radius += 6; scene.add(im); cullList.push(im); im.userData.kind = kind;
-    if (lowGeo) { const lo = new THREE.InstancedMesh(lowGeo, mat, arr.length); lo.instanceMatrix = im.instanceMatrix; lo.instanceColor = im.instanceColor; lo.boundingSphere = im.boundingSphere; lo.visible = false; scene.add(lo); im.userData.low = lo; } }
-}
 const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.clear && Math.hypot(l.x - x, l.z - z) < l.clear) || HOUSES.some(o => Math.hypot(o.x - x, o.z - z) < 15) || POSTERS.some(w => Math.hypot(w.x - x, w.z - z) < 8) || MINORS.some(m => Math.hypot(m.x - x, m.z - z) < 12 * CONFIG.humanScale) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 31 * CONFIG.humanScale) || HOUSES.some(o => o.line && o.line.some((q, i) => !(i % 3) && Math.abs(q.x - x) < 5.5 && Math.abs(q.z - z) < 5.5)));   /* where a tree may grow on its own: the rules' exclusions. The hand brush is allowed closer in (its own, looser check) */
 {
   const leaf = [], pine = [], rocks = [], nT = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount, TRIES_KM = nT * 40 / (W * .94 * W * .94 / 1e6);   /* how many times each square kilometre gets asked "a tree here?" */
@@ -1552,7 +1558,8 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   for (const b of BIRCH) TSYS.kinds[b.key] = { geo: b.geo, low: b.low || b.geo };
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
-  scatter(boulder || rockGeo, rocks, 12);
+  TSYS.kinds.rock = { geo: boulder || rockGeo, low: null, ud: 'rocks', boulder: !!boulder };   /* boulder: hand-planted rocks get the same gentle tilt the rules gave */
+  for (const r of rocks) r.k = 'rock';
   /* the Blender club (ASSETS.md #8) is a whole building, deeper than the old wall's 8 m clearing. Widening the clearing would change
      which trees draw rnd(), so trees and rocks standing in its footprint are taken out here instead, after everything was drawn */
   CLUB_GEO = glbTree('club', null, [0, 1, 0]);
@@ -1561,12 +1568,14 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   if (CLUB_GEO) { TSYS.inClub = inClub; for (const A of [leaf, pine, rocks]) for (let i = A.length; i--;) if (inClub(A[i])) A.splice(i, 1); }
   MAST_GEO = glbTree('mast', null, [0, 1, 0]);   // used by the mast sites; no sway
   NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
-  /* trees: baked data when there is any, the grown lists otherwise. Baked trees that have lost their footing since they were
-     saved (a road drawn through the wood, ground reshaped into a cliff, a club moved onto them) are culled here on load —
-     everything else stands exactly where it was saved, down to the centimetre */
+  /* trees and rocks: baked data when there is any, the grown lists otherwise. Baked ones that have lost their footing since
+     they were saved (a road drawn through them, ground reshaped from under them, a club moved onto them) are culled here on
+     load — everything else stands exactly where it was saved, down to the centimetre */
   TREES = BAKED && BAKED.trees ? BAKED.trees.filter(t => sample(TMASK, t.x, t.z) >= .5 && !(CLUB_GEO && inClub(t))) : leaf.concat(pine);
-  if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => h2(i, 9) < r); } }   /* a phone draws the same forest, thinned the same way every time */
-  tsBuild(TREES);
+  ROCKS = BAKED && BAKED.rocks ? BAKED.rocks.filter(r => groundAt(r.x, r.z) >= .3 && sample(PATH, r.x, r.z) <= .3 && !(CLUB_GEO && inClub(r))) : rocks;
+  if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => h2(i, 9) < r); }
+    if (ROCKS.length > CONFIG.rockCount * 1.1) { const r = CONFIG.rockCount / ROCKS.length; ROCKS = ROCKS.filter((t, i) => h2(i, 11) < r); } }   /* a phone draws the same forest, thinned the same way every time */
+  tsBuild();
   /* ---- cast shadows. A second, finer ground texture (2048 across the map, about 2 m a dot) holds where the sun is blocked. Each tree throws the shape of its crown,
      slid away from the sun and stretched by how low the sun is, with a thin line back to its foot; clubs and masts throw theirs the same way. It is redrawn only when the sun has
      moved a few degrees, so it costs nothing per frame beyond one texture read in the ground and grass. No shadow maps, nothing rendered twice. */
@@ -1578,7 +1587,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
     for (const t of TREES) { const hc = 7.2 * t.sy, rc = 3.5 * t.sx; blob(t.x, t.z, hc, rc); blob(t.x, t.z, hc * .72, rc * .8); stem(t.x, t.z, hc * .6, .55); }
     for (const w of POSTERS) { const c = Math.cos(w.rot), s = Math.sin(w.rot), k = w.sc || 1; for (const [lx, lz] of [[-2.7, -2.5], [2.7, -2.5], [-2.7, -7.3], [2.7, -7.3]]) for (const h of [1.2, 2.6, 4.2]) blob(w.x + (lx * c + lz * s) * k, w.z + (-lx * s + lz * c) * k, h * k, 3.4 * k); }
     for (const m of sites) stem(m.x, m.z, 24, 1.1);
-    for (const r of rocks) blob(r.x, r.z, .5 * r.sy, Math.max(1.7, 1.05 * r.sx), 210);                                   /* rocks: a soft smudge, about as fine as the texture can draw */
+    for (const r of ROCKS) blob(r.x, r.z, .5 * r.sy, Math.max(1.7, 1.05 * r.sx), 210);                                   /* rocks: a soft smudge, about as fine as the texture can draw */
     for (const h of HOUSES) for (const hh of [1.5, 3.5]) blob(h.x, h.z, hh, 4.6);
     for (const lm of LANDMARKS) { const r = Math.min(16, (lm.clear || 30) * .28); for (const hh of [3, 8, 13]) blob(lm.x, lm.z, hh, r); }
     for (const m of MINORS) if (m.type === 'gate') { const c = Math.cos(m.rot || 0), sn = Math.sin(m.rot || 0), gw = 5.4 * CONFIG.humanScale; for (const sx of [-1, 1]) stem(m.x + sx * gw * c, m.z - sx * gw * sn, 11, 1.2); for (let t = -1; t <= 1; t += .2) blob(m.x + t * gw * c, m.z - t * gw * sn, 11, 1.5); }
@@ -1599,7 +1608,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
       fragmentShader: ATMOS + `varying vec2 vUv; varying float vA; void main(){ float a=pow(1.-abs(vUv.x*2.-1.),1.6)*smoothstep(0.,.2,vUv.y)*smoothstep(1.,.45,vUv.y)*vA; if(a<.004) discard; gl_FragColor=vec4(uSunCol*.75+uFogSun*.3,a); }` }));
     m.frustumCulled = false; m.renderOrder = 5; m.userData.sys = 'light shafts'; scene.add(m); SHAFTS = m; }
   for (const t of TREES) addCol(t.x, t.z, .45 * t.sx);
-  for (const r of rocks) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
+  for (const r of ROCKS) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
 
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
@@ -3870,7 +3879,7 @@ function edAdd(list, type) { const src = ED.items.find(it => !it.ro && it.list =
 function edChanged() { ED.n++; edDraw(); edDetails(); edNote(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edKeep, 350); }
 function edKeep() { clearTimeout(ED.saveT); if (!ED.can || !ED.n) return; try { const flat = L => L.filter(o => o.t !== 'land' && o.t !== 'bio' && o.t !== 'tree').slice(-300); localStorage.setItem('beacon.mapdraft', JSON.stringify({ doc: MAPDOC, undo: flat(ED.undo), redo: flat(ED.redo), n: ED.n, land: ED.land, trees: ED.trees, at: Date.now() })); ED.fail = false; } catch (e) { ED.fail = true; edNote(); } }
 function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.edview', JSON.stringify({ p: [P.x, P.y, P.z], yaw: S.yaw, pitch: S.pitch, speed: ED.speed, open: ED.open, mode: ED.mode, sel: ED.sel && ED.sel.doc && ED.sel.doc.uid })); } catch (e) {} }
-function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length, trees: TREES.length };
+function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length, trees: TREES.length, rocks: ROCKS.length };
   $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length || ED.land || ED.trees ? `${ED.undo.length ? ED.undo.length + ' change' + (ED.undo.length > 1 ? 's' : '') : 'Ground or tree changes'} not in the saved file yet. Rebuild puts grass, notes, lamps and collision right.` : 'No changes yet.'; if (RD.draw) $('ednote').textContent = `Drawing a ${RD.draw.list === 'trails' ? 'trail' : RD.draw.paved ? 'paved path' : 'dirt track'}: click the ground for each point (${RD.draw.c.length / 2} so far). Enter or double-click finishes, Backspace takes the last point back, Esc gives up.`; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
   $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n || ED.land || ED.trees]]) $(id).style.opacity = on ? 1 : .35;
   for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m); $('edblock').classList.toggle('on', U.uBlock.value > .5); $('edbio').classList.toggle('on', ED.mode === 'bio');
@@ -4016,11 +4025,12 @@ function edBioApply(x, z) { const ST = LAND.stroke, R = ED.bsize, g = CELL * BG,
   if (b.i1 < 0) return; ST.i0 = Math.min(ST.i0, b.i0); ST.i1 = Math.max(ST.i1, b.i1); ST.j0 = Math.min(ST.j0, b.j0); ST.j1 = Math.max(ST.j1, b.j1); edBioRefresh(b); }
 const edBioCut = (arr, b) => { const o = []; for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) o.push(arr[j * BM + i]); return o; };
 function edBioPaste(o, b) { let q = 0; for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) BIOK[j * BM + i] = o[q++]; edBioRefresh(b); }
-/* stage 7, trees. The trees are data now, so they can be painted live, two ways.
-   Painting country (above) is the first pass: each square you repaint drops its old trees and grows the new country's,
-   at that country's own thickness, the moment the brush touches it. The Trees row is the second pass, by hand: "plant" sprays
-   the chosen kind under the brush (strength is how fast, and the local country still sets their size and tint, so they belong),
-   "erase" clears every tree under the brush, and Shift flips plant and erase while held. A stroke is one undo step.
+/* stage 7, trees and rocks. Both are data now, so they can be painted live, two ways.
+   Painting country (above) is the first pass for trees: each square you repaint drops its old trees and grows the new
+   country's, at that country's own thickness, the moment the brush touches it (rocks are left alone - no country owns them).
+   The Trees row is the second pass, by hand: "plant" sprays the chosen kind under the brush - any tree, the country's own
+   mix, or rock - with strength as how fast, and the local country still setting a tree's size and tint so it belongs;
+   "erase" clears every tree AND rock under the brush, and Shift flips plant and erase while held. A stroke is one undo step.
    The dark floor of the wood and the cast shadows redraw themselves a moment after each stroke. */
 function tsGrow(x, z, B, bkey, hr, strict) { if (strict ? !treeOK(x, z) : sample(TMASK, x, z) < .5) return null; if (TSYS.inClub && TSYS.inClub({ x, z })) return null;
   const y = groundAt(x, z), s = (.7 + hr() * .8) * B.size, v = .82 + hr() * .22;
@@ -4031,7 +4041,7 @@ function tsGrow(x, z, B, bkey, hr, strict) { if (strict ? !treeOK(x, z) : sample
   tsAdd(t); return t; }
 function tsPlantCell(i, j, ST) { const g = CELL * BG, cx = -W / 2 + i * g, cz = -W / 2 + j * g, x0 = cx - g / 2, z0 = cz - g / 2;   /* one repainted square of country: out with the old trees... */
   const seen = new Set(); for (const [ox, oz] of [[x0 + .01, z0 + .01], [x0 + g, z0 + .01], [x0 + .01, z0 + g], [x0 + g, z0 + g]]) { const ck = tsCellOf(ox, oz);
-    for (const kd in TSYS.kinds) { const bk = TSYS.b.get(kd + ':' + ck); if (!bk || seen.has(bk)) continue; seen.add(bk);
+    for (const kd in TSYS.kinds) { if (kd === 'rock') continue; const bk = TSYS.b.get(kd + ':' + ck); if (!bk || seen.has(bk)) continue; seen.add(bk);
       for (let q = bk.list.length; q--;) { const t = bk.list[q]; if (t.x < x0 || t.x >= x0 + g || t.z < z0 || t.z >= z0 + g) continue;
         tsRemove(t); const ai = ST.tAdd.indexOf(t); if (ai >= 0) ST.tAdd.splice(ai, 1); else ST.tDel.push(t); } } }
   const bkey = BIOK[j * BM + i], B = PLAN.BIO[bkey]; if (!B || !B.trees) return;   /* ...and in with the new country's, from a hash of the square itself, so the same paint always grows the same wood */
@@ -4045,13 +4055,18 @@ function tsBrushApply(x, z, dt, flip) { const ST = LAND.stroke, R = ED.bsize, er
   const per = ED.bstr * R * R * .025 * dt; let n = Math.floor(per) + (Math.random() < per % 1 ? 1 : 0);   /* strength is trees a second; a bigger brush plants more at once */
   const hr = Math.random, mix = ED.treeKind === 'mix';
   while (n-- > 0) { const a = hr() * 6.2832, r = Math.sqrt(hr()) * R, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-    if (!tsClear(px, pz, 2.2)) continue; const bkey = bioKeyAt(px, pz), B = PLAN.BIO[bkey] || PLAN.BIO.wild;
-    let t = null; if (mix) t = tsGrow(px, pz, B, bkey, hr, false);
-    else if (sample(TMASK, px, pz) >= .5 && !(TSYS.inClub && TSYS.inClub({ x: px, z: pz }))) { const v = .82 + hr() * .22, s = (.7 + hr() * .8) * B.size, sp = TSYS.kinds[ED.treeKind] ? ED.treeKind : 'broadleaf', ba = sp === 'birch' || sp === 'aspen';
+    const bkey = bioKeyAt(px, pz), B = PLAN.BIO[bkey] || PLAN.BIO.wild, club = TSYS.inClub && TSYS.inClub({ x: px, z: pz });
+    let t = null;
+    if (ED.treeKind === 'rock') { if (club || groundAt(px, pz) < .3 || sample(PATH, px, pz) > .3 || !tsClear(px, pz, 1.2)) continue;   /* a rock asks only for dry ground off the paths - steep is fine */
+      const sr = .4 + hr() * hr() * 4.5, v = .8 + hr() * .4, K = TSYS.kinds.rock, rx = hr() * 3, rz = hr() * 3;
+      t = { k: 'rock', x: px, z: pz, rx: K.boulder ? (rx - 1.5) * .06 : rx, ry: hr() * 6.28, rz: K.boulder ? (rz - 1.5) * .06 : rz, sx: sr, sy: sr * (.6 + hr() * .5), c: [v, v, v] }; tsAdd(t); }
+    else if (!tsClear(px, pz, 2.2)) continue;
+    else if (mix) t = tsGrow(px, pz, B, bkey, hr, false);
+    else if (sample(TMASK, px, pz) >= .5 && !club) { const v = .82 + hr() * .22, s = (.7 + hr() * .8) * B.size, sp = TSYS.kinds[ED.treeKind] ? ED.treeKind : 'broadleaf', ba = sp === 'birch' || sp === 'aspen';
       t = { k: sp, x: px, z: pz, ry: hr() * 6.28, sx: s, sy: s * (.9 + hr() * .4) * (ba ? 1 : B.tall), c: ba ? [v * (.9 + hr() * .2), v, v * (.8 + hr() * .3)] : [v * (.9 + hr() * .2) * B.col[0], v * B.col[1], v * (.8 + hr() * .3) * B.col[2]] }; tsAdd(t); }
     if (t) ST.tAdd.push(t); } }
 function tsDirty() { ED.trees = true; CAST.dir = null; clearTimeout(TSYS.shT); TSYS.shT = setTimeout(tsShade, 400); clearTimeout(TSYS.kT); TSYS.kT = setTimeout(edTreeKeep, 2500); }
-async function edTreeKeep() { clearTimeout(TSYS.kT); if (!ED.trees || !ED.can) return; try { await edKV('trees', tsPack(TREES)); } catch (e) { ED.fail = true; edNote(); } }   /* the trees go in the draft too, beside the reshaped ground */
+async function edTreeKeep() { clearTimeout(TSYS.kT); if (!ED.trees || !ED.can) return; try { await edKV('trees', tsPack()); } catch (e) { ED.fail = true; edNote(); } }   /* the trees go in the draft too, beside the reshaped ground */
 function toPlay() { edKeep(); edView(); const P = S.fly.pos, u = new URL(location.href); u.searchParams.delete('edit'); for (const [k, v] of [['demo', ''], ['draft', ''], ['x', P.x.toFixed(0)], ['z', P.z.toFixed(0)], ['yaw', S.yaw.toFixed(2)]]) u.searchParams.set(k, v); $('edplay').textContent = 'starting…';
   Promise.all([edLandKeep().catch(() => {}), edTreeKeep().catch(() => {})]).then(() => { location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }); }   /* play in this same tab, on the draft, from where the camera is. F2 (or the menu) comes back to the editor where you stopped */
 /* stage 5, paths. Every paved path, dirt track and trail is a line through a few points. Select one (click it, or pick it in the list) and its
@@ -4163,7 +4178,7 @@ function edKV(k, v) { return new Promise((res, rej) => { setTimeout(() => rej(ne
   r.onsuccess = () => { try { const st = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite').objectStore('kv'), q = v === undefined ? st.get(k) : st.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }; }) }
 async function edFolder(ask) { if (!window.showDirectoryPicker) return null; let h = null; try { h = await edKV('dir'); } catch (e) {} if (!h || ask) { h = await window.showDirectoryPicker({ id: 'beacon', mode: 'readwrite' }); try { await edKV('dir', h); } catch (e) {} }
   if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return null; return h; }
-async function edSave(ask) { edKeep(); const pk = tsPack(TREES); if (ED.trees) edKV('trees', pk).catch(() => {});
+async function edSave(ask) { edKeep(); const pk = tsPack(); if (ED.trees) edKV('trees', pk).catch(() => {});
   const o = await bakeMap(), ot = new Uint8Array(await new Response(new Blob([pk]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()), at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); let h = null;
   try { h = await edFolder(ask === true); } catch (e) { if (e.name === 'AbortError') { ED.msg = 'Not saved: no folder was chosen.'; return edNote(); } }
   if (h) { try { let looks = true; try { await h.getFileHandle('tuning.js'); } catch (e) { looks = false; } const put = async (name, data) => { const f = await h.getFileHandle(name, { create: true }), w = await f.createWritable(); await w.write(data); await w.close(); }; await put('map.json', o.json); await put('map.dat', o.dat); await put('map.trees.dat', ot); let nm = 0; for (const f in MAPDOC.assets || {}) if (MAPDOC.assets[f].fresh) try { const d = await edKV('asset:' + f); if (d && d.byteLength) { const dir = await h.getDirectoryHandle('assets', { create: true }), fh = await dir.getFileHandle(f.split('/').pop(), { create: true }), w = await fh.createWritable(); await w.write(d); await w.close(); nm++; } } catch (e) {} if (nm) ED.msg2 = ` ${nm} new model file${nm > 1 ? 's' : ''} copied into its assets folder.`;
@@ -4193,7 +4208,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { rdFinish(false); ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => { rdFinish(false); ED.mode = 'bio'; edNote(); }); go('edrdp', () => rdNew('roads', true)); go('edrdd', () => rdNew('roads', false)); go('edrdt', () => rdNew('trails')); gl.addEventListener('dblclick', () => rdFinish(true)); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', libDrop); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
   go('edbiok', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'bio'; ED.choose = { head: 'Paint which country?', opts: Object.keys(PLAN.BIO).map(k => [k, k]), cur: ED.bio, pick: v => { ED.choose = null; ED.bio = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
   go('edtrp', () => { rdFinish(false); ED.mode = 'tree'; ED.treeOp = 'plant'; edNote(); }); go('edtre', () => { rdFinish(false); ED.mode = 'tree'; ED.treeOp = 'erase'; edNote(); });
-  go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; ED.choose = { head: 'Plant which tree?', opts: [['the country’s own mix', 'mix']].concat(Object.keys(TSYS.kinds).map(k => [k, k])), cur: ED.treeKind, pick: v => { ED.choose = null; ED.treeKind = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
+  go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; ED.choose = { head: 'Plant what?', opts: [['the country’s own tree mix', 'mix']].concat(Object.keys(TSYS.kinds).map(k => [k, k])), cur: ED.treeKind, pick: v => { ED.choose = null; ED.treeKind = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
   go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
   $('edbs').addEventListener('input', () => { ED.bsize = +$('edbs').value; edNote(); }); $('edbk').addEventListener('input', () => { ED.bstr = $('edbk').value / 10; edNote(); });
   { const bar = $('edsplit'), det = $('eddet'), set = h => { h = clamp(h, 70, Math.max(70, $('ed').clientHeight - $('edtop').offsetHeight - 170)); det.style.flexBasis = h + 'px'; return h; }; let h0 = 0, y0 = 0, h = 0; try { h = +localStorage.getItem('beacon.edsplit') || 0; } catch (e) {} set(h || innerHeight * .34);   /* the bar between the list and the details drags up and down, and is remembered */
@@ -4374,7 +4389,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

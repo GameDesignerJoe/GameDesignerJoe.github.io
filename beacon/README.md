@@ -1546,3 +1546,19 @@ shade still sets how far the body drops from the cream. Painted at twice the siz
 Where they sit in the sky and how many there are is unchanged.
 
 **0.120.1: the gate's tagline reads from the ground.** "a place to begin again" was small italic letters (about 12 cm) sitting on the sign's lower trim, so from the road the frame hid them. `tools/blender/gate.py` now cuts the old line out and sets it again upright in Gill Sans, the sign's own face: about 21 cm from ascender to descender, raised 13 cm into the gap under SECOND SPRING, clear of the trim. The gate is 8,000 triangles (the new line is held whole; the big letters keep their 5k), 844 KB.
+
+
+**0.121.0: rocks are data too, and ride the same brushes (map editor stage 7, part two).** The rocks join the trees in
+`map.trees.dat` as a second section of the same file (19 bytes a rock; a file without the section just grows them from the
+seed as before, so nothing already saved breaks). Checked the same way before shipping: baked and reloaded all 5,870
+rocks at under a tenth of a millimetre of drift, tilts and all.
+- **"rock" joins the kind picker** in the Trees row. Plant sprays boulders under the brush - sizes rolled the way the
+  rules rolled them, the boulder's gentle tilt included - and a rock only asks for dry ground off the paths, so steep
+  hillsides are fine. Erase now clears everything under the brush, rocks and trees alike, and undo treats a stroke as one
+  step as always.
+- **Country paint leaves rocks alone** - no country owns them; they are yours to place and clear by hand.
+- The land brush carries rocks with the ground (seated at their own sink depth), their cast-shadow smudges and collision
+  follow the data, and on load a saved rock that lost its footing (a road drawn over it, ground flooded from under it, a
+  club moved onto it) is quietly culled like a tree would be.
+- House-keeping: the old one-shot scatter builder is gone (everything scattered now lives in the editable cell system),
+  and the rocks that used to render inside club footprints stop doing so, same as the trees did in 0.119.
