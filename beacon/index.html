@@ -367,7 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.122.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.123.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1221,18 +1221,19 @@ const terrainLod = [];
         // the sub-metre speckle (an extra noise read) is gone: the poster look wants flat washes, not grain. .975 and .95 are what it averaged to
         vec3 dirt=mix(vec3(.29,.20,.12),vec3(.46,.34,.21),n1)*.975;
         vec3 rock=mix(vec3(.28,.27,.27),vec3(.52,.49,.45),n1)*.975;
-        float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
-        vec3 alb=mix(dirt,grass,g);
-        float camd=length(vWp.xz-cameraPosition.xz);
-        alb*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                              // the key art's darker ring of meadow right around the camera
-        alb=mix(alb,vec3(.38,.41,.14)*1.35,uFarFlat*smoothstep(70.,480.,camd)*g);          // and its far field: grassland flattens into one lighter olive-gold (roads and rock stay, they mix in below)
         // the paved mask, blurred over one ground cell before thresholding: PAVED is painted as nearest-ROAD-POINT distance,
         // so it scallops between the points, and a hard threshold on the raw value shredded the blacktop into shards
         float cs=uW/uSeg;
         float pav=(bio.a*2.
           +texture2D(uBio,hmapUV(vWp.xz+vec2(cs,0.))).a+texture2D(uBio,hmapUV(vWp.xz-vec2(cs,0.))).a
           +texture2D(uBio,hmapUV(vWp.xz+vec2(0.,cs))).a+texture2D(uBio,hmapUV(vWp.xz-vec2(0.,cs))).a)/6.;
-        alb=mix(alb,mix(vec3(.47,.46,.43),vec3(.115,.12,.135),smoothstep(.52,.6,pav)),smoothstep(.38,.48,pav+(n1-.5)*.02));   // paved paths: HARD poster edges (tight windows — wide ones smeared the texture's blur into metres of grey), with a thin pale kerb
+        float g=smoothstep(.3,.62,hm.g+(n1-.5)*.35);
+        g=max(g,smoothstep(.16,.4,pav));   // the verge: the last metre before the blacktop is meadow-coloured ground, not bare dirt, so the grass runs right up to the road
+        vec3 alb=mix(dirt,grass,g);
+        float camd=length(vWp.xz-cameraPosition.xz);
+        alb*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                              // the key art's darker ring of meadow right around the camera
+        alb=mix(alb,vec3(.38,.41,.14)*1.35,uFarFlat*smoothstep(70.,480.,camd)*g);          // and its far field: grassland flattens into one lighter olive-gold (roads and rock stay, they mix in below)
+        alb=mix(alb,vec3(.115,.12,.135),smoothstep(.52,.6,pav+(n1-.5)*.02));   // paved paths: one HARD poster edge, blacktop straight against the meadow. No kerb: the pale strip that used to run beside every road read as a grey band
         float rk=smoothstep(.2,.4,(1.-N.y)+(n1-.5)*.12);
         alb=mix(alb,rock,rk);
         alb=mix(alb,vec3(.62,.55,.37)*.95,1.-smoothstep(.2,1.7,vWp.y+n1*.8));
