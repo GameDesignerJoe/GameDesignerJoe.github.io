@@ -367,8 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.121.0';   // bump on every push: middle number for a new build, last number for a small fix
-const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
+const VERSION = '0.121.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4260,7 +4259,8 @@ function frame(now) {
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   mgLabel();
   drawScene(); if (fbWant) fbTake();
-  if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
+  if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
+  else if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
     SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   // captured BEFORE the extra draws below pile onto this frame's counters
     // then the TRUE drawing cost: once the game runs at 60, the browser makes every frame wait for the screen, so SV.ms reads
     // ~16 ms whatever the view really costs. So run the game's OWN full pipeline twice more - drawScene, finishing pass and all,
@@ -4323,7 +4323,11 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   const run = { ...SHOWN };        // the pinned state the tests return to between weighings
   try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
-  const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms, ad = SV.draw; await wait(1); return { ms: Math.min(a, SV.ms), draw: Math.min(ad, SV.draw), tri: SV.tri, calls: SV.calls }; };
+  let lookN = 0, canary = null, busy = 1, inCanary = false;   // the same reference view, re-measured through the run: if its cost moves, the MACHINE moved, not the game, and the report says so
+  const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms, ad = SV.draw; await wait(1); const r = { ms: Math.min(a, SV.ms), draw: Math.min(ad, SV.draw), tri: SV.tri, calls: SV.calls };
+    if (!inCanary) { if (!canary) canary = { x: p.x, z: p.z, yaw, d: r.draw };
+      else if (++lookN % 34 === 0) { inCanary = true; const c = await look({ x: canary.x, z: canary.z }, canary.yaw, 2); busy = Math.max(busy, c.draw / canary.d, canary.d / c.draw); inCanary = false; } }
+    return r; };
   // 'weigh this spot' (runSurvey('here')): one place, one view - where the player stands, facing the way they face.
   // Made for the cliff spots the full survey finds: tap the dot to fly there, then weigh just that view to see WHAT is dear in it
   const here = size === 'here' ? { x: S.fly.pos.x, z: S.fly.pos.z, yaw: keep.yaw } : null;
@@ -4349,7 +4353,9 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
   if (SV.rt) { SV.rt.dispose(); SV.rt = null; }   // and the measuring buffer is handed back
   if (here) { SV.spot = { p: pts[0], yaw: here.yaw, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svSpotShow(); return; }
-  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svShow('ms'); }
+  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0 };
+  try { localStorage.setItem('beacon.survey', JSON.stringify(SV.res, (k, v) => k === 'p' ? undefined : v)); } catch (e) {}   // kept across refreshes ('p' is a circular backref; LAST RESULT doesn't need it)
+  pause(true); svShow('ms'); }
 function svSpotShow() { const T = SV.spot; if (!T) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'This spot, weighed'; const body = $('svbody'); body.innerHTML = '';
   const dn = ['north', 'east', 'south', 'west'], dir = dn[((Math.round(T.yaw / (Math.PI / 2)) % 4) + 4) % 4], p = T.p, fps = ms => Math.round(1000 / ms);
   const text = [`THIS SPOT \u00b7 Second Spring ${VERSION} \u00b7 ${T.at}`, `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} \u00b7 looking ${dir} \u00b7 ${svNear(p)} \u00b7 100% sharp, clear, 13:00, all pinned`,
@@ -4364,7 +4370,8 @@ function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const 
 function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 'east', 'south', 'west'];
   const dv = R.views.map(q => q.draw ?? q.ms).sort((a, b) => a - b), pcd = f => dv[Math.min(dv.length - 1, Math.floor(f * dv.length))], worst = R.pts.slice().sort((a, b) => (b.draw ?? b.ms) - (a.draw ?? a.ms)).slice(0, 8), wview = p => p.v.reduce((a, b) => (b.draw ?? b.ms) > (a.draw ?? a.ms) ? b : a);
   const typ = pcd(.5), fps = ms => Math.round(1000 / ms), under = dv.filter(m => m > 16.7).length;
-  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · 100% sharp, clear, 13:00, all pinned · ${R.pts.length} places, ${R.views.length} views`, '',
+  return [`FRAME SURVEY · Second Spring ${R.ver || VERSION} · ${R.at}`,
+    ...(R.busy ? [`!! THE MACHINE WAS BUSY during part of this run: the same reference view cost ${R.busy.toFixed(1)}x its first measurement at some point. Something else was using the computer or the window was covered, so the oddest rows and worst places below may be its fault, not the game's. Close other work and run again.`] : []), `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · 100% sharp, clear, 13:00, all pinned · ${R.pts.length} places, ${R.views.length} views`, '',
     `FRAMES A SECOND this machine can draw (your screen shows at most 60):`,
     `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
     `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
