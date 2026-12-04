@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.113.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.113.1';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -948,6 +948,7 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    RENDERER + SHARED ATMOSPHERE
    ===================================================================== */
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
+renderer.info.autoReset = false;   // drawScene resets the counters itself, so triangles/draws cover the whole frame - with the finishing pass on, auto-reset left them reading that one fullscreen quad (the survey's '0.00M triangles, 1 draws')
 const BASE_PR = Math.min(devicePixelRatio, TOUCH ? 1.5 : 2); renderer.setPixelRatio(BASE_PR);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
@@ -2821,7 +2822,8 @@ FIN.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
       float g=h(floor(gl_FragCoord.xy*.5))-.5, g2=h(floor(gl_FragCoord.xy*.11)+7.)-.5; c+=(g*.035+g2*.02)*uGrain;   // paper: a fine tooth and a broader mottle, fixed to the screen like a sheet
       gl_FragColor=vec4(c,1.); }` })));
-function drawScene() { const on = LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0 || LOOK.grain > 0; if (!on) return renderer.render(scene, camera);
+function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
+  const on = LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0 || LOOK.grain > 0; if (!on) return renderer.render(scene, camera);
   const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); if (!FIN.rt || FIN.rt.width !== sz.x || FIN.rt.height !== sz.y) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
   FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / sz.x, 1 / sz.y); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uGrain.value = LOOK.grain;
   renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam); }
@@ -4050,16 +4052,13 @@ function frame(now) {
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   mgLabel();
   drawScene(); if (fbWant) fbTake();
-  if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT; SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   /* survey: wait for the graphics card, then stop the clock */
+  if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
+    SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   // captured BEFORE the extra draws below pile onto this frame's counters
     // then the TRUE drawing cost: once the game runs at 60, the browser makes every frame wait for the screen, so SV.ms reads
-    // ~16 ms whatever the view really costs. So draw the same view twice more into a buffer the screen never shows - no waiting
-    // there - and time that. This is the number the survey reports; the screen's cap hides headroom, this measures it
-    const sz = renderer.getDrawingBufferSize(SV.v2 || (SV.v2 = new THREE.Vector2()));
-    if (SV.smp === undefined) SV.smp = g.getParameter(g.SAMPLES) | 0;   // how much smoothing the screen's own buffer really uses (we're bound to it right here)
-    if (!SV.rt || SV.rt.width !== sz.x || SV.rt.height !== sz.y) { if (SV.rt) SV.rt.dispose(); SV.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: SV.smp }); }   // smoothed exactly like the screen - more and the survey reads dearer than the player pays, less and it reads cheaper
-    renderer.setRenderTarget(SV.rt); const dT = performance.now();
-    renderer.render(scene, camera); renderer.render(scene, camera);
-    renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);   // one pixel off the main buffer: makes the graphics card finish EVERYTHING queued, the two test draws included, before the clock stops
+    // ~16 ms whatever the view really costs. So run the game's OWN full pipeline twice more - drawScene, finishing pass and all,
+    // exactly what the player pays - and time that. The screen's cap hides headroom; this measures it
+    const dT = performance.now(); drawScene(); drawScene();
+    g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);   // one pixel off the main buffer: makes the graphics card finish EVERYTHING queued, the two test draws included, before the clock stops
     SV.draw = (performance.now() - dT) / 2; SV.tick++; }
 }
 requestAnimationFrame(frame);
@@ -4112,6 +4111,8 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   // pin the sky: every survey measures the same world — clear weather, 13:00, clock frozen, ground dry — snapped at once, no blend-in.
   // (one run caught rain mid-survey and read 20% dearer across the board; numbers from different skies can't be compared)
   S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; FRZ = 13; S.hour = 13; S.hourTo = null; U.uWet.value = 0;
+  SHOWN.res = 1; applyQuality();   // and pin sharpness to full: a survey that runs at whatever notch auto happens to hold can't be compared with the last one. keep.shown puts the player's setting back at the end
+  const run = { ...SHOWN };        // the pinned state the tests return to between weighings
   try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
   const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms, ad = SV.draw; await wait(1); return { ms: Math.min(a, SV.ms), draw: Math.min(ad, SV.draw), tri: SV.tri, calls: SV.calls }; };
@@ -4128,8 +4129,8 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   // that is how a run once claimed the sky was saving 21 ms
   const sys = []; let base = 0, bn = 0;
   if (!SV.stop) { for (const [name, off, on] of tests) { if (SV.stop) break; say(`weighing: ${name}`);
-      const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, keep.shown); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
-    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = keep.shown.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
+      const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, run); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
+    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = run.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
     if (bn) base /= bn; }
   Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
@@ -4140,7 +4141,7 @@ function svNear(p) { let near = '', nd = 1e9; const see = (x, z, nm) => { const 
 function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 'east', 'south', 'west'];
   const dv = R.views.map(q => q.draw ?? q.ms).sort((a, b) => a - b), pcd = f => dv[Math.min(dv.length - 1, Math.floor(f * dv.length))], worst = R.pts.slice().sort((a, b) => (b.draw ?? b.ms) - (a.draw ?? a.ms)).slice(0, 8), wview = p => p.v.reduce((a, b) => (b.draw ?? b.ms) > (a.draw ?? a.ms) ? b : a);
   const typ = pcd(.5), fps = ms => Math.round(1000 / ms), under = dv.filter(m => m > 16.7).length;
-  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · ${sharpWord()} · clear, 13:00, pinned · ${R.pts.length} places, ${R.views.length} views`, '',
+  return [`FRAME SURVEY · Second Spring ${VERSION} · ${R.at}`, `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · 100% sharp, clear, 13:00, all pinned · ${R.pts.length} places, ${R.views.length} views`, '',
     `FRAMES A SECOND this machine can draw (your screen shows at most 60):`,
     `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
     `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
