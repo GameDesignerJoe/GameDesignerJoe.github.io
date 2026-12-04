@@ -367,7 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.121.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.121.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3793,6 +3793,8 @@ const FPS = { n: 0, t: 0, v: 0 };
    sits under the target it gives up some sharpness, then some grass, one notch at a time, and tries a notch back up once things are smooth. */
 const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, lod: true, res: 0 };
 const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, offT: 0, t0: 0 };
+const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null, coolH: 0 };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, free of the screen's 60-a-second cap
+try { const kept = JSON.parse(localStorage.getItem('beacon.survey') || 'null'); if (kept && kept.sys) SV.res = kept; } catch (e) {}   // the last survey survives a refresh
 function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? 'sharpness 100%, auto off' : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round(CONFIG.quality[QUAL.lvl][0] * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
 function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
   const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
