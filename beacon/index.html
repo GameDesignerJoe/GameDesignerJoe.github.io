@@ -168,8 +168,8 @@
   #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
-  #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.peel #mgt{max-width:none;font-size:11px} #mg.peel #mgx{font-size:11px}   /* taking a poster down fills the screen: it may cover him */
-  body.tall #mg.peel{top:calc(8px + env(safe-area-inset-top))}
+  #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.tune #mgc{width:min(94vw,1000px,calc((100dvh - 110px) * 1.2595))} #mg.peel #mgt,#mg.tune #mgt{max-width:none;font-size:11px} #mg.peel #mgx,#mg.tune #mgx{font-size:11px}   /* taking a poster down, and tuning a mast, fill the screen: they may cover him */
+  #mg.peel,#mg.tune,body.tall #mg.peel,body.tall #mg.tune{top:50%;transform:translate(-50%,-50%)}
   #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
   body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
   #tstick{display:none;flex-direction:column;align-items:center;gap:10px} #stkview{width:min(64vw,44vh,400px);aspect-ratio:1;display:block;background:#14181d;border:1px solid rgba(244,226,170,.35);touch-action:none;cursor:grab}   /* stickers: him on a turntable, what you have found underneath */
@@ -387,7 +387,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.137.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.138.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2591,7 +2591,8 @@ const lockMouse = () => { if (TOUCH || S.mg || SV.on || $('lookpanel').style.dis
 gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over && !EDIT) pause(true); });   // switched away: pause
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over && !EDIT) pause(true);   // switched away: pause
+  if (A.el) { if (document.hidden) { if (!A.el.paused) { A.hidHeld = true; A.el.pause(); } } else if (A.hidHeld) { A.hidHeld = false; if (!A.vidHeld) A.el.play().catch(() => {}); } } });   /* and the music stops while the page is out of sight, then carries on when you come back, even though the game stays paused */
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null }; let PINCH = null;   // a second finger on the look side: the two pinch the camera in on MUSE-8 and back out
 // Buttons first. If a touch lands on (or just beside) an on-screen button but the picture underneath receives it, the button still gets it:
@@ -2927,8 +2928,8 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
 function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on;   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
-    if (A.el) A.el.pause(); if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
-  else { toggleMediaOff(); if (A.el && !A.vidHeld) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
+    /* the song plays on through the pause menu and the Media window (4 Dec): it only stops when the page itself is hidden, below */ if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
+  else { toggleMediaOff(); if (A.el && !A.vidHeld && A.el.paused && !document.hidden) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
 const toggleMediaOff = () => { $('media').style.display = 'none'; };
 // leave the debug camera: he is set down on the ground under it, facing the way it was looking
 function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + CONFIG.hover, P.z); S.vel.set(0, 0, 0); S.vy = 0; S.pitch = clamp(S.pitch, -.3, .3); S.fly = null; beep(880, .08, .25); }
