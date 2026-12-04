@@ -99,9 +99,9 @@ export default {
     fogHMul: 1,             // multiplies how high the fog climbs (raise it and the haze swallows the mountains)
     band: .82,              // the poster band: how fully the far distance fades into the horizon colour
     // ---- colour balance: bends the whole palette (sky, fog, clouds, light, distance) together. 0 / 1 = untouched ----
-    exposure: 1,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
+    exposure: 1.35,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
     sat: 1.5,               // overall colour saturation (.5 washed out - 2 vivid)
-    sunWarm: 1,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
+    sunWarm: .22,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
     skyPink: .7,            // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
     horShift: .22,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
@@ -110,9 +110,9 @@ export default {
     bladeDensity: .82,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
     bladeBlend: 0,          // how softly the blades hand over to flat ground
     bladeCon: 1,            // blade-to-blade contrast: 1 = every blade draws its own line, 0 = the lines wash out into one tone
-    grassMatch: 0,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
+    grassMatch: .98,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
     gDetail: .10,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
-    nearDark: 0,            // the darker ring of meadow right around the camera (negative brightens it; -1 to 1)
+    nearDark: -.98,            // the darker ring of meadow right around the camera (negative brightens it; -1 to 1)
     farFlat: .62,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
