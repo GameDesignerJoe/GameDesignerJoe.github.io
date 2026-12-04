@@ -57,7 +57,7 @@ people is at `humanScale: 2`.
 
 | # | Asset | What it is | Status |
 |---|---|---|---|
-| 16 | Big wheel | In the key art, at left: cream frame, fat spokes, boxy pastel cabins | ⬜ |
+| 16 | Big wheel | In the key art, at left: cream frame, fat spokes, boxy pastel cabins | ✅ 0.100.0. `wheel.glb` (3,216 tris), built by `tools/blender/wheel.py`: thick cream rims and a cream inner ring, twelve fat spokes a side, a salmon hub on a green axle, cream A-frame legs with green braces; fifteen big boxy cabins (yellow, sage, salmon, peach) with cream roofs and skirts riding on the rim, three missing with just their brackets left; a platform with green steps and a ticket booth. Same size, plan and colliders as the old wheel. `?oldtrees` shows the old one |
 | 17 | The Hall | A stand-in now. In the key art: cream building with a small tower, behind the gate | ⬜ |
 | 18 | Bandstand | Beside the Hall | ⬜ |
 | 19 | The garden | Paired hives, twin-stem arches, one big open flower and a bee | ⬜ |
