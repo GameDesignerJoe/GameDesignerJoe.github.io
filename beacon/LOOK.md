@@ -88,9 +88,12 @@ or in Blender and dropped in as a GLB, every prop follows the same recipe:
 ## Sky and clouds
 
 Clouds are **hand-painted canvas cut-outs** on billboards, built to the key art's
-anatomy: a chain of scallops climbing small→big, a cream sunlit rim along the lobe
-tops, a flat salmon underside, long wind-stretched tails. Long and low (4:1). They
-take the horizon colour and hold still when the clock is pinned. Never volumetric,
+anatomy: one billowing mass (never a row of balls) whose top is a few broad, shallow
+swells climbing to a crest near one end; a level underside; both ends run out to long
+sharp points; a broad cream band along the whole top where the sun catches it, flat
+salmon below; a thin sliver or two trailing underneath. Long and low (4:1). They take
+the horizon colour, hold still when the clock is pinned, and are drawn at the very back
+of the picture so the land always covers them. Never volumetric,
 never white-fluffy, never clipped straight at an edge.
 
 ## UI

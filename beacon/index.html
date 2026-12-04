@@ -367,7 +367,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.119.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.120.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1149,29 +1149,32 @@ sky.renderOrder = 1; sky.frustumCulled = false; scene.add(sky);   // was -10 (sk
 // sunlit rim along the lobe tops (the body is the same silhouette nudged down, so the rim is what's left showing),
 // a flat salmon underside hanging below the cream, and long wind-stretched tail streaks off both ends.
 // Everything stays inside the canvas margins (a lobe that crossed the edge used to clip to a dead-straight line).
-const cloudTex = seed => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
-  let h = (seed * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
-  const sh = LOOK.cloudShade, flip = r() < .5, baseY = 172;   // flip: which way the wind stretched it
-  const CREAM = 'rgb(255,232,190)', BODY = `rgb(255,${Math.round(232 - 100 * sh)},${Math.round(190 - 30 * sh)})`;   // Cloud shade = how deep the salmon body sits under the cream rim
-  const n = 7 + ((r() * 3) | 0), puffs = [];
-  for (let i = 0; i < n; i++) { const t = i / (n - 1), tt = flip ? 1 - t : t;   // tt: 0 at the small end, 1 at the big end
-    const R = 14 + Math.pow(tt, 1.6) * (46 + r() * 14) + r() * 5;
-    puffs.push({ x: 185 + t * 650 + (r() - .5) * 20, y: baseY - R * .55 - tt * 24 - (r() - .5) * 8, R }); }
-  const lobes = (ox, oy, k) => { x.beginPath();
-    for (const p of puffs) { x.moveTo(p.x + ox + p.R * k, p.y + oy); x.arc(p.x + ox, p.y + oy, p.R * k, 0, 7); }
-    const x0 = Math.min(puffs[0].x, puffs[n - 1].x) + ox, x1 = Math.max(puffs[0].x, puffs[n - 1].x) + ox;
-    x.rect(x0, baseY + oy - 22, x1 - x0, 22); x.fill(); };
-  const tail = (x0, y0, len, w) => { const x1 = Math.max(12, Math.min(1012, x0 + len));   // a pointy wind streak, clamped inside the canvas
-    x.beginPath(); x.moveTo(x0, y0 - w); x.quadraticCurveTo((x0 + x1) / 2, y0 - w * .4, x1, y0 + w * .2); x.quadraticCurveTo((x0 + x1) / 2, y0 + w * .9, x0, y0 + w); x.closePath(); x.fill(); };
-  const dir = flip ? 1 : -1, smallX = flip ? puffs[n - 1].x : puffs[0].x, bigX = flip ? puffs[0].x : puffs[n - 1].x;
-  x.fillStyle = CREAM;   // the lit pass: full silhouette plus the tails
-  lobes(0, 0, 1);
-  tail(smallX, baseY - 7, dir * (120 + r() * 40), 7);
-  tail(bigX, baseY - 5, -dir * (90 + r() * 50), 6);
-  x.fillStyle = BODY;    // the shade pass: same lobes nudged down (and toward the big end), so the cream survives as a rim along the tops, thickest on the small lit side
-  lobes(-dir * 9, 11, .88);
-  tail(smallX, baseY - 12, dir * (90 + r() * 30), 4);   // a body-coloured streak laid into the cream tail, like the layered strokes in the art
-  return new THREE.CanvasTexture(c); };
+const cloudTex = seed => { const K = TOUCH ? 1 : 2, c = document.createElement('canvas'); c.width = 1024 * K; c.height = 256 * K; const x = c.getContext('2d'); x.scale(K, K);
+  let h = ((seed + 11) * 2654435761) >>> 0; const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
+  /* Built to the key art's clouds: ONE billowing mass, not a row of balls. Its top is a few broad, shallow swells of different sizes that climb to a crest near one end;
+     its underside is a level line; both ends run out to long, sharp points. The whole top edge carries a broad cream band where the sun catches it, the rest is flat salmon,
+     and a thin sliver or two of the same cloud trails off below. Four kinds by seed: two big ones, a middling one, and a small flat one with a single swell. */
+  const sh = LOOK.cloudShade, kind = seed % 4, flip = r() < .5, baseY = 186;
+  const CREAM = 'rgb(255,214,150)', BODY = `rgb(${Math.round(255 - 14 * sh)},${Math.round(214 - 80 * sh)},${Math.round(150 + 2 * sh)})`;   // Cloud shade = how far the body drops from the cream toward salmon (the key art is cream 253,202,133 over body 245,162,135)
+  const H = [150, 128, 96, 52][kind], X0 = [70, 110, 190, 280][kind], X1 = 1024 - [70, 110, 190, 280][kind] * (.8 + r() * .4), crest = .64 + r() * .14;
+  const T = px => { const t = (px - X0) / (X1 - X0); return flip ? 1 - t : t; };   // 0 at the long thin end, 1 at the blunt end
+  const env = t => t <= 0 || t >= 1 ? 0 : t < crest ? Math.pow(t / crest, 1.6) : Math.pow(Math.cos((t - crest) / (1 - crest) * 1.5708), 1.6);   // the long climb to the crest, the quick fall past it
+  const lobes = []; { const n = [6, 5, 4, 1][kind]; for (let i = 0; i < n; i++) { const t = n === 1 ? crest - .08 : .2 + (i + .5 + (r() - .5) * .5) / n * .76; lobes.push({ t: Math.min(t, .9), w: (n === 1 ? .22 : .1 + r() * .07) * (.75 + env(t) * .7), a: .7 + r() * .3 }); } }
+  const top = (px, hk, dx) => { const t = T(px - dx); let v = env(t) * .3;                      // the low shoulder everything sits on: it alone makes the pointed ends
+    for (const L of lobes) { const u = (t - L.t) / L.w; if (Math.abs(u) < 1) v = Math.max(v, env(L.t) * L.a * Math.sqrt(1 - u * u)); }   /* each swell is a full round cap; they overlap by half or more, so they meet in shallow creases, never a step */
+    v *= Math.min(1, Math.min(t, 1 - t) / .03);   /* nothing overhangs the two points */
+    return baseY - Math.max(0, v) * H * hk; };
+  const shape = (hk, dx, dy) => { x.beginPath(); x.moveTo(X0 - 40, baseY + dy); for (let px = X0 - 40; px <= X1 + 40; px += 2) x.lineTo(px, Math.min(baseY, top(px, hk, dx)) + dy); x.lineTo(X1 + 40, baseY + dy);
+    for (let px = X1 + 40; px >= X0 - 40; px -= 8) { const t = T(px); x.lineTo(px, baseY + dy + (t > 0 && t < 1 ? Math.sin(t * 3.1416) * 5 : 0)); } x.closePath(); x.fill(); };   // a barely bellied underside
+  const sliver = (xa, xb, y, th) => { const lens = (k, oy) => { x.beginPath(); x.moveTo(xa, y + oy); x.quadraticCurveTo((xa + xb) / 2, y + oy - th * k * 2, xb, y + oy); x.quadraticCurveTo((xa + xb) / 2, y + oy + th * .7, xa, y + oy); x.closePath(); x.fill(); };
+    x.fillStyle = CREAM; lens(1, 0); x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = BODY; lens(.45, th * .15); x.restore(); };
+  if (kind < 3) { const thinX = flip ? X1 : X0, d = flip ? 1 : -1, len = 150 + r() * 110;   // the trailing slivers go down first so the mass sits over them
+    sliver(Math.max(14, Math.min(1010, thinX + d * 46)) , thinX - d * len, baseY + 13 + r() * 6, 7 + r() * 3);
+    if (kind < 2) { const bx = flip ? X0 : X1; sliver(Math.max(14, Math.min(1010, bx - d * 40)), bx + d * (120 + r() * 80), baseY + 9, 6); } }
+  x.fillStyle = CREAM; shape(1, 0, 0);                                                          // the lit pass: the whole silhouette
+  x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = BODY;                      // the body: the same mass, lower and slid toward the blunt end, kept inside the silhouette, so the cream survives as a band along every swell
+  shape(.74, (flip ? -1 : 1) * 12, 5); x.restore();
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; return tex; };
 const BCLOUDS = (() => {
   const group = new THREE.Group(); group.renderOrder = -9; scene.add(group); const list = [];
   for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
@@ -4371,7 +4374,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

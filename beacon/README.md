@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.119.1. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.120.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1537,3 +1537,11 @@ so the rocks and grass stand exactly where they always did.
   plant/erase, country replant, undo/redo pairs, the browser draft surviving a tab reload, and discard were all exercised.
 
 **0.119.1: the arrival gate slimmed from 78k triangles to 5k.** `assets/second_spring_gate.glb` was the one model far over budget (78,304 triangles and 3.3 MB, against 15k and 600 KB): its green lettering and trim had been tessellated into specks, 69k faces under a square centimetre. `tools/blender/gate.py` now builds it from the original (kept as `tools/blender/src/second_spring_gate_source.glb`): it welds the split corners, merges flat same-colour neighbours, then collapses the green to 5,000 triangles, never touching the cream and never moving the border between the two, so the letters keep their outline. 4,998 triangles and 493 KB; side by side with the original, even the small "a place to begin again" reads the same up close.
+
+**0.120.0: clouds redrawn to the key art.** `cloudTex` no longer strings circles in a row. Each cloud is one mass: a few broad
+round swells that overlap and climb to a crest near one end, a level underside, both ends drawn out to long points, a broad
+cream band along the top over a flat salmon body, and a thin sliver or two trailing below. Four kinds (two big, one middling,
+one small and flat). Colours are set from the key art (cream 253,202,133 over body 245,162,135) before the sky's tint; Cloud
+shade still sets how far the body drops from the cream. Painted at twice the size on a computer so the edges stay crisp.
+Where they sit in the sky and how many there are is unchanged.
+
