@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.106.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.107.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1985,6 +1985,7 @@ const landLights = [], rotors = [];
       b.add(box(44, 3, 20), M4(0, .2, 0), flat(C.concrete));
       return { geo: b.build(), top: Hh + R, col: [[-17, 8], [17, 8], [-17, -8], [17, -8], [0, 0]] }; },
     dish() { const b = new GB(), T = M4(0, 40, 0, 1, 1, 1, .62, 0, 0); // a radio telescope, still pointed at something
+      const DG = !Q.has('oldtrees') && TREE_GLB.dish; if (DG) { glbInto(b, DG, M4(0, 0, 0)); return { geo: b.build(), top: 78, col: [[-5, -5], [5, -5], [-5, 5], [5, 5]] }; }   // the Blender dish (ASSETS.md #21): cream bowl, green rim and feed legs, a salmon receiver, a cream pedestal with lit windows
       b.add(box(16, 30, 16), M4(0, 13, 0), flat(C.concrete), () => 1); b.add(box(34, 5, 6), M4(0, 30, 0), flat(C.steel));
       b.add(new THREE.SphereGeometry(64, 40, 10, 0, 6.2832, 0, .58), T.clone().multiply(new THREE.Matrix4().makeScale(1, -1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, -64, 0)), v => [.8 - v.y * .001, .8, .78], () => 0, (v, n) => { if (n.y < 0) n.multiplyScalar(-1); });
       const focus = V3(0, 34, 0).applyMatrix4(T); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .5, p = V3(Math.cos(a) * 33, 10, Math.sin(a) * 33).applyMatrix4(T); strut(b, [p.x, p.y, p.z], [focus.x, focus.y, focus.z], .5, C.steel); }
