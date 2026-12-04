@@ -366,7 +366,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.113.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.114.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -992,7 +992,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -1000,7 +1000,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uMuseGrain: { value: LOOK.museGrain }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1011,7 +1011,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uFlowerAmt,uFlowerWarm,uFarSil;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uMuseGrain,uFlowerAmt,uFlowerWarm,uFarSil;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol,uCastDir; uniform vec4 uMuse; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1259,7 +1259,7 @@ const terrainLod = [];
 function propMat(o = {}) {
   return new THREE.ShaderMaterial({
     uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 }, uMap: { value: o.map || null } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.grain ? { GRAIN: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway; attribute vec3 aRound, aMean;   // aRound/aMean: a crown's one-round-shape normal and its one colour (zero on anything that is not a crown)
@@ -1319,6 +1319,14 @@ function propMat(o = {}) {
         alb*=.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
+        #endif
+        #ifdef GRAIN
+        { // MUSE-8's wear, like the drawing: a faint mottle in the paint and a few warm scuffs, on the pale parts only (hull, hatch), never the lens, trim or lights. Look > MUSE-8 wear
+          float pale=smoothstep(.25,.45,dot(alb,vec3(.3,.5,.2))); vec3 an=abs(normalize(vNl)); an/=an.x+an.y+an.z;
+          float n1=texture2D(uNoise,vL.yz*1.9).r*an.x+texture2D(uNoise,vL.xz*1.9+.5).r*an.y+texture2D(uNoise,vL.xy*1.9+.25).r*an.z;
+          float n2=texture2D(uNoise,vL.yz*.45+.3).g*an.x+texture2D(uNoise,vL.xz*.45+.7).g*an.y+texture2D(uNoise,vL.xy*.45+.1).g*an.z;
+          float gw=uMuseGrain*pale; alb*=1.+gw*((n1-.5)*.16+(n2-.5)*.12);
+          alb=mix(alb,alb*vec3(.80,.66,.52),gw*smoothstep(.64,.74,n1)*.5); }
         #endif
         #ifdef VLIT
         float stone=1.-smoothstep(.03,.11,max(alb.r,max(alb.g,alb.b))-min(alb.r,min(alb.g,alb.b)));   // grey things: rocks, pale bark
@@ -1643,6 +1651,26 @@ const drone = new THREE.Group(); drone.scale.setScalar(.85); scene.add(drone);
 const droneClassic = new THREE.Group(); drone.add(droneClassic);   // the built-in model; debug can swap in the Blender one (droneMuse, below)
 const lensMat = propMat({ col: [.03, .07, .16], emis: [.03, .14, .42], spec: 1.4, self: 1 });
 const glowMats = [];
+// MUSE-8's lights, for the game to drive (a song, a mood): museGlow('#ff3399') sets every light to one colour;
+// museGlow('#ff3399', '#33ffcc') colours his two sets of lights apart; a third argument scales the brightness;
+// museGlow(null) hands them back to his own blue and the light show. Any THREE.Color, hex number or CSS colour.
+// The red flash when a slope stops him still wins over this.
+const MUSE_GLOW = { a: null, b: null, k: 1 };
+function museGlow(a, b, k = 1) { const col = x => x == null ? null : x.isColor ? x.clone() : new THREE.Color(x); MUSE_GLOW.a = col(a); MUSE_GLOW.b = col(b); MUSE_GLOW.k = k; }
+// His eye: a blink every few seconds (now and then a double), and the pupil glancing about between them.
+// museBlink() blinks now; museLook(yaw, pitch) holds a glance (radians, about +-.2) until museLook(null) lets him wander again.
+const EYE = { next: 2.5, t: -1, dbl: false, yaw: 0, pitch: 0, ty: 0, tp: 0, lookNext: 1.2, hold: false }, LID_SHUT = 55 * Math.PI / 180;
+function museBlink() { if (EYE.t < 0) { EYE.t = 0; EYE.dbl = false; } }
+function museLook(yaw, pitch = 0) { if (yaw == null) { EYE.hold = false; EYE.lookNext = .3; return; } EYE.hold = true; EYE.ty = yaw; EYE.tp = pitch; }
+function museEyeTick(dt) { const e = droneMuse && droneMuse.userData.eye; if (!e || !droneMuse.visible) return;
+  EYE.next -= dt;
+  if (EYE.t < 0 && EYE.next <= 0) { EYE.t = 0; EYE.dbl = Math.random() < .2; EYE.next = 2.2 + Math.random() * 4.5; }
+  let k = 0;
+  if (EYE.t >= 0) { EYE.t += dt; const u = EYE.t / .2, v = u < .4 ? u / .4 : 1 - (u - .4) / .6; k = Math.max(0, Math.min(1, v)); k = k * k * (3 - 2 * k);   // shut fast, open a little slower
+    if (u >= 1) { EYE.t = -1; k = 0; if (EYE.dbl) { EYE.dbl = false; EYE.next = .08; } } }
+  if (!EYE.hold && (EYE.lookNext -= dt) <= 0) { const home = Math.random() < .4; EYE.ty = home ? 0 : (Math.random() - .5) * .42; EYE.tp = home ? 0 : (Math.random() - .5) * .26; EYE.lookNext = .8 + Math.random() * 2.6; }
+  const f = 1 - Math.exp(-dt * 22); EYE.yaw += (EYE.ty - EYE.yaw) * f; EYE.pitch += (EYE.tp - EYE.pitch) * f;   // a quick glance, then still
+  e.lidU.rotation.x = LID_SHUT * k; e.lidL.rotation.x = -LID_SHUT * k; e.pupil.rotation.set(EYE.pitch, EYE.yaw, 0); }
 {
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); droneClassic.add(m); return m; };
   const shell = propMat({ col: [.5, .5, .48], spec: .6, self: 1 }), dark = propMat({ col: [.11, .12, .13], spec: .5, self: 1 });
@@ -1743,10 +1771,12 @@ const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
 let droneMuse = null, museState = '';
 async function loadMuse() { if (museState) return; museState = 'loading'; refreshDrone();
   try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync('assets/muse8_test.glb'), g = gltf.scene;
+    const gltf = await new GLTFLoader().loadAsync(Q.has('oldmuse') ? 'assets/muse8_test.glb' : 'assets/muse8.glb'), g = gltf.scene;   // muse8.glb: the rebuild to the turnaround drawing (tools/blender/muse8.py); ?oldmuse shows the first one
     g.traverse(o => { if (!o.isMesh) return; const s = o.material, e = s.emissive, glows = e && (e.r + e.g + e.b) * (s.emissiveIntensity || 1) > .1;
       if (glows) { const m = propMat({ col: [0, 0, 0], emis: [.25, .7, 1.3], self: 1 }); glowMats.push(m); o.material = m; }
-      else o.material = propMat({ col: [s.color.r, s.color.g, s.color.b], spec: .3 + (s.metalness || 0) * .6, self: 1 }); });
+      else o.material = propMat({ col: [s.color.r, s.color.g, s.color.b], spec: .3 + (s.metalness || 0) * .6, self: 1, grain: 1 }); });
+    const pu = g.getObjectByName('MUSE8_pupil'), lu = g.getObjectByName('MUSE8_lidU'), ll = g.getObjectByName('MUSE8_lidL');
+    if (pu && lu && ll) g.userData.eye = { pupil: pu, lidU: lu, lidL: ll };   // the rebuilt model: he blinks and looks about (museEyeTick)
     g.rotation.y = Math.PI;   // the GLB faces +z, he faces -z; this Blender body is already radius .5, so no rescale
     droneMuse = g; drone.add(g); museState = 'ready'; }
   catch (err) { console.warn('MUSE-8 model failed to load', err); museState = 'failed'; OPT.drone = 'classic'; persist(); }
@@ -2754,6 +2784,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
   ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
   ['MUSE-8 painted', 0, 1, .02, () => LOOK.musePaint, v => { LOOK.musePaint = v; U.uMusePaint.value = v; }],
+  ['MUSE-8 wear', 0, 1.5, .02, () => LOOK.museGrain, v => { LOOK.museGrain = v; U.uMuseGrain.value = v; }],
   ['Rock level light', 0, 1, .02, () => LOOK.rockLevel, v => { LOOK.rockLevel = v; U.uRockLevel.value = v; }],
   ['Shadow length', .3, 2, .02, () => LOOK.castLen, v => { LOOK.castLen = v; CAST.dir = null; }],
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
@@ -2797,7 +2828,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Paper grain', 0, 1, .02, () => LOOK.grain, v => { LOOK.grain = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -3612,6 +3643,7 @@ function lightShow(dt, env) {
   const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 ;
   glowMats.forEach((m, i) => { const c = i % 2 ? colB : colA; m.uniforms.uEmis.value.set(lerp(blue.r, c.x * 1.6, I), lerp(blue.g, c.y * 1.6, I), lerp(blue.b, c.z * 1.6, I)).multiplyScalar(e); });
   eyeGlow.material.opacity = Math.min(1, .25 + env.night * .6 + S.scan * .8 + I * .5 + B * I + talk * .4); eyeGlow.scale.setScalar(1.6 + B * I * 1.5);
+  if (MUSE_GLOW.a) glowMats.forEach((m, i) => { const c = (i % 2 && MUSE_GLOW.b) || MUSE_GLOW.a; m.uniforms.uEmis.value.set(c.r, c.g, c.b).multiplyScalar(1.6 * e * MUSE_GLOW.k); });   // the game's own colours for him (museGlow)
   const no = S.time - S.noT;   // blocked by a slope: his blue goes red for a moment
   if (no < .9) { const f = (.7 + .6 * Math.abs(Math.sin(no * 14))) * (1 - no / .9) + .3; glowMats.forEach(m => m.uniforms.uEmis.value.set(2.4 * f, .12 * f, .05 * f)); eyeGlow.material.color.setHex(0xff3322); eyeGlow.material.opacity = .9; }
   else eyeGlow.material.color.setHex(0x4aa8ff);
@@ -4018,7 +4050,7 @@ function frame(now) {
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
-  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env);
+  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
@@ -4167,7 +4199,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

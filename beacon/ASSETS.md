@@ -12,7 +12,7 @@ one mesh, `.glb` into `assets/`. Judge each one in the game at the gate at 16:30
 
 | Asset | File | Notes |
 |---|---|---|
-| MUSE-8 | `muse8_test.glb` | The hero. |
+| MUSE-8 | `muse8.glb` | The hero. ✅ 0.114.0, rebuilt to the turnaround drawing: `tools/blender/muse8.py` (38.9k tris, one mesh, 15 materials). The hull is a real shell over a dark core, so the panel seams, vents and glow slots are cut through it; a raised belt with slots and a vent; the big lens with a bronze bezel and domed glass in front; on the back a flat, matte taupe hatch with a rim, a ring line and three spokes from a hub, so the back never reads as a face. Its eye moves: the pupil (`MUSE8_pupil`) and two lids (`MUSE8_lidU`, `MUSE8_lidL`) are their own nodes, pivoting on the glass, so the game blinks him and has him glance about (`museEyeTick`). Two sets of lights (`GlowBlue`, `GlowBlue2`) the game can colour with `museGlow()`. A faint painted wear comes from the game's shader (Look > MUSE-8 wear). `?oldmuse` shows the first one (`muse8_test.glb`). |
 | Arrival gate | `second_spring_gate.glb` | 3.3 MB: the heaviest file by far. Check its triangle count against the 15k landmark budget. |
 | The Kiss | `kiss.glb` | ♻️ Built before LOOK.md. It bakes crease shading into its vertex colours, which LOOK.md now rules out ("no baked lighting or AO"). Redo the colours flat, or keep it as a deliberate exception. Joe's call. |
 
