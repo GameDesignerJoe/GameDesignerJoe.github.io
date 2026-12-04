@@ -364,7 +364,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.95.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.96.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -989,7 +989,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -997,7 +997,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1008,7 +1008,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1054,7 +1054,8 @@ const ATMOS = /* glsl */`
     return mix(1.,smoothstep(.36,.6,c),uShadow); }
   vec3 goldify(vec3 c){ float l=dot(c,vec3(.299,.587,.114));
     float veg=smoothstep(.0,.14,c.g-max(c.r,c.b)*.92);                 // only the greens go olive: built things keep their brochure colours, like the reference
-    return mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg); }
+    c=mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg);
+    return c*mix(vec3(1.),vec3(1.22,.98,1.8),uGreenWarm*veg); }                // Green warmth: the greens take on the sun (redder, less acid), measured off the key art's field
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
     alb=goldify(alb);
     float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
@@ -1066,7 +1067,7 @@ const ATMOS = /* glsl */`
   }
   vec3 fog(vec3 c,vec3 wp){
     vec3 v=wp-cameraPosition; float d=length(v);
-    float hf=exp(-max((wp.y+cameraPosition.y)*.5,0.)/uFogH);
+    float hf=mix(exp(-max((wp.y+cameraPosition.y)*.5,0.)/uFogH),1.,uHazeTop);   // Haze over peaks: at 1 the haze ignores height, so far mountains fade into the horizon like the key art's
     float f=1.-exp(-d*uFogDen*hf);
     float mh=1.-smoothstep(uMistTop*.25,uMistTop,(wp.y+cameraPosition.y)*.5);                       // valley mist: it lies in the low ground and you climb out of it
     #ifdef GROUND_VERTS
@@ -1075,7 +1076,7 @@ const ATMOS = /* glsl */`
     f=1.-(1.-f)*exp(-d*uMist*mh*(.6+.8*texture2D(uNoise,(wp.xz+uWindOff*3.)*.0021).r));
     #endif
     f=max(f,smoothstep(110.,560.,d)*uBand*hf);                         // and a steady poster band: the distance fades out gradually, like the key art, whatever the weather
-    f*=1.-smoothstep(110.,210.,wp.y)*.6;                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
+    f*=1.-smoothstep(110.,210.,wp.y)*.6*(1.-uHazeTop);                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
     vec3 fcol=mix(uFogCol,uZenith,.35);                                // the fog itself leans rose-mauve, not brown: distance stays colourful
     return mix(c,mix(fcol,uFogSun,s*.7),f);
@@ -2471,6 +2472,8 @@ function updateSky(dt) {
   palette(el, pal); const [zen, hor, sunC, ambS, ambG] = pal;
   { const L = LOOK;   // Joe's colour balance (Debug > Look): bends the five palette colours before weather gets them, so sky, fog, clouds, light and distance all move together
     if (L.sat !== 1 || L.exposure !== 1) for (const c of pal) { const l = (c.x + c.y + c.z) / 3; c.lerp(grey.set(l, l, l), 1 - L.sat).multiplyScalar(L.exposure); }
+    sunC.multiplyScalar(L.worldLight); ambS.multiplyScalar(L.worldLight); ambG.multiplyScalar(L.worldLight);   // World light: how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left exactly as they are
+    if (L.skySoft) for (const c of [zen, hor]) { const l = (c.x + c.y + c.z) / 3; c.lerp(grey.set(l, l, l), L.skySoft * .6); }   // Sky softness: takes the candy out of the sky and haze only
     sunC.x *= 1 + .30 * L.sunWarm; sunC.z *= 1 - .40 * L.sunWarm;                            // sunlight toward orange (+) or cool (-)
     zen.x *= 1 + .55 * L.skyPink; zen.y *= 1 - .15 * L.skyPink; zen.z *= 1 - .18 * L.skyPink;   // the sky's top, from violet toward pink-mauve
     const hs = L.horShift; hor.x *= 1 + .20 * Math.max(hs, 0); hor.y *= 1 + .20 * Math.min(hs, 0); hor.z *= 1 - .30 * Math.max(hs, 0) - .35 * Math.min(hs, 0);   // horizon (and so fog + distance) toward orange (+) or pink (-)
@@ -2671,6 +2674,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Sky pink', 0, 1, .02, () => LOOK.skyPink, v => { LOOK.skyPink = v; }],
   ['Horizon shift', -1, 1, .02, () => LOOK.horShift, v => { LOOK.horShift = v; }],
   ['Ambient warmth', -1, 1, .02, () => LOOK.ambWarm, v => { LOOK.ambWarm = v; }],
+  ['World light', .5, 1.8, .01, () => LOOK.worldLight, v => { LOOK.worldLight = v; }],
+  ['Green warmth', 0, 1.5, .02, () => LOOK.greenWarm, v => { LOOK.greenWarm = v; U.uGreenWarm.value = v; }],
+  ['Sky softness', 0, 1, .02, () => LOOK.skySoft, v => { LOOK.skySoft = v; }],
   ['SKY & AIR'],
   ['Peach height', .5, .95, .01, () => LOOK.peach, v => { LOOK.peach = v; skyU.uPeachHi.value = v; }],
   ['Cloud peach', 0, 1, .01, () => LOOK.cloudPeach, v => { LOOK.cloudPeach = v; }],
@@ -2678,6 +2684,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Fog density', .3, 2, .05, () => LOOK.fogMul, v => { LOOK.fogMul = v; }],
   ['Fog height', .4, 4, .05, () => LOOK.fogHMul, v => { LOOK.fogHMul = v; }],
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
+  ['Haze over peaks', 0, 1, .02, () => LOOK.hazeTop, v => { LOOK.hazeTop = v; U.uHazeTop.value = v; }],
   ['GRASS & GROUND'],
   ['Blade reach', .3, 2.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassU.uGk.value = v; grassFarU.uG.value = CONFIG.grassFarPatch * v;
     grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassCounts(); }],
@@ -2690,7 +2697,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -4034,7 +4041,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

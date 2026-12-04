@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.94.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.96.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1360,3 +1360,15 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - **Indoor camera.** Inside a club the camera comes in until it is in the room with him, drops a little, and centres.
   It eases back out when he leaves.
 - **Counters are words.** Every counter under the title reads "Stations (2 of 10)"; the rows of diamonds are gone.
+
+**0.96.0: four more Look sliders, from measuring the key art against the game.** All start neutral, so nothing changes until they are moved.
+- **World light** (Color balance): brightness of the lit world only. Exposure scales the sky, fog and clouds too, which is why
+  raising it bleached the sky; this leaves them alone.
+- **Green warmth** (Color balance): the greens take on the sun. The key art's field measures (166,138,63); the game's was
+  (137,137,35), the same brightness but with no red in it.
+- **Sky softness** (Color balance): desaturates the sky and haze only.
+- **Haze over peaks** (Sky & air): the distance haze was built to stop at 110-210 m of height so peaks stood clear, which is
+  why Fog height could never reach them. At 1 the haze ignores height.
+- Measured match for the arrival view at 16:30, on top of Joe's 3 Dec settings: exposure 1.00, saturation 1.30, world light
+  1.20, green warmth .90, sky softness .15, sky pink .45, horizon shift +.30, peach height .60, haze over peaks .80. That puts
+  the field at (168,141,57) and the low sky at (255,174,133) against the key art's (166,138,63) and (250,165,132).
