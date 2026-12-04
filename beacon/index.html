@@ -16,12 +16,20 @@
   #ed,#edbar,#edhint{display:none}
   body.edit canvas#gl{width:calc(100% - 340px);cursor:crosshair}
   body.edit .hud,body.edit .stick,body.edit .btn,body.edit .ghost,body.edit #veil{display:none!important}
-  body.edit #ed{display:flex;flex-direction:column;position:fixed;right:0;top:0;width:340px;height:100%;box-sizing:border-box;background:#11181d;border-left:1px solid #2a363d;font-size:12px;-webkit-user-select:none;user-select:none;touch-action:auto}
+  body.edit #ed{display:flex;flex-direction:column;position:fixed;right:0;top:0;width:392px;height:100%;box-sizing:border-box;background:#11181d;border-left:1px solid #2a363d;font-size:12px;-webkit-user-select:none;user-select:none;touch-action:auto}
   #ed h3{margin:0;padding:12px 14px 10px;font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.28em;color:#ffb454;border-bottom:1px solid #2a363d}
   #ed h3 small{float:right;letter-spacing:.08em;color:#7d8a8f;text-transform:none;font-size:11px}
-  #edtop{padding:10px 14px 12px;border-bottom:1px solid #2a363d;display:flex;flex-direction:column;gap:9px}
-  #edtop div{display:flex;flex-wrap:wrap;gap:6px;align-items:center} #edtop span{color:#7d8a8f;width:52px}
-  #ed u{text-decoration:none;padding:5px 9px;border:1px solid #3a4a52;border-radius:3px;cursor:pointer;color:#d8d2c0} #ed u:hover{border-color:#ffb454;color:#fff} #ed u.on{background:#ffb454;border-color:#ffb454;color:#11181d}
+  #edtop{padding:10px 14px 12px;border-bottom:1px solid #2a363d;display:flex;flex-direction:column;gap:7px}
+  #edtop .sec{margin:5px 0 -3px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#56646b} #edtop .sec:first-of-type{margin-top:1px}
+  #edmode{padding:7px 9px;border:1px solid #2a363d;border-radius:3px;background:#0b1014;color:#f1ead8;line-height:1.45} #edmode b{font-weight:normal} #edmode b::before{content:'\25B8  ';color:#ffb454}
+  #edtop .op{display:none!important;margin-top:-3px;padding-left:9px;border-left:2px solid #2a363d}
+  #ed.m-land .op-land,#ed.m-bio .op-bio,#ed.m-tree .op-tree,#ed.m-path .op-path,#ed.m-land .op-sl,#ed.m-bio .op-sl,#ed.m-tree .op-sl{display:flex!important}
+  #ed.m-bio #edkwrap{display:none}
+  #ed u.dd::after{content:' \25BE';opacity:.55}
+  #ed u.tg::before{content:'\25CB  ';color:#7d8a8f} #ed u.tg.on{background:transparent;color:#ffd76a;border-color:#ffb454} #ed u.tg.on::before{content:'\25CF  ';color:#ffb454}
+  #eddiscard{margin-left:auto;border-color:#4a2d2a;color:#c98f88} #eddiscard:hover{border-color:#ff5a49!important;color:#ff5a49!important}
+  #edtop div{display:flex;flex-wrap:wrap;gap:5px;align-items:center} #edtop span{color:#7d8a8f;width:42px}
+  #ed u{text-decoration:none;padding:4px 7px;border:1px solid #3a4a52;border-radius:3px;cursor:pointer;color:#d8d2c0} #ed u:hover{border-color:#ffb454;color:#fff} #ed u.on{background:#ffb454;border-color:#ffb454;color:#11181d}
   #edq{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:7px 9px;margin:10px 14px 6px;outline:none;-webkit-user-select:text;user-select:text} #edq:focus{border-color:#ffb454}
   #edlist{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 0 10px} #edlist::-webkit-scrollbar{display:none}
   #edlist .g{padding:6px 14px;cursor:pointer;color:#f1ead8;display:flex;justify-content:space-between} #edlist .g:hover{background:#18222a} #edlist .g i{font-style:normal;color:#7d8a8f}
@@ -30,13 +38,13 @@
   #eddet{border-top:1px solid #2a363d;padding:0 0 12px} #eddet table{border-collapse:collapse;margin:10px 14px 0;width:calc(100% - 28px)} #eddet td{padding:3px 0;vertical-align:top} #eddet td:first-child{color:#7d8a8f;width:92px}
   #eddet p{margin:10px 14px 0;color:#7d8a8f;line-height:1.5}
   #eddet input{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:2px 5px;margin:-3px 0;outline:none;-webkit-user-select:text;user-select:text} #eddet input:focus{border-color:#ffb454}
-  #eddet .edb{display:flex;flex-wrap:wrap;gap:6px;margin:12px 14px 0} #ed u em{font-style:normal;opacity:.55;margin-left:3px} #edtop p{margin:0;color:#7d8a8f;line-height:1.5} #edtop p#edcount{color:#aab3b0}
+  #eddet .edb{display:flex;flex-wrap:wrap;gap:6px;margin:12px 14px 0} #ed u em{font-style:normal;opacity:.55;margin-left:2px;font-size:10px} #edtop p{margin:0;color:#7d8a8f;line-height:1.5} #edtop p#ednote{margin-top:3px} #edtop p#edcount{color:#aab3b0}
   body.edit #pin,body.edit #pinbig{display:none!important}
   #ed.adding #eddet,#ed.adding #edsplit{display:none}
   #edlist .lib{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 14px 10px} #edlist .tile{cursor:pointer;border:1px solid #2a363d;border-radius:3px;background:#0b1014;display:flex;flex-direction:column;overflow:hidden} #edlist .tile:hover{border-color:#ffb454}
   #edlist .tile img,#edlist .tile span{display:block;width:100%;aspect-ratio:1;background:#1a252d} #edlist .tile span{display:flex;align-items:center;justify-content:center;font-size:30px;color:#3a4a52} #edlist .tile b{font-weight:normal;color:#f1ead8;padding:5px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #edlist .tile i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px 6px;color:#7d8a8f} #edlist .tile i.sB{color:#ffb454} #edlist .tile i.sH{color:#8fd6a0} #edlist .tile.off{opacity:.5} #edlist .libhint{margin:2px 14px 8px;color:#7d8a8f;line-height:1.5}
-  #eddet{flex:0 0 34%;min-height:0;overflow-y:auto;scrollbar-width:none;border-top:0!important} #edtop{flex:0 0 auto} #edlist{min-height:50px}
+  #eddet{flex:0 1 34%;min-height:84px;overflow-y:auto;scrollbar-width:none;border-top:0!important} #edtop{flex:0 0 auto;max-height:76%;overflow-y:auto;scrollbar-width:none} #edtop::-webkit-scrollbar{display:none} #edlist{min-height:50px}
   #edsplit{flex:0 0 9px;cursor:row-resize;background:#18222a;border-top:1px solid #2a363d;border-bottom:1px solid #2a363d;position:relative;touch-action:none} #edsplit::after{content:'';position:absolute;left:50%;top:3px;width:34px;height:1px;margin-left:-17px;background:#7d8a8f;box-shadow:0 2px 0 #7d8a8f} #edsplit:hover{background:#22303a}
   #edtop label{color:#aab3b0;display:flex;align-items:center;gap:6px} #edtop label b{font-weight:normal;color:#f1ead8;min-width:38px} #edtop input[type=range]{width:74px;accent-color:#ffb454;margin:0}
   #eddet h3{position:sticky;top:0;background:#11181d;z-index:1} #eddet::-webkit-scrollbar{display:none} #eddet td u{display:inline-block;padding:2px 7px;margin:-3px 0}
@@ -245,23 +253,27 @@
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
 
 <div id="ed"><h3>Map editor <small id="edver"></small></h3>
-  <div id="edtop"><div><span>Map</span><u id="edbaked">saved file</u><u id="edrules">rules</u></div>
-    <div><span>View</span><u id="edtopv">top view</u><u id="edgate">gate</u><u id="edplay">play from here <em>F2</em></u></div>
-    <div><span>Tool</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
-    <div><span>Land</span><u id="edraise">raise</u><u id="edlower">lower</u><u id="edsmooth">smooth</u><u id="edlevel">level</u></div>
-    <div><span>Brush</span><label>size <input type="range" id="edbs" min="6" max="400" value="60"><b id="edbsv"></b></label><label>strength <input type="range" id="edbk" min="1" max="30" value="10"><b id="edbkv"></b></label></div>
-    <div><span>Country</span><u id="edbio">paint</u><u id="edbiok">pine</u><u id="edbioshow">show colours</u></div>
-    <div><span>Trees</span><u id="edtrp">plant</u><u id="edtre">erase</u><u id="edtrk">broadleaf</u></div>
-    <div><span>Show</span><u id="edblock">where he can&rsquo;t go</u></div>
-    <div><span>Paths</span><u id="edrdp">+ blacktop</u><u id="edrdd">+ dirt track</u><u id="edrdt">+ trail</u></div>
-    <div><span>Edit</span><u id="edundo">undo</u><u id="edredo">redo</u><u id="edadd">+ add</u></div>
-    <div><span>File</span><u id="edsave">save</u><u id="edfolder">choose folder</u><u id="edrebuild">rebuild</u><u id="eddiscard">discard changes</u><u id="edquit">back to game</u></div>
+  <div id="edtop"><div id="edmode"><b id="edmline"></b></div>
+    <div class="sec">Tools</div>
+    <div><span>Things</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
+    <div><span>World</span><u id="edwland">ground <em>G</em></u><u id="edbio">country <em>C</em></u><u id="edwtree">trees <em>T</em></u><u id="edwpath">paths <em>P</em></u></div>
+    <div class="op op-land"><u id="edraise">raise</u><u id="edlower">lower</u><u id="edsmooth">smooth</u><u id="edlevel">level</u></div>
+    <div class="op op-bio"><u id="edbiok" class="dd">pine</u></div>
+    <div class="op op-tree"><u id="edtrp">plant</u><u id="edtre">erase</u><u id="edtrk" class="dd">broadleaf</u></div>
+    <div class="op op-path"><u id="edrdp">+ blacktop</u><u id="edrdd">+ dirt track</u><u id="edrdt">+ trail</u></div>
+    <div class="op op-sl"><label>size <input type="range" id="edbs" min="6" max="400" value="60"><b id="edbsv"></b></label><label id="edkwrap">strength <input type="range" id="edbk" min="1" max="30" value="10"><b id="edbkv"></b></label></div>
+    <div class="sec">Do</div>
+    <div><u id="edundo">undo</u><u id="edredo">redo</u><u id="edadd">+ add</u><u id="edplay">play here <em>F2</em></u><u id="edsave">save</u></div>
+    <div class="sec">View</div>
+    <div><u id="edbioshow" class="tg">country colours</u><u id="edblock" class="tg">where he can&rsquo;t go</u><u id="edtopv">top view</u><u id="edgate">gate</u></div>
+    <div class="sec">File</div>
+    <div><u id="edbaked">saved file</u><u id="edrules">rules</u><u id="edfolder">choose folder</u><u id="edrebuild">rebuild</u><u id="edquit">back to game</u><u id="eddiscard">discard changes</u></div>
     <p id="ednote"></p><p id="edcount"></p></div>
   <input id="edq" placeholder="search places" spellcheck="false" autocomplete="off">
   <div id="edlist"></div>
   <div id="edsplit"></div>
   <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
-<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster<br>click: select &middot; Q select, W move, E turn, R size &middot; Ctrl: snap &middot; End: drop to ground &middot; Ctrl+D copy &middot; Del delete &middot; Ctrl+Z undo &middot; F: fly to it<br>land, country &amp; trees: hold left mouse to paint &middot; Shift: the other way (plant&harr;erase) &middot; [ ]: brush size &middot; country: Alt+click picks it up &middot; F2: play from here<br>paths: click one to select &middot; drag a ball to bend &middot; click the line to add a point &middot; Del removes the selected point</div>
+<div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster &middot; Ctrl+Z undo &middot; F2: play from here<br><span id="edh2"></span></div>
 <div id="edbar"></div>
 <div id="veil">
   <div class="go" id="go">SURVEYING&hellip;</div>
@@ -370,7 +382,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.124.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.125.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3919,7 +3931,7 @@ function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || S.paused || !S.st
    (its note, its lamps, what you bump into) is put right by "rebuild", which reloads the editor from the draft in a few seconds.
    "save map files" writes map.json, map.dat and map.trees.dat with the changes in; they replace the three files in beacon/.
    ===================================================================== */
-const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0, brush: 'raise', bsize: 60, bstr: 1, me: null, land: false, bio: 'pine', trees: false, treeOp: 'plant', treeKind: 'broadleaf' };
+const ED = { rmb: false, speed: 60, dolly: 0, glide: null, sel: null, open: {}, mark: null, mode: 'move', items: [], byU: {}, undo: [], redo: [], drag: null, adding: false, n: 0, can: !!BAKED, saveT: 0, brush: 'raise', bsize: 60, bstr: 1, me: null, land: false, bio: 'pine', trees: false, treeOp: 'plant', treeKind: 'broadleaf', pathsOn: false };
 const ED_KIND = { masts: { g: 'Radio masts', one: 'Radio mast (a song)', far: 110, r: 9, up: 8 }, posters: { g: 'Clubs', one: 'Club wall (a poster)', rot: 1, sc: 1, y: 1 }, houses: { g: 'Video houses', one: 'Video house (a video)', rot: 1, sc: 1, y: 1 },
   landmarks: { g: 'Landmarks', far: 200, rot: 1, sc: 1, y: 1 }, town: { g: 'Service town', far: 140, rot: 1, sc: 1, single: 1 }, minors: { g: 'Small places', rot: 1, sc: 1, y: 1 },
   nests: { g: 'Nests', one: 'Nest', far: 40, rot: 1, y: 1, r: 5 }, props: { g: 'Models', far: 60, rot: 1, sc: 1, y: 1 }, signals: { g: 'Signals', one: 'Signal', far: 30, r: 2.5 } };
@@ -3965,9 +3977,28 @@ function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.ed
 function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length, trees: TREES.length, rocks: ROCKS.length };
   $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length || ED.land || ED.trees ? `${ED.undo.length ? ED.undo.length + ' change' + (ED.undo.length > 1 ? 's' : '') : 'Ground or tree changes'} not in the saved file yet. Rebuild puts grass, notes, lamps and collision right.` : 'No changes yet.'; if (RD.draw) $('ednote').textContent = `Drawing a ${RD.draw.list === 'trails' ? 'trail' : RD.draw.paved ? 'paved path' : 'dirt track'}: click the ground for each point (${RD.draw.c.length / 2} so far). Enter or double-click finishes, Backspace takes the last point back, Esc gives up.`; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
   $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n || ED.land || ED.trees]]) $(id).style.opacity = on ? 1 : .35;
-  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m); $('edblock').classList.toggle('on', U.uBlock.value > .5); $('edbio').classList.toggle('on', ED.mode === 'bio');
+  const paths = ED.pathsOn || !!RD.draw, pane = RD.draw || paths ? 'path' : { land: 'land', bio: 'bio', tree: 'tree' }[ED.mode] || 'things';   /* which tool's options are open */
+  const box = $('ed'); for (const k of ['things', 'land', 'bio', 'tree', 'path']) box.classList.toggle('m-' + k, pane === k);
+  for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m && !paths); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m);
+  $('edwland').classList.toggle('on', ED.mode === 'land'); $('edbio').classList.toggle('on', ED.mode === 'bio'); $('edwtree').classList.toggle('on', ED.mode === 'tree'); $('edwpath').classList.toggle('on', paths); $('edblock').classList.toggle('on', U.uBlock.value > .5);
   $('edtrp').classList.toggle('on', ED.mode === 'tree' && ED.treeOp === 'plant'); $('edtre').classList.toggle('on', ED.mode === 'tree' && ED.treeOp === 'erase'); $('edtrk').textContent = ED.treeKind === 'mix' ? 'country mix' : ED.treeKind; $('edrdp').classList.toggle('on', !!RD.draw && RD.draw.list === 'roads' && RD.draw.paved); $('edrdd').classList.toggle('on', !!RD.draw && RD.draw.list === 'roads' && !RD.draw.paved); $('edrdt').classList.toggle('on', !!RD.draw && RD.draw.list === 'trails'); $('edbiok').textContent = ED.bio; $('edbioshow').classList.toggle('on', U.uBioShow.value > .5);
-  $('edbs').value = ED.bsize; $('edbsv').textContent = Math.round(ED.bsize) + ' m'; $('edbk').value = ED.bstr * 10; $('edbkv').textContent = ED.bstr.toFixed(1); $('edadd').classList.toggle('on', ED.adding); }
+  $('edbs').value = ED.bsize; $('edbsv').textContent = Math.round(ED.bsize) + ' m'; $('edbk').value = ED.bstr * 10; $('edbkv').textContent = ED.bstr.toFixed(1); $('edadd').classList.toggle('on', ED.adding);
+  /* the one line that says what the mouse does right now, and the matching cheat line top-left */
+  const kind = ED.treeKind === 'mix' ? 'the country\u2019s mix' : ED.treeKind === 'rock' ? 'rocks' : ED.treeKind, verb = { raise: 'raising', lower: 'lowering', smooth: 'smoothing', level: 'levelling' }[ED.brush];
+  const MODE = {
+    pick: ['Select \u2014 click a thing or a path to see its details', 'click: select \u00b7 Q select, W move, E turn, R size \u00b7 Ctrl+D copy \u00b7 Del delete \u00b7 F: fly to it \u00b7 G/C/T/P: paint tools'],
+    move: ['Move \u2014 drag the arrows \u00b7 Ctrl snaps \u00b7 End drops it to the ground', 'drag the arrows \u00b7 Ctrl: snap \u00b7 End: drop to ground \u00b7 Ctrl+D copy \u00b7 Del delete \u00b7 Q back to select'],
+    turn: ['Turn \u2014 drag the ring \u00b7 Ctrl snaps to 15\u00b0', 'drag the ring \u00b7 Ctrl: snap \u00b7 Q back to select'],
+    size: ['Size \u2014 drag the handle \u00b7 Ctrl snaps', 'drag the handle \u00b7 Ctrl: snap \u00b7 Q back to select'],
+    land: ['Ground: ' + verb + ' \u2014 hold the left button \u00b7 Shift goes the other way', 'hold left mouse to shape \u00b7 Shift: the other way \u00b7 [ ]: brush size'],
+    bio: ['Country: painting ' + ED.bio + ' \u2014 hold the left button \u00b7 trees follow the paint', 'hold left mouse to paint \u00b7 Alt+click picks up the country under the mouse \u00b7 [ ]: brush size'],
+    tree: [ED.treeOp === 'erase' ? 'Trees: erasing \u2014 hold the left button \u00b7 Shift plants instead' : 'Trees: planting ' + kind + ' \u2014 hold the left button \u00b7 Shift erases', 'hold left mouse to ' + (ED.treeOp === 'erase' ? 'erase' : 'plant') + ' \u00b7 Shift: the other way \u00b7 [ ]: brush size'],
+    path: ['Paths \u2014 click a line to select it, or press + to draw a new one', 'click a line to select \u00b7 drag a ball to bend \u00b7 click the line to add a point \u00b7 Del removes the selected point'] };
+  let line = MODE[paths && !RD.draw ? 'path' : ED.mode] || MODE.pick;
+  if (RD.draw) line = ['Drawing a ' + (RD.draw.list === 'trails' ? 'trail' : RD.draw.paved ? 'paved path' : 'dirt track') + ' \u2014 click the ground for each point', 'click the ground for each point \u00b7 Enter or double-click finishes \u00b7 Backspace takes the last point back \u00b7 Esc gives up'];
+  if (ED.adding) line = ['Library \u2014 click a tile to put it down in the middle of the view', 'click a tile to place it \u00b7 drag a .glb file from a folder onto the view to bring in a new model'];
+  if (!ED.can) line = ['Built from the rules \u2014 look and save only', 'switch to "saved file" (under File) to change things'];
+  $('edmline').textContent = line[0]; const h2 = $('edh2'); if (h2) h2.textContent = line[1]; }
 /* the list */
 function edGroups() { const mid = P => P[P.length >> 1], len = P => Math.round((P.length - 1) * 3), ro = (g, name, o, far, extra) => ({ ro: true, name, doc: { x: o.x, z: o.z }, K: { g, far }, extra });
   const out = Object.keys(ED_KIND).map(l => [ED_KIND[l].g, ED.items.filter(it => it.list === l && !it.dead && !it.ro)]);
@@ -4039,7 +4070,8 @@ function edTick(dt) { const P = S.fly.pos, y = P.y - groundAt(P.x, P.z), it = ED
 function edKey(e) { const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ''); if (typing) return; keys[e.code] = true; if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); if (ED.rmb) return;   /* while flying, the letters fly */
   const c = e.ctrlKey || e.metaKey;
   if (c && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? edRedo() : edUndo(); } if (c && e.code === 'KeyY') { e.preventDefault(); return edRedo(); } if (c && e.code === 'KeyD') { e.preventDefault(); return edDup(); } if (c) return;
-  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.mode = m; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'F2') { e.preventDefault(); return toPlay(); } if (rdKey(e)) { e.preventDefault(); return; } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
+  const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.pathsOn = false; ED.mode = m; edNote(); }
+  const wm = { KeyG: 'land', KeyC: 'bio', KeyT: 'tree' }[e.code]; if (wm) { rdFinish(false); ED.pathsOn = false; ED.mode = wm; edNote(); } if (e.code === 'KeyP') { rdFinish(false); ED.pathsOn = true; ED.adding = false; ED.mode = 'pick'; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'F2') { e.preventDefault(); return toPlay(); } if (rdKey(e)) { e.preventDefault(); return; } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
   if (e.code === 'End' && ED.sel && ED.sel.K.y) { const it = ED.sel; edEdit(it, () => { it.doc.y = edR4(groundAt(it.doc.x, it.doc.z)); }); } }
 /* stage 2, content: what each thing holds. A mast's song, a wall's poster, a house's video, a place's note (and the note's words).
    "Any" leaves it to the game, as before. A choice here is written on the thing in the map document and the game honours it. */
@@ -4288,9 +4320,11 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edbaked', () => { try { localStorage.removeItem('beacon.map'); } catch (e) {} location.href = url({}, ['map']); }); go('edrules', () => { location.href = url({ map: 'rules' }); });
   go('edtopv', () => { const P = S.fly.pos; S.yaw = 0; S.pitch = -1.5; ED.glide = { to: V3(P.x * .25, 3300, P.z * .25 + 150), t: 0 }; }); go('edgate', () => edGo(START.x, START.z, 160, -.35));
   go('edplay', toPlay);
-  go('edpick', () => { ED.mode = 'pick'; edNote(); }); go('edmove', () => { ED.mode = 'move'; edNote(); }); go('edturn', () => { ED.mode = 'turn'; edNote(); }); go('edsize', () => { ED.mode = 'size'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { rdFinish(false); ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => { rdFinish(false); ED.mode = 'bio'; edNote(); }); go('edrdp', () => rdNew('roads', true)); go('edrdd', () => rdNew('roads', false)); go('edrdt', () => rdNew('trails')); gl.addEventListener('dblclick', () => rdFinish(true)); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', libDrop); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
+  const edTool = m => { rdFinish(false); ED.pathsOn = false; ED.mode = m; edNote(); };
+  go('edpick', () => edTool('pick')); go('edmove', () => edTool('move')); go('edturn', () => edTool('turn')); go('edsize', () => edTool('size'));
+  go('edwland', () => edTool('land')); go('edwtree', () => edTool('tree')); go('edwpath', () => { ED.pathsOn = true; ED.adding = false; ED.mode = 'pick'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { rdFinish(false); ED.pathsOn = false; ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => edTool('bio')); go('edrdp', () => rdNew('roads', true)); go('edrdd', () => rdNew('roads', false)); go('edrdt', () => rdNew('trails')); gl.addEventListener('dblclick', () => rdFinish(true)); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', libDrop); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
   go('edbiok', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'bio'; ED.choose = { head: 'Paint which country?', opts: Object.keys(PLAN.BIO).map(k => [k, k]), cur: ED.bio, pick: v => { ED.choose = null; ED.bio = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
-  go('edtrp', () => { rdFinish(false); ED.mode = 'tree'; ED.treeOp = 'plant'; edNote(); }); go('edtre', () => { rdFinish(false); ED.mode = 'tree'; ED.treeOp = 'erase'; edNote(); });
+  go('edtrp', () => { rdFinish(false); ED.pathsOn = false; ED.mode = 'tree'; ED.treeOp = 'plant'; edNote(); }); go('edtre', () => { rdFinish(false); ED.pathsOn = false; ED.mode = 'tree'; ED.treeOp = 'erase'; edNote(); });
   go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; ED.choose = { head: 'Plant what?', opts: [['the country’s own tree mix', 'mix']].concat(Object.keys(TSYS.kinds).map(k => [k, k])), cur: ED.treeKind, pick: v => { ED.choose = null; ED.treeKind = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
   go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
   $('edbs').addEventListener('input', () => { ED.bsize = +$('edbs').value; edNote(); }); $('edbk').addEventListener('input', () => { ED.bstr = $('edbk').value / 10; edNote(); });

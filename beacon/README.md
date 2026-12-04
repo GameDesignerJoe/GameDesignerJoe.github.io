@@ -1568,3 +1568,22 @@ rocks at under a tenth of a millimetre of drift, tilts and all.
 **0.123.0: no grey beside the roads.** The pale kerb strip along every paved path is gone, and the last metre of ground before the blacktop is meadow-coloured instead of bare, so grass meets the road in one hard edge. Known side effect: where a dirt track joins a paved path there is now about a metre of green between the dirt and the blacktop.
 
 **0.124.0: every tuning slider explains itself.** Put the pointer over a row in the Looks or Movement tuner and a note beside the panel says, in a sentence, what that slider does (`LOOK_TIPS`, one entry per slider: a new slider needs one). On a phone, tap the slider's name; the note sits above the panel.
+
+**0.125.0: the editor panel reorganised to how a person actually works.** The old panel was eleven look-alike rows that
+grew one per stage - modes, one-shot commands, settings and view toggles all dressed as the same chip. Now it reads top to
+bottom the way a session runs, in four labelled sections:
+- **A readout line first**: one sentence that always says what the mouse will do right now ("Trees: planting broadleaf -
+  hold the left button, Shift erases") and swaps as you change tools. The cheat text top-left follows it: one fixed flying
+  line, plus one line for the active tool only, instead of four lines of everything at once.
+- **Tools**: two rows of modes and nothing else. *Things* (select, move, turn, size - Q W E R) and *World* (ground,
+  country, trees, paths - new keys G C T P). Each tool's own options (raise/lower/smooth/level, the country, plant/erase
+  and the kind, the + path buttons, the size and strength sliders) appear indented under the palette only while that tool
+  is active, so the panel shows about a dozen things at a time instead of thirty.
+- **Do**: undo, redo, + add, play here (F2), save - the five things pressed constantly, together, in order of use.
+- **View**: the two overlays (country colours, where he can't go) now wear a dot that fills when on - a toggle no longer
+  looks like a mode - beside the two camera jumps.
+- **File**, at the bottom where it belongs: the saved-file/rules switch demoted from the panel's old top row, folder,
+  rebuild, back to game, and **discard changes** pushed to the far edge in warning colours with its double-click confirm.
+- Dropdowns (the country, the tree kind) now carry a little caret so a value-picker stops impersonating a button. Panel
+  widened to 392 px so every row holds one line; on a short window the Details pane gives way first and the tools never
+  hide. Q/W/E/R, F2, Shift-flip and [ ] all work exactly as before.
