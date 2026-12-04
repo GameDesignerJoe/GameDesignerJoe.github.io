@@ -168,7 +168,8 @@
   #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
-  #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc,#mg.peel #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))}
+  #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.peel #mgt{max-width:none;font-size:11px} #mg.peel #mgx{font-size:11px}   /* taking a poster down fills the screen: it may cover him */
+  body.tall #mg.peel{top:calc(8px + env(safe-area-inset-top))}
   #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
   body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
   #tstick{display:none;flex-direction:column;align-items:center;gap:10px} #stkview{width:min(64vw,44vh,400px);aspect-ratio:1;display:block;background:#14181d;border:1px solid rgba(244,226,170,.35);touch-action:none;cursor:grab}   /* stickers: him on a turntable, what you have found underneath */
@@ -386,7 +387,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.136.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.137.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3296,10 +3297,10 @@ const mgEl = $('mg'), mgC = $('mgc'), MGW = 330;
 function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone === obj) { S.mgDone = null; return true; }
   S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
   if (!mg) mgOpen(kind, obj); return false; }
-function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.width = MGW * 2; mgC.height = G.h * 2; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
+function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; mg.K = clamp(Math.ceil((mgC.clientWidth || MGW) * Math.min(devicePixelRatio || 1, 2) / MGW), 2, 6); mgC.width = MGW * mg.K; mgC.height = G.h * mg.K;   /* drawn at the size it is shown, so a big one is not a small one blown up */ if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
 function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
-  const x = mgC.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
+  const x = mgC.getContext('2d'); x.setTransform(mg.K, 0, 0, mg.K, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
   if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
 { const pt = e => { const r = mgC.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * MGW, (e.clientY - r.top) / r.height * mg.G.h]; };
   mgC.addEventListener('pointerdown', e => { if (!mg) return; e.preventDefault(); e.stopPropagation(); try { mgC.setPointerCapture(e.pointerId); } catch (x) {} mg.st.held = true; mg.G.down && mg.G.down(mg.st, ...pt(e)); });
@@ -3339,19 +3340,24 @@ const MGS = {
       if (st.end) { st.endT += dt; if (st.endT > .9) { if (st.end < 0) mg.obj.lockT = S.time + CONFIG.hackLock; return st.end > 0 ? 'win' : 'fail'; } } return null; } },
   // ---- peel: four strips of tape hold the poster up, each pointing straight out from its corner. Pull one off slowly and smoothly, out along its own length.
   //      Yank it or drag it sideways and it tears: what you had peeled comes away, the rest stays stuck, and you have to take hold of the stub and go again ----
-  peel: { h: 290,
-    open(st, wall) { st.img = wall.img || posterCanvas(wall.band); st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ sx, sy, p: 0, bad: 0 })); st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
-    grab(t) { const [cx, cy] = this.corner(t), k = (23 - 46 * (1 - t.p)) * .7071; return [cx + t.sx * k, cy + t.sy * k]; },   /* where the loose end is: the corner to begin with, further out once some has come off */
-    corner(t) { return [165 + t.sx * 92, 143 + t.sy * 128]; },
+  peel: { h: 360,
+    /* Each strip is a spot on the poster's edge (cx, cy) and the way it points, straight out (ux, uy). Four at the corners, on the diagonal, and two or three more at random along the sides.
+       The poster sits in the middle with room all round it, so every strip and its arrow is on the picture */
+    open(st, wall) { st.img = wall.img || posterCanvas(wall.band); const D = .7071, T = (cx, cy, ux, uy) => ({ cx, cy, ux, uy, p: 0, bad: 0 });
+      st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => T(165 + sx * 92, 180 + sy * 128, sx * D, sy * D));
+      const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() < .5 ? 1 : 0));
+      for (const [ux, uy] of sides) { const r = (Math.random() - .5) * 1.1; st.tape.push(ux ? T(165 + ux * 92, 180 + r * 128, ux, 0) : T(165 + r * 92, 180 + uy * 128, 0, uy)); }
+      st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
+    grab(t) { const k = 23 - 46 * (1 - t.p); return [t.cx + t.ux * k, t.cy + t.uy * k]; },   /* where the loose end is: the end lying on the poster to begin with, further out once some has come off */
     down(st, px, py) { st.cur = null; let bd = 44; for (const t of st.tape) { const [gx, gy] = this.grab(t), d = Math.hypot(px - gx, py - gy); if (t.p < 1 && d < bd) { bd = d; st.cur = t; } } st.lx = px; st.ly = py; st.lt = performance.now(); },
     move(st, px, py) { const t = st.cur; if (!t) return; const now = performance.now(), dtm = Math.max(8, now - st.lt), dx = px - st.lx, dy = py - st.ly, d = Math.hypot(dx, dy); if (d < 1.5) return; st.lx = px; st.ly = py; st.lt = now;
-      const along = (dx * t.sx + dy * t.sy) * .7071, side = Math.abs(dx * t.sy - dy * t.sx) * .7071, speed = d / dtm * 1000;
+      const along = dx * t.ux + dy * t.uy, side = Math.abs(dx * t.uy - dy * t.ux), speed = d / dtm * 1000;
       if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.bad = 0; t.torn = true; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore. Take hold of what’s left and go again, slowly' : 'it tore: pull out along the tape, not across it'; beep(170, .1, .25); } }
       else if (along > 0) { t.bad = Math.max(0, t.bad - d * .5); t.p = Math.min(1, t.p + along / 58); if (Math.random() < .3) beep(900 + t.p * 500, .02, .03); if (t.p >= 1) { st.cur = null; beep(760, .07, .15); st.msg = `${st.tape.filter(q => q.p < 1).length || 'none'} to go`; } } },
     up(st) { st.cur = null; },
-    draw(st, x, dt) { x.drawImage(st.img, 73, 15, 184, 256); st.flash = Math.max(0, (st.flash || 0) - dt); if (st.flash) { x.fillStyle = `rgba(255,60,40,${st.flash})`; x.fillRect(73, 15, 184, 256); }
-      for (const t of st.tape) { if (t.p >= 1) continue; const [cx, cy] = this.corner(t); x.save(); x.translate(cx, cy); x.rotate(Math.atan2(t.sy, t.sx)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.stroke(); x.restore();   /* the strip lies along the diagonal, half on the poster and half on the wall */
-        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); const ax = cx + t.sx * 22, ay = cy + t.sy * 22, bx = cx + t.sx * 36, by = cy + t.sy * 36; x.moveTo(ax, ay); x.lineTo(bx, by); x.moveTo(bx, by); x.lineTo(bx - t.sx * 9, by); x.moveTo(bx, by); x.lineTo(bx, by - t.sy * 9); x.stroke(); }
+    draw(st, x, dt) { x.drawImage(st.img, 73, 52, 184, 256); st.flash = Math.max(0, (st.flash || 0) - dt); if (st.flash) { x.fillStyle = `rgba(255,60,40,${st.flash})`; x.fillRect(73, 52, 184, 256); }
+      for (const t of st.tape) { if (t.p >= 1) continue; x.save(); x.translate(t.cx, t.cy); x.rotate(Math.atan2(t.uy, t.ux)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.stroke();   /* the strip lies straight out across the edge, half on the poster and half on the wall */
+        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(29, 0); x.lineTo(46, 0); x.moveTo(46, 0); x.lineTo(39, -5); x.moveTo(46, 0); x.lineTo(39, 5); x.stroke(); x.restore(); }   /* and an arrow past its tip says which way to pull */
       if (st.tape.every(t => t.p >= 1)) { st.doneT = (st.doneT || 0) + dt; mg.obj.rips = st.rips; if (st.doneT > .35) return 'win'; } return null; } },
 };
 function mgLabel() { if (!CONFIG.minigames || mg || $('scanBtn').style.opacity !== '1') return; const b = $('scanBtn').textContent, l = b === 'scan' ? 'tune' : b === 'take' && S.nearKind === 'wall' ? 'peel' : b === 'take' && S.nearKind === 'tablet' ? 'unlock' : null; if (!l) return;
