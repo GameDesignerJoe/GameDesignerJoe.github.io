@@ -382,7 +382,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.126.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.127.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3417,9 +3417,9 @@ function wornPatch(w) { const P = new THREE.Vector3(...w.p), r = P.length() + .0
 function wornBuild() { for (const m of [...wornGrp.children]) { wornGrp.remove(m); m.geometry.dispose(); } for (const w of SAVE.worn) if (STK_BY[w.id]) wornGrp.add(wornPatch(w)); }
 wornBuild();
 /* the turntable: the real MUSE-8, drawn by the game itself from a camera that goes round him, and copied into the little picture in the Media window */
-const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
+const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, zoom: 1, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
 const stkViewOn = () => $('media').style.display === 'flex' && mediaTab === 'stickers';
-function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
+function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist / STKV.zoom); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
   drone.rotation.set(0, 0, 0); drone.position.set(S.pos.x, S.pos.y + 600, S.pos.z); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch);   /* held far up in clear air for his picture, so no ground, grass or wall is ever in the way; he is put back the moment the tab closes */ c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
 function stkRender() { const cv = $('stkview'), px = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320; if (cv.width !== px) cv.width = cv.height = px; stkCam();
   const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa);
@@ -3429,8 +3429,14 @@ function stkPick(e, list) { const cv = $('stkview'), r = cv.getBoundingClientRec
 function stkTap(e) { if (STKV.mode === 'remove') { const h = stkPick(e, wornGrp.children); if (!h) return; SAVE.worn = SAVE.worn.filter(w => w !== h.object.userData.worn); persist(); wornBuild(); beep(420, .05, .12); return renderMedia(); }
   if (!STKV.sel) return; const h = stkPick(e, [dronePoster, droneClassic, droneMuse].filter(Boolean)); if (!h) return; const p = drone.worldToLocal(h.point.clone());
   SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornBuild(); beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
-{ const cv = $('stkview'); cv.addEventListener('pointerdown', e => { e.preventDefault(); STKV.drag = { x: e.clientX, y: e.clientY, moved: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
-  cv.addEventListener('pointermove', e => { const d = STKV.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; if (d.moved > 6) { STKV.yaw -= dx * .011; STKV.pitch = clamp(STKV.pitch + dy * .009, -1.2, 1.3); } });
+{ const cv = $('stkview'), pts = new Map(); let pinch = null;   /* wheel, or two fingers, brings the picture in up to four times so a sticker can be looked at properly; turn him to bring another one to the middle */
+  const gap = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  cv.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); STKV.zoom = clamp(STKV.zoom * Math.exp(-e.deltaY * .0015), 1, 4); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { pinch = { d: Math.max(10, gap()), z: STKV.zoom }; if (STKV.drag) STKV.drag.moved = 99; } }, true);
+  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch && pts.size === 2) { STKV.zoom = clamp(pinch.z * gap() / pinch.d, 1, 4); e.stopImmediatePropagation(); } }, true);
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; }, true);
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (pts.size > 1) return; STKV.drag = { x: e.clientX, y: e.clientY, moved: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { const d = STKV.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; if (d.moved > 6) { STKV.yaw -= dx * .011 / STKV.zoom; STKV.pitch = clamp(STKV.pitch + dy * .009 / STKV.zoom, -1.2, 1.3); } });   /* turning slows as you zoom in, so the sticker under your finger stays under it */
   const up = e => { const d = STKV.drag; STKV.drag = null; if (d && d.moved <= 6) stkTap(e); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { STKV.drag = null; });
   hold($('stkadd'), () => { STKV.mode = 'add'; renderMedia(); }); hold($('stkrem'), () => { STKV.mode = 'remove'; STKV.sel = null; renderMedia(); }); }
 const stkThumb = {};
