@@ -366,7 +366,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.114.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.115.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -992,7 +992,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -1000,7 +1000,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uMuseGrain: { value: LOOK.museGrain }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uMuseGrain: { value: LOOK.museGrain }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uBuiltShade: { value: LOOK.builtShade }, uBuiltSoft: { value: LOOK.builtSoft }, uStain: { value: LOOK.stain }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1011,7 +1011,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uMuseGrain,uFlowerAmt,uFlowerWarm,uFarSil;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uMuseGrain,uFlowerAmt,uFlowerWarm,uFarSil,uBuiltShade,uBuiltSoft,uStain;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol,uCastDir; uniform vec4 uMuse; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1059,11 +1059,12 @@ const ATMOS = /* glsl */`
     float veg=smoothstep(.0,.14,c.g-max(c.r,c.b)*.92);                 // only the greens go olive: built things keep their brochure colours, like the reference
     c=mix(c,mix(c,vec3(l),.35)*vec3(1.3,1.15,.62),uLookGold*veg);
     return c*mix(vec3(1.),vec3(1.22,.98,1.8),uGreenWarm*veg); }                // Green warmth: the greens take on the sun (redder, less acid), measured off the key art's field
-  float gKeep=0.;   // how much sun a shaded surface keeps. 0 for built things (in light or in shadow, nothing between); the ground and the grass set it, so the far side of a hill is a soft shade and not a black hole in the meadow
+  float gKeep=-1.;   // how much sun a shaded surface keeps. The ground and the grass set it (Hill shade); left at -1 it is a built thing, which takes Built shade and Built edge
   vec3 lit(vec3 alb,vec3 N,vec3 wp,float wrap){
     alb=goldify(alb);
     float raw=clamp((dot(N,uSunDir)+wrap)/(1.+wrap),0.,1.);
-    float ndl=mix(raw,mix(gKeep,1.,smoothstep(uLookSplit-gKeep*.12-.0005,uLookSplit+gKeep*.12+.0005,raw)),uLookTwo);                  // the Season rule: a surface is in light or in shadow, nothing between
+    float kp=gKeep<0.?uBuiltShade:gKeep, ew=gKeep<0.?uBuiltSoft*.5:gKeep*.12;   // built things: the shaded side keeps some sun and the line between the two values has a little width, so a wall in shade is a colour and a round tower turns instead of snapping
+    float ndl=mix(raw,mix(kp,1.,smoothstep(uLookSplit-ew-.0005,uLookSplit+ew+.0005,raw)),uLookTwo);                  // the Season rule: a surface is in light or in shadow, nothing between
     vec3 amb=mix(uAmbGnd,uAmbSky,N.y*.5+.5);
     amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));                  // shadows cool toward violet instead of only darkening
     vec3 dv=wp-uDronePos; vec3 dl=uDroneLight/(1.+dot(dv,dv)*.016);
@@ -1316,7 +1317,7 @@ function propMat(o = {}) {
         alb*=texture2D(uMap,vUv).rgb;
         #endif
         #ifdef LAND
-        alb*=.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r;                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
+        alb*=mix(1.,.90+.19*texture2D(uNoise,vec2(vL.x+vL.z,vL.y)*.013).r,uStain);                                   // weather stains (kept light: the reserve is maintained, and the poster look wants clean paint)
         if(vS>.5&&abs(vNl.y)<.5){ vec2 g=vec2((abs(vNl.x)>abs(vNl.z)?vL.z:vL.x)/3.4,vL.y/3.8);       // rows of dead windows
           alb=mix(alb,vec3(.07,.10,.13),step(.24,fract(g.x))*step(.34,fract(g.y))*.82); }
         #endif
@@ -2443,7 +2444,7 @@ gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' &&
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over && !EDIT) pause(true); });   // switched away: pause
 // dual virtual sticks: left half moves, right half looks
-const sticks = { l: null, r: null };
+const sticks = { l: null, r: null }; let PINCH = null;   // a second finger on the look side: the two pinch the camera in on MUSE-8 and back out
 // Buttons first. If a touch lands on (or just beside) an on-screen button but the picture underneath receives it, the button still gets it:
 // it is never turned into a stick. BTNS is filled in by hold() below.
 const BTNS = [], btnTouch = {};
@@ -2454,9 +2455,14 @@ function stickEvt(e) { e.preventDefault();
   for (const t of e.changedTouches) {
     if (e.type === 'touchstart') { const b = btnAt(t.clientX, t.clientY); if (b) { btnTouch[t.identifier] = b; b.down(); continue; } }
     else if (btnTouch[t.identifier]) { if (e.type !== 'touchmove') { const b = btnTouch[t.identifier]; delete btnTouch[t.identifier]; if (b.up) b.up(); } continue; }
-    if (e.type === 'touchstart') { const side = (PORTRAIT ? t.clientY > innerHeight * .45 : t.clientX < innerWidth / 2) ? 'l' : 'r'; if (!sticks[side])   /* upright: the lower part of the screen moves him, the upper part looks. One thumb reaches both */ { sticks[side] = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+    if (e.type === 'touchstart') { const side = (PORTRAIT ? t.clientY > innerHeight * .45 : t.clientX < innerWidth / 2) ? 'l' : 'r'; if (side === 'r' && sticks.r && !PINCH && !S.fly) { const s = sticks.r; PINCH = { id: t.identifier, x: t.clientX, y: t.clientY, d0: Math.max(20, Math.hypot(t.clientX - (s.cx ?? s.x), t.clientY - (s.cy ?? s.y))), z0: S.zoom || 0 }; s.dx = s.dy = 0; $('sr').firstChild.style.transform = ''; continue; }
+      if (!sticks[side])   /* upright: the lower part of the screen moves him, the upper part looks. One thumb reaches both */ { sticks[side] = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
         const el = $('s' + side); el.style.display = 'block'; el.style.left = t.clientX + 'px'; el.style.top = t.clientY + 'px'; el.firstChild.style.transform = ''; } }
-    for (const side of ['l', 'r']) { const s = sticks[side]; if (!s || s.id !== t.identifier) continue;
+    if (PINCH && (t.identifier === PINCH.id || (sticks.r && t.identifier === sticks.r.id))) { const s = sticks.r, mine = t.identifier === PINCH.id;
+      if (e.type === 'touchend' || e.type === 'touchcancel' || !s) { PINCH = null; if (mine) { if (s) { s.x = s.cx ?? s.x; s.y = s.cy ?? s.y; } continue; } }   /* one finger left: it is the look stick again, starting from where it is now */
+      else { if (mine) { PINCH.x = t.clientX; PINCH.y = t.clientY; } else { s.cx = t.clientX; s.cy = t.clientY; }
+        S.zoom = clamp(PINCH.z0 + (Math.hypot(PINCH.x - (s.cx ?? s.x), PINCH.y - (s.cy ?? s.y)) - PINCH.d0) / 220, 0, 1); continue; } }
+    for (const side of ['l', 'r']) { const s = sticks[side]; if (!s || s.id !== t.identifier) continue; s.cx = t.clientX; s.cy = t.clientY;
       if (e.type === 'touchend' || e.type === 'touchcancel') { sticks[side] = null; $('s' + side).style.display = 'none'; continue; }
       let dx = (t.clientX - s.x) / 55, dy = (t.clientY - s.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
       s.dx = dx; s.dy = dy; $('s' + side).firstChild.style.transform = `translate(${dx * 42}px,${dy * 42}px)`; } } }
@@ -2783,6 +2789,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Hill shade', 0, 1, .02, () => LOOK.hillShade, v => { LOOK.hillShade = v; U.uHillShade.value = v; }],
   ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
   ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
+  ['Built shade', 0, 1, .02, () => LOOK.builtShade, v => { LOOK.builtShade = v; U.uBuiltShade.value = v; }],
+  ['Built edge', 0, 1, .02, () => LOOK.builtSoft, v => { LOOK.builtSoft = v; U.uBuiltSoft.value = v; }],
+  ['Weathering', 0, 1, .02, () => LOOK.stain, v => { LOOK.stain = v; U.uStain.value = v; }],
   ['MUSE-8 painted', 0, 1, .02, () => LOOK.musePaint, v => { LOOK.musePaint = v; U.uMusePaint.value = v; }],
   ['MUSE-8 wear', 0, 1.5, .02, () => LOOK.museGrain, v => { LOOK.museGrain = v; U.uMuseGrain.value = v; }],
   ['Rock level light', 0, 1, .02, () => LOOK.rockLevel, v => { LOOK.rockLevel = v; U.uRockLevel.value = v; }],
@@ -2828,7 +2837,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Paper grain', 0, 1, .02, () => LOOK.grain, v => { LOOK.grain = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -2901,6 +2910,7 @@ hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; 
 hold($('dnew'), () => { SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; });
 { const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
   $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), toEditor); hold($('dedkey'), () => { OPT.ed = !OPT.ed; persist(); refreshMenu(); }); hold($('medit'), toEditor); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; }   /* which map: the saved file, or built again from the rules. And the way into the editor */
+gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
@@ -3391,7 +3401,7 @@ function updateDrone(dt) {
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
     S.pitch = clamp(S.pitch, EDIT ? -1.5 : -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
-    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1); const P = S.fly.pos;
+    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (S.flyK || 1) * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1); const P = S.fly.pos;
     if (EDIT) { const on = ED.rmb ? 1 : 0; f = on * k('KeyW', 'KeyS'); r = on * k('KeyD', 'KeyA'); up = on * k('KeyE', 'KeyQ'); sp = ED.speed * (keys.ShiftLeft || keys.ShiftRight ? 3 : 1);   /* the editor flies like Unreal: only while the right button is held */
       if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
@@ -3451,11 +3461,12 @@ function updateDrone(dt) {
   drone.rotation.set(S.rx + (S.roll || 0), S.face + Math.sin(S.time * .6) * .03 + twirl, lerp(drone.rotation.z, -vr * .32 + S.swayV * .22 * S.show, .1), 'YXZ');
   // chase camera
   /* indoors (a club) the camera comes in until it is inside the same room as him, instead of sitting out past the wall looking at brick */
-  let camD = CONFIG.camDist, indoors = false; if (CLUB_GEO) for (const w of POSTERS) { if (Math.abs(w.x - S.pos.x) > 16 || Math.abs(w.z - S.pos.z) > 16) continue; const c = Math.cos(w.rot), sn = Math.sin(w.rot), k = w.sc || 1, inside = (x, z, m) => { const dx = (x - w.x) / k, dz = (z - w.z) / k, lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < 5.4 - m && lz < -m && lz > -9.8 + m; };
+  S.zoomS = lerp(S.zoomS || 0, S.cine ? 0 : S.zoom || 0, 1 - Math.exp(-dt * 9)); const zk = lerp(1, CONFIG.zoomIn, S.zoomS);   /* wheel or pinch: the camera comes in to zoomIn of its usual distance, and its lift and side-step shrink with it so he stays where he was on screen, only bigger */
+  let camD = CONFIG.camDist * zk, indoors = false; if (CLUB_GEO) for (const w of POSTERS) { if (Math.abs(w.x - S.pos.x) > 16 || Math.abs(w.z - S.pos.z) > 16) continue; const c = Math.cos(w.rot), sn = Math.sin(w.rot), k = w.sc || 1, inside = (x, z, m) => { const dx = (x - w.x) / k, dz = (z - w.z) / k, lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < 5.4 - m && lz < -m && lz > -9.8 + m; };
     if (!inside(S.pos.x, S.pos.z, 0)) continue; indoors = true; while (camD > 1.1 && !inside(S.pos.x - dir.x * camD, S.pos.z - dir.z * camD, .5)) camD -= .25; }
-  S.camD = lerp(S.camD ?? CONFIG.camDist, camD, 1 - Math.exp(-dt * (camD < (S.camD ?? 9) ? 12 : 4))); S.indoors = lerp(S.indoors || 0, indoors ? 1 : 0, 1 - Math.exp(-dt * 6));
-  camPos.copy(S.pos).addScaledVector(dir, -S.camD).addScaledVector(right, .55 * (1 - S.indoors)); camPos.y += lerp(CONFIG.camUp, Math.min(CONFIG.camUp, 1.1), S.indoors);
-  camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + .9);
+  S.camD = lerp(S.camD ?? CONFIG.camDist, camD, 1 - Math.exp(-dt * (camD < (S.camD ?? 9) || S.zoomS > .01 ? 12 : 4))); S.indoors = lerp(S.indoors || 0, indoors ? 1 : 0, 1 - Math.exp(-dt * 6));
+  camPos.copy(S.pos).addScaledVector(dir, -S.camD).addScaledVector(right, .55 * zk * (1 - S.indoors)); camPos.y += lerp(CONFIG.camUp, Math.min(CONFIG.camUp, 1.1), S.indoors) * zk;
+  camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + lerp(.9, .35, S.zoomS));
   // and never with a hill between it and him: lift until the line from him to the camera clears the ground
   { let need = camPos.y; const y0 = S.pos.y + .2; for (let i = 1; i <= 6; i++) { const t = i / 6, gx = lerp(S.pos.x, camPos.x, t), gz = lerp(S.pos.z, camPos.z, t);
       need = Math.max(need, y0 + (Math.max(groundAt(gx, gz), 0) + .7 - y0) / t); } camPos.y = Math.min(need, S.pos.y + 14); }

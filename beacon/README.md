@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.114.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.115.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1469,3 +1469,17 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 
 
 **0.114.0: MUSE-8 rebuilt to the turnaround drawing.** `assets/muse8.glb` (42.7k tris), built by `tools/blender/muse8.py`. The hull is a real shell over a dark core, so the panel seams, vents and glow slots are gaps cut through it; a raised belt round the middle with slots and a vent; the big lens in front (bronze bezel, domed navy glass, a highlight). The back is a flat, matte taupe hatch with a rim, a ring line and three spokes from a hub, so nobody reads his back as his face any more. His eye moves: the pupil and two lids are their own nodes, so he blinks every few seconds (sometimes twice) and glances about between (`museEyeTick`; `museBlink()`, `museLook(yaw, pitch)` for the game to call). His lights are two sets the game can colour: `museGlow(a, b, k)`, `museGlow(null)` to give them back to the light show (the slope's red still wins). A faint painted wear on the hull and hatch comes from the shader: Look > MUSE-8 wear. `?oldmuse` shows the first model.
+
+**0.115.0: softer light on built things, cleaner cream paint, zoom on MUSE-8, fly speed on the wheel.**
+- **Built shade** (.42) and **Built edge** (.3), Look > Light. Anything built (landmarks, clubs, masts, houses) used to take
+  the full hard two-value light: its shaded faces went to navy and the line between lit and shaded was razor sharp, so every
+  strut and blade read as its own light-and-dark piece. Built shade is how much sun a shaded built face keeps; Built edge is
+  how wide the line between the two sides is. 0 and 0 is the old look. Ground, grass, trees and rocks are untouched.
+- **Weathering** (.15), same place. The blotchy stain that was painted over every landmark is what made white and cream
+  look dirty. 1 is the old amount, 0 is clean paint.
+- **Zoom.** In play, the mouse wheel (or two fingers pinched on the look side of a phone screen) brings the camera in on
+  MUSE-8, down to `zoomIn` (.3) of the usual distance, and back out. It stays where you leave it.
+- **Fly camera.** The wheel is its speed: up is faster, down is slower.
+- Not done: a built thing still lights each face by which way it points, so a wheel or a rotor is softer but not one shape,
+  and nothing casts a shadow onto a building. Pinch zoom has not been tried on a real phone.
+

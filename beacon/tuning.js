@@ -58,6 +58,7 @@ export default {
   bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
+  zoomIn: .3,                      // mouse wheel or a two-finger pinch on the look side brings the camera in on MUSE-8: this is how close, as a share of camDist (.3 = about 2 m)
   fovTall: 54,                     // phone held upright: how many degrees you see from side to side (the lens widens top to bottom to make room)
   camFollow: 1.4,                  // how fast the camera swings round behind him when you steer with the move stick alone (0 = never). 1.4 is a quarter turn in a little over a second
   camFollowWait: .4,               // seconds after you last moved the camera yourself before it starts doing that
@@ -112,6 +113,9 @@ export default {
     farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
     cloudSize: 2.2,         // the painted clouds, times this
     cloudLow: .5,           // how far every other cloud is brought down toward the horizon (0 - 1)
+    builtShade: .42,        // how much sun the shaded side of a built thing keeps (0 was the old hard, dark cut)
+    builtSoft: .3,          // how wide the line between lit and shaded is on built things (0 a knife edge)
+    stain: .15,             // weather blotches on built things (1 was the old amount; it made cream paint look dirty)
     musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
     // soften, lift, cap, grain: the finishing pass (Look > Finish). On by default on a computer, off on phones; set them here to force either
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
