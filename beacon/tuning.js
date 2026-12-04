@@ -107,6 +107,8 @@ export default {
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: .8,               // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: 1,             // how long they are (1 is true to where the sun is)
+    musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
+    // soften, lift, cap, grain: the finishing pass (Look > Finish). On by default on a computer, off on phones; set them here to force either
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)

@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.110.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.111.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -990,7 +990,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -998,7 +998,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1009,7 +1009,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol,uCastDir; uniform vec4 uMuse; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1328,12 +1328,19 @@ function propMat(o = {}) {
         #else
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
-        vec3 c=alb*(uSunCol*ndl+mix(uAmbGnd,uAmbSky,N.y*.5+.5)*1.05+length(uDroneLight)*.12);
+        // MUSE-8 painted: two flat values with one soft line between them, and a violet shade side, the way everything else in the picture is lit, in place of a smooth rendered ball
+        float band=smoothstep(.47,.55,ndl); ndl=mix(ndl,mix(.5,1.,band),uMusePaint);
+        vec3 ambM=mix(uAmbGnd,uAmbSky,N.y*.5+.5)*1.05; ambM*=mix(vec3(1.),uLookShadow,uMusePaint*(1.-band));
+        vec3 c=alb*(uSunCol*ndl+ambM+length(uDroneLight)*.12);
         #else
         vec3 c=lit(alb,N,vWp,.8);
         #endif
         vec3 V=normalize(cameraPosition-vWp);
-        c+=uSpec*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
+        vec3 sp=uSpec*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
+        #ifdef SELF
+        sp*=1.-uMusePaint*.9;   // paint has no gloss
+        #endif
+        c+=sp;
         #endif
         c+=uEmis;
         #ifdef LAND
@@ -2740,6 +2747,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Hill shade', 0, 1, .02, () => LOOK.hillShade, v => { LOOK.hillShade = v; U.uHillShade.value = v; }],
   ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
   ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
+  ['MUSE-8 painted', 0, 1, .02, () => LOOK.musePaint, v => { LOOK.musePaint = v; U.uMusePaint.value = v; }],
   ['Rock level light', 0, 1, .02, () => LOOK.rockLevel, v => { LOOK.rockLevel = v; U.uRockLevel.value = v; }],
   ['Shadow length', .3, 2, .02, () => LOOK.castLen, v => { LOOK.castLen = v; CAST.dir = null; }],
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
@@ -2771,9 +2779,14 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Ground detail', .1, 1.3, .02, () => LOOK.gDetail, v => { LOOK.gDetail = v; U.uGDetail.value = v; }],
   ['Near dark', -1, 1, .02, () => LOOK.nearDark, v => { LOOK.nearDark = v; U.uNearDark.value = v; }],
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
+  ['Finish'],
+  ['Soften', 0, 1, .02, () => LOOK.soften, v => { LOOK.soften = v; }],
+  ['Lift darks', 0, .3, .005, () => LOOK.lift, v => { LOOK.lift = v; }],
+  ['Cap whites', 0, .3, .005, () => LOOK.cap, v => { LOOK.cap = v; }],
+  ['Paper grain', 0, 1, .02, () => LOOK.grain, v => { LOOK.grain = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -2784,6 +2797,25 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
   row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[6]}"><input class="lnum" type="text" inputmode="decimal" value="${def[6].toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off (no effect) and on again; its setting is kept"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = def[6];
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
+/* ---------- the finishing pass ----------
+   What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
+   and it sits on paper. When any of the four Finish sliders is above zero the picture is drawn to a texture first and this one extra full-screen step puts those in.
+   With all four at zero (the default on phones) the step is skipped entirely and the game draws straight to the screen as before. */
+const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uGrain: { value: 0 } } };
+FIN.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uGrain; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    void main(){ vec3 c=texture2D(tD,vUv).rgb;
+      vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
+      c=mix(c,b,uSoft*.75);                                    // soften: every edge gives a little to its neighbours
+      c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
+      float g=h(floor(gl_FragCoord.xy*.5))-.5, g2=h(floor(gl_FragCoord.xy*.11)+7.)-.5; c+=(g*.035+g2*.02)*uGrain;   // paper: a fine tooth and a broader mottle, fixed to the screen like a sheet
+      gl_FragColor=vec4(c,1.); }` })));
+function drawScene() { const on = LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0 || LOOK.grain > 0; if (!on) return renderer.render(scene, camera);
+  const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); if (!FIN.rt || FIN.rt.width !== sz.x || FIN.rt.height !== sz.y) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
+  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / sz.x, 1 / sz.y); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uGrain.value = LOOK.grain;
+  renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam); }
 const LOOK_ONE = ['Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
@@ -3971,7 +4003,7 @@ function frame(now) {
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
-  if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); renderer.render(scene, camera); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
+  if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env);
@@ -4008,7 +4040,7 @@ function frame(now) {
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
   mgLabel();
-  renderer.render(scene, camera); if (fbWant) fbTake();
+  drawScene(); if (fbWant) fbTake();
   if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT; SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   /* survey: wait for the graphics card, then stop the clock */
     // then the TRUE drawing cost: once the game runs at 60, the browser makes every frame wait for the screen, so SV.ms reads
     // ~16 ms whatever the view really costs. So draw the same view twice more into a buffer the screen never shows - no waiting

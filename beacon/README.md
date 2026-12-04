@@ -9,7 +9,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.110.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.111.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 
@@ -1442,3 +1442,14 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - **More things cast:** rocks (a soft smudge, as fine as the 2 m shadow texture allows), the gate's posts and beam, the
   video houses, and the big landmarks as rough round shapes. The Hall, clubs' exact outlines and the town are still rough or missing.
 - The fly camera's key is Shift+D (it always was; it is in Debug too).
+
+**0.111.0: MUSE-8 painted, and the finishing pass (key-art pass, steps 4 and 5 of 8).**
+- **MUSE-8 painted.** He is lit as two flat values with one soft line between them and a violet shade side, with almost no
+  gloss, like everything else in the picture. Slider: MUSE-8 painted (Light & shadow); 0 is the old smooth, shiny ball.
+- **Finishing pass** (new Look section, Finish). Four sliders: **Soften** (every edge gives a little to its neighbours),
+  **Lift darks** and **Cap whites** (no pure black, no pure white), **Paper grain** (a fine tooth and a broader mottle,
+  fixed to the screen like a sheet). When any is above zero the picture is drawn to a texture and one extra full-screen step
+  applies them; with all four at zero that step is skipped and the game draws straight to the screen.
+- On by default on a computer (.35, .05, .06, .30). Off by default on phones, where the extra full-screen step costs most.
+  It does not touch the HUD.
+- Its frame cost has not been measured. Run the frame survey with Finish on and off before trusting it on slower machines.
