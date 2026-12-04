@@ -72,7 +72,7 @@ Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 | Asset | Status |
 |---|---|
 | Cooling towers | ✅ 0.108.0. `cooling.glb` (3,936 tris), built by `tools/blender/cooling.py`: two faceted cream hyperboloid shells, each on a ring of raked concrete legs in a shallow pond, a cream lip at the top, the east one steaming; the chimney in salmon and cream bands with two green galleries; a cream plant house with a green roof edge, dark high windows and a roll-up door, two fat green pipes out to the towers on piers. Same plan, colliders and lamp as before. `?oldtrees` shows the old one |
-| Turbines | ⬜ |
+| Turbines | ✅ 0.109.0. Two parts, built by `tools/blender/turbine.py`: `turbine_tower` (244 tris, placed three times) a tapering cream tower with a green band and a green door on a concrete pad, a cream nacelle with a chamfered top, a green stripe, a vent and a tiny red lamp; `turbine_rotor` (232 tris, still turning) a cream hub and spinner and three cream blades, broad at the root and narrow at the tip, with salmon tips. Same places, hub height and colliders as before. `?oldtrees` shows the old ones |
 | Data hall | ⬜ |
 | Charging kiosk | ⬜ |
 | Lift head ("Lift 3 · down only") | ⬜ |

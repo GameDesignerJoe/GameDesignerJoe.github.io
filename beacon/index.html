@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling', 'turbine_tower', 'turbine_rotor'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.108.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.109.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -2015,6 +2015,7 @@ const landLights = [], rotors = [];
         strut(b, [sx * 6, 48, -3.2], [sx * 1, 52, -3.6], 1.4, tone); strut(b, [sx * 1, 52, -3.6], [-sx * 2.4, 55, -1.6], 1.2, tone); }   // one hand to the other's face
       return { geo: b.build(), top: 61, col: [[-9, -6], [9, -6], [-9, 6], [9, 6], [0, 0]], cr: 7 }; },
     turbines() { const b = new GB(), col = [], spin = []; // three wind turbines; they still turn when the wind is up
+      const TT = !Q.has('oldtrees') && TREE_GLB.turbine_tower, TR = !Q.has('oldtrees') && TREE_GLB.turbine_rotor; if (TT && TR) { for (const x of [-100, 0, 100]) { glbInto(b, TT, M4(x, 0, 0)); col.push([x, 0]); spin.push([x, 91, 7.4]); } const r = new GB(); glbInto(r, TR, M4(0, 0, 0)); return { geo: b.build(), top: 133, lightAt: [0, 93.5, 1.5], col, cr: 3, rotor: r.build(), spin }; }   // the Blender turbines (ASSETS.md, service side): tower and nacelle, and the rotor as its own model so it still turns
       for (const x of [-100, 0, 100]) { b.add(cyl(1.5, 2.6, 104, 12), M4(x, 38, 0), flat(C.white)); b.add(box(4.4, 4.4, 11), M4(x, 91, 1.5), flat(C.white)); col.push([x, 0]); spin.push([x, 91, 7.4]); }
       const r = new GB(); r.add(cyl(1.6, 1.6, 2.4, 10), M4(0, 0, 0, 1, 1, 1, Math.PI / 2), flat(C.steel));
       for (let i = 0; i < 3; i++) r.add(box(2.4, 42, .5), new THREE.Matrix4().makeRotationZ(i * 2.094).multiply(M4(0, 22, 0)), flat(C.white));
