@@ -365,7 +365,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.111.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.112.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -990,7 +990,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: TOUCH ? 0 : .35, lift: TOUCH ? 0 : .05, cap: TOUCH ? 0 : .06, grain: TOUCH ? 0 : .3,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
@@ -998,7 +998,7 @@ const U = {
   uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
-  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
+  uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
   uGDetail: { value: LOOK.gDetail }, uNearDark: { value: LOOK.nearDark }, uFarFlat: { value: LOOK.farFlat },   // the grass/ground look sliders
   uWindDir: { value: new THREE.Vector2(.8, .6) }, uWindOff: { value: new THREE.Vector2() }, uWindStr: { value: .3 },
   uDronePos: { value: V3() }, uDroneLight: { value: V3() },
@@ -1009,7 +1009,7 @@ const U = {
 };
 const ATMOS = /* glsl */`
   uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
-  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint;
+  uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uFlowerAmt,uFlowerWarm,uFarSil;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol,uCastDir; uniform vec4 uMuse; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
   uniform vec4 uPing; uniform vec3 uPingCone,uPingCol; uniform float uDry;
@@ -1156,7 +1156,7 @@ const BCLOUDS = (() => {
   for (let i = 0; i < 9; i++) { let h2 = ((i + 3) * 2246822519) >>> 0; const r = () => ((h2 = Math.imul(h2 ^ (h2 >>> 15), 2654435761) >>> 0) / 4294967296);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(i % 4), transparent: true, depthWrite: false, fog: false }));
     const w = 230 + r() * 280; sp.scale.set(w, w * .25, 1);   // long and low, like the wind-stretched clouds in the art (the canvas is 4:1)
-    list.push({ sp, seed: i % 4, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
+    list.push({ sp, w, low: i % 2, seed: i % 4, a: r() * 6.283, R: 600 + r() * 380, y: 160 + r() * 240, v: .003 + r() * .004 }); group.add(sp); }
   return list;
 })();
 
@@ -1324,7 +1324,9 @@ function propMat(o = {}) {
         // with only a lean toward the sun's side. A light per triangle drew spikes up its faces instead
         float rawS=clamp(vN.y*.55+.28+(vRaw-.5)*.45+(fract(vL.y*.9)-.5)*.06,0.,1.); float rawV=mix(vRaw,rawS,stone*uRockLevel);
         float ndlV=mix(rawV,mix(uTreeShade,1.,smoothstep(uLookSplit-.025,uLookSplit+.025,rawV)),uLookTwo);
-        vec3 c=goldify(alb)*(vSunL*mix(vec3(1.),vec3(1.3,.9,.6),uRockWarm*stone)*ndlV+vAmbL*mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndlV))+vDl);   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
+        float farS=smoothstep(140.,460.,length(vWp-cameraPosition))*uFarSil; ndlV=mix(ndlV,.62,farS);   // Far silhouette: with distance a tree loses its lit and shaded sides and becomes one flat shape, so a far tree line reads as a single band the way the key art stacks its layers
+        vec3 albF=goldify(alb); albF=mix(albF,vec3(dot(albF,vec3(.3,.5,.2)))*vec3(1.03,.98,.9),farS*.55);
+        vec3 c=albF*(vSunL*mix(vec3(1.),vec3(1.3,.9,.6),uRockWarm*stone)*ndlV+vAmbL*mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndlV))+vDl);   // the light arrived from the corners; only the colour grade and the multiply happen here. No specular either - it was x0 for these anyway
         #else
         #ifdef SELF
         float ndl=clamp(dot(N,uSunDir)*.6+.4,0.,1.);
@@ -1560,7 +1562,7 @@ function grassLayer(count, flower, far) {
         #endif
         float s=smoothstep(.3,.7,hm.g)*edgeN*step(abs(xz.x),uW*.5)*step(abs(xz.y),uW*.5);
         #ifdef FLOWER
-        float fpatch=texture2D(uNoise,xz*.0037+.5).r; s*=smoothstep(.63,.73,fpatch+aRnd.y*.14);
+        float fpatch=texture2D(uNoise,xz*.0037+.5).r; s*=smoothstep(.63,.73,fpatch+aRnd.y*.14)*step(fract(aRnd.z*13.71+aRnd.x*5.3),uFlowerAmt);   // Flower amount: the share of flowers that are there at all
         #endif
         if(s<.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float y=position.y, ang=aRnd.x*6.2832; vec2 dir=vec2(cos(ang),sin(ang));
@@ -1596,6 +1598,7 @@ function grassLayer(count, flower, far) {
         #ifdef FLOWER
         if(position.z>.5){ float k=fract(aRnd.z*7.+floor(fpatch*30.)*.37);
           vec3 fc=k<.4?vec3(1.,.42,.08):k<.65?vec3(.92,.12,.08):k<.82?vec3(1.,.83,.2):k<.93?vec3(.95,.93,.88):vec3(.55,.35,.9);
+          fc=mix(fc,k<.62?vec3(1.,.46,.12):vec3(1.,.72,.22),uFlowerWarm);   // Flower palette: the key art's flecks are all orange and gold
           c=lit(fc,vec3(0.,1.,0.),wp,1.)*mix(1.15,.55,smoothstep(.3,1.5,length(uDroneLight))); }   // don't let his lamp turn night flowers into confetti
         #endif
         c*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                                               // blades join the ground's darker near ring
@@ -2575,7 +2578,7 @@ function updateSky(dt) {
   skyU.uCloudDark.value.copy(hor).multiplyScalar(lerp(.8, .55, oc)).lerp(zen, .2);
   { const cl = tmp.b.copy(skyU.uCloudLit.value).lerp(hor, LOOK.cloudPeach);   // the painted clouds soak up the horizon's peach, drift with the wind, and hold still when time is frozen
     for (const bc of BCLOUDS) { if (FRZ == null) bc.a += dt * bc.v * (.3 + wx.wind);
-      bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, bc.y, camera.position.z + Math.sin(bc.a) * bc.R);
+      bc.sp.position.set(camera.position.x + Math.cos(bc.a) * bc.R, lerp(bc.y, bc.y * .42 + 40, LOOK.cloudLow * bc.low), camera.position.z + Math.sin(bc.a) * bc.R); bc.sp.scale.set(bc.w * LOOK.cloudSize, bc.w * .25 * LOOK.cloudSize, 1);   /* Cloud size, and Cloud low: how far every other cloud is brought down toward the horizon, where the key art keeps its long ones */
       bc.sp.material.color.setRGB(cl.x, cl.y, cl.z); bc.sp.material.opacity = (1 - oc) * lerp(.15, .92, day); } }
   rainU.uRain.value = wx.rain;
   U.uDroneLight.value.set(1, .86, .62).multiplyScalar(drone.visible ? smooth(.1, -.1, el) * 1.5 + oc * .12 + smooth(.004, .012, wx.fog) * .25 : 0);   // no lamp on the ground when he isn't there
@@ -2767,6 +2770,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Cloud shade', 0, 1, .02, () => LOOK.cloudShade, v => { LOOK.cloudShade = v; for (const bc of BCLOUDS) { bc.sp.material.map.dispose(); bc.sp.material.map = cloudTex(bc.seed); } }],
   ['Fog density', .3, 2, .05, () => LOOK.fogMul, v => { LOOK.fogMul = v; }],
   ['Fog height', .4, 4, .05, () => LOOK.fogHMul, v => { LOOK.fogHMul = v; }],
+  ['Cloud size', .5, 4, .05, () => LOOK.cloudSize, v => { LOOK.cloudSize = v; }],
+  ['Cloud low', 0, 1, .02, () => LOOK.cloudLow, v => { LOOK.cloudLow = v; }],
+  ['Far silhouette', 0, 1, .02, () => LOOK.farSil, v => { LOOK.farSil = v; U.uFarSil.value = v; }],
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
   ['Haze over peaks', 0, 1, .02, () => LOOK.hazeTop, v => { LOOK.hazeTop = v; U.uHazeTop.value = v; }],
   ['GRASS & GROUND'],
@@ -2779,6 +2785,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Ground detail', .1, 1.3, .02, () => LOOK.gDetail, v => { LOOK.gDetail = v; U.uGDetail.value = v; }],
   ['Near dark', -1, 1, .02, () => LOOK.nearDark, v => { LOOK.nearDark = v; U.uNearDark.value = v; }],
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
+  ['Flower amount', 0, 1, .02, () => LOOK.flowerAmt, v => { LOOK.flowerAmt = v; U.uFlowerAmt.value = v; }],
+  ['Flower palette', 0, 1, .02, () => LOOK.flowerWarm, v => { LOOK.flowerWarm = v; U.uFlowerWarm.value = v; }],
   ['Finish'],
   ['Soften', 0, 1, .02, () => LOOK.soften, v => { LOOK.soften = v; }],
   ['Lift darks', 0, .3, .005, () => LOOK.lift, v => { LOOK.lift = v; }],
@@ -2786,7 +2794,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Paper grain', 0, 1, .02, () => LOOK.grain, v => { LOOK.grain = v; }],
 ];
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} grain:${f(L.grain)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`; }
 { let sec = null; for (const def of LOOK_SLIDERS) {
   if (def.length === 1) { const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -2816,7 +2824,7 @@ function drawScene() { const on = LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap >
   const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); if (!FIN.rt || FIN.rt.width !== sz.x || FIN.rt.height !== sz.y) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
   FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / sz.x, 1 / sz.y); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uGrain.value = LOOK.grain;
   renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam); }
-const LOOK_ONE = ['Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
+const LOOK_ONE = ['Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
 $('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });

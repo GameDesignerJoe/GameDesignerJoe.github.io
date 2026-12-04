@@ -107,6 +107,11 @@ export default {
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: .8,               // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: 1,             // how long they are (1 is true to where the sun is)
+    flowerAmt: .35,         // the share of meadow flowers that are there at all (1 was the old confetti)
+    flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
+    farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
+    cloudSize: 2.2,         // the painted clouds, times this
+    cloudLow: .5,           // how far every other cloud is brought down toward the horizon (0 - 1)
     musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
     // soften, lift, cap, grain: the finishing pass (Look > Finish). On by default on a computer, off on phones; set them here to force either
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)

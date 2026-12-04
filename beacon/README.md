@@ -1453,3 +1453,12 @@ an aerial or a ring is bent as if it were on the round shell, so it can sit a li
 - On by default on a computer (.35, .05, .06, .30). Off by default on phones, where the extra full-screen step costs most.
   It does not touch the HUD.
 - Its frame cost has not been measured. Run the frame survey with Finish on and off before trusting it on slower machines.
+
+**Key-art pass, steps 6 to 8: flowers, clouds, layered distance.**
+- **Flowers.** Flower amount (.35: about a third of the old confetti) and Flower palette (.85: the five colours pulled to
+  orange and gold, the key art's flecks). Look > Grass & ground.
+- **Clouds.** The painted clouds are 2.2 times the size, and every other one is brought down toward the horizon, where the
+  key art keeps its long ones. Cloud size and Cloud low, in Sky & air. Their shape is unchanged.
+- **Layered distance.** Far silhouette (.8): past about 140 m a tree loses its lit and shaded sides and, by 460 m, is one
+  flat, slightly greyed shape, so a far tree line reads as a single band. Sky & air. Hills and mountains are untouched; Haze
+  over peaks is what layers those.
