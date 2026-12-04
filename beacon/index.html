@@ -134,7 +134,7 @@
   #endlist{display:grid;grid-template-columns:auto auto;gap:5px 34px;font-size:11px;letter-spacing:.1em;text-align:left;text-transform:none}
   #end .go{margin-top:20px;border:1px solid #f1ead8;padding:10px 22px;letter-spacing:.3em;font-size:11px;animation:pulse 2.4s infinite;cursor:pointer}
   .sub{left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .35s;width:max-content;max-width:88vw}
-  #subS{top:19%;color:#f4fbff;font-size:clamp(11px,1.6vw,14px);letter-spacing:.26em;font-weight:600;background:rgba(6,12,18,.72);padding:9px 16px 9px 14px;border-left:3px solid #6fd0ff;text-shadow:none}
+  #subS{top:17%;color:#fff;font-size:clamp(15px,2.5vw,26px);letter-spacing:.3em;font-weight:800;background:rgba(4,8,12,.86);padding:13px 24px 13px 20px;border-left:6px solid #6fd0ff;border-top:1px solid rgba(111,208,255,.5);border-bottom:1px solid rgba(111,208,255,.5);text-shadow:none}   /* the ship gives orders: big, heavy capitals in a hard-edged plate */
   #subM{bottom:17%;color:#ffe6b8;font-size:clamp(16px,2.6vw,24px);letter-spacing:.03em;text-transform:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;background:rgba(18,12,6,.72);padding:8px 18px 9px 16px;border-left:3px solid #ffb454;text-shadow:none;box-sizing:border-box}
   #skip{right:max(18px,env(safe-area-inset-right));bottom:16px;opacity:0;font-size:10px;padding:8px 12px;border:1px solid rgba(241,234,216,.35)}
   body.over .hud,body.over .btn{display:none!important}
@@ -213,6 +213,7 @@
   /* phone held upright (body.tall) */
   body.tall #gl2{left:50%!important;bottom:16%} body.tall #gr2{left:50%!important;bottom:auto;top:22%}   /* the hint rings stack the way the touch zones do: move below, look above */
   body.tall #pos{left:12px;right:12px;white-space:normal;text-align:center;line-height:1.6;bottom:max(8px,env(safe-area-inset-bottom))}
+  body.cine #subM{bottom:6%} body.tall.cine #subM{top:auto;bottom:8%}   /* in a scene his lines sit right at the foot of the picture, so they are never over him */
   body.tall #subM{bottom:auto;top:43%} body.tall #subS{top:15%;max-width:86vw} body.tall #toast{top:32%} body.tall #play{bottom:calc(92px + env(safe-area-inset-bottom))}
   body.tall .mrow{flex-wrap:wrap;justify-content:center;width:94vw} body.tall .mrow span{width:100%;text-align:center;margin:4px 0 0}
   body.tall #mcard{max-width:94vw;max-height:94vh} body.tall #mhead,body.tall #mtabs{flex-wrap:wrap;gap:8px}
@@ -385,7 +386,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.134.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.135.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3798,8 +3799,9 @@ const SCRIPT = [ // [start second, who, line, seconds on screen]
   [5.9, 'ship', 'DIRECTIVE: CATALOG PLANT AND ANIMAL SAMPLES.', 3.6],
   [8.3, 'muse', "Hi. I'm Muse-8. That's the ship.", 2.5],
   [10.9, 'muse', 'It wants me to collect plants. Plants are boring.', 2.9],
-  [13.9, 'muse', 'But the people who used to live here made this.', 3.4],
-  [17.4, 'muse', "So I'm going to collect it instead. All of it.", 3.3],
+  [13.9, 'muse', 'The people who used to live here made this thing called music.', 3.3],
+  [17.3, 'muse', "It's pretty cool.", 1.5],
+  [18.9, 'muse', "So I'm going to collect it instead. All of it.", 2.3],
   [21.3, 'ship', 'MUSE-8. CONFIRM DIRECTIVE.', 3.2],
   [23.4, 'muse', "Yeah, I'm not going to do that.", 2.7],
   [26.2, 'muse', "When they hear it, they'll change their minds.", 2.8],
@@ -3807,6 +3809,9 @@ const SCRIPT = [ // [start second, who, line, seconds on screen]
   [30.0, 'ship', 'PICKUP ON COLLECTION COMPLETE.', 3.2],
 ];
 const CINE_END = 34;
+// [second, 'b' blink | 'l' look (yaw, pitch; 0,0 is straight at you) | 'f' free to wander]
+const CINE_EYE = [[5.7, 'l', 0, 0], [6.3, 'b'], [7.0, 'l', .2, .06], [7.8, 'l', -.18, -.04], [8.4, 'l', 0, 0], [8.5, 'b'], [9.9, 'l', .12, -.12], [10.6, 'b'], [10.9, 'l', 0, 0], [11.9, 'l', -.2, .08], [12.5, 'b'], [12.7, 'b'], [13.0, 'l', 0, 0],
+  [21.2, 'l', .16, -.1], [22.0, 'b'], [23.3, 'l', 0, 0], [23.5, 'b'], [25.0, 'l', -.15, .05], [26.1, 'b'], [26.3, 'l', 0, 0], [28.0, 'l', .18, -.06], [28.9, 'b'], [29.2, 'l', 0, 0], [30.4, 'f']];
 function shipVoice(n) { if (!A.ctx) return; const c = A.ctx; let t = c.currentTime + .02;
   for (let i = 0; i < n; i++) { const d = .07 + Math.random() * .09, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.value = [73, 82, 98, 110][(Math.random() * 4) | 0]; f.type = 'bandpass'; f.frequency.value = 450 + Math.random() * 900; f.Q.value = 4;
@@ -3815,7 +3820,7 @@ function shipVoice(n) { if (!A.ctx) return; const c = A.ctx; let t = c.currentTi
 const home = V3(), cCam = V3(), cLook = V3(), gCam = V3(), gLook = V3();
 function startCine() { S.cine = { t: 0, s: -1, m: -1, site: (target() || { s: sites[0] }).s }; document.body.classList.add('cine');
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = beam.visible = true; }
-function endCine() { if (!S.cine) return; S.cine = null; SAVE.intro = true; persist(); document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
+function endCine() { if (!S.cine) return; museLook(null); S.cine = null; SAVE.intro = true; persist(); document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
   ship.visible = beam.visible = false; beam.scale.set(1, 1, 1); S.pos.copy(home); S.vy = 0; S.vel.set(0, 0, 0); camera.position.copy(gCam); if (A.radio) ramp(A.radio.gain, 0, .5); S.chirpT = 6; arrivalMusic(); }
 function cineLines(script, c, t) { let si = -1, mi = -1; script.forEach(([t0, who, , d], i) => { if (t >= t0 && t < t0 + d) who === 'ship' ? si = i : mi = i; });
   if (si !== c.s) { c.s = si; $('subS').style.opacity = si < 0 ? 0 : 1; if (si >= 0) { $('subS').textContent = '▸ ' + script[si][2]; shipVoice(5 + script[si][2].length / 7 | 0); } }
@@ -3825,6 +3830,8 @@ function updateCine(dt) {
   if (t >= CINE_END) { gameCam(); endCine(); return; }
   // lines: the ship speaks in orders up top, he answers you directly below
   cineLines(SCRIPT, c, t);
+  /* his eye is acted, not left to chance, while he is in close-up: a few blinks and glances on the way down, and again when he refuses */
+  { c.eyeI = c.eyeI || 0; while (c.eyeI < CINE_EYE.length && t >= CINE_EYE[c.eyeI][0]) { const [, kind, y, p] = CINE_EYE[c.eyeI++]; if (kind === 'b') museBlink(); else if (kind === 'l') museLook(y, p); else museLook(null); } }
   // ship, the beam, and him riding down it
   const shipY = home.y + 150, leave = Math.max(0, t - 30.5);
   ship.position.set(home.x, shipY + leave * leave * 45, home.z);
@@ -3840,7 +3847,7 @@ function updateCine(dt) {
   else if (t < 13.6) { const a = .6 + t * .05; cCam.set(S.pos.x + Math.sin(a) * 4.3, S.pos.y + .5, S.pos.z + Math.cos(a) * 4.3); cLook.copy(S.pos); }                        // riding down with him
   else if (t < 21) { const s = c.site, a = 1 + t * .07; cCam.set(s.x + Math.cos(a) * 36, 0, s.z + Math.sin(a) * 36);                                                           // a station, still playing
     cCam.y = Math.max(s.y + 8, groundAt(cCam.x, cCam.z) + 2.5); cLook.set(s.x, s.y + 14, s.z); }
-  else { cCam.set(S.pos.x + 2.3, S.pos.y - 1.0, S.pos.z + 4.3); cCam.y = Math.max(cCam.y, Math.max(groundAt(cCam.x, cCam.z), 0) + .4); cLook.set(S.pos.x - .4, S.pos.y + 2.3, S.pos.z - 1.2);  // low, ship looming overhead
+  else { cCam.set(S.pos.x + 2.3, S.pos.y - 1.0, S.pos.z + 4.3); cCam.y = Math.max(cCam.y, Math.max(groundAt(cCam.x, cCam.z), 0) + .4); cLook.set(S.pos.x - .4, S.pos.y + 1.1, S.pos.z - 1.2);  // low, looking up past him (aimed a little lower than it was, so he sits clear of his own line at the foot of the picture)
     const k = smooth(30.2, CINE_END, t); cCam.lerp(gCam, k); cLook.lerp(gLook, k); face = k < .3; }
   camera.position.copy(cCam); camera.lookAt(cLook);
   const dx = cCam.x - S.pos.x, dz = cCam.z - S.pos.z, talk = S.time < S.chirpUntil ? Math.sin(S.time * 22) * .07 : 0;
@@ -4631,7 +4638,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
