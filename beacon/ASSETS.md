@@ -69,6 +69,14 @@ people is at `humanScale: 2`.
 Cooling towers, turbines, data hall, charging kiosk, lift head ("Lift 3 · down only").
 Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 
+| Asset | Status |
+|---|---|
+| Cooling towers | ✅ 0.108.0. `cooling.glb` (3,936 tris), built by `tools/blender/cooling.py`: two faceted cream hyperboloid shells, each on a ring of raked concrete legs in a shallow pond, a cream lip at the top, the east one steaming; the chimney in salmon and cream bands with two green galleries; a cream plant house with a green roof edge, dark high windows and a roll-up door, two fat green pipes out to the towers on piers. Same plan, colliders and lamp as before. `?oldtrees` shows the old one |
+| Turbines | ⬜ |
+| Data hall | ⬜ |
+| Charging kiosk | ⬜ |
+| Lift head ("Lift 3 · down only") | ⬜ |
+
 ## How one asset gets done
 
 1. Build in Blender to the recipe, painting with per-face colours from the palette.

@@ -359,13 +359,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync('assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.107.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.108.0';   // bump on every push: middle number for a new build, last number for a small fix
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, measured free of the screen's 60-a-second cap
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
@@ -1998,6 +1998,7 @@ const landLights = [], rotors = [];
       for (let i = 0; i < 9; i++) b.add(box(6 + rnd() * 9, 3 + rnd() * 5, 6 + rnd() * 9), M4((rnd() - .5) * 95, 1, (rnd() - .5) * 80, 1, 1, 1, rnd() * .5, rnd() * 3, rnd() * .5), flat(C.concrete));
       return { geo: b.build(), top: 152, col, cr: 7.5 }; },
     cooling() { const b = new GB(), col = [], pts = []; // two cooling towers and a striped chimney
+      const CG = !Q.has('oldtrees') && TREE_GLB.cooling; if (CG) { glbInto(b, CG, M4(0, 0, 0)); for (const x of [-44, 44]) for (let a = 0; a < 6.28; a += .26) col.push([x + Math.cos(a) * 34, Math.sin(a) * 34]); col.push([0, 46]); for (const x of [-14, 0, 14]) col.push([x, -44]); return { geo: b.build(), top: 127, lightAt: [0, 127, 46], col, cr: 6 }; }   // the Blender cooling towers (ASSETS.md, service side): faceted cream shells on raked legs, one steaming, the banded chimney, the plant house
       for (let y = -6; y <= 88; y += 6) pts.push(new THREE.Vector2(19 * Math.sqrt(1 + ((y - 60) / 38) ** 2), y));
       for (const x of [-44, 44]) { b.add(new THREE.LatheGeometry(pts, 30), M4(x, 0, 0), v => { const k = .5 + .12 * Math.sin(Math.atan2(v.z, v.x - x) * 9); return [k + .05, k + .04, k]; }); for (let a = 0; a < 6.28; a += .26) col.push([x + Math.cos(a) * 34, Math.sin(a) * 34]); }
       b.add(cyl(2.4, 3.8, 132, 12), M4(0, 60, 46), v => (Math.floor(v.y / 11) % 2 ? C.white : C.red)); col.push([0, 46]);
