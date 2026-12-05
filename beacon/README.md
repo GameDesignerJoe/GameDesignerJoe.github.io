@@ -1,5 +1,7 @@
 # Welcome to Second Spring
 
+**Where things are:** `TODO.md` is the to-do list toward the itch.io release; `FEATURES.md` lists every feature by discipline with its status and the release it ships in (Claude updates both in the same push as the work); `ASSETS.md` the Blender models; `LOOK.md` the look; `docs/Ideas.md` parked ideas.
+
 (Was "Beacon" until 30 Nov 2026. The folder, the save key and the Ship It id are still `beacon`, so links and saves keep working.)
 
 A little drone, a big quiet island, and ten radio stations still playing to nobody. Hot/cold

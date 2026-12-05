@@ -1,0 +1,130 @@
+# Welcome to Second Spring: feature list
+
+Every feature in the game, by discipline, with where it stands and which release it ships in.
+Claude keeps this current as we work. Any push that adds, changes or cuts a feature updates its row in the
+same push. The day-to-day work lives in `TODO.md`, models in `ASSETS.md`, the look in `LOOK.md`, and the
+history in `README.md`.
+
+**Status:** ✅ in the game · 🔨 partly built · ⬜ not started · ✂️ cut · 💭 idea, not designed yet
+
+**Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
+phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
+
+Last updated: 5 Dec 2026, v0.151.2.
+
+---
+
+## Design
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| Core loop: roll MUSE-8 round one hand-laid map, collect, go home | ✅ | itch | Going home needs every station, poster, video and sticker (100 things) |
+| Radio stations (10), found by ping, unlocked by the tuning mini-game | ✅ | itch | Each station carries songs; see Audio for the song count |
+| Band posters (15) on club walls, taken with the peel mini-game | ✅ | itch | Dealt once per game; Club Crawl map on each poster's back leads to the next club |
+| Videos (5) in the video houses, taken with the unlock mini-game | ✅ | itch | |
+| Stickers (70) on MUSE-8's shell, along the roads | ✅ | itch | |
+| Sticker reader: a blinker that leads to the nearest sticker | ✅ | itch | Picked up at a Companion station; hot/cold colour bands, "this way" double blink |
+| Power lines: Substation 1 and banded, numbered pole lines to each video house | ✅ | itch | The way to find every video |
+| Residents' map: brochure stands at resident places, take one | ✅ | itch | Boxes and Xs at every place with a note |
+| "You are here" boards and fingerposts | ✅ | itch | Boards tick places off as you visit them |
+| Club Crawl flyers on the poster backs | ✅ | itch | |
+| Notes (35 places), read in their own styles | ✅ | itch | Writing is placeholder: see Narrative |
+| Stray signals | ✅ | ? | Still counted; decide whether they stay |
+| Nests | ✅ | itch | Set dressing only; cut as a collectible |
+| Three mini-games: tune, unlock, peel | ✅ | itch | |
+| Ping, with the bar and button | ✅ | itch | Hidden once every station is found, back at the end to point home |
+| Set-complete celebration | ✅ | itch | Hops, spins, light show, beeps |
+| Opening scene, and the ending with the ship's dance party and credits | ✅ | itch | |
+| Districts named as you enter them | ✅ | itch | |
+| Companion blinds with lifts | ✅ | itch | |
+| Fixed, hand-laid map (the Flower) | ✅ | itch | To be replaced by Joe's new layout |
+| Joe's new map layout | ⬜ | itch | Waiting on Joe's file or drawing |
+| Fence round the whole map | ⬜ | itch | So you can't roll off the edge of the world |
+| Time of day that moves | 🔨 | ? | The clock is frozen at the moment; try other times and decide |
+| A reward the drone gains for each find | 💭 | later | From the backlog |
+| MUSE's Ultimate Playlist | 💭 | ? | See `docs/Ideas.md` |
+
+## Engineering
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| Single-file web game, Three.js, no build step | ✅ | itch | |
+| Save and continue (per map) | ✅ | itch | |
+| Phone controls (stick, buttons) and PC keys | ✅ | itch | |
+| Map editor (`?edit`): objects, content, terrain, paint, paths, trees, rocks, districts | ✅ | itch | A dev tool; not shown to players |
+| Baked map files (map.json, map.dat) | ✅ | itch | |
+| Adaptive sharpness and frame-rate readout | ✅ | itch | |
+| Frame rate and quality pass | ⬜ | itch | Get the FPS and the picture quality up together |
+| Real object shadows | ⬜ | later | |
+| Hosting: where the build and the music live | ⬜ | itch | The Git history is about 766 MB, the songs about 194 MB. Pick an option before adding songs |
+| Debug page (go to, grant all, scenes, look panel) | ✅ | cut | Comes out for Beta |
+| Feedback button to the Google Form | ✅ | itch | |
+| Works offline, installs to the home screen | ⬜ | later | Beta gate |
+
+## Art
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| The look: LOOK.md, key art match, poster light, violet shadows | ✅ | itch | |
+| Sky, clouds and fog to the key art | ✅ | itch | |
+| Grass, trees and rocks by biome | ✅ | itch | |
+| Station light show, six styles, timed to the beat | ✅ | itch | Check each song's style |
+| Promo stickers on the clubs and posters | ✅ | itch | |
+| One screen at store-page quality | ⬜ | itch | |
+
+## Assets (Blender)
+
+The full list is `ASSETS.md`. Everything on it is in the game. Still to model:
+
+| Asset | Status | Release | Notes |
+|---|---|---|---|
+| Sticker reader | ⬜ | itch | In-code model to Joe's turnaround for now |
+| Lift gate at the entrance | ⬜ | ? | Model it, or remove it |
+| Substation 1 | ⬜ | later | In-code model for now |
+| Brochure stand | ⬜ | later | In-code model for now |
+| Far low-detail versions of the repeated scenery | 🔨 | itch | |
+
+## Audio
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| Songs: 45 across 10 stations | 🔨 | itch | At least double on most stations. Depends on hosting |
+| Radio in the HUD and the pause menu, presets, "No signal" | ✅ | itch | |
+| MUSE-8 motor hum that follows hills, jukes and tumbles | ✅ | itch | |
+| UI beeps and MUSE-8 sounds | ✅ | itch | |
+| Companion radio inserts (29, script in `docs/Radio Inserts.md`) | ⬜ | ? | Record in ElevenLabs, then wire in |
+| Voices for the ship and MUSE-8 in the opening | 💭 | later | From the backlog |
+
+## Narrative and writing
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| MUSE-8's lines (subtitles) | ✅ | itch | |
+| The 35 notes, in their styles (printouts, chats, news, journals, kid notes…) | 🔨 | itch | Placeholder writing; Joe to rewrite in his voice |
+| Companion notes: line colours, sticker reader, residents' map | ✅ | itch | |
+| Band, club and station names | ✅ | itch | |
+
+## UI and UX
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| Info column, top left: place, radio or video, counter | ✅ | itch | |
+| Boxed compass | ✅ | itch | Under the buttons on an upright phone |
+| Pause menu: radio, Media, Map, Settings | ✅ | itch | |
+| Media: stations, posters, videos, stickers, junk | ✅ | itch | |
+| Settings, including "Radio always shown" | ✅ | itch | |
+| Title screen with the "X of 100 found" count | ✅ | itch | |
+| Read and take prompts | ✅ | itch | |
+
+## Polish and finish
+
+| Feature | Status | Release | Notes |
+|---|---|---|---|
+| No placeholder art or text left | ⬜ | itch | Production gate |
+| Every screen follows LOOK.md, clear of AI defaults | ⬜ | itch | Production gate |
+| Someone else has played it | ⬜ | itch | Alpha gate |
+| Debug text and dev shortcuts removed | ⬜ | itch | Beta gate |
+| App icon, tab icon, link preview | ⬜ | itch | Beta gate |
+| Trailer | ⬜ | itch | A proper one; the first attempt wasn't good enough |
+| itch.io page: thumbnail, 10-second GIF, short pitch | ⬜ | itch | Release I |
+| Price on itch.io: free, pay what you want, or a minimum | ⬜ | itch | Release I |

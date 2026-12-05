@@ -1,0 +1,42 @@
+# Welcome to Second Spring: to-do
+
+The game's own to-do list, most important first. The goal is the itch.io release. Gate: **Preproduction**
+(the game plays start to finish and the fun is found; the feature list isn't locked yet).
+
+Every feature and its release flag is in `FEATURES.md`. Claude ticks items here as work lands, in the same
+push, and adds what the work turns up.
+
+## Now
+
+- [ ] Lock the itch.io feature list: go through `FEATURES.md` and settle every **?**
+- [ ] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
+- [ ] Write the cut list: what's out, and stays out
+- [x] Lock the look: `LOOK.md` is in the folder
+- [ ] Decide where the game is hosted and how the music fits: smaller audio files, songs kept out of Git, files stored elsewhere, or itch.io serving the release build. Pick one before adding songs
+- [ ] Decide how many songs each station needs and where they come from, then get them, at least double on most stations
+- [ ] Build Joe's new map layout (needs his file or drawing)
+- [ ] Put a fence round the whole map so you can't roll off the edge of the world
+- [ ] The lift gate at the entrance: a Blender model of it, or remove it
+- [ ] Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC
+- [ ] Try other times of day and decide whether the clock runs again
+- [ ] Blender model of the sticker reader
+- [ ] A proper trailer for the itch.io page
+- [ ] Rewrite the placeholder notes (35 places) in Joe's voice
+- [ ] Decide whether the Companion radio inserts are in; if so, record them in ElevenLabs and wire them in
+- [ ] Decide whether the stray signals stay
+- [ ] Build one screen to final quality, good enough for a store page
+- [ ] Play the map start to finish on the phone and report how it feels
+- [ ] Check each song's light-show style and fix the wrong ones
+
+## Later gates
+
+- **Production:** no placeholder art or text left; every screen follows LOOK.md and is clear of AI defaults
+- **Alpha:** someone else plays it; a new player gets through the first session without asking where to tap
+- **Beta:** take out the Debug page (grant-all included); app icon and home-screen install; works offline
+- **Release I, itch.io:** the page (thumbnail, a 10-second GIF, a short pitch); the web build uploaded; free, pay what you want, or a minimum price
+
+## Backlog
+
+- Real object shadows
+- A reward the drone gains for each find
+- Voices for the ship and MUSE-8 in the opening
