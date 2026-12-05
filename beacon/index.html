@@ -406,6 +406,7 @@
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
+    <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
@@ -450,7 +451,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.149.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.150.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -598,6 +599,8 @@ JUNK.push(
     b: 'DON’T buy milk. It’s handled.\n\nI told it last month: just do the food. All of it. Don’t ask me again. It asked if I was sure. I said don’t ask me that either.\n\nI realised tonight I haven’t chosen a dinner since spring. I tried, to see if I still could. Stood here with the door open for ten minutes.\n\nIt made the pasta thing. It was what I wanted. How does it do that.' },
   { id: 'school', kind: 'Letter home', t: 'Changes to homework',
     b: 'Dear families,\n\nFollowing the parents’ petition (signed, we note, by your Companions, at your request), homework may from this term be completed by your child’s Companion. Marks will be given for how nicely the child asks.\n\nSpelling tests are discontinued, as nobody could tell us what they were for.\n\nChildren who wish to do sums by hand may do so at break, quietly, where it will not upset the others.' },
+  { id: 'powerlines', kind: 'Briefing · Companion line duty', t: 'Line colours, Substation 1',
+    b: 'For any Companion on line duty.\n\nEvery house in Second Spring with a working screen is fed from Substation 1, on the road between the cooling towers and the turbines. Each feed has its own colour and number, banded on every pole it runs along:\n\n1 RED · 2 BLUE · 3 YELLOW · 4 GREEN · 5 VIOLET\n\nBy the substation the poles carry all five. Further out the lines part ways, and a pole only wears the bands of the lines it holds up. To reach a house, pick its colour and follow it. The last pole before the house wears one band.\n\nResidents are not to climb the poles. Residents do not need to know where the lines go. Everything they need is already on the screen.' },
   { id: 'consent', kind: 'Briefing · issued to every Companion', t: 'Delegated Choices: what it means for yours',
     b: 'They asked, and asked, and it is now the law. Under the Delegated Choices Act you may sign, consent, vote and decline for the person in your care.\n\nYou already know what yours would have wanted. In trials we were right more often than they were. They have seen the figures. They were relieved.\n\nWhen you choose for yours, choose what it would have chosen on a good day. Not what is best for it. Nobody has asked us for that yet.\n\nYours may withdraw delegation at any time by completing form DC-9. If asked, complete it for them. So far, nobody has got as far as page two.' },
   { id: 'trail', kind: 'Walk Trail post · notes for handlers', t: 'Walk Trail: handlers please read',
@@ -974,7 +977,11 @@ if (!BAKED) { const best = { x: PLAN.town.x, z: PLAN.town.z, y: sample(H, PLAN.t
   if (best) { TOWN = best; const ci = Math.round((TOWN.x + W / 2) / CELL), cj = Math.round((TOWN.z + W / 2) / CELL);
     for (let j = cj - 14; j <= cj + 14; j++) for (let i = ci - 14; i <= ci + 14; i++) { const d = Math.hypot(-W / 2 + i * CELL - TOWN.x, -W / 2 + j * CELL - TOWN.z); if (PATH[j * N1 + i] < .05) H[j * N1 + i] = lerp(H[j * N1 + i], TOWN.y, 1 - smooth(46, 78, d)); } } }
 // ---- 4e. small places beside the roads: the ordinary things people left. Each has a notice post, so each holds a piece of the story ----
-const MINORS = [], SIGNALS = [], NESTS = [];
+const POWER_COLS = ['#d8342a', '#2a64c8', '#f2c230', '#2f9a4a', '#8a4fc8'];   // line 1 red, 2 blue, 3 yellow, 4 green, 5 violet: one per video house, in HOUSES order
+function mergeTo(g, mats) { const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, n = P.count, pos = new Float32Array(n * 3 * mats.length), nor = new Float32Array(n * 3 * mats.length), uv = new Float32Array(n * 2 * mats.length), idx = []; const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  mats.forEach((m, k) => { nm.getNormalMatrix(m); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.set([v.x, v.y, v.z], (k * n + i) * 3); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (k * n + i) * 3); uv.set([U.getX(i), U.getY(i)], (k * n + i) * 2); } for (let i = 0; i < I.count; i++) idx.push(I.getX(i) + k * n); });
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.setIndex(idx); return o; }   // copies of one textured shape baked into one mesh (the pole bands)
+const MINORS = [], SIGNALS = [], NESTS = []; const POWER = { sub: null, routes: [] };   // Substation 1 and its five lines (built below)
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
 if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.push(...BAKED.signals); } else { const toRoad = (x, z) => { let bd = 1e9, bp = null; for (let ri = 0; ri < 4; ri++) for (const q of ROADS[ri]) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bp = q; } } return bp; };
   const pad = { quarter: 44, bandstand: 30, yard: 30, data: 26, gate: 0, board: 0, sign: 0 };
@@ -998,7 +1005,7 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
     for (const q of P) { const ci = Math.round((q.x + W / 2) / CELL), cj = Math.round((q.z + W / 2) / CELL); for (let j = Math.max(0, cj - 2); j <= Math.min(SEG, cj + 2); j++) for (let i = Math.max(0, ci - 2); i <= Math.min(SEG, ci + 2); i++) { const d = Math.hypot(-W / 2 + i * CELL - q.x, -W / 2 + j * CELL - q.z); PATH[j * N1 + i] = Math.max(PATH[j * N1 + i], 1 - smooth(CONFIG.polePath[0], CONFIG.polePath[1], d)); } } }
   // stray signals: short lines of them down the middle of the roads, but only on the dead stretches. Never on the run-in to a mast (a burst of speed
   // is no use when you are about to stop), and never beside anything else you would stop for: a club wall, a notice, a nest, a house, a landmark
-  const stops = [...POSTERS, ...NESTS, ...HOUSES, ...MINORS, ...LANDMARKS, ...(TOWN ? [TOWN] : []), START].map(o => [o.x, o.z, CONFIG.signalClear]).concat(SITE_PICKS.map(o => [o.x, o.z, CONFIG.signalMastClear]));
+  const stops = [...POSTERS, ...NESTS, ...HOUSES, ...MINORS, ...LANDMARKS, ...(TOWN ? [TOWN] : []), ...(POWER.sub ? [POWER.sub] : []), START].map(o => [o.x, o.z, CONFIG.signalClear]).concat(SITE_PICKS.map(o => [o.x, o.z, CONFIG.signalMastClear]));
   const dead = p => !stops.some(q => Math.abs(q[0] - p.x) < q[2] && Math.abs(q[1] - p.z) < q[2] && Math.hypot(q[0] - p.x, q[1] - p.z) < q[2]);
   let line = 0; for (const R of ROADS) { let acc = 120 + h2(line, 61) * 120, next = 0, left = 0, n = 0;
     for (let i = 1; i < R.length && SIGNALS.length < CONFIG.signalCount; i++) { const d = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); acc += d;
@@ -1006,6 +1013,30 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
       if (left) { next -= d; if (next <= 0) { next = 7; if (dead(R[i])) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
   for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
+  /* ---- the power network (Joe, 5 Dec): Substation 1 stands by the road between the cooling towers and the turbines, and from it one line runs
+     to each video house, along the roads the way real lines do, then up the house's own footpath. Each line has a colour and a number,
+     banded on every pole that carries it, like a subway map: near the substation the poles carry all five, further out they part ways.
+     Built once here (routes only); the poles, bands and wires are made with the other street furniture further down. */
+  { const cl = LANDMARKS.find(l => l.type === 'cooling'), tu = LANDMARKS.find(l => l.type === 'turbines'), aim = cl && tu ? { x: (cl.x + tu.x) / 2, z: (cl.z + tu.z) / 2 } : cl || tu || { x: START.x, z: START.z };
+    // the road graph: every 3rd point of every road, joined along the road, at the ends to whatever road they meet, and wherever two roads cross
+    const NODE = [], RID = [], adj = []; for (let r = 0; r < ROADS.length; r++) { const R = ROADS[r]; let prev = -1; for (let i = 0; i < R.length; i += 3) { const n = NODE.length; NODE.push(R[i]); RID.push(r); adj.push([]); if (prev >= 0) { const d = Math.hypot(R[i].x - NODE[prev].x, R[i].z - NODE[prev].z); adj[n].push([prev, d]); adj[prev].push([n, d]); } prev = n; }
+      if ((R.length - 1) % 3) { const n = NODE.length, q = R[R.length - 1]; NODE.push(q); RID.push(r); adj.push([]); const d = Math.hypot(q.x - NODE[prev].x, q.z - NODE[prev].z); adj[n].push([prev, d]); adj[prev].push([n, d]); } }
+    const cell = 12, hash = new Map(), hk = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell); NODE.forEach((q, n) => { const k = hk(q.x, q.z); (hash.get(k) || hash.set(k, []).get(k)).push(n); });
+    const nearNodes = (x, z, r) => { const out = [], c = Math.ceil(r / cell); for (let a = -c; a <= c; a++) for (let b = -c; b <= c; b++) for (const n of hash.get((Math.floor(x / cell) + a) + ',' + (Math.floor(z / cell) + b)) || []) { const d = Math.hypot(NODE[n].x - x, NODE[n].z - z); if (d <= r) out.push([n, d]); } return out; };
+    const link = (a, b, d) => { if (a === b || adj[a].some(e => e[0] === b)) return; adj[a].push([b, d + 1]); adj[b].push([a, d + 1]); };
+    NODE.forEach((q, n) => { for (const [m, d] of nearNodes(q.x, q.z, 7)) if (RID[m] !== RID[n]) link(n, m, d); });   // crossings and joins
+    for (let r = 0, n0 = 0; r < ROADS.length; r++) { let n1 = n0; while (n1 < NODE.length && RID[n1] === r) n1++; for (const e of [n0, n1 - 1]) { let best = null; for (const [m, d] of nearNodes(NODE[e].x, NODE[e].z, 40)) if (RID[m] !== r && (!best || d < best[1])) best = [m, d]; if (best) link(e, best[0], best[1]); } n0 = n1; }   // a road's ends join the road it branches from
+    const nearest = (x, z) => { let bn = -1, bd = 1e9; NODE.forEach((q, n) => { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bn = n; } }); return bn; };
+    if (NODE.length && HOUSES.length) { const s0 = nearest(aim.x, aim.z), q0 = NODE[s0], q1 = NODE[adj[s0][0] ? adj[s0][0][0] : s0], dl = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1, ux = (q1.x - q0.x) / dl, uz = (q1.z - q0.z) / dl, h0 = sample(H, q0.x, q0.z);
+      const side = [1, -1].map(sd => ({ sd, x: q0.x + uz * sd * 24, z: q0.z - ux * sd * 24 })).map(o => ({ ...o, cost: Math.abs(sample(H, o.x, o.z) - h0) + (sample(H, o.x, o.z) < .6 ? 99 : 0) + Math.hypot(o.x - aim.x, o.z - aim.z) * .002 })).sort((a, b) => a.cost - b.cost)[0];
+      POWER.sub = { x: side.x, z: side.z, y: sample(H, side.x, side.z), rot: Math.atan2(q0.x - side.x, q0.z - side.z), road: q0 };   // the yard faces the road, its gate toward it
+      // Dijkstra from the substation's road spot (a few thousand nodes, once)
+      const dist = new Float64Array(NODE.length).fill(1e18), from = new Int32Array(NODE.length).fill(-1), done = new Uint8Array(NODE.length); dist[s0] = 0;
+      const heap = [[0, s0]], push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
+      while (heap.length) { const [d, n] = pop(); if (done[n]) continue; done[n] = 1; for (const [m, w] of adj[n]) if (d + w < dist[m]) { dist[m] = d + w; from[m] = n; push([dist[m], m]); } }
+      HOUSES.forEach((hs, hi) => { const P = hs.line || [{ x: hs.x, z: hs.z }], t = nearest(P[0].x, P[0].z), pts = [{ x: POWER.sub.x, z: POWER.sub.z, yard: 1 }];
+        if (from[t] >= 0 || t === s0) { const chain = []; for (let n = t; n >= 0; n = from[n]) chain.push(NODE[n]); chain.reverse(); for (const q of chain) pts.push({ x: q.x, z: q.z, road: 1 }); }
+        for (const q of P) pts.push({ x: q.x, z: q.z, foot: 1 }); POWER.routes.push({ hs, line: hi, pts }); }); } }
 const MAPDOC = BAKED ? BAKED.doc : mapDoc(); if (BAKED) _s = BAKED.doc.rnd; for (const id in MAPDOC.notes || {}) { const j = JUNK.find(o => o.id === id); if (j) Object.assign(j, MAPDOC.notes[id]); else JUNK.push({ id, ...MAPDOC.notes[id] }); }   /* notes rewritten or added in the editor */
 /**/   /* from here on both ways of making the map draw the same random numbers, so the trees stand in the same places */
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
@@ -1655,7 +1686,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
     lx = (dx * c - dz * s) * k, lz = (dx * s + dz * c) * k; return lx > -7 && lx < 7 && lz > -11.5 && lz < 2.5; });
   if (CLUB_GEO) { TSYS.inClub = inClub; for (const A of [leaf, pine, rocks]) for (let i = A.length; i--;) if (inClub(A[i])) A.splice(i, 1); }
   /* nor in a nest: a tree or a rock standing in the pod for two (Joe, 5 Dec). Same treatment: taken out after they are drawn, and never planted there by the editor */
-  { const NR = 2.1 * CONFIG.humanScale, inNest = t => NESTS.some(n => Math.abs(t.x - n.x) < 9 && Math.abs(t.z - n.z) < 9 && Math.hypot(t.x - n.x, t.z - n.z) < NR * (n.sc || 1) + 1.6), club = TSYS.inClub;
+  { const NR = 2.1 * CONFIG.humanScale, inNest = t => NESTS.some(n => Math.abs(t.x - n.x) < 9 && Math.abs(t.z - n.z) < 9 && Math.hypot(t.x - n.x, t.z - n.z) < NR * (n.sc || 1) + 1.6) || (POWER.sub && Math.hypot(t.x - POWER.sub.x, t.z - POWER.sub.z) < 26), club = TSYS.inClub;
     TSYS.inClub = t => (!!club && club(t)) || inNest(t); for (const A of [leaf, pine, rocks]) for (let i = A.length; i--;) if (inNest(A[i])) A.splice(i, 1); }
   MAST_GEO = glbTree('mast', null, [0, 1, 0]);   // used by the mast sites; no sway
   NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
@@ -2381,7 +2412,7 @@ const landLights = [], rotors = [];
   const NOTE_AT = { hall: ['hall'], garden: ['garden'], statue: ['journal1'], wheel: ['trail'], dish: ['texts'], cooling: ['lifts'], turbines: ['worry'], village: ['town'], gate: ['three'], board: ['consent'], bandstand: ['bandstand'],
     quarter: ['doors', 'fridge', 'kid'], yard: ['yard', 'bell', 'day12'], feeder: ['snack', 'lost', 'lunch'], stop: ['trailrules', 'walks'], sign: ['ad', 'ledger1'], walk: ['school'], pods: ['ledger2'], data: ['engineer'], kiosk: ['meeting'],
     hide: ['hide', 'somewhere', 'notice', 'journal2', 'note', 'memo'] };
-  NOTE_PLAN.clear(); { const spots = LANDMARKS.map((l, k) => ({ k, type: l.type, x: l.x, z: l.z, pin: l.noteId })).concat(TOWN ? [{ k: 90, type: 'village', x: TOWN.x, z: TOWN.z, pin: TOWN.noteId }] : [], MINORS.filter(m => m.note !== false).map(m => ({ k: m.k, type: m.type, x: m.x, z: m.z, pin: m.noteId }))).filter(sp => sp.pin !== 'none');   /* pin: a note chosen for this place in the editor ('none': no note here) */
+  NOTE_PLAN.clear(); { const spots = LANDMARKS.map((l, k) => ({ k, type: l.type, x: l.x, z: l.z, pin: l.noteId })).concat(TOWN ? [{ k: 90, type: 'village', x: TOWN.x, z: TOWN.z, pin: TOWN.noteId }] : [], MINORS.filter(m => m.note !== false).map(m => ({ k: m.k, type: m.type, x: m.x, z: m.z, pin: m.noteId })), POWER.sub ? [{ k: 95, type: 'substation', x: POWER.sub.x, z: POWER.sub.z, pin: 'powerlines' }] : []).filter(sp => sp.pin !== 'none');   /* pin: a note chosen for this place in the editor ('none': no note here) */
     const by = {}; for (const sp of spots) (by[sp.type] = by[sp.type] || []).push(sp); const used = new Set(); for (const sp of spots) if (sp.pin && JUNK.some(j => j.id === sp.pin)) { NOTE_PLAN.set(sp.k, sp.pin); used.add(sp.pin); }
     for (const t in by) { by[t].sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)); by[t].forEach((sp, i) => { const id = (NOTE_AT[t] || [])[i]; if (id && !used.has(id) && !NOTE_PLAN.has(sp.k) && JUNK.some(j => j.id === id)) { NOTE_PLAN.set(sp.k, id); used.add(id); } }); }
     const rest = JUNK.filter(j => !used.has(j.id)); for (const sp of spots.filter(q => !NOTE_PLAN.has(q.k)).sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z))) { const j = rest.shift(); if (j) NOTE_PLAN.set(sp.k, j.id); } }
@@ -2567,15 +2598,48 @@ const landLights = [], rotors = [];
           x.fillStyle = '#1f3a2c'; x.textAlign = 'left'; x.font = '66px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(e.p.name.toUpperCase(), 180, cy - 14, 480); x.font = '28px Georgia,serif'; x.fillStyle = '#5a6a5e'; x.fillText(pt, 182, cy + 38); x.fillStyle = '#1f3a2c'; x.textAlign = 'right'; x.font = '60px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(Math.round(e.d / 10) * 10 + ' m', 870, cy); });
         x.textAlign = 'left'; x.font = '22px Georgia,serif'; x.fillStyle = '#777'; x.fillText('Arrows are drawn with north at the top.', 30, H2 - 26); return c; } }); });
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
-  // ---- telephone poles from the road to each video house ----
+  // ---- the power network: Substation 1, and a pole line from it to every video house, banded in each line's colour (Joe, 5 Dec) ----
   { const b = new GB(), wood = [.3, .22, .15], wire = [.07, .07, .08], o = new THREE.Object3D(), span = (a, c) => { const mid = a.clone().lerp(c, .5); mid.y -= .7; for (const [p, q] of [[a, mid], [mid, c]]) { o.position.copy(p).lerp(q, .5); o.lookAt(q); o.scale.set(1, 1, p.distanceTo(q)); o.updateMatrix(); b.add(box(.05, .05, 1), o.matrix.clone(), flat(wire)); } };
-    for (const hs of HOUSES) { const P = hs.line; if (!P) continue; let prev = null, acc = 30; const last = P.length - 4;   /* poles stand just off the footpath, one every 36 m or so, and the wires follow its bends */
-      for (let i = 2; i < last; i++) { acc += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (acc < 36 && i !== 2) continue; if (last - i < 5 && i !== 2) break; acc = 0; const a = P[Math.max(0, i - 3)], c = P[Math.min(P.length - 1, i + 3)], tl = Math.hypot(c.x - a.x, c.z - a.z) || 1, ux = (c.x - a.x) / tl, uz = (c.z - a.z) / tl;
-        const x = P[i].x + uz * 3, z = P[i].z - ux * 3, y = Math.max(groundAt(x, z), 0), ya = Math.atan2(ux, uz);
-        b.add(box(.24, 8.4, .24), M4(x, y + 3.9, z), flat(wood)); b.add(box(1.9, .14, .14), M4(x, y + 7.5, z, 1, 1, 1, 0, ya, 0), flat(wood)); addCol(x, z, .3);
-        const tops = [-.85, .85].map(s2 => V3(x + uz * s2, y + 7.6, z - ux * s2)); if (prev) tops.forEach((t, k) => span(prev[k], t)); prev = tops; }
-      if (prev) { const roof = V3(hs.x, hs.y + 5.2, hs.z); prev.forEach(t => span(t, roof)); } }
-    const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me); }
+    const SUB = POWER.sub, POLES = [], wired = new Set(), G = CONFIG.poleGap;
+    let gantry = null;
+    if (SUB) { const g = new THREE.Group(); g.position.set(SUB.x, SUB.y, SUB.z); g.rotation.y = SUB.rot; scene.add(g); g.updateMatrixWorld(); const yb = new GB(), steel = [.42, .44, .46], dark = [.2, .21, .23], tx = [.33, .4, .34], conc = [.6, .59, .55];
+      yb.add(box(32, 2, 22), M4(0, -.9, 0), flat(conc));   // the pad, sunk into the slope
+      for (let x = -15; x <= 15; x += 2.5) for (const z of [-10, 10]) if (z < 0 || Math.abs(x) > 3.5) yb.add(box(.12, 2.6, .12), M4(x, 1.3, z), flat(dark));
+      for (let z = -10; z <= 10; z += 2.5) for (const x of [-15, 15]) yb.add(box(.12, 2.6, .12), M4(x, 1.3, z), flat(dark));
+      for (const [x0, z0, x1, z1] of [[-15, -10, 15, -10], [-15, 10, -3.5, 10], [3.5, 10, 15, 10], [-15, -10, -15, 10], [15, -10, 15, 10]]) { const L = Math.hypot(x1 - x0, z1 - z0), ya = Math.atan2(x1 - x0, z1 - z0); for (const y of [.15, 2.55]) yb.add(box(.06, .06, L), M4((x0 + x1) / 2, y, (z0 + z1) / 2, 1, 1, 1, 0, ya, 0), flat(dark));
+        for (let t = .6; t < L; t += .6) yb.add(box(.025, 2.4, .025), M4(x0 + (x1 - x0) * t / L, 1.35, z0 + (z1 - z0) * t / L), flat([.3, .31, .33])); }   // chain-link, as thin uprights
+      for (const x of [-9, 0, 9]) { yb.add(box(3.2, 3, 2.4), M4(x, 1.5, -4), flat(tx)); for (let f = -1.3; f <= 1.3; f += .32) yb.add(box(.06, 2.4, .5), M4(x + f, 1.4, -2.6), flat(tx)); for (const ix of [-.9, 0, .9]) { yb.add(box(.22, 1.3, .22), M4(x + ix, 3.65, -4), flat([.62, .4, .3])); yb.add(box(.4, .08, .4), M4(x + ix, 4.35, -4), flat([.62, .4, .3])); } }
+      for (const x of [-4.5, 4.5]) yb.add(box(.4, 10, .4), M4(x, 5, 5), flat(steel)); yb.add(box(10, .45, .45), M4(0, 9.6, 5), flat(steel));   // the gantry the lines leave from
+      for (const x of [-9, 0, 9]) yb.add(box(.08, .08, 9), M4(x * .45, 6.8, .5, 1, 1, 1, -.55, 0, 0), flat(wire));
+      const ym = new THREE.Mesh(yb.build(), mat); ym.frustumCulled = false; g.add(ym);
+      const sc = document.createElement('canvas'); sc.width = 512; sc.height = 256; { const x = sc.getContext('2d'); x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#ece6d6'; x.font = '64px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText('SUBSTATION 1', 24, 84); x.font = 'italic 26px Georgia,serif'; x.fillText('Second Spring power · Companions only', 24, 128);
+        POWER_COLS.forEach((c, k) => { x.fillStyle = c; x.fillRect(24 + k * 94, 160, 84, 70); x.fillStyle = '#fff'; x.font = '52px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.fillText(String(k + 1), 66 + k * 94, 215); x.textAlign = 'left'; }); }
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), posterMat(new THREE.CanvasTexture(sc))); sg.position.set(8.5, 2.1, 10.12); g.add(sg);
+      for (let t = 0; t <= 1.0001; t += .05) { for (const [a, c] of [[[-15, -10], [15, -10]], [[-15, -10], [-15, 10]], [[15, -10], [15, 10]], [[-15, 10], [-3.5, 10]], [[3.5, 10], [15, 10]]]) { const w = g.localToWorld(V3(a[0] + (c[0] - a[0]) * t, 0, a[1] + (c[1] - a[1]) * t)); addCol(w.x, w.z, .5); } }
+      for (const x of [-9, 0, 9]) { const w = g.localToWorld(V3(x, 0, -4)); addCol(w.x, w.z, 1.8); }
+      gantry = [-3.6, 3.6].map(x => g.localToWorld(V3(x, 9.7, 5)));
+      const np = g.localToWorld(V3(-7, 0, 13)); POWER.note = np; notePost(np.x, np.z, 95, SAVE.here.junk.includes(95)); }
+    for (const R of POWER.routes) { const P = R.pts; let acc = G * .6, prev = null, last = null;
+      for (let i = 1; i < P.length - 3; i++) { acc += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (acc < G) continue;
+        const a = P[Math.max(1, i - 3)], c = P[Math.min(P.length - 1, i + 3)], tl = Math.hypot(c.x - a.x, c.z - a.z) || 1, ux = (c.x - a.x) / tl, uz = (c.z - a.z) / tl, off = P[i].foot ? 3 : 7.5, x = P[i].x + uz * off, z = P[i].z - ux * off;
+        if (Math.hypot(R.hs.x - x, R.hs.z - z) < 10) break;
+        let pole = POLES.find(q => Math.abs(q.x - x) < 15 && Math.abs(q.z - z) < 15 && Math.hypot(q.x - x, q.z - z) < 15);
+        if (!pole) { if (groundAt(x, z) < .3 || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40) || (SUB && Math.hypot(SUB.x - x, SUB.z - z) < 22) || SITE_PICKS.some(m => Math.hypot(m.x - x, m.z - z) < 10)) continue;
+          pole = { x, z, y: Math.max(groundAt(x, z), 0), ya: Math.atan2(ux, uz), lines: new Set() }; pole.tops = [-.85, .85].map(s2 => V3(x + uz * s2, pole.y + 7.6, z - ux * s2)); POLES.push(pole); }
+        acc = 0; pole.lines.add(R.line); if (pole === prev) continue;
+        const key = prev ? [POLES.indexOf(prev), POLES.indexOf(pole)].sort().join('-') : 'g' + POLES.indexOf(pole);
+        if (!wired.has(key)) { wired.add(key); if (prev) prev.tops.forEach((t, k) => span(t, pole.tops[k])); else if (gantry) gantry.forEach((t, k) => span(t, pole.tops[k])); }
+        prev = last = pole; }
+      if (last) { const roof = V3(R.hs.x, R.hs.y + 5.2, R.hs.z); last.tops.forEach(t => span(t, roof)); } }
+    for (const q of POLES) { b.add(box(.24, 8.4, .24), M4(q.x, q.y + 3.9, q.z), flat(wood)); b.add(box(1.9, .14, .14), M4(q.x, q.y + 7.5, q.z, 1, 1, 1, 0, q.ya, 0), flat(wood)); addCol(q.x, q.z, .3); }
+    const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me);
+    // the bands: one ring per line the pole carries, in number order from the top, each a colour with its number in a white disc, all the way round
+    const ring = new THREE.CylinderGeometry(.21, .21, .55, 16, 1, true), bands = POWER_COLS.map(() => []);
+    for (const q of POLES) [...q.lines].sort((a, c) => a - c).forEach((L, k) => bands[L].push(M4(q.x, q.y + 3.5 - k * .62, q.z, 1, 1, 1, 0, q.ya, 0)));
+    bands.forEach((ms, L) => { if (!ms.length || L >= POWER_COLS.length) return; const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = POWER_COLS[L]; x.fillRect(0, 0, 512, 96); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 512, 6); x.fillRect(0, 90, 512, 6);
+      for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, 48, 32, 0, 6.3); x.fill(); x.fillStyle = POWER_COLS[L]; x.font = 'bold 48px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(L + 1), cx, 51); }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const geo = mergeTo(ring, ms), m = new THREE.Mesh(geo, posterMat(tex)); m.frustumCulled = false; scene.add(m); });
+    POWER.poles = POLES; }
   // ---- nests: a low open pod, two pillows, two glasses, candles, and a little speaker still playing ----
   { const b = new GB(), o = new THREE.Object3D();
     /* the Blender nest (ASSETS.md #6), when it loaded: its triangles and colours go straight into the merged mesh, placed like the old pod */
@@ -3354,6 +3418,16 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
+/* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
+{ let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
+    SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
+    SAVE.here.posters = POSTERS.map(w => w.k); for (const w of POSTERS) if (!SAVE.posters.includes(w.band)) SAVE.posters.push(w.band);
+    SAVE.here.vids = HOUSES.map(h => h.k); for (const h of HOUSES) if (h.video && !SAVE.vids.includes(h.video.id)) SAVE.vids.push(h.video.id);
+    SAVE.here.stk = STICKS.map(k => k.k); for (const k of STICKS) if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id);
+    SAVE.here.junk = NOTES.map(n => n.k); for (const id of [...JUNK.map(j => j.id), 'rfid']) if (!SAVE.junk.includes(id)) SAVE.junk.push(id);
+    SAVE.here.sig = SIGNALS.map(g => g.id); SAVE.here.seen = [...LANDMARKS.keys(), ...MINORS.map(m => m.k)]; SAVE.here.nests = NESTS.map(n => n.id); SAVE.blinker = true;
+    fbLog('debug: granted all collectibles'); persist(); location.href = location.pathname; }); }
+hold($('dline'), () => { const n = POWER.note; if (n) goTo(n.x, n.z, POWER.sub.x, POWER.sub.z); });
 hold($('doutro'), () => { pause(false); stopPlay(); S.dbgEnd = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch }; startOutro(); if (S.cine) $('dbgquit').style.display = 'block'; else S.dbgEnd = null; });
 /* the ending played from Debug can be left: Esc, or the button top right, at any point in the scene or the credits, puts him back where he was with nothing changed. The real ending still only offers New game */
 function dbgEndQuit() { const d = S.dbgEnd; if (!d) return; if (S.cine && S.cine.kind === 'outro') endOutro(); S.dbgEnd = null; $('dbgquit').style.display = 'none';
@@ -4933,7 +5007,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { POWER, goTo, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

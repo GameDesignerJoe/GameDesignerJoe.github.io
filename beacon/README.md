@@ -637,6 +637,16 @@ From Joe playing on his phone, not a read of the code.
 
 0.149.2 (Joe, 5 Dec): small places on the boards now cross off when you visit them, not only the big landmarks. Three residents' quarters (one of the two Pinewoods, and two more) have no note in them, so nothing could ever cross them off before. Service places stay off the maps as before.
 
+0.150.0 (Joe, 5 Dec): the power network, a way to find every video house.
+- **Substation 1.** A fenced yard by the road between the cooling towers and the turbines, with three transformers, a gantry the lines leave from, and a sign showing the five line colours.
+- **Pole lines.** One line runs from the gantry to each video house along the roads, the way real lines run, then up the house's own footpath. The old house-only pole lines are replaced. There is a pole about every 40 m (`poleGap` in tuning.js), and lines that share a road share the poles.
+- **Bands.** Every pole wears a coloured, numbered band for each line it carries, like subway line markers: 1 red, 2 blue, 3 yellow, 4 green, 5 violet, one per video house in house order. By the substation the poles carry all five; further out the lines part ways and the poles carry fewer, down to one band on the last pole before a house. So you can start at the substation and pick a colour, or find any pole out in the wild and follow a colour you haven't done.
+- **Companion note.** "Line colours, Substation 1", a Companion line-duty briefing, is on a notice post just outside the substation gate. It explains the colours.
+- **Debug.** Debug › Collect has "grant all collectibles" (tap twice; the game reloads with every collectible on the map taken) and "Substation 1" (go there).
+- **Ideas.** docs/Ideas.md is new, and parks Joe's "MUSE's Ultimate Playlist" idea.
+
+The substation isn't on the boards or the fingerposts, like the other Companion service places. The pole net is meant to lead you there.
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
