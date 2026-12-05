@@ -365,10 +365,11 @@ page **Media**.
   and narrow when it is close (8 m beside it); each Duration upgrade stretches it by
   `pingReach`, to about 56 m at most, and it shrinks live as he travels
   (`pingLen`, `pingFar`, `pingCurve`, `pingCone` in CONFIG).
-- Each song found gives one upgrade, announced top-middle five seconds after the find
-  ("Speed I", "Ping Recharge II"...). The order is `upgrades` in CONFIG: Speed, Recharge,
-  Duration, Speed, Recharge, Duration, Speed, Recharge, Speed, Recharge. Speed starts at
-  10.52 m/s and each upgrade adds 10% of that (four = 14.7 m/s). Recharge goes
+- Songs found give upgrades, announced top-middle five seconds after the find
+  ("Ping Recharge II"...). The order is `upgrades` in CONFIG: Recharge, Duration, none,
+  Recharge, none, Duration, Recharge, none, Recharge, none. Since 0.149.0 there is no Speed
+  upgrade from songs: each sticker found adds an even share of `stickerSpeed` (+56% of the
+  starting speed with every sticker in the area), and gives a short burst. Recharge goes
   20 → 16 → 12 → 9 → 6 seconds. Duration is how long the paint stays (4 → 7 → 12 seconds) and how far it reaches (×1, ×1.3, ×1.65).
   Upgrades start over in each new area.
 - The now-playing line shows for the first ten seconds of a song, then fades. Stop sits
@@ -609,6 +610,30 @@ road toward houses and walls, which fixes the videos' daytime problem with the s
 object. Runners-up: household radios left on (30 to 40 a map, each a few seconds of
 station ident or DJ sign-off, which would fix songs' world-building), and gig ticket
 stubs near walls and houses (cheap, but the weakest reward).
+
+## Playtest notes against the eight traits (5 Dec 2026, Joe, v0.148)
+
+From Joe playing on his phone, not a read of the code.
+
+- **Video houses are hard to find (traits 1, 2, 6).** Even with the telephone lines, the houses
+  are too hidden. We may need a new mechanic just for tracking them down.
+- **Stickers and the reader work (traits 2, 6).** The blinker works great: Joe found every sticker
+  with it. Players still have to learn how to read it, so the reader's note now explains the
+  colours (the rainbow backwards, red steady when close) and the double blink for "this way",
+  written as one Companion to another.
+- **Notes are hard to find (trait 2).** The "you are here" boards would help, but only once you
+  have found a board, and nothing shows where the boards are. Joe does not want a real map.
+  Idea: a picture of the place that you can bring up, found as junk. Do it the way the sticker
+  reader works: about ten copies around the reserve, and the rest disappear once you have one.
+- **Nests are cut as a collectible.** They have nothing to do with music: they are about the place,
+  not about what MUSE-8 loves, and they were never in the menu. Done in 0.149.0: no marker, no
+  tune, no counter. They stay as set dressing, and still a good place to put stickers.
+- **Speed moved to stickers (trait 7).** Done in 0.149.0: stations no longer give Speed. Each
+  sticker gives a short burst and adds its share of a permanent speed-up, ending a couple of m/s
+  above the old maximum (`stickerSpeed`).
+- **Rewards are still weak (trait 7).** A lot of these things still need a better reward, so the
+  player wants to go and get the next one. With Speed gone, four of the ten stations give no
+  upgrade at all for now.
 
 ## How it stacks up against "Making Collectibles Count"
 

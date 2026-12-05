@@ -271,7 +271,7 @@
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
   /* 5 Dec (Joe): one bar flush to the very top of the screen: the place on the left, the compass in the middle, the bug on the right. No gear: tapping the place (or the radio under it) opens the menu */
   #topbar{left:0;right:0;top:0;height:calc(44px + env(safe-area-inset-top));background:rgba(10,12,16,.55);border-bottom:0;opacity:1}   /* 5 Dec, Joe: one bar, no dividers, lighter */
-  #tl{left:0!important;top:env(safe-area-inset-top)!important;max-width:none!important}
+  #tl{left:0!important;top:env(safe-area-inset-top)!important;max-width:min(330px,calc(100vw - 16px))!important}   /* the column still has a limit, or a video in it grows past the screen (Joe, 5 Dec) */
   #tl #tlbox{width:33vw;height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 6px 0 calc(12px + env(safe-area-inset-left));background:none;border:0;pointer-events:auto;cursor:pointer}
   #tl #tlbox b{font-size:10px;letter-spacing:.14em;line-height:1.3;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 3px rgba(0,0,0,.8)}   /* a long place name goes onto two lines rather than being cut */
   #tl #stn{margin-top:6px;margin-left:calc(8px + env(safe-area-inset-left));pointer-events:auto;cursor:pointer} #tl #pips{margin-left:calc(8px + env(safe-area-inset-left))} #tl #pip:not(.big){margin-left:calc(8px + env(safe-area-inset-left))}
@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.9';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.149.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1992,7 +1992,7 @@ const BLINK = makeBlinker(1); { const n = new THREE.Vector3(-.52, .72, .46).norm
 BLINK.g.visible = false; drone.add(BLINK.g); BLINK.ph = 0;
 const KITS = [];   // a reader and its note in each blind, until one is taken
 const RFID_NOTE = { id: 'rfid', kind: 'Note in a case · for Companions', t: 'Sticker survey: closed',
-  b: 'STICKER SURVEY · CLOSED\nFor whoever has this station next.\n\nThe sticker hunt is cancelled. Seventy stickers were put out, so that residents would have a reason to go looking together. Four went looking. They went looking alone.\n\nWe could not find the rest either. Too many of us put them out, in too many places, and none of us wrote it down.\n\nSo every sticker now carries an RFID tag. The reader is in this case. It blinks slowly when the nearest sticker is far away, and faster the closer you get. It reads the whole reserve.\n\nIt does not say which way. You walk about and watch it. We had hoped that would be the fun part.\n\nPlease keep it. We have left one at every Companion station, so that nobody need share. (We did not think that through.)' };
+  b: 'STICKER SURVEY · CLOSED\nFor whoever has this station next.\n\nThe sticker hunt is cancelled. Seventy stickers were put out, so that residents would have a reason to go looking together. Four went looking. They went looking alone.\n\nWe could not find the rest either. Too many of us put them out, in too many places, and none of us wrote it down.\n\nSo every sticker now carries an RFID tag. The reader is in this case. It reads the whole reserve, and it only ever thinks about the nearest sticker. Nobody told us how to read it, so here it is.\n\nCOLOUR. It runs the rainbow backwards as you get warmer. Purple: nowhere near, and it can barely be bothered to blink. Then blue, green, yellow, orange, each one blinking faster. Red, and it stops blinking and stays on. You are close. Look down. Look behind the bench.\n\nIt changes colour all at once, never gradually, and it blinks the moment it changes, so you will not miss it.\n\nDOUBLE BLINK. Head straight for the sticker and it blinks twice, quickly. That is the only time it tells you which way. Turn until you get the double blink, then keep going. It only notices if you are moving. Spinning on the spot does nothing. We tried. It will not say it again for ten seconds or so, unless the colour changes.\n\nWhen it goes dark, there are none left. That is not a fault. That is the end.\n\nPlease keep it. We have left one at every Companion station, so that nobody need share. (We did not think that through.)' };
 function addRfidNote() { if (!JUNK.some(j => j.id === 'rfid')) JUNK.push({ ...RFID_NOTE }); }
 if (Q.has('blinker')) SAVE.blinker = true;   // ?blinker: start with the reader on, for testing
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
@@ -2649,7 +2649,7 @@ const PIPS = { songs: { label: 'Stations', col: '#ffb454', n: () => [SAVE.done.l
   junk: { label: 'Junk', col: '#b4ffcc', n: () => [SAVE.here.junk.length, SAVE.here.junk.length + NOTES.filter(n => !n.done).length] } };
 PIPS.signals = { label: 'Signals', col: '#9fe8ff', text: true, n: () => [SAVE.here.sig.length, SIGNALS.length] };
 PIPS.nests = { label: 'Nests', col: '#ffb0c8', text: true, n: () => [SAVE.here.nests.length, NESTS.length] };
-const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'nests', 'signals'];
+const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'signals'];   // no nests (5 Dec): set dressing now
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
 /* a whole set found (5 Dec, Joe): he jumps, spins twice, puts on a light show and beeps his head off. Checked twice a second against the same counts the counters use; sets already complete when the game loads don't go off again */
 const CELE = { done: null, t: 0, show: 0 }, CELE_COLS = ['#ff3b2a', '#ff8a1a', '#ffd21a', '#2fd15a', '#2a7bff', '#a64dff', '#ff4fb4', '#f4e2aa'];
@@ -3550,7 +3550,8 @@ const leftToFind = () => [[sites.length - SAVE.done.length, 'station'], [POSTERS
 const allFound = () => !leftToFind().length;   /* the ship only comes back when every station, every poster, every video and every sticker is in. Notes, nests and signals are extra */
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
 const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
-const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed')) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
+const stkSpeed = () => STICKS.length ? (CONFIG.stickerSpeed ?? .56) * Math.min(1, SAVE.here.stk.length / STICKS.length) : 0;   /* 5 Dec (Joe): speed comes from stickers now, not stations. Each sticker adds its share; all of them is +56% of the starting speed, a couple of m/s past the old four Speed upgrades (+40%) */
+const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed') + stkSpeed()) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
 function ping() { if (S.fly) return spawnHere(); if (S.noPing) return; if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
@@ -3663,7 +3664,7 @@ SAVE.stk = SAVE.stk || []; SAVE.worn = SAVE.worn || []; SAVE.here.stk = SAVE.her
   spots.forEach((p, k) => { const st = p.st, y = Math.max(groundAt(p.x, p.z), 0), g = new THREE.Group(), sp = new THREE.Group(), sy = 1.7; g.position.set(p.x, y, p.z); sp.position.y = sy; g.add(sp);   /* just the sticker, turning in the air: no post, no board */
     for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), stickerMat(st.id)); m.position.z = s * .01; m.rotation.y = s > 0 ? 0 : Math.PI; sp.add(m); }
     scene.add(g); STICKS.push({ x: p.x, z: p.z, y, k, sy, road: true, id: st.id, band: st.band, done: SAVE.here.stk.includes(k), grp: g, spin: sp }); if (SAVE.here.stk.includes(k)) sp.visible = false; }); }
-PIPS.stickers = { label: 'Stickers', col: '#fbf8ee', text: true, n: () => [SAVE.here.stk.length, STICKS.length] }; PIP_ORDER.splice(PIP_ORDER.indexOf('nests') + 1, 0, 'stickers'); if (PIP_ORDER.includes('signals')) PIP_ORDER.splice(PIP_ORDER.indexOf('signals'), 1);
+PIPS.stickers = { label: 'Stickers', col: '#fbf8ee', text: true, n: () => [SAVE.here.stk.length, STICKS.length] }; PIP_ORDER.splice(PIP_ORDER.indexOf('junk') + 1, 0, 'stickers'); if (PIP_ORDER.includes('signals')) PIP_ORDER.splice(PIP_ORDER.indexOf('signals'), 1);
 const SWAG_LINES = ['Stickers!', 'Band swag!', 'Free merch!', 'Swag!', 'Ooh, sticky!', 'Mine!', 'Merch table!', 'For the shell!'];
 const STICKER_LINES = ['For my shell!', 'That is going right on my front.', 'Peeled it in one. Professional.', 'I am going to look so good.', 'Another one for the casing.', 'Sticky. Excellent.'];
 /* what he is wearing: each a small patch bent to his shell, kept in the save as a spot on him (in his own measurements) and a tilt */
@@ -3735,14 +3736,12 @@ function updateStickers(dt = .016) { const dim = lerp(1, .5, smooth(.2, .8, S.ni
     const dx = S.pos.x - k.x, dz = S.pos.z - k.z, d = Math.hypot(dx, dz); if (d > CONFIG.signalPull) continue;
     if (d > 2.6) { const v = Math.min(d, (10 + (CONFIG.signalPull - d) * 9 + Math.hypot(S.vel.x, S.vel.z)) * dt); k.x += dx / d * v; k.z += dz / d * v; k.grp.position.set(k.x, k.grp.position.y + (S.pos.y - 1.7 - k.grp.position.y) * Math.min(1, dt * 6), k.z); continue; }   /* it comes to him, the way the signals did: easy to clip at speed */
     k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers'); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; S.pingT = -99;
-    toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · ping recharged`, 3600); for (let q = 0; q < 4; q++) setTimeout(() => beep(523.2 * Math.pow(2, [0, 4, 7, 12][q] / 12), .06, .5), q * 55);
+    toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · ping recharged · a little faster for good`, 3600); for (let q = 0; q < 4; q++) setTimeout(() => beep(523.2 * Math.pow(2, [0, 4, 7, 12][q] / 12), .06, .5), q * 55);
     say(SWAG_LINES[(S.swagN = ((S.swagN ?? -1) + 1) % SWAG_LINES.length)], 2.2, 1.7); } }
 const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
 function updateNests(dt) { if (S.cine || S.over || !S.started) return; const dusk = smooth(.1, .7, S.night || 0);
   for (const n of NESTS) { const d = Math.hypot(n.x - S.pos.x, n.z - S.pos.z); if (d > 400) continue; const fl = .8 + .2 * Math.sin(S.time * 5 + n.id);
-    n.glow.material.opacity = (n.done ? .12 : .4 + .5 * dusk) * fl; if (!n.done) { n.star.material.opacity = .45 + .4 * Math.sin(S.time * 2 + n.id); n.star.position.y = n.y + 4.2 + .3 * Math.sin(S.time * 1.3 + n.id); }
-    if (!n.done && d < 3.4) { n.done = true; n.star.visible = false; SAVE.here.nests.push(n.id); persist(); riff(n.id + SAVE.seed % 97); showPip('nests'); S.hops = [S.time + .3, S.time + .9];
-      toast('Nest song · ' + SAVE.here.nests.length + ' of ' + NESTS.length, 'a slow one, for two', 4200); say(NEST_LINES[(Math.random() * NEST_LINES.length) | 0], 3.2, 1.1); } } }
+    n.glow.material.opacity = (.4 + .5 * dusk) * fl; n.star.visible = false; } }   /* 5 Dec (Joe): nests are set dressing now, not a collectible. They are about the place, not about the music MUSE-8 loves. No marker, no tune, no counter; the candles still glow at dusk, and stickers still sit beside them */
 // He notices things before he reaches them: one line the first time each uncollected thing comes into easy view, and not too many in a row.
 const HI = { song: ['There it is!', 'I can hear it from here.', 'Just what I’m looking for.', 'That mast is singing.', 'Ooh ooh ooh.'],
   sticker: ['Is that a sticker?', 'Ooh. That would look good on me.', 'Something shiny on a stick!'],
@@ -3756,7 +3755,7 @@ function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) re
       if (S.time - (S.hiT ?? -99) < CONFIG.hiGap) continue; S.hiT = S.time; const pool = HI[kind]; let i; do { i = (Math.random() * pool.length) | 0; } while (pool.length > 1 && pool[i] === S.hiLast); S.hiLast = pool[i]; say(pool[i], 2.8, 1.2); return; } };
   if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
   if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
-  see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(NESTS, 'nest', 28, 5); see(STICKS, 'sticker', 24, 6); }
+  see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(STICKS, 'sticker', 24, 6); }
 function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; SIGN_GLOW.value = lerp(.15, 1.5, env.night); updateNests(dt); updateStickers(dt); approach(); noteChime(dt);
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
@@ -3795,7 +3794,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
   if (atMast && S.scan >= 1) { S.scan = 0; radioTune(atMast.stn.id); atMast = null; }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
-  if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers');
+  if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; persist(); renderMedia(); showPip('stickers');   /* a peeled sticker gives the same short burst as one off the road */
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }

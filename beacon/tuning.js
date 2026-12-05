@@ -203,7 +203,8 @@ export default {
   pingLen: [8, 34],                       // metres of ground painted at the start of an area: station right beside you, and 2.4 km away. Shrinks as you close in
   pingReach: [1, 1.3, 1.65],              // each Duration upgrade also stretches that: start, then after each of the two upgrades (so the longest cone ends up about 56 m)
   pingFar: 2400, pingCurve: .6,           // the distance that gives the longest cone, and how early it starts shrinking (1 = evenly, lower = most of the shrink saved for the last stretch)
-  upgrades: ['speed', 'recharge', 'duration', 'speed', 'recharge', 'duration', 'speed', 'recharge', 'speed', 'recharge'],   // what each song found gives you, in order
+  upgrades: ['recharge', 'duration', '', 'recharge', '', 'duration', 'recharge', '', 'recharge', ''],   // what each song found gives you, in order ('' = nothing yet). No speed here since 5 Dec: speed comes from stickers (stickerSpeed)
+  stickerSpeed: .56,                      // every sticker in an area found adds this much of the starting speed, shared out evenly (so +56% with all of them, against +40% from the old four Speed upgrades)
   pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot
   upgradeDelay: 5, playShow: 10,          // seconds after a find before the upgrade is announced; seconds the now-playing line stays up
   pingCone: [24, 150],                    // cone width in degrees: right beside a station, and 2.8 km away
