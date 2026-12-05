@@ -1710,3 +1710,5 @@ bottom the way a session runs, in four labelled sections:
 0.148.1 (Joe, 5 Dec): the ping button now goes away once every station is found, and comes back at the very end, when everything is in and it can point you to the pickup spot (MUSE's "Ping will show me the way" line is back).
 
 0.148.2 (Joe, 5 Dec): top left pushed together. The version is gone from it (it's at the foot of the screen). The place name has the same dark box as the radio, and the radio, or a video, rides right under it with the collection counter, also boxed, right under that. All three are one width.
+
+0.148.3 (Joe, 5 Dec): compass visibility pass. It was impossible to read over the snow, so it is now boxed like the rest of the HUD: a dark strip with a gold edge, brighter cream ticks, and bold gold N E S W with a gold pointer. On a phone held upright it moves under the two buttons on the right (the top middle belongs to the info column now), as a short, taller strip of its own so the letters stay a readable size. The info column stops short of it.

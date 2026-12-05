@@ -91,7 +91,9 @@
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
     background:rgba(10,16,20,.25)}
-  #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%)}
+  #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);opacity:1}
+  /* phone held upright: the top middle is taken by the info column, so the compass sits under the two buttons on the right */
+  body.tall #compass{left:auto;right:max(18px,env(safe-area-inset-right));transform:none;top:calc(64px + env(safe-area-inset-top));width:150px!important;height:28px!important;max-width:none!important} body.tall.touch #compass{top:calc(72px + env(safe-area-inset-top))} body.tall #tl{max-width:calc(100vw - 150px - 54px - env(safe-area-inset-left) - env(safe-area-inset-right))}   /* and the column stops short of it */
   #pingbar{left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:11px;letter-spacing:.14em;padding:6px 10px 5px;color:#fff;background:rgba(10,16,20,.25);border:1px solid rgba(241,234,216,.35);border-radius:2px} #pingbar em{font-style:normal;color:#ffb454}   /* the same quiet plate as Feedback and Media: white on a faint ground, only the key in gold */
   #pingtip{display:none;left:0;top:0;will-change:transform;white-space:nowrap;padding:9px 13px 9px 14px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.45);border-radius:2px;color:#f4e2aa;font-size:14px;letter-spacing:.1em;text-transform:none}   /* the trainer beside MUSE-8 until the first ping */
   #pingtip b{display:inline-block;margin:0 4px;padding:1px 8px 2px;border:1px solid #f4e2aa;border-bottom-width:3px;border-radius:3px;font-weight:normal;color:#fff}
@@ -433,7 +435,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.3';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3844,14 +3846,16 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   drawCompass();
 }
 const cc = $('compass').getContext('2d');
-function drawCompass() {
-  const w = 840, h = 68, span = 110, head = wrap180(-S.yaw * 180 / Math.PI); cc.clearRect(0, 0, w, h);
+function drawCompass() {   /* boxed like the rest of the HUD (5 Dec, Joe: it vanished over the snow): a dark strip, a gold edge, cream ticks, gold letters */
+  const cv = cc.canvas, tall = !!PORTRAIT, W = tall ? 450 : 840, H = tall ? 84 : 68; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }   // an upright phone gets a short, taller strip of its own, so the letters stay a readable size
+  const w = W, h = H, span = tall ? 80 : 110, head = wrap180(-S.yaw * 180 / Math.PI), fz = tall ? 32 : 24; cc.clearRect(0, 0, w, h);
+  cc.fillStyle = 'rgba(10,12,16,.78)'; cc.fillRect(0, 0, w, h); cc.strokeStyle = 'rgba(244,226,170,.3)'; cc.lineWidth = 2; cc.strokeRect(1, 1, w - 2, h - 2);
   const X = b => w / 2 + wrap180(b - head) / span * w;
-  cc.textAlign = 'center'; cc.shadowColor = 'rgba(0,0,0,.6)'; cc.shadowBlur = 4;
-  for (let b = 0; b < 360; b += 15) { const x = X(b); if (x < 30 || x > w - 30) continue; const ed = Math.min(1, Math.min(x, w - x) / 160), card = b % 90 === 0;
-    cc.fillStyle = `rgba(241,234,216,${(card ? .95 : .5) * ed})`; cc.fillRect(x - 1, card ? 8 : 16, 2, card ? 22 : 10);
-    if (card) { cc.font = '22px ui-monospace,monospace'; cc.fillText('NESW'[b / 90], x, 58); } }
-  cc.shadowBlur = 0; cc.fillStyle = '#f1ead8'; cc.beginPath(); cc.moveTo(w / 2 - 7, 0); cc.lineTo(w / 2 + 7, 0); cc.lineTo(w / 2, 9); cc.fill();
+  cc.textAlign = 'center';
+  for (let b = 0; b < 360; b += 15) { const x = X(b); if (x < 24 || x > w - 24) continue; const ed = Math.min(1, Math.min(x, w - x) / (w / 7)), card = b % 90 === 0;
+    cc.fillStyle = card ? `rgba(244,226,170,${ed})` : `rgba(241,234,216,${.6 * ed})`; cc.fillRect(x - (card ? 2.5 : 1.5), card ? 12 : 16, card ? 5 : 3, card ? h * .3 : h * .16);
+    if (card) { cc.font = `bold ${fz}px ui-monospace,monospace`; cc.fillText('NESW'[b / 90], x, h - 8); } }
+  cc.fillStyle = '#f4e2aa'; cc.beginPath(); cc.moveTo(w / 2 - 9, 0); cc.lineTo(w / 2 + 9, 0); cc.lineTo(w / 2, 11); cc.fill();
 }
 // all found: the ship comes back for him (the closing scene is further down), then credits, then this panel
 const CREDITS = () => [ // [small label, lines...]
