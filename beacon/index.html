@@ -170,6 +170,7 @@
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
   #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.tune #mgc{width:min(94vw,1000px,calc((100dvh - 110px) * 1.2595))} #mg.peel #mgt,#mg.tune #mgt{max-width:none;font-size:11px} #mg.peel #mgx,#mg.tune #mgx{font-size:11px}   /* taking a poster down, and tuning a mast, fill the screen: they may cover him */
   #mg.peel,#mg.tune,body.tall #mg.peel,body.tall #mg.tune{top:50%;transform:translate(-50%,-50%)}
+  body.mgpeel #subM{z-index:21;top:3%;bottom:auto}   /* his grumbling while he peels a promo sticker sits on top of the panel, at its head */
   #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
   body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
   #tstick{display:none;flex-direction:column;align-items:center;gap:10px} #stkview{width:min(64vw,44vh,400px);aspect-ratio:1;display:block;background:#14181d;border:1px solid rgba(244,226,170,.35);touch-action:none;cursor:grab}   /* stickers: him on a turntable, what you have found underneath */
@@ -369,7 +370,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { clubSign, doorSign, stationSign } from './signs.js';   // the clubs' and stations' painted signs, with their neon
+import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
@@ -387,7 +388,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.139.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.140.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2002,6 +2003,8 @@ function posterTex(key) { const src = posterCanvas(key), c = document.createElem
   x.fillStyle = '#4d4d4a'; x.beginPath(); x.moveTo(c.width, c.height); x.lineTo(c.width - 110 - rn() * 60, c.height); x.lineTo(c.width - 60, c.height - 50); x.lineTo(c.width, c.height - 130 - rn() * 60); x.fill();   // torn corner, showing the wall
   x.beginPath(); x.moveTo(0, 0); x.lineTo(70, 0); x.lineTo(30, 26); x.lineTo(0, 80); x.fill();
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+const promoMats = {}; function promoMat(i, band) { const k = i + '|' + (band || ''); if (promoMats[k]) return promoMats[k]; const t = new THREE.CanvasTexture(promoSticker(i, band && BANDS[band])); t.anisotropy = 4; return (promoMats[k] = posterMat(t)); }
+const promoPick = n => 1 + ((n % (PROMOS.length - 1)) + PROMOS.length - 1) % (PROMOS.length - 1);   // any promo but the club's own TONIGHT one (index 0)   // the Companions' promo stickers (signs.js)
 function posterMat(tex) { return new THREE.ShaderMaterial({ uniforms: { ...U, uMap: { value: tex } },
   vertexShader: `varying vec2 vUv; varying vec3 vWp,vN; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWp=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
   fragmentShader: ATMOS + `varying vec2 vUv; varying vec3 vWp,vN; uniform sampler2D uMap; void main(){ vec3 alb=texture2D(uMap,vUv).rgb; vec3 c=lit(alb,normalize(vN),vWp,.8); gl_FragColor=vec4(fog(c,vWp),1.); }` }); }
@@ -2251,6 +2254,8 @@ const landLights = [], rotors = [];
       add(new THREE.PlaneGeometry(7.2, 1.8), sk, 0, 8.05, -.12); add(new THREE.BoxGeometry(7.4, 2.0, .16), iron, 0, 8.05, -.22);
       for (const x of [-2.6, 2.6]) add(new THREE.BoxGeometry(.18, 1.5, .18), iron, x, 6.6, -.22);
       add(new THREE.PlaneGeometry(2.9, .72), dk, 2.6, 5.375, .6);
+      /* the Companions' promo stickers on the front wall (signs.js PROMOS): one by the door, one by the poster. They stay; the one across the poster is peeled in the game */
+      for (const [k, x, y, sw, rz] of [[0, 4.8, 2.5, 1.05, .05], [promoPick(w.k * 5 + 7), -3.95, 1.7, 1.75, -.07]]) { const o = add(new THREE.PlaneGeometry(sw, sw * .4), promoMat(k, w.band), x, y, .4); o.rotation.z = rz; }   // by the door: who is on tonight, the Companions' way
     } else {
     const tone = v => { const k = .86 + .2 * h2(Math.round(v.x * 3) + w.i, Math.round(v.y * 3)); return [C.concrete[0] * k, C.concrete[1] * k, C.concrete[2] * k]; };
     // the wall is a row of slabs broken off at different heights, tallest behind the poster
@@ -2264,6 +2269,7 @@ const landLights = [], rotors = [];
     const m = new THREE.Mesh(b.build(), mat); m.frustumCulled = false; g.add(m); }
     w.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3.2), posterMat(posterTex(w.band))); w.mesh.position.set(-1.3, 2.75, .37); w.mesh.rotation.z = (r(9, 9) - .5) * .06; w.mesh.visible = !w.done; g.add(w.mesh);
     w.glow = mkSprite(0xff8fd0, 1.6); w.glow.position.set(-1.3, 4.7, .6); w.glow.visible = !w.done; g.add(w.glow);
+    w.promo = promoPick(w.k * 5 + 1); w.promoTilt = (r(10, 9) - .5) * .5; w.promoMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .68), promoMat(w.promo, w.band)); w.promoMesh.position.set(-1.3, 2.35, .4); w.promoMesh.rotation.z = -w.promoTilt; w.promoMesh.visible = !w.done && !w.promoOff; g.add(w.promoMesh);   // slapped right across the band's poster
     g.updateMatrixWorld(true); if (!CLUB_GEO) for (let x = -5.2; x <= 4.4; x += 1.1) { const q = V3(x, 0, 0).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, .6); }
     const f = V3(-1.3, 0, 2.6).applyMatrix4(g.matrixWorld); w.fx = f.x; w.fz = f.z; }
   // WHICH NOTE IS WHERE. Every note has a home that makes sense for it. Official ones (a programme, a rota, a plaque) are on a notice post at the place they are about.
@@ -3278,6 +3284,9 @@ const LINES = [
   'Turn it up! Wait. I do that. Turning it up!',
 ];
 const POSTER_LINES = ['For my wall.', 'I don’t have a wall. I’ll get a wall.', 'Merch!', 'They toured?! I missed it.', 'Mint condition. Nearly.', 'Rolling it up carefully.'];
+/* peeling the Companions' promo sticker off a band's poster: he is offended on the band's behalf */
+const PROMO_LINES = ['Who would put such a stupid sticker on such a nice poster?', 'Two for one? It’s a poster, not a coupon.', 'Somebody stickered over the drummer. Unforgivable.', 'Advertising. On art.', 'Off you come. Nobody asked you.', 'The band did not approve this. I can tell.', 'Glue. On a collectible. Barbarians.', 'Partners provided? I just want the poster.'];
+const PROMO_TORN = ['Great. Now it’s in bits.', 'That’s going to leave a mark.', 'Stuck on with love. And industrial glue.'];
 const JUNK_LINES = ['Not a song.', 'Junk.', 'Paper. No beat.', 'Is it lyrics? …No.', 'Filed. Under don’t care.', 'Somebody’s homework.', 'Words, words. No chorus.'];
 /* ---------- mini-games: the collecting itself takes a little skill ----------
    A song has to be tuned in, a video's tablet has to be unlocked, a poster has to be peeled off its wall without tearing it.
@@ -3287,8 +3296,8 @@ const mgEl = $('mg'), mgC = $('mgc'), MGW = 330;
 function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone === obj) { S.mgDone = null; return true; }
   S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
   if (!mg) mgOpen(kind, obj); return false; }
-function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; mg.K = clamp(Math.ceil((mgC.clientWidth || MGW) * Math.min(devicePixelRatio || 1, 2) / MGW), 2, 6); mgC.width = MGW * mg.K; mgC.height = G.h * mg.K;   /* drawn at the size it is shown, so a big one is not a small one blown up */ if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
-function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
+function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; document.body.classList.toggle('mgpeel', kind === 'peel'); mg.K = clamp(Math.ceil((mgC.clientWidth || MGW) * Math.min(devicePixelRatio || 1, 2) / MGW), 2, 6); mgC.width = MGW * mg.K; mgC.height = G.h * mg.K;   /* drawn at the size it is shown, so a big one is not a small one blown up */ if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
+function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; document.body.classList.remove('mgpeel'); if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
   const x = mgC.getContext('2d'); x.setTransform(mg.K, 0, 0, mg.K, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
   if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
@@ -3337,16 +3346,28 @@ const MGS = {
       st.tape = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => T(165 + sx * 92, 180 + sy * 128, sx * D, sy * D));
       const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].sort(() => Math.random() - .5).slice(0, 2 + (Math.random() < .5 ? 1 : 0));
       for (const [ux, uy] of sides) { const r = (Math.random() - .5) * 1.1; st.tape.push(ux ? T(165 + ux * 92, 180 + r * 128, ux, 0) : T(165 + r * 92, 180 + uy * 128, 0, uy)); }
-      st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape'; },
-    grab(t) { const k = 23 - 46 * (1 - t.p); return [t.cx + t.ux * k, t.cy + t.uy * k]; },   /* where the loose end is: the end lying on the poster to begin with, further out once some has come off */
-    down(st, px, py) { st.cur = null; let bd = 44; for (const t of st.tape) { const [gx, gy] = this.grab(t), d = Math.hypot(px - gx, py - gy); if (t.p < 1 && d < bd) { bd = d; st.cur = t; } } st.lx = px; st.ly = py; st.lt = performance.now(); },
+      st.cur = null; st.rips = 0; st.msg = 'peel each strip of tape: pull slowly and smoothly, out along the tape';
+      /* a club poster also has the Companions' promo sticker slapped across it (signs.js PROMOS). It peels like the tape, out along its length, and tears like it too */
+      if (wall.promoMesh && !wall.promoOff) { const a = wall.promoTilt || 0, s2 = Math.random() < .5 ? 1 : -1; st.promo = { cx: 165, cy: 196, ux: Math.cos(a) * s2, uy: Math.sin(a) * s2, ang: a, p: 0, bad: 0, L: 160, Hh: 32, img: promoSticker(wall.promo, BANDS[wall.band]), promo: true };
+        st.tape.push(st.promo); st.msg = 'peel the Companions’ sticker off the poster, then the tape: slowly, out along each one'; } },
+    grab(t) { const L = t.L || 46, k = L / 2 - L * (1 - t.p); return [t.cx + t.ux * k, t.cy + t.uy * k]; },   /* where the loose end is: the end lying on the poster to begin with, further out once some has come off */
+    down(st, px, py) { st.cur = null; let bd = 44; for (const t of st.tape) { const [gx, gy] = this.grab(t), d = Math.hypot(px - gx, py - gy); if (t.p < 1 && d < bd) { bd = d; st.cur = t; } }
+      if (st.cur && st.cur.promo && !st.promoSaid) { st.promoSaid = true; say(PROMO_LINES[(Math.random() * PROMO_LINES.length) | 0], 3.6, .9); }   // he is offended on the band's behalf
+      st.lx = px; st.ly = py; st.lt = performance.now(); },
     move(st, px, py) { const t = st.cur; if (!t) return; const now = performance.now(), dtm = Math.max(8, now - st.lt), dx = px - st.lx, dy = py - st.ly, d = Math.hypot(dx, dy); if (d < 1.5) return; st.lx = px; st.ly = py; st.lt = now;
       const along = dx * t.ux + dy * t.uy, side = Math.abs(dx * t.uy - dy * t.ux), speed = d / dtm * 1000;
-      if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.bad = 0; t.torn = true; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore. Take hold of what’s left and go again, slowly' : 'it tore: pull out along the tape, not across it'; beep(170, .1, .25); } }
-      else if (along > 0) { t.bad = Math.max(0, t.bad - d * .5); t.p = Math.min(1, t.p + along / 58); if (Math.random() < .3) beep(900 + t.p * 500, .02, .03); if (t.p >= 1) { st.cur = null; beep(760, .07, .15); st.msg = `${st.tape.filter(q => q.p < 1).length || 'none'} to go`; } } },
+      if (speed > CONFIG.peelSpeed || side > Math.abs(along) * 1.3 + 2) { t.bad += d; if (t.bad > 16) { t.bad = 0; t.torn = true; st.rips++; st.flash = .35; st.cur = null; st.msg = speed > CONFIG.peelSpeed ? 'too fast: it tore. Take hold of what’s left and go again, slowly' : 'it tore: pull out along the tape, not across it'; beep(170, .1, .25);
+        if (t.promo && !st.tornSaid) { st.tornSaid = true; say(PROMO_TORN[(Math.random() * PROMO_TORN.length) | 0], 2.8, .8); } } }
+      else if (along > 0) { t.bad = Math.max(0, t.bad - d * .5); t.p = Math.min(1, t.p + along / ((t.L || 46) + 12)); if (t.promo && t.p >= 1) { mg.obj.promoOff = true; if (mg.obj.promoMesh) mg.obj.promoMesh.visible = false; } if (Math.random() < .3) beep(900 + t.p * 500, .02, .03); if (t.p >= 1) { st.cur = null; beep(760, .07, .15); st.msg = `${st.tape.filter(q => q.p < 1).length || 'none'} to go`; } } },
     up(st) { st.cur = null; },
     draw(st, x, dt) { x.drawImage(st.img, 73, 52, 184, 256); st.flash = Math.max(0, (st.flash || 0) - dt); if (st.flash) { x.fillStyle = `rgba(255,60,40,${st.flash})`; x.fillRect(73, 52, 184, 256); }
-      for (const t of st.tape) { if (t.p >= 1) continue; x.save(); x.translate(t.cx, t.cy); x.rotate(Math.atan2(t.uy, t.ux)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.stroke();   /* the strip lies straight out across the edge, half on the poster and half on the wall */
+      for (const t of st.tape) { if (!t.promo || t.p >= 1) continue; const L = t.L, w = L * (1 - t.p), x0 = L / 2 - w; x.save(); x.translate(t.cx, t.cy); x.rotate(Math.atan2(t.uy, t.ux));   /* the promo sticker: what is still stuck down, its torn edge, and the loose end lifting as a pale fold */
+        const flip = t.ux < 0; x.save(); x.beginPath(); x.moveTo(L / 2, -t.Hh); x.lineTo(L / 2, t.Hh); x.lineTo(x0, t.Hh); if (t.torn) for (let k = 0; k < 7; k++) x.lineTo(x0 + (k % 2 ? 0 : 6), t.Hh - (k + .5) * t.Hh * 2 / 7); x.lineTo(x0, -t.Hh); x.closePath(); x.clip();
+        if (flip) { x.scale(-1, -1); } x.drawImage(t.img, -L / 2, -t.Hh, L, t.Hh * 2); x.restore();
+        x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.strokeRect(x0, -t.Hh, w, t.Hh * 2);
+        if (t.p > 0) { const f = Math.min(16, L * t.p); x.fillStyle = 'rgba(244,238,220,.95)'; x.fillRect(x0 - f, -t.Hh, f, t.Hh * 2); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(x0 - 2, -t.Hh, 2, t.Hh * 2); }   // the white backing of the bit that has come away
+        x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.9)'; x.lineWidth = 2; const ax = x0 + 8; x.beginPath(); x.moveTo(ax, 0); x.lineTo(ax + 26, 0); x.lineTo(ax + 18, -6); x.moveTo(ax + 26, 0); x.lineTo(ax + 18, 6); x.stroke(); x.restore(); }
+      for (const t of st.tape) { if (t.promo || t.p >= 1) continue; x.save(); x.translate(t.cx, t.cy); x.rotate(Math.atan2(t.uy, t.ux)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.stroke();   /* the strip lies straight out across the edge, half on the poster and half on the wall */
         x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(29, 0); x.lineTo(46, 0); x.moveTo(46, 0); x.lineTo(39, -5); x.moveTo(46, 0); x.lineTo(39, 5); x.stroke(); x.restore(); }   /* and an arrow past its tip says which way to pull */
       if (st.tape.every(t => t.p >= 1)) { st.doneT = (st.doneT || 0) + dt; mg.obj.rips = st.rips; if (st.doneT > .35) return 'win'; } return null; } },
 };
@@ -3591,7 +3612,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
-  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
+  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }

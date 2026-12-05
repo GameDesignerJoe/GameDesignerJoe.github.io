@@ -227,3 +227,42 @@ const STN = {
     fm(P, st, 680, 250, '#2a2a2a', null, COOPER); P.text(st.tag, 680, 300, { font: SERIF, px: 32, max: 600, col: '#5a3a20', style: 'italic' }); },
 };
 export function stationSign(st) { const P = pen(STN_W, STN_H); (STN[st.id] || STN.KHLR)(P, st); return P.done(); }
+
+// ======================= the Companions' promo stickers, 5 : 2 =======================
+// Slapped on every club by the Residents' Programme: on the walls, by the door, and right across the band's poster.
+// Each one is another try at getting two residents through the door together. Kind, literal, a little desperate.
+// Plain paint, no neon: an office printed these. MUSE-8 has to peel the one on the poster off before he can take it.
+export const PROMOS = [   // {band} and {venue} are filled in for the club the sticker is on
+  ['TONIGHT: {band}', 'live at {venue} · free drinks and stimulants'],
+  ['SAY HELLO, SAVE THE WORLD', 'one hello a night is all it takes'],
+  ['IT’S GOOD TO CONNECT', 'it’s what keeps you human'],
+  ['TWO FOR ONE', 'entry when you come as a pair'],
+  ['TABLES FOR TWO', 'singles are seated together, for company'],
+  ['PAIRING NIGHT', 'every night · bring someone, meet someone'],
+  ['SLOW SONGS FROM 9', 'partners provided on request'],
+  ['BRING A STRANGER', 'leave with a friend'],
+  ['SECOND DRINK FREE', 'for the person you buy it for'],
+  ['COUPLES DANCE FREE', 'solos are kindly asked to find a partner'],
+  ['HELLO HOUR', 'say hello to the person beside you'],
+  ['NO ONE DANCES ALONE', 'a Companion will pair you at the door'],
+  ['SHARE A BOOTH', 'room for two · never for one'],
+  ['DUETS ONLY', 'karaoke tonight · sign up as a pair'],
+  ['STAY FOR THE SLOW ONE', 'the last dance is for two'],
+  ['DANCE CLOSE', 'it’s good for you · Companion approved'],
+];
+const PROMO_INK = [['#e89c7c', '#fbf3dc', '#2a5234'], ['#2a5234', '#f6e7b4', '#e89c7c'], ['#f2c230', '#2a1f14', '#c8452f'], ['#fbf3dc', '#c8452f', '#2a5234']];   // [ground, big words, trim]
+export const PROMO_W = 640, PROMO_H = 256;
+const promoCache = {};
+export function promoSticker(i, band) {
+  i = ((i % PROMOS.length) + PROMOS.length) % PROMOS.length; const venue = band ? band.venue.split(' · ')[0].replace(/^Back room at /, '') : 'the club', name = band ? band.name : 'a band', key = i + '|' + name; if (promoCache[key]) return promoCache[key];
+  const fill = t => t.replace('{band}', name.toUpperCase()).replace('{venue}', venue), [big, small] = PROMOS[i].map(fill), [bg, ink, trim] = PROMO_INK[i % PROMO_INK.length], c = can(PROMO_W, PROMO_H), x = c.getContext('2d'), W = PROMO_W, H = PROMO_H;
+  x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = trim; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28); x.lineWidth = 3; x.strokeRect(30, 30, W - 60, H - 60);
+  const fit = (t, px, font, max) => { x.font = `${px}px ${font}`; return Math.min(1, max / x.measureText(t).width); };
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  { const k = fit(big, 92, WIDE, W - 110); x.save(); x.translate(W / 2, 116); x.scale(k, 1); x.lineJoin = 'round'; x.strokeStyle = trim; x.lineWidth = 12; x.strokeText(big, 0, 0); x.fillStyle = ink; x.fillText(big, 0, 0); x.restore(); }
+  { const k = fit(small, 30, TYPE, W - 120); x.save(); x.translate(W / 2, 178); x.scale(k, 1); x.font = `bold 30px ${TYPE}`; x.fillStyle = trim; x.fillText(small, 0, 0); x.restore(); }
+  x.font = `bold 17px ${TYPE}`; if ('letterSpacing' in x) x.letterSpacing = '4px'; x.fillStyle = trim; x.fillText('SECOND SPRING · RESIDENTS’ PROGRAMME', W / 2, 216);
+  for (const dx of [-9, 9]) { x.beginPath(); x.arc(W / 2 + dx, 47, 10, 0, 7); x.lineWidth = 3; x.strokeStyle = trim; x.stroke(); }   // two rings, linked: the programme's mark
+  x.globalAlpha = .07; x.fillStyle = '#000'; for (let k = 0; k < 900; k++) x.fillRect((k * 137) % W, (k * 59 + k * k) % H, 2, 2); x.globalAlpha = 1;   // a little grime
+  return (promoCache[key] = c);
+}
