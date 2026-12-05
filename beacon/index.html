@@ -399,7 +399,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.145.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.145.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2407,7 +2407,7 @@ const landLights = [], rotors = [];
         for (let x = -1.6; x <= 1.61; x += .8) cols.push([x, 1.5, .42]); for (const sx of [-1, 1]) { for (let z = -1.2; z <= 1.21; z += .8) cols.push([sx * 1.7, z, .42]); cols.push([sx * 1.3, -1.5, .42]); }
         const pad = new THREE.Mesh(box(1.8, .14, 1.7), propMat({ col: [.72, .74, .76] })); pad.position.set(0, .12, -2.5); g.add(pad); const lamp = mkSprite(0x9fe8ff, .5); lamp.position.set(0, .3, 0); pad.add(lamp);
         const cr = Math.cos(m.rot), sr = Math.sin(m.rot), loc = (x, z) => [((x - m.x) * cr - (z - m.z) * sr) / HS, ((x - m.x) * sr + (z - m.z) * cr) / HS];
-        DECKS.push({ x: m.x, z: m.z, y1: m.y + 2.98 * HS, y0: m.y + .2 * HS, t: 0, dir: 0, pad, k: m.k, onDeck: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.62 && Math.abs(lz) < 1.42; }, onLift: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < .95 && lz < -1.42 && lz > -3.4; } });
+        DECKS.push({ x: m.x, z: m.z, y1: m.y + 2.98 * HS, y0: m.y + .2 * HS, t: 0, dir: 0, pad, k: m.k, onDeck: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.62 && Math.abs(lz) < 1.42; }, inRoom: (x, z, mg) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.5 - mg / HS && Math.abs(lz) < 1.3 - mg / HS; }, onLift: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < .95 && lz < -1.42 && lz > -3.4; } });
         { const lx = 1.05, lz = -.85; buildKit(m.x + (lx * cr + lz * sr) * HS, m.y + 2.98 * HS + .06, m.z + (-lx * sr + lz * cr) * HS, m.rot, false); }   // the reader's kit, on the deck at the back
 
         for (let k = 0; k < 6; k++) b.add(box(.9, .08, .1), M4(-1.9, .5 + k * .45, .6, 1, 1, 1, 0, 0, 0), flat([.3, .22, .15])); }
@@ -3875,6 +3875,7 @@ function updateDrone(dt) {
   S.zoomS = lerp(S.zoomS || 0, S.cine ? 0 : S.zoom || 0, 1 - Math.exp(-dt * 9)); const zk = lerp(1, CONFIG.zoomIn, S.zoomS);   /* wheel or pinch: the camera comes in to zoomIn of its usual distance, and its lift and side-step shrink with it so he stays where he was on screen, only bigger */
   let camD = CONFIG.camDist * zk, indoors = false; if (CLUB_GEO) for (const w of POSTERS) { if (Math.abs(w.x - S.pos.x) > 16 || Math.abs(w.z - S.pos.z) > 16) continue; const c = Math.cos(w.rot), sn = Math.sin(w.rot), k = w.sc || 1, inside = (x, z, m) => { const dx = (x - w.x) / k, dz = (z - w.z) / k, lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < 5.4 - m && lz < -m && lz > -9.8 + m; };
     if (!inside(S.pos.x, S.pos.z, 0)) continue; indoors = true; while (camD > 1.1 && !inside(S.pos.x - dir.x * camD, S.pos.z - dir.z * camD, .5)) camD -= .25; }
+  if (!indoors) for (const D of DECKS) { if (Math.abs(D.x - S.pos.x) > 12 || Math.abs(D.z - S.pos.z) > 12 || S.pos.y < D.y1 - 1 || !D.onDeck(S.pos.x, S.pos.z)) continue; indoors = true; while (camD > 1.1 && !D.inRoom(S.pos.x - dir.x * camD, S.pos.z - dir.z * camD, .45)) camD -= .25; }   /* up in a blind, the same: the camera comes inside with him rather than looking in through the reeds (Joe, 4 Dec) */
   S.camD = lerp(S.camD ?? CONFIG.camDist, camD, 1 - Math.exp(-dt * (camD < (S.camD ?? 9) || S.zoomS > .01 ? 12 : 4))); S.indoors = lerp(S.indoors || 0, indoors ? 1 : 0, 1 - Math.exp(-dt * 6));
   camPos.copy(S.pos).addScaledVector(dir, -S.camD).addScaledVector(right, .55 * zk * (1 - S.indoors)); camPos.y += lerp(CONFIG.camUp, Math.min(CONFIG.camUp, 1.1), S.indoors) * zk;
   camPos.y = Math.max(camPos.y, Math.max(groundAt(camPos.x, camPos.z), 0) + lerp(.9, .35, S.zoomS));
