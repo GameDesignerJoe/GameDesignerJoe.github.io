@@ -1694,3 +1694,7 @@ bottom the way a session runs, in four labelled sections:
 0.147.3: no notice post inside the Companion blinds (Joe, 5 Dec). The keepers' note is now a printout lying on their console, with its glow above it (`deskNote()`); taken the same way.
 
 0.147.4: his motor (Joe, 5 Dec). A quarter quieter (`humVol` .75 in tuning.js). It now works harder going uphill (higher and louder) and eases off going down (lower and quieter) (`humHill`), bends up or down as he jukes right or left (`humJuke`), and warbles while he tumbles. It still rises with speed as before.
+
+0.147.5: no more trees or rocks in nests (Joe, 5 Dec). Anything growing within a nest's rim is cleared, both the grown trees and the baked ones; 8 trees and a rock went.
+
+0.147.6 (Joe, 5 Dec): the title button's count is now everything the ending needs, stations, posters, videos and stickers, so CONTINUE reads "X OF 100 FOUND" (10 + 15 + 5 + 70) instead of counting stations only. The posters screen in Media now scrolls (finger or wheel, no visible bar) when they don't all fit.

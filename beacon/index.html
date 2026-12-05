@@ -190,7 +190,7 @@
   #stkbar{display:flex;gap:8px} #stkbar u.on{border-color:#ffb454;color:#ffb454} #stkhint{margin:0;font-size:10px;letter-spacing:.08em;text-transform:none;opacity:.8;text-align:center;max-width:min(86vw,460px)}
   #stkgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(90vw,520px);max-height:24vh;overflow-y:auto;scrollbar-width:none;padding:2px} #stkgrid::-webkit-scrollbar{display:none} #stkgrid img{width:58px;height:58px;display:block;cursor:pointer;border:1px solid transparent;padding:2px;box-sizing:content-box} #stkgrid img.sel{border-color:#ffb454;background:rgba(255,180,84,.14)} #stkgrid img.worn{opacity:.4}
   #mtabs{display:flex;gap:8px;margin-bottom:14px} #mtabs u.on{border-color:#ffb454;color:#ffb454}
-  #tposters{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw} #tposters img,#tposters i{height:min(27vh,220px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  #tposters{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw;max-height:62vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;padding:4px 0 10px} #tposters::-webkit-scrollbar{display:none} #tposters.big{overflow:hidden} #tposters img,#tposters i{height:min(27vh,220px);aspect-ratio:512/712;display:block;box-shadow:0 4px 18px rgba(0,0,0,.5)}
   #tposters i{border:1px dashed rgba(241,234,216,.35);box-shadow:none;display:flex;align-items:center;justify-content:center;font-style:normal;opacity:.5;font-size:20px;box-sizing:border-box}
   #tposters.big img{display:none} #tposters.big i{display:none} #tposters.big img.big{display:block;height:min(66vh,560px)} #tposters.big figure:not(.bigf){display:none}
   #tposters figure{margin:0;text-align:center} #tposters figcaption{margin-top:7px;font-size:9px;text-transform:uppercase;opacity:.75;white-space:nowrap} #tposters.big figcaption{display:none}
@@ -247,7 +247,7 @@
   body.tall #mcard{max-width:94vw;max-height:94vh} body.tall #mhead,body.tall #mtabs{flex-wrap:wrap;gap:8px}
   body.tall #mlist,body.tall #mvids{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:1fr;max-height:58vh;overflow-y:auto;scrollbar-width:none} body.tall #mlist::-webkit-scrollbar{display:none}
   body.tall #mlist div,body.tall #mvids div{white-space:normal}
-  body.tall #tposters{flex-wrap:wrap;justify-content:center;width:92vw} body.tall #tposters img,body.tall #tposters i{height:auto;width:27vw}
+  body.tall #tposters{flex-wrap:wrap;justify-content:center;width:92vw;max-height:60vh} body.tall #tposters img,body.tall #tposters i{height:auto;width:27vw}
   body.tall #tposters.big img.big{height:auto;width:min(80vw,42vh)} body.tall #pbar{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%} body.tall #pbar small{max-width:none;width:100%;text-align:center}
   body.tall #tjunk{flex-direction:column;gap:10px;width:90vw} body.tall #jlist{display:flex;flex-wrap:wrap;gap:0 14px} body.tall #jlist div{padding:3px 2px;font-size:9px}
   body.tall #jread{columns:auto;column-width:auto;column-count:1;height:auto;max-height:54vh;overflow-y:auto;overflow-x:hidden;flex:none;width:100%}
@@ -422,7 +422,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.147.4';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.147.6';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1622,13 +1622,16 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   const inClub = t => POSTERS.some(w => { const dx = t.x - w.x, dz = t.z - w.z, c = Math.cos(w.rot), s = Math.sin(w.rot), k = 1 / (w.sc || 1),
     lx = (dx * c - dz * s) * k, lz = (dx * s + dz * c) * k; return lx > -7 && lx < 7 && lz > -11.5 && lz < 2.5; });
   if (CLUB_GEO) { TSYS.inClub = inClub; for (const A of [leaf, pine, rocks]) for (let i = A.length; i--;) if (inClub(A[i])) A.splice(i, 1); }
+  /* nor in a nest: a tree or a rock standing in the pod for two (Joe, 5 Dec). Same treatment: taken out after they are drawn, and never planted there by the editor */
+  { const NR = 2.1 * CONFIG.humanScale, inNest = t => NESTS.some(n => Math.abs(t.x - n.x) < 9 && Math.abs(t.z - n.z) < 9 && Math.hypot(t.x - n.x, t.z - n.z) < NR * (n.sc || 1) + 1.6), club = TSYS.inClub;
+    TSYS.inClub = t => (!!club && club(t)) || inNest(t); for (const A of [leaf, pine, rocks]) for (let i = A.length; i--;) if (inNest(A[i])) A.splice(i, 1); }
   MAST_GEO = glbTree('mast', null, [0, 1, 0]);   // used by the mast sites; no sway
   NOTICE_GEO = glbTree('notice_post', null, [0, 1, 0]);   // used by notePost(); no sway, posts don't blow about
   /* trees and rocks: baked data when there is any, the grown lists otherwise. Baked ones that have lost their footing since
      they were saved (a road drawn through them, ground reshaped from under them, a club moved onto them) are culled here on
      load — everything else stands exactly where it was saved, down to the centimetre */
-  TREES = BAKED && BAKED.trees ? BAKED.trees.filter(t => sample(TMASK, t.x, t.z) >= .5 && !(CLUB_GEO && inClub(t))) : leaf.concat(pine);
-  ROCKS = BAKED && BAKED.rocks ? BAKED.rocks.filter(r => groundAt(r.x, r.z) >= .3 && sample(PATH, r.x, r.z) <= .3 && !(CLUB_GEO && inClub(r))) : rocks;
+  TREES = BAKED && BAKED.trees ? BAKED.trees.filter(t => sample(TMASK, t.x, t.z) >= .5 && !TSYS.inClub(t)) : leaf.concat(pine);
+  ROCKS = BAKED && BAKED.rocks ? BAKED.rocks.filter(r => groundAt(r.x, r.z) >= .3 && sample(PATH, r.x, r.z) <= .3 && !TSYS.inClub(r)) : rocks;
   if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => h2(i, 9) < r); }
     if (ROCKS.length > CONFIG.rockCount * 1.1) { const r = CONFIG.rockCount / ROCKS.length; ROCKS = ROCKS.filter((t, i) => h2(i, 11) < r); }   /* a phone draws the same forest, thinned the same way every time */
     /* the outskirts: out in the ring of mountains (past 80% of the way to the edge) a growing share of trees is left out, down to
@@ -2974,6 +2977,7 @@ function closeNote() { if (!NC.open) return; NC.open = false; $('notecard').clas
 function ncHint() { const b = $('ncbody'), more = b.scrollHeight > b.clientHeight + 4; $('nchint').textContent = more ? (TOUCH ? 'drag to read on' : 'wheel to read on') : ''; $('ncx').innerHTML = TOUCH ? 'close' : '<em>[R]</em> close'; }
 hold($('ncx'), closeNote);
 { const b = $('ncbody'); for (const ev of ['touchstart', 'touchmove', 'pointerdown']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); b.style.pointerEvents = 'auto'; b.style.touchAction = 'pan-y'; }   // on a phone a finger scrolls the note, not the camera
+{ const b = $('tposters'); for (const ev of ['touchstart', 'touchmove']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); }   // and a finger scrolls the posters
 const offerOn = () => !!S.offer && S.time < S.offer.until && !S.fly && !S.cine && !S.over;
 function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null; S.readHold = 0;
   if (o.kind === 'lift') { o.D.dir = o.D.t === 0 ? 1 : -1; beep(660, .05, .15); return; }
@@ -4757,7 +4761,9 @@ requestAnimationFrame(frame);
 /* ---------- launch ---------- */
 $('tl').firstChild.textContent = 'Second Spring';
 const HAS_SAVE = !!(SAVE.done.length || SAVE.area > 1 || (SAVE.col || []).length || SAVE.posters.length || SAVE.junk.length || SAVE.vids.length);
-$('go').textContent = SAVE.done.length ? `CONTINUE · ${SAVE.done.length} OF ${sites.length} FOUND` : HAS_SAVE ? 'CONTINUE' : 'LAUNCH';
+// the count is everything the ending needs (stations, posters, videos, stickers), the same list as leftToFind
+const NEED = [sites, POSTERS, HOUSES, STICKS], NEED_GOT = NEED.reduce((a, L) => a + L.filter(q => q.done).length, 0), NEED_ALL = NEED.reduce((a, L) => a + L.length, 0);
+$('go').textContent = NEED_GOT ? `CONTINUE · ${NEED_GOT} OF ${NEED_ALL} FOUND` : HAS_SAVE ? 'CONTINUE' : 'LAUNCH';
 // new game: wipes the whole save (songs, posters, junk, videos, upgrades, the opening scene) but keeps the settings. Asks once before it does.
 if (HAS_SAVE) { const el = $('newgame'); el.style.display = 'block'; let sure = 0;
   for (const ev of ['click', 'touchend']) el.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); if (Date.now() - sure < 400) return;
@@ -4879,7 +4885,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
