@@ -458,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.153.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.154.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1103,7 +1103,7 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    Unlike the look and movement tuners these are KEPT on this device (localStorage 'beacon.perf'): one of them (canvasAA) only takes effect on a reload,
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
 const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, maxMP: 0, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
-  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1 };
+  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1, small: 1.5 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
 for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
@@ -1857,6 +1857,28 @@ const GRASS_N = 8;
    so the cell does too, and one lying across the wrap line is in two places at once (both are tried). A cell is skipped when it is wholly in the patch's dead corners
    (blades give out by .56 of the patch from its centre), wholly outside the view seen from above, or, for the far layer, wholly inside the ring the fine grass covers. */
 const GCELL = { on: true, seen: 0, all: 0 };
+/* SMALL FAR THINGS (0.154). Measured on the laptop, the dearest part of a frame at ordinary sizes was not pixels or grass but the count of separate things drawn:
+   about 420 of 750 draws were buildings and props, most of them tiny (a two-triangle sign, a decal, a ten-piece kiosk), and each was still drawn when it was a speck a kilometre off.
+   Every built thing standing in the world gets one measured ball round it; when that ball would be smaller on screen than PERF.small points across its radius, the whole thing is skipped.
+   Skipping is done with layers, not .visible, so it never fights the game's own showing and hiding. Anything that moves, anything drawn specially (no culling, a render order,
+   the sky, water, the ground, grass, forests, sprites, points) is left alone. */
+const PCULL = { list: [], seen: new WeakSet(), t: -1e9, hold: false, dirty: false, off: 0, skip: null, box: new THREE.Box3(), sph: new THREE.Sphere() };
+function propMeasure(rec) { const o = rec.o; let n = 0, odd = false; rec.meshes = []; o.traverse(c => { n++; if (c.isMesh || c.isLine) { rec.meshes.push(c); if (!c.frustumCulled || c.renderOrder || c.isInstancedMesh) odd = true; } else if (c.isSprite || c.isPoints) odd = true; });
+  rec.n = n; rec.odd = odd || !rec.meshes.length; if (rec.odd) return; PCULL.box.setFromObject(o); if (PCULL.box.isEmpty()) { rec.odd = true; return; } PCULL.box.getBoundingSphere(PCULL.sph); rec.x = PCULL.sph.center.x; rec.y = PCULL.sph.center.y; rec.z = PCULL.sph.center.z; rec.r = PCULL.sph.radius; }
+function propShow(rec, on) { rec.on = on; for (const m of rec.meshes) on ? m.layers.enable(0) : m.layers.disable(0); }
+function propCull(now) { if (PCULL.hold) return;
+  if (now - PCULL.t > 2000) { PCULL.t = now; if (!PCULL.skip) PCULL.skip = new Set([sky, ...Object.values(LAYERS), ...terrainLod.flatMap(c => [c.near, c.far])]);
+    for (const rec of PCULL.list) { if (rec.dyn) continue; let n = 0; rec.o.traverse(() => n++); if (n !== rec.n) { if (!rec.on) propShow(rec, true); propMeasure(rec); } }   // a model that finished loading into its place since last look: measure it again
+    for (const o of scene.children) { if (PCULL.seen.has(o)) continue; PCULL.seen.add(o);
+      if (PCULL.skip.has(o) || o.isInstancedMesh || o.isPoints || o.isSprite || o.isLight || o.isCamera || !o.frustumCulled || o.renderOrder || o.userData.sys || o.userData.kind) continue;
+      const rec = { o, px: o.position.x, py: o.position.y, pz: o.position.z, on: true, dyn: false }; propMeasure(rec); PCULL.list.push(rec); } }
+  const P = PERF.small, k = vh / (2 * Math.tan(camera.fov * Math.PI / 360)), cam = camera.position; let off = 0;
+  for (const rec of PCULL.list) { if (rec.dyn) continue; const o = rec.o;
+    if (o.position.x !== rec.px || o.position.y !== rec.py || o.position.z !== rec.pz || !o.parent) { rec.dyn = true; propShow(rec, true); continue; }   // it moved, or left the world: not ours to hide, ever again
+    if (rec.odd) continue;
+    const d = Math.hypot(rec.x - cam.x, rec.y - cam.y, rec.z - cam.z) - rec.r, pix = d > .01 ? rec.r / d * k : 1e9, want = P <= 0 || pix > (rec.on ? P * .85 : P);
+    if (want !== rec.on || PCULL.dirty) propShow(rec, want); if (!want) off++; }
+  PCULL.dirty = false; PCULL.off = off; }
 function grassCells() { const cam = camera.position, c = grassU.uCenter.value; grassFarU.uCenter.value.set(cam.x + (c.x - cam.x) * 2, 0, cam.z + (c.z - cam.z) * 2);   // the far patch is pushed out ahead of the camera the same way the fine one is, only further
   camera.updateMatrixWorld(); const e = camera.matrixWorld.elements; let fx = -e[8], fz = -e[10]; const fl = Math.hypot(fx, fz), sp = Math.abs(e[9]);   // sp: how far the view tips up or down
   const tv = Math.tan(camera.fov * Math.PI / 360), zmin = Math.sqrt(Math.max(0, 1 - sp * sp)) - tv * sp, wedge = GCELL.on && fl > .05 && zmin > .12;   // tipped far enough that the bottom of the screen looks back past his own feet: no angle to cull by
@@ -3340,6 +3362,7 @@ const LOOK_TIPS = {
   'Draw distance': 'Forests and rocks further than this are not drawn at all. The haze already hides most of what it removes.',
   'Rock distance': 'Boulders further than this are not drawn.',
   'Grass culling': 'On (1): grass outside the view is not drawn at all, and what is drawn goes nearest first. Off (0): every blade is sent to the graphics card, as before 0.153. The picture must be identical either way; this switch is here to see what the culling saves, and to catch it out if a patch of grass ever goes missing at the edge of the screen.',
+  'Small far things': 'A built thing (a sign, a bench, a kiosk, a house) is not drawn while it would be smaller on screen than this many points from its middle to its edge. 0 draws everything always, as before 0.154. Each thing skipped is one or more draws saved, and draws are what this game spends most on. Raise it until you notice things popping in, then back off.',
   'Motes': 'The share of the drifting pollen specks drawn. 0 is none.',
 };
 const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; rows are [name, min, max, step, get, set] (+ [6], the reset value, captured below)
@@ -3445,6 +3468,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Tree card distance', 100, 1500, 10, () => PERF.treeFar, v => perfSet('treeFar', v), PERF0.treeFar],
   ['Draw distance', 300, 2500, 25, () => PERF.drawDist, v => perfSet('drawDist', v), PERF0.drawDist],
   ['Rock distance', 100, 1500, 25, () => PERF.rockDist, v => perfSet('rockDist', v), PERF0.rockDist],
+  ['Small far things', 0, 10, .25, () => PERF.small, v => perfSet('small', v), PERF0.small],
   ['AIR', 'perf'],
   ['Motes', 0, 1, .02, () => PERF.motes, v => perfSet('motes', v), PERF0.motes],
 ];
@@ -3467,7 +3491,7 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
 function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
-const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
+const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
 /* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
    'costs N ms to draw' is the survey's own trick, twice a second: draw the whole picture two more times, make the graphics card finish, and time it.
    The screen holds every frame to its own beat, so the frame rate alone can never show how much room is left. */
@@ -3500,7 +3524,7 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
     const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 2; PH.prev = PH.prev2 = null; }   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
   const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = FIN.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
   let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
-  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
+  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
   const cv = $('perfgraph'), x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
   for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
   const by = H - budget / top * H; x.fillStyle = '#f4e2aa'; x.fillRect(0, by, W, 1); x.font = '16px ui-monospace,monospace'; x.fillText(`${budget.toFixed(1)} ms = ${Math.round(CONFIG.targetFps)} a second`, 4, by - 4);
@@ -5064,7 +5088,7 @@ function frame(now) {
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
   mgLabel();
-  PH.d0 = performance.now(); perfQ0(); drawScene(); perfQ1(); if (fbWant) fbTake(); perfHud(now);
+  propCull(now); PH.d0 = performance.now(); perfQ0(); drawScene(); perfQ1(); if (fbWant) fbTake(); perfHud(now);
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
   else if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
     SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   // captured BEFORE the extra draws below pile onto this frame's counters
@@ -5146,7 +5170,7 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   // what each thing costs: the slowest views and a spread of the rest, timed again with one thing off
   const sorted = views.slice().sort((a, b) => b.draw - a.draw), set = sorted.slice(0, 8).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 10)) === 3)).slice(0, 18), groups = {};
   for (const o of scene.children) (groups[svClass(o)] = groups[svClass(o)] || []).push(o);
-  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); }, avg = async () => { let s = 0; for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 2)).draw; } return s / set.length; };   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
+  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); PCULL.hold = !!off; PCULL.dirty = true; }, avg = async () => { let s = 0; for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 2)).draw; } return s / set.length; };   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
   const tests = [['fine grass', () => { SHOWN.fine = false; }], ['far grass', () => { SHOWN.far = false; }], ['flowers', () => { SHOWN.flowers = false; }], ['trees', () => { SHOWN.trees = false; }], ['rocks', () => { SHOWN.rocks = false; }]]
     .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]));
   // each thing is weighed against its own FRESH baseline taken right next to it in time. A survey runs for minutes and the
