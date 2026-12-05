@@ -66,8 +66,12 @@
   #stn{display:none;right:max(18px,env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));text-align:right} body.touch #stn{top:calc(66px + env(safe-area-inset-top))}   /* the station tuned in, under the buttons */
   #stn{gap:11px;align-items:flex-start;justify-content:flex-end} #stn em{flex:none;width:58px;height:81px;box-sizing:border-box;font-style:normal;background-size:cover;border:1px solid rgba(244,226,170,.45)} #stn em.none{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:9px;line-height:1.4;letter-spacing:.06em;text-align:center;background:rgba(10,12,16,.84);padding:4px}
   #stn span{display:block} #stna{opacity:.75;margin-top:2px}
+  #stn{background:rgba(10,12,16,.78);border:1px solid rgba(244,226,170,.3);padding:9px 10px 9px 14px;text-shadow:none}   /* boxed, so the song reads over a bright sky */
   #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
+  /* 5 Dec, Joe: no stop or media buttons up here (X stops, M opens media, both are in the menu); feedback is a bug on a phone; the menu is a gear */
+  #pstop,#mnow{display:none!important} #tr span{display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.72)} #tr svg{display:block} #pbtn{padding:5px 8px!important}
+  body.touch #fbb i{display:none} body.touch #fbb b{display:inline} body.touch #tr span{min-width:44px;min-height:44px;box-sizing:border-box;padding:0 10px!important}
   body.touch #tr span{padding:9px 13px!important;font-size:13px} body.touch #tr #mnow{font-size:17px;padding:7px 13px 8px!important}
   #tr span{pointer-events:auto;padding:5px 9px;border:1px solid rgba(241,234,216,.35);border-radius:2px;
     background:rgba(10,16,20,.25)}
@@ -196,6 +200,17 @@
   #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.66);text-transform:uppercase;letter-spacing:.22em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #media{z-index:6}
   .mcol{display:none;flex-direction:column;align-items:center;gap:9px;max-height:100dvh;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} .mcol::-webkit-scrollbar{display:none} .mcol>*{flex:none} .mcol.on{display:flex}   /* a page taller than the screen (Debug on a phone) scrolls under the finger, no bar */
+  /* the pause menu's radio (5 Dec): an old set's dial with a red needle, the station's own sign, previous / play / next, and ten preset keys */
+  #radio{width:min(92vw,420px);box-sizing:border-box;background:linear-gradient(#1d1712,#120e0b);border:1px solid rgba(244,226,170,.35);padding:14px 14px 12px;margin-bottom:10px;text-transform:none;letter-spacing:.04em;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #rhead{display:flex;gap:12px;align-items:center;min-height:62px} #rlogo{width:150px;height:50px;object-fit:contain;flex:none;background:#0b0907;border:1px solid rgba(244,226,170,.18)} #rlogo:not([src]),#rlogo[src=""]{visibility:hidden}
+  #rtxt{min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px} #rfreq{font-weight:400;font-size:20px;letter-spacing:.14em;color:#f4e2aa} #rtag{font-size:11px;opacity:.75} #rsong{font-style:normal;font-size:12px;color:#ffb454;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rdial{position:relative;height:46px;margin:12px 0 10px;background:linear-gradient(#f3dfa6,#d9bb72);border:2px solid #3a2c1c;box-shadow:inset 0 0 16px rgba(120,70,10,.45);overflow:hidden}
+  #rscale{position:absolute;inset:0} #rscale i{position:absolute;bottom:0;width:1px;background:#3a2c1c} #rscale b{position:absolute;top:3px;transform:translateX(-50%);font:600 10px ui-monospace,Consolas,monospace;color:#3a2c1c;letter-spacing:0}
+  #rscale s{position:absolute;bottom:3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#3a2c1c;opacity:.25} #rscale s.got{opacity:1;background:#2a5234}
+  #rneedle{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#e0251b;box-shadow:0 0 6px rgba(224,37,27,.8);transition:left .55s cubic-bezier(.3,.8,.3,1)}
+  #rctl{display:flex;justify-content:center;gap:14px;margin:0 0 12px} #rctl u{display:flex;align-items:center;justify-content:center;width:56px;height:44px;border:1px solid rgba(244,226,170,.45);color:#f4e2aa;text-decoration:none;cursor:pointer} #rctl #rplay{width:72px;background:rgba(244,226,170,.1)}
+  #rpre{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} #rpre u{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;background:linear-gradient(#efe3c2,#cdb98c);color:#2a1f14;text-decoration:none;font:600 11px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.06em;border-bottom:3px solid #8a7550;cursor:pointer}
+  #rpre u small{font-size:9px;font-weight:400;opacity:.7} #rpre u.off{background:#2b2620;color:#6b604e;border-bottom-color:#1a1611;cursor:default} #rpre u.now{background:linear-gradient(#ffcf5a,#e9a83a);border-bottom-width:1px;transform:translateY(2px)}
   .mcol h2{font-weight:400;letter-spacing:.5em;font-size:15px;margin:0 0 8px .5em}
   .mb{border:1px solid rgba(241,234,216,.6);padding:9px 0;width:230px;text-align:center}
   .mrow{display:flex;align-items:center;gap:8px;width:min(92vw,520px)} .mrow span{width:92px;opacity:.65;font-size:10px;text-align:right;margin-right:6px}
@@ -207,7 +222,7 @@
   .minfo{opacity:.55;font-size:9px;letter-spacing:.18em;margin:4px 0}
   #pos{right:max(18px,env(safe-area-inset-right));bottom:10px;font-size:9px;letter-spacing:.12em;opacity:.8;text-align:right;white-space:nowrap}
   #mnow{font-size:15px;line-height:1;padding:4px 10px 5px!important}
-  #tr em{font-style:normal;color:#ffb454} #tr s{text-decoration:none} body.touch #tr em,body.touch #tr s{display:none} body:not(.touch) #pbtn{display:none} body:not(.touch) #mnow{font-size:inherit!important;padding:4px 10px!important}
+  #tr em{font-style:normal;color:#ffb454} #tr s{text-decoration:none} body.touch #tr em,body.touch #tr s{display:none} body:not(.touch) #mnow{font-size:inherit!important;padding:4px 10px!important}
   #fbb i{font-style:normal} #fbb b{display:none;font-weight:normal;font-size:15px;line-height:1} body.tall #fbb i{display:none} body.tall #fbb b{display:inline}
   #sv{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,14,.9);padding:18px 14px 30px;overflow-y:auto;scrollbar-width:none;color:#f1ead8} #sv::-webkit-scrollbar{display:none}
   #sv h3{margin:0;font:inherit;text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:#ffb454} #svbody{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
@@ -244,7 +259,7 @@
 
 <div class="hud" id="tl"><b id="tln">Second Spring</b><div id="pips"></div><div id="ver"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
-<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb"><i><em>[F]</em>eedback</i><b>&#9998;</b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn">II</span></div>
+<div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="menu (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.5 2.6 1.9.8 2.2-1.5 2.5 2.5-1.5 2.2.8 1.9 2.6.5v3.6l-2.6.5-.8 1.9 1.5 2.2-2.5 2.5-2.2-1.5-1.9.8-.5 2.6h-3.6l-.5-2.6-1.9-.8-2.2 1.5-2.5-2.5 1.5-2.2-.8-1.9-2.6-.5v-3.6l2.6-.5.8-1.9-1.5-2.2 2.5-2.5 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.3"/></svg></span></div>
 <div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
@@ -350,7 +365,11 @@
   <div class="lbtns"><u class="gold" id="lookcopy">copy settings</u><u id="lookreset">reset all</u><u id="lookclose">close</u></div>
 </div>
 <div id="menu">
-  <div class="mcol" id="mmain"><h2>Paused</h2>
+  <div class="mcol" id="mmain"><div id="radio">
+      <div id="rhead"><img id="rlogo" alt=""><div id="rtxt"><b id="rfreq"></b><span id="rtag"></span><i id="rsong"></i></div></div>
+      <div id="rdial"><div id="rscale"></div><div id="rneedle"></div></div>
+      <div id="rctl"><u id="rprev" title="previous station"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 5v14M19 5 8 12l11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></u><u id="rplay" title="play / pause"></u><u id="rnext" title="next station"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 5v14M5 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></u></div>
+      <div id="rpre"></div></div>
     <div class="mb" id="resume">Resume</div><div class="mb" id="mbtn">Media</div><div class="mb" id="mfb">Feedback</div><div class="mb" id="medit" style="display:none">Map editor</div><div class="mb" id="setb">Settings</div><div class="mb" id="dbgb">Debug</div></div>
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
@@ -400,7 +419,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.146.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.147.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2767,6 +2786,29 @@ function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over &
 function radioFail() { A.failRun = (A.failRun || 0) + 1; stopPlay(); if (!RADIO.st) { if (A.queue.length) playCol(A.queue.shift()); return; }
   if (A.failRun >= 2) { fbLog('station gave up: ' + RADIO.st.id); const st = RADIO.st; A.failRun = 0; RADIO.st = null; A.wait = false; toast('No signal', st.freq + ' ' + st.id + ' would not come in · tune in again in a moment', 6000); renderMedia(); return; }
   radioNext(); }
+/* ---------- the pause menu's radio ---------- */
+const RAD = { last: null, logos: {}, built: false };
+const radFound = () => { const got = new Set(sites.filter(q => q.done).map(q => q.stn)); return STATIONS.filter(st => got.has(st)); };
+const radMHz = f => 5 + clamp((parseFloat(f) - 88) / 20, 0, 1) * 90;   // 88 to 108 across the dial, with room at the ends for their numbers
+function radLogo(st) { return RAD.logos[st.id] || (RAD.logos[st.id] = (() => { try { const c = stationSign(st), o = document.createElement('canvas'); o.width = 360; o.height = 121; const x = o.getContext('2d'); x.drawImage(c.base, 0, 0, 360, 121); x.globalCompositeOperation = 'lighter'; x.drawImage(c.glow, 0, 0, 360, 121);   /* the station's own roof sign, lit */ return o.toDataURL('image/png'); } catch (e) { return ''; } })()); }
+function radTune(st) { if (!st) return; RAD.last = st; radioTune(st.id); radDraw(); }
+function radStep(d) { const F = radFound(); if (!F.length) return; const cur = RADIO.st || RAD.last, i = F.indexOf(cur); radTune(F[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + F.length) % F.length]); }
+function radPlay() { if (RADIO.st && S.playing) { RAD.last = RADIO.st; userStop(); radDraw(); return; } const F = radFound(); radTune(RAD.last && F.includes(RAD.last) ? RAD.last : F[0]); }
+function radBuild() { if (RAD.built) return; RAD.built = true; const sc = $('rscale');
+  for (let f = 88; f <= 108; f += .5) { const i = document.createElement('i'); i.style.left = radMHz(f) + '%'; i.style.height = (f % 2 === 0 ? 14 : f % 1 === 0 ? 9 : 5) + 'px'; sc.appendChild(i); }
+  for (const f of [88, 92, 96, 100, 104, 108]) { const b = document.createElement('b'); b.textContent = f; b.style.left = radMHz(f) + '%'; sc.appendChild(b); }
+  for (const st of STATIONS) { const d = document.createElement('s'); d.style.left = radMHz(st.freq) + '%'; d.dataset.id = st.id; sc.appendChild(d); }
+  for (const st of STATIONS) { const u = document.createElement('u'); u.dataset.id = st.id; hold(u, () => { if (radFound().includes(st)) radTune(st); }); $('rpre').appendChild(u); }
+  hold($('rprev'), () => radStep(-1)); hold($('rnext'), () => radStep(1)); hold($('rplay'), radPlay); }
+function radDraw() { if ($('menu').style.display !== 'flex') return; radBuild(); if (RADIO.st) RAD.last = RADIO.st; const F = radFound(), on = !!(RADIO.st && S.playing), st = RADIO.st || RAD.last || F[0] || null;
+  const logo = st && F.includes(st) ? radLogo(st) : ''; if ($('rlogo').getAttribute('src') !== logo) $('rlogo').setAttribute('src', logo);
+  $('rfreq').textContent = st && F.includes(st) ? st.freq + ' ' + st.id : F.length ? 'Radio' : 'No stations yet'; $('rtag').textContent = st && F.includes(st) ? st.tag : F.length ? '' : 'find a mast to unlock its station';
+  $('rsong').textContent = on ? (A.wait ? 'tuning in\u2026' : S.playing.song.t + ' \u00b7 ' + S.playing.song.a) : F.length ? 'off' : '';
+  $('rneedle').style.left = (st ? radMHz(st.freq) : 2) + '%';
+  for (const d of $('rscale').querySelectorAll('s')) d.classList.toggle('got', F.some(q => q.id === d.dataset.id));
+  const pl = on ? '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4.5 19 12 7 19.5z" fill="currentColor"/></svg>'; if ($('rplay').innerHTML !== pl) $('rplay').innerHTML = pl;
+  for (const u of $('rpre').children) { const s2 = STN[u.dataset.id], got = F.includes(s2), txt = got ? s2.id : '\u2013 \u2013', sub = got ? s2.freq : ''; if (u.dataset.t !== txt + sub) { u.dataset.t = txt + sub; u.innerHTML = ''; u.append(txt); if (sub) { const sm = document.createElement('small'); sm.textContent = sub; u.appendChild(sm); } } u.classList.toggle('off', !got); u.classList.toggle('now', on && RADIO.st === s2); } }
+setInterval(radDraw, 400);
 const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
 
@@ -2991,7 +3033,7 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
-function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
+function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain'); if (on) setTimeout(radDraw, 0);
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     /* the song plays on through the pause menu and the Media window (4 Dec): it only stops when the page itself is hidden, below */ if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el && !A.vidHeld && A.el.paused && !document.hidden) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
