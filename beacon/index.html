@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.7';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.8';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2164,7 +2164,7 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   const nx = M[0] + M[2] - 26, ny = M[1] + 44; K.pen(K.ink, 2); x.beginPath(); x.moveTo(nx, ny + 20); x.lineTo(nx, ny - 16); x.moveTo(nx - 6, ny - 8); x.lineTo(nx, ny - 17); x.lineTo(nx + 6, ny - 8); x.stroke(); K.text('N', nx - 6, ny - 22, 17);
   K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.35)', 1.2, true);
   const ky = M[1] + M[2] + 34; K.text(`about ${Math.round(Math.hypot(here.x - next.x, here.z - next.z) / 50) * 50} metres. take the roads.`, 30, ky, 17); K.text(next.done ? 'you’ve got their poster already. flip it over for the next stop.' : 'grab their poster. there’s another stop on the back of it.', 30, ky + 30, 15, next.done ? '#1f5fa8' : K.ink); K.text(`${POSTERS.length} clubs. it goes all the way round.`, 30, ky + 56, 15, '#b02a22'); K.text('walking’s good for you. so’s the music.  x', 150, ky + 96, 15, K.ink, -.04);
-  c.mx = mx; c.mz = mz; backCan[key] = { c, ver: backVer, wc }; return c; }
+  c.mx = mx; c.mz = mz; c.nextW = next; backCan[key] = { c, ver: backVer, wc }; return c; }
 const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
   if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
 function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; if (!ZM.sign) $('pinbig').style.display = 'none'; return; }
@@ -3795,7 +3795,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
-  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
+  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; const unpin = SAVE.pin && posterBack(SAVE.pin).nextW === atWall;   /* 5 Dec, Joe: the pinned map led here, so with this poster taken it has done its job and comes off the screen */ atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); if (unpin) { SAVE.pin = null; refreshPin(); } const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
