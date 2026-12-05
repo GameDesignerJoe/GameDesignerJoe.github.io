@@ -399,7 +399,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.145.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.145.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2684,9 +2684,10 @@ function initAudio() {
     src.connect(A.dry).connect(out); src.connect(bp).connect(A.radio).connect(out);
     A.an = ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .55; A.buf = new Uint8Array(256); src.connect(A.an); } catch (e) { el.volume = 0; }
   el.addEventListener('ended', () => { if (!(el.duration > 0) || el.currentTime < el.duration - 2) { if (S.playing) el.play().catch(() => {}); return; }   /* phones can say "ended" for a song that has not even loaded; only a song that reached its end moves the station on */
+    if (RADIO.st && A.song && performance.now() - (A.playAt || 0) < 8000) { fbLog('song ended at once: ' + A.song.t); return radioFail(); }   /* "ended" seconds after it began is not a song that played: count it as a failure, so a station can never race through its list */
     stopPlay(); if (RADIO.st) radioNext(); else if (A.queue.length) playCol(A.queue.shift()); });
-  el.addEventListener('playing', () => { A.wait = false; A.miss = 0; const nx = RADIO.st && S.playing && (RADIO.bag[0] || null); if (nx && A.warm !== nx) { A.warm = nx; setTimeout(() => fetch(songUrl(nx)).catch(() => {}), 6000); } });   /* once a song is going, the next one starts downloading, so the change-over is not a silence */
-  el.addEventListener('error', () => { if (!S.playing || !A.song) return; const song = A.song; A.miss = (A.miss || 0) + 1; setTimeout(() => { if (A.song !== song || !S.playing) return; if (A.miss <= 3) { el.src = songUrl(song); el.loop = false; el.play().catch(() => {}); } else { A.miss = 0; stopPlay(); if (RADIO.st) radioNext(); } }, 1500); });
+  el.addEventListener('playing', () => { if (A.wait) { A.playAt = performance.now(); if ($('media').style.display === 'flex' && mediaTab === 'songs') setTimeout(renderMedia, 0); } A.wait = false; A.miss = 0; A.failRun = 0; const nx = RADIO.st && S.playing && (RADIO.bag[0] || null); if (nx && A.warm !== nx) { A.warm = nx; setTimeout(() => fetch(songUrl(nx)).catch(() => {}), 6000); } });   /* once a song is going, the next one starts downloading, so the change-over is not a silence */
+  el.addEventListener('error', () => { if (!S.playing || !A.song) return; const song = A.song; A.miss = (A.miss || 0) + 1; fbLog('song error ' + (el.error ? el.error.code : '?') + ' (try ' + A.miss + '): ' + song.t); setTimeout(() => { if (A.song !== song || !S.playing) return; if (A.miss <= 3) { el.src = songUrl(song); el.loop = false; el.play().catch(() => {}); } else { A.miss = 0; radioFail(); } }, 1500); });
   const t = target(); if (t) setSong(t.s.song);
 }
 // the first minute on the ground: a slow warm pad and a few bell notes, made here and not from a file. It sets the place, then gets out of the way
@@ -2751,6 +2752,10 @@ function radioTune(id) { A.queue = []; radioSet(id, null); const T = SAVE.tuneLa
 function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
   if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t; $('stna').textContent = wait ? '' : S.playing.song.a;   /* the song on one line, the band under it */ const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
+/* a song that would not come in. One bad song: on to the next. Two in a row: the station is out of reach for now, so it stops and says so, instead of flicking through every song in silence (Joe's phone, 4 Dec). Tuning in again tries afresh */
+function radioFail() { A.failRun = (A.failRun || 0) + 1; stopPlay(); if (!RADIO.st) { if (A.queue.length) playCol(A.queue.shift()); return; }
+  if (A.failRun >= 2) { fbLog('station gave up: ' + RADIO.st.id); const st = RADIO.st; A.failRun = 0; RADIO.st = null; A.wait = false; toast('No signal', st.freq + ' ' + st.id + ' would not come in · tune in again in a moment', 6000); renderMedia(); return; }
+  radioNext(); }
 const userStop = () => { A.queue = []; RADIO.st = null; stopPlay(); renderMedia(); };
 function stopPlay() { if (!S.playing) return; S.playing = null; if (!A.el) return; A.el.loop = true; if (A.dry) ramp(A.dry.gain, 0, .4); else A.el.volume = 0; }
 
@@ -2864,7 +2869,7 @@ function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note
   const L = $('mlist'), got = new Set(sites.filter(q => q.done).map(q => q.stn)); L.textContent = ''; $('mcount').textContent = got.size + ' of ' + STATIONS.length + ' stations';
   for (const st of STATIONS) { const d = document.createElement('div'), on = got.has(st), live = on && RADIO.st === st && !!S.playing;   /* every station on the dial: the ones found can be tuned in, the rest are static */
     d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) hold(d, () => radioTune(st.id)); L.appendChild(d);
-    if (live) { const n = document.createElement('span'); n.textContent = S.playing.song.t + ' · ' + S.playing.song.a; d.appendChild(n); } } }
+    if (live) { const n = document.createElement('span'); n.textContent = A.wait ? 'tuning in…' : S.playing.song.t + ' · ' + S.playing.song.a; d.appendChild(n); } } }   /* no song name until the song has really started */
 function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
@@ -3419,7 +3424,6 @@ const MGS = {
         const flip = t.ux < 0; x.save(); x.beginPath(); x.moveTo(L / 2, -t.Hh); x.lineTo(L / 2, t.Hh); x.lineTo(x0, t.Hh); if (t.torn) for (let k = 0; k < 7; k++) x.lineTo(x0 + (k % 2 ? 0 : 6), t.Hh - (k + .5) * t.Hh * 2 / 7); x.lineTo(x0, -t.Hh); x.closePath(); x.clip();
         if (flip) { x.scale(-1, -1); } x.drawImage(t.img, -L / 2, -t.Hh, L, t.Hh * 2); x.restore();
         x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.strokeRect(x0, -t.Hh, w, t.Hh * 2);
-        if (t.p > 0) { const f = Math.min(16, L * t.p); x.fillStyle = 'rgba(244,238,220,.95)'; x.fillRect(x0 - f, -t.Hh, f, t.Hh * 2); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(x0 - 2, -t.Hh, 2, t.Hh * 2); }   // the white backing of the bit that has come away
         x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.9)'; x.lineWidth = 2; const ax = x0 + 8; x.beginPath(); x.moveTo(ax, 0); x.lineTo(ax + 26, 0); x.lineTo(ax + 18, -6); x.moveTo(ax + 26, 0); x.lineTo(ax + 18, 6); x.stroke(); x.restore(); }
       for (const t of st.tape) { if (t.promo || t.p >= 1) continue; x.save(); x.translate(t.cx, t.cy); x.rotate(Math.atan2(t.uy, t.ux)); x.fillStyle = 'rgba(232,224,190,.92)'; const w = 46 * (1 - t.p), x0 = 23 - w; x.beginPath(); x.moveTo(23, -8); x.lineTo(23, 8); x.lineTo(x0, 8); if (t.torn) for (let k = 0; k < 4; k++) { x.lineTo(x0 + (k % 2 ? 0 : 4), 8 - (k + .5) * 4); } x.lineTo(x0, -8); x.closePath(); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.stroke();   /* the strip lies straight out across the edge, half on the poster and half on the wall */
         x.strokeStyle = t === st.cur ? '#ffb454' : 'rgba(241,234,216,.75)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(29, 0); x.lineTo(46, 0); x.moveTo(46, 0); x.lineTo(39, -5); x.moveTo(46, 0); x.lineTo(39, 5); x.stroke(); x.restore(); }   /* and an arrow past its tip says which way to pull */
@@ -3594,7 +3598,8 @@ const stkViewOn = () => $('media').style.display === 'flex' && mediaTab === 'sti
 function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist / STKV.zoom); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
   drone.rotation.set(0, 0, 0); drone.position.set(S.pos.x, S.pos.y + 600, S.pos.z); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch);   /* held far up in clear air for his picture, so no ground, grass or wall is ever in the way; he is put back the moment the tab closes */ c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
 function stkRender() { const cv = $('stkview'), px = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320; if (cv.width !== px) cv.width = cv.height = px; stkCam();
-  const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa);
+  const hid = []; drone.traverse(o => { if (o.isSprite && o.visible) { o.visible = false; hid.push(o); } });   /* his glows (the eye's blue halo, the reader's flash) are for the world, not for a portrait: they drew as a speckled blue smudge by the lens */
+  const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa); for (const o of hid) o.visible = true;
   const s = Math.min(gl.width, gl.height); cv.getContext('2d').drawImage(gl, (gl.width - s) / 2, (gl.height - s) / 2, s, s, 0, 0, px, px); }
 function stkPick(e, list) { const cv = $('stkview'), r = cv.getBoundingClientRect(), asp = stkCam(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = -((e.clientY - r.top) / r.height * 2 - 1);
   STKV.ray.setFromCamera(new THREE.Vector2(asp >= 1 ? nx / asp : nx, asp >= 1 ? ny : ny * asp), STKV.cam); return STKV.ray.intersectObjects(list, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return true; }); }
