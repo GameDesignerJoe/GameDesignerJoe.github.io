@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.8';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.9';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2738,6 +2738,11 @@ function stickEvt(e) { e.preventDefault();
       let dx = (t.clientX - s.x) / 55, dy = (t.clientY - s.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
       s.dx = dx; s.dy = dy; $('s' + side).firstChild.style.transform = `translate(${dx * 42}px,${dy * 42}px)`; } } }
 for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) gl.addEventListener(t, stickEvt, { passive: false });
+/* a tap that lets the page scroll (5 Dec, Joe: on a phone, trying to scroll the posters kept opening one). It fires when the finger lifts, and only if it barely moved; a drag scrolls as normal */
+const tap = (el, fn) => { let t0 = null; el.addEventListener('touchstart', e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, t: performance.now(), moved: false }; }, { passive: true });
+  el.addEventListener('touchmove', e => { if (!t0) return; const p = e.touches[0]; if (Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 10) t0.moved = true; }, { passive: true });
+  el.addEventListener('touchend', e => { const g = t0; t0 = null; if (!g || g.moved || performance.now() - g.t > 600) return; e.preventDefault(); fn(); }, { passive: false });
+  el.addEventListener('touchcancel', () => { t0 = null; }); el.addEventListener('click', e => { if (e.pointerType === 'touch' || e.sourceCapabilities?.firesTouchEvents) return; fn(); }); };
 const hold = (el, down, up) => { BTNS.push({ el, down, up }); el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
 hold($('pingBtn'), () => { if (offerOn()) S.readHold = performance.now(); else ping(); }, () => { S.readHold = 0; }); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
 hold($('pstop'), () => userStop());
@@ -2951,7 +2956,7 @@ function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
     for (const k of shown) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
-        hold(im, () => { if (posterBig === k) { signZoom({ img: () => posterFlip ? posterBack(k) : posterCanvas(k) }, true); return; } posterBig = k; posterFlip = false; renderMedia(); });   /* a tap on the open poster zooms it; the button does the flipping */ f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
+        tap(im, () => { if (posterBig === k) { signZoom({ img: () => posterFlip ? posterBack(k) : posterCanvas(k) }, true); return; } posterBig = k; posterFlip = false; renderMedia(); });   /* a tap on the open poster zooms it; the button does the flipping */ f.appendChild(im); const c = document.createElement('figcaption'); c.textContent = BANDS[k].name + (SAVE.pin === k ? ' · pinned' : ''); f.appendChild(c); }
       else { const e = document.createElement('i'); e.textContent = '?'; f.appendChild(e); const c = document.createElement('figcaption'); c.textContent = ' '; f.appendChild(c); }
       P.appendChild(f); }
     if (posterBig) { const bar = document.createElement('div'); bar.id = 'pbar'; const btn = (label, on, fn) => { const u = document.createElement('u'); u.textContent = label; if (on) u.className = 'on'; hold(u, fn); bar.appendChild(u); };
@@ -2963,14 +2968,14 @@ function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note
   if (mediaTab === 'junk') { const L = $('jlist'), R = $('jread'), got = JUNK.filter(j => SAVE.junk.includes(j.id)); L.textContent = ''; R.textContent = ''; $('mcount').textContent = got.length + ' of ' + JUNK.length + ' filed';
     if (!got.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing. Good.'; L.appendChild(d); return; }
     if (!got.includes(junkOpen)) junkOpen = got[got.length - 1];
-    for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; hold(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
+    for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; tap(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
     R.className = 'art'; R.appendChild(noteArt(junkOpen)); R.scrollTop = 0; return; }   /* the note as the thing it is (notes.js), the same as when it was taken */
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
-    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
+    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); tap(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
   const L = $('mlist'), got = new Set(sites.filter(q => q.done).map(q => q.stn)); L.textContent = ''; $('mcount').textContent = got.size + ' of ' + STATIONS.length + ' stations';
   for (const st of STATIONS) { const d = document.createElement('div'), on = got.has(st), live = on && RADIO.st === st && !!S.playing;   /* every station on the dial: the ones found can be tuned in, the rest are static */
-    d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) hold(d, () => radioTune(st.id)); L.appendChild(d);
+    d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) tap(d, () => radioTune(st.id)); L.appendChild(d);
     if (live) { const n = document.createElement('span'); n.textContent = A.wait ? 'tuning in…' : S.playing.song.t + ' · ' + S.playing.song.a; d.appendChild(n); } } }   /* no song name until the song has really started */
 function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; document.body.classList.toggle('medon', on); $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
