@@ -451,7 +451,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.151.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.151.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2657,17 +2657,20 @@ const landLights = [], rotors = [];
       for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, 48, 32, 0, 6.3); x.fill(); x.fillStyle = POWER_COLS[L]; x.font = 'bold 48px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(L + 1), cx, 51); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const geo = mergeTo(ring, ms), m = new THREE.Mesh(geo, posterMat(tex)); m.frustumCulled = false; scene.add(m); });
     POWER.poles = POLES; }
-  /* ---- the residents' map (Joe, 5 Dec): ten brochure stands round the hall, "a place to begin again", take one. Take one and the rest are gone,
+  /* ---- the residents' map (Joe, 5 Dec): ten brochure stands where residents go (snack stops, exercise yards, walk stops, the bandstand, the pods), "a place to begin again", take one. Take one and the rest are gone,
      like the sticker reader. The map shows every place a note is kept, boxed until you have its note and crossed once you do, in the same
      hand as the boards and the club crawl flyers. It opens from the pause menu (or M) ---- */
-  { const hall = LANDMARKS.find(l => l.type === 'hall') || START, b0 = SAVE.seed * 7 % 360 * Math.PI / 180;
-    for (let k = 0, tries = 0; k < 10 && tries < 60; tries++) { const a = b0 + tries * 2.39996, r = 46 + (tries * 37 % 30), x = hall.x + Math.sin(a) * r, z = hall.z + Math.cos(a) * r, y = groundAt(x, z);
-      if (y < 1 || MAPSTANDS.some(q => Math.hypot(q.x - x, q.z - z) < 14) || NOTES.some(n => Math.hypot(n.x - x, n.z - z) < 8) || ROADS.some(R => R.some(q => Math.abs(q.x - x) < 5 && Math.abs(q.z - z) < 5))) continue;
+  /* 5 Dec, Joe: not round the hall but at the places residents actually use: one stand at each snack stop, exercise yard and walk stop, the bandstand and the resident pods (ten in all) */
+  { const USE = ['feeder', 'yard', 'stop', 'bandstand', 'pods'];
+    for (const pl of MINORS.filter(m => USE.includes(m.type)).slice(0, 10)) { let x = 0, z = 0, y = -1, ok = false; const r0 = 9 * (pl.sc || 1);
+      for (let t = 0; t < 16 && !ok; t++) { const a = (pl.ry || 0) + t * 2.39996, r = r0 + (t % 4) * 2; x = pl.x + Math.sin(a) * r; z = pl.z + Math.cos(a) * r; y = groundAt(x, z);
+        ok = y >= 1 && !NOTES.some(n => Math.hypot(n.x - x, n.z - z) < 4) && !ROADS.some(R => R.some(q => Math.abs(q.x - x) < 4 && Math.abs(q.z - z) < 4)); }
+      if (!ok) continue; const hall = pl;
       const g = new THREE.Group(), sb = new GB(); g.position.set(x, y, z); g.rotation.y = Math.atan2(hall.x - x, hall.z - z) + Math.PI; g.scale.setScalar(CONFIG.humanScale); scene.add(g);
       sb.add(box(.1, 1.3, .1), M4(0, .65, 0), flat([.2, .21, .23])); sb.add(box(.7, .5, .12), M4(0, 1.35, 0, 1, 1, 1, -.35), flat([.12, .24, .17])); sb.add(box(.66, .06, .2), M4(0, 1.12, .1), flat([.12, .24, .17]));
       for (let i = 0; i < 3; i++) { sb.add(box(.18, .36, .04), M4(-.22 + i * .22, 1.36, .08, 1, 1, 1, -.35), flat([.92, .9, .82])); sb.add(box(.18, .08, .041), M4(-.22 + i * .22, 1.47, .08, 1, 1, 1, -.35), flat([.12, .24, .17])); }   // three folded maps in the rack, green band at the top
       const m = new THREE.Mesh(sb.build(), mat); m.frustumCulled = false; g.add(m); const glow = mkSprite(0xb4ffcc, 2); glow.position.set(0, 1.4, .2); g.add(glow); addCol(x, z, .3);
-      MAPSTANDS.push({ g, x, z, y: y + 2.4, townmap: true }); k++; } }
+      MAPSTANDS.push({ g, x, z, y: y + 2.4, townmap: true }); } }
   // ---- nests: a low open pod, two pillows, two glasses, candles, and a little speaker still playing ----
   { const b = new GB(), o = new THREE.Object3D();
     /* the Blender nest (ASSETS.md #6), when it loaded: its triangles and colours go straight into the merged mesh, placed like the old pod */

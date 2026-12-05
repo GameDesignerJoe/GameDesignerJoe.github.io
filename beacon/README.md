@@ -654,6 +654,8 @@ The substation isn't on the boards or the fingerposts, like the other Companion 
 - **Opening it.** It opens from Map in the pause menu, or M on PC. Tap or R to close, pinch to zoom.
 - **Debug.** Grant-all now gives the map too.
 
+0.151.1 (Joe, 5 Dec): the ten map stands moved from round the hall to the places residents actually use. There is one by each snack stop, exercise yard and walk stop, plus the bandstand and the resident pods. They still all go once you take one.
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
