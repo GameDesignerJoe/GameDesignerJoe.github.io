@@ -10,6 +10,7 @@ push, and adds what the work turns up.
 
 - [ ] Lock the itch.io feature list: go through `FEATURES.md` and settle every **?**
 - [ ] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
+- [ ] Design notes unlocking new places: how many notes per key code, which places (inside the Hall, down the lift, more), and whether it's in for itch.io
 - [ ] Write the cut list: what's out, and stays out
 - [x] Lock the look: `LOOK.md` is in the folder
 - [ ] Decide where the game is hosted and how the music fits: smaller audio files, songs kept out of Git, files stored elsewhere, or itch.io serving the release build. Pick one before adding songs

@@ -42,6 +42,7 @@ Last updated: 5 Dec 2026, v0.151.2.
 | Fence round the whole map | ⬜ | itch | So you can't roll off the edge of the world |
 | Time of day that moves | 🔨 | ? | The clock is frozen at the moment; try other times and decide |
 | A reward the drone gains for each find | 💭 | later | From the backlog |
+| Notes unlock new places: collect N notes, piece together a key code, get in (inside the Hall, down the lift, more) | 💭 | ? | Joe, 5 Dec. Needs the places themselves designed and built |
 | MUSE's Ultimate Playlist | 💭 | ? | See `docs/Ideas.md` |
 
 ## Engineering
