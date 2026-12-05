@@ -1649,3 +1649,16 @@ bottom the way a session runs, in four labelled sections:
 **0.141.1: the reader rebuilt to Joe's turnaround.** No stalk now: a low gunmetal collar with a lip and six bolts sits almost flush on his shell, with a frosted cream glass dome on top (faint bands, a little cap). Lit, it goes a warm near-white rather than amber. It sits a little further round towards his back, at about half past ten from behind. In the blind's case it stands upright.
 
 **0.142.0: the reader from the start, and at the service side too (Joe, 4 Dec).** `blinkerAfter` is 0: the kits are out from the beginning, with no sticker count to reach. Besides the six blinds there is now a kit at every Companion-only place on the service side, standing on a green service cabinet so he can reach it: by the cooling towers and the smokestack, by the wind turbines, in front of the data hall and lift head, and by the charging kiosks. Ten kits in all (`buildKit()` in the world build); take any one and the other nine are gone. Each sits a few steps from that place's notice post.
+
+**0.143.0: notes are shown as what they are (Joe, 4 Dec).** Taking a note now puts the note itself on the screen, drawn to match its kind (`notes.js`: `noteType()` picks the look from the note's kind, `NOTE_TYPE` pins one by id, `noteArt()` draws it). On a computer it stands to the right of the play so he can keep moving; on an upright phone it sits in the middle. R (or the close button) puts it away, and it folds itself away if he wanders 90 m off or the game pauses. A long note scrolls with the wheel (or a finger), with no scrollbar. Media > Junk still lists them, and clicking one shows the same drawn note.
+- **Companion printout** (everything Companions wrote for each other: handovers, rotas, logs, work orders, internal notes, the reader's note): continuous line-printer paper, green and white bars two lines deep, tractor holes down both edges, uppercase monospace with a job number.
+- **Text messages:** a chat thread, grey bubbles and green ones, with a contact name at the top (`THREAD` in notes.js).
+- **Email thread:** a mail window, each message with who it is from and to (`SENDERS`).
+- **News:** a web page: an address bar, the paper's masthead, the headline, a byline and an italic standfirst.
+- **Journal:** a lined page with a red margin, in handwriting.
+- **Scrap:** a torn note in handwriting, under a fridge magnet, a stone or a strip of tape.
+- **Child's drawing:** crayon colours and a drawing of the kid, Biscuit and the red lead.
+- **Flyer:** the Companion advert.
+- **Notice** (printed for residents: letters home, office memos, the gate sign, the town notice, Rest Night, the Hello Hour card): Second Spring letterhead in deep green, cream paper, serif.
+- The reader's note no longer says "blind" (the reader is at service stations too): "For whoever has this station next", and one has been left "at every Companion station".
+- How each kind of note is *taken* is still the same held E; Joe is thinking about a mechanic per type.

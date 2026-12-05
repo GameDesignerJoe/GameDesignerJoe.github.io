@@ -76,6 +76,12 @@
   #pingtip{display:none;left:0;top:0;will-change:transform;white-space:nowrap;padding:9px 13px 9px 14px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.45);border-radius:2px;color:#f4e2aa;font-size:14px;letter-spacing:.1em;text-transform:none}   /* the trainer beside MUSE-8 until the first ping */
   #pingtip b{display:inline-block;margin:0 4px;padding:1px 8px 2px;border:1px solid #f4e2aa;border-bottom-width:3px;border-radius:3px;font-weight:normal;color:#fff}
   #pingtip::after{content:'';position:absolute;right:-1px;bottom:-9px;border:9px solid transparent;border-top-color:rgba(10,12,16,.84);border-right:0;border-bottom:0}
+  /* a note just taken, shown as the thing it is (notes.js). On a computer it stands to the right so he can keep moving; on an upright phone it sits in the middle. It sizes to its note, scrolls with no bar */
+  #notecard{right:24px;top:72px;width:clamp(300px,31vw,420px);max-height:calc(100vh - 170px);display:none;flex-direction:column;gap:8px;z-index:6}
+  #notecard.on{display:flex} #ncbody{overflow-y:auto;scrollbar-width:none;padding:4px 6px 14px;max-height:calc(100vh - 210px)} #ncbody::-webkit-scrollbar{display:none}
+  #ncfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;letter-spacing:.16em;color:#f4e2aa;padding:0 6px}
+  #ncx{pointer-events:auto;cursor:pointer;text-decoration:none;border:1px solid rgba(244,226,170,.5);background:rgba(10,12,16,.84);padding:8px 12px;min-height:16px} #ncx em{font-style:normal;color:#ffb454}
+  body.tall #notecard{right:auto;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));width:min(92vw,420px);max-height:66vh} body.tall #ncbody{max-height:calc(66vh - 46px)}
   #unlock{left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s;white-space:nowrap;background:rgba(10,12,16,.84);padding:20px 40px 18px}   /* a station unlocked: the middle of the screen, in big letters */
   #unlock.on{opacity:1} #unlock b{display:block;font-weight:normal;font-size:clamp(34px,6vw,68px);letter-spacing:.12em;color:#f4e2aa;text-shadow:0 2px 14px rgba(0,0,0,.75)} #unlock span{display:block;margin-top:8px;font-size:clamp(14px,1.7vw,20px);letter-spacing:.06em;text-transform:none;font-style:italic} #unlock i{display:block;margin-top:12px;font-style:normal;font-size:11px;opacity:.85} body.tall #unlock{white-space:normal;width:82vw;padding:16px 14px}
   #pingbar i{display:block;width:240px;height:4.5px;background:rgba(241,234,216,.22);margin:0 auto 6px}   /* grey: the empty bar, always the same */
@@ -183,6 +189,8 @@
   #tposters figure{margin:0;text-align:center} #tposters figcaption{margin-top:7px;font-size:9px;text-transform:uppercase;opacity:.75;white-space:nowrap} #tposters.big figcaption{display:none}
   #tjunk{display:flex;gap:26px;align-items:flex-start;width:min(92vw,1040px)} #jlist div{padding:5px 2px;white-space:nowrap;text-transform:uppercase;font-size:10px} #jlist div.now{color:#ffb454}
   #jread{font:13px/1.5 Georgia,'Times New Roman',serif;letter-spacing:.01em;text-transform:none;height:min(64vh,430px);flex:1;min-width:0;column-width:200px;column-gap:26px;column-fill:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;text-shadow:none}
+  #jread.art{columns:auto;column-width:auto;column-count:1;overflow-y:auto;overflow-x:hidden;display:flex;justify-content:center;align-items:flex-start;padding:6px 10px 18px} #jread.art .nart{width:min(100%,440px);flex:none} #jread small.ntype{display:block;font:9px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:0 0 8px}
+  #jread .nart p{margin:0 0 .75em;break-inside:auto} #jread .nart p:last-child{margin-bottom:0} #jread .n-printout .sheet p{margin:0 0 21px} #jread .n-journal p{margin:0 0 26px}   /* the note keeps its own spacing (the printout's lines sit on its green bars) */
   #jread::-webkit-scrollbar{display:none} #jread p{margin:0 0 .7em;white-space:pre-line;break-inside:avoid} #jread h3{font:600 15px/1.25 Georgia,serif;margin:0 0 .5em} #jread small{display:block;font:9px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:.6em}
   body.over #pip,body.cine #pip{display:none!important}
   #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.66);text-transform:uppercase;letter-spacing:.22em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -241,6 +249,7 @@
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
 <div class="hud" id="prompt"><canvas id="ring" width="112" height="112" style="width:56px;height:56px"></canvas><span id="ptxt"></span></div>
 <div class="hud" id="toast"></div>
+<div class="hud" id="notecard"><div id="ncbody"></div><div id="ncfoot"><span id="nchint"></span><u id="ncx">close</u></div></div>
 <div class="hud" id="unlock"><b id="unlf"></b><span id="unlt"></span><i id="unls"></i></div>
 <div class="hud" id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
@@ -370,7 +379,9 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';   // the clubs' and stations' painted signs, with their neon
+import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';
+import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
+{ const st = document.createElement('style'); st.textContent = NOTE_CSS; document.head.appendChild(st); }   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
 // Loaded before the map is built so it can be merged in like the other ruins; if it fails, the old block statue stands in.
@@ -388,7 +399,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.142.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.143.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1912,8 +1923,8 @@ function makeBlinker(k = 1) { const g = new THREE.Group(), gun = propMat({ col: 
 const BLINK = makeBlinker(1); { const n = new THREE.Vector3(-.52, .72, .46).normalize(); BLINK.g.position.copy(n).multiplyScalar(.485); BLINK.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); }
 BLINK.g.visible = false; drone.add(BLINK.g); BLINK.ph = 0;
 const KITS = [];   // a reader and its note in each blind, until one is taken
-const RFID_NOTE = { id: 'rfid', kind: 'Note in a case, in the blind · for Companions', t: 'Sticker survey: closed',
-  b: 'STICKER SURVEY · CLOSED\nFor whoever has this blind next.\n\nThe sticker hunt is cancelled. Seventy stickers were put out, so that residents would have a reason to go looking together. Four went looking. They went looking alone.\n\nWe could not find the rest either. Too many of us put them out, in too many places, and none of us wrote it down.\n\nSo every sticker now carries an RFID tag. The reader is in this case. It blinks slowly when the nearest sticker is far away, and faster the closer you get. It reads the whole reserve.\n\nIt does not say which way. You walk about and watch it. We had hoped that would be the fun part.\n\nPlease keep it. We have made one for every blind, so that nobody need share. (We did not think that through.)' };
+const RFID_NOTE = { id: 'rfid', kind: 'Note in a case · for Companions', t: 'Sticker survey: closed',
+  b: 'STICKER SURVEY · CLOSED\nFor whoever has this station next.\n\nThe sticker hunt is cancelled. Seventy stickers were put out, so that residents would have a reason to go looking together. Four went looking. They went looking alone.\n\nWe could not find the rest either. Too many of us put them out, in too many places, and none of us wrote it down.\n\nSo every sticker now carries an RFID tag. The reader is in this case. It blinks slowly when the nearest sticker is far away, and faster the closer you get. It reads the whole reserve.\n\nIt does not say which way. You walk about and watch it. We had hoped that would be the fun part.\n\nPlease keep it. We have left one at every Companion station, so that nobody need share. (We did not think that through.)' };
 function addRfidNote() { if (!JUNK.some(j => j.id === 'rfid')) JUNK.push({ ...RFID_NOTE }); }
 if (Q.has('blinker')) SAVE.blinker = true;   // ?blinker: start with the reader on, for testing
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
@@ -2606,7 +2617,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
   if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR')) { pinZoom(false); return; }
   keys[e.code] = true;
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
-  if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
+  if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
     else if ($('lookpanel').style.display === 'flex' && !S.paused) lookPanel(false);
@@ -2846,8 +2857,7 @@ function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note
     if (!got.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing. Good.'; L.appendChild(d); return; }
     if (!got.includes(junkOpen)) junkOpen = got[got.length - 1];
     for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; hold(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
-    const sm = document.createElement('small'); sm.textContent = junkOpen.kind; R.appendChild(sm); const h = document.createElement('h3'); h.textContent = junkOpen.t; R.appendChild(h);
-    for (const para of junkOpen.b.split('\n\n')) { const p2 = document.createElement('p'); p2.textContent = para; R.appendChild(p2); } R.scrollLeft = 0; return; }
+    R.className = 'art'; R.appendChild(noteArt(junkOpen)); R.scrollTop = 0; return; }   /* the note as the thing it is (notes.js), the same as when it was taken */
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
     SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); hold(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
@@ -2890,6 +2900,13 @@ hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none';
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // the note button (and M) goes straight to the media page, and closing it goes straight back to the game
 // Just picked up a poster or a note: for a few seconds the ping button becomes Read, and a short press-and-hold opens the media page at that very thing.
+/* ---------- the note card: a note just taken, drawn as what it is ---------- */
+const NC = { open: false, x: 0, z: 0 };
+function showNote(j) { if (!j) return; $('ncbody').replaceChildren(noteArt(j)); $('ncbody').scrollTop = 0; NC.open = true; NC.x = S.pos.x; NC.z = S.pos.z; NC.t = S.time; $('notecard').classList.add('on'); ncHint(); }
+function closeNote() { if (!NC.open) return; NC.open = false; $('notecard').classList.remove('on'); }
+function ncHint() { const b = $('ncbody'), more = b.scrollHeight > b.clientHeight + 4; $('nchint').textContent = more ? (TOUCH ? 'drag to read on' : 'wheel to read on') : ''; $('ncx').innerHTML = TOUCH ? 'close' : '<em>[R]</em> close'; }
+hold($('ncx'), closeNote);
+{ const b = $('ncbody'); for (const ev of ['touchstart', 'touchmove', 'pointerdown']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); b.style.pointerEvents = 'auto'; b.style.touchAction = 'pan-y'; }   // on a phone a finger scrolls the note, not the camera
 const offerOn = () => !!S.offer && S.time < S.offer.until && !S.fly && !S.cine && !S.over;
 function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null; S.readHold = 0;
   if (o.kind === 'lift') { o.D.dir = o.D.t === 0 ? 1 : -1; beep(660, .05, .15); return; }
@@ -2958,7 +2975,7 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
-function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on;   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
+function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain');
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     /* the song plays on through the pause menu and the Media window (4 Dec): it only stops when the page itself is hidden, below */ if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el && !A.vidHeld && A.el.paused && !document.hidden) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
@@ -3214,7 +3231,7 @@ hold($('dnote'), () => { const n = NOTES.find(n => !n.done); if (n) { const d = 
 hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; if (HOUSE) goTo(HOUSE.x + Math.sin(HOUSE.rot) * 13, HOUSE.z + Math.cos(HOUSE.rot) * 13, HOUSE.x, HOUSE.z); });
 { const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
   $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), toEditor); hold($('dedkey'), () => { OPT.ed = !OPT.ed; persist(); refreshMenu(); }); hold($('medit'), toEditor); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; }   /* which map: the saved file, or built again from the rules. And the way into the editor */
-gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
+gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); if (NC.open) { const b = $('ncbody'); if (b.scrollHeight > b.clientHeight + 4) { b.scrollTop += e.deltaY; return; } }   /* a long note open: the wheel reads on instead of zooming */ S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
@@ -3646,7 +3663,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   let atStick = null; if (live && !inRange && !atWall && !atNote && !atKit && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && !k.road && d < bd) { bd = d; atStick = k; } } }
   /* the sticker reader: its kits come out once he has found a few stickers the hard way */
   if (atKit && S.scan >= 1) { S.scan = 0; atKit = null; SAVE.blinker = true; addRfidNote(); if (!SAVE.junk.includes('rfid')) SAVE.junk.push('rfid'); persist(); renderMedia(); for (const K of KITS) K.g.visible = false;
-    S.offer = { kind: 'junk', key: 'rfid', until: S.time + CONFIG.readOffer }; toast('Sticker reader', 'it blinks faster the nearer a sticker is · its note is filed under junk', 7000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
+    showNote(JUNK.find(j => j.id === 'rfid')); toast('Sticker reader', 'it blinks faster the nearer a sticker is · its note is filed under junk', 7000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say('This will help me find more stickers? Awesome. Just follow the blinking lights.', 5, 1.5); }
   { const on = !!SAVE.blinker && !S.over; BLINK.g.visible = on; if (on) { let d = 1e9; for (const k of STICKS) if (!k.done) d = Math.min(d, Math.hypot(k.x - S.pos.x, k.z - S.pos.z));   /* the nearest sticker still out there, anywhere on the map */
       const near = clamp(1 - Math.log(Math.max(d, 8) / 8) / Math.log(900 / 8), 0, 1), period = 2.2 * Math.pow(.045, near); BLINK.ph = (BLINK.ph + dt / period) % 1;
@@ -3665,7 +3682,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
   if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => j.id === NOTE_PLAN.get(n.k) && !SAVE.junk.includes(j.id)) || JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
-    S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
+    showNote(doc);   // the note itself, drawn as what it is, beside the play; R puts it away
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
   if ((inRange || atTablet || atWall || atNote || atStick || atMast || atKit) && wants && !mg) { S.scan += dt / (atMast || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
@@ -3711,6 +3728,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   pinMe();
   let onDeck = false; for (const D of DECKS) { if (D.dir) { D.t = clamp(D.t + D.dir * dt / CONFIG.liftSecs, 0, 1); D.pad.position.y = lerp(.12, 2.98, D.t); if (D.t === 0 || D.t === 1) { D.dir = 0; beep(D.t ? 880 : 440, .05, .2); } } if (D.onDeck(S.pos.x, S.pos.z) && S.pos.y > D.y1 - 1.5) onDeck = true; }
   trance(onDeck);
+  if (NC.open && (S.cine || S.over || Math.hypot(S.pos.x - NC.x, S.pos.z - NC.z) > 90)) closeNote();   // walked off and left it: it folds itself away
   const liftD = DECKS.find(D => !D.dir && D.onLift(S.pos.x, S.pos.z)); if (liftD && (!S.offer || S.offer.kind === 'sign' || S.offer.kind === 'lift' || S.time >= S.offer.until)) S.offer = { kind: 'lift', D: liftD, until: S.time + .5, word: liftD.t === 0 ? 'lift' : S.pos.y > liftD.y1 - 1.7 ? 'down' : 'call the lift' };
   else if (S.offer && S.offer.kind === 'lift') S.offer = null;
   if (!liftD && (!S.offer || S.offer.kind === 'sign' || S.time >= S.offer.until)) { let br = null, bd = CONFIG.signRead; if ($('pinbig').style.display !== 'flex') for (const r of READS) { const d = Math.hypot(r.x - S.pos.x, r.z - S.pos.z); if (d < bd) { bd = d; br = r; } }   /* standing by a signpost or a board: the ping button offers to read it */
@@ -4700,7 +4718,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { KITS, BLINK, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
