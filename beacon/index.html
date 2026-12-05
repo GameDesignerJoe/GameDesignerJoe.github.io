@@ -383,6 +383,7 @@
   #lookpanel .lreset{flex:0 0 auto;cursor:pointer;text-decoration:none;opacity:.45;font-size:11px;line-height:1}
   #lookpanel .lreset:hover{opacity:1}
   #lookpanel .lout{font:9px/1.6 ui-monospace,monospace;opacity:.75;word-break:break-all;user-select:all}
+  #lookpanel #perfhud{display:flex;flex-direction:column;gap:5px} #lookpanel #perfgraph{width:100%;height:42px;display:block;border-bottom:1px solid rgba(244,226,170,.25)} #lookpanel #perftxt{user-select:text;word-break:normal;white-space:pre-line}
   #lookpanel .lbtns{display:flex;gap:8px}
   #lookpanel .lbtns u{flex:1;cursor:pointer;text-decoration:none;text-align:center;padding:6px 0;border-radius:999px;border:1px solid rgba(244,226,170,.4)}
   #lookpanel .lbtns u.gold{background:#f4e2aa;color:#1c1812;border-color:#f4e2aa;font-weight:600}
@@ -390,6 +391,7 @@
 <div id="looktip"></div>
 <div id="lookpanel">
   <b>LOOK TUNING</b>
+  <div id="perfhud" hidden><canvas id="perfgraph" width="520" height="84"></canvas><div class="lout" id="perftxt"></div></div>
   <div id="lookrows"></div>
   <div class="lout" id="lookout"></div>
   <div class="lbtns"><u class="gold" id="lookcopy">copy settings</u><u id="lookreset">reset all</u><u id="lookclose">close</u></div>
@@ -410,7 +412,7 @@
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
-    <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u></div>
+    <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u><u id="dperf">performance</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u><u id="dspot">weigh this spot</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -451,7 +453,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.151.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.152.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1091,9 +1093,20 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
 /* =====================================================================
    RENDERER + SHARED ATMOSPHERE
    ===================================================================== */
-const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
+/* ---------- performance settings (Debug > Tuning > performance) ----------
+   Everything that trades picture for frames, in one object, so it can be tuned live on the machine that is slow and the result pasted back.
+   Unlike the look and movement tuners these are KEPT on this device (localStorage 'beacon.perf'): one of them (canvasAA) only takes effect on a reload,
+   and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
+const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
+  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1 };
+const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
+const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
+for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
+const PERF_AA = !!PERF.canvasAA;   // what this page load actually got: the canvas's own smoothing is fixed when the canvas is made
+function perfSave() { try { const d = {}; for (const n in PERF0) if (PERF[n] !== PERF0[n]) d[n] = PERF[n]; if (Object.keys(d).length) localStorage.setItem('beacon.perf', JSON.stringify(d)); else localStorage.removeItem('beacon.perf'); } catch (e) {} }
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: PERF_AA, powerPreference: 'high-performance' });
 renderer.info.autoReset = false;   // drawScene resets the counters itself, so triangles/draws cover the whole frame - with the finishing pass on, auto-reset left them reading that one fullscreen quad (the survey's '0.00M triangles, 1 draws')
-const BASE_PR = Math.min(devicePixelRatio, TOUCH ? 1.5 : 2); renderer.setPixelRatio(BASE_PR);
+const basePR = () => Math.min(devicePixelRatio, PERF.cap); renderer.setPixelRatio(basePR());   // the most pixels the game will ever draw per screen point (the Pixel cap slider)
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
 // Size the picture to the box the canvas actually occupies on screen, and re-check every frame.
@@ -1739,7 +1752,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
 /* ---------- grass + flowers: one patch that follows the camera ---------- */
 const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGN: { value: CONFIG.grassPatch * LOOK.bladeReach }, uGk: { value: LOOK.bladeReach }, uBlend: { value: LOOK.bladeBlend }, uBCon: { value: LOOK.bladeCon }, uMatch: { value: LOOK.grassMatch }, uBH: { value: CONFIG.bladeH }, uBW: { value: CONFIG.bladeW } };
 // the far layer shares everything but its own centre and sizes. uNearC is the fine layer's centre, so the two can hand over to each other
-const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, LOOK.bladeReach)) }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, LOOK.bladeReach)) } };   // a short reach also shrinks the far blades themselves, so the midground never turns into a wall of fat grass
+const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uGk: { value: LOOK.bladeReach * PERF.farReach }, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach * PERF.farReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, LOOK.bladeReach)) }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, LOOK.bladeReach)) } };   // a short reach also shrinks the far blades themselves, so the midground never turns into a wall of fat grass
 function grassLayer(count, flower, far) {
   const g = new THREE.InstancedBufferGeometry(), w = 1;
   if (!flower) { g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .75, .5, 0, w * .75, .5, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]); }
@@ -3275,6 +3288,23 @@ const LOOK_TIPS = {
   'Tumble slope': 'How steep a way down has to be before he rolls. Lower makes him tumble on gentler slopes.',
   'Tumble spin': 'How fast he goes head over heels. 6.3 is one full turn a second.',
   'Wee gap': 'Seconds before he will shout "Wee!" again.',
+  'Sharpness': 'How many of the screen\'s pixels the world is drawn with. 1 is every pixel; .7 is half of them, stretched to fit. The biggest single lever on a machine that is slow at painting pixels (the survey\'s HALF THE PIXELS row). With Auto sharpness on, this is the most it will ever use.',
+  'Pixel cap': 'The most pixels drawn for each point of the screen. A sharp laptop or phone screen has 2 or 3 real pixels per point; drawing all of them costs 4 to 9 times a plain screen. Ships at 2 (1.5 on a phone). Above what this screen has, it does nothing.',
+  'Edge smoothing': 'How many samples each pixel takes along edges, so they are not jagged: 0, 2 or 4. Grass makes nearly every pixel an edge, so this can be dear on a laptop. Try 2, or 0 with a high Sharpness on a sharp screen. For a true cost, set Canvas smoothing to 0 and reload.',
+  'Sharpen': 'Puts crisp edges back after the picture has been drawn smaller and stretched. The pairing to try: Sharpness .75, Sharpen .5, and compare it with Sharpness 1.',
+  'Canvas smoothing': 'The edge smoothing the browser builds into the screen itself: always 4 samples, cannot be changed while playing. Set to 0 and RELOAD the page to hand the job to Edge smoothing above instead. The setting is kept on this device.',
+  'Auto sharpness': 'The same switch as Settings, Auto quality. On: when frames drop under the target the game gives up sharpness, then grass, a notch at a time. Off (0): everything holds exactly where the sliders are, which is what you want while comparing.',
+  'Target fps': 'The frame rate Auto sharpness defends. It steps down below about 92% of this. At 60 on a 60-a-second screen any small dip counts; 55 gives it some slack.',
+  'Lowest sharpness': 'The floor Auto sharpness may never go under. Raise it to stop the picture ever getting blurry and let frames drop instead.',
+  'Fine grass amount': 'The share of the near blades drawn (the 84 m around him). The dearest thing on a phone. 0 is none.',
+  'Far grass amount': 'The share of the wide, far blades drawn. The dearest thing on the laptop in the 5 Dec survey. 0 is none, which shows what the painted ground looks like by itself.',
+  'Far grass reach': 'How far out the far grass goes, with the same blades per square metre. Under 1 the painted ground takes over sooner. Costs fall with the square of this.',
+  'Far blade width': 'How fat each far blade is. Fatter covers the field with fewer blades but paints more pixels twice; thinner with more Far grass amount is the other way round.',
+  'Full tree distance': 'Metres out to which trees are the full models. Beyond it, the simple ones (about a quarter of the triangles).',
+  'Tree card distance': 'Metres beyond which a tree is two flat crossed cards. Bring it in to save triangles on a phone.',
+  'Draw distance': 'Forests and rocks further than this are not drawn at all. The haze already hides most of what it removes.',
+  'Rock distance': 'Boulders further than this are not drawn.',
+  'Motes': 'The share of the drifting pollen specks drawn. 0 is none.',
 };
 const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; rows are [name, min, max, step, get, set] (+ [6], the reset value, captured below)
   ['LIGHT & SHADOW'],
@@ -3317,8 +3347,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Poster band', 0, 1, .02, () => LOOK.band, v => { LOOK.band = v; U.uBand.value = v; }],
   ['Haze over peaks', 0, 1, .02, () => LOOK.hazeTop, v => { LOOK.hazeTop = v; U.uHazeTop.value = v; }],
   ['GRASS & GROUND'],
-  ['Blade reach', .3, 2.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassU.uGk.value = v; grassFarU.uG.value = CONFIG.grassFarPatch * v;
-    grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassCounts(); }],
+  ['Blade reach', .3, 2.5, .02, () => LOOK.bladeReach, v => { LOOK.bladeReach = v; grassReach(); }],
   ['Blade density', .3, 6, .05, () => LOOK.bladeDensity, v => { LOOK.bladeDensity = v; grassCounts(); }],
   ['Blade blend', 0, 1, .02, () => LOOK.bladeBlend, v => { LOOK.bladeBlend = v; grassU.uBlend.value = v; }],
   ['Blade contrast', 0, 1, .02, () => LOOK.bladeCon, v => { LOOK.bladeCon = v; grassU.uBCon.value = v; }],
@@ -3358,42 +3387,98 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Tumble slope', .1, 1.5, .02, () => CONFIG.tumbleSlope, v => { CONFIG.tumbleSlope = v; }],
   ['Tumble spin', 0, 16, .1, () => CONFIG.tumbleSpin, v => { CONFIG.tumbleSpin = v; }],
   ['Wee gap', 0, 30, .5, () => CONFIG.weeGap, v => { CONFIG.weeGap = v; }],
+  ['PIXELS', 'perf'],
+  ['Sharpness', .4, 1, .01, () => PERF.scale, v => perfSet('scale', v), PERF0.scale],
+  ['Pixel cap', 1, 3, .25, () => PERF.cap, v => perfSet('cap', v), PERF0.cap],
+  ['Edge smoothing', 0, 4, 2, () => PERF.msaa, v => perfSet('msaa', v), PERF0.msaa],
+  ['Sharpen', 0, 1, .02, () => PERF.sharpen, v => perfSet('sharpen', v), PERF0.sharpen],
+  ['Canvas smoothing', 0, 1, 1, () => PERF.canvasAA, v => perfSet('canvasAA', v), PERF0.canvasAA],
+  ['AUTO', 'perf'],
+  ['Auto sharpness', 0, 1, 1, () => +OPT.auto, v => { OPT.auto = v > .5; persist(); Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); }, 1],
+  ['Target fps', 30, 120, 1, () => PERF.targetFps, v => perfSet('targetFps', v), PERF0.targetFps],
+  ['Lowest sharpness', .4, 1, .01, () => PERF.minScale, v => perfSet('minScale', v), PERF0.minScale],
+  ['GRASS', 'perf'],
+  ['Fine grass amount', 0, 2, .02, () => PERF.fine, v => perfSet('fine', v), PERF0.fine],
+  ['Far grass amount', 0, 2, .02, () => PERF.far, v => perfSet('far', v), PERF0.far],
+  ['Far grass reach', .2, 1.5, .02, () => PERF.farReach, v => perfSet('farReach', v), PERF0.farReach],
+  ['Far blade width', 1, 8, .1, () => PERF.farWide, v => perfSet('farWide', v), PERF0.farWide],
+  ['TREES & ROCKS', 'perf'],
+  ['Full tree distance', 40, 800, 10, () => PERF.treeLod, v => perfSet('treeLod', v), PERF0.treeLod],
+  ['Tree card distance', 100, 1500, 10, () => PERF.treeFar, v => perfSet('treeFar', v), PERF0.treeFar],
+  ['Draw distance', 300, 2500, 25, () => PERF.drawDist, v => perfSet('drawDist', v), PERF0.drawDist],
+  ['Rock distance', 100, 1500, 25, () => PERF.rockDist, v => perfSet('rockDist', v), PERF0.rockDist],
+  ['AIR', 'perf'],
+  ['Motes', 0, 1, .02, () => PERF.motes, v => perfSet('motes', v), PERF0.motes],
 ];
 let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture) and 'move' (how MUSE-8 handles). Each shows only its own sections and writes its own read-out
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
   $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`;
+  if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
   if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
-{ let sec = null, mv = false; for (const def of LOOK_SLIDERS) {
-  if (def.length <= 2) { mv = def[1] === 'move'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
+{ let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
+  if (def.length <= 2) { mv = def[1] || 'look'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
     h.addEventListener('click', () => { box.style.display = box.style.display === 'none' ? '' : 'none'; h.classList.toggle('shut'); });
-    h.dataset.mode = box.dataset.mode = mv ? 'move' : 'look'; $('lookrows').append(h, box); continue; }
-  def.move = mv;
-  def[6] = +def[4]();   // what tuning.js shipped with: what this row's reset returns to
+    h.dataset.mode = box.dataset.mode = mv; $('lookrows').append(h, box); continue; }
+  def.move = mv === 'move'; def.mode = mv;
+  const cur = +def[4](); if (def[6] === undefined) def[6] = cur;   // a performance row brings its own shipped value: what it reads now may be something kept on this device
+  //   // what tuning.js shipped with: what this row's reset returns to
   const row = document.createElement('div'); row.className = 'lrow'; row._def = def; row.dataset.tip = LOOK_TIPS[def[0]] || '';
-  row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[6]}"><input class="lnum" type="text" inputmode="decimal" value="${def[6].toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off (no effect) and on again; its setting is kept"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = def[6];
+  row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${cur}"><input class="lnum" type="text" inputmode="decimal" value="${cur.toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off (no effect) and on again; its setting is kept"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = cur;
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
+function perfSet(k, v) { PERF[k] = v; if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
+const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
+const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw, ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px`; };
+/* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
+   'costs N ms to draw' is the survey's own trick, twice a second: draw the whole picture two more times, make the graphics card finish, and time it.
+   The screen holds every frame to its own beat, so the frame rate alone can never show how much room is left. */
+const PH = { ms: new Float32Array(120), i: 0, last: 0, t: 0, skip: 0, draw: 0, tri: 0, calls: 0, px: 0, fps: 0 };
+function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display !== 'flex' || SV.on) { PH.last = 0; return; }
+  if (PH.last && !PH.skip) PH.ms[PH.i++ % 120] = now - PH.last; PH.last = now; PH.skip = 0;
+  if (now - PH.t < 500) return; PH.t = now; PH.fps = FPS.v;
+  PH.tri = renderer.info.render.triangles; PH.calls = renderer.info.render.calls;
+  const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); const t0 = performance.now(); drawScene(); drawScene(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);
+  const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 1;   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
+  const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = QUAL.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
+  let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
+  $('perftxt').textContent = `${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\nthis view costs ${PH.draw.toFixed(1)} ms to draw: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '');
+  const cv = $('perfgraph'), x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
+  for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
+  const by = H - budget / top * H; x.fillStyle = '#f4e2aa'; x.fillRect(0, by, W, 1); x.font = '16px ui-monospace,monospace'; x.fillText(`${budget.toFixed(1)} ms = ${Math.round(CONFIG.targetFps)} a second`, 4, by - 4);
+  lookOut(); }
 /* ---------- the finishing pass ----------
    What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
    and it sits on paper. When any of the three Finish sliders is above zero the picture is drawn to a texture first and this one extra full-screen step puts those in.
    With all three at zero (how the game ships) the step is skipped entirely and the game draws straight to the screen as before. */
-const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 } } };
+const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
 FIN.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
     void main(){ vec3 c=texture2D(tD,vUv).rgb;
+      if(uSharp>0.){   // sharpen (performance tuner): the picture was drawn smaller than the screen and stretched; this puts the crispness of its edges back. Contrast-adaptive (the idea behind AMD's RCAS): strong where an edge is soft, backing off where it is already hard, so flat colour stays flat and nothing rings
+        vec3 n=texture2D(tD,vUv+vec2(0.,uPx.y)).rgb, s=texture2D(tD,vUv-vec2(0.,uPx.y)).rgb, e=texture2D(tD,vUv+vec2(uPx.x,0.)).rgb, w=texture2D(tD,vUv-vec2(uPx.x,0.)).rgb;
+        vec3 mn=min(min(n,s),min(e,w)), mx=max(max(n,s),max(e,w));
+        vec3 l3=max(-mn/(4.*mx+1e-4),(1.-mx)/(4.*mn-4.-1e-4)); float lobe=max(-.1875,min(max(l3.r,max(l3.g,l3.b)),0.))*uSharp;
+        c=clamp((lobe*(n+s+e+w)+c)/(4.*lobe+1.),0.,1.); }
       vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
       c=mix(c,b,uSoft*.75);                                    // soften: every edge gives a little to its neighbours
       c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
       gl_FragColor=vec4(c,1.); }` })));
+/* The picture reaches the screen one of two ways. DIRECT (how the game ships): straight onto the canvas, which smooths edges itself and is shrunk to lose sharpness.
+   BUFFERED: the canvas stays at full size and the world is drawn into a buffer of its own at Sharpness x that size, with as much edge smoothing as the tuner asks for,
+   then one full-screen step stretches it up, sharpens it, and does the Finish sliders. Buffered is used whenever something only it can do is asked for. */
+const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0;
 function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
-  const on = LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0; if (!on) return renderer.render(scene, camera);
-  const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); if (!FIN.rt || FIN.rt.width !== sz.x || FIN.rt.height !== sz.y) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { samples: 4, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
-  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / sz.x, 1 / sz.y); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap;
+  const buf = perfBuffered(), res = QUAL.res || 1, pr = basePR() * (buf ? 1 : res);
+  if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
+  if (!buf) return renderer.render(scene, camera);
+  const sz = renderer.getDrawingBufferSize(FIN.v), w = Math.max(1, Math.round(sz.x * res)), h = Math.max(1, Math.round(sz.y * res)), ns = Math.round(PERF.msaa);
+  if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(w, h, { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
+  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
   renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam); }
 const LOOK_ONE = ['Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
-const lookNone = d => d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
+const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
 $('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });
 $('lookrows').addEventListener('change', e => { const row = e.target.closest('.lrow'); if (!row || !e.target.classList.contains('lnum')) return; const v = parseFloat(e.target.value); lookSet(row, isFinite(v) ? v : row._v); lookOut(); });   /* a typed number is taken as typed, even past the ends of the slider */
@@ -3406,16 +3491,17 @@ $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.le
     else { tip.style.right = '302px'; tip.style.width = '230px'; tip.style.top = clamp(row.getBoundingClientRect().top - 8, 6, innerHeight - tip.offsetHeight - 6) + 'px'; } };
   $('lookrows').addEventListener('mouseover', e => show(e.target.closest('.lrow'))); $('lookpanel').addEventListener('mouseleave', () => show(null)); $('lookrows').addEventListener('scroll', () => show(null));
   $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
-$('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (!!row._def.move !== (LOOKMODE === 'move')) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
-function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : 'LOOK TUNING'; for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
+$('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
+function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
-$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move'));
+$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
 $('lookcopy').addEventListener('click', () => { const t = $('lookout').textContent;
   const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
-if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);   // ?lookui opens the panel straight away (testing)
+if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);
+if (Q.has('perfui')) setTimeout(() => { if (S.started) lookPanel(true, 'perf'); }, 1600);   // ?perfui opens the performance tuner straight away   // ?lookui opens the panel straight away (testing)
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
 function menuBack() { if ($('mmain').classList.contains('on')) pause(false); else { page('mmain'); refreshMenu(); } }   // one level up: a submenu goes back to the main page, the main page resumes
 { let armed = 0, downIn = false; for (const t of ['mousedown', 'touchstart']) $('menu').addEventListener(t, e => { downIn = !!e.target.closest('.mcol,.mb,u'); }, true);   /* the same guard as the media window below: a press that began on a button or the panel is never a tap on the backdrop */
@@ -4331,21 +4417,26 @@ const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, 
 const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, offT: 0, t0: 0 };
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null, coolH: 0 };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, free of the screen's 60-a-second cap
 try { const kept = JSON.parse(localStorage.getItem('beacon.survey') || 'null'); if (kept && kept.sys) SV.res = kept; } catch (e) {}   // the last survey survives a refresh
-function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? 'sharpness 100%, auto off' : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round(CONFIG.quality[QUAL.lvl][0] * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
-function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : q[0], g = q[1];
-  const pr = BASE_PR * res; if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
-  QUAL.g = g; for (const k in LAYERS) LAYERS[k].visible = SHOWN[k];
+function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? `sharpness ${Math.round(PERF.scale * 100)}%, auto off` : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round((QUAL.res || 1) * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
+function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : Math.max(Math.min(PERF.minScale, PERF.scale), PERF.scale * q[0]), g = q[1];   // the tuner's Sharpness is the ceiling, auto steps down from it, Lowest sharpness is the floor
+  QUAL.res = res;   // drawScene turns this into pixels (it also knows whether the picture goes through the buffer)
+  QUAL.g = g;
   grassCounts(); }
 // one place decides how many blades draw and how wide they are: quality (fewer blades, each a little wider, so the
 // field looks as full) × the Blade density slider × reach² — growing the patch keeps the blades per square metre,
 // instead of spreading the same blades thinner, up to the 6× buffer headroom allocated above.
 const REACH0 = 1;   // density is ABSOLUTE: 1 = the stock blade budget at patch size 1, whatever tuning ships. (It used to anchor to the tuning file's reach, which silently rescaled every copied recipe when the default moved)
 function grassCounts() { const g = QUAL.g ?? 1, k2 = LOOK.bladeDensity * Math.pow(LOOK.bladeReach / REACH0, 2);
-  for (const k in LAYERS) { const m = LAYERS[k], gq = k === 'flowers' ? 1 : g;
-    m.geometry.instanceCount = Math.max(1, Math.min(m.geometry.userData.alloc, Math.round(m.userData.count * gq * k2))); }
+  for (const k in LAYERS) { const m = LAYERS[k], gq = k === 'flowers' ? 1 : g, pk = k === 'fine' ? PERF.fine : k === 'far' ? PERF.far * PERF.farReach * PERF.farReach : 1;   // the performance tuner's own amounts; a far layer that reaches less far keeps its blades per square metre
+    m.visible = SHOWN[k] && pk > 0;
+    m.geometry.instanceCount = Math.max(1, Math.min(m.geometry.userData.alloc, Math.round(m.userData.count * gq * k2 * pk))); }
   grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g);
   grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g) * Math.max(.7, Math.min(1, LOOK.bladeReach)); }
-grassCounts();   // apply tuning.js's density and reach from the first frame (nothing else calls this until quality changes or a slider moves)
+// one place sets how far out both grass layers go: the Look tuner's Blade reach moves both, the performance tuner's Far grass reach only the far one
+function grassReach() { const v = LOOK.bladeReach, fv = v * PERF.farReach; grassU.uG.value = grassU.uGN.value = CONFIG.grassPatch * v; grassU.uGk.value = v; grassFarU.uGk.value = fv; grassFarU.uG.value = CONFIG.grassFarPatch * fv;
+  grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassCounts(); }
+function perfMotes() { if (MOTES) MOTES.geometry.setDrawRange(0, Math.round(MOTES.geometry.attributes.position.count * PERF.motes)); }
+applyQuality(); perfMotes();   // apply tuning.js's density and reach, and anything kept by the performance tuner, from the first frame
 function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
   if (QUAL.off) { QUAL.offT -= dt; if (QUAL.offT > 0) return; QUAL.off = false; QUAL.fps0 = 0; }   // giving up is a two-minute nap now, never retirement: the old latch pinned 100% for the whole session with 'auto' still on the readout
@@ -4906,7 +4997,7 @@ function frame(now) {
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
   mgLabel();
-  drawScene(); if (fbWant) fbTake();
+  drawScene(); if (fbWant) fbTake(); perfHud(now);
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
   else if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
     SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   // captured BEFORE the extra draws below pile onto this frame's counters
@@ -4969,7 +5060,7 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   // pin the sky: every survey measures the same world — clear weather, 13:00, clock frozen, ground dry — snapped at once, no blend-in.
   // (one run caught rain mid-survey and read 20% dearer across the board; numbers from different skies can't be compared)
   S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; FRZ = 13; S.hour = 13; S.hourTo = null; U.uWet.value = 0;
-  SHOWN.res = 1; applyQuality();   // and pin sharpness to full: a survey that runs at whatever notch auto happens to hold can't be compared with the last one. keep.shown puts the player's setting back at the end
+  SHOWN.res = PERF.scale; applyQuality();   // and pin sharpness to the performance tuner's own (full, unless it has been moved): a survey that runs at whatever notch auto happens to hold can't be compared with the last one. keep.shown puts the player's setting back at the end
   const run = { ...SHOWN };        // the pinned state the tests return to between weighings
   try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
@@ -4997,18 +5088,18 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   const sys = []; let base = 0, bn = 0;
   if (!SV.stop) { for (const [name, off, on] of tests) { if (SV.stop) break; say(`weighing: ${name}`);
       const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, run); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
-    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = .5; applyQuality(); const a = await avg(); SHOWN.res = run.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
+    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = run.res * .7071; applyQuality(); const a = await avg();   /* .7071 each way IS half the pixels. Until 0.152 this row set .5, a QUARTER of them, so older reports overstate it by half again */ SHOWN.res = run.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
     if (bn) base /= bn; }
   Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
   if (SV.rt) { SV.rt.dispose(); SV.rt = null; }   // and the measuring buffer is handed back
   if (here) { SV.spot = { p: pts[0], yaw: here.yaw, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svSpotShow(); return; }
-  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0 };
+  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0, perf: perfWord() };
   try { localStorage.setItem('beacon.survey', JSON.stringify(SV.res, (k, v) => k === 'p' ? undefined : v)); } catch (e) {}   // kept across refreshes ('p' is a circular backref; LAST RESULT doesn't need it)
   pause(true); svShow('ms'); }
 function svSpotShow() { const T = SV.spot; if (!T) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'This spot, weighed'; const body = $('svbody'); body.innerHTML = '';
   const dn = ['north', 'east', 'south', 'west'], dir = dn[((Math.round(T.yaw / (Math.PI / 2)) % 4) + 4) % 4], p = T.p, fps = ms => Math.round(1000 / ms);
-  const text = [`THIS SPOT \u00b7 Second Spring ${VERSION} \u00b7 ${T.at}`, `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} \u00b7 looking ${dir} \u00b7 ${svNear(p)} \u00b7 100% sharp, clear, 13:00, all pinned`,
+  const text = [`THIS SPOT \u00b7 Second Spring ${VERSION} \u00b7 ${T.at}`, `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} \u00b7 looking ${dir} \u00b7 ${svNear(p)} \u00b7 ${perfWord()}, clear, 13:00, all pinned`,
     `this one view: ${fps(p.draw)} a second (${p.draw.toFixed(1)} ms to draw) \u00b7 ${(p.tri / 1e6).toFixed(2)}M triangles \u00b7 ${p.calls} draws`, '',
     `WHAT COSTS WHAT HERE, out of this view's ${T.base.toFixed(1)} ms (same fresh-baseline weighing, this one view only)`,
     ...T.sys.map(q => Math.abs(q.ms) < .5 ? `    ~0 ms   -  ${q.name} (too small to measure)` : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / T.base * 100)}%  ${q.name}`)].join('\n');
@@ -5021,7 +5112,7 @@ function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 
   const dv = R.views.map(q => q.draw ?? q.ms).sort((a, b) => a - b), pcd = f => dv[Math.min(dv.length - 1, Math.floor(f * dv.length))], worst = R.pts.slice().sort((a, b) => (b.draw ?? b.ms) - (a.draw ?? a.ms)).slice(0, 8), wview = p => p.v.reduce((a, b) => (b.draw ?? b.ms) > (a.draw ?? a.ms) ? b : a);
   const typ = pcd(.5), fps = ms => Math.round(1000 / ms), under = dv.filter(m => m > 16.7).length;
   return [`FRAME SURVEY · Second Spring ${R.ver || VERSION} · ${R.at}`,
-    ...(R.busy ? [`!! THE MACHINE WAS BUSY during part of this run: the same reference view cost ${R.busy.toFixed(1)}x its first measurement at some point. Something else was using the computer or the window was covered, so the oddest rows and worst places below may be its fault, not the game's. Close other work and run again.`] : []), `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · 100% sharp, clear, 13:00, all pinned · ${R.pts.length} places, ${R.views.length} views`, '',
+    ...(R.busy ? [`!! THE MACHINE WAS BUSY during part of this run: the same reference view cost ${R.busy.toFixed(1)}x its first measurement at some point. Something else was using the computer or the window was covered, so the oddest rows and worst places below may be its fault, not the game's. Close other work and run again.`] : []), `${innerWidth}x${innerHeight} ${TOUCH ? 'touch' : 'keyboard'} · ${R.perf || '100% sharp'}, clear, 13:00, all pinned · ${R.pts.length} places, ${R.views.length} views`, '',
     `FRAMES A SECOND this machine can draw (your screen shows at most 60):`,
     `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
     `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
