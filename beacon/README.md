@@ -1647,3 +1647,5 @@ bottom the way a session runs, in four labelled sections:
 - `?blinker` in the address starts with the reader on, for testing.
 
 **0.141.1: the reader rebuilt to Joe's turnaround.** No stalk now: a low gunmetal collar with a lip and six bolts sits almost flush on his shell, with a frosted cream glass dome on top (faint bands, a little cap). Lit, it goes a warm near-white rather than amber. It sits a little further round towards his back, at about half past ten from behind. In the blind's case it stands upright.
+
+**0.142.0: the reader from the start, and at the service side too (Joe, 4 Dec).** `blinkerAfter` is 0: the kits are out from the beginning, with no sticker count to reach. Besides the six blinds there is now a kit at every Companion-only place on the service side, standing on a green service cabinet so he can reach it: by the cooling towers and the smokestack, by the wind turbines, in front of the data hall and lift head, and by the charging kiosks. Ten kits in all (`buildKit()` in the world build); take any one and the other nine are gone. Each sits a few steps from that place's notice post.

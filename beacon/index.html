@@ -388,7 +388,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.141.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.142.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2321,12 +2321,23 @@ const landLights = [], rotors = [];
       const glow = mkSprite(0xb4ffcc, 2.2); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
       const halo = mkSprite(0x8effb0, 4); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);   // a little flashing lamp on the post and nothing more: the 26 m halo and the 44 m ray to the sky are gone (2 Dec)
       NOTES.push({ k, x, z, y: yFix, done: taken, paper, glow, halo }); if (yFix == null) addCol(x, z, .35); };
+  /* ---- the sticker reader's kit: an open green case with the reader standing in it and the Companions' note tucked under. One in each blind, and one at
+     each Companion-only place on the service side (Joe, 4 Dec): there it sits on a service cabinet so he can reach it. Take any one and the rest are gone ---- */
+  const buildKit = (x, y, z, ry, stand) => { const kg = new THREE.Group(); kg.position.set(x, y, z); kg.rotation.y = ry; scene.add(kg); const kb = new GB(), h = stand ? 1.05 : 0;
+    if (stand) { kb.add(box(.95, 1.05, .72), M4(0, .52, 0), flat([.2, .33, .25])); kb.add(box(1.02, .05, .8), M4(0, 1.06, 0), flat([.86, .8, .66])); kb.add(box(.5, .3, .02), M4(0, .62, .37), flat([.86, .8, .66])); kb.add(box(.16, .1, .03), M4(0, .82, .38), flat([.9, .5, .2])); addCol(x, z, .6); }   // a Companions' service cabinet: green, cream top, a cream panel and a little amber tag
+    kb.add(box(.62, .16, .42), M4(0, h + .08, 0), flat([.2, .33, .25])); kb.add(box(.56, .03, .36), M4(0, h + .155, 0), flat([.86, .8, .66])); kb.add(box(.62, .38, .04), M4(0, h + .3, -.22, 1, 1, 1, -.35), flat([.2, .33, .25]));   // the case, its lining, the lid propped open
+    kb.add(box(.3, .008, .22), M4(.12, h + .17, .06, 1, 1, 1, 0, .2), flat([.93, .91, .84]));   // the note
+    const km = new THREE.Mesh(kb.build(), mat); km.frustumCulled = false; kg.add(km);
+    const kr = makeBlinker(1.4); kr.g.position.set(-.1, h + .17, 0); kg.add(kr.g);
+    const beacon = mkSprite(0xffcf70, 2.4); beacon.position.set(0, h + .7, 0); beacon.material.opacity = 0; kg.add(beacon);
+    KITS.push({ g: kg, x, z, y: y + h, r: kr, beacon }); };
   // ---- notice posts: one at each big ruin, with something somebody left pinned to it ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id));
     LANDMARKS.forEach((lm, k) => { const taken = SAVE.here.junk.includes(k) || !any;
       let x, z; if (lm.type === 'bridge') { x = lm.x + lm.ca * (lm.span / 2 + 16); z = lm.z + lm.sa * (lm.span / 2 + 16); }
       else { const d = Math.hypot(START.x - lm.x, START.z - lm.z) || 1, R = Math.max((lm.clear || 30) - 9, 12); x = lm.x + (START.x - lm.x) / d * R; z = lm.z + (START.z - lm.z) / d * R; }
-      notePost(x, z, k, taken); }); }
+      notePost(x, z, k, taken);
+      if (lm.type === 'cooling' || lm.type === 'turbines') { const d = Math.hypot(x - lm.x, z - lm.z) || 1, px = -(z - lm.z) / d, pz = (x - lm.x) / d, kx = x + px * 5, kz = z + pz * 5; buildKit(kx, groundAt(kx, kz), kz, Math.atan2(START.x - kx, START.z - kz), true); } }); }   // the reader's kit, a few steps along from the notice post
   // ---- small places (walk trail, walk stop, data hall, pods, charging kiosks), each with its own notice post ----
   { const any = JUNK.some(j => !SAVE.junk.includes(j.id)), white = [.78, .79, .78], dark = [.16, .17, .19];
     const POD = !Q.has('oldtrees') && TREE_GLB.pod, HIDE = !Q.has('oldtrees') && TREE_GLB.hide, SNACK = !Q.has('oldtrees') && TREE_GLB.snack, YARD = !Q.has('oldtrees') && TREE_GLB.yard, STOP = !Q.has('oldtrees') && TREE_GLB.stop, BSTAND = !Q.has('oldtrees') && TREE_GLB.bandstand, DATA = !Q.has('oldtrees') && TREE_GLB.data, KIOSK = !Q.has('oldtrees') && TREE_GLB.kiosk;   // the Blender resident pod and hide, when they loaded
@@ -2386,14 +2397,7 @@ const landLights = [], rotors = [];
         const pad = new THREE.Mesh(box(1.8, .14, 1.7), propMat({ col: [.72, .74, .76] })); pad.position.set(0, .12, -2.5); g.add(pad); const lamp = mkSprite(0x9fe8ff, .5); lamp.position.set(0, .3, 0); pad.add(lamp);
         const cr = Math.cos(m.rot), sr = Math.sin(m.rot), loc = (x, z) => [((x - m.x) * cr - (z - m.z) * sr) / HS, ((x - m.x) * sr + (z - m.z) * cr) / HS];
         DECKS.push({ x: m.x, z: m.z, y1: m.y + 2.98 * HS, y0: m.y + .2 * HS, t: 0, dir: 0, pad, k: m.k, onDeck: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.62 && Math.abs(lz) < 1.42; }, onLift: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < .95 && lz < -1.42 && lz > -3.4; } });
-        { /* the sticker reader's kit, on the deck at the back: an open case with the reader in it and the note tucked under */ const lx = 1.05, lz = -.85, kx = m.x + (lx * cr + lz * sr) * HS, kz = m.z + (-lx * sr + lz * cr) * HS, ky = m.y + 2.98 * HS + .06;
-          const kg = new THREE.Group(); kg.position.set(kx, ky, kz); kg.rotation.y = m.rot; scene.add(kg); const kb = new GB();
-          kb.add(box(.62, .16, .42), M4(0, .08, 0), flat([.2, .33, .25])); kb.add(box(.56, .03, .36), M4(0, .155, 0), flat([.86, .8, .66])); kb.add(box(.62, .38, .04), M4(0, .3, -.22, 1, 1, 1, -.35), flat([.2, .33, .25]));   // a green case, cream lining, the lid propped open
-          kb.add(box(.3, .008, .22), M4(.12, .17, .06, 1, 1, 1, 0, .2), flat([.93, .91, .84]));   // the note
-          const km = new THREE.Mesh(kb.build(), mat); km.frustumCulled = false; kg.add(km);
-          const kr = makeBlinker(1.4); kr.g.position.set(-.1, .17, 0); kg.add(kr.g);   // the reader, sitting upright in its case
-          const beacon = mkSprite(0xffb030, 2.4); beacon.position.set(0, .7, 0); beacon.material.opacity = 0; kg.add(beacon);
-          KITS.push({ g: kg, x: kx, z: kz, y: ky, r: kr, beacon }); }
+        { const lx = 1.05, lz = -.85; buildKit(m.x + (lx * cr + lz * sr) * HS, m.y + 2.98 * HS + .06, m.z + (-lx * sr + lz * cr) * HS, m.rot, false); }   // the reader's kit, on the deck at the back
 
         for (let k = 0; k < 6; k++) b.add(box(.9, .08, .1), M4(-1.9, .5 + k * .45, .6, 1, 1, 1, 0, 0, 0), flat([.3, .22, .15])); }
       else if (m.type === 'feeder' && SNACK) { glbInto(b, SNACK, M4(0, 0, 0)); cols.push([0, 0, .8], [3, 0, .6]); }   // the Blender snack stop (ASSETS.md #12)
@@ -2405,6 +2409,7 @@ const landLights = [], rotors = [];
       else { for (const x of [-2.4, 0, 2.4]) { b.add(box(.8, 2.4, .8), M4(x, 1, 0), flat(white)); b.add(box(.9, .14, .9), M4(x, 2.3, 0), flat([.2, .42, .5])); b.add(box(.5, .5, .06), M4(x, 1.5, .42), flat(dark)); cols.push([x, 0, .6]); } b.add(box(7.6, .16, 2.6), M4(0, 3.1, 0), flat(dark)); for (const sx of [-1, 1]) b.add(box(.14, 3.4, .14), M4(sx * 3.6, 1.5, -1), flat(dark)); b.add(box(8, .2, 3), M4(0, -.05, 0), flat(C.concrete)); }
       const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; g.add(me); g.updateMatrixWorld(true);
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r * HS); }
+      if (m.type === 'data' || m.type === 'kiosk') { const q = V3(m.type === 'data' ? 4.4 : 5.4, 0, m.type === 'data' ? 6.2 : 2.6).applyMatrix4(g.matrixWorld); buildKit(q.x, groundAt(q.x, q.z), q.z, m.rot, true); }   // the reader's kit, on a service cabinet out front
       if (m.note === false) continue;
       if (m.type === 'hide') { const q = V3(-.2, 0, .2).applyMatrix4(g.matrixWorld); notePost(q.x, q.z, m.k, SAVE.here.junk.includes(m.k) || !any, m.y + 2.98 * HS); continue; }   /* what the keepers wrote is up where the keepers sit */   /* the second ring of pods at each home shares the first one's notice post */
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
