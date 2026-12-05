@@ -1662,3 +1662,5 @@ bottom the way a session runs, in four labelled sections:
 - **Notice** (printed for residents: letters home, office memos, the gate sign, the town notice, Rest Night, the Hello Hour card): Second Spring letterhead in deep green, cream paper, serif.
 - The reader's note no longer says "blind" (the reader is at service stations too): "For whoever has this station next", and one has been left "at every Companion station".
 - How each kind of note is *taken* is still the same held E; Joe is thinking about a mechanic per type.
+
+**0.144.0: the reader's blink, hot and cold in hard bands (Joe, 4 Dec).** The smooth speed-up was too subtle to read. Now the distance to the nearest sticker falls into one of six bands, each with its own colour and its own blink, and nothing blends between them (`blinkBands` in `tuning.js`): blue over 350 m, a blink every 7 seconds; purple to 180 m, every 2.5 s; green to 90 m, every 1.2 s; yellow to 40 m, every 0.6 s; orange to 15 m, four a second; red and steady within 15 m (about fifty feet). Crossing into a new band blinks straight away in the new colour.

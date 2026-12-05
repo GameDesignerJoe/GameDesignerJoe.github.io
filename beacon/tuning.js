@@ -178,6 +178,13 @@ export default {
   areaDist: { songs: 160, posters: 90, videos: 110, junk: 70, nests: 80 },   // metres: this close to something you haven't collected, its counter shows in the top left
   pinMuse: true,   // draw MUSE-8 (a blue arrowhead) on the pinned Club Crawl map. false = the map only, like a paper one
   signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
+  blinkBands: [               // the sticker reader, hot and cold: [nearer than this many metres, colour, seconds between blinks (0 = steady)]. Hard steps, no blending
+    [15, '#ff2a1a', 0],        //   red, steady: within about fifty feet
+    [40, '#ff8a1a', .25],      //   orange
+    [90, '#ffd21a', .6],       //   yellow
+    [180, '#2fd15a', 1.2],     //   green
+    [350, '#a64dff', 2.5],     //   purple
+    [1e9, '#2a7bff', 7]],      //   blue: almost never
   blinkerAfter: 0,          // the sticker reader's kits appear once this many stickers have been found the hard way (0: from the start, Joe 4 Dec)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
