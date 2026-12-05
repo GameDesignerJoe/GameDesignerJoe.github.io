@@ -78,6 +78,11 @@
   #stn{transition:transform .45s ease,opacity .45s} #stn.away{transform:translateX(calc(-100% - 40px));opacity:0} #stn.gone{display:none!important} body.vidon #stn{display:none!important}   /* the readout slides off to the left; with a video playing it gives its place to the video */
   #tl #pip{pointer-events:auto;text-shadow:none} #tl #pip:not(.big){position:relative;left:auto;top:auto;margin-top:12px;width:min(250px,56vw)}
   #pips{margin-top:12px} #pips{height:auto;min-height:12px}
+  /* pushed together (5 Dec, Joe): no version (it's at the foot of the screen), and the place, the radio and the counter are three boxes stacked tight, all one width */
+  #ver{display:none} #tl{align-items:stretch;width:max-content;max-width:min(330px,calc(100vw - 150px))}
+  #tlbox,#pips{background:rgba(10,12,16,.78);border:1px solid rgba(244,226,170,.3);text-shadow:none;box-sizing:border-box}
+  #tlbox{padding:9px 11px} #tl #tlbox b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tl #stn{margin-top:4px;width:auto} #tl #pip:not(.big){margin-top:4px;width:auto;min-width:min(210px,52vw)} #tl #pips{margin-top:4px;padding:8px 11px;height:auto}
   body.medon #tl>:not(#pip){visibility:hidden} body.medon.vidon #tl{z-index:6}   /* the media page opens over everything but a playing video, as before */
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   /* 5 Dec, Joe: no stop or media buttons up here (X stops, M opens media, both are in the menu); feedback is a bug on a phone; the menu is a gear */
@@ -267,7 +272,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div class="hud" id="tl"><b id="tln">Second Spring</b><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
+<div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="menu (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.5 2.6 1.9.8 2.2-1.5 2.5 2.5-1.5 2.2.8 1.9 2.6.5v3.6l-2.6.5-.8 1.9 1.5 2.2-2.5 2.5-2.2-1.5-1.9.8-.5 2.6h-3.6l-.5-2.6-1.9-.8-2.2 1.5-2.5-2.5 1.5-2.2-.8-1.9-2.6-.5v-3.6l2.6-.5.8-1.9-1.5-2.2 2.5-2.5 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.3"/></svg></span></div>
 <div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
@@ -428,7 +433,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4771,7 +4776,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 /* ---------- launch ---------- */
-$('tl').firstChild.textContent = 'Second Spring';
+$('tln').textContent = 'Second Spring';
 const HAS_SAVE = !!(SAVE.done.length || SAVE.area > 1 || (SAVE.col || []).length || SAVE.posters.length || SAVE.junk.length || SAVE.vids.length);
 // the count is everything the ending needs (stations, posters, videos, stickers), the same list as leftToFind
 const NEED = [sites, POSTERS, HOUSES, STICKS], NEED_GOT = NEED.reduce((a, L) => a + L.filter(q => q.done).length, 0), NEED_ALL = NEED.reduce((a, L) => a + L.length, 0);

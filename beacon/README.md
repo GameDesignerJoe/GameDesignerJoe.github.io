@@ -1708,3 +1708,5 @@ bottom the way a session runs, in four labelled sections:
 - **Whole set found.** Finishing a whole set (stations, posters, videos, notes, nests, signals or stickers) sets MUSE off: four hops, two spins, about four seconds of rainbow lights and a flurry of beeps, a toast, and a line for that set. Sets already complete when a game loads don't go off again.
 
 0.148.1 (Joe, 5 Dec): the ping button now goes away once every station is found, and comes back at the very end, when everything is in and it can point you to the pickup spot (MUSE's "Ping will show me the way" line is back).
+
+0.148.2 (Joe, 5 Dec): top left pushed together. The version is gone from it (it's at the foot of the screen). The place name has the same dark box as the radio, and the radio, or a video, rides right under it with the collection counter, also boxed, right under that. All three are one width.
