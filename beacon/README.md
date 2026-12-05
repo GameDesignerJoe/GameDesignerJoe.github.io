@@ -647,6 +647,13 @@ From Joe playing on his phone, not a read of the code.
 
 The substation isn't on the boards or the fingerposts, like the other Companion service places. The pole net is meant to lead you there.
 
+0.151.0 (Joe, 5 Dec): the residents' map, a way to find every note.
+- **Stands.** Ten brochure stands are scattered round the hall, each a green rack of folded maps with a glow. Take one and all ten go, the same way the sticker reader works. The map is filed with the junk as "Second Spring: a place to begin again".
+- **What it shows.** A top-down sketch in the same hand as the boards and the club crawl flyers: the roads, the water, a red "you are here" dot, and a box at every place a note is kept, which turns into a blue X once you have that note. A counter in the corner reads "X of 35".
+- **What it leaves out.** No video houses, stations or nests. Every place with a note is on it, which includes the keepers' hides and Substation 1, since both hold notes.
+- **Opening it.** It opens from Map in the pause menu, or M on PC. Tap or R to close, pinch to zoom.
+- **Debug.** Grant-all now gives the map too.
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
