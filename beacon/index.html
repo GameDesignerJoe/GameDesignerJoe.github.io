@@ -269,11 +269,26 @@
   body.tall #pin{width:min(30vw,150px)}
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
+  /* 5 Dec (Joe): one bar flush to the very top of the screen: the place on the left, the compass in the middle, the bug on the right. No gear: tapping the place (or the radio under it) opens the menu */
+  #topbar{left:0;right:0;top:0;height:calc(44px + env(safe-area-inset-top));background:rgba(10,12,16,.82);border-bottom:1px solid rgba(244,226,170,.3);opacity:1}
+  #tl{left:0!important;top:env(safe-area-inset-top)!important;max-width:none!important}
+  #tl #tlbox{width:calc(40vw - env(safe-area-inset-left));height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px 0 calc(12px + env(safe-area-inset-left));background:none;border:0;border-right:1px solid rgba(244,226,170,.18);pointer-events:auto;cursor:pointer}
+  #tl #tlbox b{font-size:11px;letter-spacing:.2em}
+  #tl #stn{margin-top:6px;margin-left:calc(8px + env(safe-area-inset-left));pointer-events:auto;cursor:pointer} #tl #pips{margin-left:calc(8px + env(safe-area-inset-left))} #tl #pip:not(.big){margin-left:calc(8px + env(safe-area-inset-left))}
+  #compass,body.tall #compass,body.tall.touch #compass{left:40vw!important;right:auto!important;transform:none!important;top:env(safe-area-inset-top)!important;height:44px!important;width:calc(60vw - 44px - 16px - env(safe-area-inset-right))!important;max-width:none!important;margin-left:8px}
+  #tr{right:0!important;top:env(safe-area-inset-top)!important;gap:0!important;padding-right:env(safe-area-inset-right)}
+  #tr span,body.touch #tr span{min-height:44px;height:44px;min-width:44px;box-sizing:border-box;padding:0 12px!important;border:0!important;border-left:1px solid rgba(244,226,170,.18)!important;border-radius:0;background:none!important}
+  #pbtn{display:none!important}
+  #pip.big,body.touch #pip.big{top:calc(52px + env(safe-area-inset-top))}
+  /* the radio readout takes on the colour of the station playing: a tint in the box, the edge and the call letters in the station's colour, the song kept cream so it reads */
+  #tl #stn{--sc:#f4e2aa;border:1px solid var(--sc);border-left-width:4px;background:rgba(10,12,16,.86);background:color-mix(in srgb,var(--sc) 24%,rgba(10,12,16,.9))}
+  #tl #stn b{color:var(--sc);text-shadow:0 0 10px color-mix(in srgb,var(--sc) 60%,transparent)} #tl #stn span{color:#f6efdc}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 
+<div class="hud" id="topbar"></div>
 <div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="menu (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.5 2.6 1.9.8 2.2-1.5 2.5 2.5-1.5 2.2.8 1.9 2.6.5v3.6l-2.6.5-.8 1.9 1.5 2.2-2.5 2.5-2.2-1.5-1.9.8-.5 2.6h-3.6l-.5-2.6-1.9-.8-2.2 1.5-2.5-2.5 1.5-2.2-.8-1.9-2.6-.5v-3.6l2.6-.5.8-1.9-1.5-2.2 2.5-2.5 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.3"/></svg></span></div>
@@ -435,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.4';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -503,16 +518,16 @@ const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coult
   {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"}];
 // the ten stations. Each mast broadcasts one; finding the mast unlocks the station for good. "st" on a song above says which station plays it.
 const STATIONS = [
-  { id: 'KHLR', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
-  { id: 'KHRT', freq: '93.7',  tag: 'Songs to sit closer to.' },
-  { id: 'KWRK', freq: '94.7',  tag: 'Brand-new stories. Home by ten.' },
-  { id: 'KDAN', freq: '96.5',  tag: 'Push the chairs back.' },
-  { id: 'KSOB', freq: '98.6',  tag: 'Body temperature. Bring a tissue. Bring a friend.' },
-  { id: 'KPOP', freq: '99.9',  tag: 'Three minutes. No rules.' },
-  { id: 'KNRD', freq: '101.1', tag: 'Glasses stay on.' },
-  { id: 'KPMP', freq: '105.5', tag: 'Stand up. No, together.' },
-  { id: 'KUNZ', freq: '106.9', tag: 'No thoughts. Two bodies. One beat.' },
-  { id: 'KLUP', freq: '107.9', tag: 'Again. Again. Again.' }], STN = {};
+  { id: 'KHLR', col: '#ef6a4c', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
+  { id: 'KHRT', col: '#ff5c8a', freq: '93.7',  tag: 'Songs to sit closer to.' },
+  { id: 'KWRK', col: '#6a9bff', freq: '94.7',  tag: 'Brand-new stories. Home by ten.' },
+  { id: 'KDAN', col: '#c08bff', freq: '96.5',  tag: 'Push the chairs back.' },
+  { id: 'KSOB', col: '#9dbbe0', freq: '98.6',  tag: 'Body temperature. Bring a tissue. Bring a friend.' },
+  { id: 'KPOP', col: '#ff7ab8', freq: '99.9',  tag: 'Three minutes. No rules.' },
+  { id: 'KNRD', col: '#4dff7a', freq: '101.1', tag: 'Glasses stay on.' },
+  { id: 'KPMP', col: '#ff7a2a', freq: '105.5', tag: 'Stand up. No, together.' },
+  { id: 'KUNZ', col: '#2ee6d6', freq: '106.9', tag: 'No thoughts. Two bodies. One beat.' },
+  { id: 'KLUP', col: '#f5b52e', freq: '107.9', tag: 'Again. Again. Again.' }], STN = {};
 for (const st of STATIONS) { st.songs = SONGS.filter(q => q.st === st.id && !q.off); STN[st.id] = st; }
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
@@ -2809,7 +2824,7 @@ function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.ba
 function radioTune(id) { A.queue = []; radioSet(id, null); const T = SAVE.tuneLast || (SAVE.tuneLast = {}); if (RADIO.bag.length > 1 && RADIO.bag[0].f === T[id]) RADIO.bag.push(RADIO.bag.shift());   /* never the song this station opened with the last time you tuned to it (kept in the save, so it holds across visits) */
   tuneStatic(); RADIO.mid = true; radioNext(); if (RADIO.last) { T[id] = RADIO.last.f; persist(); } }
 function radioPeek() { const el = $('stn'), away = !OPT.radioPin && performance.now() - (RADIO.peekT || 0) > CONFIG.radioPeek * 1000; if (el.classList.contains('away') !== away) el.classList.toggle('away', away); const gone = away && performance.now() - (RADIO.peekT || 0) > CONFIG.radioPeek * 1000 + 500; if (el.classList.contains('gone') !== gone) el.classList.toggle('gone', gone); }   /* once it has slid off, it gives up its room in the column */
-function radioShow() { radioPeek(); const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none'; if (on && st.id + S.playing.song.f !== RADIO.peekKey) { RADIO.peekKey = st.id + S.playing.song.f; RADIO.peekT = performance.now(); }   /* a new song (or a new station): the readout comes out for a few seconds if it isn't pinned */
+function radioShow() { radioPeek(); const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none'; if (on) $('stn').style.setProperty('--sc', st.col || '#f4e2aa'); if (on && st.id + S.playing.song.f !== RADIO.peekKey) { RADIO.peekKey = st.id + S.playing.song.f; RADIO.peekT = performance.now(); }   /* a new song (or a new station): the readout comes out for a few seconds if it isn't pinned */
   if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t; $('stna').textContent = wait ? '' : S.playing.song.a;   /* the song on one line, the band under it */ const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
 /* a song that would not come in. One bad song: on to the next. Two in a row: the station is out of reach for now, so it stops and says so, instead of flicking through every song in silence (Joe's phone, 4 Dec). Tuning in again tries afresh */
@@ -3303,7 +3318,7 @@ function menuBack() { if ($('mmain').classList.contains('on')) pause(false); els
   let downOn = null; for (const t of ['mousedown', 'touchstart']) $('media').addEventListener(t, e => { downOn = e.target; }, true);
   const off = e => { if (e.target !== $('media') || downOn !== $('media')) return; e.preventDefault(); toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } };   // same for the media overlay's backdrop
   $('media').addEventListener('touchend', off, { passive: false }); $('media').addEventListener('click', off); }
-hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
+hold($('pbtn'), () => { window.__menuArm(); pause(true); }); hold($('tlbox'), () => { window.__menuArm(); pause(true); }); hold($('stn'), () => { window.__menuArm(); pause(true); });   /* the gear is gone: the place in the top bar, or the radio under it, opens the menu */ hold($('resume'), () => pause(false)); hold($('dbgb'), () => { page('mdbg'); refreshMenu(); }); hold($('setb'), () => { page('mset'); refreshMenu(); checkUpdate(); });
 hold($('dback'), () => page('mmain')); hold($('sback'), () => page('mmain'));
 // debug: what used to be the clock and weather buttons on screen, plus a few shortcuts for testing
 const tset = d => { S.hour = (S.hour + d + 24) % 24; S.hourTo = null; if (FRZ != null) FRZ = S.hour; };
@@ -3847,9 +3862,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
 }
 const cc = $('compass').getContext('2d');
 function drawCompass() {   /* boxed like the rest of the HUD (5 Dec, Joe: it vanished over the snow): a dark strip, a gold edge, cream ticks, gold letters */
-  const cv = cc.canvas, tall = !!PORTRAIT, W = tall ? 450 : 840, H = tall ? 84 : 68; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }   // an upright phone gets a short, taller strip of its own, so the letters stay a readable size
-  const w = W, h = H, span = tall ? 80 : 110, head = wrap180(-S.yaw * 180 / Math.PI), fz = tall ? 32 : 24; cc.clearRect(0, 0, w, h);
-  cc.fillStyle = 'rgba(10,12,16,.78)'; cc.fillRect(0, 0, w, h); cc.strokeStyle = 'rgba(244,226,170,.3)'; cc.lineWidth = 2; cc.strokeRect(1, 1, w - 2, h - 2);
+  const cv = cc.canvas, tall = !!PORTRAIT, W = Math.max(120, Math.round((cv.clientWidth || 300) * 2)), H = Math.max(40, Math.round((cv.clientHeight || 44) * 2));   /* drawn at the size it shows in the top bar, so nothing stretches */ if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }   // an upright phone gets a short, taller strip of its own, so the letters stay a readable size
+  const w = W, h = H, span = tall ? 80 : 110, head = wrap180(-S.yaw * 180 / Math.PI), fz = Math.round(h * .36); cc.clearRect(0, 0, w, h);
+  /* no box of its own: it sits in the top bar */
   const X = b => w / 2 + wrap180(b - head) / span * w;
   cc.textAlign = 'center';
   for (let b = 0; b < 360; b += 15) { const x = X(b); if (x < 24 || x > w - 24) continue; const ed = Math.min(1, Math.min(x, w - x) / (w / 7)), card = b % 90 === 0;
