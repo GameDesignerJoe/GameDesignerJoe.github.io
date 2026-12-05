@@ -51,7 +51,7 @@ export default {
   ],
   // drone
   runUp: 4,                              // seconds of holding full push before he reaches top speed. He starts at `speed` and builds to speed x run
-  speed: 10.1, run: 1.24, accel: 3.5,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 12.5 m/s). Joe's 4 Dec movement tune
+  speed: 12.6, run: 1.24, accel: 3.5,   // metres a second at the start of an area, and what a full push multiplies it by. Top speed is speed x run (about 15.6 m/s). Joe set speed to 12.6 on 4 Dec
                                          // on a phone AND on a keyboard: a stick pushed all the way, or any held key, is a run. A gentle push is a walk. No sprint button
   // how he leans and sways. These, with speed, the camera and the tumble, are live sliders: Debug > Movement
   bank: .93,                             // how far he tips into a sideways move (.93 is about 53 degrees at full sideways speed; the old lean was .32; 0 = upright)

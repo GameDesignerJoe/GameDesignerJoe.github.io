@@ -1664,3 +1664,5 @@ bottom the way a session runs, in four labelled sections:
 - How each kind of note is *taken* is still the same held E; Joe is thinking about a mechanic per type.
 
 **0.144.0: the reader's blink, hot and cold in hard bands (Joe, 4 Dec).** The smooth speed-up was too subtle to read. Now the distance to the nearest sticker falls into one of six bands, each with its own colour and its own blink, and nothing blends between them (`blinkBands` in `tuning.js`): blue over 350 m, a blink every 7 seconds; purple to 180 m, every 2.5 s; green to 90 m, every 1.2 s; yellow to 40 m, every 0.6 s; orange to 15 m, four a second; red and steady within 15 m (about fifty feet). Crossing into a new band blinks straight away in the new colour.
+
+0.144.1: base speed 12.6 m/s (was 10.1), at Joe's say. With run 1.24 the top speed is about 15.6 m/s.
