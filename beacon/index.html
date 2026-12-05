@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.6';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.7';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1409,8 +1409,12 @@ function propMat(o = {}) {
         wp.xyz+=normal*sin(uTime*3.1+position.y*2.+o.x)*.035*aSway*(.3+uWindStr);
         #endif
         float crown=step(.5,dot(aRound,aRound)); vC=mix(aCol,aMean,crown*uCrownFlat);
-        #endif
         #ifdef USE_INSTANCING_COLOR
+        float leafy=max(crown,step(aCol.r*1.12,aCol.g)*step(aCol.b*1.5,aCol.g)); vC*=mix(vec3(dot(instanceColor,vec3(.299,.587,.114))),instanceColor,leafy);   // a tree's tint colours its leaves only; trunk and bark take just its lightness (5 Dec, Joe: an autumn tree had a red trunk)
+        #define TREE_TINTED
+        #endif
+        #endif
+        #if defined(USE_INSTANCING_COLOR) && !defined(TREE_TINTED)
         vC*=instanceColor;
         #endif
         vWp=wp.xyz; vN=normalize(mat3(m)*normal);
