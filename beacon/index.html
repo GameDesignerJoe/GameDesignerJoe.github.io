@@ -367,6 +367,11 @@
   /* the look panel: live art-direction sliders over the running game (Debug > Look). It never pauses; the mouse is freed while it is up */
   #lookpanel{display:none;position:fixed;right:14px;top:56px;z-index:40;flex-direction:column;gap:7px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.35);border-radius:10px;padding:12px 14px;font-size:11px;letter-spacing:.06em;color:#e8e2d0;width:280px;max-height:calc(100dvh - 70px);box-sizing:border-box}
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
+  #lookgrip{position:absolute;left:-7px;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none} #lookgrip::after{content:'';position:absolute;left:5px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#f4e2aa;opacity:.45} #lookgrip:hover::after{opacity:1}
+  #lookpanel .lsecw{display:flex;flex-direction:column;gap:6px}
+  #lookpanel.wide{font-size:13px} #lookpanel.wide b{font-size:12px} #lookpanel.wide #lookrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:12px 30px;align-content:start}
+  #lookpanel.wide .lsec{font-size:11px;opacity:.7} #lookpanel.wide .lrow label{flex-basis:128px;font-size:11px} #lookpanel.wide .lrow .lnum{flex-basis:50px;width:50px;font-size:12px} #lookpanel.wide .lout{font-size:11px} #lookpanel.wide #lookout{max-height:54px}
+  #lookpanel.wide #perfhud{flex-direction:row;gap:20px;align-items:flex-start} #lookpanel.wide #perfgraph{flex:1 1 52%;min-width:0;height:84px} #lookpanel.wide #perftxt{flex:1 1 48%;font-size:12px;line-height:1.55}
   #looktip{display:none;position:fixed;z-index:41;right:302px;width:230px;box-sizing:border-box;padding:9px 11px;background:rgba(10,12,16,.92);border:1px solid rgba(244,226,170,.35);border-radius:2px;color:#e8e2d0;font-size:11px;line-height:1.5;letter-spacing:.03em;text-transform:none;pointer-events:none}   /* what a tuning slider does: beside the panel, level with the row under the pointer */
   #looktip b{display:block;margin-bottom:3px;font-weight:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f4e2aa}
   #lookpanel>*{flex:none} #lookpanel #lookout{max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
@@ -390,7 +395,7 @@
 </style>
 <div id="looktip"></div>
 <div id="lookpanel">
-  <b>LOOK TUNING</b>
+  <b>LOOK TUNING</b><i id="lookgrip" title="drag to make the panel wider"></i>
   <div id="perfhud" hidden><canvas id="perfgraph" width="520" height="84"></canvas><div class="lout" id="perftxt"></div></div>
   <div id="lookrows"></div>
   <div class="lout" id="lookout"></div>
@@ -453,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.152.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.153.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1097,7 +1102,7 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    Everything that trades picture for frames, in one object, so it can be tuned live on the machine that is slow and the result pasted back.
    Unlike the look and movement tuners these are KEPT on this device (localStorage 'beacon.perf'): one of them (canvasAA) only takes effect on a reload,
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
-const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
+const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, maxMP: 0, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
   treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
@@ -1754,7 +1759,7 @@ const grassU = { ...U, uCenter: { value: V3() }, uNearC: { value: V3() }, uG: { 
 // the far layer shares everything but its own centre and sizes. uNearC is the fine layer's centre, so the two can hand over to each other
 const grassFarU = { ...grassU, uCenter: { value: V3() }, uNearC: grassU.uCenter, uGk: { value: LOOK.bladeReach * PERF.farReach }, uG: { value: CONFIG.grassFarPatch * LOOK.bladeReach * PERF.farReach }, uBH: { value: CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, LOOK.bladeReach)) }, uBW: { value: CONFIG.bladeW * CONFIG.grassFarWide * Math.max(.7, Math.min(1, LOOK.bladeReach)) } };   // a short reach also shrinks the far blades themselves, so the midground never turns into a wall of fat grass
 function grassLayer(count, flower, far) {
-  const g = new THREE.InstancedBufferGeometry(), w = 1;
+  const g = new THREE.BufferGeometry(), w = 1;   // the one blade every cell below shares
   if (!flower) { g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .75, .5, 0, w * .75, .5, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]); }
   else { g.setAttribute('position', new THREE.Float32BufferAttribute([-.25, 0, 0, .25, 0, 0, 0, .9, 0, -.75, 1, 1, .75, 1, 1, 0, .9, 1, 0, 1.1, 1], 3)); g.setIndex([0, 1, 2, 3, 5, 4, 3, 4, 6]); }
   const alloc = Math.ceil(count * 6), off = new Float32Array(alloc * 3), r2 = new Float32Array(alloc * 3), G = far ? CONFIG.grassFarPatch : CONFIG.grassPatch;
@@ -1763,9 +1768,7 @@ function grassLayer(count, flower, far) {
   // the map's seeded stream must hand out exactly the draws it always has, or every tree on the map moves.
   let hh = (count * 2654435761 ^ (far ? 977 : flower ? 571 : 353)) >>> 0; const hr = () => ((hh = Math.imul(hh ^ (hh >>> 13), 1274126177) >>> 0) / 4294967296);
   for (let i = count; i < alloc; i++) { off[i * 3] = hr() * G; off[i * 3 + 1] = hr() * G; off[i * 3 + 2] = hr(); r2[i * 3] = hr(); r2[i * 3 + 1] = hr(); r2[i * 3 + 2] = hr(); }
-  g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3)); g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(r2, 3));
-  g.instanceCount = count; g.userData.alloc = alloc;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: far ? grassFarU : grassU, side: THREE.DoubleSide, defines: far ? { FAR: 1 } : flower ? { FLOWER: 1 } : {},
+  const mat = new THREE.ShaderMaterial({ uniforms: far ? grassFarU : grassU, side: THREE.DoubleSide, defines: far ? { FAR: 1 } : flower ? { FLOWER: 1 } : {},
     vertexShader: ATMOS + /* glsl */`
       attribute vec3 aOff,aRnd; uniform vec3 uCenter,uNearC; uniform float uG,uGN,uGk,uBlend,uBCon,uMatch,uGDetail,uBH,uBW,uNearDark,uFarFlat; varying vec3 vC;
       void main(){
@@ -1834,17 +1837,48 @@ function grassLayer(count, flower, far) {
         vC=fog(c,wp);
         gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
       }`,
-    fragmentShader: `varying vec3 vC; void main(){ gl_FragColor=vec4(vC,1.); }` }));
-  m.frustumCulled = false; scene.add(m); return m;
+    fragmentShader: `varying vec3 vC; void main(){ gl_FragColor=vec4(vC,1.); }` });
+  /* THE PATCH IS CUT INTO CELLS (0.153). It used to be one draw of every blade: the graphics card ran the blade shader for all of them, the two thirds
+     outside the view and the fifth in the dead corners of the square included, and painted them in no order, so blades hidden behind nearer blades were painted anyway.
+     Now the blades are dealt into an N x N grid of cells, each its own draw. Every frame grassCells() skips the cells that cannot be seen
+     and hands the rest to the renderer nearest first, so a far blade behind a near one is thrown out before it is painted. Same blades, same picture. */
+  const N = flower ? 1 : GRASS_N, idx = Array.from({ length: N * N }, () => []), cellOf = i => Math.min(N - 1, Math.floor(off[i * 3] / G * N)) + N * Math.min(N - 1, Math.floor(off[i * 3 + 1] / G * N));
+  for (let i = 0; i < alloc; i++) idx[cellOf(i)].push(i);   // in the order they were rolled: a cell asked for 40% of its blades shows the same ones the old single draw would have
+  const grp = new THREE.Group(); grp.userData = { count, alloc, N, far: !!far, u: far ? grassFarU : grassU };
+  idx.forEach((list, c) => { if (!list.length) return; const o = new Float32Array(list.length * 3), r = new Float32Array(list.length * 3);
+    list.forEach((i, k) => { o[k * 3] = off[i * 3]; o[k * 3 + 1] = off[i * 3 + 1]; o[k * 3 + 2] = off[i * 3 + 2]; r[k * 3] = r2[i * 3]; r[k * 3 + 1] = r2[i * 3 + 1]; r[k * 3 + 2] = r2[i * 3 + 2]; });
+    const cg = new THREE.InstancedBufferGeometry(); cg.setAttribute('position', g.getAttribute('position')); cg.setIndex(g.getIndex());
+    cg.setAttribute('aOff', new THREE.InstancedBufferAttribute(o, 3)); cg.setAttribute('aRnd', new THREE.InstancedBufferAttribute(r, 3)); cg.instanceCount = list.length;
+    const m = new THREE.Mesh(cg, mat); m.frustumCulled = false; m.userData = { n: list.length, want: list.length, ci: c % N, cj: Math.floor(c / N) }; grp.add(m); });
+  scene.add(grp); return grp;
 }
+const GRASS_N = 8;
+/* which grass cells draw this frame, and in what order. A cell's blades sit at (their rolled spot x reach), wrapped to within half a patch of the patch centre:
+   so the cell does too, and one lying across the wrap line is in two places at once (both are tried). A cell is skipped when it is wholly in the patch's dead corners
+   (blades give out by .56 of the patch from its centre), wholly outside the view seen from above, or, for the far layer, wholly inside the ring the fine grass covers. */
+const GCELL = { on: true, seen: 0, all: 0 };
+function grassCells() { const cam = camera.position, c = grassU.uCenter.value; grassFarU.uCenter.value.set(cam.x + (c.x - cam.x) * 2, 0, cam.z + (c.z - cam.z) * 2);   // the far patch is pushed out ahead of the camera the same way the fine one is, only further
+  camera.updateMatrixWorld(); const e = camera.matrixWorld.elements; let fx = -e[8], fz = -e[10]; const fl = Math.hypot(fx, fz), sp = Math.abs(e[9]);   // sp: how far the view tips up or down
+  const tv = Math.tan(camera.fov * Math.PI / 360), zmin = Math.sqrt(Math.max(0, 1 - sp * sp)) - tv * sp, wedge = GCELL.on && fl > .05 && zmin > .12;   // tipped far enough that the bottom of the screen looks back past his own feet: no angle to cull by
+  const half = wedge ? Math.atan(tv * camera.aspect / zmin) + .06 : 0; if (wedge) { fx /= fl; fz /= fl; }
+  GCELL.seen = GCELL.all = 0;
+  for (const k in LAYERS) { const L = LAYERS[k], ud = L.userData, N = ud.N; if (N === 1 || !L.visible) continue;
+    const uG = ud.u.uG.value, C = ud.u.uCenter.value, cs = uG / N, R = cs * .7072 + 3, live = uG * .56 + R, hole = ud.far ? grassU.uGN.value * .24 - R : -1, hg = uG * .5;
+    for (const m of L.children) { const d = m.userData; GCELL.all++; if (!d.want) { m.visible = false; continue; }
+      let rx = (((d.ci + .5) * cs - C.x + hg) % uG + uG) % uG - hg, rz = (((d.cj + .5) * cs - C.z + hg) % uG + uG) % uG - hg, best = 1e9, bx = 0, bz = 0;
+      const xs = Math.abs(rx) > hg - cs * .5 ? [rx, rx - Math.sign(rx) * uG] : [rx], zs = Math.abs(rz) > hg - cs * .5 ? [rz, rz - Math.sign(rz) * uG] : [rz];
+      for (const ax of xs) for (const az of zs) { if (GCELL.on && Math.hypot(ax, az) > live) continue; const wx = C.x + ax - cam.x, wz = C.z + az - cam.z, dc = Math.hypot(wx, wz);
+        if (GCELL.on && dc < hole) continue;
+        if (wedge && dc > R) { const ang = Math.acos(clamp((wx * fx + wz * fz) / dc, -1, 1)); if (ang > half + Math.asin(R / dc)) continue; }
+        if (dc < best) { best = dc; bx = C.x + ax; bz = C.z + az; } }
+      m.visible = best < 1e9; if (m.visible) { m.position.set(bx, cam.y, bz); GCELL.seen++; } } } }   // where it is only matters to the renderer's nearest-first sort: the blade shader places every blade itself
+
 const LAYERS = { fine: grassLayer(TOUCH ? CONFIG.grassCountMobile : CONFIG.grassCount, false) };
-{ const far = LAYERS.far = grassLayer(TOUCH ? CONFIG.grassFarCountMobile : CONFIG.grassFarCount, false, true), c = grassU.uCenter.value, k = 2;
-  far.onBeforeRender = (r, sc, cam) => grassFarU.uCenter.value.set(cam.position.x + (c.x - cam.position.x) * k, 0, cam.position.z + (c.z - cam.position.z) * k); }   // pushed out ahead of the camera the same way the fine layer is, only further
+LAYERS.far = grassLayer(TOUCH ? CONFIG.grassFarCountMobile : CONFIG.grassFarCount, false, true);
 LAYERS.flowers = grassLayer(TOUCH ? CONFIG.flowerCount / 2 : CONFIG.flowerCount, true);
-for (const k in LAYERS) LAYERS[k].userData.count = LAYERS[k].geometry.instanceCount;
 // grass draws BEFORE the ground (which otherwise sorts arbitrarily against it): a blade's pixels are nearly free, the ground's are
 // dear, so every bit of ground hidden behind grass is work the GPU now skips. Same picture - both are opaque and depth-tested
-for (const k in LAYERS) LAYERS[k].renderOrder = -1;
+for (const k in LAYERS) for (const m of LAYERS[k].children) m.renderOrder = -1;
 
 /* ---------- rain ---------- */
 const rainU = { ...U, uRain: { value: 0 } };
@@ -3289,6 +3323,7 @@ const LOOK_TIPS = {
   'Tumble spin': 'How fast he goes head over heels. 6.3 is one full turn a second.',
   'Wee gap': 'Seconds before he will shout "Wee!" again.',
   'Sharpness': 'How many of the screen\'s pixels the world is drawn with. 1 is every pixel; .7 is half of them, stretched to fit. The biggest single lever on a machine that is slow at painting pixels (the survey\'s HALF THE PIXELS row). With Auto sharpness on, this is the most it will ever use.',
+  'Most pixels': 'A ceiling on how many pixels the world is drawn with, in millions, whatever screen the game is on. 0 is no ceiling. A 1080p screen is 2.1 million; a 4K monitor at 150% asks for 8.3 million, which no laptop without a graphics card can paint 60 times a second. Try 3, with Sharpen at .5.',
   'Pixel cap': 'The most pixels drawn for each point of the screen. A sharp laptop or phone screen has 2 or 3 real pixels per point; drawing all of them costs 4 to 9 times a plain screen. Ships at 2 (1.5 on a phone). Above what this screen has, it does nothing.',
   'Edge smoothing': 'How many samples each pixel takes along edges, so they are not jagged: 0, 2 or 4. Grass makes nearly every pixel an edge, so this can be dear on a laptop. Try 2, or 0 with a high Sharpness on a sharp screen. For a true cost, set Canvas smoothing to 0 and reload.',
   'Sharpen': 'Puts crisp edges back after the picture has been drawn smaller and stretched. The pairing to try: Sharpness .75, Sharpen .5, and compare it with Sharpness 1.',
@@ -3304,6 +3339,7 @@ const LOOK_TIPS = {
   'Tree card distance': 'Metres beyond which a tree is two flat crossed cards. Bring it in to save triangles on a phone.',
   'Draw distance': 'Forests and rocks further than this are not drawn at all. The haze already hides most of what it removes.',
   'Rock distance': 'Boulders further than this are not drawn.',
+  'Grass culling': 'On (1): grass outside the view is not drawn at all, and what is drawn goes nearest first. Off (0): every blade is sent to the graphics card, as before 0.153. The picture must be identical either way; this switch is here to see what the culling saves, and to catch it out if a patch of grass ever goes missing at the edge of the screen.',
   'Motes': 'The share of the drifting pollen specks drawn. 0 is none.',
 };
 const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; rows are [name, min, max, step, get, set] (+ [6], the reset value, captured below)
@@ -3390,6 +3426,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['PIXELS', 'perf'],
   ['Sharpness', .4, 1, .01, () => PERF.scale, v => perfSet('scale', v), PERF0.scale],
   ['Pixel cap', 1, 3, .25, () => PERF.cap, v => perfSet('cap', v), PERF0.cap],
+  ['Most pixels', 0, 9, .25, () => PERF.maxMP, v => perfSet('maxMP', v), PERF0.maxMP],
   ['Edge smoothing', 0, 4, 2, () => PERF.msaa, v => perfSet('msaa', v), PERF0.msaa],
   ['Sharpen', 0, 1, .02, () => PERF.sharpen, v => perfSet('sharpen', v), PERF0.sharpen],
   ['Canvas smoothing', 0, 1, 1, () => PERF.canvasAA, v => perfSet('canvasAA', v), PERF0.canvasAA],
@@ -3402,6 +3439,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Far grass amount', 0, 2, .02, () => PERF.far, v => perfSet('far', v), PERF0.far],
   ['Far grass reach', .2, 1.5, .02, () => PERF.farReach, v => perfSet('farReach', v), PERF0.farReach],
   ['Far blade width', 1, 8, .1, () => PERF.farWide, v => perfSet('farWide', v), PERF0.farWide],
+  ['Grass culling', 0, 1, 1, () => +GCELL.on, v => { GCELL.on = v > .5; }, 1],
   ['TREES & ROCKS', 'perf'],
   ['Full tree distance', 40, 800, 10, () => PERF.treeLod, v => perfSet('treeLod', v), PERF0.treeLod],
   ['Tree card distance', 100, 1500, 10, () => PERF.treeFar, v => perfSet('treeFar', v), PERF0.treeFar],
@@ -3419,7 +3457,7 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
   if (def.length <= 2) { mv = def[1] || 'look'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
     h.addEventListener('click', () => { box.style.display = box.style.display === 'none' ? '' : 'none'; h.classList.toggle('shut'); });
-    h.dataset.mode = box.dataset.mode = mv; $('lookrows').append(h, box); continue; }
+    const wrap = document.createElement('div'); wrap.className = 'lsecw'; wrap.dataset.mode = mv; wrap.append(h, box); $('lookrows').append(wrap); continue; }   // a section travels as one piece, so a widened panel can set sections side by side
   def.move = mv === 'move'; def.mode = mv;
   const cur = +def[4](); if (def[6] === undefined) def[6] = cur;   // a performance row brings its own shipped value: what it reads now may be something kept on this device
   //   // what tuning.js shipped with: what this row's reset returns to
@@ -3427,22 +3465,42 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
   row.innerHTML = `<label>${def[0]}</label><input type="range" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${cur}"><input class="lnum" type="text" inputmode="decimal" value="${cur.toFixed(2)}" aria-label="${def[0]} value"><u class="leye" title="switch this slider off (no effect) and on again; its setting is kept"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="lslash" d="M4 20L20 4"/></svg></u><u class="lreset" title="reset">↺</u>`; row._v = cur;
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
-function perfSet(k, v) { PERF[k] = v; if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
+function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
-const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw, ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px`; };
+const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
 /* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
    'costs N ms to draw' is the survey's own trick, twice a second: draw the whole picture two more times, make the graphics card finish, and time it.
    The screen holds every frame to its own beat, so the frame rate alone can never show how much room is left. */
-const PH = { ms: new Float32Array(120), i: 0, last: 0, t: 0, skip: 0, draw: 0, tri: 0, calls: 0, px: 0, fps: 0 };
+const PH = { ms: new Float32Array(120), i: 0, last: 0, t: 0, skip: 0, draw: 0, tri: 0, calls: 0, px: 0, fps: 0, f0: 0, d0: 0, prev: null, prev2: null, spikes: [], gpu: 0, cpu: 0, tp: 0, q: null, qOpen: false, ext: undefined };
+/* THE SPIKE LOG. A spike is one frame that took more than 1.6 budgets: a visible hitch. For each one the meter looks at the frame whose work came just before it and says the likeliest cause:
+   a shader built for the first time, models or pictures sent to the graphics card, the game's own code running long, too long spent handing over draws, the browser tidying memory,
+   or none of those, which leaves the graphics card or the browser itself. It is a best guess from what a web page is allowed to see, not a certainty. */
+const PH_WHY = { shader: 'a new shader was built (something seen for the first time)', upload: 'new models or pictures sent to the graphics card', game: 'the game\'s own thinking ran long',
+  draws: 'handing over the draws ran long', gc: 'the browser stopped to tidy memory', gpu: 'graphics card or browser fell behind (game code was quick)' };
+/* how long the graphics card itself spends on a frame, from its own stopwatch (a timer query), where the browser offers one: Chrome and Edge on a computer do, phones do not.
+   Until 0.153 the meter drew the picture two extra times, twice a second, to find this out, and Joe felt it as a regular skip. On a phone the old way is still used, every 2.5 s. */
+function perfQ0() { const open = LOOKMODE === 'perf' && $('lookpanel').style.display === 'flex' && !SV.on; if (!open && !PH.q) return; const g = renderer.getContext();
+  if (PH.ext === undefined) PH.ext = g.getExtension('EXT_disjoint_timer_query_webgl2') || null; const X = PH.ext; if (!X) return;
+  if (PH.q) { if (!g.getQueryParameter(PH.q, g.QUERY_RESULT_AVAILABLE)) return; const bad = g.getParameter(X.GPU_DISJOINT_EXT), ms = g.getQueryParameter(PH.q, g.QUERY_RESULT) / 1e6; g.deleteQuery(PH.q); PH.q = null; if (!bad) PH.gpu = PH.gpu ? PH.gpu * .8 + ms * .2 : ms; }
+  if (open) { PH.q = g.createQuery(); g.beginQuery(X.TIME_ELAPSED_EXT, PH.q); PH.qOpen = true; } }
+function perfQ1() { if (PH.qOpen) { renderer.getContext().endQuery(PH.ext.TIME_ELAPSED_EXT); PH.qOpen = false; } }
+function perfSpikes(now, long) { const m = PH.spikes.filter(x => now - x.t < 60000); if (!long) { const n = {}; for (const x of m) n[x.why] = (n[x.why] || 0) + 1; return `${m.length} spikes in the last minute` + (m.length ? ' (' + Object.keys(n).map(k => k + ' ' + n[k]).join(', ') + ')' : ''); }
+  return `\nSPIKES (a frame well over the usual, a hitch you can feel): ${m.length} in the last minute` + m.slice(0, 3).map(x => `\n  ${x.ms.toFixed(0)} ms, ${Math.round((now - x.t) / 1000)} s ago: ${PH_WHY[x.why]}${x.why === 'game' ? ` (${x.up.toFixed(0)} ms)` : x.why === 'draws' ? ` (${x.dr.toFixed(0)} ms)` : ''}`).join(''); }
 function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display !== 'flex' || SV.on) { PH.last = 0; return; }
-  if (PH.last && !PH.skip) PH.ms[PH.i++ % 120] = now - PH.last; PH.last = now; PH.skip = 0;
+  { const t1 = performance.now(), R = renderer.info, cur = { up: PH.d0 - PH.f0, dr: t1 - PH.d0, prog: R.programs ? R.programs.length : 0, geo: R.memory.geometries, tex: R.memory.textures, heap: performance.memory ? performance.memory.usedJSHeapSize : 0 };
+    if (PH.last && PH.skip <= 0) { const ms = now - PH.last, budget = 1000 / CONFIG.targetFps, a = PH.prev, b = PH.prev2; PH.ms[PH.i++ % 120] = ms;
+      PH.typ = PH.typ ? PH.typ * .95 + Math.min(ms, PH.typ * 2) * .05 : ms;   // what a frame usually takes just now: on a machine that never reaches the target, a spike is a frame well over ITS usual, not every frame
+      if (ms > Math.max(budget, PH.typ) * 1.6 && a && b) { const why = a.prog > b.prog ? 'shader' : a.tex > b.tex || a.geo > b.geo ? 'upload' : a.up > budget * .6 ? 'game' : a.dr > budget * .6 ? 'draws' : cur.heap && cur.heap < a.heap - 1e6 ? 'gc' : 'gpu';
+        PH.spikes.unshift({ ms, t: now, why, up: a.up, dr: a.dr }); PH.spikes.length = Math.min(PH.spikes.length, 60); } }
+    PH.cpu = PH.cpu ? PH.cpu * .9 + (cur.up + cur.dr) * .1 : cur.up + cur.dr; PH.skip--; PH.last = now; PH.prev2 = PH.prev; PH.prev = cur; }
   if (now - PH.t < 500) return; PH.t = now; PH.fps = FPS.v;
   PH.tri = renderer.info.render.triangles; PH.calls = renderer.info.render.calls;
-  const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); const t0 = performance.now(); drawScene(); drawScene(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);
-  const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 1;   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
-  const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = QUAL.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
+  if (PH.ext) PH.draw = Math.max(PH.gpu, PH.cpu);   // the graphics card's own stopwatch: no test draws, no hitch
+  else if (now - PH.tp > 2500) { PH.tp = now; const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); const t0 = performance.now(); drawScene(); drawScene(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);
+    const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 2; PH.prev = PH.prev2 = null; }   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
+  const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = FIN.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
   let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
-  $('perftxt').textContent = `${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\nthis view costs ${PH.draw.toFixed(1)} ms to draw: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '');
+  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
   const cv = $('perfgraph'), x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
   for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
   const by = H - budget / top * H; x.fillStyle = '#f4e2aa'; x.fillRect(0, by, W, 1); x.font = '16px ui-monospace,monospace'; x.fillText(`${budget.toFixed(1)} ms = ${Math.round(CONFIG.targetFps)} a second`, 4, by - 4);
@@ -3470,7 +3528,9 @@ FIN.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
    then one full-screen step stretches it up, sharpens it, and does the Finish sliders. Buffered is used whenever something only it can do is asked for. */
 const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0;
 function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
-  const buf = perfBuffered(), res = QUAL.res || 1, pr = basePR() * (buf ? 1 : res);
+  grassCells();
+  let res = QUAL.res || 1; if (PERF.maxMP > 0 && vw) res = Math.max(.3, Math.min(res, Math.sqrt(PERF.maxMP * 1e6 / (vw * vh * basePR() * basePR()))));   // Most pixels: a ceiling in millions of pixels, whatever the screen is. A 4K screen asks for 8 million; nothing here needs that many
+  FIN.res = res; const buf = perfBuffered(), pr = basePR() * (buf ? 1 : res);
   if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   if (!buf) return renderer.render(scene, camera);
   const sz = renderer.getDrawingBufferSize(FIN.v), w = Math.max(1, Math.round(sz.x * res)), h = Math.max(1, Math.round(sz.y * res)), ns = Math.round(PERF.msaa);
@@ -3487,16 +3547,23 @@ $('lookrows').addEventListener('keyup', e => { if (e.target.classList.contains('
 $('lookrows').addEventListener('focusin', e => { if (e.target.classList.contains('lnum')) e.target.select(); });
 $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.leye'); if (eye) { lookEye(eye.closest('.lrow')); return lookOut(); } if (!e.target.classList.contains('lreset')) return; lookSet(e.target.closest('.lrow'), e.target.closest('.lrow')._def[6]); lookOut(); });
 { const tip = $('looktip'), show = row => { if (!row || !row.dataset.tip) { tip.style.display = 'none'; tip._row = null; return; } if (tip._row === row) return; tip._row = row; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = row._def[0]; tip.append(b, row.dataset.tip); tip.style.display = 'block';
-    if (innerWidth < 620) { tip.style.right = '14px'; tip.style.width = '280px'; tip.style.top = Math.max(6, $('lookpanel').getBoundingClientRect().top - tip.offsetHeight - 6) + 'px'; }   /* no room beside the panel on a phone: it sits above it */
-    else { tip.style.right = '302px'; tip.style.width = '230px'; tip.style.top = clamp(row.getBoundingClientRect().top - 8, 6, innerHeight - tip.offsetHeight - 6) + 'px'; } };
+    if (innerWidth - $('lookpanel').offsetWidth < 270) { tip.style.right = '14px'; tip.style.width = '280px'; tip.style.top = Math.max(6, $('lookpanel').getBoundingClientRect().top - tip.offsetHeight - 6) + 'px'; }   /* no room beside the panel on a phone: it sits above it */
+    else { tip.style.right = ($('lookpanel').offsetWidth + 22) + 'px'; tip.style.width = '230px'; tip.style.top = clamp(row.getBoundingClientRect().top - 8, 6, innerHeight - tip.offsetHeight - 6) + 'px'; } };
   $('lookrows').addEventListener('mouseover', e => show(e.target.closest('.lrow'))); $('lookpanel').addEventListener('mouseleave', () => show(null)); $('lookrows').addEventListener('scroll', () => show(null));
   $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
 $('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
-function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
+function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
 $('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
+/* the grip on the panel's left edge: drag it out and the panel widens, the type grows and the sections sit side by side (Joe, 5 Dec). The width is kept on this device */
+{ const pn = $('lookpanel'), gr = $('lookgrip'), setW = w => { w = Math.round(clamp(w, 280, Math.max(280, innerWidth - 28))); pn.style.width = w + 'px'; pn.classList.toggle('wide', w >= 540); return w; };
+  let drag = false; try { const w = +localStorage.getItem('beacon.panelw'); if (w > 280) setW(w); } catch (e) {}
+  gr.addEventListener('pointerdown', e => { drag = true; gr.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+  gr.addEventListener('pointermove', e => { if (drag) setW(innerWidth - 14 - e.clientX); });
+  const end = () => { if (!drag) return; drag = false; try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }; gr.addEventListener('pointerup', end); gr.addEventListener('pointercancel', end);
+  gr.addEventListener('dblclick', () => { setW(pn.classList.contains('wide') ? 280 : Math.min(900, innerWidth - 28)); try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }); }
 $('lookcopy').addEventListener('click', () => { const t = $('lookout').textContent;
   const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
@@ -4417,7 +4484,7 @@ const SHOWN = { fine: true, far: true, flowers: true, trees: true, rocks: true, 
 const QUAL = { lvl: 0, acc: 0, n: 0, good: 0, cool: 0, fps0: 0, off: false, offT: 0, t0: 0 };
 const SV = { on: false, tick: 0, ms: 0, draw: 0, tri: 0, calls: 0, px: new Uint8Array(4), rt: null, res: null, coolH: 0 };   // the frame survey's state (the survey itself is at the bottom). draw = true drawing cost, free of the screen's 60-a-second cap
 try { const kept = JSON.parse(localStorage.getItem('beacon.survey') || 'null'); if (kept && kept.sys) SV.res = kept; } catch (e) {}   // the last survey survives a refresh
-function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? `sharpness ${Math.round(PERF.scale * 100)}%, auto off` : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round((QUAL.res || 1) * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
+function sharpWord() { return SHOWN.res ? `sharpness fixed ${Math.round(SHOWN.res * 100)}%` : !OPT.auto ? `sharpness ${Math.round((FIN.res || PERF.scale) * 100)}%, auto off` : QUAL.off ? 'sharpness auto, resting' : `sharpness auto, now ${Math.round((FIN.res || QUAL.res || 1) * 100)}%`; }   // the one true state of the sharpness knobs, in the debug menu's own words
 function applyQuality() { const q = OPT.auto ? CONFIG.quality[QUAL.lvl] : CONFIG.quality[0], res = SHOWN.res ? SHOWN.res : Math.max(Math.min(PERF.minScale, PERF.scale), PERF.scale * q[0]), g = q[1];   // the tuner's Sharpness is the ceiling, auto steps down from it, Lowest sharpness is the floor
   QUAL.res = res;   // drawScene turns this into pixels (it also knows whether the picture goes through the buffer)
   QUAL.g = g;
@@ -4429,7 +4496,7 @@ const REACH0 = 1;   // density is ABSOLUTE: 1 = the stock blade budget at patch 
 function grassCounts() { const g = QUAL.g ?? 1, k2 = LOOK.bladeDensity * Math.pow(LOOK.bladeReach / REACH0, 2);
   for (const k in LAYERS) { const m = LAYERS[k], gq = k === 'flowers' ? 1 : g, pk = k === 'fine' ? PERF.fine : k === 'far' ? PERF.far * PERF.farReach * PERF.farReach : 1;   // the performance tuner's own amounts; a far layer that reaches less far keeps its blades per square metre
     m.visible = SHOWN[k] && pk > 0;
-    m.geometry.instanceCount = Math.max(1, Math.min(m.geometry.userData.alloc, Math.round(m.userData.count * gq * k2 * pk))); }
+    const share = Math.min(1, m.userData.count * gq * k2 * pk / m.userData.alloc); for (const c of m.children) { c.userData.want = Math.round(c.userData.n * share); c.geometry.instanceCount = Math.max(1, c.userData.want); } }   // every cell shows the same share of its blades
   grassU.uBW.value = CONFIG.bladeW / Math.sqrt(g);
   grassFarU.uBW.value = CONFIG.bladeW * CONFIG.grassFarWide / Math.sqrt(g) * Math.max(.7, Math.min(1, LOOK.bladeReach)); }
 // one place sets how far out both grass layers go: the Look tuner's Blade reach moves both, the performance tuner's Far grass reach only the far one
@@ -4947,7 +5014,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('eddiscard', () => { if (!ED.n && !ED.land && !ED.trees) return; if (ED.sure) { try { localStorage.removeItem('beacon.mapdraft'); } catch (e) {} ED.n = 0; ED.land = false; ED.trees = false; clearTimeout(LAND.keepT); clearTimeout(TSYS.kT); edView(); edKV('land', 0).catch(() => {}).then(() => edKV('trees', 0)).catch(() => {}).then(() => location.reload()); } else { ED.sure = true; $('eddiscard').textContent = 'click again to throw them away'; setTimeout(() => { ED.sure = false; $('eddiscard').textContent = 'discard changes'; }, 3000); } });
   go('edsave', () => edSave()); go('edfolder', () => edSave(true)); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
 function frame(now) {
-  requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0;
+  requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0; PH.f0 = performance.now();
   if (last) autoQuality(Math.min(.5, (now - last) / 1000));
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
@@ -4997,7 +5064,7 @@ function frame(now) {
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
   mgLabel();
-  drawScene(); if (fbWant) fbTake(); perfHud(now);
+  PH.d0 = performance.now(); perfQ0(); drawScene(); perfQ1(); if (fbWant) fbTake(); perfHud(now);
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
   else if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
     SV.tri = renderer.info.render.triangles; SV.calls = renderer.info.render.calls;   // captured BEFORE the extra draws below pile onto this frame's counters
