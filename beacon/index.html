@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.149.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.149.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3800,6 +3800,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
+  if (live) for (const m of MINORS) if (!SAVE.here.seen.includes(m.k) && !SERVICE.has(m.type) && !NOTES.some(n => n.k === m.k && !n.done) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < 28 * (m.sc || 1)) { SAVE.here.seen.push(m.k); persist(); mapTouched(); }   /* 5 Dec, Joe: the small places too. Three residents' quarters have no note, so before this nothing could ever cross them off the boards */
   if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; const unpin = SAVE.pin && posterBack(SAVE.pin).nextW === atWall;   /* 5 Dec, Joe: the pinned map led here, so with this poster taken it has done its job and comes off the screen */ atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); if (unpin) { SAVE.pin = null; refreshPin(); } const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);

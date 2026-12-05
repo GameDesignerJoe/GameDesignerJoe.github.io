@@ -635,6 +635,8 @@ From Joe playing on his phone, not a read of the code.
   player wants to go and get the next one. With Speed gone, four of the ten stations give no
   upgrade at all for now.
 
+0.149.2 (Joe, 5 Dec): small places on the boards now cross off when you visit them, not only the big landmarks. Three residents' quarters (one of the two Pinewoods, and two more) have no note in them, so nothing could ever cross them off before. Service places stay off the maps as before.
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
