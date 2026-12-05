@@ -388,7 +388,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.141.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.141.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1897,20 +1897,19 @@ for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xf
    the reader blinks slowly when the nearest one is far off and faster as he closes in, anywhere on the map. Found in a kit left in a Companions'
    blind (one in each, with a note), after he has found a few stickers himself. Once taken it is on him for good, at his upper left as you look at
    him from behind (eleven o'clock); until then it is there and hidden. Its lamp is amber: MUSE blue stays his own. */
-function makeBlinker(k = 1) { const g = new THREE.Group(), chrome = propMat({ col: [.72, .72, .7], spec: 1.1, self: 1 }), cream = propMat({ col: [.94, .9, .78], self: 1 }), dark = propMat({ col: [.16, .14, .12], self: 1 });
-  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y * k; o.scale.setScalar(k); g.add(o); return o; };
-  add(new THREE.CylinderGeometry(.045, .06, .025, 14), dark, .012);                 // the foot it is bolted on with
-  add(new THREE.CylinderGeometry(.022, .022, .07, 10), chrome, .055);               // a short stalk
-  add(new THREE.CylinderGeometry(.075, .05, .05, 16), cream, .11);                  // the bullet casing, tapering back to the stalk
-  add(new THREE.CylinderGeometry(.075, .075, .05, 16), cream, .16);
-  add(new THREE.TorusGeometry(.074, .013, 8, 20).rotateX(Math.PI / 2), chrome, .186);   // the chrome bezel round the lens
-  const dome = new THREE.SphereGeometry(.068, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-  const off = add(dome, propMat({ col: [.62, .34, .06], spec: 1.4, self: 1 }), .186);                     // the amber lens, unlit
-  const lit = add(dome, new THREE.MeshBasicMaterial({ color: 0xffc240 }), .186); lit.scale.setScalar(k * 1.02); lit.visible = false;   // and lit
-  for (let i = 0; i < 3; i++) { const r = add(new THREE.TorusGeometry(.05 - i * .014, .004, 4, 18).rotateX(Math.PI / 2), dark, .2 + i * .014); r.material = propMat({ col: [.5, .26, .04], self: 1 }); }   // the ribs moulded in an old lens
-  const glow = mkSprite(0xffb030, .9 * k); glow.position.y = .23 * k; glow.material.opacity = 0; g.add(glow);
+function makeBlinker(k = 1) { const g = new THREE.Group(), gun = propMat({ col: [.25, .24, .23], spec: .9, self: 1 }), rim = propMat({ col: [.38, .36, .33], spec: 1.1, self: 1 });   /* to Joe's turnaround (4 Dec): a low collar sitting almost flush on the shell, a frosted cream dome on top */
+  const add = (geo, m, y, sy = 1) => { const o = new THREE.Mesh(geo, m); o.position.y = y * k; o.scale.set(k, k * sy, k); g.add(o); return o; };
+  add(new THREE.CylinderGeometry(.088, .1, .03, 24), gun, .006);                                   // the collar, its foot sunk into the shell
+  add(new THREE.TorusGeometry(.083, .01, 8, 28).rotateX(Math.PI / 2), rim, .022);                  // a lip round its top
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3, o = add(new THREE.CylinderGeometry(.008, .008, .008, 6), rim, .022); o.position.x = Math.cos(a) * .093 * k; o.position.z = Math.sin(a) * .093 * k; }   // bolts
+  const dome = new THREE.SphereGeometry(.076, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const off = add(dome, propMat({ col: [.93, .87, .72], spec: 1.5, self: 1 }), .02, 1.05);            // the glass, frosted cream when it is off
+  for (let i = 0; i < 3; i++) add(new THREE.TorusGeometry(.074 * Math.cos((i + 1) * .38), .0035, 4, 24).rotateX(Math.PI / 2), propMat({ col: [.78, .7, .52], self: 1 }), .02 + .072 * 1.05 * Math.sin((i + 1) * .38));   // faint bands moulded in the glass
+  add(new THREE.CylinderGeometry(.016, .02, .01, 12), rim, .1);                                  // the little cap on top
+  const lit = add(dome, new THREE.MeshBasicMaterial({ color: 0xffe3a0 }), .02, 1.07); lit.scale.x = lit.scale.z = k * 1.02; lit.visible = false;   // lit: warm, nearly white
+  const glow = mkSprite(0xffcf70, .7 * k); glow.position.y = .1 * k; glow.material.opacity = 0; g.add(glow);
   return { g, lit, glow }; }
-const BLINK = makeBlinker(1); { const n = new THREE.Vector3(-.5, .8, .34).normalize(); BLINK.g.position.copy(n).multiplyScalar(.47); BLINK.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); }
+const BLINK = makeBlinker(1); { const n = new THREE.Vector3(-.52, .72, .46).normalize(); BLINK.g.position.copy(n).multiplyScalar(.485); BLINK.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); }
 BLINK.g.visible = false; drone.add(BLINK.g); BLINK.ph = 0;
 const KITS = [];   // a reader and its note in each blind, until one is taken
 const RFID_NOTE = { id: 'rfid', kind: 'Note in a case, in the blind · for Companions', t: 'Sticker survey: closed',
@@ -2392,7 +2391,7 @@ const landLights = [], rotors = [];
           kb.add(box(.62, .16, .42), M4(0, .08, 0), flat([.2, .33, .25])); kb.add(box(.56, .03, .36), M4(0, .155, 0), flat([.86, .8, .66])); kb.add(box(.62, .38, .04), M4(0, .3, -.22, 1, 1, 1, -.35), flat([.2, .33, .25]));   // a green case, cream lining, the lid propped open
           kb.add(box(.3, .008, .22), M4(.12, .17, .06, 1, 1, 1, 0, .2), flat([.93, .91, .84]));   // the note
           const km = new THREE.Mesh(kb.build(), mat); km.frustumCulled = false; kg.add(km);
-          const kr = makeBlinker(1.25); kr.g.position.set(-.1, .17, 0); kr.g.rotation.z = -Math.PI / 2 + .15; kg.add(kr.g);   // the reader, lying on its side
+          const kr = makeBlinker(1.4); kr.g.position.set(-.1, .17, 0); kg.add(kr.g);   // the reader, sitting upright in its case
           const beacon = mkSprite(0xffb030, 2.4); beacon.position.set(0, .7, 0); beacon.material.opacity = 0; kg.add(beacon);
           KITS.push({ g: kg, x: kx, z: kz, y: ky, r: kr, beacon }); }
 

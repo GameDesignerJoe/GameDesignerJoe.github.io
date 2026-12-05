@@ -1645,3 +1645,5 @@ bottom the way a session runs, in four labelled sections:
 - **The blink:** from the distance to the nearest sticker not yet taken, anywhere on the map. About one blink every 2 seconds far off, a flicker within a few tens of metres, steady within 6 m, dark once every sticker is found. Amber, not MUSE blue.
 - In a blind the keepers' note post and the reader's case are side by side; E takes whichever is nearer.
 - `?blinker` in the address starts with the reader on, for testing.
+
+**0.141.1: the reader rebuilt to Joe's turnaround.** No stalk now: a low gunmetal collar with a lip and six bolts sits almost flush on his shell, with a frosted cream glass dome on top (faint bands, a little cap). Lit, it goes a warm near-white rather than amber. It sits a little further round towards his back, at about half past ten from behind. In the blind's case it stands upright.
