@@ -399,7 +399,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.144.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.145.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3667,11 +3667,18 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.hops = [S.time, S.time + .5]; say('This will help me find more stickers? Awesome. Just follow the blinking lights.', 5, 1.5); }
   { const on = !!SAVE.blinker && !S.over; BLINK.g.visible = on; if (on) { let d = 1e9; for (const k of STICKS) if (!k.done) d = Math.min(d, Math.hypot(k.x - S.pos.x, k.z - S.pos.z));   /* the nearest sticker still out there, anywhere on the map */
       /* hot and cold in hard bands (Joe, 4 Dec): each band its own colour and its own blink, cold blue almost never, red and steady within about fifty feet. No blending between bands */
-      const BANDS = CONFIG.blinkBands || [[15, '#ff2a1a', 0], [40, '#ff8a1a', .25], [90, '#ffd21a', .6], [180, '#2fd15a', 1.2], [350, '#a64dff', 2.5], [1e9, '#2a7bff', 7]];
+      const BANDS = CONFIG.blinkBands || [[15, '#ff2a1a', 0], [40, '#ff8a1a', .25], [90, '#ffd21a', .6], [180, '#2fd15a', 1.2], [350, '#2a7bff', 2.5], [1e9, '#a64dff', 7]];
+      let ns = null; for (const k of STICKS) if (!k.done && Math.hypot(k.x - S.pos.x, k.z - S.pos.z) <= d + .01) { ns = k; break; }
       const bi = d < 1e8 ? BANDS.findIndex(b => d < b[0]) : -1, band = BANDS[bi];
-      if (bi !== BLINK.band) { BLINK.band = bi; BLINK.ph = 0; if (band) { BLINK.lit.material.color.set(band[1]); BLINK.glow.material.color.set(band[1]); } }   // into a new band: the new colour, and a blink at once
-      BLINK.ph += dt; if (band && band[2] > 0 && BLINK.ph >= band[2]) BLINK.ph = 0;
-      const lit = !!band && (band[2] === 0 || BLINK.ph < Math.min(.18, band[2] * .5)); BLINK.lit.visible = lit; BLINK.glow.material.opacity = lit ? .95 : 0; } }   // dark once there are none left
+      if (bi !== BLINK.band) { BLINK.band = bi; BLINK.ph = 0; BLINK.aimNext = 0; if (band) { BLINK.lit.material.color.set(band[1]); BLINK.glow.material.color.set(band[1]); } }   // into a new band: the new colour, and a blink at once
+      /* 'this way' (Joe, 4 Dec): heading at the nearest sticker gives a quick double blink, once per band and then no more than every blinkAimGap seconds */
+      { const vh = Math.hypot(S.vel.x, S.vel.z); let aimed = false; if (ns && band && band[2] > 0 && vh > 3) { const tx = ns.x - S.pos.x, tz = ns.z - S.pos.z, tl = Math.hypot(tx, tz) || 1; aimed = (S.vel.x * tx + S.vel.z * tz) / (vh * tl) > Math.cos((CONFIG.blinkAim ?? 30) * Math.PI / 180); }
+        BLINK.aim = aimed ? (BLINK.aim || 0) + dt : 0;
+        if (aimed && BLINK.aim >= (CONFIG.blinkAimHold ?? .35) && !(BLINK.dbl > 0) && S.time >= (BLINK.aimNext || 0)) { BLINK.dbl = .42; BLINK.aimNext = S.time + (CONFIG.blinkAimGap ?? 10); } }
+      let lit;
+      if (BLINK.dbl > 0) { BLINK.dbl -= dt; const t = .42 - BLINK.dbl; lit = t < .1 || (t > .2 && t < .3); if (BLINK.dbl <= 0) BLINK.ph = 0; }   // on, off, on: this way
+      else { BLINK.ph += dt; if (band && band[2] > 0 && BLINK.ph >= band[2]) BLINK.ph = 0; lit = !!band && (band[2] === 0 || BLINK.ph < Math.min(.18, band[2] * .5)); }
+      BLINK.lit.visible = lit; BLINK.glow.material.opacity = lit ? .95 : 0; } }   // dark once there are none left
   let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
   if (atMast && S.scan >= 1) { S.scan = 0; radioTune(atMast.stn.id); atMast = null; }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
