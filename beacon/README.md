@@ -1680,3 +1680,5 @@ bottom the way a session runs, in four labelled sections:
 - Saving the map files writes the districts into `map.json`, after which they are what the game uses.
 
 0.146.1: the reader's red band reaches 23 m (was 15), and the bands after it spread to keep room between colours: orange to 50, yellow to 100, green to 190, blue to 350, purple beyond.
+
+0.146.2: no more repeated posters (Joe, 5 Dec). The band on each club wall was dealt again on every load, with bands already collected sent to the back, so after a reload a collected band could land on a wall not yet taken. Now the deal is made once per game and kept in the save (`SAVE.here.pband`). A save without one, or whose deal would repeat a poster, is dealt again so that taken walls hold collected bands and walls still to take hold bands not yet found (logged to the feedback sheet when it happens).
