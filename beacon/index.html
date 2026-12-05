@@ -458,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.155.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.156.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2893,6 +2893,9 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
 { // start on open ground near the middle
   S.pos.set(START.x, groundAt(START.x, START.z) + 3, START.z);
   S.yaw = 0;   // he lands facing north: the gate arch straight ahead, the Hall beyond it
+  /* a save remembers where he was (SAVE.here.at, kept below), so coming back after a refresh or a closed tab puts him there, facing the way he faced, not back at the gate.
+     Only once the opening has been seen, only on this map, and only if the spot is still dry land inside the world */
+  { const a = SAVE.here.at; if (a && SAVE.intro && !Q.has('intro') && a.every(Number.isFinite) && Math.abs(a[0]) < W / 2 - 60 && Math.abs(a[1]) < W / 2 - 60 && groundAt(a[0], a[1]) > .3) { S.pos.set(a[0], groundAt(a[0], a[1]) + 3, a[1]); S.yaw = a[2] || 0; } }
   if (Q.has('at')) { const s = sites[+Q.get('at')] || sites[0], d = +Q.get('d') || 40; S.pos.set(s.x + d, groundAt(s.x + d, s.z + d * .4) + 2, s.z + d * .4); S.yaw = Math.atan2(d, d * .4); }
   if (Q.has('x') && Q.has('z')) S.pos.set(+Q.get('x'), groundAt(+Q.get('x'), +Q.get('z')) + 3, +Q.get('z'));   // ?seed=…&x=…&z=… puts him at a spot from the position readout
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
@@ -4242,7 +4245,7 @@ function showEnd() { if (ended) return; ended = true; const n = sites.length;
   e.style.display = 'flex'; requestAnimationFrame(() => { e.style.opacity = 1; C.classList.add('roll'); });
   C.addEventListener('animationend', panel); setTimeout(() => { for (const ev of ['click', 'touchend']) e.addEventListener(ev, panel, { once: true }); }, 1500); // tap to skip the roll
   addEventListener('keydown', k => { if (k.code === 'Enter' || k.code === 'Escape') panel(); }); }
-function newArea() { localStorage.setItem('beacon.v2', JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }   // after the credits there is only starting over: a fresh save, settings kept
+function newArea() { S.wiped = true;   /* the old save is gone: nothing may write it back on the way out (posKeep) */ localStorage.setItem('beacon.v2', JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }   // after the credits there is only starting over: a fresh save, settings kept
 $('again').addEventListener('click', newArea); $('again').addEventListener('touchend', e => { e.preventDefault(); newArea(); });
 
 /* =====================================================================
@@ -5091,7 +5094,7 @@ function frame(now) {
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time;
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); }
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
@@ -5164,6 +5167,11 @@ if (false) { /* the 'land somewhere new' option is gone: this is one place, play
   for (const ev of ['click', 'touchend']) $('fresh').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); SAVE.done = []; SAVE.songs = null; SAVE.seed = newSeed(); persist(); location.href = location.pathname; }); }
 $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
 const wantIntro = Q.has('intro');   // add ?intro to the address to watch the opening again
+/* where he is, written into the save every few seconds of play and again as the page is hidden or closed. Not during a scene, the ending, the fly camera or the editor,
+   and not while he is over water or in mid-air off a drop: the spot kept is always somewhere he can be set down */
+let posKeepT = 0; function posKeep(now) { if (S.wiped || !S.started || S.cine || S.over || S.fly || EDIT || S.dbgEnd) return; const x = S.pos.x, z = S.pos.z, g = groundAt(x, z); if (!(g > .3) || S.pos.y - floorAt(x, z) > CONFIG.hover + 6) return;
+  const a = SAVE.here.at; if (!now && a && Math.hypot(a[0] - x, a[1] - z) < 1.5 && Math.abs((a[2] || 0) - S.yaw) < .2) return; SAVE.here.at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(S.yaw * 100) / 100]; persist(); }
+addEventListener('pagehide', () => posKeep(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
 function launch() { if (S.started) return; S.started = true; drone.visible = true; refreshPin(); initAudio();
   ytLoad();   // started and stopped on this tap, so the phone will let it play when found
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
