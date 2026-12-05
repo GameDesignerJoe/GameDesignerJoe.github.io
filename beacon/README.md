@@ -1789,3 +1789,10 @@ bottom the way a session runs, in four labelled sections:
 - **What it leaves alone.** Anything that moves, the sky, water, ground, grass, forests, glows, and anything drawn in a special order.
 - **To watch for.** A small lit thing far off at night (a window, a lamp) could now be missing. If you see one go, lower the slider and tell Claude which.
 - **Still to do.** The nearby cost is untouched: a kiosk is still 10 draws and the wheel 70. Joining each building's pieces into one or two draws is the larger saving and comes next.
+
+**0.155.0: buildings joined, and the tuner back to one column (5 Dec).**
+- **Joined buildings.** A drone on its plinth was 16 draws and a kiosk 11, because every box in them was its own mesh with its own copy of the prop shader, differing only in colour and gloss. For each built thing that has stood still a few seconds, the plain pieces that share a parent are now welded into one draw per shader variant, colour and gloss carried on the corners. 202 pieces become 32 across the map; about 100 to 130 fewer draws in the views tested (gate 1214 to 1098, hall 982 to 881).
+- **It undoes itself.** The original pieces stay where they were, switched out of the picture, and are checked a few times a second. If the game hides, moves, recolours, lights or re-parents one, that building is un-joined at once and left alone for good.
+- **Not joined:** anything with a picture on it (signs, posters: each has its own picture, so each is still its own draw), anything that glows, sways or is see-through, MUSE-8, the ship. `Join buildings` in the tuner turns it off to compare. Not used in the map editor.
+- **Tuner panel:** one column always, with the frame strip on top; pulling it wider (to 720 at most) only makes the type bigger and the sliders longer. The strip is drawn at the size it is shown, so its label no longer stretches. The spike count no longer stops at 60.
+- **Where the draws still are**, for next time: about 130 signs and decals each with their own picture (one shared sheet of pictures would make them a handful of draws), MUSE-8 himself at 23, terrain tiles 95 to 160, forest cells 140 to 180.

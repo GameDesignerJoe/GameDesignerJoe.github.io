@@ -369,9 +369,9 @@
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
   #lookgrip{position:absolute;left:-7px;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none} #lookgrip::after{content:'';position:absolute;left:5px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#f4e2aa;opacity:.45} #lookgrip:hover::after{opacity:1}
   #lookpanel .lsecw{display:flex;flex-direction:column;gap:6px}
-  #lookpanel.wide{font-size:13px} #lookpanel.wide b{font-size:12px} #lookpanel.wide #lookrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:12px 30px;align-content:start}
+  #lookpanel.wide{font-size:13px} #lookpanel.wide b{font-size:12px}
   #lookpanel.wide .lsec{font-size:11px;opacity:.7} #lookpanel.wide .lrow label{flex-basis:128px;font-size:11px} #lookpanel.wide .lrow .lnum{flex-basis:50px;width:50px;font-size:12px} #lookpanel.wide .lout{font-size:11px} #lookpanel.wide #lookout{max-height:54px}
-  #lookpanel.wide #perfhud{flex-direction:row;gap:20px;align-items:flex-start} #lookpanel.wide #perfgraph{flex:1 1 52%;min-width:0;height:84px} #lookpanel.wide #perftxt{flex:1 1 48%;font-size:12px;line-height:1.55}
+  #lookpanel.wide #perfgraph{height:56px} #lookpanel.wide #perftxt{font-size:12px;line-height:1.55}   /* one column always, the frame strip on top (Joe, 5 Dec): wider only means bigger type and longer sliders */
   #looktip{display:none;position:fixed;z-index:41;right:302px;width:230px;box-sizing:border-box;padding:9px 11px;background:rgba(10,12,16,.92);border:1px solid rgba(244,226,170,.35);border-radius:2px;color:#e8e2d0;font-size:11px;line-height:1.5;letter-spacing:.03em;text-transform:none;pointer-events:none}   /* what a tuning slider does: beside the panel, level with the row under the pointer */
   #looktip b{display:block;margin-bottom:3px;font-weight:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f4e2aa}
   #lookpanel>*{flex:none} #lookpanel #lookout{max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
@@ -458,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.154.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.155.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1103,7 +1103,7 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    Unlike the look and movement tuners these are KEPT on this device (localStorage 'beacon.perf'): one of them (canvasAA) only takes effect on a reload,
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
 const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, maxMP: 0, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
-  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1, small: 1.5 };
+  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1, small: 1.5, join: 1 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
 for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
@@ -1428,9 +1428,9 @@ const terrainLod = [];
 
 /* ---------- props: trees, rocks, masts, drone parts share one shader ---------- */
 function propMat(o = {}) {
-  return new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({ userData: { prop: 1 },
     uniforms: { ...U, uCol: { value: V3(...(o.col || [1, 1, 1])) }, uEmis: { value: V3(...(o.emis || [0, 0, 0])) }, uSpec: { value: o.spec || 0 }, uMap: { value: o.map || null } },
-    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.grain ? { GRAIN: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}) }, side: o.side || THREE.FrontSide,
+    defines: { ...(o.vcol ? { VCOL: 1 } : {}), ...(o.self ? { SELF: 1 } : {}), ...(o.grain ? { GRAIN: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vlit ? { VLIT: 1 } : {}), ...(o.bake ? { BAKE: 1 } : {}) }, side: o.side || THREE.FrontSide,
     vertexShader: ATMOS + /* glsl */`
       #ifdef VCOL
       attribute vec3 aCol; attribute float aSway; attribute vec3 aRound, aMean;   // aRound/aMean: a crown's one-round-shape normal and its one colour (zero on anything that is not a crown)
@@ -1438,6 +1438,9 @@ function propMat(o = {}) {
       varying vec3 vWp,vN,vC,vL,vNl; varying float vS; varying vec2 vUv;
       #ifdef VLIT
       varying vec3 vSunL,vAmbL,vDl; varying float vRaw;
+      #endif
+      #ifdef BAKE
+      attribute vec4 aBk; attribute vec3 aLp,aLn; varying float vSp;   // joined pieces (propJoin): each corner carries its piece's colour and gloss, and where it sat on its own piece, so stains and bands fall where they did
       #endif
       void main(){
         mat4 m=modelMatrix; vL=position; vNl=normal; vS=0.;
@@ -1448,6 +1451,9 @@ function propMat(o = {}) {
         m=m*instanceMatrix;
         #endif
         vec4 wp=m*vec4(position,1.); vC=vec3(1.);
+        #ifdef BAKE
+        vL=aLp; vNl=aLn; vC=aBk.rgb; vSp=aBk.a;
+        #endif
         #ifdef VCOL
         vec2 o=m[3].xz;
         float s=(gust(o)-.3)*uWindStr*1.5+sin(uTime*1.4+o.x*.31+o.y*.27)*.09*(.4+uWindStr);
@@ -1485,6 +1491,12 @@ function propMat(o = {}) {
       varying vec3 vSunL,vAmbL,vDl; varying float vRaw;
       #endif
       uniform vec3 uCol,uEmis; uniform float uSpec; uniform sampler2D uMap;
+      #ifdef BAKE
+      varying float vSp;
+      #define SPEC vSp
+      #else
+      #define SPEC uSpec
+      #endif
       void main(){
         vec3 N=normalize(vN); vec3 alb=vC*uCol*mix(1.,.78,uWet);
         #ifdef MAP
@@ -1523,7 +1535,7 @@ function propMat(o = {}) {
         vec3 c=lit(alb,N,vWp,.8);
         #endif
         vec3 V=normalize(cameraPosition-vWp);
-        vec3 sp=uSpec*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
+        vec3 sp=SPEC*(uSunCol*pow(max(dot(reflect(-uSunDir,N),V),0.),40.)+mix(uFogCol,uZenith,.5)*pow(1.-max(dot(N,V),0.),3.)*.5);
         #ifdef SELF
         sp*=1.-uMusePaint*.9;   // paint has no gloss
         #endif
@@ -1863,18 +1875,51 @@ const GCELL = { on: true, seen: 0, all: 0 };
    Skipping is done with layers, not .visible, so it never fights the game's own showing and hiding. Anything that moves, anything drawn specially (no culling, a render order,
    the sky, water, the ground, grass, forests, sprites, points) is left alone. */
 const PCULL = { list: [], seen: new WeakSet(), t: -1e9, hold: false, dirty: false, off: 0, skip: null, box: new THREE.Box3(), sph: new THREE.Sphere() };
-function propMeasure(rec) { const o = rec.o; let n = 0, odd = false; rec.meshes = []; o.traverse(c => { n++; if (c.isMesh || c.isLine) { rec.meshes.push(c); if (!c.frustumCulled || c.renderOrder || c.isInstancedMesh) odd = true; } else if (c.isSprite || c.isPoints) odd = true; });
+function propMeasure(rec) { const o = rec.o; let n = 0, odd = false; rec.meshes = []; const out = rec.join ? new Set(rec.join.src.map(x => x.m)) : null; o.traverse(c => { n++; if (out && out.has(c)) return; if (c.isMesh || c.isLine) { rec.meshes.push(c); if (!c.frustumCulled || c.renderOrder || c.isInstancedMesh) odd = true; } else if (c.isSprite || c.isPoints) odd = true; });
   rec.n = n; rec.odd = odd || !rec.meshes.length; if (rec.odd) return; PCULL.box.setFromObject(o); if (PCULL.box.isEmpty()) { rec.odd = true; return; } PCULL.box.getBoundingSphere(PCULL.sph); rec.x = PCULL.sph.center.x; rec.y = PCULL.sph.center.y; rec.z = PCULL.sph.center.z; rec.r = PCULL.sph.radius; }
+/* JOINING A BUILDING'S PIECES (0.155). A drone shed was 16 draws and a kiosk 11, because every box in them was its own mesh with its own copy of the one prop shader,
+   differing only in colour and gloss. For each built thing that has stood still for a few seconds, the plain pieces that share a parent are welded into one mesh per shader variant,
+   with each piece's colour and gloss carried on its corners. The originals stay exactly where they were, only switched out of the picture (by layer), and are watched:
+   if the game ever hides, moves, recolours, lights or re-parents one of them, that building is un-joined on the spot and left alone for good. So anything the game animates keeps working.
+   Not joined: anything with a picture on it (signs, posters), anything that glows, sways, is see-through or is drawn specially, and anything that moves as a whole. */
+const PJOIN = { mats: new Map(), src: 0, made: 0, m3: new THREE.Matrix3(), v: new THREE.Vector3(), t: 0 };
+const PJ_PLAIN = THREE.Object3D.prototype.onBeforeRender;
+function propJoinable(m) { const M = m.material, u = M && M.uniforms; return m.isMesh && !m.isInstancedMesh && !Array.isArray(M) && M.userData && M.userData.prop && !M.defines.MAP && !M.defines.VCOL && !M.defines.BAKE && !M.transparent && m.visible
+  && m.frustumCulled && !m.renderOrder && !m.children.length && m.onBeforeRender === PJ_PLAIN && u.uEmis.value.lengthSq() === 0 && m.geometry.attributes.normal && !m.geometry.morphAttributes.position && m.layers.mask === 1; }
+const propSnap = m => { const p = m.position, q = m.quaternion, c = m.scale, u = m.material.uniforms; return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, c.x, c.y, c.z, u.uCol.value.x, u.uCol.value.y, u.uCol.value.z, u.uSpec.value]; };
+function propJoin(rec) { if (rec.join || rec.noJoin || EDIT || !PERF.join || !rec.on) return;   /* not while it is switched out as too small to see: its pieces would all look unjoinable */ const sets = new Map();
+  rec.o.traverse(m => { if (!propJoinable(m)) return; const M = m.material, key = m.parent.uuid + '|' + Object.keys(M.defines).sort().join('+') + '|' + M.side; (sets.get(key) || sets.set(key, []).get(key)).push(m); });
+  const J = { src: [], made: [] };
+  for (const [key, list] of sets) { if (list.length < 2) continue; let nv = 0, ni = 0; for (const m of list) { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), lp = new Float32Array(nv * 3), ln = new Float32Array(nv * 3), bk = new Float32Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = PJOIN.v; let vo = 0, io = 0;
+    for (const m of list) { m.updateMatrix(); const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, n = P.count, u = m.material.uniforms, c = u.uCol.value, flip = m.matrix.determinant() < 0; PJOIN.m3.getNormalMatrix(m.matrix);
+      for (let i = 0; i < n; i++) { const a = (vo + i) * 3; v.fromBufferAttribute(P, i); lp[a] = v.x; lp[a + 1] = v.y; lp[a + 2] = v.z; v.applyMatrix4(m.matrix); pos[a] = v.x; pos[a + 1] = v.y; pos[a + 2] = v.z;
+        v.fromBufferAttribute(N, i); ln[a] = v.x; ln[a + 1] = v.y; ln[a + 2] = v.z; v.applyMatrix3(PJOIN.m3).normalize(); nor[a] = v.x; nor[a + 1] = v.y; nor[a + 2] = v.z;
+        const b = (vo + i) * 4; bk[b] = c.x; bk[b + 1] = c.y; bk[b + 2] = c.z; bk[b + 3] = u.uSpec.value; }
+      const cnt = g.index ? g.index.count : n; for (let i = 0; i < cnt; i += 3) { const a = g.index ? g.index.getX(i) : i, b = g.index ? g.index.getX(i + 1) : i + 1, c2 = g.index ? g.index.getX(i + 2) : i + 2; idx[io++] = vo + a; idx[io++] = vo + (flip ? c2 : b); idx[io++] = vo + (flip ? b : c2); }
+      vo += n; J.src.push({ m, snap: propSnap(m), par: m.parent, mat: m.material }); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aLp', new THREE.BufferAttribute(lp, 3)); g.setAttribute('aLn', new THREE.BufferAttribute(ln, 3)); g.setAttribute('aBk', new THREE.BufferAttribute(bk, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+    const M0 = list[0].material, mk = key.slice(key.indexOf('|') + 1); let mat = PJOIN.mats.get(mk); if (!mat) { const d = M0.defines; mat = propMat({ self: !!d.SELF, grain: !!d.GRAIN, land: !!d.LAND, vlit: !!d.VLIT, side: M0.side, bake: true }); PJOIN.mats.set(mk, mat); }
+    const mesh = new THREE.Mesh(g, mat); mesh.userData.joined = 1; list[0].parent.add(mesh); J.made.push(mesh); }
+  if (!J.made.length) { rec.noJoin = true; return; }
+  for (const x of J.src) x.m.layers.disable(0); rec.join = J; PJOIN.src += J.src.length; PJOIN.made += J.made.length; propMeasure(rec); }
+function propUnjoin(rec, forGood) { const J = rec.join; if (!J) return; for (const mesh of J.made) { mesh.parent && mesh.parent.remove(mesh); mesh.geometry.dispose(); } for (const x of J.src) x.m.layers.enable(0);
+  PJOIN.src -= J.src.length; PJOIN.made -= J.made.length; rec.join = null; if (forGood) rec.noJoin = true; propMeasure(rec); rec.on = true; }
+function propWatch() { for (const rec of PCULL.list) { const J = rec.join; if (!J) continue; let bad = false;
+    for (const x of J.src) { const m = x.m; if (!m.visible || m.parent !== x.par || m.material !== x.mat || m.material.uniforms.uEmis.value.lengthSq() !== 0) { bad = true; break; } const n = propSnap(m), o = x.snap; for (let i = 0; i < n.length; i++) if (n[i] !== o[i]) { bad = true; break; } if (bad) break; }
+    if (bad) propUnjoin(rec, true); } }
 function propShow(rec, on) { rec.on = on; for (const m of rec.meshes) on ? m.layers.enable(0) : m.layers.disable(0); }
 function propCull(now) { if (PCULL.hold) return;
   if (now - PCULL.t > 2000) { PCULL.t = now; if (!PCULL.skip) PCULL.skip = new Set([sky, ...Object.values(LAYERS), ...terrainLod.flatMap(c => [c.near, c.far])]);
-    for (const rec of PCULL.list) { if (rec.dyn) continue; let n = 0; rec.o.traverse(() => n++); if (n !== rec.n) { if (!rec.on) propShow(rec, true); propMeasure(rec); } }   // a model that finished loading into its place since last look: measure it again
+    for (const rec of PCULL.list) { if (rec.dyn) continue; let n = 0; rec.o.traverse(() => n++); if (n !== rec.n) { if (!rec.on) propShow(rec, true); propUnjoin(rec); propMeasure(rec); rec.age = 0; } else if (++rec.age >= 2 && !rec.join && !rec.noJoin && PERF.join) propJoin(rec); else if (rec.join && !PERF.join) propUnjoin(rec); }   // a model that finished loading into its place since last look: measure it again
     for (const o of scene.children) { if (PCULL.seen.has(o)) continue; PCULL.seen.add(o);
       if (PCULL.skip.has(o) || o.isInstancedMesh || o.isPoints || o.isSprite || o.isLight || o.isCamera || !o.frustumCulled || o.renderOrder || o.userData.sys || o.userData.kind) continue;
-      const rec = { o, px: o.position.x, py: o.position.y, pz: o.position.z, on: true, dyn: false }; propMeasure(rec); PCULL.list.push(rec); } }
+      const rec = { o, px: o.position.x, py: o.position.y, pz: o.position.z, on: true, dyn: false, age: 0, join: null, noJoin: false }; propMeasure(rec); PCULL.list.push(rec); } }
+  if (now - PJOIN.t > 400) { PJOIN.t = now; propWatch(); }
+  if (PCULL.dirty) for (const rec of PCULL.list) if (rec.join) for (const x of rec.join.src) x.m.layers.disable(0);   // the survey's un-hide switches every layer back on, the joined originals included
   const P = PERF.small, k = vh / (2 * Math.tan(camera.fov * Math.PI / 360)), cam = camera.position; let off = 0;
   for (const rec of PCULL.list) { if (rec.dyn) continue; const o = rec.o;
-    if (o.position.x !== rec.px || o.position.y !== rec.py || o.position.z !== rec.pz || !o.parent) { rec.dyn = true; propShow(rec, true); continue; }   // it moved, or left the world: not ours to hide, ever again
+    if (o.position.x !== rec.px || o.position.y !== rec.py || o.position.z !== rec.pz || !o.parent) { rec.dyn = true; propUnjoin(rec, true); propShow(rec, true); continue; }   // it moved, or left the world: not ours to hide, ever again
     if (rec.odd) continue;
     const d = Math.hypot(rec.x - cam.x, rec.y - cam.y, rec.z - cam.z) - rec.r, pix = d > .01 ? rec.r / d * k : 1e9, want = P <= 0 || pix > (rec.on ? P * .85 : P);
     if (want !== rec.on || PCULL.dirty) propShow(rec, want); if (!want) off++; }
@@ -3363,6 +3408,7 @@ const LOOK_TIPS = {
   'Rock distance': 'Boulders further than this are not drawn.',
   'Grass culling': 'On (1): grass outside the view is not drawn at all, and what is drawn goes nearest first. Off (0): every blade is sent to the graphics card, as before 0.153. The picture must be identical either way; this switch is here to see what the culling saves, and to catch it out if a patch of grass ever goes missing at the edge of the screen.',
   'Small far things': 'A built thing (a sign, a bench, a kiosk, a house) is not drawn while it would be smaller on screen than this many points from its middle to its edge. 0 draws everything always, as before 0.154. Each thing skipped is one or more draws saved, and draws are what this game spends most on. Raise it until you notice things popping in, then back off.',
+  'Join buildings': 'On (1): the plain coloured pieces of each building that stands still are welded into one draw. Off (0): every piece is its own draw, as before 0.155. The picture should be identical; this is here to see what joining saves and to catch it out. Takes a few seconds to join after loading or switching on.',
   'Motes': 'The share of the drifting pollen specks drawn. 0 is none.',
 };
 const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; rows are [name, min, max, step, get, set] (+ [6], the reset value, captured below)
@@ -3469,6 +3515,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Draw distance', 300, 2500, 25, () => PERF.drawDist, v => perfSet('drawDist', v), PERF0.drawDist],
   ['Rock distance', 100, 1500, 25, () => PERF.rockDist, v => perfSet('rockDist', v), PERF0.rockDist],
   ['Small far things', 0, 10, .25, () => PERF.small, v => perfSet('small', v), PERF0.small],
+  ['Join buildings', 0, 1, 1, () => PERF.join, v => { perfSet('join', v); PCULL.t = -1e9; }, PERF0.join],
   ['AIR', 'perf'],
   ['Motes', 0, 1, .02, () => PERF.motes, v => perfSet('motes', v), PERF0.motes],
 ];
@@ -3491,7 +3538,7 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
 function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
-const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
+const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} join:${f(P.join)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
 /* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
    'costs N ms to draw' is the survey's own trick, twice a second: draw the whole picture two more times, make the graphics card finish, and time it.
    The screen holds every frame to its own beat, so the frame rate alone can never show how much room is left. */
@@ -3515,7 +3562,7 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
     if (PH.last && PH.skip <= 0) { const ms = now - PH.last, budget = 1000 / CONFIG.targetFps, a = PH.prev, b = PH.prev2; PH.ms[PH.i++ % 120] = ms;
       PH.typ = PH.typ ? PH.typ * .95 + Math.min(ms, PH.typ * 2) * .05 : ms;   // what a frame usually takes just now: on a machine that never reaches the target, a spike is a frame well over ITS usual, not every frame
       if (ms > Math.max(budget, PH.typ) * 1.6 && a && b) { const why = a.prog > b.prog ? 'shader' : a.tex > b.tex || a.geo > b.geo ? 'upload' : a.up > budget * .6 ? 'game' : a.dr > budget * .6 ? 'draws' : cur.heap && cur.heap < a.heap - 1e6 ? 'gc' : 'gpu';
-        PH.spikes.unshift({ ms, t: now, why, up: a.up, dr: a.dr }); PH.spikes.length = Math.min(PH.spikes.length, 60); } }
+        PH.spikes.unshift({ ms, t: now, why, up: a.up, dr: a.dr }); PH.spikes.length = Math.min(PH.spikes.length, 900); } }
     PH.cpu = PH.cpu ? PH.cpu * .9 + (cur.up + cur.dr) * .1 : cur.up + cur.dr; PH.skip--; PH.last = now; PH.prev2 = PH.prev; PH.prev = cur; }
   if (now - PH.t < 500) return; PH.t = now; PH.fps = FPS.v;
   PH.tri = renderer.info.render.triangles; PH.calls = renderer.info.render.calls;
@@ -3524,10 +3571,11 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
     const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 2; PH.prev = PH.prev2 = null; }   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
   const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = FIN.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
   let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
-  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
-  const cv = $('perfgraph'), x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
+  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length} \u00b7 ${PJOIN.src} building pieces joined into ${PJOIN.made}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
+  const cv = $('perfgraph'); { const cw = Math.round(cv.clientWidth * 2), ch = Math.round(cv.clientHeight * 2); if (cw && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; } }   /* drawn at the size it is shown, so the label is never stretched */
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
   for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
-  const by = H - budget / top * H; x.fillStyle = '#f4e2aa'; x.fillRect(0, by, W, 1); x.font = '16px ui-monospace,monospace'; x.fillText(`${budget.toFixed(1)} ms = ${Math.round(CONFIG.targetFps)} a second`, 4, by - 4);
+  const by = H - budget / top * H; x.fillStyle = '#f4e2aa'; x.fillRect(0, by, W, 1); x.font = '20px ui-monospace,monospace'; x.fillText(`${budget.toFixed(1)} ms = ${Math.round(CONFIG.targetFps)} a second`, 4, by - 4);
   lookOut(); }
 /* ---------- the finishing pass ----------
    What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
@@ -3582,12 +3630,12 @@ function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel
 $('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
 /* the grip on the panel's left edge: drag it out and the panel widens, the type grows and the sections sit side by side (Joe, 5 Dec). The width is kept on this device */
-{ const pn = $('lookpanel'), gr = $('lookgrip'), setW = w => { w = Math.round(clamp(w, 280, Math.max(280, innerWidth - 28))); pn.style.width = w + 'px'; pn.classList.toggle('wide', w >= 540); return w; };
+{ const pn = $('lookpanel'), gr = $('lookgrip'), setW = w => { w = Math.round(clamp(w, 280, Math.max(280, Math.min(720, innerWidth - 28)))); pn.style.width = w + 'px'; pn.classList.toggle('wide', w >= 400); return w; };
   let drag = false; try { const w = +localStorage.getItem('beacon.panelw'); if (w > 280) setW(w); } catch (e) {}
   gr.addEventListener('pointerdown', e => { drag = true; gr.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
   gr.addEventListener('pointermove', e => { if (drag) setW(innerWidth - 14 - e.clientX); });
   const end = () => { if (!drag) return; drag = false; try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }; gr.addEventListener('pointerup', end); gr.addEventListener('pointercancel', end);
-  gr.addEventListener('dblclick', () => { setW(pn.classList.contains('wide') ? 280 : Math.min(900, innerWidth - 28)); try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }); }
+  gr.addEventListener('dblclick', () => { setW(pn.classList.contains('wide') ? 280 : 560); try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }); }
 $('lookcopy').addEventListener('click', () => { const t = $('lookout').textContent;
   const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
