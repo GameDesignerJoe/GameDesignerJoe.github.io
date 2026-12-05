@@ -627,7 +627,7 @@ From Joe playing on his phone, not a read of the code.
   reader works: about ten copies around the reserve, and the rest disappear once you have one.
 - **Nests are cut as a collectible.** They have nothing to do with music: they are about the place,
   not about what MUSE-8 loves, and they were never in the menu. Done in 0.149.0: no marker, no
-  tune, no counter. They stay as set dressing, and still a good place to put stickers. In 0.149.1 they went back on the "you are here" boards, ticked off once you have been to one, because that helps you find your way.
+  tune, no counter. They stay as set dressing, and still a good place to put stickers.
 - **Speed moved to stickers (trait 7).** Done in 0.149.0: stations no longer give Speed. Each
   sticker gives a short burst and adds its share of a permanent speed-up, ending a couple of m/s
   above the old maximum (`stickerSpeed`).
