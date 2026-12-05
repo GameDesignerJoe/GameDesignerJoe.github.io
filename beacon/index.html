@@ -72,6 +72,13 @@
   #stn{transition:transform .45s ease,opacity .45s} body.vidon #stn{transform:translateX(calc(100% + 40px));opacity:0}   /* a video playing: the radio readout slides off to the right and comes back when it closes */
   #stn{background:rgba(10,12,16,.78);border:1px solid rgba(244,226,170,.3);padding:9px 10px 9px 14px;text-shadow:none}   /* boxed, so the song reads over a bright sky */
   #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
+  /* 5 Dec (Joe): the left side is the one info column. The place, then the radio (a video takes the radio's spot while it plays), then what you just collected. The right side is only the two buttons */
+  #tl{display:flex;flex-direction:column;align-items:flex-start;max-width:calc(100vw - 150px)} #ver{margin:5px 0 0}
+  #stn{position:static;right:auto;top:auto!important;margin-top:12px;width:max-content;text-align:left;justify-content:flex-start;padding:8px 11px 8px 8px} #stn em{order:-1}
+  #stn{transition:transform .45s ease,opacity .45s} #stn.away{transform:translateX(calc(-100% - 40px));opacity:0} #stn.gone{display:none!important} body.vidon #stn{display:none!important}   /* the readout slides off to the left; with a video playing it gives its place to the video */
+  #tl #pip{pointer-events:auto;text-shadow:none} #tl #pip:not(.big){position:relative;left:auto;top:auto;margin-top:12px;width:min(250px,56vw)}
+  #pips{margin-top:12px} #pips{height:auto;min-height:12px}
+  body.medon #tl>:not(#pip){visibility:hidden} body.medon.vidon #tl{z-index:6}   /* the media page opens over everything but a playing video, as before */
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
   /* 5 Dec, Joe: no stop or media buttons up here (X stops, M opens media, both are in the menu); feedback is a bug on a phone; the menu is a gear */
   #pstop,#mnow{display:none!important} #tr span{display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.72)} #tr svg{display:block} #pbtn{padding:5px 8px!important}
@@ -260,7 +267,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div class="hud" id="tl"><b id="tln">Second Spring</b><div id="pips"></div><div id="ver"></div></div>
+<div class="hud" id="tl"><b id="tln">Second Spring</b><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="menu (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.5 2.6 1.9.8 2.2-1.5 2.5 2.5-1.5 2.2.8 1.9 2.6.5v3.6l-2.6.5-.8 1.9 1.5 2.2-2.5 2.5-2.2-1.5-1.9.8-.5 2.6h-3.6l-.5-2.6-1.9-.8-2.2 1.5-2.5-2.5 1.5-2.2-.8-1.9-2.6-.5v-3.6l2.6-.5.8-1.9-1.5-2.2 2.5-2.5 2.2 1.5 1.9-.8z"/><circle cx="12" cy="12" r="3.3"/></svg></span></div>
 <div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
@@ -269,7 +276,6 @@
 <div class="hud" id="toast"></div>
 <div class="hud" id="notecard"><div id="ncbody"></div><div id="ncfoot"><span id="nchint"></span><u id="ncx">close</u></div></div>
 <div class="hud" id="unlock"><b id="unlf"></b><span id="unlt"></span><i id="unls"></i></div>
-<div class="hud" id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div>
 <div class="hud" id="play"><span id="ptime"></span></div>
 <div class="hud" id="upg"></div>
 <div class="hud" id="pos"></div>
@@ -326,7 +332,6 @@
 <div id="mg"><canvas id="mgc"></canvas><div id="mgt"></div><u id="mgx">leave</u></div>
 <div id="pin"><canvas id="pinc"></canvas></div>
 <div id="pinbig"><img id="pinimg" alt=""><i id="pinme"></i><u>tap to close &middot; pinch to zoom</u></div>
-<div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
   <div id="mtabs"><u data-t="songs">Stations</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="stickers">Stickers</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
@@ -391,6 +396,7 @@
     <div class="mrow tog" id="olights"><span>Light show</span><u></u></div>
     <div class="mrow tog" id="oday"><span>Always day</span><u></u></div>
     <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
+    <div class="mrow tog" id="oradiopin"><span>Radio always shown</span><u></u></div>
     <div class="mrow tog" id="oauto"><span>Auto quality</span><u></u></div>
     <div class="mrow tog" id="omute"><span>Mute sound</span><u></u></div>
     <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
@@ -422,7 +428,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.147.6';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -632,7 +638,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, pos: true, auto: true, mute: false, drone: 'muse8' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, radioPin: true, pos: true, auto: true, mute: false, drone: 'muse8' }, SAVE.opt);   // the settings menu
 if (OPT.droneV !== 2) { OPT.droneV = 2; OPT.drone = 'muse8'; }   // the Blender-built MUSE-8 became the default; one-time bump for saves from before it
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -2619,19 +2625,23 @@ PIPS.signals = { label: 'Signals', col: '#9fe8ff', text: true, n: () => [SAVE.he
 PIPS.nests = { label: 'Nests', col: '#ffb0c8', text: true, n: () => [SAVE.here.nests.length, NESTS.length] };
 const PIP_ORDER = ['songs', 'posters', 'videos', 'junk', 'nests', 'signals'];
 let pipSig = ''; const drawPips = () => { pipSig = ''; };
+/* a whole set found (5 Dec, Joe): he jumps, spins twice, puts on a light show and beeps his head off. Checked twice a second against the same counts the counters use; sets already complete when the game loads don't go off again */
+const CELE = { done: null, t: 0, show: 0 }, CELE_COLS = ['#ff3b2a', '#ff8a1a', '#ffd21a', '#2fd15a', '#2a7bff', '#a64dff', '#ff4fb4', '#f4e2aa'];
+const CELE_LINES = { songs: 'Every station! The whole town is on the air!', posters: 'Every poster! The whole set!', videos: 'Every video! I have seen it all!', junk: 'Every note! I have read it all!', nests: 'Every nest! Every single one!', signals: 'Every signal! All of them!', stickers: 'Every sticker! I am covered!' };
+function celeCheck() { if (S.time - CELE.t < .5) return; CELE.t = S.time; S.allIn = allFound();
+  const full = Object.keys(PIPS).filter(k => { const [g, o] = PIPS[k].n(); return o > 0 && g >= o; });
+  if (!CELE.done) { CELE.done = new Set(full); return; }
+  for (const k of full) if (!CELE.done.has(k)) { CELE.done.add(k); celebrate(k); break; } }
+function celebrate(k) { fbLog('set complete: ' + k); const t = S.time; S.hops = [t + .2, t + .8, t + 1.4, t + 2.1]; S.spin = 1; setTimeout(() => { S.spin = 1; }, 1300); CELE.show = t + 4.5;
+  toast('All ' + PIPS[k].label.toLowerCase() + ' found', 'the whole set', 5000); setTimeout(() => say(CELE_LINES[k] || 'All of them!', 3.6, 1.6), 900);
+  const sc = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; for (let q = 0; q < 26; q++) setTimeout(() => beep(523.2 * Math.pow(2, sc[(Math.random() * sc.length) | 0] / 12), .05, .07), q * 95 + (q > 12 ? 180 : 0)); }
+function celeTick() { if (!CELE.show) return; if (S.time > CELE.show) { CELE.show = 0; museGlow(null); return; } const f = Math.floor(S.time * 9); museGlow(CELE_COLS[f % CELE_COLS.length], CELE_COLS[(f + 4) % CELE_COLS.length], 2.2 + Math.sin(S.time * 30) * .8); }
 function showPip(kind) { fbLog('collected: ' + kind); S.pip = { kind, until: S.time + CONFIG.pipShow }; S.pipCycle = null; S.stillDone = true; }   // what you just collected wins over the taking of turns
 function cyclePips() { S.pipCycle = S.time; S.stillDone = true; }
-function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0;
-  if (S.started && !S.cine && !S.over && S.drop <= 0) {
-    if (!S.pipIntro) { S.pipIntro = 1; cyclePips(); }
-    const still = Math.hypot(S.vel.x, S.vel.z) < .4; S.stillT = still ? (S.stillT || 0) + dt : 0; if (!still) S.stillDone = false;
-    if (S.stillT > CONFIG.pipIdle && !S.stillDone && S.pipCycle == null) { S.stillDone = true; cyclePips(); }   // stood still a while: run through them again, once
-    if (S.pipCycle != null) { const t = (S.time - S.pipCycle) / CONFIG.pipCycle, i = Math.floor(t); if (i >= PIP_ORDER.length) S.pipCycle = null; else { kind = PIP_ORDER[i]; const f = t - i; vis = f > .08 && f < .84 ? 1 : 0; } }
-    if (!kind && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; }
-    if (!kind) { let bk = null, bf = 1; const A = CONFIG.areaDist, chk = (list, k, r) => { for (const o of list) { if (o.done) continue; const f = Math.hypot(o.x - S.pos.x, o.z - S.pos.z) / r; if (f < bf) { bf = f; bk = k; } } };   /* in the area of something not yet collected: its counter comes up before you reach it */
-      chk(sites, 'songs', A.songs); chk(POSTERS, 'posters', A.posters); chk(HOUSES, 'videos', A.videos); chk(NOTES, 'junk', A.junk); chk(NESTS, 'nests', A.nests); if (bk) { kind = bk; vis = 1; } } }
+function updatePips(dt) { const el = $('pips'); let kind = null, vis = 0; if (S.started && !S.over) { celeCheck(); celeTick(); }   /* 5 Dec (Joe): a counter shows only for the while after you collect that kind of thing. No more taking turns, no more coming up when you are near one */
+  if (S.started && !S.cine && !S.over && S.drop <= 0 && S.pip && S.time < S.pip.until) { kind = S.pip.kind; vis = S.pip.until - S.time > .7 ? 1 : 0; }
   if (kind) { const k = PIPS[kind], [got, of] = k.n(), sig = kind + got + '/' + of;
-    if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = `<span>${k.label}</span><span>(${got} of ${of})</span>`; }   /* every counter is words now: the rows of diamonds did not scale to 70 */ }
+    if (sig !== pipSig) { pipSig = sig; el.style.setProperty('--pc', k.col); el.innerHTML = `<span>${k.label}</span><span>(${got} of ${of})</span>`; } }
   el.style.opacity = vis; }
 drawPips();
 
@@ -2791,7 +2801,8 @@ function radioNext() { const st = RADIO.st; if (!st) return false; if (!RADIO.ba
   renderMedia(); return true; }
 function radioTune(id) { A.queue = []; radioSet(id, null); const T = SAVE.tuneLast || (SAVE.tuneLast = {}); if (RADIO.bag.length > 1 && RADIO.bag[0].f === T[id]) RADIO.bag.push(RADIO.bag.shift());   /* never the song this station opened with the last time you tuned to it (kept in the save, so it holds across visits) */
   tuneStatic(); RADIO.mid = true; radioNext(); if (RADIO.last) { T[id] = RADIO.last.f; persist(); } }
-function radioShow() { const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none';
+function radioPeek() { const el = $('stn'), away = !OPT.radioPin && performance.now() - (RADIO.peekT || 0) > CONFIG.radioPeek * 1000; if (el.classList.contains('away') !== away) el.classList.toggle('away', away); const gone = away && performance.now() - (RADIO.peekT || 0) > CONFIG.radioPeek * 1000 + 500; if (el.classList.contains('gone') !== gone) el.classList.toggle('gone', gone); }   /* once it has slid off, it gives up its room in the column */
+function radioShow() { radioPeek(); const st = RADIO.st, on = !!(st && S.playing && !S.over && !S.cine), bk = on && BAND_KEYS.find(k => BANDS[k].name === S.playing.song.a), has = !!bk && SAVE.posters.includes(bk), wait = on && !!A.wait && !!A.el, key = on ? st.id + S.playing.song.f + has + wait : ''; if (key === RADIO.shown) return; RADIO.shown = key; $('stn').style.display = on ? 'flex' : 'none'; if (on && st.id + S.playing.song.f !== RADIO.peekKey) { RADIO.peekKey = st.id + S.playing.song.f; RADIO.peekT = performance.now(); }   /* a new song (or a new station): the readout comes out for a few seconds if it isn't pinned */
   if (on) { $('stnf').textContent = st.freq + ' ' + st.id; $('stnt').textContent = wait ? 'tuning in…' : S.playing.song.t; $('stna').textContent = wait ? '' : S.playing.song.a;   /* the song on one line, the band under it */ const pe = $('stnp'); pe.className = has ? '' : 'none'; pe.textContent = has ? '' : 'missing band poster';   /* the band's poster, once it has been found */
     pe.style.backgroundImage = has ? `url(${(RADIO.thumb = RADIO.thumb || {})[bk] || (RADIO.thumb[bk] = posterCanvas(bk).toDataURL('image/jpeg', .8))})` : ''; } }
 /* a song that would not come in. One bad song: on to the next. Two in a row: the station is out of reach for now, so it stops and says so, instead of flicking through every song in silence (Joe's phone, 4 Dec). Tuning in again tries afresh */
@@ -2935,7 +2946,7 @@ function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note
   for (const st of STATIONS) { const d = document.createElement('div'), on = got.has(st), live = on && RADIO.st === st && !!S.playing;   /* every station on the dial: the ones found can be tuned in, the rest are static */
     d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) hold(d, () => radioTune(st.id)); L.appendChild(d);
     if (live) { const n = document.createElement('span'); n.textContent = A.wait ? 'tuning in…' : S.playing.song.t + ' · ' + S.playing.song.a; d.appendChild(n); } } }   /* no song name until the song has really started */
-function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
+function toggleMedia(on = $('media').style.display !== 'flex') { if (!S.started || S.over) return; $('media').style.display = on ? 'flex' : 'none'; document.body.classList.toggle('medon', on); $('media').classList.toggle('withpip', /^(block|flex)$/.test(pipEl.style.display));
   if (on && document.pointerLockElement) document.exitPointerLock(); renderMedia(); }
 // ---- picture-in-picture: a found video plays in the corner while you carry on ----
 const pipEl = $('pip'), pv = $('pv');
@@ -3056,7 +3067,7 @@ function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + C
 function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getItem('beacon.edview') || '{}') || {}; } catch (e) {} const c = camera.position; v.p = [c.x, c.y + 4, c.z]; v.yaw = S.yaw; v.pitch = S.pitch; sessionStorage.setItem('beacon.edview', JSON.stringify(v)); } catch (e) {}   /* the editor opens where you are standing, looking the way you were looking */
   const u = new URL(location.href); for (const k of ['demo', 'draft', 'x', 'z', 'yaw', 'pitch', 'alt', 'map', 'reset']) u.searchParams.delete(k); u.searchParams.set('edit', ''); location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
-  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 // ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
 const LOOKP = { depth: 1, violet: 1 };
@@ -3332,7 +3343,7 @@ hold($('updbtn'), () => updateApp());
 for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
 checkUpdate();
 // settings
-for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
 function applyMute() { const m = !!OPT.mute; if (A.out) A.out.gain.value = m ? 0 : .9; $('pv').muted = m; try { if (YTP.player) m ? YTP.player.mute() : YTP.player.unMute(); } catch (e) {} }   // one switch for everything: the world, the songs, the videos
 applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
@@ -3511,7 +3522,7 @@ const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed')) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
-function ping() { if (S.fly) return spawnHere(); if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
+function ping() { if (S.fly) return spawnHere(); if (S.allIn) return; if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
   if (CONFIG.pingPosters && !allFound()) { /* off by default: posters are found by the map on the back of the first one */ for (const w of POSTERS) if (!w.done) { const d = Math.hypot(w.x - S.pos.x, w.z - S.pos.z); if (!t || d < t.d) t = { s: w, d }; } }   // a poster nearer than the nearest station takes the ping
   S.pingT = S.time; S.pingN++; S.pingLife = pingShow(); if (!SAVE.pinged) { SAVE.pinged = true; persist(); }
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
@@ -3778,7 +3789,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     pickupBeam.visible = pickupRing.visible = on;
     if (on) { const pulse = .75 + .25 * Math.sin(S.time * 2.4); pickupBeam.position.set(PICKUP.x, py + 450, PICKUP.z); pickupBeam.material.opacity = .34 * pulse * smooth(6, 60, pd) + .08;
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
-      if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
+      if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back to the pickup spot.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
   const act = inRange || atTablet || atWall || atNote || atStick || atMast || atKit; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick || atKit ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
@@ -3822,6 +3833,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .5;  $('pingbar').classList.toggle('ready', ready >= 1 || !!S.fly); if (S.fly) ready = 1;
+  if (TOUCH) $('pingBtn').style.display = offer || !S.allIn ? '' : 'none';   /* everything found (5 Dec, Joe): the ping button goes. It still comes up as the read button when there is something to read */
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */
   drawCompass();
@@ -4885,7 +4897,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

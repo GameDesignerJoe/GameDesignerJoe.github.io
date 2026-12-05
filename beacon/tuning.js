@@ -193,6 +193,7 @@ export default {
   blinkAimGap: 10,           //   ...at most once every this many seconds in a band (a new band can give one straight away)
   blinkerAfter: 0,          // the sticker reader's kits appear once this many stickers have been found the hard way (0: from the start, Joe 4 Dec)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
+  radioPeek: 6,   // seconds the radio readout stays out after a new song, when "Radio always shown" is off in Settings
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
   posterCount: 9,           // broken walls with a band poster on them, per map, set beside the roads
   pingPosters: false,       // true = ping also points at the nearest uncollected poster (pink paint). Off: posters are found with the map on the back of one

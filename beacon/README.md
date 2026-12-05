@@ -1698,3 +1698,11 @@ bottom the way a session runs, in four labelled sections:
 0.147.5: no more trees or rocks in nests (Joe, 5 Dec). Anything growing within a nest's rim is cleared, both the grown trees and the baked ones; 8 trees and a rock went.
 
 0.147.6 (Joe, 5 Dec): the title button's count is now everything the ending needs, stations, posters, videos and stickers, so CONTINUE reads "X OF 100 FOUND" (10 + 15 + 5 + 70) instead of counting stations only. The posters screen in Media now scrolls (finger or wheel, no visible bar) when they don't all fit.
+
+0.148.0 (Joe, 5 Dec): the top left is the one info column now. It shows the district, then the radio readout (moved over from the right, with the poster on its left), then the collection counter. The right side is just the bug and gear buttons.
+- **Video.** A video takes the radio's place in the column while it plays, and still enlarges to fill the top.
+- **Radio off.** With the radio off, its box is gone and the counter moves up.
+- **Radio always shown.** New in Settings, on by default. Turn it off and the readout only slides out for a few seconds when a new song or station comes on (`radioPeek` 6 s in tuning.js), then slides off left and gives up its room.
+- **Counters.** They no longer take turns or come up when you're near something. A counter only shows for the while after you collect that kind of thing (`pipShow`).
+- **Ping.** When everything the ending needs is found, the ping button goes away. It still comes up as the read button by a note or poster. MUSE now says to head back to the pickup spot.
+- **Whole set found.** Finishing a whole set (stations, posters, videos, notes, nests, signals or stickers) sets MUSE off: four hops, two spins, about four seconds of rainbow lights and a flurry of beeps, a toast, and a line for that set. Sets already complete when a game loads don't go off again.
