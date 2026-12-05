@@ -66,6 +66,7 @@
   #stn{display:none;right:max(18px,env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));text-align:right} body.touch #stn{top:calc(66px + env(safe-area-inset-top))}   /* the station tuned in, under the buttons */
   #stn{gap:11px;align-items:flex-start;justify-content:flex-end} #stn em{flex:none;width:58px;height:81px;box-sizing:border-box;font-style:normal;background-size:cover;border:1px solid rgba(244,226,170,.45)} #stn em.none{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:9px;line-height:1.4;letter-spacing:.06em;text-align:center;background:rgba(10,12,16,.84);padding:4px}
   #stn span{display:block} #stna{opacity:.75;margin-top:2px}
+  #stn{transition:transform .45s ease,opacity .45s} body.vidon #stn{transform:translateX(calc(100% + 40px));opacity:0}   /* a video playing: the radio readout slides off to the right and comes back when it closes */
   #stn{background:rgba(10,12,16,.78);border:1px solid rgba(244,226,170,.3);padding:9px 10px 9px 14px;text-shadow:none}   /* boxed, so the song reads over a bright sky */
   #stn b{display:block;font-weight:normal;font-size:18px;letter-spacing:.14em;color:#f4e2aa} #stn span{display:block;margin-top:3px;font-size:11px;letter-spacing:.05em;text-transform:none;opacity:.9}
   #tr{right:max(18px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));text-align:right;display:flex;gap:10px}
@@ -153,13 +154,12 @@
   #fresh{margin-top:4px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #replay{margin-top:14px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;text-decoration:underline;text-underline-offset:4px;display:none;padding:6px}
   #pip{position:fixed;left:max(18px,env(safe-area-inset-left));top:76px;width:min(32vw,300px);display:none;border:1px solid rgba(241,234,216,.55);background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-  #pip video{display:block;width:100%} #pyt{display:none;width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
+  #pip video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000} #pyt{display:none;width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
   /* On an iPhone held sideways, YouTube's player leaves a blank strip on its left the width of the notch, even in this little window. Slide the player left by that much and widen it to match, so the picture fills the frame. Full screen is left alone: there the strip is doing its job. */
-  #pyt iframe{position:absolute;top:0;left:calc(-1 * env(safe-area-inset-left));width:calc(100% + env(safe-area-inset-left));height:100%;display:block;border:0} #pip.big #pyt iframe{left:0;width:100%} #pip.yt video{display:none} #pip.yt #pyt{display:block}
+  #pyt iframe{position:absolute;top:0;left:calc(-1 * env(safe-area-inset-left));width:calc(100% + env(safe-area-inset-left));height:100%;display:block;border:0}  #pip.yt video{display:none} #pip.yt #pyt{display:block}
   #pfull{position:absolute;right:32px;top:0;z-index:2;width:30px;height:28px;line-height:27px;text-align:center;text-decoration:none;font-size:15px;background:rgba(0,0,0,.55)} #pcap{padding:5px 8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #pip.big #pyt{height:100%;aspect-ratio:auto} #pip.big #pfull{right:calc(max(14px,env(safe-area-inset-right)) + 54px);top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;line-height:40px;font-size:22px}
-  #pip.big{left:0;top:0;width:100%;height:100%;border:0;box-shadow:none;z-index:40;display:none;align-items:center;justify-content:center} #pip.big video{width:100%;height:100%;object-fit:contain}
-  #pip.big #pclose{right:max(14px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;line-height:40px;font-size:26px} #pip.big #pcap{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;opacity:.6}
+  /* enlarged (5 Dec, Joe): never full screen; the video fills the top of the screen under the compass and the buttons, and the game plays on below it */
+  #pip.big{left:max(18px,env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));width:min(calc(100vw - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((52vh - 70px) * 16 / 9))} body.touch #pip.big{top:calc(70px + env(safe-area-inset-top))}
   #pclose{position:absolute;right:0;top:0;z-index:2;width:30px;height:28px;line-height:26px;text-align:center;text-decoration:none;font-size:18px;background:rgba(0,0,0,.55)}
   #ptap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.45)}
   #media{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.93);padding:12px;letter-spacing:.12em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -419,7 +419,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.147.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.147.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2944,14 +2944,14 @@ function ytPlay(v) { YTP.want = v.yt; $('ptap').style.display = 'none';
         onError: () => { $('pcap').textContent = 'YouTube would not play this one'; } } }); })
     .catch(() => { $('pcap').textContent = 'Can’t reach YouTube right now'; }); }
 function openPip(v) { if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
-  $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = pipEl.classList.contains('big') ? 'flex' : 'block'; $('pin').style.display = 'none'; songHold(true);
+  $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = 'block'; document.body.classList.add('vidon'); $('pin').style.display = 'none'; songHold(true);
   if (v.yt) { pv.pause(); ytPlay(v); return; }
   if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
 const pipPause = on => { try { if (pipEl.classList.contains('yt')) { if (YTP.player && YTP.player.pauseVideo) on ? YTP.player.pauseVideo() : YTP.player.playVideo(); } else on ? pv.pause() : pv.play().catch(() => {}); } catch (e) {} };
 const pipPlaying = () => { try { return pipEl.classList.contains('yt') ? !!(YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === 1) : !pv.paused; } catch (e) { return false; } };
-function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; duck(false); songHold(false); refreshPin(); }
-const pipBig = () => { const big = pipEl.classList.toggle('big'); pipEl.style.display = big ? 'flex' : 'block'; };   // full screen and back. YouTube's player keeps its own taps, so there is a button for it as well
+function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; document.body.classList.remove('vidon'); duck(false); songHold(false); refreshPin(); }
+const pipBig = () => { pipEl.classList.toggle('big'); pipEl.style.display = 'block'; };   // larger and back: never full screen, so he can still be played. YouTube's player keeps its own taps, so there is a button for it as well
 hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
 hold(pv, () => { pipBig(); if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
