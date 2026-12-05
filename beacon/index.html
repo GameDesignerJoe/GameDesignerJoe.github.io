@@ -451,7 +451,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.151.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.151.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2662,7 +2662,9 @@ const landLights = [], rotors = [];
      hand as the boards and the club crawl flyers. It opens from the pause menu (or M) ---- */
   /* 5 Dec, Joe: not round the hall but at the places residents actually use: one stand at each snack stop, exercise yard and walk stop, the bandstand and the resident pods (ten in all) */
   { const USE = ['feeder', 'yard', 'stop', 'bandstand', 'pods'];
-    for (const pl of MINORS.filter(m => USE.includes(m.type)).slice(0, 10)) { let x = 0, z = 0, y = -1, ok = false; const r0 = 9 * (pl.sc || 1);
+    const PICK = []; for (const pl of MINORS.filter(m => USE.includes(m.type)).sort((p, q) => ['pods', 'bandstand', 'feeder', 'yard', 'stop'].indexOf(p.type) - ['pods', 'bandstand', 'feeder', 'yard', 'stop'].indexOf(q.type)))
+      if (!PICK.some(q => Math.hypot(q.x - pl.x, q.z - pl.z) < 450)) PICK.push(pl);   /* 5 Dec, Joe: one stand per area, not three in a cluster (too much flashing and noise): places close together share one, the pods first */
+    for (const pl of PICK) { let x = 0, z = 0, y = -1, ok = false; const r0 = 9 * (pl.sc || 1);
       for (let t = 0; t < 16 && !ok; t++) { const a = (pl.ry || 0) + t * 2.39996, r = r0 + (t % 4) * 2; x = pl.x + Math.sin(a) * r; z = pl.z + Math.cos(a) * r; y = groundAt(x, z);
         ok = y >= 1 && !NOTES.some(n => Math.hypot(n.x - x, n.z - z) < 4) && !ROADS.some(R => R.some(q => Math.abs(q.x - x) < 4 && Math.abs(q.z - z) < 4)); }
       if (!ok) continue; const hall = pl;

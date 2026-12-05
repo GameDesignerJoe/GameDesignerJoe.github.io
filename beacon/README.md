@@ -656,6 +656,8 @@ The substation isn't on the boards or the fingerposts, like the other Companion 
 
 0.151.1 (Joe, 5 Dec): the ten map stands moved from round the hall to the places residents actually use. There is one by each snack stop, exercise yard and walk stop, plus the bandstand and the resident pods. They still all go once you take one.
 
+0.151.2 (Joe, 5 Dec): one map stand per area, not three in a cluster (too much flashing and noise). Places within 450 m of each other share one stand, with the pods first, then the bandstand, snack stops, yards and walk stops. That leaves seven stands: the pods, the bandstand, the east snack stop, the east exercise yard, the north exercise yard and both walk stops.
+
 ## How it stacks up against "Making Collectibles Count"
 
 Review of 28 Nov 2026, after the fourth pass. A read of the design as built, not of
