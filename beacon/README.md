@@ -1706,3 +1706,5 @@ bottom the way a session runs, in four labelled sections:
 - **Counters.** They no longer take turns or come up when you're near something. A counter only shows for the while after you collect that kind of thing (`pipShow`).
 - **Ping.** When everything the ending needs is found, the ping button goes away. It still comes up as the read button by a note or poster. MUSE now says to head back to the pickup spot.
 - **Whole set found.** Finishing a whole set (stations, posters, videos, notes, nests, signals or stickers) sets MUSE off: four hops, two spins, about four seconds of rainbow lights and a flurry of beeps, a toast, and a line for that set. Sets already complete when a game loads don't go off again.
+
+0.148.1 (Joe, 5 Dec): the ping button now goes away once every station is found, and comes back at the very end, when everything is in and it can point you to the pickup spot (MUSE's "Ping will show me the way" line is back).

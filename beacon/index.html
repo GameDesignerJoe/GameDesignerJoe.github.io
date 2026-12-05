@@ -428,7 +428,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2628,7 +2628,7 @@ let pipSig = ''; const drawPips = () => { pipSig = ''; };
 /* a whole set found (5 Dec, Joe): he jumps, spins twice, puts on a light show and beeps his head off. Checked twice a second against the same counts the counters use; sets already complete when the game loads don't go off again */
 const CELE = { done: null, t: 0, show: 0 }, CELE_COLS = ['#ff3b2a', '#ff8a1a', '#ffd21a', '#2fd15a', '#2a7bff', '#a64dff', '#ff4fb4', '#f4e2aa'];
 const CELE_LINES = { songs: 'Every station! The whole town is on the air!', posters: 'Every poster! The whole set!', videos: 'Every video! I have seen it all!', junk: 'Every note! I have read it all!', nests: 'Every nest! Every single one!', signals: 'Every signal! All of them!', stickers: 'Every sticker! I am covered!' };
-function celeCheck() { if (S.time - CELE.t < .5) return; CELE.t = S.time; S.allIn = allFound();
+function celeCheck() { if (S.time - CELE.t < .5) return; CELE.t = S.time; S.allIn = allFound(); S.noPing = SAVE.done.length >= sites.length && !S.allIn;
   const full = Object.keys(PIPS).filter(k => { const [g, o] = PIPS[k].n(); return o > 0 && g >= o; });
   if (!CELE.done) { CELE.done = new Set(full); return; }
   for (const k of full) if (!CELE.done.has(k)) { CELE.done.add(k); celebrate(k); break; } }
@@ -3522,7 +3522,7 @@ const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed')) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
-function ping() { if (S.fly) return spawnHere(); if (S.allIn) return; if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
+function ping() { if (S.fly) return spawnHere(); if (S.noPing) return; if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
   if (CONFIG.pingPosters && !allFound()) { /* off by default: posters are found by the map on the back of the first one */ for (const w of POSTERS) if (!w.done) { const d = Math.hypot(w.x - S.pos.x, w.z - S.pos.z); if (!t || d < t.d) t = { s: w, d }; } }   // a poster nearer than the nearest station takes the ping
   S.pingT = S.time; S.pingN++; S.pingLife = pingShow(); if (!SAVE.pinged) { SAVE.pinged = true; persist(); }
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
@@ -3789,7 +3789,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     pickupBeam.visible = pickupRing.visible = on;
     if (on) { const pulse = .75 + .25 * Math.sin(S.time * 2.4); pickupBeam.position.set(PICKUP.x, py + 450, PICKUP.z); pickupBeam.material.opacity = .34 * pulse * smooth(6, 60, pd) + .08;
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
-      if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back to the pickup spot.', 4.2, 1.2); }
+      if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
   const act = inRange || atTablet || atWall || atNote || atStick || atMast || atKit; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick || atKit ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
@@ -3833,7 +3833,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .5;  $('pingbar').classList.toggle('ready', ready >= 1 || !!S.fly); if (S.fly) ready = 1;
-  if (TOUCH) $('pingBtn').style.display = offer || !S.allIn ? '' : 'none';   /* everything found (5 Dec, Joe): the ping button goes. It still comes up as the read button when there is something to read */
+  if (TOUCH) $('pingBtn').style.display = offer || !S.noPing ? '' : 'none';   /* every station found (5 Dec, Joe): the ping button goes, and comes back once everything is in and it can point you home. It still comes up as the read button when there is something to read */
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */
   drawCompass();
