@@ -422,7 +422,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.147.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.147.4';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3920,7 +3920,7 @@ function updateDrone(dt) {
      so standing still and looking round swings the camera about him and you get to see his face and his sides */
   if (S.face == null || S.cine) S.face = S.yaw; if (wl > .01 || S.drop > 0) { const dy = Math.atan2(Math.sin(S.yaw - S.face), Math.cos(S.yaw - S.face)); S.face += dy * (1 - Math.exp(-dt * 9)); }
   /* off a steep drop he goes head over heels ("Wee!") and rights himself at the bottom. Only the model turns: the controls and the camera are untouched */
-  { const sp2 = Math.hypot(S.vel.x, S.vel.z), ah = sp2 > 2 ? Math.max(groundAt(S.pos.x + S.vel.x / sp2 * 4, S.pos.z + S.vel.z / sp2 * 4), 0) : g0, down = (g0 - ah) / 4;
+  { const sp2 = Math.hypot(S.vel.x, S.vel.z), ah = sp2 > 2 ? Math.max(groundAt(S.pos.x + S.vel.x / sp2 * 4, S.pos.z + S.vel.z / sp2 * 4), 0) : g0, down = (g0 - ah) / 4; S.grade = sp2 > 2 ? -down : 0;   // + climbing, - going downhill (the engine hears it)
     const falling = S.drop <= 0 && S.time > 1 && ((S.pos.y - gy > .7 && S.vy < -5) || (down > CONFIG.tumbleSlope && sp2 > 4));
     S.fallT = falling ? (S.fallT || 0) + dt : Math.max(0, (S.fallT || 0) - dt * 3);
     if (!S.tumble && S.fallT > .14) { S.tumble = 1; S.roll = S.roll || 0; if (S.time - (S.weeT ?? -99) > CONFIG.weeGap && S.time > (S.sayUntil || 0)) { S.weeT = S.time; say(WEE[(S.weeN = ((S.weeN ?? -1) + 1) % WEE.length)], 1.8, 1.7); } }
@@ -4736,7 +4736,10 @@ function frame(now) {
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
-    ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume, .2); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * (1 + speed * .012), .2)); }
+    /* his motor (Joe, 5 Dec): a quarter quieter (humVol), working harder up a hill and easing off down one, bending up or down as he jukes left or right, and warbling while he tumbles */
+    const gr = clamp(S.grade || 0, -.8, 1), tum = S.tumble === 1, bend = clamp(S.bankS || 0, -1.5, 1.5) * (CONFIG.humJuke ?? .1);
+    const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
+    ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
   mgLabel();
   drawScene(); if (fbWant) fbTake();
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits

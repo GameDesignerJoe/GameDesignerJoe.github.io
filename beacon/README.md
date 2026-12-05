@@ -1692,3 +1692,5 @@ bottom the way a session runs, in four labelled sections:
 0.147.2: the station readout is tucked into the right-hand corner: at most 250 px (or about half a phone screen) wide, smaller type, a smaller poster slot, and a long song or band name cut short with an ellipsis instead of wrapping.
 
 0.147.3: no notice post inside the Companion blinds (Joe, 5 Dec). The keepers' note is now a printout lying on their console, with its glow above it (`deskNote()`); taken the same way.
+
+0.147.4: his motor (Joe, 5 Dec). A quarter quieter (`humVol` .75 in tuning.js). It now works harder going uphill (higher and louder) and eases off going down (lower and quieter) (`humHill`), bends up or down as he jukes right or left (`humJuke`), and warbles while he tumbles. It still rises with speed as before.

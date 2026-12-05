@@ -178,6 +178,9 @@ export default {
   areaDist: { songs: 160, posters: 90, videos: 110, junk: 70, nests: 80 },   // metres: this close to something you haven't collected, its counter shows in the top left
   pinMuse: true,   // draw MUSE-8 (a blue arrowhead) on the pinned Club Crawl map. false = the map only, like a paper one
   signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
+  humVol: .75,               // his motor: loudness (1 was the old level; Joe asked for a quarter less, 5 Dec)
+  humHill: .35,              //   how much it climbs in pitch (and works louder) going up a slope, and drops going down
+  humJuke: .1,               //   how far it bends up or down as he jukes left or right
   blinkBands: [               // the sticker reader, hot and cold: [nearer than this many metres, colour, seconds between blinks (0 = steady)]. Hard steps, no blending
     [23, '#ff2a1a', 0],        //   red, steady: within about seventy-five feet
     [50, '#ff8a1a', .25],      //   orange
