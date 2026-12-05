@@ -388,7 +388,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.140.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.141.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1892,6 +1892,31 @@ const lasers = new THREE.Group(), laserMats = []; scene.add(lasers);
 for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const o = new THREE.Mesh(new THREE.ConeGeometry(2.4, 75, 14, 1, true).rotateX(Math.PI).translate(0, 37.5, 0), m); o.rotation.x = .62; o.frustumCulled = false; o.renderOrder = 6; m.cone = o;   // drawn after the water, or the river paints over them
   const h = new THREE.Group(); h.rotation.y = i / 6 * 6.283; h.add(o); lasers.add(h); laserMats.push(m); }
+/* ---------- the sticker reader: an old-school blinker (Joe, 4 Dec) ----------
+   A stubby bulb under an amber lens, in a bullet casing on a short stalk, like a turn signal off an old car. Every sticker carries an RFID tag;
+   the reader blinks slowly when the nearest one is far off and faster as he closes in, anywhere on the map. Found in a kit left in a Companions'
+   blind (one in each, with a note), after he has found a few stickers himself. Once taken it is on him for good, at his upper left as you look at
+   him from behind (eleven o'clock); until then it is there and hidden. Its lamp is amber: MUSE blue stays his own. */
+function makeBlinker(k = 1) { const g = new THREE.Group(), chrome = propMat({ col: [.72, .72, .7], spec: 1.1, self: 1 }), cream = propMat({ col: [.94, .9, .78], self: 1 }), dark = propMat({ col: [.16, .14, .12], self: 1 });
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y * k; o.scale.setScalar(k); g.add(o); return o; };
+  add(new THREE.CylinderGeometry(.045, .06, .025, 14), dark, .012);                 // the foot it is bolted on with
+  add(new THREE.CylinderGeometry(.022, .022, .07, 10), chrome, .055);               // a short stalk
+  add(new THREE.CylinderGeometry(.075, .05, .05, 16), cream, .11);                  // the bullet casing, tapering back to the stalk
+  add(new THREE.CylinderGeometry(.075, .075, .05, 16), cream, .16);
+  add(new THREE.TorusGeometry(.074, .013, 8, 20).rotateX(Math.PI / 2), chrome, .186);   // the chrome bezel round the lens
+  const dome = new THREE.SphereGeometry(.068, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  const off = add(dome, propMat({ col: [.62, .34, .06], spec: 1.4, self: 1 }), .186);                     // the amber lens, unlit
+  const lit = add(dome, new THREE.MeshBasicMaterial({ color: 0xffc240 }), .186); lit.scale.setScalar(k * 1.02); lit.visible = false;   // and lit
+  for (let i = 0; i < 3; i++) { const r = add(new THREE.TorusGeometry(.05 - i * .014, .004, 4, 18).rotateX(Math.PI / 2), dark, .2 + i * .014); r.material = propMat({ col: [.5, .26, .04], self: 1 }); }   // the ribs moulded in an old lens
+  const glow = mkSprite(0xffb030, .9 * k); glow.position.y = .23 * k; glow.material.opacity = 0; g.add(glow);
+  return { g, lit, glow }; }
+const BLINK = makeBlinker(1); { const n = new THREE.Vector3(-.5, .8, .34).normalize(); BLINK.g.position.copy(n).multiplyScalar(.47); BLINK.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); }
+BLINK.g.visible = false; drone.add(BLINK.g); BLINK.ph = 0;
+const KITS = [];   // a reader and its note in each blind, until one is taken
+const RFID_NOTE = { id: 'rfid', kind: 'Note in a case, in the blind · for Companions', t: 'Sticker survey: closed',
+  b: 'STICKER SURVEY · CLOSED\nFor whoever has this blind next.\n\nThe sticker hunt is cancelled. Seventy stickers were put out, so that residents would have a reason to go looking together. Four went looking. They went looking alone.\n\nWe could not find the rest either. Too many of us put them out, in too many places, and none of us wrote it down.\n\nSo every sticker now carries an RFID tag. The reader is in this case. It blinks slowly when the nearest sticker is far away, and faster the closer you get. It reads the whole reserve.\n\nIt does not say which way. You walk about and watch it. We had hoped that would be the fun part.\n\nPlease keep it. We have made one for every blind, so that nobody need share. (We did not think that through.)' };
+function addRfidNote() { if (!JUNK.some(j => j.id === 'rfid')) JUNK.push({ ...RFID_NOTE }); }
+if (Q.has('blinker')) SAVE.blinker = true;   // ?blinker: start with the reader on, for testing
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
 // MUSE-8 built in Blender (assets/muse8_test.glb) in the game's poster style — the hero model, and the default. Loaded on demand.
 // Its materials are rebuilt as propMats so it takes the fog and sun like everything else; the glowing parts join glowMats,
@@ -2362,6 +2387,14 @@ const landLights = [], rotors = [];
         const pad = new THREE.Mesh(box(1.8, .14, 1.7), propMat({ col: [.72, .74, .76] })); pad.position.set(0, .12, -2.5); g.add(pad); const lamp = mkSprite(0x9fe8ff, .5); lamp.position.set(0, .3, 0); pad.add(lamp);
         const cr = Math.cos(m.rot), sr = Math.sin(m.rot), loc = (x, z) => [((x - m.x) * cr - (z - m.z) * sr) / HS, ((x - m.x) * sr + (z - m.z) * cr) / HS];
         DECKS.push({ x: m.x, z: m.z, y1: m.y + 2.98 * HS, y0: m.y + .2 * HS, t: 0, dir: 0, pad, k: m.k, onDeck: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < 1.62 && Math.abs(lz) < 1.42; }, onLift: (x, z) => { const [lx, lz] = loc(x, z); return Math.abs(lx) < .95 && lz < -1.42 && lz > -3.4; } });
+        { /* the sticker reader's kit, on the deck at the back: an open case with the reader in it and the note tucked under */ const lx = 1.05, lz = -.85, kx = m.x + (lx * cr + lz * sr) * HS, kz = m.z + (-lx * sr + lz * cr) * HS, ky = m.y + 2.98 * HS + .06;
+          const kg = new THREE.Group(); kg.position.set(kx, ky, kz); kg.rotation.y = m.rot; scene.add(kg); const kb = new GB();
+          kb.add(box(.62, .16, .42), M4(0, .08, 0), flat([.2, .33, .25])); kb.add(box(.56, .03, .36), M4(0, .155, 0), flat([.86, .8, .66])); kb.add(box(.62, .38, .04), M4(0, .3, -.22, 1, 1, 1, -.35), flat([.2, .33, .25]));   // a green case, cream lining, the lid propped open
+          kb.add(box(.3, .008, .22), M4(.12, .17, .06, 1, 1, 1, 0, .2), flat([.93, .91, .84]));   // the note
+          const km = new THREE.Mesh(kb.build(), mat); km.frustumCulled = false; kg.add(km);
+          const kr = makeBlinker(1.25); kr.g.position.set(-.1, .17, 0); kr.g.rotation.z = -Math.PI / 2 + .15; kg.add(kr.g);   // the reader, lying on its side
+          const beacon = mkSprite(0xffb030, 2.4); beacon.position.set(0, .7, 0); beacon.material.opacity = 0; kg.add(beacon);
+          KITS.push({ g: kg, x: kx, z: kz, y: ky, r: kr, beacon }); }
 
         for (let k = 0; k < 6; k++) b.add(box(.9, .08, .1), M4(-1.9, .5 + k * .45, .6, 1, 1, 1, 0, 0, 0), flat([.3, .22, .15])); }
       else if (m.type === 'feeder' && SNACK) { glbInto(b, SNACK, M4(0, 0, 0)); cols.push([0, 0, .8], [3, 0, .6]); }   // the Blender snack stop (ASSETS.md #12)
@@ -2790,7 +2823,7 @@ const bearingTo = s => Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)) * 180 / Math.
 const wrap180 = a => ((a + 540) % 360) - 180;
 // ---- the collection: every song found, to play again one at a time or straight through ----
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
-function renderMedia() { $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
+function renderMedia() { if (SAVE.blinker) addRfidNote();   /* the reader's note is filed with the junk once the reader is taken (it has no post of its own) */ $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
   $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('tstick').style.display = mediaTab === 'stickers' ? 'flex' : 'none'; if (mediaTab === 'stickers') return renderStickers(); $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
@@ -3602,9 +3635,19 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   const inRange = live && t && t.d < CONFIG.scanRange, wants = keys.KeyE || inp.scan;
   let atWall = null; if (live && !inRange) for (const w of POSTERS) if (!w.done && Math.hypot(w.fx - S.pos.x, w.fz - S.pos.z) < 5.5) atWall = w;
   let atNote = null; if (live && !inRange && !atWall) for (const n of NOTES) if (!n.done && Math.hypot(n.x - S.pos.x, n.z - S.pos.z) < 5.5 && (n.y == null || Math.abs(n.y - S.pos.y) < 2.6)) atNote = n;
-  const atTablet = live && !inRange && !atWall && !atNote && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
-  let atStick = null; if (live && !inRange && !atWall && !atNote && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && !k.road && d < bd) { bd = d; atStick = k; } } }
-  let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
+  const kitsOn = !SAVE.blinker && STICKS.length > 0 && SAVE.here.stk.length >= (CONFIG.blinkerAfter ?? 8); for (const K of KITS) { K.g.visible = kitsOn; if (kitsOn) { const f = Math.pow(Math.max(0, Math.sin(S.time * 2.4 + K.x)), 8); K.beacon.material.opacity = .25 + .75 * f; K.r.lit.visible = f > .4; } }
+  let atKit = null; if (kitsOn && live && !inRange && !atWall) for (const K of KITS) if (Math.hypot(K.x - S.pos.x, K.z - S.pos.z) < 3.2 && Math.abs(K.y - S.pos.y) < 2.8) atKit = K;
+  if (atKit && atNote) { if (Math.hypot(atNote.x - S.pos.x, atNote.z - S.pos.z) < Math.hypot(atKit.x - S.pos.x, atKit.z - S.pos.z)) atKit = null; else atNote = null; }   // in a blind the keepers' post and the reader's case are side by side: the nearer one is what E takes
+  const atTablet = live && !inRange && !atWall && !atNote && !atKit && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
+  let atStick = null; if (live && !inRange && !atWall && !atNote && !atKit && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && !k.road && d < bd) { bd = d; atStick = k; } } }
+  /* the sticker reader: its kits come out once he has found a few stickers the hard way */
+  if (atKit && S.scan >= 1) { S.scan = 0; atKit = null; SAVE.blinker = true; addRfidNote(); if (!SAVE.junk.includes('rfid')) SAVE.junk.push('rfid'); persist(); renderMedia(); for (const K of KITS) K.g.visible = false;
+    S.offer = { kind: 'junk', key: 'rfid', until: S.time + CONFIG.readOffer }; toast('Sticker reader', 'it blinks faster the nearer a sticker is · its note is filed under junk', 7000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
+    S.hops = [S.time, S.time + .5]; say('This will help me find more stickers? Awesome. Just follow the blinking lights.', 5, 1.5); }
+  { const on = !!SAVE.blinker && !S.over; BLINK.g.visible = on; if (on) { let d = 1e9; for (const k of STICKS) if (!k.done) d = Math.min(d, Math.hypot(k.x - S.pos.x, k.z - S.pos.z));   /* the nearest sticker still out there, anywhere on the map */
+      const near = clamp(1 - Math.log(Math.max(d, 8) / 8) / Math.log(900 / 8), 0, 1), period = 2.2 * Math.pow(.045, near); BLINK.ph = (BLINK.ph + dt / period) % 1;
+      const lit = d < 1e8 && (d < 6 || BLINK.ph < (near > .85 ? .5 : .3)); BLINK.lit.visible = lit; BLINK.glow.material.opacity = lit ? .9 : 0; } }   // slow far away, a flicker close by, steady when he is right on it; dark once there are none left
+  let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
   if (atMast && S.scan >= 1) { S.scan = 0; radioTune(atMast.stn.id); atMast = null; }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
   if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers');
@@ -3620,7 +3663,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     S.offer = { kind: 'junk', key: doc.id, until: S.time + CONFIG.readOffer };
     toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
-  if ((inRange || atTablet || atWall || atNote || atStick || atMast) && wants && !mg) { S.scan += dt / (atMast || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if ((inRange || atTablet || atWall || atNote || atStick || atMast || atKit) && wants && !mg) { S.scan += dt / (atMast || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     unlockShow(t.s.stn, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} unlocked`);
@@ -3634,10 +3677,10 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  const act = inRange || atTablet || atWall || atNote || atStick || atMast; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick ? 'take' : 'scan';
+  const act = inRange || atTablet || atWall || atNote || atStick || atMast || atKit; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick || atKit ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
   for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : atMast ? (TOUCH ? 'tune in · ' : 'press E to tune in · ') + atMast.stn.freq + ' ' + atMast.stn.id : atStick ? (TOUCH ? 'hold take' : 'hold E to peel the sticker') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : atMast ? (TOUCH ? 'tune in · ' : 'press E to tune in · ') + atMast.stn.freq + ' ' + atMast.stn.id : atStick ? (TOUCH ? 'hold take' : 'hold E to peel the sticker') : atKit ? (TOUCH ? 'hold take' : 'hold E to take the reader') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
@@ -4653,7 +4696,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { KITS, BLINK, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
