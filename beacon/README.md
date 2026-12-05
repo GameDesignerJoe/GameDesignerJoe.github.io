@@ -1690,3 +1690,5 @@ bottom the way a session runs, in four labelled sections:
 0.147.1: videos never go full screen (Joe, 5 Dec). The enlarge button (or a tap on the video) makes it as big as the top of the screen allows, under the compass and the bug and gear buttons, so the game is still played underneath it; again puts it back in the corner. While a video is up, the station readout slides off to the right and comes back when it closes.
 
 0.147.2: the station readout is tucked into the right-hand corner: at most 250 px (or about half a phone screen) wide, smaller type, a smaller poster slot, and a long song or band name cut short with an ellipsis instead of wrapping.
+
+0.147.3: no notice post inside the Companion blinds (Joe, 5 Dec). The keepers' note is now a printout lying on their console, with its glow above it (`deskNote()`); taken the same way.

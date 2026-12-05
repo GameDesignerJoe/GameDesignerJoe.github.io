@@ -422,7 +422,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.147.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.147.3';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2365,6 +2365,12 @@ const landLights = [], rotors = [];
       const glow = mkSprite(0xb4ffcc, 2.2); glow.position.set(0, gy, .2); glow.visible = !taken; g.add(glow);
       const halo = mkSprite(0x8effb0, 4); halo.position.set(0, gy, .2); halo.visible = !taken; g.add(halo);   // a little flashing lamp on the post and nothing more: the 26 m halo and the 44 m ray to the sky are gone (2 Dec)
       NOTES.push({ k, x, z, y: yFix, done: taken, paper, glow, halo }); if (yFix == null) addCol(x, z, .35); };
+  /* a note with no post: a printout left lying on a desk (in a blind, on the keepers' console). floorY is the floor he stands on there, for reaching it (Joe, 5 Dec: no post in a blind) */
+  const deskNote = (x, y, z, ry, k, taken, floorY) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); const HS = CONFIG.humanScale;
+    const paper = new THREE.Mesh(box(.3 * HS, .006, .4 * HS), propMat({ col: [.9, .9, .84] })); paper.rotation.y = .35; g.add(paper);
+    for (let i = 0; i < 4; i++) { const ln = new THREE.Mesh(box(.2 * HS, .004, .012 * HS), propMat({ col: [.45, .5, .45] })); ln.position.set(0, .004, (-.12 + i * .07) * HS); paper.add(ln); }   // a few printed lines
+    const glow = mkSprite(0xb4ffcc, 1.6); glow.position.set(0, .45, 0); glow.visible = !taken; g.add(glow); const halo = mkSprite(0x8effb0, 3); halo.position.set(0, .45, 0); halo.visible = !taken; g.add(halo); paper.visible = !taken;
+    NOTES.push({ k, x, z, y: floorY, done: taken, paper, glow, halo }); };
   /* ---- the sticker reader's kit: an open green case with the reader standing in it and the Companions' note tucked under. One in each blind, and one at
      each Companion-only place on the service side (Joe, 4 Dec): there it sits on a service cabinet so he can reach it. Take any one and the rest are gone ---- */
   const buildKit = (x, y, z, ry, stand) => { const kg = new THREE.Group(); kg.position.set(x, y, z); kg.rotation.y = ry; scene.add(kg); const kb = new GB(), h = stand ? 1.05 : 0;
@@ -2455,7 +2461,7 @@ const landLights = [], rotors = [];
       for (const [x, z, r] of cols) { const q = V3(x, 0, z).applyMatrix4(g.matrixWorld); addCol(q.x, q.z, r * HS); }
       if (m.type === 'data' || m.type === 'kiosk') { const q = V3(m.type === 'data' ? 4.4 : 5.4, 0, m.type === 'data' ? 6.2 : 2.6).applyMatrix4(g.matrixWorld); buildKit(q.x, groundAt(q.x, q.z), q.z, m.rot, true); }   // the reader's kit, on a service cabinet out front
       if (m.note === false) continue;
-      if (m.type === 'hide') { const q = V3(-.2, 0, .2).applyMatrix4(g.matrixWorld); notePost(q.x, q.z, m.k, SAVE.here.junk.includes(m.k) || !any, m.y + 2.98 * HS); continue; }   /* what the keepers wrote is up where the keepers sit */   /* the second ring of pods at each home shares the first one's notice post */
+      if (m.type === 'hide') { const q = V3(-.5, 3.5, .85).applyMatrix4(g.matrixWorld); deskNote(q.x, q.y + .02, q.z, m.rot, m.k, SAVE.here.junk.includes(m.k) || !any, m.y + 2.98 * HS); continue; }   /* what the keepers wrote lies on their console, where they sat */   /* what the keepers wrote is up where the keepers sit */   /* the second ring of pods at each home shares the first one's notice post */
       const np = V3(m.type === 'data' ? 7.5 : m.type === 'board' || m.type === 'gate' ? 5.6 : m.type === 'sign' ? 3.6 : m.type === 'yard' ? 8.6 : m.type === 'bandstand' ? 6 : 0, 0, m.type === 'data' ? 4.6 : m.type === 'pods' ? 6.4 : m.type === 'board' || m.type === 'sign' ? 1.2 : m.type === 'gate' ? 1.6 : m.type === 'yard' ? 2 : m.type === 'bandstand' ? 3 : m.type === 'quarter' ? 6.5 : 3.4).applyMatrix4(g.matrixWorld); notePost(np.x, np.z, m.k, SAVE.here.junk.includes(m.k) || !any); } }
   // ---- the town: knee-high shops, pizza cars the size of shoe boxes, drone pads, and four ordinary houses that make it all look like toys ----
   if (TOWN) { const VK = !Q.has('oldtrees') && TREE_GLB.village_shop && ['shop', 'pizza', 'pad', 'car', 'house', 'counter'].every(n => TREE_GLB['village_' + n]) && (n => TREE_GLB['village_' + n]);   // the Blender village kit (ASSETS.md #20), placed where the old boxes went
