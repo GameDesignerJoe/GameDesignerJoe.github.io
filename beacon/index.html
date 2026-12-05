@@ -270,14 +270,14 @@
   #rot{position:fixed;inset:0;background:#0b1014;display:none;align-items:center;justify-content:center;
     letter-spacing:.3em;font-size:12px;text-transform:uppercase}
   /* 5 Dec (Joe): one bar flush to the very top of the screen: the place on the left, the compass in the middle, the bug on the right. No gear: tapping the place (or the radio under it) opens the menu */
-  #topbar{left:0;right:0;top:0;height:calc(44px + env(safe-area-inset-top));background:rgba(10,12,16,.82);border-bottom:1px solid rgba(244,226,170,.3);opacity:1}
+  #topbar{left:0;right:0;top:0;height:calc(44px + env(safe-area-inset-top));background:rgba(10,12,16,.55);border-bottom:0;opacity:1}   /* 5 Dec, Joe: one bar, no dividers, lighter */
   #tl{left:0!important;top:env(safe-area-inset-top)!important;max-width:none!important}
-  #tl #tlbox{width:calc(40vw - env(safe-area-inset-left));height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px 0 calc(12px + env(safe-area-inset-left));background:none;border:0;border-right:1px solid rgba(244,226,170,.18);pointer-events:auto;cursor:pointer}
-  #tl #tlbox b{font-size:11px;letter-spacing:.2em}
+  #tl #tlbox{width:33vw;height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 6px 0 calc(12px + env(safe-area-inset-left));background:none;border:0;pointer-events:auto;cursor:pointer}
+  #tl #tlbox b{font-size:10px;letter-spacing:.14em;line-height:1.3;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 3px rgba(0,0,0,.8)}   /* a long place name goes onto two lines rather than being cut */
   #tl #stn{margin-top:6px;margin-left:calc(8px + env(safe-area-inset-left));pointer-events:auto;cursor:pointer} #tl #pips{margin-left:calc(8px + env(safe-area-inset-left))} #tl #pip:not(.big){margin-left:calc(8px + env(safe-area-inset-left))}
-  #compass,body.tall #compass,body.tall.touch #compass{left:40vw!important;right:auto!important;transform:none!important;top:env(safe-area-inset-top)!important;height:44px!important;width:calc(60vw - 88px - 16px - env(safe-area-inset-right))!important;max-width:none!important;margin-left:8px}
+  #compass,body.tall #compass,body.tall.touch #compass{left:33vw!important;right:auto!important;transform:none!important;top:env(safe-area-inset-top)!important;height:44px!important;width:34vw!important;max-width:none!important;margin:0}   /* the middle third, so north reads at the exact top centre of the screen */
   #tr{right:0!important;top:env(safe-area-inset-top)!important;gap:0!important;padding-right:env(safe-area-inset-right)}
-  #tr span,body.touch #tr span{min-height:44px;height:44px;min-width:44px;box-sizing:border-box;padding:0 12px!important;border:0!important;border-left:1px solid rgba(244,226,170,.18)!important;border-radius:0;background:none!important}
+  #tr span,body.touch #tr span{min-height:44px;height:44px;min-width:44px;box-sizing:border-box;padding:0 12px!important;border:0!important;border-radius:0;background:none!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
   /* the pause button (5 Dec, Joe): back where the gear was, at the far right after the bug; the usual two upright bars */
   #pip.big,body.touch #pip.big{top:calc(52px + env(safe-area-inset-top))}
   /* the radio readout takes on the colour of the station playing: a tint in the box, the edge and the call letters in the station's colour, the song kept cream so it reads */
@@ -450,7 +450,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.148.5';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.148.6';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3863,13 +3863,16 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
 const cc = $('compass').getContext('2d');
 function drawCompass() {   /* boxed like the rest of the HUD (5 Dec, Joe: it vanished over the snow): a dark strip, a gold edge, cream ticks, gold letters */
   const cv = cc.canvas, tall = !!PORTRAIT, W = Math.max(120, Math.round((cv.clientWidth || 300) * 2)), H = Math.max(40, Math.round((cv.clientHeight || 44) * 2));   /* drawn at the size it shows in the top bar, so nothing stretches */ if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }   // an upright phone gets a short, taller strip of its own, so the letters stay a readable size
-  const w = W, h = H, span = tall ? 80 : 110, head = wrap180(-S.yaw * 180 / Math.PI), fz = Math.round(h * .36); cc.clearRect(0, 0, w, h);
+  const w = W, h = H, span = tall ? 140 : 150, head = wrap180(-S.yaw * 180 / Math.PI), fz = Math.round(h * .36); cc.clearRect(0, 0, w, h);
   /* no box of its own: it sits in the top bar */
   const X = b => w / 2 + wrap180(b - head) / span * w;
   cc.textAlign = 'center';
-  for (let b = 0; b < 360; b += 15) { const x = X(b); if (x < 24 || x > w - 24) continue; const ed = Math.min(1, Math.min(x, w - x) / (w / 7)), card = b % 90 === 0;
-    cc.fillStyle = card ? `rgba(244,226,170,${ed})` : `rgba(241,234,216,${.6 * ed})`; cc.fillRect(x - (card ? 2.5 : 1.5), card ? 12 : 16, card ? 5 : 3, card ? h * .3 : h * .16);
-    if (card) { cc.font = `bold ${fz}px ui-monospace,monospace`; cc.fillText('NESW'[b / 90], x, h - 8); } }
+  /* 5 Dec, Joe: three marks. N E S W and the halfway points (NE, SE, SW, NW) are the same tall bar, the four cardinals lettered; the points halfway between those are short bars */
+  cc.shadowColor = 'rgba(0,0,0,.75)'; cc.shadowBlur = 4; cc.shadowOffsetY = 1;
+  for (let b = 0; b < 360; b += 22.5) { const x = X(b); if (x < 10 || x > w - 10) continue; const ed = Math.min(1, Math.min(x, w - x) / (w / 6)), card = b % 90 === 0, half = b % 45 === 0, th = half ? h * .34 : h * .17, bw = half ? 4 : 2.5;
+    cc.fillStyle = card ? `rgba(244,226,170,${ed})` : half ? `rgba(241,234,216,${.9 * ed})` : `rgba(241,234,216,${.6 * ed})`; cc.fillRect(x - bw / 2, 10, bw, th);
+    if (card) { cc.font = `bold ${fz}px ui-monospace,monospace`; cc.fillText('NESW'[b / 90], x, h - 7); } }
+  cc.shadowColor = 'transparent';
   cc.fillStyle = '#f4e2aa'; cc.beginPath(); cc.moveTo(w / 2 - 9, 0); cc.lineTo(w / 2 + 9, 0); cc.lineTo(w / 2, 11); cc.fill();
 }
 // all found: the ship comes back for him (the closing scene is further down), then credits, then this panel
