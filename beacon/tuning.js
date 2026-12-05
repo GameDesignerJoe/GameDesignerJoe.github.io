@@ -179,10 +179,10 @@ export default {
   pinMuse: true,   // draw MUSE-8 (a blue arrowhead) on the pinned Club Crawl map. false = the map only, like a paper one
   signRead: 9,   // metres: this close to a signpost or a 'you are here' board, the ping button says Read and shows it big
   blinkBands: [               // the sticker reader, hot and cold: [nearer than this many metres, colour, seconds between blinks (0 = steady)]. Hard steps, no blending
-    [15, '#ff2a1a', 0],        //   red, steady: within about fifty feet
-    [40, '#ff8a1a', .25],      //   orange
-    [90, '#ffd21a', .6],       //   yellow
-    [180, '#2fd15a', 1.2],     //   green
+    [23, '#ff2a1a', 0],        //   red, steady: within about seventy-five feet
+    [50, '#ff8a1a', .25],      //   orange
+    [100, '#ffd21a', .6],      //   yellow
+    [190, '#2fd15a', 1.2],     //   green
     [350, '#2a7bff', 2.5],     //   blue
     [1e9, '#a64dff', 7]],      //   purple: almost never (ROY G BIV, red hot to violet cold)
   blinkAim: 30,              // the reader's 'this way' double blink: heading within this many degrees of the nearest sticker...
