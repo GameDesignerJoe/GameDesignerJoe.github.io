@@ -318,7 +318,8 @@ function paintDoc(p){
   var ns=notesOf(p);
   el.innerHTML=ns.map(function(n, i){ var d=DOCS[n]||{};
     var sub = d.state==="ok" ? (i===0 ? (d.items.length?d.items.length+" open":"Nothing open") : "") : d.state==="blocked" ? (i===0&&p.docOpen!=null&&S.notes[p.id]==null?p.docOpen+" open when last read":"") : "Checking…";
-    return '<div class="docrow"><a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener"><i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span></a>'+(/^https?:/.test(n)?'':'<button class="mini" data-act="mdopen" data-path="'+esc(n)+'">Edit file</button>')+'<button class="x" data-act="editdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Edit this link" title="Edit this link">✎</button>'+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
+    var inner='<i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span>';
+    return '<div class="docrow">'+(/^https?:/.test(n)?'<a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener">'+inner+'</a>':'<button class="doclink" data-act="mdopen" data-path="'+esc(n)+'">'+inner+'</button>')+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
       (i===0&&d.state==="ok"&&d.items.length?'<details class="how"><summary>Read the '+d.items.length+' open</summary><ul>'+d.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>':''); }).join("");
 }
 function linkForm(p, label){ return '<form class="add" data-form="link" data-id="'+p.id+'"><input id="notelink" placeholder="'+label+'" autocomplete="off" inputmode="url" aria-label="'+label+'"><button aria-label="Save">+</button></form>'; }
@@ -383,7 +384,7 @@ function renderSheet(){
    '<div class="quote"><span aria-hidden="true">“</span><textarea class="fit" id="love" rows="1" data-id="'+p.id+'" aria-label="The razor for '+esc(p.name)+'" placeholder="The razor: what you\'d say in an elevator about why this is cool">'+esc(loveOf(p))+'</textarea></div>'+
    '<div class="acts">'+
      (h?act("a","",I.open,p.kind==="tool"?"Open":"Play",'href="'+esc(h)+'" target="_blank" rel="noopener"'):'')+
-     (notesOf(p).length?act("a","",I.doc,"Notes",'href="'+esc(notesHref(p))+'" target="_blank" rel="noopener"'):'')+
+     (notesOf(p).length?(/^https?:/.test(notesOf(p)[0])?act("a","",I.doc,"Notes",'href="'+esc(notesHref(p))+'" target="_blank" rel="noopener"'):act("button","",I.doc,"Notes",'data-act="mdopen" data-path="'+esc(notesOf(p)[0])+'"')):'')+
      (notesOf(p).length?act("a","",I.arrow,"Work",'href="'+esc(codeLink(notesPrompt(p)))+'" target="_blank" rel="noopener" data-act="notespass" data-id="'+p.id+'"'):'')+
      act("button",isStar(p.id)?"on":"",I.star,isStar(p.id)?"Starred":"Star",'data-act="star" data-id="'+p.id+'" aria-pressed="'+isStar(p.id)+'"')+
      act("button",UI.more?"on":"",I.dots,"More",'data-act="more2" aria-expanded="'+UI.more+'"')+
@@ -400,7 +401,7 @@ function renderSheet(){
      (p.left?'<p class="hint">Last time, '+ago(n)+': '+esc(brief(p.left))+'</p>':'')+
      (nx?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(goPrompt(p,nx.t)))+'" target="_blank" rel="noopener" data-act="go" data-id="'+p.id+'">'+I.arrow+'Let\'s do it!</a></div>'
         :(canAdvance?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(gatePrompt(p)))+'" target="_blank" rel="noopener" data-act="gate" data-id="'+p.id+'">'+I.arrow+'Move it to '+esc(nxt.name)+'</a></div>':''))+'</div>')+
-   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file (e.g. beacon/TODO.md)":"Paste a Google Doc link or repo file")+'</div>'+
+   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file":"Paste a Google Doc link or repo file")+'</div>'+
    (proto?'':'<div class="block"><span class="label">To get through '+esc(g.name)+'</span><p class="hint">'+esc(g.desc)+'</p>'+
      '<div class="bar big"><i style="width:'+(pr.of?Math.round(pr.done/pr.of*100):0)+'%"></i></div>'+
      (open.length?'<ul class="list">'+(UI.allItems?open:open.slice(0,10)).map(row).join("")+'</ul>':'')+
@@ -684,7 +685,7 @@ function mdBar(m){
 }
 function mdHtml(){
   var m=UI.md, tok=!!GH.token(), name=m.path.split("/").pop();
-  var head='<div class="shead"><div class="t"><h2>'+esc(name)+'</h2><p>'+esc(m.path)+'</p></div><button class="round" data-act="mdclose" aria-label="Close">'+I.x+'</button></div>';
+  var head='<div class="shead"><div class="t"><h2>'+esc(name)+'</h2><p>'+esc(m.path)+' · <a class="linkish" href="'+esc(docHref(m.path))+'" target="_blank" rel="noopener">view on GitHub</a></p></div><button class="round" data-act="mdclose" aria-label="Close">'+I.x+'</button></div>';
   if(m.loading) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="hint">Opening…</p></div>';
   if(m.err&&!m.lines) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="redflag">'+esc(m.err)+'</p></div>';
   var banner=(!tok?'<div class="block"><p class="redflag">You can look and edit, but saving needs a GitHub token.</p><button class="btn line" data-act="menu">Add one in the menu</button></div>':'')+

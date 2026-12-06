@@ -384,3 +384,4 @@ li.done .tx{color:var(--muted); text-decoration:line-through}
 .df b{width:10px; flex:none}
 .df.add{background:rgba(60,160,90,.22)} .df.del{background:rgba(220,70,70,.22); text-decoration:line-through}
 .df.gap{color:var(--muted)}
+button.doclink{text-align:left; background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer}

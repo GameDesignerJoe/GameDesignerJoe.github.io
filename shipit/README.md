@@ -245,7 +245,7 @@ Describe the project the way Joe would to a friend.
 - **Nothing is pushed blind.** Ticks, stars, links and the like wait on the device. The bar at the top
   opens **Review changes**: each one in plain words, with Discard, then **Push** (one commit on `main`
   with exactly what's left) or **Send to Claude Code** when there's no token.
-- **Notes files can be edited in place.** A repo file in a project's Docs has **Edit file**: a Tasks view
+- **Notes files can be edited in place.** Tapping a repo file in a project's Docs (or the Notes button) opens it in the editor, with a link to view it on GitHub: a Tasks view
   (tick, edit, add, delete checklist lines), a Decide view (settles `?` release rows in a feature table
   as itch / later / cut) and Whole file. **Review & save** shows the line diff before it commits. If the
   file changed in the repo since it was opened, saving refuses and offers Reload or Copy my version.
