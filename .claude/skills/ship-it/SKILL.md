@@ -20,16 +20,19 @@ rules.
   checklist", "mark Deck Text not for publish"): edit `shipit/projects.json`
   directly, then commit and push.
 - **After any other work on an app in this repo**: update that app's entry (`left`,
-  `last`, `status` if stale, tick what's now true). A new app gets a new entry:
+  `last`, `status` if stale, tick what's now true). `left` is **one sentence, replaced
+  each time**: what was just done and what Joe should do next. Never prepend this
+  session's work to the old text; a running list of versions belongs in the commit
+  message or the game's `CHANGELOG.md`. A new app gets a new entry:
   follow "Adding a project" in `shipit/README.md`. Never add one for a folder on the
   `ignored` list in `projects.json`.
 - **Gallery shots for a game**: use the `game-gallery` skill.
 - **"Ship It gate check"**, or Joe asking where a game really stands or to redo its
   checklist: use the `gate-check` skill.
 
-`shipit/projects.json` is indented with **one space**. When a script rewrites it, write it
-back the same way (`json.dumps(d, indent=1, ensure_ascii=False) + '\n'` in Python,
-`JSON.stringify(d, null, 1) + '\n'` in Node) and check `git diff --stat` shows only the
+`shipit/projects.json` is indented with **two spaces**. When a script rewrites it, write it
+back the same way (`json.dumps(d, indent=2, ensure_ascii=False) + '\n'` in Python,
+`JSON.stringify(d, null, 2) + '\n'` in Node) and check `git diff --stat` shows only the
 few lines you meant to change, not the whole file.
 
 Always validate the file still parses (`node -e "JSON.parse(require('fs').readFileSync('shipit/projects.json','utf8'))"`)

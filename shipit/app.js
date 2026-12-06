@@ -114,7 +114,7 @@ function syncPrompt(){
   return "Ship It sync. Follow shipit/README.md.\n\nApply these changes from my device to shipit/projects.json, then commit to main and push. For each project: \"set\" replaces those fields, \"check\" marks those checklist items done, \"uncheck\" marks them not done. Change nothing else.\n\n"+JSON.stringify(p,null,1)+(S.ignore.length?"\n\nAlso add these folders to the top-level \"ignored\" list, with why set to \"Joe said to ignore\" and the month: "+JSON.stringify(S.ignore):"");
 }
 function goPrompt(p, t){
-  return "Ship It: let's work on "+p.name+" ("+p.folder+"/). It's in "+gate(p).name+". Its entry in shipit/projects.json has the checklist for this gate."+(p.left?"\n\nWhere I left off: "+p.left:"")+(t?"\n\nNext on the list: "+t:"")+"\n\nHelp me do that now. If it needs me to play, decide or record something, walk me through it. If you can build it, build it. Tick it off when it's really done, then tell me what's next.";
+  return "Ship It: let's work on "+p.name+" ("+p.folder+"/). It's in "+gate(p).name+". Its entry in shipit/projects.json has the checklist for this gate."+(p.left?"\n\nWhere I left off: "+brief(p.left):"")+(t?"\n\nNext on the list: "+t:"")+"\n\nHelp me do that now. If it needs me to play, decide or record something, walk me through it. If you can build it, build it. Tick it off when it's really done, then tell me what's next.";
 }
 function notesPrompt(p){
   var ns=notesOf(p), n=ns[0], rest=ns.slice(1);
@@ -126,6 +126,14 @@ function galleryPrompt(p){ return "Ship It: take gallery shots for "+p.name+" ("
 function skillPrompt(k, p){
   return k==="gate-check" ? (p?checkPrompt(p):checkAllPrompt()) : k==="game-gallery" ? galleryPrompt(p) : k==="look" ? lookPrompt(p) : k==="maze-task" ? "There are new tasks in the Maze doc. Use the maze-task skill." : "";
 }
+// "Where I left off" is meant to be one sentence. If a session has piled history onto
+// it, show only the start, cut at a sentence end, so the page and the prompt stay short.
+function brief(s){
+  if(s.length<=240) return s;
+  var cut=s.slice(0,240), end=Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
+  return (end>80 ? cut.slice(0,end+1) : cut.replace(/\s+\S*$/,""))+" …";
+}
+
 function lookPrompt(p){
   return "Ship It look: "+p.name+" ("+p.folder+"/). Use the look skill. If it has no LOOK.md, write one with me from references and build one screen to it; if it has one, check every screen against it and against the AI-default list, and tell me what's off.";
 }
@@ -387,7 +395,7 @@ function renderSheet(){
    '<div class="block jump"><span class="label">'+esc(g.name)+' · '+pr.done+' of '+pr.of+(nfp?" · not for publish":"")+'</span>'+
      (noDoc(p)?'<p class="redflag">No Google Doc linked. A game should have one before it leaves Prototype. Paste a link under Docs.</p>':'')+
      (nx?'<p class="jtask">'+esc(nx.t)+'</p>':'<p class="jtask">Everything for '+esc(g.name)+' is ticked.</p>')+
-     (p.left?'<p class="hint">Last time, '+ago(n)+': '+esc(p.left)+'</p>':'')+
+     (p.left?'<p class="hint">Last time, '+ago(n)+': '+esc(brief(p.left))+'</p>':'')+
      (nx?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(goPrompt(p,nx.t)))+'" target="_blank" rel="noopener" data-act="go" data-id="'+p.id+'">'+I.arrow+'Let\'s do it!</a></div>'
         :(canAdvance?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(gatePrompt(p)))+'" target="_blank" rel="noopener" data-act="gate" data-id="'+p.id+'">'+I.arrow+'Move it to '+esc(nxt.name)+'</a></div>':''))+'</div>')+
    '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add another Google Doc link":"Paste a Google Doc link")+'</div>'+

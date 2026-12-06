@@ -35,5 +35,5 @@ list and how to write a LOOK.md.
 
 `shipit/` is Joe's tracker for every app in this repo, and `shipit/projects.json`
 is its source of truth. When you finish work on any app, update that app's entry
-there in the same push (where he left off, status, checklist items that are now true). The `ship-it`
+there in the same push (where he left off, as one sentence that replaces the old one; status; checklist items that are now true). The `ship-it`
 skill and `shipit/README.md` have the details.

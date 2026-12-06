@@ -99,7 +99,7 @@ Each project:
 | `tag` | One line saying what it is. |
 | `love` | **The razor**: the one line Joe would say in an elevator about why this is cool. Shown as the quote at the top of the project's page. Only change it when he says so. |
 | `status` | Where it stands now, two sentences at most. |
-| `left` | Where Joe left off, as one plain sentence. Shown beside the next item. |
+| `left` | Where Joe left off, as one plain sentence (under about 200 characters): what was just done and what's next. **Replace it each time, never add to the front of it.** Version-by-version history goes in the commit message or the game's `CHANGELOG.md`, not here. Shown beside the next item; the page cuts anything longer. |
 | `star`, `hidden` | At most two projects are starred. |
 | `done` | Shipped work: `[{ "t": "...", "on": "YYYY-MM-DD" }]`, oldest first. |
 | `notes` | A list of the project's docs: Google Doc links, or paths of files in this repo. **The first one is the running notes**, the fix-it list that a notes pass works. The rest are reference (design docs, plans, lore): read them for context, never work them as a to-do list unless Joe asks. See "Working a project's notes". |
