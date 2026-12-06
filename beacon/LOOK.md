@@ -37,6 +37,16 @@ in — approximate hexes from the key art, for picking vertex colours:
 | Poster blacktop | `#1d1f22` | roads: flat, near-black, hard edged, with a thin pale kerb |
 | MUSE blue | `#2a6adf` glow | THE accent. Reserved for the drone's lens/trim and collected-site lamps. Nothing else gets to be this blue |
 | Signal red | `#ff3b2a` | tiny blinking lamps only — a dot, never a flare |
+| Natural wood | `#b07a4a` → `#7a4f2e` | residents' own homes only: the A-frame cabins. Bare timber, never painted. Light boards on the faces, the darker tone for stilts, beams and the deck's edge |
+| Window warm | `#ffcf8a` glow | lit windows of homes people lived in. Warm and steady, never blinking; inside, it's what makes a cabin read as a home from across the trees |
+
+**Painted versus bare (5 Dec 2026, Joe).** Everything the Companions built for residents
+is painted cream and green. The residents' own homes are the one exception: bare,
+natural wood with warm light inside, the kind of A-frame you'd rent for a weekend.
+The contrast is the point: wood means a person lived here. Keep wood off Companion
+things (signs, posts, the substation, the service side), and keep paint off the cabins
+except for small touches of the families above (a green door, a cream window frame).
+The same prop recipe applies: flat per-face colours, no wood-grain textures.
 
 UI: gold `#f4e2aa` text/accents on near-black `rgba(10,12,16,.84)` panels, body text
 `#e8e2d0`.
