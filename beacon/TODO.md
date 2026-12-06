@@ -21,6 +21,7 @@ push, and adds what the work turns up.
 - [ ] Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC
 - [ ] Try other times of day and decide whether the clock runs again
 - [ ] Blender model of the sticker reader
+- [ ] A-frame cabins: model (natural wood, warm light, on stilts, enterable), then place 50 to 100 across the woods
 - [ ] A proper trailer for the itch.io page
 - [ ] Rewrite the placeholder notes (35 places) in Joe's voice
 - [ ] Decide whether the Companion radio inserts are in; if so, record them in ElevenLabs and wire them in

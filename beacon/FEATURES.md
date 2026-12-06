@@ -80,6 +80,7 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 
 | Asset | Status | Release | Notes |
 |---|---|---|---|
+| A-frame cabins, the residents' homes (enterable) | ⬜ | ? | 50 to 100 across the woods; replaces the pods as where people live |
 | Telephone pole | ⬜ | itch | About 270 of them; bands stay in code |
 | Perimeter fence section | ⬜ | itch | |
 | Substation 1 | ⬜ | itch | |
