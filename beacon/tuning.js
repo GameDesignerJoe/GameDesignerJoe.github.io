@@ -60,7 +60,7 @@ export default {
   bankLead: .5,                          // how much of the tip follows the stick itself rather than his actual sideways speed: higher shows a tap sooner
   juke: 7,                               // how quickly he picks up and drops sideways speed. accel (2.6) is forwards and back; set this to 2.6 for the old drift
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
-  hover: 1.55, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
+  hover: 1.1, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
   // the fence round the reserve: the edge of where he can go. A rectangle with rounded corners, in map metres (x runs west to east, z north to south).
   // Everything on the map sits at least 160 m inside it. on: false removes the fence and the rule with it.
@@ -142,7 +142,7 @@ export default {
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: .92,              // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: .9,              // how long they are (1 is true to where the sun is)
-    flowerAmt: 0.1,         // the share of meadow flowers that are there at all (1 was the old confetti)
+    flowerAmt: 0,         // the share of meadow flowers that are there at all (1 was the old confetti)
     flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
     farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
     cloudSize: 3,           // the painted clouds, times this
@@ -196,9 +196,12 @@ export default {
     waterSize: .58,         // how big those patches are
     waterCol: [.55, .62, 1],   // the water's own colour, as a multiple of the sky top's: darker and bluer
     grassHide: 1,   // the grass experiment: 1 = flat ground with the blades hidden in it, 0 = the normal field
-    grassScreen: 0,   // metres from the camera the blades still stand (hidden grass)
+    grassScreen: 25,   // metres from the camera the blades still stand (hidden grass)
     grassStir: 3,   // metres around MUSE-8 his wind lifts the blades (hidden grass)
-    grassEdge: 0.22,   // tufts left standing along roads and bare ground (hidden grass)
+    grassEdge: .32,   // tufts left standing along roads and bare ground (hidden grass)
+    bladeTall: .45,   // how tall every blade stands, times this (1 = stock)
+    bladeWide: .6,   // how wide every blade is, times this (1 = stock)
+    grassCamo: .75,   // blades painted exactly as the ground under them (0 - 1); at 1 they show by outline only
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)
@@ -210,7 +213,7 @@ export default {
     hazeTop: 0.35,             // haze over peaks: at 1 the distance haze ignores height, so far mountains fade into the horizon (0 - 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
     bladeReach: 1.08,       // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
-    bladeDensity: .82,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
+    bladeDensity: 5.5,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
     bladeBlend: 0,          // how softly the blades hand over to flat ground
     bladeCon: 1,            // blade-to-blade contrast: 1 = every blade draws its own line, 0 = the lines wash out into one tone
     grassMatch: 1,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows

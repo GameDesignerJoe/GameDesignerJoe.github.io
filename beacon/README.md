@@ -2036,4 +2036,6 @@ names these buttons while the pad is in use. Tested headless: up, down, the thre
 - **Fixed: the arrival music was silent since 0.185.0.** The ambience took the name `A.amb`, which the arrival music already used to mean "arrival music is playing", so it never started. The ambience is `A.scape` now.
 - The ambience now reads where he is five times a second instead of every frame.
 
+**0.193.0: Joe's grass and hover values are the defaults (6 Dec).** From his Look and Move panels: `bladeDensity` 5.5, `flowerAmt` 0, `grassScreen` 25, `grassEdge` .32, `bladeTall` .45, `bladeWide` .6, `grassCamo` .75, and `hover` 1.1 (was 1.55). The rest of both panels already matched. Blade density 5.5 is nearly seven times the blades of the old .82; hidden grass throws most of them out before they are drawn, but the 25 m of screen grass is drawn in full, so watch the frame rate on a phone.
+
 **0.192.0: five buttons under the tuner (6 Dec).** `copy tab` and `reset tab` act on the tab that is open. `copy all` copies the lines of all four tabs (look, move, sound, perf), one per line. `reset all` now puts every slider on every tab back, not just the open tab's. The buttons are small and square like the tabs: tab on the left, all beside it, `close` down the right.
