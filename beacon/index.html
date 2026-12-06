@@ -549,7 +549,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.194.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.195.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -6098,13 +6098,24 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   else { let batch = []; say('looking around: starting… this takes 10 to 15 minutes · tap to stop');
     for (const p of pts) { p.v = []; for (let d = 0; d < 4 && !SV.stop; d++) { const r = await look(p, d * Math.PI / 2); r.p = p; r.yaw = d * Math.PI / 2; p.v.push(r); views.push(r); batch.push(r);
         if (!canary) canary = { x: p.x, z: p.z, yaw: r.yaw, d: r.draw }; else if (batch.length >= 16) { await steady(batch); batch = []; } }
-      k++; say(`looking around: ${k} of ${pts.length} places \u00b7 about ${Math.max(1, Math.round((performance.now() - T0) / k * (pts.length - k + pts.length * .6) / 60000))} min left \u00b7 tap to stop`); if (SV.stop) break; }
+      k++; say(`looking around: ${k} of ${pts.length} places \u00b7 about ${Math.max(1, Math.round((performance.now() - T0) / k * (pts.length - k) / 60000 + 5))} min left \u00b7 tap to stop`); if (SV.stop) break; }
     if (batch.length > 3 && !SV.stop) await steady(batch);
     for (const p of pts) if (p.v && p.v.length) { p.ms = Math.max(...p.v.map(v => v.ms)); p.draw = Math.max(...p.v.map(v => v.draw)); p.worst = Math.max(...p.v.map(v => v.worst)); p.tri = Math.max(...p.v.map(v => v.tri)); p.calls = Math.max(...p.v.map(v => v.calls)); } }
   // what each thing costs: the slowest views and a spread of the rest, timed again with one thing off
-  const sorted = views.slice().sort((a, b) => b.draw - a.draw), set = sorted.slice(0, 4).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 5)) === 3)).slice(0, 8), groups = {};   /* the 4 slowest views and 4 spread through the rest; each is held .6 s per weighing */
+  const sorted = views.slice().sort((a, b) => b.draw - a.draw), set = sorted.slice(0, 3).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 4)) === 3)).slice(0, 6), groups = {};   /* the 4 slowest views and 4 spread through the rest; each is held .6 s per weighing */
   for (const o of scene.children) (groups[svClass(o)] = groups[svClass(o)] || []).push(o);
-  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); PCULL.hold = !!off; PCULL.dirty = true; }, avg = async () => { let s = 0, n = 0; for (let rnd = 0; rnd < (set.length < 4 ? 3 : 1); rnd++) for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 250, 350)).lo; n++; } return s / Math.max(1, n); };   /* weighing uses each watch's QUICKEST frame: anything else going on in the machine can only make a frame slower, never faster, so the quickest is the one that is purely the game. One view alone ('weigh this spot') is watched three times */   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
+  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); PCULL.hold = !!off; PCULL.dirty = true; };
+  /* THE WEIGHING, third version (6 Dec, after Joe's laptop run gave flowers as minus 7 ms and sky as plus 8). It used to time all the views with a thing on, then all of them again with it off:
+     seconds apart, eight camera moves between, so the laptop's own drifting (it slows as it warms, speeds up as it cools) landed straight in the answer.
+     Now the camera STAYS on one view and the thing is switched off and on again, back and forth: on, off, on, off, on. Each 'off' is set against the two 'on's either side of it,
+     so a steady drift cancels out. Six views, two switches each (one view alone: eight switches). The cost is the middle of those differences,
+     and how far they disagree with each other is kept beside it as 'give or take', so the table says for itself which rows to believe. */
+  const weigh = async (off, on) => { const d = [], bs = [], kill = () => { off(); applyQuality(); }, back = () => { if (on) on(); Object.assign(SHOWN, run); applyQuality(); }, lo = async (v, st) => (await look(v.p, v.yaw, st, 350)).lo;
+    for (const v of set) { if (SV.stop) break; let A = await lo(v, 300);
+      for (let k = 0; k < (set.length < 4 ? 8 : 2) && !SV.stop; k++) { kill(); const B = await lo(v, 200); back(); const A2 = await lo(v, 200); d.push((A + A2) / 2 - B); bs.push(A); A = A2; } }
+    back(); if (!d.length) return { ms: 0, pm: 0, base: 0 };
+    const ms = med(d), dev = med(d.map(x => Math.abs(x - ms)));
+    return { ms, pm: 3 * dev / Math.sqrt(d.length), base: bs.reduce((a, b) => a + b, 0) / bs.length }; };   /* pm: about twice the likely error of the middle value (the usual 1.48 x spread / root n, doubled) */
   const tests = [['fine grass', () => { SHOWN.fine = false; }], ['far grass', () => { SHOWN.far = false; }], ['flowers', () => { SHOWN.flowers = false; }], ['trees', () => { SHOWN.trees = false; }], ['rocks', () => { SHOWN.rocks = false; }]]
     .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks' && g !== 'muse').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]))
     .concat([['MUSE-8 himself (his body and his own smoothed patch)', () => { drone.visible = false; }, () => { drone.visible = true; }],
@@ -6112,10 +6123,12 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   // each thing is weighed against its own FRESH baseline taken right next to it in time. A survey runs for minutes and the
   // machine itself drifts (the graphics card warms up and slows down), so one baseline from the start poisons the late rows -
   // that is how a run once claimed the sky was saving 21 ms
-  const sys = []; let base = 0, bn = 0;
-  if (!SV.stop) { for (const [name, off, on] of tests) { if (SV.stop) break; say(`weighing: ${name}`);
-      const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, run); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
-    if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = run.res * .7071; applyQuality(); const a = await avg();   /* .7071 each way IS half the pixels. Until 0.152 this row set .5, a QUARTER of them, so older reports overstate it by half again */ SHOWN.res = run.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
+  const sys = []; let base = 0, bn = 0, ti = 0;
+  if (!SV.stop) { for (const [name, off, on] of tests) { if (SV.stop) break; say(`weighing ${++ti} of ${tests.length + 1}: ${name.split(' (')[0]} · tap to stop`);
+      const w = await weigh(off, on); sys.push({ name, ms: w.ms, pm: w.pm }); base += w.base; bn++; }
+    if (!SV.stop) { say(`weighing ${tests.length + 1} of ${tests.length + 1}: half the pixels · tap to stop`);
+      const w = await weigh(() => { SHOWN.res = run.res * .7071; }, () => { SHOWN.res = run.res; });   /* .7071 each way IS half the pixels. Until 0.152 this row set .5, a QUARTER of them, so older reports overstate it by half again */
+      sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: w.ms, pm: w.pm, px: true }); base += w.base; bn++; }
     if (bn) base /= bn; }
   Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false; SV.muse = null; SV.flat = false; SV.bag = null; drone.visible = true;
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
@@ -6124,12 +6137,15 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0, redo, mins: (performance.now() - T0) / 60000, perf: perfWord() };
   try { localStorage.setItem('beacon.survey', JSON.stringify(SV.res, (k, v) => k === 'p' ? undefined : v)); } catch (e) {}   // kept across refreshes ('p' is a circular backref; LAST RESULT doesn't need it)
   pause(true); svShow('ms'); }
+/* one row of a cost table. A row smaller than its own 'give or take' is not a finding, and says so */
+function svCost(q, base) { const pm = q.pm || 0; return Math.abs(q.ms) < Math.max(.5, pm) ? `    ~0 ms   -  ${q.name} (too small to measure${pm > .5 ? ': it came out ' + q.ms.toFixed(1) + ', give or take ' + pm.toFixed(1) : ''})`
+  : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${q.pm != null ? 'give or take ' + pm.toFixed(1) + '  ' : ''}${Math.round(q.ms / base * 100)}%  ${q.name}`; }
 function svSpotShow() { const T = SV.spot; if (!T) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'This spot, weighed'; const body = $('svbody'); body.innerHTML = '';
   const dn = ['north', 'east', 'south', 'west'], dir = dn[((Math.round(T.yaw / (Math.PI / 2)) % 4) + 4) % 4], p = T.p, fps = ms => Math.round(1000 / ms);
   const text = [`THIS SPOT \u00b7 Second Spring ${VERSION} \u00b7 ${T.at}`, `x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} \u00b7 looking ${dir} \u00b7 ${svNear(p)} \u00b7 ${perfWord()}, clear, 13:00, all pinned`,
     `this one view: ${fps(p.draw)} a second (${p.draw.toFixed(1)} ms to draw) \u00b7 ${(p.tri / 1e6).toFixed(2)}M triangles \u00b7 ${p.calls} draws`, '',
-    `WHAT COSTS WHAT HERE, out of this view's ${T.base.toFixed(1)} ms (same fresh-baseline weighing, this one view only)`,
-    ...T.sys.map(q => Math.abs(q.ms) < .5 ? `    ~0 ms   -  ${q.name} (too small to measure)` : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / T.base * 100)}%  ${q.name}`)].join('\n');
+    `WHAT COSTS WHAT HERE, out of this view's ${T.base.toFixed(1)} ms (the thing switched off and on eight times, this one view only)`,
+    ...T.sys.map(q => svCost(q, T.base))].join('\n');
   const row = document.createElement('div'); row.className = 'svrow';
   for (const [t, f] of [['copy', e => { navigator.clipboard?.writeText(text); e.target.textContent = 'copied'; }], ['send to feedback sheet', e => { fbPost({ text: 'SPOT WEIGH\n' + text.slice(0, 9000), version: 'Second Spring ' + VERSION, where: fbWhere(), log: '', shot: '' }); e.target.textContent = 'sent'; }], ['weigh again', () => runSurvey('here')], ['close', () => { $('sv').style.display = 'none'; }]]) { const u = document.createElement('u'); u.textContent = t; u.onclick = f; row.appendChild(u); }
   const pre = document.createElement('pre'); pre.textContent = text; body.append(row, pre); }
@@ -6150,8 +6166,8 @@ function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 
         `HITCHES (a frame at least twice its view's usual): in ${hv.length} of ${R.views.length} views \u00b7 the worst single frame was ${wf.worst.toFixed(0)} ms, where the usual there is ${wf.draw.toFixed(1)}`,
         `HOW IT WAS MEASURED: each view held for a second (.4 settling, .6 watched, the middle frame kept), MUSE-8 standing in front of the camera \u00b7 ${R.mins ? R.mins.toFixed(1) + ' minutes' : ''}` + (R.redo ? ` \u00b7 ${R.redo} views measured again after the machine got busy` : '')]; })() : []),
     '', 'WORST PLACES (slowest first)', ...worst.map(p => `  ${fps(p.draw ?? p.ms)} a second (${(p.draw ?? p.ms).toFixed(1)} ms) looking ${dn[p.v.indexOf(wview(p))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}${p.worst ? ` \u00b7 worst frame ${p.worst.toFixed(0)} ms` : ''}`), '',
-    `WHAT COSTS WHAT, out of a typical frame's ${R.base.toFixed(1)} ms (each thing weighed against its own fresh baseline)`,
-    ...R.sys.map(q => Math.abs(q.ms) < .5 ? `    ~0 ms   -  ${q.name} (too small to measure)` : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
+    `WHAT COSTS WHAT, out of a typical frame's ${R.base.toFixed(1)} ms (each thing switched off and on again while the camera stays put; 'give or take' is how far those switches disagreed)`,
+    ...R.sys.map(q => svCost(q, R.base))].join('\n'); }
 function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'Frame survey'; const body = $('svbody'); body.innerHTML = '';
   const key = { ms: p => p.draw ?? p.ms, tri: p => p.tri / 1e6, calls: p => p.calls }[mode], unit = { ms: ' ms to draw', tri: 'M triangles', calls: ' draws' }[mode], vals = R.pts.map(key), lo = mode === 'ms' ? 4 : Math.min(...vals), hi = mode === 'ms' ? Math.max(18, ...vals) : Math.max(...vals);
   const cv = document.createElement('canvas'), N = 620; cv.width = cv.height = N; const x = cv.getContext('2d'), img = x.createImageData(N, N), ext = PLAN.K * 860, X = wx => (wx / ext * .5 + .5) * N, Z = wz => ((wz + PLAN.K * 30) / ext * .5 + .5) * N;

@@ -2041,3 +2041,10 @@ names these buttons while the pad is in use. Tested headless: up, down, the thre
 **0.193.0: Joe's grass and hover values are the defaults (6 Dec).** From his Look and Move panels: `bladeDensity` 5.5, `flowerAmt` 0, `grassScreen` 25, `grassEdge` .32, `bladeTall` .45, `bladeWide` .6, `grassCamo` .75, and `hover` 1.1 (was 1.55). The rest of both panels already matched. Blade density 5.5 is nearly seven times the blades of the old .82; hidden grass throws most of them out before they are drawn, but the 25 m of screen grass is drawn in full, so watch the frame rate on a phone.
 
 **0.192.0: five buttons under the tuner (6 Dec).** `copy tab` and `reset tab` act on the tab that is open. `copy all` copies the lines of all four tabs (look, move, sound, perf), one per line. `reset all` now puts every slider on every tab back, not just the open tab's. The buttons are small and square like the tabs: tab on the left, all beside it, `close` down the right.
+
+**0.195.0: the survey's weighing rebuilt, third version (6 Dec).** Joe's laptop run gave flowers as minus 7 ms and sky as plus 8: the table's error was bigger than every row in it.
+- **Why:** each thing was timed over all the views with it on, then all of them again with it off, seconds and eight camera moves apart, so the laptop's own drift (it slows as it warms) landed in the answer.
+- **Now the camera stays on one view** and the thing is switched off and on again, back and forth. Each 'off' is set against the 'on' either side of it, so a steady drift cancels. Six views, two switches each; `weigh this spot` does eight switches on its one view.
+- **Every row carries its own 'give or take'**, from how far the switches disagreed. A row smaller than its give or take prints as too small to measure, with the number it came out at.
+- **Checked** by weighing the arrival gate twice headless on a busy laptop: buildings 8.8 and 11.1, fine grass 5.1 and 4.9, far grass 4.4 and 4.5, ground 4.2 and 5.4, trees 2.1 and 2.8, nothing large and negative.
+- **Time:** weighing is about 5 minutes (was about 3); the whole survey is still 10 to 15. The progress line counts the weighings.
