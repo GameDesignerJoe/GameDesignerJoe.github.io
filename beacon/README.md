@@ -1958,6 +1958,8 @@ start sound from a pad button alone, so a pad-only player sees "No sound yet" on
 Tested headless with a simulated pad: title, launch, pause, Settings, back out, Media tabs, all three mini-games (won, and a
 full-push tear). Not yet tried with a real controller in hand.
 
+**0.173.0: MUSE-8 takes the shadow he is standing in (6 Dec).** Joe saw him fully sunlit in the middle of a tree's shadow. Cast shadows were only ever applied to the ground and the grass. His shader now reads the same shadow map once, at his middle, and takes the sun off him by that much, with the violet shade colour coming up and the gloss going; the gate's exact shadow counts too. One texture read on the pixels he covers, so it costs nothing to speak of. New Look slider: MUSE-8 in shade (`museShade`). Other things (people, props, buildings) still do not take cast shadows.
+
 **0.172.0: the survey culls by distance like play does, and a phone's first settings of its own (6 Dec).**
 - **A fault in every survey so far.** The survey flies the free camera, and the free camera is allowed to see to any distance. So every survey drew rocks past `Rock distance` and forests past `Draw distance` and the haze, which a player never pays for. That is why surveys showed 1,300 to 1,900 draws where play showed about 930, and it overstated the rocks and trees rows. The survey now culls exactly as play does. Reports from before this do not compare with reports after.
 - **Rocks were already batched** (484 batches of boulders, not 484 loose rocks); the high rock count in the 6 Dec reports was this same fault.
