@@ -39,8 +39,8 @@ export default {
   grassFarPatch: 300, grassFarCount: 110000, grassFarCountMobile: 44000, grassFarWide: 4.2, grassFarTall: 1.25,
   flowerCount: 9000, treeCount: 51200, treeCountMobile: 28000, rockCount: 6000,
   drawDist: 1500,           // forests further than this aren't drawn
-  treeLodDist: 220,         // forests further than this are drawn with simpler trees (about a quarter of the triangles)
-  treeFarDist: 600,         // and further than this, as two crossed flat cards (2 to 16 triangles a tree; tools/blender/fartrees.py)
+  treeLodDist: 200,         // forests further than this are drawn with simpler trees (about a quarter of the triangles)
+  treeFarDist: 380,         // and further than this, as two crossed flat cards (2 to 16 triangles a tree; tools/blender/fartrees.py)
   rockDist: 700,            // boulders further than this aren't drawn (a 2 m rock at 700 m is under a pixel)
   outskirtKeep: .6,         // out in the ring of mountains the forest thins to this share of its trees at the rim (1 = keep them all)
   // auto quality: when the frame rate sits under the target, the game steps down this list one row at a time, and back up when it is smooth again

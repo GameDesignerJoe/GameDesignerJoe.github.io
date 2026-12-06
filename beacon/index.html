@@ -458,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.157.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.158.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1103,8 +1103,10 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    Everything that trades picture for frames, in one object, so it can be tuned live on the machine that is slow and the result pasted back.
    Unlike the look and movement tuners these are KEPT on this device (localStorage 'beacon.perf'): one of them (canvasAA) only takes effect on a reload,
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
-const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: 4, sharpen: 0, canvasAA: 1, maxMP: 0, minScale: .6, targetFps: CONFIG.targetFps, fine: 1, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
-  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: 1, small: 1.5, join: 1 };
+/* 0.158: the computer defaults are the set Joe tuned on his laptop (5 Dec: 60 fps, 8.7 ms, no spikes on a 4K screen at 150%): no more than 3 million pixels, no edge smoothing, sharpen .5,
+   twice the near grass, half the motes, trees simplified sooner. A phone keeps what it had: nobody has tuned one yet, and near grass is the dearest thing it draws. */
+const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: TOUCH ? 4 : 0, sharpen: TOUCH ? 0 : .5, canvasAA: 1, maxMP: TOUCH ? 0 : 3, minScale: TOUCH ? .6 : .75, targetFps: CONFIG.targetFps, fine: TOUCH ? 1 : 2, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
+  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: .5, small: 1.5, join: 1, hero: 1 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
 for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
@@ -1112,7 +1114,8 @@ const PERF_AA = !!PERF.canvasAA;   // what this page load actually got: the canv
 function perfSave() { try { const d = {}; for (const n in PERF0) if (PERF[n] !== PERF0[n]) d[n] = PERF[n]; if (Object.keys(d).length) localStorage.setItem('beacon.perf', JSON.stringify(d)); else localStorage.removeItem('beacon.perf'); } catch (e) {} }
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: PERF_AA, powerPreference: 'high-performance' });
 renderer.info.autoReset = false;   // drawScene resets the counters itself, so triangles/draws cover the whole frame - with the finishing pass on, auto-reset left them reading that one fullscreen quad (the survey's '0.00M triangles, 1 draws')
-const basePR = () => Math.min(devicePixelRatio, PERF.cap); renderer.setPixelRatio(basePR());   // the most pixels the game will ever draw per screen point (the Pixel cap slider)
+const basePR = () => Math.min(devicePixelRatio, PERF.cap), worldPR = () => { let p = basePR(); if (PERF.maxMP > 0 && vw) p = Math.max(.3 * p, Math.min(p, Math.sqrt(PERF.maxMP * 1e6 / (vw * vh)))); return p; };   /* worldPR: pixels per screen point the WORLD is drawn at, after the Most pixels ceiling */
+renderer.setPixelRatio(basePR());   // the most pixels the game will ever draw per screen point (the Pixel cap slider)
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, .2, 15000);
 // Size the picture to the box the canvas actually occupies on screen, and re-check every frame.
@@ -3409,10 +3412,11 @@ const LOOK_TIPS = {
   'Tumble spin': 'How fast he goes head over heels. 6.3 is one full turn a second.',
   'Wee gap': 'Seconds before he will shout "Wee!" again.',
   'Sharpness': 'How many of the screen\'s pixels the world is drawn with. 1 is every pixel; .7 is half of them, stretched to fit. The biggest single lever on a machine that is slow at painting pixels (the survey\'s HALF THE PIXELS row). With Auto sharpness on, this is the most it will ever use.',
-  'Most pixels': 'A ceiling on how many pixels the world is drawn with, in millions, whatever screen the game is on. 0 is no ceiling. A 1080p screen is 2.1 million; a 4K monitor at 150% asks for 8.3 million, which no laptop without a graphics card can paint 60 times a second. Try 3, with Sharpen at .5.',
+  'Most pixels': 'A ceiling on how many pixels the world is drawn with, in millions, whatever screen the game is on. 0 is no ceiling. Ships at 3 on a computer, none on a phone. A 1080p screen is 2.1 million; a 4K monitor at 150% asks for 8.3 million, which no laptop without a graphics card can paint 60 times a second. Try 3, with Sharpen at .5.',
   'Pixel cap': 'The most pixels drawn for each point of the screen. A sharp laptop or phone screen has 2 or 3 real pixels per point; drawing all of them costs 4 to 9 times a plain screen. Ships at 2 (1.5 on a phone). Above what this screen has, it does nothing.',
   'Edge smoothing': 'How many samples each pixel takes along edges, so they are not jagged: 0, 2 or 4. Grass makes nearly every pixel an edge, so this can be dear on a laptop. Try 2, or 0 with a high Sharpness on a sharp screen. For a true cost, set Canvas smoothing to 0 and reload.',
   'Sharpen': 'Puts crisp edges back after the picture has been drawn smaller and stretched. The pairing to try: Sharpness .75, Sharpen .5, and compare it with Sharpness 1.',
+  'MUSE-8 sharpness': 'How many times sharper MUSE-8 is drawn than the world around him. 1 is the same as the world (off). Above 1 he gets a pass of his own, straight onto the screen with smooth edges, while the world stays at its cheaper size underneath. It cannot go past the real pixels this screen has, so on a plain 1x screen at full sharpness it does nothing. The cost is filling the bigger screen, not him: watch the graphics card line as you raise it. While it is on, the world gets no edge smoothing, and motes or rain passing in front of him are covered by him.',
   'Canvas smoothing': 'The edge smoothing the browser builds into the screen itself: always 4 samples, cannot be changed while playing. Set to 0 and RELOAD the page to hand the job to Edge smoothing above instead. The setting is kept on this device.',
   'Auto sharpness': 'The same switch as Settings, Auto quality. On: when frames drop under the target the game gives up sharpness, then grass, a notch at a time. Off (0): everything holds exactly where the sliders are, which is what you want while comparing.',
   'Target fps': 'The frame rate Auto sharpness defends. It steps down below about 92% of this. At 60 on a 60-a-second screen any small dip counts; 55 gives it some slack.',
@@ -3518,6 +3522,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Edge smoothing', 0, 4, 2, () => PERF.msaa, v => perfSet('msaa', v), PERF0.msaa],
   ['Sharpen', 0, 1, .02, () => PERF.sharpen, v => perfSet('sharpen', v), PERF0.sharpen],
   ['Canvas smoothing', 0, 1, 1, () => PERF.canvasAA, v => perfSet('canvasAA', v), PERF0.canvasAA],
+  ['MUSE-8 sharpness', 1, 3, .05, () => PERF.hero, v => perfSet('hero', v), PERF0.hero],
   ['AUTO', 'perf'],
   ['Auto sharpness', 0, 1, 1, () => +OPT.auto, v => { OPT.auto = v > .5; persist(); Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); }, 1],
   ['Target fps', 30, 120, 1, () => PERF.targetFps, v => perfSet('targetFps', v), PERF0.targetFps],
@@ -3557,7 +3562,7 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
 function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
-const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} join:${f(P.join)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
+const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} join:${f(P.join)} hero:${f(P.hero)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
 /* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
    'costs N ms to draw' is the survey's own trick, twice a second: draw the whole picture two more times, make the graphics card finish, and time it.
    The screen holds every frame to its own beat, so the frame rate alone can never show how much room is left. */
@@ -3588,9 +3593,9 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
   if (PH.ext) PH.draw = Math.max(PH.gpu, PH.cpu);   // the graphics card's own stopwatch: no test draws, no hitch
   else if (now - PH.tp > 2500) { PH.tp = now; const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); const t0 = performance.now(); drawScene(); drawScene(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);
     const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 2; PH.prev = PH.prev2 = null; }   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
-  const buf = perfBuffered(), sz = renderer.getDrawingBufferSize(FIN.v), res = FIN.res || 1, full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (buf ? res * res : 1);
+  const buf = perfBuffered() || !!FIN.hero, sz = renderer.getDrawingBufferSize(FIN.v), full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (FIN.k || 1) * (FIN.k || 1);
   let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
-  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length} \u00b7 ${PJOIN.src} building pieces joined into ${PJOIN.made}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
+  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length} \u00b7 ${PJOIN.src} building pieces joined into ${PJOIN.made}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${FIN.hero ? `MUSE-8 drawn ${FIN.hero.toFixed(2)}x sharper than the world, on a ${(sz.x * sz.y / 1e6).toFixed(2)} million pixel screen` : buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
   const cv = $('perfgraph'); { const cw = Math.round(cv.clientWidth * 2), ch = Math.round(cv.clientHeight * 2); if (cw && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; } }   /* drawn at the size it is shown, so the label is never stretched */
   const x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
   for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
@@ -3600,34 +3605,52 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
    What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
    and it sits on paper. When any of the three Finish sliders is above zero the picture is drawn to a texture first and this one extra full-screen step puts those in.
    With all three at zero (how the game ships) the step is skipped entirely and the game draws straight to the screen as before. */
-const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
-FIN.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false,
+const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, tZ: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
+FIN.mk = hero => new THREE.ShaderMaterial({ uniforms: FIN.u, defines: hero ? { HERO: 1 } : {}, depthTest: hero, depthWrite: hero, depthFunc: THREE.AlwaysDepth,
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tD; 
+#ifdef HERO
+ uniform sampler2D tZ;
+#endif
+ uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
     void main(){ vec3 c=texture2D(tD,vUv).rgb;
       if(uSharp>0.){   // sharpen (performance tuner): the picture was drawn smaller than the screen and stretched; this puts the crispness of its edges back. Contrast-adaptive (the idea behind AMD's RCAS): strong where an edge is soft, backing off where it is already hard, so flat colour stays flat and nothing rings
         vec3 n=texture2D(tD,vUv+vec2(0.,uPx.y)).rgb, s=texture2D(tD,vUv-vec2(0.,uPx.y)).rgb, e=texture2D(tD,vUv+vec2(uPx.x,0.)).rgb, w=texture2D(tD,vUv-vec2(uPx.x,0.)).rgb;
         vec3 mn=min(min(n,s),min(e,w)), mx=max(max(n,s),max(e,w));
         vec3 l3=max(-mn/(4.*mx+1e-4),(1.-mx)/(4.*mn-4.-1e-4)); float lobe=max(-.1875,min(max(l3.r,max(l3.g,l3.b)),0.))*uSharp;
         c=clamp((lobe*(n+s+e+w)+c)/(4.*lobe+1.),0.,1.); }
-      vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
-      c=mix(c,b,uSoft*.75);                                    // soften: every edge gives a little to its neighbours
+      if(uSoft>0.){ vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
+      c=mix(c,b,uSoft*.75); }                                  // soften: every edge gives a little to its neighbours
       c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
-      gl_FragColor=vec4(c,1.); }` })));
+      gl_FragColor=vec4(c,1.);
+#ifdef HERO
+      gl_FragDepth=texture2D(tZ,vUv).r;   // MUSE-8's own pass comes next, straight onto the screen: it needs to know how far away the world is at each pixel, so he still goes behind things
+#endif
+    }` });
+FIN.mat = FIN.mk(false); FIN.matH = FIN.mk(true); FIN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.mat); FIN.scene.add(FIN.quad);
 /* The picture reaches the screen one of two ways. DIRECT (how the game ships): straight onto the canvas, which smooths edges itself and is shrunk to lose sharpness.
    BUFFERED: the canvas stays at full size and the world is drawn into a buffer of its own at Sharpness x that size, with as much edge smoothing as the tuner asks for,
    then one full-screen step stretches it up, sharpens it, and does the Finish sliders. Buffered is used whenever something only it can do is asked for. */
 const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0;
+/* MUSE-8'S OWN PASS (0.158, the 'MUSE-8 sharpness' slider). He is the one thing always in the middle of the screen, and he is 23 draws of smooth hard shapes: cheap to draw, and the first place soft edges show.
+   So with the slider over 1 the screen itself is made that many times sharper than the world's buffer (never past what the screen has), the world is stretched up onto it as usual,
+   its distances are copied across with it, and then he alone is drawn straight onto the screen at the screen's own sharpness with the canvas's edge smoothing.
+   The cost is the bigger screen to fill, not him. Known trade: see-through things that pass in front of him (motes, rain, spray) are drawn before he is, so he covers them. */
 function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
   grassCells();
-  let res = QUAL.res || 1; if (PERF.maxMP > 0 && vw) res = Math.max(.3, Math.min(res, Math.sqrt(PERF.maxMP * 1e6 / (vw * vh * basePR() * basePR()))));   // Most pixels: a ceiling in millions of pixels, whatever the screen is. A 4K screen asks for 8 million; nothing here needs that many
-  FIN.res = res; const buf = perfBuffered(), pr = basePR() * (buf ? 1 : res);
+  const res = QUAL.res || 1, wp = worldPR(), cp = Math.min(devicePixelRatio, wp * PERF.hero), hero = PERF.hero > 1 && drone.visible && cp > wp * 1.02;
+  const buf = hero || perfBuffered(), pr = hero ? cp : wp * (buf ? 1 : res), k = hero ? wp * res / cp : res;   // k: the world's buffer against the screen's own size
+  FIN.res = res; FIN.k = buf ? k : 1; FIN.hero = hero ? cp / (wp * res) : 0;
   if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   if (!buf) return renderer.render(scene, camera);
-  const sz = renderer.getDrawingBufferSize(FIN.v), w = Math.max(1, Math.round(sz.x * res)), h = Math.max(1, Math.round(sz.y * res)), ns = Math.round(PERF.msaa);
-  if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns) { if (FIN.rt) FIN.rt.dispose(); FIN.rt = new THREE.WebGLRenderTarget(w, h, { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
-  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
-  renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam); }
+  const sz = renderer.getDrawingBufferSize(FIN.v), w = Math.max(1, Math.round(sz.x * k)), h = Math.max(1, Math.round(sz.y * k)), ns = hero ? 0 : Math.round(PERF.msaa);   // his pass needs the world's distances as a picture it can read, and a smoothed buffer cannot give one: smoothing is off for the world while he has his own
+  if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns || !!FIN.rt.depthTexture !== hero) { if (FIN.rt) { if (FIN.rt.depthTexture) FIN.rt.depthTexture.dispose(); FIN.rt.dispose(); }
+    FIN.rt = new THREE.WebGLRenderTarget(w, h, hero ? { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) } : { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
+  FIN.u.tD.value = FIN.rt.texture; FIN.u.tZ.value = hero ? FIN.rt.depthTexture : null; FIN.quad.material = hero ? FIN.matH : FIN.mat;
+  FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
+  if (hero) drone.visible = false;
+  renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam);
+  if (hero) { drone.visible = true; renderer.autoClear = false; renderer.render(drone, camera); renderer.autoClear = true; } }
 const LOOK_ONE = ['Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
