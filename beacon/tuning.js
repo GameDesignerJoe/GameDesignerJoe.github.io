@@ -62,6 +62,13 @@ export default {
   speedUp: .1,                           // each speed upgrade adds this much of the starting speed: four of them is +40%
   hover: 1.55, hop: 2.2, dip: .9,   // height it floats at, and the little give on space / C
   spring: 42, damp: 4.6,           // how hard the hover pulls back to height, and how fast the bounce dies. Lower damp = bouncier
+  // the fence round the reserve: the edge of where he can go. A rectangle with rounded corners, in map metres (x runs west to east, z north to south).
+  // Everything on the map sits at least 160 m inside it. on: false removes the fence and the rule with it.
+  fence: { on: true, x0: -1820, x1: 1680, z0: -1760, z1: 1600, round: 500,
+    post: 4,                 // metres between posts
+    height: 4.8,             // how tall the posts stand. His highest hop puts the top of him at about 4.25 m (hover 1.55 + hop 2.2 + his own half metre)
+    boards: [1.22, 2.72, 4.22], board: .55,   // the middle of each board above the ground, and how wide a board is: 95 cm gaps, which he (1 m across) cannot pass
+    see: 900 },              // runs of fence further than this from the camera are not drawn
   gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
   halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
   bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be

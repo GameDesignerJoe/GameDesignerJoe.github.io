@@ -458,7 +458,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.156.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.157.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1079,6 +1079,7 @@ const groundAt = (x, z) => { const h = sample(H, x, z), w = LAKEY[clamp(Math.rou
 const isWet = (x, z) => sample(H, x, z) < Math.max(0, LAKEY[clamp(Math.round((z + W / 2) / CELL), 0, SEG) * N1 + clamp(Math.round((x + W / 2) / CELL), 0, SEG)]) + .12;
 // things the drone can't pass through: trunks, big rocks, masts
 const COL = new Map(), CG = 10;
+const FENCE = { runs: [] };   // the runs of boundary fence, built with the landmarks and switched on and off by distance (fenceCull)
 const addCol = (x, z, r) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (COL.get(k) || COL.set(k, []).get(k)).push(x, z, r); };
 // things low enough to ride over: they lift the ground under him, so he bumps up and drops off the far side
 const BUMP = new Map();
@@ -2771,6 +2772,21 @@ const landLights = [], rotors = [];
       for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, 48, 32, 0, 6.3); x.fill(); x.fillStyle = POWER_COLS[L]; x.font = 'bold 48px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(L + 1), cx, 51); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const geo = mergeTo(ring, ms), m = new THREE.Mesh(geo, posterMat(tex)); m.frustumCulled = false; scene.add(m); });
     POWER.poles = POLES; }
+  /* The fence: a tall three-board farm fence all the way round the reserve (CONFIG.fence: a rectangle with rounded corners, so one sum says how far inside it any spot is).
+     A post every `post` metres standing on the ground, three boards between each pair following the slope. Boards are 55 cm with 95 cm between them and under the lowest: less than
+     MUSE-8 is wide, so there is no gap to try. The top board ends at 4.5 m and the posts at 4.8: his highest hop puts the top of him at about 4.25. Meshed in runs of 24 spans so
+     only the runs in view, and within `see` metres, are drawn. Staying inside it is fenceKeep(), not these boards: that holds at any height, so a flying leap off a hill does not clear it either. */
+  if (CONFIG.fence && CONFIG.fence.on) { const F = CONFIG.fence, cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2, r = F.round, hx = (F.x1 - F.x0) / 2 - r, hz = (F.z1 - F.z0) / 2 - r, raw = [];
+    const line = (ax, az, bx, bz) => { const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az))); for (let k = 0; k < n; k++) raw.push([lerp(ax, bx, k / n), lerp(az, bz, k / n)]); };
+    const arc = (ox, oz, a0) => { const n = Math.max(2, Math.round(r * Math.PI / 2)); for (let k = 0; k < n; k++) { const a = (a0 + 90 * k / n) * Math.PI / 180; raw.push([ox + r * Math.cos(a), oz + r * Math.sin(a)]); } };
+    line(cx - hx, F.z0, cx + hx, F.z0); arc(cx + hx, cz - hz, -90); line(F.x1, cz - hz, F.x1, cz + hz); arc(cx + hx, cz + hz, 0); line(cx + hx, F.z1, cx - hx, F.z1); arc(cx - hx, cz + hz, 90); line(F.x0, cz + hz, F.x0, cz - hz); arc(cx - hx, cz - hz, 180);
+    const N = Math.round(raw.length / F.post), P = []; for (let i = 0; i < N; i++) { const q = raw[Math.min(raw.length - 1, Math.round(i * raw.length / N))]; P.push({ x: q[0], z: q[1], y: Math.max(groundAt(q[0], q[1]), 0) }); }
+    const o = new THREE.Object3D(), postC = [.3, .22, .15], boardC = [.5, .4, .29], RUN = 24;
+    for (let c0 = 0; c0 < N; c0 += RUN) { const b = new GB(); let mx = 0, mz = 0, n = 0;
+      for (let i = c0; i < Math.min(N, c0 + RUN); i++) { const A = P[i], B2 = P[(i + 1) % N]; mx += A.x; mz += A.z; n++;
+        b.add(box(.3, F.height + .4, .3), M4(A.x, A.y + F.height / 2 - .2, A.z, 1, 1, 1, 0, Math.atan2(B2.x - A.x, B2.z - A.z), 0), flat(postC));
+        for (const h of F.boards) { o.position.set((A.x + B2.x) / 2, (A.y + B2.y) / 2 + h, (A.z + B2.z) / 2); o.lookAt(B2.x, B2.y + h, B2.z); o.scale.set(1, 1, Math.hypot(B2.x - A.x, B2.y - A.y, B2.z - A.z) + .1); o.updateMatrix(); b.add(box(.09, F.board, 1), o.matrix.clone(), flat(boardC)); } }
+      const me = new THREE.Mesh(b.build(), mat); me.userData.sys = 'fence'; me.userData.mid = [mx / n, mz / n]; scene.add(me); FENCE.runs.push(me); } }
   /* ---- the residents' map (Joe, 5 Dec): ten brochure stands where residents go (snack stops, exercise yards, walk stops, the bandstand, the pods), "a place to begin again", take one. Take one and the rest are gone,
      like the sticker reader. The map shows every place a note is kept, boxed until you have its note and crossed once you do, in the same
      hand as the boards and the club crawl flyers. It opens from the pause menu (or M) ---- */
@@ -2895,7 +2911,7 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   S.yaw = 0;   // he lands facing north: the gate arch straight ahead, the Hall beyond it
   /* a save remembers where he was (SAVE.here.at, kept below), so coming back after a refresh or a closed tab puts him there, facing the way he faced, not back at the gate.
      Only once the opening has been seen, only on this map, and only if the spot is still dry land inside the world */
-  { const a = SAVE.here.at; if (a && SAVE.intro && !Q.has('intro') && a.every(Number.isFinite) && Math.abs(a[0]) < W / 2 - 60 && Math.abs(a[1]) < W / 2 - 60 && groundAt(a[0], a[1]) > .3) { S.pos.set(a[0], groundAt(a[0], a[1]) + 3, a[1]); S.yaw = a[2] || 0; } }
+  { const a = SAVE.here.at; if (a && SAVE.intro && !Q.has('intro') && a.every(Number.isFinite) && Math.abs(a[0]) < W / 2 - 60 && Math.abs(a[1]) < W / 2 - 60 && groundAt(a[0], a[1]) > .3 && !(CONFIG.fence && CONFIG.fence.on && fenceSd(a[0], a[1]) > -1)) { S.pos.set(a[0], groundAt(a[0], a[1]) + 3, a[1]); S.yaw = a[2] || 0; } }
   if (Q.has('at')) { const s = sites[+Q.get('at')] || sites[0], d = +Q.get('d') || 40; S.pos.set(s.x + d, groundAt(s.x + d, s.z + d * .4) + 2, s.z + d * .4); S.yaw = Math.atan2(d, d * .4); }
   if (Q.has('x') && Q.has('z')) S.pos.set(+Q.get('x'), groundAt(+Q.get('x'), +Q.get('z')) + 3, +Q.get('z'));   // ?seed=…&x=…&z=… puts him at a spot from the position readout
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
@@ -4293,7 +4309,7 @@ function updateDrone(dt) {
     const gx = (G(px + e, pz) - G(px - e, pz)) / (2 * e), gz = (G(px, pz + e) - G(px, pz - e)) / (2 * e), sl = Math.hypot(gx, gz);
     if (sl > CONFIG.maxClimb && sample(PATH, px, pz) < .4) { const ux = gx / sl, uz = gz / sl, up = S.vel.x * ux + S.vel.z * uz; if (up > 0) { S.vel.x -= ux * up; S.vel.z -= uz * up; }
       if (want.x * ux + want.z * uz > CONFIG.speed * .45 && S.time - S.noT > 1.5) { S.noT = S.time; whimper(); } } }
-  S.pos.x += S.vel.x * dt; S.pos.z += S.vel.z * dt; collide(S.pos);
+  S.pos.x += S.vel.x * dt; S.pos.z += S.vel.z * dt; collide(S.pos); if (fenceKeep(S.pos, S.vel) && S.time - S.noT > 2.5 && Math.hypot(want.x, want.z) > CONFIG.speed * .6) { S.noT = S.time; whimper(); }   /* the fence round the reserve: he cannot be anywhere outside it, at any height */
   const lim = W / 2 - 25; S.pos.x = clamp(S.pos.x, -lim, lim); S.pos.z = clamp(S.pos.z, -lim, lim);
   // hover: hold a set height over whatever is underneath, on a soft spring. Space and C give a little.
   S.hop = lerp(S.hop, hop > 0 ? CONFIG.hop : hop < 0 ? -CONFIG.dip : 0, 1 - Math.exp(-dt * 3.5));
@@ -5094,7 +5110,7 @@ function frame(now) {
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); }
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); } fenceCull();
   const env = updateSky(dt);
   const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
@@ -5169,6 +5185,12 @@ $('ver').textContent = $('vveil').textContent = 'v' + VERSION; renderMedia();
 const wantIntro = Q.has('intro');   // add ?intro to the address to watch the opening again
 /* where he is, written into the save every few seconds of play and again as the page is hidden or closed. Not during a scene, the ending, the fly camera or the editor,
    and not while he is over water or in mid-air off a drop: the spot kept is always somewhere he can be set down */
+/* the fence, as a rule: how far a spot is from the fence line (below zero is inside), and the push that keeps him inside it. The line is CONFIG.fence's rounded rectangle */
+function fenceSd(x, z) { const F = CONFIG.fence, r = F.round, qx = Math.abs(x - (F.x0 + F.x1) / 2) - ((F.x1 - F.x0) / 2 - r), qz = Math.abs(z - (F.z0 + F.z1) / 2) - ((F.z1 - F.z0) / 2 - r); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r; }
+function fenceKeep(p, vel) { const F = CONFIG.fence; if (!F || !F.on) return false; const d = fenceSd(p.x, p.z) + .75; if (d <= 0) return false;   /* .75: his own half metre and a little, so he stops with his shell just off the boards */
+  const e = .5, gx = fenceSd(p.x + e, p.z) - fenceSd(p.x - e, p.z), gz = fenceSd(p.x, p.z + e) - fenceSd(p.x, p.z - e), L = Math.hypot(gx, gz) || 1, ux = gx / L, uz = gz / L; p.x -= ux * d; p.z -= uz * d;
+  if (vel) { const out = vel.x * ux + vel.z * uz; if (out > 0) { vel.x -= ux * out; vel.z -= uz * out; } } return true; }   /* he keeps whatever speed runs along the fence, and loses the part that runs into it */
+function fenceCull() { if (!FENCE.runs.length) return; const c = camera.position, see = CONFIG.fence.see; for (const m of FENCE.runs) m.visible = Math.hypot(m.userData.mid[0] - c.x, m.userData.mid[1] - c.z) < see; }
 let posKeepT = 0; function posKeep(now) { if (S.wiped || !S.started || S.cine || S.over || S.fly || EDIT || S.dbgEnd) return; const x = S.pos.x, z = S.pos.z, g = groundAt(x, z); if (!(g > .3) || S.pos.y - floorAt(x, z) > CONFIG.hover + 6) return;
   const a = SAVE.here.at; if (!now && a && Math.hypot(a[0] - x, a[1] - z) < 1.5 && Math.abs((a[2] || 0) - S.yaw) < .2) return; SAVE.here.at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(S.yaw * 100) / 100]; persist(); }
 addEventListener('pagehide', () => posKeep(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
@@ -5284,7 +5306,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
