@@ -92,6 +92,12 @@ These settle the questions the Art Direction Comparables doc left open (Google D
 - **Distance is paint.** Fog + the "poster band" melt the far field into the horizon
   colour; the ground flattens into one olive-gold wash (`farFlat`, `gDetail`). Detail
   belongs near the camera (`nearDark` ring), flatness far away.
+- **Distance has its own colour.** Near haze is the horizon's peach; from about 260 m things
+  fade to a blue-violet (`distTint`), so mountains stand out against the sky.
+- **Cast shadows are violet and hard.** The gate throws an exact shadow (`gateShadow`); the
+  shaded side of built things leans violet (`builtViolet`).
+- **Foreground grass is a few big blades, each gold or green** (`foreBlades`, `bladeTwo`).
+  Never in the lane between the camera and MUSE-8.
 - **No god rays, no bloom flares.** Pulled on purpose (Dec 2026). Lights in the world
   are small dots that blink; they never grow with distance or beam into the sky.
 
