@@ -11,7 +11,7 @@ var GH=(function(){
     var h={"Accept":"application/vnd.github+json"}, t=token();
     if(t) h["Authorization"]="Bearer "+t;
     if(opts.body) h["Content-Type"]="application/json";
-    return fetch("https://api.github.com/repos/"+REPO+"/"+path, {method:opts.method||"GET", headers:h, body:opts.body?JSON.stringify(opts.body):undefined, cache:"no-store"})
+    return fetch("https://api.github.com/repos/"+REPO+"/"+path, {method:opts.method||"GET", headers:h, body:opts.body?JSON.stringify(opts.body):undefined})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
         if(!r.ok){ var e=new Error(j.message||("GitHub said "+r.status)); e.status=r.status; throw e; }
         return j; }); });
