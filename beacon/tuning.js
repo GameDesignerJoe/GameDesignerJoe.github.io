@@ -83,7 +83,7 @@ export default {
   // the hunt
   siteCount: 10,
   // getting around
-  treeShade: .4,            // how much sun the shadow side of a tree or rock keeps (0: flat shadow, each shaded facet a dark hole; 1: no shadow side at all)
+  treeShade: .6,            // how much sun the shadow side of a tree or rock keeps (0: flat shadow, each shaded facet a dark hole; 1: no shadow side at all)
   stickerSize: .24,         // how big a sticker is on MUSE-8, in metres (he is 1 m across)
   tumbleSlope: .3,          // how steep a way down has to be before he tumbles down it (drop over run; .3 is about 17 degrees, .5 about 27). A sheer drop always does
   tumbleSpin: 7,            // how fast he goes head over heels (radians a second at a middling speed; 6.28 is one whole turn)
@@ -108,42 +108,58 @@ export default {
   look: {
     twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
     split: .43,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow; at .52 flat ground fell into shadow at golden hour)
-    gold: .6,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
+    gold: 0.55,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
-    peach: 0.6,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
-    cloudPeach: .45,        // how much of the horizon colour the painted clouds soak up
-    cloudShade: .55,        // how strong the warm poster bands on the clouds' undersides are (0 = pure cream cut-outs)
-    fogMul: 0.95,              // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
+    peach: 0.55,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
+    cloudPeach: 0.3,        // how much of the horizon colour the painted clouds soak up
+    cloudShade: 0.7,        // how strong the warm poster bands on the clouds' undersides are (0 = pure cream cut-outs)
+    fogMul: 0.6,               // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
     fogHMul: 1,             // multiplies how high the fog climbs (raise it and the haze swallows the mountains)
-    band: .82,              // the poster band: how fully the far distance fades into the horizon colour
+    band: 0.6,              // the poster band: how fully the far distance fades into the horizon colour
     // ---- colour balance: bends the whole palette (sky, fog, clouds, light, distance) together. 0 / 1 = untouched ----
     exposure: 1.0,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
-    sat: 1.3,               // overall colour saturation (.5 washed out - 2 vivid)
-    sunWarm: .22,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
-    skyPink: 0.46,            // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
-    horShift: 0.3,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
+    sat: 1.2,               // overall colour saturation (.5 washed out - 2 vivid)
+    sunWarm: -0.1,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
+    skyPink: 0,               // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
+    horShift: 0.15,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
-    cast: .8,               // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
-    castLen: 1,             // how long they are (1 is true to where the sun is)
-    flowerAmt: .35,         // the share of meadow flowers that are there at all (1 was the old confetti)
+    cast: 1,                // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
+    castLen: 1.3,             // how long they are (1 is true to where the sun is)
+    flowerAmt: 0.2,         // the share of meadow flowers that are there at all (1 was the old confetti)
     flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
     farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
-    cloudSize: 2.2,         // the painted clouds, times this
-    cloudLow: .5,           // how far every other cloud is brought down toward the horizon (0 - 1)
-    builtShade: .42,        // how much sun the shaded side of a built thing keeps (0 was the old hard, dark cut)
-    builtSoft: .3,          // how wide the line between lit and shaded is on built things (0 a knife edge)
+    cloudSize: 3,           // the painted clouds, times this
+    cloudLow: 0.7,           // how far every other cloud is brought down toward the horizon (0 - 1)
+    builtShade: 0.3,        // how much sun the shaded side of a built thing keeps (0 was the old hard, dark cut)
+    builtSoft: 0.1,          // how wide the line between lit and shaded is on built things (0 a knife edge)
     stain: .15,             // weather blotches on built things (1 was the old amount; it made cream paint look dirty)
     musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
-    // soften, lift, cap: the finishing pass (Look > Finish). All off as shipped, so the extra full-screen step is not drawn; set any above 0 here to turn it on
+    // soften, lift, cap, gradeS, gradeH: the finishing pass (Look > Finish). Any of them above 0 draws one extra full-screen step
+    lift: .03,              // no pure black: the darkest tones are raised a little, the sun-faded poster quality (0 - .3)
+    gradeS: 0,              // Shadow grade: the darks of the finished picture lean toward gradeSCol, brightness kept (0 - 1). Off at golden hour; the lever for dusk and night
+    gradeSCol: [.42, .36, .62],   //   a violet
+    gradeH: 0,              // Highlight grade: the lights lean toward gradeHCol (0 - 1)
+    gradeHCol: [1, .86, .62],     //   a warm cream
+    // ---- added 5 Dec to close on the key art (docs/look-before-after.png) ----
+    skyTop: 1,              // the top of the sky goes to skyTopCol, the key art's dusty mauve (0 = the palette's own sky top with Sky pink and Sky softness on it)
+    skyTopCol: [.67, .45, .56],
+    distTint: .6,           // far things (mountains, far woods) fade to distTintCol and not to the horizon's peach (0 - 1). From about 260 m, full by 1300 m
+    distTintCol: [.60, .50, .74],   // the key art's blue-violet distance
+    builtViolet: .3,        // the shaded side of a built thing turns violet as well as dimmer (0 - 1)
+    castCol: [.62, .64, 1.6],   // what a cast shadow does to the ground's colour: below 1 darkens, above 1 tints. Measured off the key art's gate shadow (violet #645374 on a field of #a4873d); it was [.74, .79, 1.45]
+    sunTurn: 0,             // Sun bearing: the sun's whole path turned round the compass, in degrees (-180 to 180). 0 = afternoon sun in the west-south-west
+    gateShadow: 1,          // 1 = the gate throws an exact hard-edged shadow of its pillars and sign; 0 = the old soft smudge
+    foreBlades: 2.2,        // about one grass blade in twenty, a few metres in front of the camera, stands this many times taller: the key art's big foreground blades (1 = off)
+    bladeTwo: .45,          // near blades are each either sunlit gold or shaded green, not one tone (0 - 1)
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)
     crownRound: 1,          // tree crowns lit as one round shape (1) or a light per facet, the old lumpy look (0)
-    crownFlat: .85,         // how far a crown's leaf colours are pulled to its one average colour (0 - 1)
-    worldLight: 1.0,          // how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left alone: brightness without exposure (.5 - 1.8)
-    greenWarm: 0.75,           // the greens take on the sun: redder and less acid, toward the key art's olive-gold field (0 off - 1.5)
-    skySoft: 0.16,             // takes the candy out of the sky and haze only (0 - 1)
-    hazeTop: 0.8,             // haze over peaks: at 1 the distance haze ignores height, so far mountains fade into the horizon (0 - 1)
+    crownFlat: 0.7,         // how far a crown's leaf colours are pulled to its one average colour (0 - 1)
+    worldLight: 1.26,          // how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left alone: brightness without exposure (.5 - 1.8)
+    greenWarm: 0.8,            // the greens take on the sun: redder and less acid, toward the key art's olive-gold field (0 off - 1.5)
+    skySoft: 0.1,              // takes the candy out of the sky and haze only (0 - 1)
+    hazeTop: 0.35,             // haze over peaks: at 1 the distance haze ignores height, so far mountains fade into the horizon (0 - 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
     bladeReach: 1.08,       // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
     bladeDensity: .82,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
@@ -152,7 +168,7 @@ export default {
     grassMatch: .98,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
     gDetail: .10,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
     nearDark: 0,            // the darker ring of meadow right around the camera (negative brightens it; -1 to 1)
-    farFlat: .62,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
+    farFlat: 0.72,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
     // The day cycle. Each row is a sun height, then five colours (r,g,b): sky top, horizon, sunlight, light-from-sky, light-from-ground.
     // The game blends between neighbouring rows as the sun moves. Horizon also colours the fog, so it does the most work.
     pal: [
