@@ -170,9 +170,13 @@ export default {
     skyBands: 4,            // the sky is cut into this many flat steps from horizon to top (0 is the smooth blend)
     skyBandAmt: .2,         // how strongly the bands show over the smooth blend (0 none - 1 flat steps)
     waterPaint: 1,          // the water is the key art water: flat violet with hard patches of sky colour (0 is the old glossy water)
-    waterPatch: .5,         // how much of it the reflection patches cover (0 - 1)
-    waterSize: 1,           // how big the patches and ripple shapes are
-    waterRip: .5,           // how many darker ripple shapes lie between the patches (0 - 1)
+    waterRip: .5,           // how many small ripple marks lie on the water (0 none - 1)
+    waterRipSize: 1,        // how big they are
+    waterBeam: 1,           // the broken path of light from you to the sun or moon (0 none - 1)
+    waterBeamW: 1,          // how wide it is
+    waterSheen: .25,        // the far water takes a touch of the horizon colour (0 is one flat colour)
+    waterPatch: 0,          // the hard patches of sky colour from the first try (0 none - 1)
+    waterSize: 1,           // how big those patches are
     waterCol: [.55, .62, 1],   // the water's own colour, as a multiple of the sky top's: darker and bluer
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)

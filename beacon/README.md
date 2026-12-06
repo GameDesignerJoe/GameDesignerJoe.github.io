@@ -1977,6 +1977,8 @@ full-push tear). Not yet tried with a real controller in hand.
 
 **0.174.1: the start is a short fade, not a wait (6 Dec).** 0.165 held the game behind black until frames were smooth, up to 7 seconds. In practice that was about four seconds of black, which read as broken and did not help. Now it is 0.3 s of black and a 0.9 s fade, whatever the frame rate, with the same short push forward for MUSE-8.
 
+**0.178.0: painted water, second go (6 Dec).** Joe on the first: it does not look like water, too many layers, a lava lamp. He sent two lake postcards of the period: flat colour, small ripples, one strong light across the water. So: the water is one flat colour (the sky top's, darker and bluer); Ripples are small flat ovals a shade darker or lighter, which the low camera squashes into dashes, fading out at your feet and far off; Sun path is a broken column of flat strokes worked out from where the camera stands, so it always runs from you to the sun or moon and moves as you move. The dark blobs and the white glint are gone. Every layer is fully off at 0: Ripples, Sun path, Horizon sheen, Sky patches (the first go's patches, now off by default), with Ripple size, Sun path width and Patch size beside them.
+
 **0.177.0: video controls on the pad, a pause button for everyone, and a free cam chord (Joe, 6 Dec).** The video window
 has a pause / play button now (bars while it plays, an arrow while stopped), left of the bigger and close buttons: before
 this there was no way to pause a video with a mouse or a finger either. On a pad, while a video is on screen: d-pad down
