@@ -490,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.161.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.161.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -2994,7 +2994,8 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
-addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(e);
+function clearViewToggle() { S.clearView = !S.clearView; if (!S.clearView) { U.uBand.value = LOOK.band ?? U.uBand.value; U.uLookTwo.value = LOOK.twoValue; U.uFarFlat.value = LOOK.farFlat; } toast(S.clearView ? 'Clear view' : 'Normal view', S.clearView ? 'no fog, flat light · V again to go back' : '', 2500); }
+addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code === 'KeyV' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return clearViewToggle(); return edKey(e); }
   if (e.code === 'F2' && OPT.ed && !TOUCH && !S.cine) { e.preventDefault(); return toEditor(); }   /* F2: into the map editor, if it has been switched on in Debug */
   if (e.code === 'KeyD' && e.shiftKey && S.started && !S.cine && !S.over) { // Shift+D: debug fly camera on, and off again without moving him (Q spawns him where the camera is)
     if (S.fly) { S.fly = null; beep(660, .06, .2); } else { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); if (S.paused) pause(false); beep(880, .06, .2); } return; }
@@ -3003,7 +3004,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
   keys[e.code] = true;
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
-  if (e.code === 'KeyV' && (S.fly || EDIT)) { S.clearView = !S.clearView; if (!S.clearView) { U.uBand.value = LOOK.band ?? U.uBand.value; U.uLookTwo.value = LOOK.twoValue; U.uFarFlat.value = LOOK.farFlat; } toast(S.clearView ? 'Clear view' : 'Normal view', S.clearView ? 'no fog, flat light · V again to go back' : '', 2500); return; }
+  if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }   /* everywhere (Joe, 5 Dec), not only the fly camera */
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
