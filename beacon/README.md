@@ -503,7 +503,9 @@ or looks (the R key), B [circle] backs out or closes a note, LB / RB dip and hop
 out and in (R3 puts it back), d-pad up Media, d-pad down stops the song, d-pad left / right
 change station, View [Share] the map, Menu [Options] pauses and skips scenes. In every menu
 the d-pad or left stick moves a gold box, A presses, B backs out, LB / RB change Media tab, the
-right stick scrolls. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, `padTune`, `padPeel`).
+right stick scrolls. While a video is on screen, d-pad down pauses and plays it, d-pad up makes it
+bigger and back, and B closes it (each button on the video window shows its pad button in gold). LB + RB + LT + RT
+together toggle the free (fly) camera, the pad's Shift+D; in it RT held flies faster. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, `padTune`, `padPeel`).
 
 ## URL switches (for looking at conditions)
 
@@ -1974,3 +1976,14 @@ full-push tear). Not yet tried with a real controller in hand.
 - **Not yet done:** the laptop's cost table still swings too much to read (rows from -9 to +9 ms); the weighing needs to alternate on and off several times there. Fewer, larger ground tiles far away, for the phone.
 
 **0.174.1: the start is a short fade, not a wait (6 Dec).** 0.165 held the game behind black until frames were smooth, up to 7 seconds. In practice that was about four seconds of black, which read as broken and did not help. Now it is 0.3 s of black and a 0.9 s fade, whatever the frame rate, with the same short push forward for MUSE-8.
+
+**0.177.0: video controls on the pad, a pause button for everyone, and a free cam chord (Joe, 6 Dec).** The video window
+has a pause / play button now (bars while it plays, an arrow while stopped), left of the bigger and close buttons: before
+this there was no way to pause a video with a mouse or a finger either. On a pad, while a video is on screen: d-pad down
+pauses and plays it (instead of stopping the song, which a video already holds), d-pad up makes it bigger and back (instead
+of Media, still on the pause menu), B closes it (a note open closes first). Each of the three buttons carries its pad button
+in gold at its top left while the pad is in use. Over the Media window the gold box walks up onto the three buttons instead.
+Both bumpers and both triggers held together toggle the fly camera, in play or from the pause menu; half-pressing the chord
+neither hops, dips nor zooms, A no longer drifts the fly camera up, and RT held flies 3.5 times as fast. Narrow phones show
+"MUSE-8" alone on the video's title bar, so the three buttons fit. Tested headless: pause, play, bigger, smaller, close, watch
+again, the box reaching the buttons from Media, and the chord on, fly, off.

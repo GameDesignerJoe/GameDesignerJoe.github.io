@@ -180,6 +180,7 @@
   #pfull{position:absolute;right:32px;top:0;z-index:2;width:30px;height:28px;line-height:27px;text-align:center;text-decoration:none;font-size:15px;background:rgba(0,0,0,.55)} #pcap{padding:5px 8px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* enlarged (5 Dec, Joe): never full screen; the video fills the top of the screen under the compass and the buttons, and the game plays on below it */
   #pip.big{left:max(18px,env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));width:min(calc(100vw - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((52vh - 70px) * 16 / 9))} body.touch #pip.big{top:calc(70px + env(safe-area-inset-top))}
+  #pplay{position:absolute;right:64px;top:0;z-index:2;width:30px;height:28px;line-height:27px;text-align:center;text-decoration:none;font-size:10px;letter-spacing:-.15em;background:rgba(0,0,0,.55)}   /* pause / play (6 Dec): there was no way to pause a video at all */
   #pclose{position:absolute;right:0;top:0;z-index:2;width:30px;height:28px;line-height:26px;text-align:center;text-decoration:none;font-size:18px;background:rgba(0,0,0,.55)}
   #ptap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.45)}
   #media{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,14,.93);padding:12px;letter-spacing:.12em;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -309,8 +310,11 @@
     background:linear-gradient(#2a6adf,#2a6adf) left top/14px 2px,linear-gradient(#2a6adf,#2a6adf) left top/2px 14px,linear-gradient(#2a6adf,#2a6adf) right top/14px 2px,linear-gradient(#2a6adf,#2a6adf) right top/2px 14px,
       linear-gradient(#2a6adf,#2a6adf) left bottom/14px 2px,linear-gradient(#2a6adf,#2a6adf) left bottom/2px 14px,linear-gradient(#2a6adf,#2a6adf) right bottom/14px 2px,linear-gradient(#2a6adf,#2a6adf) right bottom/2px 14px;background-repeat:no-repeat}   /* solid strokes, not a fade: drawn this way so they sit on the frame's corners */
   #pip video,#pip #pyt{outline:1px solid rgba(42,106,223,.3)}
-  #pfull,#pclose{top:0;height:22px;line-height:21px;background:none;color:#cfe0ff}
-  #pfull{right:28px;font-size:13px} #pclose{font-size:16px}
+  #pplay,#pfull,#pclose{top:0;height:22px;line-height:21px;background:none;color:#cfe0ff}
+  #pfull{right:28px;font-size:13px} #pclose{font-size:16px} #pplay{right:56px;font-size:9px}
+  /* a controller in use: each button carries the pad button that works it, in gold, at its top left. Not over the Media window, where the gold box walks onto the buttons instead */
+  body.pad:not(.medon) #pip u[data-k]::before{content:attr(data-k);position:absolute;left:-3px;top:0;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:0;color:#f4e2aa}
+  @media (max-width:520px){#pip::before{content:'MUSE-8'}}   /* three buttons and the full title do not fit side by side on a narrow phone */
   #pcap{color:#b9cdf3;padding:5px 3px 6px}
   #ptap{top:22px}
   svg.rings{display:inline-block;vertical-align:middle}
@@ -355,7 +359,7 @@
 <canvas id="gl"></canvas>
 
 <div class="hud" id="topbar"></div><div id="hudtap"></div>
-<div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
+<div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pplay" data-k="&#8595;">&#10074;&#10074;</u><u id="pfull" data-k="&#8593;">&#x2922;</u><u id="pclose" data-k="B">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="pause (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg></span></div>
 <div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
@@ -526,7 +530,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.176.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.177.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3429,7 +3433,7 @@ function ytPlay(v) { YTP.want = v.yt; $('ptap').style.display = 'none';
     if (YTP.player && YTP.player.loadVideoById) { YTP.player.loadVideoById(v.yt); return; }
     YTP.player = new YT.Player('pytp', { videoId: v.yt, width: '100%', height: '100%', playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 },
       events: { onReady: e => { try { YTP.want ? e.target.playVideo() : e.target.stopVideo(); } catch (x) {} },   /* closed while it was still loading: it must not start up unseen */
-        onStateChange: e => { if (!YTP.want && (e.data === 1 || e.data === 3)) { try { e.target.stopVideo(); } catch (x) {} return; } if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
+        onStateChange: e => { setTimeout(pipIcon, 0); if (!YTP.want && (e.data === 1 || e.data === 3)) { try { e.target.stopVideo(); } catch (x) {} return; } if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
         onError: () => { $('pcap').textContent = 'YouTube would not play this one'; } } }); })
     .catch(() => { $('pcap').textContent = 'Can’t reach YouTube right now'; }); }
 let pipNow = null;   /* the video on screen, if any */
@@ -3442,7 +3446,10 @@ const pipPause = on => { try { if (pipEl.classList.contains('yt')) { if (YTP.pla
 const pipPlaying = () => { try { return pipEl.classList.contains('yt') ? !!(YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === 1) : !pv.paused; } catch (e) { return false; } };
 function closePip() { pipNow = null; pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; document.body.classList.remove('vidon'); duck(false); songHold(false); refreshPin(); }
 const pipBig = () => { pipEl.classList.toggle('big'); pipEl.style.display = 'block'; };   // larger and back: never full screen, so he can still be played. YouTube's player keeps its own taps, so there is a button for it as well
-hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
+const pipIcon = () => { $('pplay').innerHTML = pipPlaying() ? '&#10074;&#10074;' : '&#9654;&#xFE0E;'; };   /* bars while it plays, a play arrow while it is stopped */
+const pipToggle = () => { if (!pipNow) return; const on = pipPlaying(); pipPause(on); if (!on) $('ptap').style.display = 'none'; setTimeout(pipIcon, 80); };
+hold($('pplay'), pipToggle); hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
+for (const ev of ['play', 'pause']) pv.addEventListener(ev, () => { pipIcon(); if (pipNow && !pipEl.classList.contains('yt')) duck(ev === 'play'); });
 hold(pv, () => { pipBig(); if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });
 hold($('ptap'), () => { pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => {}); });
 pv.addEventListener('ended', () => setTimeout(closePip, 1200));
@@ -4618,7 +4625,7 @@ function updateDrone(dt) {
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
     S.pitch = clamp(S.pitch, EDIT ? -1.5 : -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
-    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (S.flyK || 1) * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1); const P = S.fly.pos;
+    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (S.flyK || 1) * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1) * (PAD.on && PAD.prev[7] ? 3.5 : 1); const P = S.fly.pos;   /* on a pad, RT held is Shift */
     if (EDIT) { const on = ED.rmb ? 1 : 0; f = on * k('KeyW', 'KeyS'); r = on * k('KeyD', 'KeyA'); up = on * k('KeyE', 'KeyQ'); sp = ED.speed * (keys.ShiftLeft || keys.ShiftRight ? 3 : 1);   /* the editor flies like Unreal: only while the right button is held */
       if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
@@ -5550,6 +5557,7 @@ function padScroller(el, root) { for (let e = el; e; e = e.parentElement) { if (
 function padMenu(L, B, hit, lx, ly, ry, dt) {
   if (L.solo) { padFocus(null); PAD.root = null; if (hit(0) || hit(1) || hit(3) || hit(9)) L.back(); return; }
   if (!L.root) return; const items = padItems(L.root);
+  if (L.media && pipNow && pipEl.style.display === 'block') items.push(...['pplay', 'pfull', 'pclose'].map($).filter(el => el.getBoundingClientRect().width > 2));   /* a video showing over the Media window: the gold box can walk up onto its three buttons */
   if (PAD.root !== L.root || !PAD.focus || !items.includes(PAD.focus)) {   /* a new menu: start on its usual button. The same menu rebuilt under the box (a list redrawn after a press): stay where it was */
     const same = PAD.root === L.root && PAD.fx != null; PAD.root = L.root;
     padFocus(same ? padNear(items, PAD.fx, PAD.fy) : (L.def && items.includes($(L.def)) ? $(L.def) : L.media ? ($('mtabs').querySelector('u.on') || items[0]) : items[0])); }
@@ -5604,18 +5612,22 @@ function padTick(now) { const dt = Math.min(.1, PAD.last ? (now - PAD.last) / 10
   if (PAD.soundT > 0 && now > PAD.soundT) { PAD.soundT = -1; if (A.ctx && A.ctx.state === 'suspended') toast('No sound yet', 'the browser wants one key press or click first, then the pad does the rest', 6000); }
   const L = padLayer(); if (L || S.mg || S.cine) padRelease();
   if (S.mg) { const fx = lx > .6 ? 1 : lx < -.6 ? -1 : 0, flick = fx !== PAD.flx ? fx : 0; PAD.flx = fx; PAD.lx = lx; PAD.ly = ly; if (hit(1)) mgClose(false); else padMgPress(hit, flick); return; }
+  /* free cam (6 Dec, Joe): both bumpers and both triggers together toggle the fly camera, the pad's Shift+D. Works in play and from the pause menu */
+  const four = [4, 5, 6, 7].filter(i => B[i]).length, chord = four === 4; if (chord && !PAD.chord && S.started && !S.cine && !S.over && (!L || (S.paused && !L.media))) { padRelease(); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', key: 'D', shiftKey: true, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD', key: 'D', shiftKey: true, bubbles: true })); rumble(90, .3, .3); } PAD.chord = chord;
   if (L) return padMenu(L, B, hit, lx, ly, ry, dt);
   if (PAD.focus) { padFocus(null); PAD.root = null; }
   if (!S.started) return;
   if (S.cine) { if (hit(9)) padTap('Enter'); return; }
   PAD.lx = lx; PAD.ly = ly; PAD.rx = rx; PAD.ry = ry;
   if (NC.open && ry) { $('ncbody').scrollTop += ry * 900 * dt; PAD.ry = 0; ncHint(); }   /* a note is open: the right stick reads on down it */
-  padHold('KeyE', B[0]); padHold('KeyC', B[4]); padHold('Space', B[5]);
+  const mid = four >= 3;   /* on the way into or out of the free cam chord: no hop, dip or zoom from the half-pressed buttons */
+  padHold('KeyE', B[0] && !S.fly); padHold('KeyC', B[4] && !mid); padHold('Space', B[5] && !mid);
   if (hit(2)) padTap('KeyQ'); if (hit(3)) padTap('KeyR');
-  if (hit(1)) { if (NC.open) closeNote(); else if (S.dbgEnd) padTap('Escape'); }
+  const vid = pipNow && pipEl.style.display === 'block';   /* a video on screen: the d-pad's up and down and B work it, and its buttons say so */
+  if (hit(1)) { if (NC.open) closeNote(); else if (vid) closePip(); else if (S.dbgEnd) padTap('Escape'); }
   if (hit(9)) padTap('KeyP'); if (hit(8)) padTap('KeyM');
-  if (hit(12)) openMediaNow(); if (hit(13)) padTap('KeyX'); if (hit(14)) radStep(-1); if (hit(15)) radStep(1);
-  if (hit(11)) S.zoom = 0; const lt = g.buttons[6]?.value || 0, rt = g.buttons[7]?.value || 0; if (lt > .05 || rt > .05) S.zoom = clamp((S.zoom || 0) + (rt - lt) * 1.2 * dt, 0, 1); }
+  if (hit(12)) vid ? pipBig() : openMediaNow(); if (hit(13)) vid ? pipToggle() : padTap('KeyX'); if (hit(14)) radStep(-1); if (hit(15)) radStep(1);
+  if (hit(11)) S.zoom = 0; const lt = g.buttons[6]?.value || 0, rt = g.buttons[7]?.value || 0; if (!mid && !S.fly && (lt > .05 || rt > .05)) S.zoom = clamp((S.zoom || 0) + (rt - lt) * 1.2 * dt, 0, 1); }
 padWords();
 
 function frame(now) {

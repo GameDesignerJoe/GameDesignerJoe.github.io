@@ -10,7 +10,7 @@ history in `README.md`.
 **Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
 phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
 
-Last updated: 6 Dec 2026, v0.170.0.
+Last updated: 6 Dec 2026, v0.177.0.
 
 ---
 
@@ -53,7 +53,7 @@ Last updated: 6 Dec 2026, v0.170.0.
 | Single-file web game, Three.js, no build step | ✅ | itch | |
 | Save and continue (per map) | ✅ | itch | |
 | Phone controls (stick, buttons) and PC keys | ✅ | itch | |
-| Controller (gamepad): play, every menu, all three mini-games, prompts in pad buttons, rumble | ✅ | itch | 0.170.0. Not the sticker placing in Media, the editor or the tuners. Needs a try with a real pad |
+| Controller (gamepad): play, every menu, all three mini-games, video controls, free cam chord, prompts in pad buttons, rumble | ✅ | itch | 0.170.0, video controls and free cam 0.177.0. Not the sticker placing in Media, the editor or the tuners. Needs a try with a real pad |
 | Map editor (`?edit`): objects, content, terrain, paint, paths, trees, rocks, districts | ✅ | itch | A dev tool; not shown to players |
 | Baked map files (map.json, map.dat) | ✅ | itch | |
 | Adaptive sharpness and frame-rate readout | ✅ | itch | |
@@ -120,7 +120,7 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Info column, top left: place, radio or video, counter | ✅ | itch | |
 | Boxed compass | ✅ | itch | Under the buttons on an upright phone |
 | Pause menu: radio, Media, Map, Settings | ✅ | itch | |
-| Video plays in MUSE-8's own window | ✅ | itch | |
+| Video plays in MUSE-8's own window | ✅ | itch | Pause / play, bigger and close buttons (pause added 0.177.0) |
 | Every prompt and message on the dark HUD panel | ✅ | itch | |
 | Media: stations, posters, videos, stickers, junk | ✅ | itch | |
 | Settings, including "Radio always shown" | ✅ | itch | |
