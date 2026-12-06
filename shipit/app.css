@@ -360,3 +360,27 @@ li.done .tx{color:var(--muted); text-decoration:line-through}
 .freshrow b{font:600 17px var(--display)}
 .freshrow .hint{color:var(--muted); font-size:14px}
 .freshrow div{display:flex; gap:8px; flex-wrap:wrap}
+
+/* reviewing changes and editing notes */
+.btn.sm{min-height:34px; padding:0 12px; font-size:13.5px}
+.chg{display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 0; font-size:14.5px; overflow-wrap:anywhere}
+.chg + .chg, .dec + .dec{border-top:1.5px solid var(--sunk)}
+.chg span{flex:1; min-width:0}
+.mini{font:600 13px var(--display); border:2px solid var(--ink); border-radius:999px; padding:0 10px; min-height:30px; flex:none}
+.tabs{gap:8px}
+.mdbar{position:sticky; bottom:-20px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border-radius:var(--r-md); padding:10px 14px; border-left:8px solid var(--yellow); font-size:14.5px}
+.mdh{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:16px; padding-top:10px; border-top:1.5px solid var(--sunk)}
+.mdh b{font:700 16px var(--display)}
+.mdrow{display:flex; gap:8px; align-items:flex-start; padding:6px 0}
+.mdrow textarea{flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:15px; line-height:1.4; resize:none; padding:6px 0; color:var(--ink)}
+.mdrow.isdone textarea{color:var(--muted); text-decoration:line-through}
+.mdrow .tick{width:28px; height:28px; flex:none; margin-top:4px; border:2.5px solid var(--ink); border-radius:8px; display:flex; align-items:center; justify-content:center}
+.mdrow .tick.on{background:var(--green)} .mdrow .tick svg{width:18px; height:18px}
+.linkish{text-decoration:underline; font:inherit; color:inherit}
+.dec{display:flex; flex-direction:column; gap:6px; padding:10px 0}
+.raw{width:100%; min-height:60vh; font:13px/1.45 ui-monospace,Menlo,monospace; border:2px solid var(--sunk); border-radius:var(--r-md); padding:10px; background:var(--surface); color:var(--ink)}
+.diff{font:13px/1.45 ui-monospace,Menlo,monospace; overflow-x:auto}
+.df{display:flex; gap:8px; padding:1px 6px; white-space:pre-wrap; overflow-wrap:anywhere}
+.df b{width:10px; flex:none}
+.df.add{background:rgba(60,160,90,.22)} .df.del{background:rgba(220,70,70,.22); text-decoration:line-through}
+.df.gap{color:var(--muted)}

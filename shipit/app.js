@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 // Ship It! Reads projects.json (the truth, in the repo) and shows where every project is on the dev plan.
-// The page never writes to the repo. Ticks, stars and links made here wait on this device until "Send to repo".
+// Ticks, stars and links made here wait on this device until you review them and push (or discard). Pushing and the notes editor need a token (repo.js).
 var KEY="trailhead.v1", mem={};   // the old name stays here so nothing saved on a device is lost
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ return mem; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ mem=S; } }
@@ -179,8 +179,8 @@ function renderGoal(){
   var n=pendingCount(), pb=document.getElementById("pending"), sent=S.sentAt && Date.now()-S.sentAt<15*60e3 && S.sentN===n;
   if(!n){ delete S.sentAt; delete S.sentN; }
   pb.hidden=!n; if(n) pb.innerHTML= sent
-    ? '<span>Sent to Claude Code. This clears itself when the change lands in your repo.</span><a class="btn line" href="'+esc(codeLink(syncPrompt()))+'" target="_blank" rel="noopener" data-act="sync">Send again</a>'
-    : '<span>'+n+(n===1?" change":" changes")+' on this device '+(n===1?"isn't":"aren't")+' in your repo yet.</span><a class="btn solid" href="'+esc(codeLink(syncPrompt()))+'" target="_blank" rel="noopener" data-act="sync">'+I.arrow+'Send to repo</a>';
+    ? '<span>Sent to Claude Code. This clears itself when the change lands in your repo.</span><button class="btn line" data-act="review">Review</button>'
+    : '<span>'+n+(n===1?" change":" changes")+' on this device '+(n===1?"isn't":"aren't")+' in your repo yet.</span><button class="btn solid" data-act="review">Review &amp; push</button>';
   var fr=freshDirs(), fb=document.getElementById("fresh");
   if(fb){ fb.hidden=!fr.length; fb.innerHTML=fr.map(function(f){ return '<div class="freshrow"><span class="label">New in your repo</span><b>'+esc(f)+'/</b><div><a class="btn solid" href="'+esc(codeLink(addPrompt(f)))+'" target="_blank" rel="noopener" data-act="adddir" data-f="'+esc(f)+'">Add it</a><button class="btn line" data-act="ignoredir" data-f="'+esc(f)+'">Ignore</button></div></div>'; }).join(""); }
 }
@@ -318,7 +318,7 @@ function paintDoc(p){
   var ns=notesOf(p);
   el.innerHTML=ns.map(function(n, i){ var d=DOCS[n]||{};
     var sub = d.state==="ok" ? (i===0 ? (d.items.length?d.items.length+" open":"Nothing open") : "") : d.state==="blocked" ? (i===0&&p.docOpen!=null&&S.notes[p.id]==null?p.docOpen+" open when last read":"") : "Checking…";
-    return '<div class="docrow"><a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener"><i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span></a><button class="x" data-act="editdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Edit this link" title="Edit this link">✎</button>'+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
+    return '<div class="docrow"><a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener"><i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span></a>'+(/^https?:/.test(n)?'':'<button class="mini" data-act="mdopen" data-path="'+esc(n)+'">Edit file</button>')+'<button class="x" data-act="editdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Edit this link" title="Edit this link">✎</button>'+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
       (i===0&&d.state==="ok"&&d.items.length?'<details class="how"><summary>Read the '+d.items.length+' open</summary><ul>'+d.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>':''); }).join("");
 }
 function linkForm(p, label){ return '<form class="add" data-form="link" data-id="'+p.id+'"><input id="notelink" placeholder="'+label+'" autocomplete="off" inputmode="url" aria-label="'+label+'"><button aria-label="Save">+</button></form>'; }
@@ -368,6 +368,8 @@ function paintMedia(p){
 function renderSheet(){
   var sc=document.getElementById("scrim");
   if(UI.menu){ sc.hidden=false; sc.innerHTML=menuHtml(); document.body.style.overflow="hidden"; return; }
+  if(UI.review){ sc.hidden=false; sc.innerHTML=reviewHtml(); document.body.style.overflow="hidden"; return; }
+  if(UI.md){ sc.hidden=false; sc.innerHTML=mdHtml(); document.body.style.overflow="hidden"; fitAll(); return; }
   var p=BY[UI.open]; if(!p){ sc.hidden=true; sc.innerHTML=""; document.body.style.overflow=""; return; }
   var h=href(p), g=gate(p), cs=checks(p), pr=progress(p), nx=nextItem(p), n=days(p), nxt=STAGES[stg(p)], nfp=isNfp(p), proto=isProto(p);
   var canAdvance=nxt && !proto && !(nfp && p.stage>=6);
@@ -423,7 +425,11 @@ function menuHtml(){
    '<div class="block"><span class="label">Fresh dates</span><p>Ask GitHub when each project last changed.</p><button class="btn solid" data-act="github">Check GitHub now</button><span class="hint" id="ghmsg">'+(S.liveAt?"Last checked "+new Date(S.liveAt).toLocaleString():"Not checked yet")+'</span></div>'+
    '<div class="block"><span class="label">Skills</span><p class="hint">Things Claude Code knows how to do in your repo. The ones marked per project are also under More on each project\'s page.</p>'+
      SKILLS.map(function(k){ return '<div class="skill"><b>'+esc(k.name)+'</b>'+(k.per?'<span class="pill">per project</span>':'')+'<p>'+esc(k.what)+'</p><p class="hint">Say: “'+esc(k.say)+'”</p>'+(k.all?'<a class="btn line" href="'+esc(codeLink(skillPrompt(k.key,null)))+'" target="_blank" rel="noopener" data-act="skill" data-k="'+k.key+'">'+esc(k.all)+'</a>':'')+'</div>'; }).join("")+'</div>'+
-   '<div class="block"><span class="label">How this saves</span><p>Everything lives in your repo, in shipit/projects.json, so every device shows the same thing. A tick, a star or a new link made here waits on this device until you press Send to repo.</p></div>'+
+   '<div class="block"><span class="label">Saving to your repo</span>'+
+     (GH.token()?'<p>A GitHub token is saved on this device. "Push" and "Save to repo" commit straight to main.</p><div class="chatacts"><button class="btn line" data-act="tktest">Test it</button><button class="btn line" data-act="tkclear">Remove it</button></div>'
+      :'<p class="hint">Without a token, changes can only go to the repo through Claude Code. To save from here: on github.com open Settings, Developer settings, Fine-grained tokens, and make one for this repository only, with Contents set to Read and write and nothing else. Paste it here once per device. It stays in this browser and is only ever sent to GitHub.</p><form class="add" data-form="token"><input id="tk" type="password" placeholder="Paste the token" autocomplete="off" aria-label="GitHub token"><button aria-label="Save">+</button></form>')+
+     '<span class="hint" id="tkmsg"></span></div>'+
+   '<div class="block"><span class="label">How this saves</span><p>Everything lives in your repo, in shipit/projects.json, so every device shows the same thing. A tick, a star or a new link made here waits on this device until you review it and push it.</p></div>'+
    '<div class="block"><span class="label">Not tracked</span><p class="hint">Folders left out because they hold assets, originals or one-off pages: '+esc(IGNORED.map(function(x){ return x.folder; }).concat(S.ignore).join(", "))+'.</p></div>'+
   '</div>';
 }
@@ -436,10 +442,10 @@ var swallow=false;   // the click a browser fires at the end of a mouse drag
 document.addEventListener("click", function(e){
   if(swallow){ swallow=false; e.preventDefault(); return; }
   var t=e.target.closest("[data-act]");
-  if(!t){ if(e.target.id==="scrim"){ UI.open=null; UI.menu=false; UI.more=false; renderSheet(); } return; }
+  if(!t){ if(e.target.id==="scrim"){ if(UI.md&&!UI.menu&&!UI.review) return; UI.open=null; UI.menu=false; UI.review=false; UI.more=false; renderSheet(); } return; }
   var a=t.dataset.act, id=t.dataset.id, p=BY[id];
   if(a==="open"){ UI.open=id; UI.more=false; UI.allItems=false; renderSheet(); document.querySelector(".sheet").scrollTop=0; }
-  else if(a==="close"){ UI.open=null; UI.menu=false; UI.more=false; renderAll(); }
+  else if(a==="close"){ UI.open=null; UI.menu=false; UI.review=false; UI.more=false; renderAll(); }
   else if(a==="menu"){ UI.menu=true; renderSheet(); }
   else if(a==="more2"){ UI.more=!UI.more; keepScroll(renderSheet); }
   else if(a==="star"){
@@ -461,6 +467,25 @@ document.addEventListener("click", function(e){
   else if(a==="rmdoc"){ var arr=notesOf(p).slice(); arr.splice(+t.dataset.i,1); S.notes[id]=arr; if(arr.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); }
   else if(a==="editdoc"){ var inp=document.getElementById("notelink"), form=inp&&inp.form; if(!inp) return; form.dataset.edit=t.dataset.i; inp.value=notesOf(p)[+t.dataset.i]; inp.focus(); inp.select(); toast("Change it, then press +. Clear it and press + to remove."); }
   else if(a==="firstdoc"){ var ar2=notesOf(p).slice(), mv=ar2.splice(+t.dataset.i,1)[0]; ar2.unshift(mv); S.notes[id]=ar2; if(ar2.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); toast("That's now the running notes. Send to repo to keep it on every device."); }
+  else if(a==="review"){ UI.review=true; renderSheet(); }
+  else if(a==="discard"){ var ch=changes().filter(function(c){ return c.k===t.dataset.k; })[0]; if(ch){ ch.undo(); save(); renderAll(); if(!changes().length) UI.review=false; renderSheet(); } }
+  else if(a==="discardall"){ if(!confirm("Throw away everything waiting on this device?")) return; S.love={}; S.notes={}; S.nfp={}; S.proto={}; S.checks={}; S.ignore=[]; S.starSet=false; S.hidSet=false; reconcile(); save(); UI.review=false; renderAll(); toast("Discarded."); }
+  else if(a==="pushall"){ pushAll(); }
+  else if(a==="mdopen"){ mdOpen(t.dataset.path); }
+  else if(a==="mdclose"){ if(UI.md&&UI.md.lines&&mdChanged(UI.md)&&!confirm("Close without saving your edits?")) return; UI.md=null; renderAll(); }
+  else if(a==="mdview"){ var mm=UI.md; if(mm.view==="raw"){ var ta=document.querySelector("textarea.raw"); if(ta) mm.lines=ta.value.split("\n"); } mm.view=t.dataset.v; renderSheet(); }
+  else if(a==="mdshowdone"){ UI.md.showDone=!UI.md.showDone; renderSheet(); }
+  else if(a==="mdtick"){ var i1=+t.dataset.i, mt=TASK.exec(UI.md.lines[i1]); if(mt){ UI.md.lines[i1]=mt[1]+mt[2]+" ["+(mt[3]===" "?"x":" ")+"] "+mt[4]; keepScroll(renderSheet); } }
+  else if(a==="mddel"){ UI.md.lines.splice(+t.dataset.i,1); keepScroll(renderSheet); }
+  else if(a==="mdadd"){ var i2=+t.dataset.i+1; UI.md.lines.splice(i2,0,"- [ ] "); keepScroll(renderSheet); var nt=document.querySelector('textarea[data-md="'+i2+'"]'); if(nt) nt.focus(); }
+  else if(a==="mddecide"){ var i3=+t.dataset.i, cells=UI.md.lines[i3].split("|"); cells[+t.dataset.c+1]=" "+t.dataset.v+" "; UI.md.lines[i3]=cells.join("|"); keepScroll(renderSheet); }
+  else if(a==="mdreview"){ UI.md.view="review"; UI.md.err=""; renderSheet(); }
+  else if(a==="mdundo"){ UI.md.lines=UI.md.orig.slice(); UI.md.view=mdHasTasks(UI.md.lines)?"tasks":"raw"; renderSheet(); }
+  else if(a==="mdsave"){ mdSave(); }
+  else if(a==="mdreload"){ var pth=UI.md.path; UI.md=null; mdOpen(pth); }
+  else if(a==="mdcopy"){ copy(UI.md.lines.join("\n"), "Copied your version."); }
+  else if(a==="tkclear"){ GH.setToken(""); keepScroll(renderSheet); toast("Token removed from this device."); }
+  else if(a==="tktest"){ var tm=document.getElementById("tkmsg"); if(tm) tm.textContent="Checking…"; GH.canWrite().then(function(ok){ if(tm) tm.textContent=ok===false?"That token can read this repo but not write to it. It needs Contents: read and write.":"The token works."; }).catch(function(e){ if(tm) tm.textContent="GitHub refused it: "+e.message; }); }
   else if(a==="showall"){ UI.allItems=true; keepScroll(renderSheet); }
   else if(a==="nownext"){ UI.nowIdx++; renderNow(); }
   else if(a==="go"){ copy(goPrompt(p,(nextItem(p)||{}).t), "Opening Claude Code. The request is copied too."); }
@@ -484,6 +509,9 @@ function cleanDocLink(v){
   return "";
 }
 document.addEventListener("submit", function(e){
+  var tf=e.target.closest('[data-form="token"]');
+  if(tf){ e.preventDefault(); var tv=tf.querySelector("input").value.trim(); if(!tv) return; GH.setToken(tv);
+    GH.canWrite().then(function(ok){ toast(ok===false?"Saved, but that token can't write to this repo.":"Token saved on this device."); }).catch(function(){ GH.setToken(""); toast("GitHub refused that token."); }).then(function(){ keepScroll(renderSheet); }); return; }
   var lf=e.target.closest('[data-form="link"]'); if(!lf) return; e.preventDefault();
   var lv=lf.querySelector("input").value.trim(), lp=BY[lf.dataset.id], ei=lf.dataset.edit!=null&&lf.dataset.edit!==""?+lf.dataset.edit:-1;
   var cur=notesOf(lp).slice();
@@ -499,9 +527,16 @@ document.addEventListener("submit", function(e){
 });
 document.addEventListener("input", function(e){
   if(e.target.classList&&e.target.classList.contains("fit")) fit(e.target);
+  var md=e.target.dataset&&e.target.dataset.md;
+  if(md!=null&&md!==""&&UI.md){
+    if(md==="raw"){ UI.md.lines=e.target.value.split("\n"); }
+    else { var ix=+md, mx=TASK.exec(UI.md.lines[ix]); if(mx) UI.md.lines[ix]=mx[1]+mx[2]+" ["+mx[3]+"] "+e.target.value.replace(/\n/g," "); }
+    var bar=document.getElementById("mdbar"); if(bar) bar.innerHTML=mdBar(UI.md);
+    return;
+  }
   if(e.target.id==="love"){ S.love[e.target.dataset.id]=e.target.value; save(); }
 });
-document.addEventListener("keydown", function(e){ if(e.key==="Escape"&&(UI.open||UI.menu)){ UI.open=null; UI.menu=false; UI.more=false; renderAll(); } });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape"&&(UI.open||UI.menu)){ UI.open=null; UI.menu=false; UI.review=false; UI.more=false; renderAll(); } });
 window.addEventListener("resize", drawTrail);
 
 function checkFolders(){ S.freshAt=Date.now(); save();
@@ -526,10 +561,166 @@ function checkGitHub(manual){
 }
 
 var lastFetch=0;
+// ---- Review what's waiting on this device, and push it (or throw it away) -------------
+function changes(){
+  var out=[];
+  PROJECTS.forEach(function(p){
+    var id=p.id, nm=p.name;
+    if(S.love[id]!=null) out.push({k:"love:"+id, t:"The quote at the top of "+nm+"'s page becomes: “"+S.love[id]+"”", undo:function(){ delete S.love[id]; }});
+    if(S.notes[id]!=null) out.push({k:"notes:"+id, t:"Docs for "+nm+" become: "+(S.notes[id].join(", ")||"none"), undo:function(){ delete S.notes[id]; }});
+    if(S.nfp[id]!=null) out.push({k:"nfp:"+id, t:S.nfp[id]?"Mark "+nm+" not for publish":"Mark "+nm+" for publish again", undo:function(){ delete S.nfp[id]; }});
+    if(S.proto[id]!=null) out.push({k:"proto:"+id, t:S.proto[id]?"Keep "+nm+" as a prototype (moves it to Prototype)":"Send "+nm+" on from prototype toward release", undo:function(){ delete S.proto[id]; }});
+    if(S.starSet && isStar(id)!==!!p.star) out.push({k:"star:"+id, t:(isStar(id)?"Star ":"Unstar ")+nm, undo:function(){
+      var i=S.star.indexOf(id); if(p.star&&i<0) S.star.push(id); else if(!p.star&&i>=0) S.star.splice(i,1);
+      if(same(S.star,fileSet("star"))) S.starSet=false; }});
+    if(S.hidSet && isHidden(id)!==!!p.hidden) out.push({k:"hid:"+id, t:(isHidden(id)?"Hide ":"Show ")+nm, undo:function(){
+      var i=S.hidden.indexOf(id); if(p.hidden&&i<0) S.hidden.push(id); else if(!p.hidden&&i>=0) S.hidden.splice(i,1);
+      if(same(S.hidden,fileSet("hidden"))) S.hidSet=false; }});
+    var ov=S.checks[id]||{};
+    p.checklist.forEach(function(it){ var h=hash(it.t); if(h in ov) out.push({k:"chk:"+id+":"+h, t:(ov[h]?"Tick off":"Untick")+" for "+nm+": "+it.t, undo:function(){
+      delete S.checks[id][h]; if(!Object.keys(S.checks[id]).length) delete S.checks[id]; }}); });
+  });
+  S.ignore.forEach(function(f){ out.push({k:"ign:"+f, t:"Leave the folder "+f+"/ out of Ship It", undo:function(){ var i=S.ignore.indexOf(f); if(i>=0) S.ignore.splice(i,1); }}); });
+  return out;
+}
+function reviewHtml(){
+  var list=changes(), tok=!!GH.token();
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Review changes">'+
+   '<div class="shead"><div class="t"><h2>Review changes</h2><p>'+(list.length?'These are only on this device. Discard any you don\'t want, then push the rest.':'Nothing is waiting.')+'</p></div><button class="round" data-act="close" aria-label="Close">'+I.x+'</button></div>'+
+   (list.length?'<div class="block">'+list.map(function(c){ return '<div class="chg"><span>'+esc(c.t)+'</span><button class="btn line sm" data-act="discard" data-k="'+esc(c.k)+'">Discard</button></div>'; }).join("")+'</div>'+
+   '<div class="block"><div class="chatacts">'+
+     (tok?'<button class="btn solid" data-act="pushall">'+I.arrow+'Push '+list.length+(list.length===1?" change":" changes")+' to repo</button>'
+         :'<a class="btn solid" href="'+esc(codeLink(syncPrompt()))+'" target="_blank" rel="noopener" data-act="sync">'+I.arrow+'Send to Claude Code</a>')+
+     '<button class="btn line" data-act="discardall">Discard all</button></div>'+
+     '<p class="hint" id="pushmsg">'+(tok?'Pushing makes one commit on main with exactly the list above.':'To push straight from here, add a GitHub token in the menu (Saving to your repo). Until then, Claude Code can apply this list.')+'</p></div>':'')+
+  '</div>';
+}
+function applyChanges(d, snap, ign){
+  var now=new Date(), mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][now.getMonth()]+" "+now.getFullYear();
+  snap.forEach(function(c){
+    var p=(d.projects||[]).filter(function(x){ return x.id===c.project; })[0]; if(!p) return;
+    if(c.set){ Object.keys(c.set).forEach(function(k){ p[k]=c.set[k]; }); if(c.set.proto===true) p.stage=2; }
+    (c.check||[]).forEach(function(t){ (p.checklist||[]).forEach(function(it){ if(it.t===t) it.done=true; }); });
+    (c.uncheck||[]).forEach(function(t){ (p.checklist||[]).forEach(function(it){ if(it.t===t) it.done=false; }); });
+  });
+  ign.forEach(function(f){ d.ignored=d.ignored||[]; if(!d.ignored.some(function(x){ return (x.folder||x)===f; })) d.ignored.push({folder:f, why:"Joe said to ignore, "+mon}); });
+  d.updated=now.toISOString().slice(0,10);
+}
+function pushAll(){
+  var n=changes().length; if(!n) return;
+  var msg=document.getElementById("pushmsg"), say=function(t){ if(msg) msg.textContent=t; };
+  say("Pushing…");
+  var snap=pending(), ign=S.ignore.slice();
+  GH.get("shipit/projects.json").then(function(f){
+    var d=JSON.parse(f.text); applyChanges(d, snap, ign);
+    return GH.put("shipit/projects.json", JSON.stringify(d,null,2)+"\n", f.sha, "Ship It: "+n+(n===1?" change":" changes")+" from my device").then(function(){ return d; });
+  }).then(function(d){
+    S.pushedAt=Date.now(); setData(d); UI.review=false; renderAll(); toast("Pushed to main.");
+  }).catch(function(e){
+    say(e.status===401||e.status===403||e.status===404 ? "GitHub refused that token. Check it in the menu: it needs Contents: read and write on this repo." : e.status===409||e.status===422 ? "The file changed while pushing. Nothing was lost; try again." : "That didn't work: "+e.message);
+  });
+}
+
+// ---- Editing a notes file in the repo (TODO.md, FEATURES.md ...) ---------------------
+var TASK=/^(\s*)([-*])\s+\[( |x|X)\]\s?(.*)$/;
+function mdOpen(path){
+  UI.md={path:path, loading:true, view:"tasks", showDone:false};
+  renderSheet();
+  GH.get(path).then(function(f){
+    var eol=/\r\n/.test(f.text)?"\r\n":"\n", lines=f.text.replace(/\r\n/g,"\n").split("\n");
+    var m=UI.md; if(!m||m.path!==path) return;
+    m.loading=false; m.sha=f.sha; m.eol=eol; m.orig=lines.slice(); m.lines=lines;
+    m.view=mdHasTasks(lines)?"tasks":mdUndecided(lines).table?"decide":"raw";
+    renderSheet();
+  }).catch(function(e){ if(UI.md&&UI.md.path===path){ UI.md.loading=false; UI.md.err="Couldn't open "+path+": "+e.message; renderSheet(); } });
+}
+function mdHasTasks(lines){ return lines.some(function(l){ return TASK.test(l); }); }
+function mdChanged(m){ return m.lines.join("\n")!==m.orig.join("\n"); }
+// Release-column rows still set to "?" in a feature table
+function mdUndecided(lines){
+  var out=[], col=-1, table=false;
+  lines.forEach(function(l,i){
+    if(!/^\s*\|/.test(l)){ col=-1; return; }
+    var cells=l.split("|").slice(1,-1).map(function(c){ return c.trim(); });
+    var rel=cells.map(function(c){ return c.replace(/\*/g,"").toLowerCase(); }).indexOf("release");
+    if(rel>=0){ col=rel; table=true; return; }
+    if(col<0||/^[-: ]+$/.test(cells.join(""))) return;
+    if((cells[col]||"").replace(/\*/g,"")==="?") out.push({i:i, col:col, name:cells[0], note:cells[cells.length-1]===cells[0]?"":cells[cells.length-1]});
+  });
+  return {rows:out, table:table};
+}
+function lineDiff(a,b){
+  var n=a.length, m=b.length, L=[], i, j;
+  for(i=0;i<=n;i++){ L.push(new Array(m+1).fill(0)); }
+  for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--) L[i][j]= a[i]===b[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  var out=[]; i=0; j=0;
+  while(i<n&&j<m){ if(a[i]===b[j]){ out.push({o:" ",s:a[i]}); i++; j++; } else if(L[i+1][j]>=L[i][j+1]){ out.push({o:"-",s:a[i++]}); } else { out.push({o:"+",s:b[j++]}); } }
+  while(i<n) out.push({o:"-",s:a[i++]}); while(j<m) out.push({o:"+",s:b[j++]});
+  return out;
+}
+function mdBar(m){
+  var ch=m.lines&&mdChanged(m);
+  return '<div class="mdbar"><span>'+(ch?"Unsaved edits":"No edits yet")+'</span>'+
+    (ch?'<button class="btn solid" data-act="mdreview">Review &amp; save</button>':'')+'</div>';
+}
+function mdHtml(){
+  var m=UI.md, tok=!!GH.token(), name=m.path.split("/").pop();
+  var head='<div class="shead"><div class="t"><h2>'+esc(name)+'</h2><p>'+esc(m.path)+'</p></div><button class="round" data-act="mdclose" aria-label="Close">'+I.x+'</button></div>';
+  if(m.loading) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="hint">Opening…</p></div>';
+  if(m.err&&!m.lines) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="redflag">'+esc(m.err)+'</p></div>';
+  var banner=(!tok?'<div class="block"><p class="redflag">You can look and edit, but saving needs a GitHub token.</p><button class="btn line" data-act="menu">Add one in the menu</button></div>':'')+
+             (m.err?'<div class="block"><p class="redflag">'+esc(m.err)+'</p>'+(m.conflict?'<div class="chatacts"><button class="btn solid" data-act="mdreload">Reload the newest</button><button class="btn line" data-act="mdcopy">Copy my version</button></div>':'')+'</div>':'');
+  var und=mdUndecided(m.lines), tabs=[["tasks","Tasks",mdHasTasks(m.lines)],["decide","Decide ("+und.rows.length+")",und.table],["raw","Whole file",true]]
+    .filter(function(t){ return t[2]; }).map(function(t){ return '<button class="btn '+(m.view===t[0]?"solid":"line")+' sm" data-act="mdview" data-v="'+t[0]+'">'+esc(t[1])+'</button>'; }).join("");
+  var body="";
+  if(m.view==="review"){
+    var df=lineDiff(m.orig,m.lines), keep=df.map(function(x,i){ return x.o!==" "; }), show=df.map(function(x,i){ return keep[i]||keep[i-1]||keep[i+1]; }), rows="", gap=false;
+    df.forEach(function(x,i){ if(show[i]){ gap=false; rows+='<div class="df '+(x.o==="+"?"add":x.o==="-"?"del":"")+'"><b>'+(x.o===" "?"":x.o)+'</b><span>'+esc(x.s||" ")+'</span></div>'; } else if(!gap){ gap=true; rows+='<div class="df gap">…</div>'; } });
+    body='<div class="block"><span class="label">What will change in '+esc(name)+'</span><div class="diff">'+rows+'</div></div>'+
+      '<div class="block"><div class="chatacts"><button class="btn solid" data-act="mdsave"'+(tok&&!m.busy?"":" disabled")+'>'+I.arrow+(m.busy?"Saving…":"Save to repo")+'</button><button class="btn line" data-act="mdview" data-v="'+(mdHasTasks(m.lines)?"tasks":"raw")+'">Keep editing</button><button class="btn line" data-act="mdundo">Undo all edits</button></div></div>';
+    return '<div class="sheet" role="dialog" aria-modal="true">'+head+banner+body+'</div>';
+  }
+  if(m.view==="tasks"){
+    var open=0, done=0, rows2="";
+    m.lines.forEach(function(l,i){
+      var t=TASK.exec(l);
+      if(t){ var isDone=t[3]!==" "; if(isDone) done++; else open++; if(isDone&&!m.showDone) return;
+        rows2+='<div class="mdrow'+(isDone?" isdone":"")+'" style="margin-left:'+Math.min(t[1].length,6)*6+'px"><button class="tick'+(isDone?" on":"")+'" data-act="mdtick" data-i="'+i+'" aria-label="'+(isDone?"Mark not done":"Mark done")+'">'+(isDone?I.check:"")+'</button><textarea class="fit" rows="1" data-md="'+i+'" aria-label="Item">'+esc(t[4])+'</textarea><button class="x" data-act="mddel" data-i="'+i+'" aria-label="Delete this item">×</button></div>';
+        return; }
+      var h=/^(#{1,6})\s+(.*)$/.exec(l);
+      if(h) rows2+='<div class="mdh"><b>'+esc(h[2])+'</b><button class="btn line sm" data-act="mdadd" data-i="'+i+'">+ Add</button></div>';
+    });
+    body='<div class="block"><span class="label">'+open+' open'+(done?' · '+done+' done '+'<button class="linkish" data-act="mdshowdone">'+(m.showDone?"hide":"show")+'</button>':'')+'</span>'+rows2+'<p class="hint">Only the checklist lines are shown here. Tables and paragraphs are in Whole file.</p></div>';
+  } else if(m.view==="decide"){
+    body='<div class="block"><span class="label">Not decided yet</span>'+(und.rows.length?und.rows.map(function(r){
+      return '<div class="dec"><b>'+esc(r.name.replace(/\*\*/g,""))+'</b>'+(r.note?'<span class="hint">'+esc(r.note)+'</span>':'')+'<div class="chatacts">'+["itch","later","cut"].map(function(v){ return '<button class="btn line sm" data-act="mddecide" data-i="'+r.i+'" data-c="'+r.col+'" data-v="'+v+'">'+v+'</button>'; }).join("")+'</div></div>'; }).join(""):'<p class="hint">Every row has a release.</p>')+
+      '<p class="hint">itch: in the first release. later: a later update. cut: out, and stays out.</p></div>';
+  } else {
+    body='<div class="block"><textarea class="raw" data-md="raw" spellcheck="false" aria-label="Whole file">'+esc(m.lines.join("\n"))+'</textarea></div>';
+  }
+  return '<div class="sheet" role="dialog" aria-modal="true">'+head+banner+'<div class="chatacts tabs">'+tabs+'</div>'+body+'<div id="mdbar">'+mdBar(m)+'</div></div>';
+}
+function mdSave(){
+  var m=UI.md; if(!m||m.busy) return; m.busy=true; m.err=""; renderSheet();
+  var text=m.lines.join("\n").replace(/\n/g,m.eol);
+  GH.put(m.path, text, m.sha, "Ship It: edit "+m.path.split("/").pop()).then(function(r){
+    m.busy=false; m.sha=r.sha; m.orig=m.lines.slice(); m.view=mdHasTasks(m.lines)?"tasks":"raw"; renderSheet(); toast("Saved to main.");
+  }).catch(function(e){
+    m.busy=false;
+    if(e.status===409||e.status===422){ m.conflict=true; m.err="This file changed in the repo after you opened it (a Claude session or another device). Nothing was overwritten."; }
+    else if(e.status===401||e.status===403||e.status===404) m.err="GitHub refused that token. It needs Contents: read and write on this repo.";
+    else m.err="That didn't save: "+e.message;
+    m.view=mdHasTasks(m.lines)?"tasks":"raw"; renderSheet();
+  });
+}
+
 function refresh(first){
   if(location.protocol==="file:") return;
   lastFetch=Date.now();
-  fetch("projects.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+  // right after a push the published site lags a minute, so read the file from GitHub itself
+  var viaApi=GH.token()&&S.pushedAt&&Date.now()-S.pushedAt<15*60e3;
+  (viaApi ? GH.get("shipit/projects.json").then(function(f){ return JSON.parse(f.text); })
+          : fetch("projects.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); })).then(function(d){
     if(!d||!Array.isArray(d.projects)) throw 0;
     var typing=document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName);
     setData(d); if(typing) renderGoal(); else keepScroll(renderAll);

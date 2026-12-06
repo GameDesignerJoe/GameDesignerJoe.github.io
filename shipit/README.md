@@ -239,3 +239,16 @@ per-project ones under More on each project's page. When you add a skill to
 
 Entries are read on a phone, in a hurry. Plain words, short sentences, no jargon.
 Describe the project the way Joe would to a friend.
+
+## Reviewing, pushing and editing from the page
+
+- **Nothing is pushed blind.** Ticks, stars, links and the like wait on the device. The bar at the top
+  opens **Review changes**: each one in plain words, with Discard, then **Push** (one commit on `main`
+  with exactly what's left) or **Send to Claude Code** when there's no token.
+- **Notes files can be edited in place.** A repo file in a project's Docs has **Edit file**: a Tasks view
+  (tick, edit, add, delete checklist lines), a Decide view (settles `?` release rows in a feature table
+  as itch / later / cut) and Whole file. **Review & save** shows the line diff before it commits. If the
+  file changed in the repo since it was opened, saving refuses and offers Reload or Copy my version.
+- **Token.** Menu > Saving to your repo. A fine-grained GitHub token for this repository only, Contents:
+  Read and write. It lives in that browser's localStorage (`shipit.token`) and is sent only to
+  `api.github.com`. `repo.js` is the only code that talks to GitHub's write API.
