@@ -511,6 +511,8 @@ right stick scrolls. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, 
 `?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title,
 `?oldtrees` the in-code broadleaf instead of the Blender one (0.68.0, for comparing).
 
+**0.176.0: painted water, first pass (6 Dec).** After `docs/key-art-dusk-water.png`. The water was a smooth glossy surface; it is now one flat violet, taken from the sky's top colour (`waterCol`), with hard-edged patches of the horizon's colour lying on it (a rim tone and a brighter core) and a few darker ripple shapes. The patches crowd toward the far shore and thin out at your feet, and drift slowly. Both colours come from the sky, so it follows the time of day. New WATER section in the Look panel: Water painted (0 is the old water), Reflection patches, Patch size, Water ripples. Not done yet: a bright line along the shore, reflections of trees and buildings, cast shadows on the water. Also Joe's values as defaults: `worldLight` 1.04, `skyBandAmt` .2.
+
 **0.175.0: Band strength for the sky (6 Dec).** Sky bands was all or nothing: flat steps or the smooth blend. Band strength (`skyBandAmt`, .35) mixes between the two, so the steps come in as faint lines over the blend, as in the key art.
 
 **0.68.0: the asset list, and the first Blender tree.** `ASSETS.md` lists every model still to build, in order.
