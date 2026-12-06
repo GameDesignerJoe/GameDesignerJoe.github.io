@@ -10,7 +10,7 @@ history in `README.md`.
 **Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
 phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
 
-Last updated: 5 Dec 2026, v0.151.2.
+Last updated: 5 Dec 2026, v0.156.0.
 
 ---
 
@@ -24,7 +24,8 @@ Last updated: 5 Dec 2026, v0.151.2.
 | Videos (5) in the video houses, taken with the unlock mini-game | ✅ | itch | |
 | Stickers (70) on MUSE-8's shell, along the roads | ✅ | itch | |
 | Sticker reader: a blinker that leads to the nearest sticker | ✅ | itch | Picked up at a Companion station; hot/cold colour bands, "this way" double blink |
-| Power lines: Substation 1 and banded, numbered pole lines to each video house | ✅ | itch | The way to find every video |
+| Power lines: Substation 1 and banded, numbered pole lines to each video house | ✅ | itch | The way to find every video. White poles, muted bands; plain supply lines from the cooling towers and turbines |
+| Video houses hidden in thick woods, reached by an S-shaped path | ✅ | itch | |
 | Residents' map: brochure stands at resident places, take one | ✅ | itch | Boxes and Xs at every place with a note |
 | "You are here" boards and fingerposts | ✅ | itch | Boards tick places off as you visit them |
 | Club Crawl flyers on the poster backs | ✅ | itch | |

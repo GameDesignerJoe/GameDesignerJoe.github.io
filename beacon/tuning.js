@@ -201,6 +201,10 @@ export default {
   blinkerAfter: 0,          // the sticker reader's kits appear once this many stickers have been found the hard way (0: from the start, Joe 4 Dec)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   radioPeek: 6,   // seconds the radio readout stays out after a new song, when "Radio always shown" is off in Settings
+  subAt: [-1479, 691],   // where Joe wants Substation 1; it stands by the nearest blacktop road to this spot
+  subScale: 1.9,         // the substation yard's size against the first build
+  houseWood: 70,         // metres round each video house that are thick wood; the footpath turns into an S where it enters
+  houseWoodGap: 4.5,       // metres between the extra trees planted in those woods
   poleGap: 40,   // metres between power poles along the lines from Substation 1 to the video houses
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
   posterCount: 9,           // broken walls with a band poster on them, per map, set beside the roads
