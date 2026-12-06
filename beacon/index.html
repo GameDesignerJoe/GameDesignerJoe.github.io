@@ -283,6 +283,35 @@
   /* the radio readout takes on the colour of the station playing: a tint in the box, the edge and the call letters in the station's colour, the song kept cream so it reads */
   #tl #stn{--sc:#f4e2aa;border:1px solid var(--sc);border-left-width:4px;background:rgba(10,12,16,.86);background:color-mix(in srgb,var(--sc) 24%,rgba(10,12,16,.9))}
   #tl #stn b{color:var(--sc);text-shadow:0 0 10px color-mix(in srgb,var(--sc) 60%,transparent)} #tl #stn span{color:#f6efdc}
+  /* 5 Dec, Joe (feedback sheet): the top bar less in the way, a lighter, more see-through wash and 20% shorter (44 to 35 px) */
+  #topbar{height:calc(35px + env(safe-area-inset-top));background:rgba(10,12,16,.3)}
+  #tl #tlbox{height:35px}
+  #compass,body.tall #compass,body.tall.touch #compass{height:35px!important}
+  #tr span,body.touch #tr span{min-height:35px;height:35px}
+  #pip.big,body.touch #pip.big{top:calc(43px + env(safe-area-inset-top))}
+  /* 5 Dec, Joe: the radio readout and the things under it sit flush on the left edge, straight under the bar, no gap */
+  #tl #stn{margin-top:0;margin-left:0;border-left-width:4px} #tl #pips{margin-left:0} #tl #pip:not(.big){margin-left:0}
+  /* 5 Dec, Joe: every Media screen fits a phone, upright or on its side. The card never runs off the top of the screen
+     (it was centred, so a tall one lost its tabs), the notes list scrolls in its own column beside the note,
+     and on a short screen the sticker turntable sits beside its controls instead of above them */
+  :root{--mh:calc(100dvh - 130px)}
+  #mcard{max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #mcard::-webkit-scrollbar{display:none}
+  #jlist{position:relative;max-height:var(--mh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;flex:none;overscroll-behavior:contain} body.tall #jlist{max-height:24vh} #jlist::-webkit-scrollbar{display:none}
+  #jread{height:min(var(--mh),430px)}
+  /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
+  body.touch #fb{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
+  /* 5 Dec, Joe: the thumbsticks still work but are not drawn: no stick under your thumb, no "move" / "look" ghosts */
+  .stick,.ghost{opacity:0!important}
+  @media (orientation:landscape) and (max-height:540px){
+    :root{--mh:calc(100dvh - 104px)}
+    #media{padding:8px calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left))}
+    #mhead{margin-bottom:6px} #mtabs{margin-bottom:8px;flex-wrap:wrap}
+    #tjunk{gap:16px}
+    #tposters{max-height:var(--mh)}
+    #tstick[style*="flex"]{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:8px 16px;align-items:start;justify-items:center}
+    #tstick #stkview{grid-row:1/4;width:min(44vw,calc(100dvh - 112px))}
+    #tstick #stkgrid{max-height:calc(100dvh - 190px);width:100%}
+  }
 </style>
 </head>
 <body>
@@ -458,7 +487,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.159.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.160.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3229,11 +3258,12 @@ function renderMedia() { if (SAVE.blinker) addRfidNote(); if (SAVE.townmap) addM
       btn('all posters', false, () => { posterBig = null; renderMedia(); });
       const sm = document.createElement('small'); sm.textContent = 'On the back is a Club Crawl: the way from this poster’s wall to one more club. Pin it and the map sits in the top left while you play. The next poster shows the stop after that.'; bar.appendChild(sm); P.appendChild(bar); }
     return; }
-  if (mediaTab === 'junk') { const L = $('jlist'), R = $('jread'), got = JUNK.filter(j => SAVE.junk.includes(j.id)); L.textContent = ''; R.textContent = ''; $('mcount').textContent = got.length + ' of ' + JUNK.length + ' filed';
+  if (mediaTab === 'junk') { const L = $('jlist'), R = $('jread'), got = JUNK.filter(j => SAVE.junk.includes(j.id)), lst = L.scrollTop; L.textContent = ''; R.textContent = ''; $('mcount').textContent = got.length + ' of ' + JUNK.length + ' filed';
     if (!got.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing. Good.'; L.appendChild(d); return; }
     if (!got.includes(junkOpen)) junkOpen = got[got.length - 1];
     for (const j of got) { const d = document.createElement('div'); d.textContent = (j === junkOpen ? '▸ ' : '· ') + j.t; if (j === junkOpen) d.className = 'now'; tap(d, () => { junkOpen = j; renderMedia(); }); L.appendChild(d); }
-    R.className = 'art'; R.appendChild(noteArt(junkOpen)); R.scrollTop = 0; return; }   /* the note as the thing it is (notes.js), the same as when it was taken */
+    L.scrollTop = lst; { const now = L.querySelector('.now'); if (now && (now.offsetTop < L.scrollTop || now.offsetTop + now.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = now.offsetTop - L.clientHeight / 3; }   /* the list keeps its place when you pick a note, and scrolls to the open one if it is out of sight */
+    R.className = 'art'; R.appendChild(noteArt(junkOpen)); R.scrollTop = 0; requestAnimationFrame(() => { R.scrollTop = 0; }); return; }   /* 5 Dec, Joe: opens at the top of the note, every time */   /* the note as the thing it is (notes.js), the same as when it was taken */
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
     SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); tap(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
@@ -3278,7 +3308,7 @@ pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 // Just picked up a poster or a note: for a few seconds the ping button becomes Read, and a short press-and-hold opens the media page at that very thing.
 /* ---------- the note card: a note just taken, drawn as what it is ---------- */
 const NC = { open: false, x: 0, z: 0 };
-function showNote(j) { if (!j) return; $('ncbody').replaceChildren(noteArt(j)); $('ncbody').scrollTop = 0; NC.open = true; NC.x = S.pos.x; NC.z = S.pos.z; NC.t = S.time; $('notecard').classList.add('on'); ncHint(); }
+function showNote(j) { if (!j) return; $('ncbody').replaceChildren(noteArt(j)); $('ncbody').scrollTop = 0; NC.open = true; NC.x = S.pos.x; NC.z = S.pos.z; NC.t = S.time; $('notecard').classList.add('on'); ncHint();   /* 5 Dec, Joe: a long note always opens at its top. Set again once the card is showing, and on the next frame: a scroll set while it was hidden did not stick */ const nb = $('ncbody'); nb.scrollTop = 0; requestAnimationFrame(() => { nb.scrollTop = 0; }); }
 function closeNote() { if (!NC.open) return; NC.open = false; $('notecard').classList.remove('on'); }
 function ncHint() { const b = $('ncbody'), more = b.scrollHeight > b.clientHeight + 4; $('nchint').textContent = more ? (TOUCH ? 'drag to read on' : 'wheel to read on') : ''; $('ncx').innerHTML = TOUCH ? 'close' : '<em>[R]</em> close'; }
 hold($('ncx'), closeNote);

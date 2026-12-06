@@ -1820,3 +1820,12 @@ bottom the way a session runs, in four labelled sections:
 - **Poles.** They are 25% taller and thicker, and painted white like the rest of the reserve. Each is set off the road or path where it can be: it tries 9.5 m to the side of a road (4.5 m on a footpath), then further out, then the other side.
 - **Bands.** They sit about a metre lower and fit the thicker pole. The colours are muted.
 - **Hidden houses.** Each video house stands in a thick wood 70 m across (`houseWood`), with an extra tree every 4.5 m (`houseWoodGap`), added at load on top of the saved forest. Inside the wood the old straight footpath is rubbed out and an S-shaped one is worn from the edge of the trees to the door, so the house can't be seen from outside. None of this happens in the editor, so it never gets saved into the map.
+
+**0.160.0: six fixes from the feedback sheet (Joe, 5 Dec).**
+- **The top bar is lighter and 20% shorter.** 44 px down to 35 px, and its wash is thinner (55% dark to 30%), so the world shows through. The compass, the place name and the buttons on the right all shrank with it.
+- **The radio readout sits flush.** It hangs straight off the bar against the left edge of the screen, no gap above or to the left; so do the video window and the pinned map under it.
+- **Every Media screen fits a phone, upright or on its side.** The Media card was centred, so on a phone on its side the notes list (37 long) pushed the tabs off the top of the screen, where you could not reach them. Now the card is never taller than the screen, the notes list scrolls in its own column beside the note, and it keeps its place when you pick a note (it used to jump back to the top). On a short screen the sticker turntable sits beside its buttons and stickers instead of above them, and the posters scroll in the space left. Checked at 844 x 390 and 390 x 844: Stations, Posters, Videos, Stickers and Junk.
+- **A note always opens at its top**, in the note card and in Media. The card was told to go to the top while it was still hidden, which did not stick; it is told again once it shows.
+- **On a phone the feedback box sits at the top of the screen**, so the keyboard cannot cover it.
+- **The thumbsticks are not drawn.** Both still work as before; there is just no stick under your thumb and no "move" / "look" ghost.
+
