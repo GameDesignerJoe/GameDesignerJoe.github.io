@@ -318,7 +318,7 @@ function paintDoc(p){
   var ns=notesOf(p);
   el.innerHTML=ns.map(function(n, i){ var d=DOCS[n]||{};
     var sub = d.state==="ok" ? (i===0 ? (d.items.length?d.items.length+" open":"Nothing open") : "") : d.state==="blocked" ? (i===0&&p.docOpen!=null&&S.notes[p.id]==null?p.docOpen+" open when last read":"") : "Checking…";
-    return '<div class="docrow"><a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener"><i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span></a><button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
+    return '<div class="docrow"><a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener"><i>'+I.doc+'</i><span><b>'+esc(docName(n))+'</b>'+(i===0?'<em>Running notes'+(sub?" · "+esc(sub):"")+'</em>':(sub?'<em>'+esc(sub)+'</em>':''))+'</span></a><button class="x" data-act="editdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Edit this link" title="Edit this link">✎</button>'+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
       (i===0&&d.state==="ok"&&d.items.length?'<details class="how"><summary>Read the '+d.items.length+' open</summary><ul>'+d.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>':''); }).join("");
 }
 function linkForm(p, label){ return '<form class="add" data-form="link" data-id="'+p.id+'"><input id="notelink" placeholder="'+label+'" autocomplete="off" inputmode="url" aria-label="'+label+'"><button aria-label="Save">+</button></form>'; }
@@ -398,7 +398,7 @@ function renderSheet(){
      (p.left?'<p class="hint">Last time, '+ago(n)+': '+esc(brief(p.left))+'</p>':'')+
      (nx?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(goPrompt(p,nx.t)))+'" target="_blank" rel="noopener" data-act="go" data-id="'+p.id+'">'+I.arrow+'Let\'s do it!</a></div>'
         :(canAdvance?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(gatePrompt(p)))+'" target="_blank" rel="noopener" data-act="gate" data-id="'+p.id+'">'+I.arrow+'Move it to '+esc(nxt.name)+'</a></div>':''))+'</div>')+
-   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add another Google Doc link":"Paste a Google Doc link")+'</div>'+
+   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file (e.g. beacon/TODO.md)":"Paste a Google Doc link or repo file")+'</div>'+
    (proto?'':'<div class="block"><span class="label">To get through '+esc(g.name)+'</span><p class="hint">'+esc(g.desc)+'</p>'+
      '<div class="bar big"><i style="width:'+(pr.of?Math.round(pr.done/pr.of*100):0)+'%"></i></div>'+
      (open.length?'<ul class="list">'+(UI.allItems?open:open.slice(0,10)).map(row).join("")+'</ul>':'')+
@@ -459,6 +459,8 @@ document.addEventListener("click", function(e){
   else if(a==="tick"){ var h=t.dataset.h, cur=checks(p).filter(function(x){ return x.h===h; })[0], base=p.checklist.filter(function(it){ return hash(it.t)===h; })[0]; if(!cur||!base) return;
     var nv2=!cur.done; S.checks[id]=S.checks[id]||{}; if(nv2===!!base.done) delete S.checks[id][h]; else S.checks[id][h]=nv2?1:0; if(!Object.keys(S.checks[id]).length) delete S.checks[id]; save(); keepScroll(renderAll); }
   else if(a==="rmdoc"){ var arr=notesOf(p).slice(); arr.splice(+t.dataset.i,1); S.notes[id]=arr; if(arr.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); }
+  else if(a==="editdoc"){ var inp=document.getElementById("notelink"), form=inp&&inp.form; if(!inp) return; form.dataset.edit=t.dataset.i; inp.value=notesOf(p)[+t.dataset.i]; inp.focus(); inp.select(); toast("Change it, then press +. Clear it and press + to remove."); }
+  else if(a==="firstdoc"){ var ar2=notesOf(p).slice(), mv=ar2.splice(+t.dataset.i,1)[0]; ar2.unshift(mv); S.notes[id]=ar2; if(ar2.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); toast("That's now the running notes. Send to repo to keep it on every device."); }
   else if(a==="showall"){ UI.allItems=true; keepScroll(renderSheet); }
   else if(a==="nownext"){ UI.nowIdx++; renderNow(); }
   else if(a==="go"){ copy(goPrompt(p,(nextItem(p)||{}).t), "Opening Claude Code. The request is copied too."); }
@@ -472,13 +474,28 @@ document.addEventListener("click", function(e){
   else if(a==="adddir"){ copy(addPrompt(t.dataset.f), "Opening Claude Code. The request is copied too."); }
   else if(a==="skin"){ S.skin=t.dataset.k; save(); applySkin(); keepScroll(renderAll); }
 });
+// A notes link can be a Google Doc, any web link, or a file in this repo (beacon/TODO.md).
+function cleanDocLink(v){
+  var gd=docId(v); if(gd) return "https://docs.google.com/document/d/"+gd+"/edit";
+  var m=new RegExp("^https?://github\\.com/"+REPO.replace("/","\\/")+"/(?:blob|tree)/[^/]+/(.+)$","i").exec(v);
+  if(m) return decodeURIComponent(m[1]);
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^[\w.\- \/]+\.\w+$/.test(v) && v.indexOf("..")<0) return v.replace(/^\.?\//,"");
+  return "";
+}
 document.addEventListener("submit", function(e){
   var lf=e.target.closest('[data-form="link"]'); if(!lf) return; e.preventDefault();
-  var lv=lf.querySelector("input").value.trim(), lp=BY[lf.dataset.id]; if(!lv) return;
-  if(!docId(lv)){ toast("That doesn't look like a Google Doc link."); return; }
-  var nu="https://docs.google.com/document/d/"+docId(lv)+"/edit", cur=notesOf(lp).slice();
-  if(cur.indexOf(nu)>=0){ toast("That doc is already linked."); return; }
-  cur.push(nu); S.notes[lp.id]=cur; save(); keepScroll(renderAll); toast("Linked. Send to repo to keep it on every device.");
+  var lv=lf.querySelector("input").value.trim(), lp=BY[lf.dataset.id], ei=lf.dataset.edit!=null&&lf.dataset.edit!==""?+lf.dataset.edit:-1;
+  var cur=notesOf(lp).slice();
+  if(!lv){ if(ei<0) return; cur.splice(ei,1); }
+  else {
+    var nu=cleanDocLink(lv);
+    if(!nu){ toast("Use a Google Doc link, a web link, or a repo path like beacon/TODO.md."); return; }
+    if(cur.indexOf(nu)>=0 && cur.indexOf(nu)!==ei){ toast("That's already linked."); return; }
+    if(ei>=0) cur[ei]=nu; else cur.push(nu);
+  }
+  S.notes[lp.id]=cur; if(cur.join("|")===fileNotes(lp).join("|")) delete S.notes[lp.id];
+  save(); keepScroll(renderAll); toast("Saved. Send to repo to keep it on every device.");
 });
 document.addEventListener("input", function(e){
   if(e.target.classList&&e.target.classList.contains("fit")) fit(e.target);
