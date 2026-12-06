@@ -526,7 +526,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.170.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.171.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1269,7 +1269,7 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0, skyTop: 0, skyTopCol: [.67, .45, .56], distTint: 0, distTintCol: [.60, .50, .74], builtViolet: 0, gateShadow: 0, foreBlades: 1, bladeTwo: 0, gradeS: 0, gradeSCol: [.42, .36, .62], gradeH: 0, gradeHCol: [1, .86, .62], sunTurn: 0, castCol: [.7, .64, .98], builtLight: 1, builtWarm: 0, builtHi: 0, builtFoot: 0, skyBands: 0, bladeTwoReach: 16,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0, skyTop: 0, skyTopCol: [.67, .45, .56], distTint: 0, distTintCol: [.60, .50, .74], builtViolet: 0, gateShadow: 0, foreBlades: 1, bladeTwo: 0, gradeS: 0, gradeSCol: [.42, .36, .62], gradeH: 0, gradeHCol: [1, .86, .62], sunTurn: 0, castCol: [.7, .64, .98], castDark: .3, castViolet: 1, builtLight: 1, builtWarm: 0, builtHi: 0, builtFoot: 0, skyBands: 0, bladeTwoReach: 16,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const SUN_UP = new THREE.Vector3(0, 1, 0);
@@ -3320,7 +3320,7 @@ function updateSky(dt) {
   /* cast shadows follow the sun: redrawn when it has moved about three degrees; they fade out under cloud and as the sun goes down. What a shadow leaves is the sky's light with the shadow tint on it */
   if (CAST.bake && el > .03 && (!CAST.dir || CAST.dir.dot(sun) < .9986)) { CAST.dir = sun.clone(); CAST.bake(sun); }
   { const hl = Math.hypot(sun.x, sun.z) || 1; U.uCastDir.value.set(-sun.x / hl, -sun.z / hl, Math.min(4.2, hl / Math.max(.05, sun.y)) * LOOK.castLen); }
-  U.uCastAmt.value = LOOK.cast * smooth(.02, .12, el) * (1 - oc * .9); U.uCastCol.value.set(...LOOK.castCol);   /* measured off the key art: its cast shadow on the field is the field's own colour x (.76, .80, 1.57), lighter and far more violet than taking the sun away would give. In a wood the shadows run together and the floor stays a colour, not a hole */
+  U.uCastAmt.value = LOOK.cast * smooth(.02, .12, el) * (1 - oc * .9); { const cc = LOOK.castCol, cl = Math.max(.05, cc[0] * .299 + cc[1] * .587 + cc[2] * .114), cv = LOOK.castViolet, cb = 1 - LOOK.castDark; U.uCastCol.value.set((1 + (cc[0] / cl - 1) * cv) * cb, (1 + (cc[1] / cl - 1) * cv) * cb, (1 + (cc[2] / cl - 1) * cv) * cb); }   /* Shadow darkness is how much light the shadowed ground loses, Shadow violet how far its colour leans to castCol (0 is plain grey) */   /* measured off the key art: its cast shadow on the field is the field's own colour x (.76, .80, 1.57), lighter and far more violet than taking the sun away would give. In a wood the shadows run together and the floor stays a colour, not a hole */
   U.uAmbSky.value.copy(ambS).multiplyScalar(1 + oc * .18); U.uAmbGnd.value.copy(ambG).multiplyScalar(1 + oc * .1);
   U.uZenith.value.copy(zen); U.uFogCol.value.copy(hor);
   { const hl = (hor.x + hor.y + hor.z) / 3; U.uDistTint.value.set(...LOOK.distTintCol).multiplyScalar(Math.min(1.25, hl / .72)); U.uDistAmt.value = LOOK.distTint; }   // the distance tint keeps step with how bright the horizon is, so it darkens with the evening
@@ -3527,6 +3527,8 @@ const LOOK_TIPS = {
   'Crown one colour': 'Pulls all the greens in one crown toward a single colour, so a tree reads as two tones.',
   'Tree shade': 'How much light the shaded side of a tree keeps. 0 is darkest.',
   'Hill shade': 'How dark the side of a hill facing away from the sun goes. 0 is none, 1 is a hard dark cut.',
+  'Shadow darkness': 'How much light the ground loses inside a cast shadow. Higher is darker, toward black. Cast shadows is how much of the shadow shows at all; this is how deep it is.',
+  'Shadow violet': 'How far a cast shadow on the ground leans to violet (castCol in tuning.js). 0 is a plain grey shadow.',
   'Cast shadows': 'How dark the shadows thrown on the ground by trees, rocks and buildings are. 0 removes them.',
   'Rock warmth': 'How much of the sun\'s orange rocks and pale bark pick up on their lit side.',
   'Built shade': 'How much sun the shaded faces of built things keep (landmarks, clubs, masts, houses). 0 is the old near-navy.',
@@ -3638,11 +3640,9 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Crown one colour', 0, 1, .02, () => LOOK.crownFlat, v => { LOOK.crownFlat = v; U.uCrownFlat.value = v; }],
   ['Tree shade', 0, 1, .02, () => U.uTreeShade.value, v => { U.uTreeShade.value = v; }],
   ['Hill shade', 0, 1, .02, () => LOOK.hillShade, v => { LOOK.hillShade = v; U.uHillShade.value = v; }],
-  ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
   ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
   ['Built shade', 0, 1, .02, () => LOOK.builtShade, v => { LOOK.builtShade = v; U.uBuiltShade.value = v; }],
   ['Built violet', 0, 1, .02, () => LOOK.builtViolet, v => { LOOK.builtViolet = v; U.uBuiltViolet.value = v; }],
-  ['Gate shadow', 0, 1, 1, () => LOOK.gateShadow, v => { LOOK.gateShadow = v; CAST.dir = null; }],
   ['Built light', .5, 1.2, .01, () => LOOK.builtLight, v => { LOOK.builtLight = v; U.uBuiltLight.value = v; }],
   ['Built warmth', 0, 1, .02, () => LOOK.builtWarm, v => { LOOK.builtWarm = v; U.uBuiltWarm.value = v; }],
   ['Built highlight', 0, 1, .02, () => LOOK.builtHi, v => { LOOK.builtHi = v; U.uBuiltHi.value = v; }],
@@ -3653,8 +3653,13 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['MUSE-8 wear', 0, 1.5, .02, () => LOOK.museGrain, v => { LOOK.museGrain = v; U.uMuseGrain.value = v; }],
   ['Rock level light', 0, 1, .02, () => LOOK.rockLevel, v => { LOOK.rockLevel = v; U.uRockLevel.value = v; }],
   ['Sun bearing', -180, 180, 1, () => LOOK.sunTurn, v => { LOOK.sunTurn = v; }],
-  ['Shadow length', .3, 2, .02, () => LOOK.castLen, v => { LOOK.castLen = v; CAST.dir = null; }],
   ['World gold', 0, 1, .01, () => LOOK.gold, v => { LOOK.gold = v; U.uLookGold.value = v; }],
+  ['GROUND SHADOWS'],
+  ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
+  ['Shadow darkness', 0, .9, .01, () => LOOK.castDark, v => { LOOK.castDark = v; }],
+  ['Shadow violet', 0, 1, .02, () => LOOK.castViolet, v => { LOOK.castViolet = v; }],
+  ['Shadow length', .3, 2, .02, () => LOOK.castLen, v => { LOOK.castLen = v; CAST.dir = null; }],
+  ['Gate shadow', 0, 1, 1, () => LOOK.gateShadow, v => { LOOK.gateShadow = v; CAST.dir = null; }],
   ['COLOR BALANCE'],
   ['Exposure', .6, 1.5, .01, () => LOOK.exposure, v => { LOOK.exposure = v; }],
   ['Saturation', .5, 2, .01, () => LOOK.sat, v => { LOOK.sat = v; }],
@@ -3755,7 +3760,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
 ];
 let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture) and 'move' (how MUSE-8 handles). Each shows only its own sections and writes its own read-out
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} }`;
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} }`;
   if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
   if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
