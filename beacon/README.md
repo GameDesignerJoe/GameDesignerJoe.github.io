@@ -1957,3 +1957,10 @@ stickers on MUSE-8 in Media > Stickers (it needs a pointer), the map editor, the
 start sound from a pad button alone, so a pad-only player sees "No sound yet" once and needs one key press or click.
 Tested headless with a simulated pad: title, launch, pause, Settings, back out, Media tabs, all three mini-games (won, and a
 full-push tear). Not yet tried with a real controller in hand.
+
+**0.172.0: the survey culls by distance like play does, and a phone's first settings of its own (6 Dec).**
+- **A fault in every survey so far.** The survey flies the free camera, and the free camera is allowed to see to any distance. So every survey drew rocks past `Rock distance` and forests past `Draw distance` and the haze, which a player never pays for. That is why surveys showed 1,300 to 1,900 draws where play showed about 930, and it overstated the rocks and trees rows. The survey now culls exactly as play does. Reports from before this do not compare with reports after.
+- **Rocks were already batched** (484 batches of boulders, not 484 loose rocks); the high rock count in the 6 Dec reports was this same fault.
+- **Phone defaults, first guesses:** simple trees from 120 m (was 200), cards from 260 m (was 380), near grass .7 (was 1), rocks to 450 m (was 700). The 6 Dec phone surveys said the phone waits on its graphics card for two thirds of a frame and pixels are nearly free, so it is short of shapes, not pixels. A computer is unchanged.
+- **Casting to a TV costs nothing measurable:** the phone alone and the phone casting gave the same survey (32 and 31 a second typical).
+- **Not yet done:** the laptop's cost table still swings too much to read (rows from -9 to +9 ms); the weighing needs to alternate on and off several times there. Fewer, larger ground tiles far away, for the phone.

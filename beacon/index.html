@@ -526,7 +526,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.171.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.172.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1217,8 +1217,9 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
 /* 0.158: the computer defaults are the set Joe tuned on his laptop (5 Dec: 60 fps, 8.7 ms, no spikes on a 4K screen at 150%): no more than 3 million pixels, no edge smoothing, sharpen .5,
    twice the near grass, half the motes, trees simplified sooner. A phone keeps what it had: nobody has tuned one yet, and near grass is the dearest thing it draws. */
-const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: TOUCH ? 4 : 0, sharpen: TOUCH ? 0 : .5, canvasAA: TOUCH ? 1 : 0, maxMP: TOUCH ? 0 : 3, minScale: TOUCH ? .6 : .75, targetFps: CONFIG.targetFps, fine: TOUCH ? 1 : 2, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
-  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: .5, small: 1.5, join: 1, hero: TOUCH ? 1 : 3 };
+const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: TOUCH ? 4 : 0, sharpen: TOUCH ? 0 : .5, canvasAA: TOUCH ? 1 : 0, maxMP: TOUCH ? 0 : 3, minScale: TOUCH ? .6 : .75, targetFps: CONFIG.targetFps, fine: TOUCH ? .7 : 2, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
+  /* a phone (6 Dec surveys: 32 a second, two thirds of the frame waiting on the card, and pixels nearly free): it is short of shapes, so it gets simple trees sooner, cards sooner, less near grass, nearer rocks. First guesses for Joe to tune on the phone itself */
+  treeLod: TOUCH ? 120 : CONFIG.treeLodDist, treeFar: TOUCH ? 260 : CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: TOUCH ? 450 : CONFIG.rockDist, motes: .5, small: 1.5, join: 1, hero: TOUCH ? 1 : 3 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
 for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
@@ -5617,7 +5618,7 @@ function frame(now) {
     const den = U.uFogDen.value, fh = U.uFogH.value, top = U.uHazeTop.value, cy = camera.position.y, gone = Math.log(50);
     for (const im of cullList) { const c = im.boundingSphere.center, d = c.distanceTo(camera.position) - im.boundingSphere.radius, lo = im.userData.low, fa = im.userData.far;
       const hf = lerp(Math.exp(-Math.max((c.y + im.boundingSphere.radius * .3 + cy) * .5, 0) / fh), 1, top), haze = den > 0 && (top > .99 || c.y + im.boundingSphere.radius < 110) ? gone / (den * hf) : 1e9;   /* above 110 m tall things ride out of the haze (fog() lets them), so those cells are left alone */
-      const on = d < (EDIT || S.fly ? 1e9 : Math.min(CONFIG.drawDist, haze, im.userData.kind === 'rocks' ? CONFIG.rockDist ?? 1e9 : 1e9)) && SHOWN[im.userData.kind];
+      const on = d < (EDIT || S.fly && !SV.on ? 1e9 : Math.min(CONFIG.drawDist, haze, im.userData.kind === 'rocks' ? CONFIG.rockDist ?? 1e9 : 1e9)) && SHOWN[im.userData.kind];
       const tier = !SHOWN.lod || !lo ? 0 : fa && d > CONFIG.treeFarDist ? 2 : d > CONFIG.treeLodDist ? 1 : 0;   /* 0 near, 1 low (fartrees.py _low), 2 crossed cards (_far) */
       im.visible = on && tier === 0; if (lo) lo.visible = on && tier === 1; if (fa) fa.visible = on && tier === 2; } }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
