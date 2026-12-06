@@ -195,7 +195,6 @@ export default {
     waterPatch: 0,          // hard patches of sky colour (0 none - 1)
     waterSize: .58,         // how big those patches are
     waterCol: [.55, .62, 1],   // the water's own colour, as a multiple of the sky top's: darker and bluer
-    treeShade: 0.6,   // from the Look panel
     grassHide: 1,   // the grass experiment: 1 = flat ground with the blades hidden in it, 0 = the normal field
     grassScreen: 0,   // metres from the camera the blades still stand (hidden grass)
     grassStir: 3,   // metres around MUSE-8 his wind lifts the blades (hidden grass)
