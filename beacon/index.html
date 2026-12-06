@@ -301,6 +301,30 @@
   #mcard{max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #mcard::-webkit-scrollbar{display:none}
   #jlist{position:relative;max-height:var(--mh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;flex:none;overscroll-behavior:contain} body.tall #jlist{max-height:24vh} #jlist::-webkit-scrollbar{display:none}
   #jread{height:min(var(--mh),430px)}
+  /* 5 Dec, Joe: the video plays in MUSE-8's own window: his blue (the one place it is allowed off the drone, since this is his screen), a title strip
+     that holds the enlarge and close buttons, square corner brackets, the picture set in from the edge */
+  #pip{background:#070a0e;border:1px solid rgba(42,106,223,.75);padding:22px 5px 0;box-sizing:border-box;box-shadow:0 0 0 1px rgba(7,10,14,.9),0 0 16px rgba(42,106,223,.3),0 4px 18px rgba(0,0,0,.5)}
+  #pip::before{content:'MUSE-8 \25B8 playback';position:absolute;left:8px;top:0;height:22px;line-height:22px;font:600 9px/22px ui-monospace,Consolas,monospace;letter-spacing:.24em;text-transform:uppercase;color:#8fb2f2;pointer-events:none}
+  #pip::after{content:'';position:absolute;inset:-1px;pointer-events:none;
+    background:linear-gradient(#2a6adf,#2a6adf) left top/14px 2px,linear-gradient(#2a6adf,#2a6adf) left top/2px 14px,linear-gradient(#2a6adf,#2a6adf) right top/14px 2px,linear-gradient(#2a6adf,#2a6adf) right top/2px 14px,
+      linear-gradient(#2a6adf,#2a6adf) left bottom/14px 2px,linear-gradient(#2a6adf,#2a6adf) left bottom/2px 14px,linear-gradient(#2a6adf,#2a6adf) right bottom/14px 2px,linear-gradient(#2a6adf,#2a6adf) right bottom/2px 14px;background-repeat:no-repeat}   /* solid strokes, not a fade: drawn this way so they sit on the frame's corners */
+  #pip video,#pip #pyt{outline:1px solid rgba(42,106,223,.3)}
+  #pfull,#pclose{top:0;height:22px;line-height:21px;background:none;color:#cfe0ff}
+  #pfull{right:28px;font-size:13px} #pclose{font-size:16px}
+  #pcap{color:#b9cdf3;padding:5px 3px 6px}
+  #ptap{top:22px}
+  svg.rings{display:inline-block;vertical-align:middle}
+  #pinglbl svg.rings{margin-top:-2px}
+  /* the credits' trophy case (5 Dec, Joe) */
+  #credits .cgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;max-width:min(92vw,860px);margin:10px auto 0}
+  #credits figure{margin:0;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px} #credits figure img{width:92px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #credits figcaption{font-size:.62em;letter-spacing:.14em;line-height:1.4;text-transform:uppercase}
+  #credits .bands figure{width:110px} #credits .bands figure img{width:70px;box-shadow:none}
+  #credits .cstn{display:block;line-height:1.5;margin:.35em 0} #credits .cstn em{font-style:normal;color:var(--sc)} #credits .cstn i{font-size:.8em;opacity:.75}
+  #credits .cvid{display:block} #credits .cvid b.ln{display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;font:600 .7em ui-monospace,monospace;letter-spacing:0;color:#14181d;margin:0 .7em 0 0;vertical-align:.15em;margin-left:0}
+  #credits i span{opacity:.6}
+  /* the black the ship's return fades through (5 Dec, Joe) */
+  #afade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
   /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
   body.touch #fb{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
   /* 5 Dec, Joe: the thumbsticks still work but are not drawn: no stick under your thumb, no "move" / "look" ghosts */
@@ -338,7 +362,7 @@
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
-<div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
+<div id="afade"></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
@@ -490,7 +514,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.162.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.163.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3843,7 +3867,7 @@ hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('dline'), () => { const n = POWER.note; if (n) goTo(n.x, n.z, POWER.sub.x, POWER.sub.z); });
 hold($('doutro'), () => { pause(false); stopPlay(); S.dbgEnd = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch }; startOutro(); if (S.cine) $('dbgquit').style.display = 'block'; else S.dbgEnd = null; });
 /* the ending played from Debug can be left: Esc, or the button top right, at any point in the scene or the credits, puts him back where he was with nothing changed. The real ending still only offers New game */
-function dbgEndQuit() { const d = S.dbgEnd; if (!d) return; if (S.cine && S.cine.kind === 'outro') endOutro(); S.dbgEnd = null; $('dbgquit').style.display = 'none';
+function dbgEndQuit() { const d = S.dbgEnd; if (!d) return; if (S.cine && S.cine.kind === 'outro') endOutro(); S.dbgEnd = null; $('dbgquit').style.display = 'none'; $('afade').style.opacity = 0;
   S.over = null; ended = false; document.body.classList.remove('over', 'cine'); const e = $('end'), C = $('credits'); e.style.display = 'none'; e.style.opacity = 0; C.classList.remove('roll'); C.style.display = ''; $('endpanel').classList.remove('on');
   stopPlay(); if (A.el) A.el.loop = false; ship.visible = beam.visible = false; drone.visible = true; refreshDrone(); S.pos.copy(d.pos); S.yaw = d.yaw; S.pitch = d.pitch; S.vel.set(0, 0, 0); lockMouse(); }
 addEventListener('keydown', e => { if (S.dbgEnd && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); dbgEndQuit(); } }, true);
@@ -4028,6 +4052,8 @@ function mgLabel() { if (!CONFIG.minigames || mg || $('scanBtn').style.opacity !
   $('scanBtn').textContent = l; $('ptxt').textContent = TOUCH ? 'tap ' + l : 'press E to ' + l; }
 function nextLine() { let used = (SAVE.lines || []).filter(i => i < LINES.length); if (used.length >= LINES.length) used = used.slice(-1);   // all said: start over, but not with the one just said
   const left = LINES.map((_, i) => i).filter(i => !used.includes(i)), pick = left[(Math.random() * left.length) | 0]; SAVE.lines = [...used, pick]; persist(); return LINES[pick]; }
+/* the ping, drawn: a dot and two rings going out from it (5 Dec, Joe: a picture, not the word) */
+const RINGS = px => `<svg class="rings" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6.6" stroke-width="1.7"/><circle cx="12" cy="12" r="10.6" stroke-width="1.4" opacity=".5"/></svg>`;
 function say(text, secs = 3.2, mood = 1.25) { $('subM').textContent = text; $('subM').style.opacity = 1; S.sayUntil = S.time + secs; chirp(4 + (text.length / 6 | 0), mood); }
 // every song found gives one upgrade, in the order CONFIG.upgrades lists them. They start over in each new area.
 const pick = (arr, i) => arr[Math.min(arr.length - 1, i)];
@@ -4312,7 +4338,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.spin = 1; tuneStatic(); startPlay(t.s, true); (SAVE.tuneLast || (SAVE.tuneLast = {}))[t.s.stn.id] = t.s.song.f; persist(); if (all) S.allT = S.time;
     S.hops = [S.time, S.time + .55, S.time + 1.05]; say(nextLine(), 3.6, 1.5); }   // three happy hops and something to say about it
   // all found: the pickup spot lights up where he was dropped off, and the ship comes when he gets back to it
-  { const on = live && allFound(), pd = Math.hypot(PICKUP.x - S.pos.x, PICKUP.z - S.pos.z), py = Math.max(groundAt(PICKUP.x, PICKUP.z), 0);
+  if (live && !mg && !SAVE.arrived && allFound()) startArrive();
+  { const arr = S.cine && S.cine.kind === 'arrive', on = (live || (arr && S.cine.t > ARR.land - 1.5)) && allFound(), pd = Math.hypot(PICKUP.x - S.pos.x, PICKUP.z - S.pos.z), py = Math.max(groundAt(PICKUP.x, PICKUP.z), 0);
+    if (on && live && SAVE.arrived) { ship.visible = true; ship.position.set(PICKUP.x, py + CONFIG.hover + 150, PICKUP.z); ship.rotation.y += dt * .05; shipLights(S.time, false); }   // the ship waits over the drop point
     pickupBeam.visible = pickupRing.visible = on;
     if (on) { const pulse = .75 + .25 * Math.sin(S.time * 2.4); pickupBeam.position.set(PICKUP.x, py + 450, PICKUP.z); pickupBeam.material.opacity = .34 * pulse * smooth(6, 60, pd) + .08;
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
@@ -4355,7 +4383,8 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
-  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up &nbsp; <em>[V]</em> ' + (S.clearView ? 'normal view' : 'clear view') : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : '') + '<em>[Q]</em> ping'; if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; } $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
+  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up &nbsp; <em>[V]</em> ' + (S.clearView ? 'normal view' : 'clear view') : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : '') + '<em>[Q]</em> ' + RINGS(15); if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; }
+  { const l = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; if (l !== S.pingBtnL) { S.pingBtnL = l; const b = $('pingBtn'); if (l === 'ping') b.innerHTML = RINGS(30); else b.textContent = l; b.setAttribute('aria-label', l); } }   /* 5 Dec, Joe: the ping button shows the rings of a ping, not the word */ $('pingBtn').classList.toggle('read', offer);
   { const tip = $('pingtip'), on = !TOUCH && !EDIT && !SAVE.pinged && S.started && !S.paused && !S.over && !S.cine && !S.mg && !S.fly && S.drop <= 0 && ready >= 1 && $('prompt').style.opacity !== '1';   /* "Press Q to ping" (it steps aside while there is something to press E for), up and to the left of him, until he has pinged once */
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
@@ -4381,23 +4410,32 @@ function drawCompass() {   /* boxed like the rest of the HUD (5 Dec, Joe: it van
   cc.fillStyle = '#f4e2aa'; cc.beginPath(); cc.moveTo(w / 2 - 9, 0); cc.lineTo(w / 2 + 9, 0); cc.lineTo(w / 2, 11); cc.fill();
 }
 // all found: the ship comes back for him (the closing scene is further down), then credits, then this panel
-const CREDITS = () => [ // [small label, lines...]
-  ['', '<b>WELCOME TO SECOND SPRING</b>'],
-  ['starring', 'MUSE-8', '<i>as himself</i>'],
-  ['with', 'THE SHIP', '<i>as management</i>'],
-  [`songs recovered · area ${SAVE.area}`, ...SAVE.done.map(i => '<i>♪ ' + sites[i].song.t.replace(/[<&]/g, '') + '</i>')],
-  ['performed by', ...new Set(SAVE.done.map(i => sites[i].song.a.replace(/[<&]/g, '')))],
-  ['all songs really by', 'Tantamount'],
-  ['plants catalogued', '0'], ['animals catalogued', '0'],
-  ['promotion to head of all music collection', 'UNDER REVIEW'],
-];
+/* ---- the credits are a trophy case (5 Dec, Joe): a celebration of everything found, in sections. Stations back on the air, every poster,
+   every video with its power line, the bands with their logos, then every song found (each station's whole playlist), then the credits proper ---- */
+const esc = t => String(t).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
+const thumb = (cv, w) => { const c = document.createElement('canvas'), h = Math.round(cv.height / cv.width * w); c.width = w * 2; c.height = h * 2; c.getContext('2d').drawImage(cv, 0, 0, w * 2, h * 2); return c.toDataURL('image/jpeg', .85); };
+const CREDITS = () => { const stns = SAVE.done.map(i => sites[i] && sites[i].stn).filter(Boolean), uniq = [...new Set(stns)], songs = [...new Set(uniq.flatMap(st => st.songs))];
+  const artists = [...new Set(songs.map(q => q.a))], bandKey = a => BAND_KEYS.find(k => BANDS[k].name === a), vids = HOUSES.map((h, i) => [h, i]).filter(([h]) => h.video && SAVE.vids.includes(h.video.id));
+  return [
+    ['', '<b>WELCOME TO SECOND SPRING</b>'],
+    ['starring', 'MUSE-8', '<i>as himself</i>'],
+    ['with', 'THE SHIP', '<i>as management</i>'],
+    [`stations back on the air · ${uniq.length} of ${STATIONS.length}`, ...uniq.map(st => `<span class="cstn" style="--sc:${st.col}"><em>${st.freq}</em> ${st.id}<i>${esc(st.tag)}</i></span>`)],
+    [`posters found · ${SAVE.posters.length}`, '<div class="cgrid">' + SAVE.posters.filter(k => BANDS[k]).map(k => `<figure><img src="${thumb(posterCanvas(k), 92)}" alt=""><figcaption>${esc(BANDS[k].name)}</figcaption></figure>`).join('') + '</div>'],
+    [`videos found · ${vids.length}`, ...vids.map(([h, i]) => `<span class="cvid"><b class="ln" style="background:${POWER_COLS[i % POWER_COLS.length]}">${i + 1}</b>${esc(h.video.t)}${h.video.a ? ' · ' + esc(h.video.a) : ''}</span>`)],
+    ['the bands', '<div class="cgrid bands">' + artists.map(a => { const k = bandKey(a); return `<figure>${k ? `<img src="${thumb(stickerCanvas('b:' + k + ':l'), 70)}" alt="">` : ''}<figcaption>${esc(a)}</figcaption></figure>`; }).join('') + '</div>'],
+    [`every song found · ${songs.length}`, ...songs.map(q => `<i>♪ ${esc(q.t)} <span>· ${esc(q.a)}</span></i>`)],
+    ['all songs really by', 'Tantamount'],
+    ['plants catalogued', '0'], ['animals catalogued', '0'],
+    ['promotion to head of all music collection', 'UNDER REVIEW'],
+  ]; };
 let ended = false;
 function showEnd() { if (ended) return; ended = true; const n = sites.length;
   $('endh').textContent = `All ${n} stations back on the air`; $('endp').textContent = `area ${SAVE.area} · ${SAVE.heard.length} of ${SONGS.filter(x => !x.off).length} songs in the collection`;
-  const L = $('endlist'); L.textContent = ''; for (const i of SAVE.done) { const d = document.createElement('div'); d.textContent = '♪ ' + sites[i].song.t; L.appendChild(d); }
+  const L = $('endlist'); L.textContent = ''; for (const st of [...new Set(SAVE.done.map(i => sites[i] && sites[i].stn).filter(Boolean))]) { const d = document.createElement('div'); d.textContent = '♪ ' + st.freq + ' ' + st.id; L.appendChild(d); }   // the stations brought back (it used to list one song per station)
   const C = $('credits'); C.innerHTML = CREDITS().map(([lab, ...lines]) => (lab ? `<small>${lab}</small>` : '') + lines.map(l => `<div>${l}</div>`).join('')).join('');
   const e = $('end'), panel = () => { C.style.display = 'none'; $('endpanel').classList.add('on'); };
-  e.style.display = 'flex'; requestAnimationFrame(() => { e.style.opacity = 1; C.classList.add('roll'); });
+  e.style.display = 'flex'; requestAnimationFrame(() => { e.style.opacity = 1; C.style.animationDuration = Math.max(30, (C.scrollHeight + innerHeight) / 62) + 's'; C.classList.add('roll'); });   /* as long as the trophy case needs, at an easy reading pace */
   C.addEventListener('animationend', panel); setTimeout(() => { for (const ev of ['click', 'touchend']) e.addEventListener(ev, panel, { once: true }); }, 1500); // tap to skip the roll
   addEventListener('keydown', k => { if (k.code === 'Enter' || k.code === 'Escape') panel(); }); }
 function newArea() { S.wiped = true;   /* the old save is gone: nothing may write it back on the way out (posKeep) */ localStorage.setItem('beacon.v2', JSON.stringify({ opt: SAVE.opt })); location.href = location.pathname; }   // after the credits there is only starting over: a fresh save, settings kept
@@ -4408,7 +4446,7 @@ $('again').addEventListener('click', newArea); $('again').addEventListener('touc
    ===================================================================== */
 const dir = V3(), fwd = V3(), right = V3(), want = V3(), camPos = V3(), look = V3();
 function updateDrone(dt) {
-  if (S.over) { wideCam(S.over.a += dt * .03, home.y + 45); return 0; }   // credits: the camera keeps drifting round the empty hill
+  if (S.over) { return 0; }   // credits: over black now (5 Dec, Joe), so the camera stays where the ship left it
   const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);
   let f = k('KeyW', 'KeyS') || k('ArrowUp', 'ArrowDown'), r = k('KeyD', 'KeyA') || k('ArrowRight', 'ArrowLeft'); const hop = k('Space', 'KeyC');
   if (sticks.l) { f = -sticks.l.dy; r = sticks.l.dx; }
@@ -4584,21 +4622,54 @@ const SHOW = { src: null, scale: 1, gain: 1 };   // lets the light show pour out
 function startOutro() { if (S.cine || S.over) return; stopPlay();
   // the song the ship dances to: the last upbeat one found here, or failing that the last one
   const found = SAVE.done.map(i => sites[i]).filter(Boolean), party = [...found].reverse().find(x => ['pop', 'rock', 'groove', 'alternative', 'techno', 'stomp', 'teen'].includes(x.song.style)) || found[found.length - 1] || sites[0];
-  S.cine = { t: 0, s: -1, m: -1, kind: 'outro', site: party }; document.body.classList.add('cine'); S.vel.set(0, 0, 0);
+  S.cine = { t: 0, s: -1, m: -1, kind: 'outro', site: party }; document.body.classList.add('cine'); $('subM').style.opacity = 0;   /* nothing he said before carries into the scene */ S.vel.set(0, 0, 0);
   pickupBeam.visible = pickupRing.visible = false;
   home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); ship.visible = true; chirp(6, 1.3); }
 function endOutro() { const c = S.cine; if (!c || c.kind !== 'outro') return; if (!c.started) { startPlay(c.site); if (A.el) A.el.loop = true; } document.body.classList.add('over'); if (A.dry) ramp(A.dry.gain, 1, 1.5);
   S.cine = null; document.body.classList.remove('cine'); $('subS').style.opacity = $('subM').style.opacity = 0;
   ship.visible = beam.visible = drone.visible = false; beam.scale.set(1, 1, 1); SHOW.src = null; SHOW.gain = 1; SHOW.scale = 1;
   S.pos.copy(home); drone.position.copy(home); S.over = { a: c.a || 2.2 }; if (document.pointerLockElement) document.exitPointerLock(); showEnd(); }
-function wideCam(a, lookY) { cCam.set(home.x + Math.cos(a) * 240, 0, home.z + Math.sin(a) * 240); cCam.y = Math.max(groundAt(cCam.x, cCam.z), 0) + 20;   // above the treetops, so a forest can't swallow the shot
+/* ---- the ship comes back (5 Dec, Joe): the moment the last thing is found, before its song or video plays, fade to black and cut to the
+   drop point: the ship comes down out of the sky and hangs over it, and says so. Fade again and you are back with MUSE-8: "Looks like my ride's here."
+   Then whatever was just found plays, and the ship waits over the drop point until he gets back to it. Once per game (SAVE.arrived) ---- */
+const ARR = { cut: .7, land: 6.4, back: 10.2 }, ARR_LINES = [[5.6, 'ship', 'COLLECTION COMPLETE. RETURN TO THE DROP POINT.', 3.8]];
+function startArrive() { if (S.cine || S.over) return;
+  const res = { pip: /^(block|flex)$/.test(pipEl.style.display) ? pipNow : null, stn: S.playing && S.playing.stn ? S.playing.stn : null };
+  if (res.pip) closePip(); if (S.playing) stopPlay();   // held until after the scene
+  S.cine = { t: 0, s: -1, m: -1, kind: 'arrive', res }; document.body.classList.add('cine'); S.vel.set(0, 0, 0); SAVE.arrived = true; persist(); fbLog('everything found: the ship comes back');
+  $('afade').style.opacity = 1; }
+function endArrive() { const c = S.cine; if (!c || c.kind !== 'arrive') return; S.cine = null; document.body.classList.remove('cine'); $('subS').style.opacity = 0;
+  if (document.pointerLockElement == null && !TOUCH) try { lockMouse(); } catch (e) {}
+  requestAnimationFrame(() => { $('afade').style.opacity = 0; }); S.allT = S.time; S.toldBack = 1;   // he says it himself; the "head back" line is not needed
+  setTimeout(() => { if (!S.over && !S.cine) { say("Looks like my ride's here.", 3.4, 1.4); S.hops = [S.time, S.time + .5]; } }, 700);
+  const r = c.res; setTimeout(() => { if (S.over || S.cine) return; if (r.pip) openPip(r.pip); else if (r.stn) radioTune(r.stn.id); }, 3600); }
+function updateArrive(dt) { const c = S.cine; c.t += dt; const t = c.t;
+  if (t < ARR.cut) return;   // fading out on the spot where it happened
+  if (!c.shown) { c.shown = true; $('afade').style.opacity = 0; ship.visible = true; }
+  cineLines(ARR_LINES, c, t);
+  const py = Math.max(groundAt(PICKUP.x, PICKUP.z), 0), shipY = py + CONFIG.hover + 150, a = 1 - smooth(ARR.cut, ARR.land, t);
+  ship.position.set(PICKUP.x, shipY + a * a * 520, PICKUP.z); ship.rotation.y = .6 + t * .05; shipLights(t, false);
+  /* a wide shot from the meadow: the gate and the drop point below, the ship coming down over them; a slow push in */
+  const k = smooth(ARR.cut, ARR.back, t); cCam.set(PICKUP.x + lerp(200, 165, k), 0, PICKUP.z + lerp(265, 220, k)); cCam.y = Math.max(groundAt(cCam.x, cCam.z), 0) + 30;
+  cLook.set(PICKUP.x, py + lerp(175, 112, smooth(ARR.cut, ARR.land + 1, t)), PICKUP.z); camera.position.copy(cCam); camera.lookAt(cLook); sky.position.copy(cCam); grassU.uCenter.value.set(cCam.x, 0, cCam.z);
+  if (t > ARR.back - .7 && !c.out) { c.out = true; $('afade').style.opacity = 1; }
+  if (t >= ARR.back) endArrive(); }
+/* 5 Dec, Joe: the wide shot went through trees and the big wheel. Before the party it picks the stretch of its circle that is clearest: away from every
+   landmark and house, with the fewest trees, and nothing big between it and him. It also sits higher than before */
+function outroArc(sweep) { const R = 240, near = TREES.filter(t => { const d = Math.hypot(t.x - home.x, t.z - home.z); return d > R - 30 && d < R + 30; }), big = [...LANDMARKS, ...HOUSES, ...MINORS.filter(m => m.type !== 'sign' && m.type !== 'board')];
+  let best = 2.2, bc = 1e18; for (let k = 0; k < 64; k++) { const a0 = k / 64 * 6.2832; let cost = 0;
+    for (let q = 0; q <= 10; q++) { const a = a0 + sweep * q / 10, x = home.x + Math.cos(a) * R, z = home.z + Math.sin(a) * R; if (Math.abs(x) > W / 2 - 30 || Math.abs(z) > W / 2 - 30) cost += 1e6;
+      for (const L of big) { const d = Math.hypot(L.x - x, L.z - z); if (d < 110) cost += (110 - d) * 40; if (segD(L.x, L.z, x, z, home.x, home.z) < 34 && Math.hypot(L.x - home.x, L.z - home.z) > 20) cost += 900; }
+      for (const t of near) if (Math.abs(t.x - x) < 18 && Math.abs(t.z - z) < 18) cost += 6; }
+    if (cost < bc) { bc = cost; best = a0; } } return best; }
+function wideCam(a, lookY) { cCam.set(home.x + Math.cos(a) * 240, 0, home.z + Math.sin(a) * 240); cCam.y = Math.max(groundAt(cCam.x, cCam.z), 0) + 30;   // well above the treetops, so a forest can't swallow the shot
   cLook.x = lerp(cLook.x, home.x, .05); cLook.z = lerp(cLook.z, home.z, .05); cLook.y = lerp(cLook.y, lookY, .05);
   camera.position.copy(cCam); camera.lookAt(cLook); sky.position.copy(cCam); grassU.uCenter.value.set(cCam.x, 0, cCam.z); U.uDronePos.value.copy(home); }
 function updateOutro(dt) {
   const c = S.cine; if (!c.hold) c.t += dt; const t = c.t;
   if (t >= OUT.end) { endOutro(); return; }
   cineLines(OUTRO, c, t);
-  const party = t >= OUT.music, big = t >= OUT.triple, lv = Math.max(0, t - OUT.leave), arrive = 1 - smooth(0, 4.5, t), shipY = home.y + 150;
+  const party = t >= OUT.music, big = t >= OUT.triple, lv = Math.max(0, t - OUT.leave), arrive = SAVE.arrived ? 0 : 1 - smooth(0, 4.5, t),   /* already waiting overhead since the return scene */ shipY = home.y + 150;
   // the ship: drops in, hangs there, starts bouncing on the beat, then leaves nose-first
   ship.position.set(home.x - Math.cos(.6) * lv * lv * 70, shipY + arrive * arrive * 520 + (big ? S.beat * 9 : 0) + lv * lv * 30, home.z + Math.sin(.6) * lv * lv * 70);
   ship.rotation.z = big ? S.swayV * .05 : 0;
@@ -4618,14 +4689,15 @@ function updateOutro(dt) {
   else if (t < OUT.lift) { cCam.set(S.pos.x + 2.4, S.pos.y + .5, S.pos.z + 3.6); cLook.copy(S.pos); camera.position.copy(cCam); camera.lookAt(cLook); face = true; }                                                                    // him, pleased with himself
   else if (t < 16) { cCam.set(S.pos.x + 2.3, S.pos.y - 1.0, S.pos.z + 4.3); cCam.y = Math.max(cCam.y, Math.max(groundAt(cCam.x, cCam.z), 0) + .4); cLook.set(S.pos.x - .4, S.pos.y + 2.3, S.pos.z - 1.2);                           // riding up under the ship
     camera.position.copy(cCam); camera.lookAt(cLook); face = true; }
-  else { c.a = 2.2 + t * .035; if (t < 16.1) cLook.copy(ship.position); wideCam(c.a, lv > 0 && lv < 3.5 ? ship.position.y - 20 : lv > 0 ? cLook.y : shipY - 75);   // ship up top, the lit-up land below it                                                                     // wide, for the party
-    if (lv > 0 && lv < 3.5) { cLook.x = lerp(cLook.x, ship.position.x, .12); cLook.z = lerp(cLook.z, ship.position.z, .12); camera.lookAt(cLook); } }
+  else { if (c.a0 == null) c.a0 = outroArc((OUT.end - 16) * .03); c.a = c.a0 + (t - 16) * .03; if (t < 16.1) cLook.copy(ship.position); wideCam(c.a, lv > 0 ? ship.position.y - 20 : shipY - 75);   // ship up top, the lit-up land below it, wide, for the party
+    if (lv > 0) { cLook.x = lerp(cLook.x, ship.position.x, .12); cLook.z = lerp(cLook.z, ship.position.z, .12); camera.lookAt(cLook); }   /* 5 Dec, Joe: it stays on the ship all the way out, never drifting off before the ship is gone */
+    if (t > OUT.end - 1.6 && !c.faded) { c.faded = true; $('afade').style.opacity = 1; } }   // and fades to black for the credits
   if (t < 16) { sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); }
   const dx = cCam.x - S.pos.x, dz = cCam.z - S.pos.z, talk = S.time < S.chirpUntil ? Math.sin(S.time * 22) * .07 : 0;
   if (face) drone.rotation.set(Math.atan2(cCam.y - S.pos.y, Math.hypot(dx, dz)) * .8 + talk, Math.atan2(-dx, -dz) + talk, 0, 'YXZ');
   else drone.rotation.set(lerp(drone.rotation.x, .7, .06), drone.rotation.y, 0, 'YXZ');   // looking up at it
 }
-const skipCine = () => { if (!S.cine) return; if (S.cine.kind === 'outro') endOutro(); else { gameCam(); endCine(); } };
+const skipCine = () => { if (!S.cine) return; if (S.cine.kind === 'outro') endOutro(); else if (S.cine.kind === 'arrive') endArrive(); else { gameCam(); endCine(); } };
 addEventListener('keydown', e => { if (S.cine && (e.code === 'Enter' || e.code === 'Escape')) skipCine(); });
 hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter to skip';
 
@@ -4652,7 +4724,7 @@ STYLES.alternative = STYLES.rock; STYLES.teen = STYLES.pop;   /* styles that sha
 let BEATS = {}; fetch('songs/beats.json').then(r => r.json()).then(j => BEATS = j).catch(() => {});
 const hueCol = new THREE.Color(), blue = new THREE.Color(.2, .62, 1.25), warm = V3(1, .86, .62), colA = V3(1, 1, 1), colB = V3(1, 1, 1), tgtA = V3(), tgtB = V3();
 function onBeat(st, strength, n, bar) { S.beat = Math.min(1, strength * (bar ? 1 : .72)); S.beatN = n;
-  if (n % st.ring === 0) { S.ringR = 0; S.ringA = bar ? 1 : .75; } if (n % st.every === 0) S.hue = (S.hue + .13) % 1; }
+  if (n % st.ring === 0) { S.ringR = 0; S.ringA = bar ? 1 : .75; } if (n % st.every === 0) S.hue = (S.hue + .13) % 1; if (bar && n % 8 === 0) S.moveNext = true; }   // every two bars the beams change to a new move
 function lightShow(dt, env) {
   const song = S.playing ? S.playing.song : (!S.cine && S.near > 0 ? A.song : null), st = STYLES[song && song.style] || STYLES.pop, bd = song && BEATS[song.f];
   const k = S.playing ? 1 : S.cine ? 0 : S.near * .3;
@@ -4695,8 +4767,24 @@ function lightShow(dt, env) {
   const src = SHOW.src || drone.position, G = SHOW.src ? SHOW.gain : 1;
   U.uDisco.value.set(I * (.5 + .5 * Math.min(1, B + st.soft * .6)) * lerp(.75, 1.25, env.night) * Math.min(G, 2.2), S.ringR, S.ringA, S.hue); U.uDiscoPos.value.set(src.x, src.z, S.spotT); U.uDiscoK.value = SHOW.src ? 6 : 1;
   lasers.position.copy(src); lasers.scale.setScalar(SHOW.src ? SHOW.scale : 1); lasers.rotation.x = SHOW.src ? Math.PI : 0;   // from the ship they fan down onto the land
-  lasers.rotation.y += dt * st.spin * (.35 + I * 1.4 + B * 3) * (G > 1 ? 1.8 : 1); lasers.visible = I > .01 && st.lasers > 0;
-  laserMats.forEach((m, i) => { const on = i % (6 / st.lasers) === 0; m.cone.visible = on; m.cone.rotation.x = S.tilt; if (!on) return;
+  /* 5 Dec, Joe: the beams perform instead of only leaning up and spinning. Every two bars they change move, in time with the beat:
+     fan (lean out and turn, as before) · sweep (all swing down to the ground and back up over a bar) · scissor (every other beam crosses its neighbour)
+     · lighthouse (laid low and swept fast round the land) · fountain (straight up together, then falling open over a bar) · wave (a ripple runs round the ring).
+     Calm styles (ballad, dream) keep to the gentle four. Sometimes the turn reverses. Each beam eases into its new angle, so a change never jumps */
+  const MV = S.mv || (S.mv = { k: 'fan', p0: 0, dir: 1, tilt: [], spin: 1, at: 0 });
+  if (S.moveNext || (!bd && S.time > MV.at + 7)) { S.moveNext = false; const calm = st.soft >= .8 || st.spin < .2, pool = calm ? ['fan', 'sweep', 'wave', 'scissor'] : ['fan', 'sweep', 'scissor', 'lighthouse', 'fountain', 'wave'];
+    let nk = pool[(Math.random() * pool.length) | 0]; if (nk === MV.k) nk = pool[(pool.indexOf(nk) + 1) % pool.length]; MV.k = nk; MV.p0 = phase; MV.at = S.time; if (Math.random() < .35) MV.dir = -MV.dir; }
+  { const mp = phase - MV.p0, q = Math.PI / 2; let sk = 1;
+    for (let i = 0; i < 6; i++) { let t = S.tilt;
+      if (MV.k === 'sweep') { t = .15 + 1.65 * (.5 - .5 * Math.cos(mp * q)); sk = .3; }
+      else if (MV.k === 'scissor') { t = S.tilt + .6 * Math.sin(mp * q + (i % 2) * Math.PI); sk = .35; }
+      else if (MV.k === 'lighthouse') { t = 1.32 + .08 * Math.sin(mp * Math.PI); sk = 3; }
+      else if (MV.k === 'fountain') { const f = ((mp / 4) % 1 + 1) % 1; t = .05 + 1.55 * Math.pow(f, 1.6); sk = .25; }
+      else if (MV.k === 'wave') { t = S.tilt + .5 * Math.sin(mp * q + i * Math.PI / 3); sk = .6; }
+      MV.tilt[i] = lerp(MV.tilt[i] ?? S.tilt, t, 1 - Math.exp(-dt * 8)); }
+    MV.spin = lerp(MV.spin, sk, 1 - Math.exp(-dt * 2)); }
+  lasers.rotation.y += dt * st.spin * (.35 + I * 1.4 + B * 3) * (G > 1 ? 1.8 : 1) * MV.spin * MV.dir; lasers.visible = I > .01 && st.lasers > 0;
+  laserMats.forEach((m, i) => { const on = i % (6 / st.lasers) === 0; m.cone.visible = on; m.cone.rotation.x = MV.tilt[i]; if (!on) return;
     if (st.pal) { const c = i % 2 ? colB : colA; m.color.setRGB(c.x, c.y, c.z); } else m.color.setHSL((S.hue + i / 6) % 1, 1, .55);
     m.opacity = Math.min(.5, I * (.07 + .2 * B + .12 * S.tre + .05 * st.soft) * lerp(.7, 1.3, env.night) * G); });
   if (SHOW.src) { // the ship's own lamps and belly ring join in
@@ -5251,7 +5339,7 @@ function frame(now) {
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); } fenceCull();
   const env = updateSky(dt);
-  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
+  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : S.cine.kind === 'arrive' ? updateArrive : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
