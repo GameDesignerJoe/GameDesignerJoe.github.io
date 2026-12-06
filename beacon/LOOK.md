@@ -20,6 +20,17 @@ flat paint, soft machines, nothing in a hurry.
   with no sunlit band, the land in dark green-grey, shadows still hard-edged, and the only warm
   light the little yellow windows in the town and the homes. The judge for the night, the way
   `key-art.png` is for 16:30.
+- **`docs/key-art-noon.png` — the gate at noon.** Added by Joe (5 Dec 2026). The same view in
+  full day: a lavender-blue sky warming to peach at the horizon, cream clouds with peach
+  undersides, the meadow a flat olive-gold wash, soft violet shadows, the wheel's cabins in
+  muted pastels.
+- **`docs/key-art-dusk-water.png` — dusk by the lake.** Added by Joe (5 Dec 2026). Not the gate:
+  MUSE-8 on the grass by a lake, the homes across the water. Shows how water works in the look:
+  flat violet with broken bands of reflected peach sky, no shine or ripple detail. Also the
+  near-tree recipe (two-tone trunks, a flat crown cut by the frame) and long violet shadows.
+- **`docs/key-art-dawn.png` — the gate at dawn.** Added by Joe (5 Dec 2026). Between the night
+  and noon pieces: a deep violet sky with the last stars, a pink-orange band low on the
+  horizon behind the trees, the land dark green-grey, lit windows still on in the homes.
 - **Season: A Letter to the Future** — the feeling Joe is after: painterly calm,
   bicycle-pace melancholy. We take its *mood*, not its painterly texture work — our
   version is flatter, more "postcard resort".

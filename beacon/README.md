@@ -36,7 +36,7 @@ Nests are set dressing now, not a collectible.
 - **Debug page:** go-to, grant all collectibles, scenes, and the look and performance tuners.
 - **Map editor:** `?edit`, opened with F2 once it's switched on in Debug.
 
-**The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against (`docs/key-art-night.png` for the night). In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.
+**The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against (with `key-art-noon.png`, `key-art-dawn.png`, `key-art-night.png` and `key-art-dusk-water.png` beside it in `docs/` for other hours and the lake). In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.
 
 (Was "Beacon" until 30 Nov 2026. The folder, the save key and the Ship It id are still `beacon`, so links and saves keep working.)
 
