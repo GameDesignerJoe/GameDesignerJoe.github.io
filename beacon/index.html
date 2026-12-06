@@ -530,7 +530,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.178.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.179.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4660,7 +4660,7 @@ function updateDrone(dt) {
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
     S.pitch = clamp(S.pitch, EDIT ? -1.5 : -1.45, 1.45); const cp = Math.cos(S.pitch); dir.set(-Math.sin(S.yaw) * cp, Math.sin(S.pitch), -Math.cos(S.yaw) * cp); right.set(Math.cos(S.yaw), 0, -Math.sin(S.yaw));
-    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (S.flyK || 1) * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1) * (PAD.on && PAD.prev[7] ? 3.5 : 1); const P = S.fly.pos;   /* on a pad, RT held is Shift */
+    let up = hop * .6 + (EDIT ? 0 : k('KeyE', 'KeyQ')), sp = 45 * (S.flyK || 1) * (keys.ShiftLeft || keys.ShiftRight ? 3.5 : 1) * (TOUCH && Math.hypot(f, r) > .97 ? 2.2 : 1) * (PAD.on ? PAD.flyK || 1 : 1); if (PAD.on && PAD.flyUp) up = PAD.flyUp; const P = S.fly.pos;   /* on a pad: RT faster, LT slower, RB and LB straight up and down at full speed */
     if (EDIT) { const on = ED.rmb ? 1 : 0; f = on * k('KeyW', 'KeyS'); r = on * k('KeyD', 'KeyA'); up = on * k('KeyE', 'KeyQ'); sp = ED.speed * (keys.ShiftLeft || keys.ShiftRight ? 3 : 1);   /* the editor flies like Unreal: only while the right button is held */
       if (ED.dolly) { P.addScaledVector(dir, ED.dolly); ED.dolly = 0; } if (ED.glide) { if (f || r || up) ED.glide = null; else { ED.glide.t += dt; P.lerp(ED.glide.to, 1 - Math.exp(-dt * 9)); if (ED.glide.t > 1.2) ED.glide = null; } } }
     P.addScaledVector(dir, f * sp * dt).addScaledVector(right, r * sp * dt); P.y += up * sp * dt;
@@ -5566,7 +5566,8 @@ function padWords() { const p = PAD.on; $('pingtip').innerHTML = `Press <b>${p ?
   $('mgx').innerHTML = p ? '<em>[B]</em> leave' : 'leave'; }
 /* the prompts the game writes every frame say E, Q and R (or "hold take" on a phone): with the pad in use they are put into its buttons */
 function padText() { if (!PAD.on) return; const p = $('ptxt'), t = p.textContent, n = t.replace(/\b(press|hold) E\b/, '$1 A').replace(/^tap (\w+)/, 'press A to $1').replace(/^hold (\w+)$/, 'hold A to $1').replace(/^tune in · /, 'press A to tune in · '); if (n !== t) p.textContent = n;
-  const l = $('pinglbl'), h = l.innerHTML; if (/\[[QRE]\]/.test(h)) l.innerHTML = h.replace('[Q]</em> <em>[E]', '[LB]</em> <em>[RB]').replace('[R]', '[Y]').replace('[Q]', '[X]');
+  const l = $('pinglbl'), h = l.innerHTML, FLY = '<em>[A]</em> spawn here &nbsp; <em>[LB]</em> <em>[RB]</em> down / up &nbsp; <em>[LT]</em> <em>[RT]</em> slower / faster &nbsp; <em>[B]</em> leave';
+  if (S.fly) { if (h !== FLY) l.innerHTML = FLY; } else if (/\[[QRE]\]/.test(h)) l.innerHTML = h.replace('[Q]</em> <em>[E]', '[LB]</em> <em>[RB]').replace('[R]', '[Y]').replace('[Q]', '[X]');
   if (NC.open && !$('ncx').innerHTML.includes('[B]')) $('ncx').innerHTML = '<em>[B]</em> close'; }
 
 /* ---- which menu, if any, the pad is driving ---- */
@@ -5656,7 +5657,12 @@ function padTick(now) { const dt = Math.min(.1, PAD.last ? (now - PAD.last) / 10
   PAD.lx = lx; PAD.ly = ly; PAD.rx = rx; PAD.ry = ry;
   if (NC.open && ry) { $('ncbody').scrollTop += ry * 900 * dt; PAD.ry = 0; ncHint(); }   /* a note is open: the right stick reads on down it */
   const mid = four >= 3;   /* on the way into or out of the free cam chord: no hop, dip or zoom from the half-pressed buttons */
-  padHold('KeyE', B[0] && !S.fly); padHold('KeyC', B[4] && !mid); padHold('Space', B[5] && !mid);
+  /* in the free cam (Joe, 6 Dec): sticks as always, RB straight up, LB straight down, RT faster, LT slower (both by how far
+     they are squeezed), A sets him down where the camera is, B leaves it with him where he was. Nothing else but Menu */
+  PAD.flyUp = 0; PAD.flyK = 1;
+  if (S.fly) { padRelease(); if (!mid) { PAD.flyUp = (B[5] ? 1 : 0) - (B[4] ? 1 : 0); const lt = g.buttons[6]?.value || 0, rt = g.buttons[7]?.value || 0; PAD.flyK = (1 + 2.5 * rt) * (1 - .8 * lt); }
+    if (hit(0)) spawnHere(); else if (hit(1)) { S.fly = null; beep(660, .06, .2); } if (hit(9)) padTap('KeyP'); return; }
+  padHold('KeyE', B[0]); padHold('KeyC', B[4] && !mid); padHold('Space', B[5] && !mid);
   if (hit(2)) padTap('KeyQ'); if (hit(3)) padTap('KeyR');
   const vid = pipNow && pipEl.style.display === 'block';   /* a video on screen: the d-pad's up and down and B work it, and its buttons say so */
   if (hit(1)) { if (NC.open) closeNote(); else if (vid) closePip(); else if (S.dbgEnd) padTap('Escape'); }

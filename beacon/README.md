@@ -505,7 +505,9 @@ change station, View [Share] the map, Menu [Options] pauses and skips scenes. In
 the d-pad or left stick moves a gold box, A presses, B backs out, LB / RB change Media tab, the
 right stick scrolls. While a video is on screen, d-pad down pauses and plays it, d-pad up makes it
 bigger and back, and B closes it (each button on the video window shows its pad button in gold). LB + RB + LT + RT
-together toggle the free (fly) camera, the pad's Shift+D; in it RT held flies faster. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, `padTune`, `padPeel`).
+together toggle the free (fly) camera, the pad's Shift+D. In it the sticks move and look as always, RB goes straight
+up and LB straight down, RT squeezed flies faster (up to 3.5 times) and LT slower (down to a fifth), A sets him down where
+the camera is, B leaves it with him where he was. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, `padTune`, `padPeel`).
 
 ## URL switches (for looking at conditions)
 
@@ -1989,3 +1991,9 @@ Both bumpers and both triggers held together toggle the fly camera, in play or f
 neither hops, dips nor zooms, A no longer drifts the fly camera up, and RT held flies 3.5 times as fast. Narrow phones show
 "MUSE-8" alone on the video's title bar, so the three buttons fit. Tested headless: pause, play, bigger, smaller, close, watch
 again, the box reaching the buttons from Media, and the chord on, fly, off.
+
+**0.179.0: free cam on the pad, Joe's layout (6 Dec).** In the fly camera: left stick moves and right stick looks as in play;
+RB straight up and LB straight down, at full speed; RT faster and LT slower, by how far each is squeezed (RT to 3.5 times,
+LT to a fifth); A sets MUSE-8 down where the camera is; B leaves the fly camera with him where he was; Menu still pauses.
+Every other pad button does nothing while flying (X and Y used to nudge it down and spawn). The hint under the ping bar
+names these buttons while the pad is in use. Tested headless: up, down, the three speeds, turning, B and A.
