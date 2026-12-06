@@ -76,14 +76,16 @@ Last updated: 5 Dec 2026, v0.156.0.
 
 ## Assets (Blender)
 
-The full list is `ASSETS.md`. Everything on it is in the game. Still to model:
+The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/assets_status.py` prints it. 30 of 42 made (5 Dec). Still to make, most-seen first:
 
 | Asset | Status | Release | Notes |
 |---|---|---|---|
-| Sticker reader | ⬜ | itch | In-code model to Joe's turnaround for now |
-| Lift gate at the entrance | ⬜ | ? | Model it, or remove it |
-| Substation 1 | ⬜ | later | In-code model for now |
-| Brochure stand | ⬜ | later | In-code model for now |
+| Telephone pole | ⬜ | itch | About 270 of them; bands stay in code |
+| Perimeter fence section | ⬜ | itch | |
+| Substation 1 | ⬜ | itch | |
+| Sticker reader | ⬜ | itch | To Joe's turnaround |
+| Lift gate at the arrival gate | ⬜ | ? | Model it, or remove it |
+| Reader kit, brochure stand, quarter lamp post, walk-loop posts, video house tablet | ⬜ | later | Small, few of each |
 | Far low-detail versions of the repeated scenery | 🔨 | itch | |
 
 ## Audio

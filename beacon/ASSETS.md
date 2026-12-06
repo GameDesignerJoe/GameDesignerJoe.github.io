@@ -6,7 +6,14 @@ matte, chunky, silhouette first, Y-up, origin at ground centre, facing −Y in B
 one mesh, `.glb` into `assets/`. Judge each one in the game at the gate at 16:30
 (`?tl=16.5`) against `docs/key-art.png`, not just in Blender.
 
-**Status:** ✅ in the game · 🔨 being built · ⬜ not started · ♻️ needs a redo
+**Status:** ✅ in the game · 🔨 being built · ⬜ not started (still built in code) · ♻️ needs a redo · 💭 idea, not designed yet
+
+**What's made and what isn't.** Every row carries exactly one of those marks, and the mark is the truth: ✅ means its
+`.glb` is in `assets/` and the game loads it; ⬜ means the game still builds it in code (or it doesn't exist yet).
+To check, run `python tools/assets_status.py` from `beacon/`. It lists everything still to make, in order, and
+flags any row whose mark doesn't match the files (a ✅ whose `.glb` is missing, or a `.glb` in `assets/` that no row
+names). When a model ships, tick its row here in the same push. When the game gains a new thing built in code, add a
+⬜ row for it to section 5.
 
 ## Done
 
@@ -77,6 +84,25 @@ Kept behind a planted bank, so seen least. The stand-ins can stay longest.
 | Data hall | ✅ 0.110.0. Built by `tools/blender/datahall.py` as `data.glb` (532 tris, together with the lift head): a grey-cream hall on a concrete plinth with a green parapet, dark louvre bands front and back, a green door, three cream roof units with dark fan wells, a green antenna with a small dish (its green lamp stays in code). `?oldtrees` shows the old one |
 | Charging kiosk | ✅ 0.113.0. Built by `tools/blender/kiosk.py` as `kiosk.glb` (432 tris): three cream charging posts with green caps, dark screens each with a lit charge bar (each a different length), a green holster and a dark cable looped to the pad, under a green canopy with a cream fascia and dark panels on top, on a concrete pad with yellow bay lines. Same place and colliders. `?oldtrees` shows the old one |
 | Lift head ("Lift 3 · down only") | ✅ 0.110.0. In `data.glb` with the data hall: a heavy concrete block with a cap, great dark doors shut in a recess under a lintel, a yellow and dark hazard band, a ramp with yellow kerbs. The sign and its red lamp stay in code |
+
+## 5. Still to make (built in code today)
+
+Found by going through everything the game still builds in code (5 Dec 2026, v0.159.0). In order: the most-seen first.
+
+| # | Asset | Count | What it is | Status |
+|---|---|---|---|---|
+| 23 | Telephone pole | about 270 | The power lines from Substation 1 to the video houses. White, 10.5 m tall and 0.3 m thick, with a crossbar and two insulators. The coloured, numbered line bands stay in code (they change per pole), so leave the pole bare from 0 to 3 m. Needs a far low-detail version | ⬜ in code |
+| 24 | Perimeter fence section | every few metres round the whole map | The fence that stops you rolling off the edge of the world. One section between posts, repeated; cream and green to match the reserve | ⬜ in code |
+| 25 | Substation 1 | 1 | A fenced yard about 60 x 40 m: chain-link fence with a gate, three transformers with fins and insulators, a steel gantry the lines leave from. The sign's lettering and the five colour swatches stay in code | ⬜ in code |
+| 26 | Sticker reader | 1, on MUSE-8 | Joe's turnaround: a low gunmetal collar with a lip and six bolts, a frosted cream dome. The light inside stays in code | ⬜ in code |
+| 27 | Lift gate at the arrival gate | 1 | The grey box and arm beside the gate that counts people in ("Nobody is counted out"). Joe: model it, or take it out | ⬜ decide first |
+| 28 | Reader kit | 10 | An open green case with the reader standing in it and the Companions' note tucked under; at the service side it sits on a green service cabinet | ⬜ in code |
+| 29 | Brochure stand | 7 | A green rack on a post holding folded residents' maps, a green band across each | ⬜ in code |
+| 30 | Quarter lamp post and table | 6 | The lamp post the pods' doors face, and the low table beside it | ⬜ in code |
+| 31 | Walk-loop marker posts | along the walk loops | Short white posts with a rust plate, joined by a rail | ⬜ in code |
+| 32 | Video house table and tablet | 5 | The table inside, with the tablet on it. The tablet's glowing screen stays in code | ⬜ in code |
+| 33 | Video houses as the couples' homes | 5 | Joe (4 Dec): built out as homes where two residents moved in together, with their notes inside | 💭 not designed |
+| 34 | Places the notes unlock | a few | Joe (5 Dec): inside the Hall, down the lift, and more, opened by a key code pieced together from notes | 💭 not designed |
 
 ## How one asset gets done
 
