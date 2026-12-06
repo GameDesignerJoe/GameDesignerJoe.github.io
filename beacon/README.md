@@ -36,7 +36,7 @@ Nests are set dressing now, not a collectible.
 - **Debug page:** go-to, grant all collectibles, scenes, and the look and performance tuners.
 - **Map editor:** `?edit`, opened with F2 once it's switched on in Debug.
 
-**The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against (with `key-art-noon.png`, `key-art-dawn.png`, `key-art-night.png` and `key-art-dusk-water.png` beside it in `docs/` for other hours and the lake). In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.
+**The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against (with `key-art-noon.png`, `key-art-dawn.png`, `key-art-night.png`, `key-art-dusk-water.png` and `key-art-night-water.png` beside it in `docs/` for other hours and the lake). In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.
 
 (Was "Beacon" until 30 Nov 2026. The folder, the save key and the Ship It id are still `beacon`, so links and saves keep working.)
 
@@ -1921,3 +1921,5 @@ bottom the way a session runs, in four labelled sections:
 - **Weighing uses the quickest frame of each watch.** Anything else the machine is doing can only make a frame slower, so the quickest is the one that is purely the game. `weigh this spot` watches its one view three times.
 - **Size and time:** 64 places and 256 views on every machine (a computer used to do 121 places), about 4 minutes of looking and 3 of weighing. The progress line gives the minutes left.
 - **Old reports do not compare with new ones:** the old numbers were best-of-two and without MUSE-8.
+**0.167.0: a HUD setting for players (Joe, 5 Dec).** Settings › HUD on/off (saved with the other settings). Off, the standing HUD goes: the bar along the top (place, compass, feedback and pause buttons), the radio readout, the pinned map, the counters, the ping bar and the key hints. What turns up only when needed stays: the action prompt, the phone's action and ping buttons, subtitles, the note card, the video window, messages. On a phone, a tap in the top right brings the HUD back for four seconds so the pause button and the rest can be reached; it stays while a menu, Media, the map close-up or the feedback box is open, and hides again a moment and a half after you are back in the game. On a computer Esc still opens the menu. This is separate from the debug H, which hides everything for screenshots.
+

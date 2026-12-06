@@ -28,6 +28,11 @@ flat paint, soft machines, nothing in a hurry.
   MUSE-8 on the grass by a lake, the homes across the water. Shows how water works in the look:
   flat violet with broken bands of reflected peach sky, no shine or ripple detail. Also the
   near-tree recipe (two-tone trunks, a flat crown cut by the frame) and long violet shadows.
+- **`docs/key-art-night-water.png` — the lake at night.** Added by Joe (5 Dec 2026). The dusk lake
+  view after dark: a full moon low on the left with a soft halo, its light a broken column of pale
+  gold bands across the dark navy water, the rest of the lake slate-violet bands. Clouds are flat
+  slate with a lighter moonlit top edge. The homes' windows are the only warm light; the near
+  trunks keep their two tones, darker.
 - **`docs/key-art-dawn.png` — the gate at dawn.** Added by Joe (5 Dec 2026). Between the night
   and noon pieces: a deep violet sky with the last stars, a pink-orange band low on the
   horizon behind the trees, the land dark green-grey, lit windows still on in the homes.

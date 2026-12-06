@@ -326,6 +326,11 @@
   /* H: the HUD off (5 Dec, Joe). Everything over the picture goes; the menus, the Media window, the feedback box and the map close-up are not .hud and still work */
   body.nohud .hud,body.nohud .btn,body.nohud .stick,body.nohud .ghost,body.nohud #pin,body.nohud #pip,body.nohud #pinme{opacity:0!important;visibility:hidden!important}
   body.nohud.medon #tl,body.nohud.medon #pip{visibility:visible!important;opacity:1!important}   /* a video watched from the Media window still shows */
+  /* Settings › HUD off (5 Dec, Joe): the standing HUD goes; what turns up when it is needed stays. A tap in the top right (#hudtap) brings it back for a few seconds (.hudpeek) */
+  body.hudoff:not(.hudpeek) :is(#topbar,#compass,#tr,#pin,#pingbar,#pingtip,#keys,#pos){opacity:0!important;visibility:hidden!important}
+  body.hudoff:not(.hudpeek) #tl>:not(#pip){opacity:0!important;visibility:hidden!important}
+  #hudtap{position:fixed;top:0;right:0;width:34vw;height:calc(56px + env(safe-area-inset-top));display:none;z-index:4}
+  body.hudoff.touch:not(.hudpeek):not(.cine):not(.over) #hudtap{display:block}
   /* the black the ship's return fades through (5 Dec, Joe) */
   #afade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
   /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
@@ -347,7 +352,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div class="hud" id="topbar"></div>
+<div class="hud" id="topbar"></div><div id="hudtap"></div>
 <div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pyt"><div id="pytp"></div></div><div id="pcap"></div><u id="pfull">&#x2922;</u><u id="pclose">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="pause (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg></span></div>
@@ -489,6 +494,7 @@
     <div class="mrow tog" id="oradiopin"><span>Radio always shown</span><u></u></div>
     <div class="mrow tog" id="oauto"><span>Auto quality</span><u></u></div>
     <div class="mrow tog" id="omute"><span>Mute sound</span><u></u></div>
+    <div class="mrow tog" id="ohud"><span>HUD</span><u></u></div>
     <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mb" id="sback">Back</div></div>
 </div>
@@ -518,7 +524,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.166.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.167.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -730,7 +736,7 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, radioPin: true, pos: true, auto: true, mute: false, drone: 'muse8' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, radioPin: true, pos: true, auto: true, mute: false, hud: true, drone: 'muse8' }, SAVE.opt);   // the settings menu
 if (OPT.droneV !== 2) { OPT.droneV = 2; OPT.drone = 'muse8'; }   // the Blender-built MUSE-8 became the default; one-time bump for saves from before it
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -3497,7 +3503,7 @@ function spawnHere() { const P = S.fly.pos; S.pos.set(P.x, floorAt(P.x, P.z) + C
 function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getItem('beacon.edview') || '{}') || {}; } catch (e) {} const c = camera.position; v.p = [c.x, c.y + 4, c.z]; v.yaw = S.yaw; v.pitch = S.pitch; sessionStorage.setItem('beacon.edview', JSON.stringify(v)); } catch (e) {}   /* the editor opens where you are standing, looking the way you were looking */
   const u = new URL(location.href); for (const k of ['demo', 'draft', 'x', 'z', 'yaw', 'pitch', 'alt', 'map', 'reset']) u.searchParams.delete(k); u.searchParams.set('edit', ''); location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
-  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+  for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute'], ['ohud', 'hud']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 // ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
 const LOOKP = { depth: 1, violet: 1 };
@@ -3961,10 +3967,21 @@ hold($('updbtn'), () => updateApp());
 for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); updateApp(); });
 checkUpdate();
 // settings
-for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
+for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute'], ['ohud', 'hud']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'hud') applyHud(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
 function applyMute() { const m = !!OPT.mute; if (A.out) A.out.gain.value = m ? 0 : .9; $('pv').muted = m; try { if (YTP.player) m ? YTP.player.mute() : YTP.player.unMute(); } catch (e) {} }   // one switch for everything: the world, the songs, the videos
 applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
+/* ---- Settings › HUD (Joe, 5 Dec): a player can turn the HUD off. Off, the bar along the top (place, compass, buttons), the radio readout,
+   the pinned map, the counters, the ping bar and the key hints go; what turns up only when it is needed stays (the action prompt and the
+   phone's action and ping buttons, subtitles, notes, the video window, messages). On a phone, a tap in the top right brings the HUD back for
+   a few seconds so the menu can be reached; it hides again a moment after you are back in the game. On a computer Esc still opens the menu. ---- */
+const HUDPEEK = { until: 0 };
+function applyHud() { if (OPT.hud === undefined) OPT.hud = true; document.body.classList.toggle('hudoff', !OPT.hud); if (OPT.hud) document.body.classList.remove('hudpeek'); }
+function hudPeek() { if (OPT.hud) return; document.body.classList.add('hudpeek'); HUDPEEK.until = performance.now() + 4000; }
+setInterval(() => { if (!document.body.classList.contains('hudpeek')) return; const away = S.paused || $('media').style.display === 'flex' || $('pinbig').style.display === 'flex' || $('fb').style.display === 'flex';
+  if (away) HUDPEEK.until = Math.max(HUDPEEK.until, performance.now() + 1500); else if (performance.now() > HUDPEEK.until) document.body.classList.remove('hudpeek'); }, 250);   // in a menu it stays up; back in the game it goes a moment later
+{ const t = $('hudtap'); t.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); hudPeek(); }, { passive: false }); t.addEventListener('mousedown', e => { e.stopPropagation(); hudPeek(); }); }
+applyHud();
 
 // ---- what MUSE-8 says when he collects a song. One is picked at random and none repeats until they've all been said. ----
 /* ---------- what MUSE-8 says about each song ----------
