@@ -511,7 +511,7 @@ function cleanDocLink(v){
 document.addEventListener("submit", function(e){
   var tf=e.target.closest('[data-form="token"]');
   if(tf){ e.preventDefault(); var tv=tf.querySelector("input").value.trim(); if(!tv) return; GH.setToken(tv);
-    GH.canWrite().then(function(ok){ toast(ok===false?"Saved, but that token can't write to this repo.":"Token saved on this device."); }).catch(function(){ GH.setToken(""); toast("GitHub refused that token."); }).then(function(){ keepScroll(renderSheet); }); return; }
+    GH.canWrite().then(function(ok){ toast(ok===false?"Saved, but that token can't write to this repo.":"Token saved on this device."); }).catch(function(e){ GH.setToken(""); var m=document.getElementById("tkmsg"); var why=tokenWhy(e); if(m) m.textContent=why; toast(why); }).then(function(){ keepScroll(renderSheet); }); return; }
   var lf=e.target.closest('[data-form="link"]'); if(!lf) return; e.preventDefault();
   var lv=lf.querySelector("input").value.trim(), lp=BY[lf.dataset.id], ei=lf.dataset.edit!=null&&lf.dataset.edit!==""?+lf.dataset.edit:-1;
   var cur=notesOf(lp).slice();
@@ -605,6 +605,13 @@ function applyChanges(d, snap, ign){
   });
   ign.forEach(function(f){ d.ignored=d.ignored||[]; if(!d.ignored.some(function(x){ return (x.folder||x)===f; })) d.ignored.push({folder:f, why:"Joe said to ignore, "+mon}); });
   d.updated=now.toISOString().slice(0,10);
+}
+// what a refused token means, in words
+function tokenWhy(e){
+  var st=e&&e.status;
+  if(st===401) return "GitHub says the token itself is wrong (401): it was cut off when pasting, has a space in it, or has expired. Make a new one and paste it again.";
+  if(st===403||st===404) return "GitHub knows the token but it can't see "+REPO.split("/")[1]+" ("+st+"). When making it, the repository picked must be exactly "+REPO.split("/")[1]+" (not another one), and Contents must be Read and write.";
+  return "Couldn't reach GitHub ("+(e&&e.message||"no answer")+"). Check the connection and try again.";
 }
 function pushAll(){
   var n=changes().length; if(!n) return;
