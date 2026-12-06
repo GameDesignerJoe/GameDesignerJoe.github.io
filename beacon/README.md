@@ -1839,3 +1839,5 @@ bottom the way a session runs, in four labelled sections:
   - the reserve's mark (the half sun and the shoot) with SECOND SPRING round the pole, about 8 ft up.
 - **Bands.** Colour only now, no numbers, and a quarter smaller. They are stacked top-down in line order between the green rings.
 - **Clear view (V).** In the fly camera or the editor, V turns off the fog, mist, haze and poster band and the shadows, and evens out the light, so the map reads from the air. Press V again to go back. The fly camera's hint shows it.
+
+0.161.1 (Joe, 5 Dec): every prompt and message the player has to read now sits on the HUD's dark panel with the gold edge. That covers the hold-E take prompt with its ring (it couldn't be seen over a poster wall), the toasts, the upgrade line, the song line, the PC key help and the skip button. The debug readout at the foot of the screen gets a lighter panel. The ping bar, the bottom key plate, subtitles, the unlock card and the mini-game panel already had one.

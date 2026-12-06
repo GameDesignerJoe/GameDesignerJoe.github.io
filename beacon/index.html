@@ -116,6 +116,9 @@
   #toast{left:50%;top:24%;transform:translateX(-50%);font-size:14px;letter-spacing:.3em;opacity:0;transition:opacity 1.2s;
     text-align:center;white-space:nowrap}
   #play{left:50%;bottom:54px;transform:translateX(-50%);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+  /* every prompt and message the player has to read sits on the HUD's dark panel (Joe, 5 Dec: the 'hold E' over a poster wall couldn't be seen) */
+  #pos{background:rgba(10,12,16,.6);padding:3px 8px}
+  #prompt,#toast,#play,#upg,#keys,#skip{background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.3);padding:9px 14px;text-shadow:none;box-sizing:border-box} #prompt{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px} #prompt #ring{flex:none}
   #play.on{opacity:.95}
   #upg{left:50%;top:58px;transform:translateX(-50%);font-size:12px;letter-spacing:.32em;color:#ffb454;opacity:0;transition:opacity 1s;text-align:center;white-space:nowrap;text-shadow:0 0 12px rgba(255,180,84,.55),0 1px 3px rgba(0,0,0,.6)}
   #upg small{display:block;margin-top:6px;font-size:9px;letter-spacing:.22em;color:#f1ead8;opacity:.8}
@@ -487,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.161.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.161.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
