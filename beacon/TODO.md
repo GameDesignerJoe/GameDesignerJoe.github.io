@@ -9,7 +9,7 @@ push, and adds what the work turns up.
 ## Now
 
 - [ ] Lock the itch.io feature list: go through `FEATURES.md` and settle every **?**
-- [ ] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
+- [x] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
 - [ ] Design notes unlocking new places: how many notes per key code, which places (inside the Hall, down the lift, more), and whether it's in for itch.io
 - [ ] Write the cut list: what's out, and stays out
 - [x] Lock the look: `LOOK.md` is in the folder, with Joe's decisions of 5 Dec (maintained world, a palette per set, no colour arc, no outlines)
@@ -18,7 +18,7 @@ push, and adds what the work turns up.
 - [ ] Build Joe's new map layout (needs his file or drawing)
 - [x] Put a fence round the whole map so you can't roll off the edge of the world (0.157.0; the model is on ASSETS.md)
 - [ ] The lift gate at the entrance: a Blender model of it, or remove it
-- [ ] Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC
+- [x] Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC
 - [ ] Try other times of day and decide whether the clock runs again
 - [ ] Blender model of the sticker reader
 - [ ] A-frame cabins: model (natural wood, warm light, on stilts, enterable), then place 50 to 100 across the woods
