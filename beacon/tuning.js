@@ -168,6 +168,7 @@ export default {
     builtHi: .7,            // faces turned most squarely to the sun are a step brighter: the pale sunward edge of a pillar (0 - 1)
     builtFoot: .7,          // the bottom metre and a half of a built thing is darker and more olive (0 - 1)
     skyBands: 4,            // the sky is cut into this many flat steps from horizon to top (0 is the smooth blend)
+    skyBandAmt: .35,        // how strongly the bands show over the smooth blend (0 none - 1 flat steps)
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)

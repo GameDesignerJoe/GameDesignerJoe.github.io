@@ -511,6 +511,8 @@ right stick scrolls. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, 
 `?seed=123` a particular area, `?intro` replay the opening, `?reset` start over from area 1, `?demo` skip the title,
 `?oldtrees` the in-code broadleaf instead of the Blender one (0.68.0, for comparing).
 
+**0.175.0: Band strength for the sky (6 Dec).** Sky bands was all or nothing: flat steps or the smooth blend. Band strength (`skyBandAmt`, .35) mixes between the two, so the steps come in as faint lines over the blend, as in the key art.
+
 **0.68.0: the asset list, and the first Blender tree.** `ASSETS.md` lists every model still to build, in order.
 #1, the broadleaf tree, is in: `assets/broadleaf.glb` (492 tris) and `broadleaf_low.glb` (126 tris) for far
 forests, built by `tools/blender/broadleaf.py` to LOOK.md's prop recipe. The first pass had two matching dark
