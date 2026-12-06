@@ -472,8 +472,9 @@
   #lookpanel .lreset:hover{opacity:1}
   #lookpanel .lout{font:9px/1.6 ui-monospace,monospace;opacity:.75;word-break:break-all;user-select:all}
   #lookpanel #perfhud{display:flex;flex-direction:column;gap:5px} #lookpanel #perfgraph{width:100%;height:42px;display:block;border-bottom:1px solid rgba(244,226,170,.25)} #lookpanel #perftxt{user-select:text;word-break:normal;white-space:pre-line}
-  #lookpanel .lbtns{display:flex;gap:8px}
-  #lookpanel .lbtns u{flex:1;cursor:pointer;text-decoration:none;text-align:center;padding:6px 0;border-radius:999px;border:1px solid rgba(244,226,170,.4)}
+  #lookpanel .lbtns{display:grid;grid-template-columns:1fr 1fr auto;gap:4px}
+  #lookpanel #lookclose{grid-column:3;grid-row:1/span 2;display:flex;align-items:center;padding:4px 10px}
+.lbtns u{cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap;padding:4px 5px;border-radius:6px;border:1px solid rgba(244,226,170,.4);text-transform:uppercase;font-size:9px;letter-spacing:.14em}
   #lookpanel .lbtns u.gold{background:#f4e2aa;color:#1c1812;border-color:#f4e2aa;font-weight:600}
 </style>
 <div id="looktip"></div>
@@ -483,7 +484,7 @@
   <div id="perfhud" hidden><canvas id="perfgraph" width="520" height="84"></canvas><div class="lout" id="perftxt"></div></div>
   <div id="lookrows"></div>
   <div class="lout" id="lookout"></div>
-  <div class="lbtns"><u class="gold" id="lookcopy">copy settings</u><u id="lookreset">reset all</u><u id="lookclose">close</u></div>
+  <div class="lbtns"><u class="gold" id="lookcopy">copy tab</u><u class="gold" id="lookcopyall">copy all</u><u id="lookresettab">reset tab</u><u id="lookreset">reset all</u><u id="lookclose">close</u></div>
 </div>
 <div id="menu">
   <div class="mcol" id="mmain"><div id="radio">
@@ -548,7 +549,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.191.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.192.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4038,11 +4039,12 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Motes', 0, 1, .02, () => PERF.motes, v => perfSet('motes', v), PERF0.motes],
 ];
 let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture) and 'move' (how MUSE-8 handles). Each shows only its own sections and writes its own read-out
-function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} museShade:${f(L.museShade)} museCast:${f(L.museCast)} museCastSoft:${f(L.museCastSoft)} skyBandAmt:${f(L.skyBandAmt)} waterPaint:${f(L.waterPaint)} waterPatch:${f(L.waterPatch)} waterSize:${f(L.waterSize)} waterRip:${f(L.waterRip)} waterRipSize:${f(L.waterRipSize)} waterBeam:${f(L.waterBeam)} waterBeamW:${f(L.waterBeamW)} waterSheen:${f(L.waterSheen)} waterFollow:${f(L.waterFollow)} waterTint:${f(L.waterTint)} waterHue:${f(L.waterHue)} waterBright:${f(L.waterBright)} waterCon:${f(L.waterCon)} museWake:${f(L.museWake)} softenFar:${f(L.softenFar)} softenAt:${f(L.softenAt)} grassHide:${f(L.grassHide)} grassScreen:${f(L.grassScreen)} grassStir:${f(L.grassStir)} grassEdge:${f(L.grassEdge)} bladeTall:${f(L.bladeTall)} bladeWide:${f(L.bladeWide)} grassCamo:${f(L.grassCamo)} }`;
-  if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
-  if (LOOKMODE === 'sound') { $('lookout').textContent = soundLine(); return; }
-  if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
+function lookLine(m = LOOKMODE) { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
+  const lk = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} museShade:${f(L.museShade)} museCast:${f(L.museCast)} museCastSoft:${f(L.museCastSoft)} skyBandAmt:${f(L.skyBandAmt)} waterPaint:${f(L.waterPaint)} waterPatch:${f(L.waterPatch)} waterSize:${f(L.waterSize)} waterRip:${f(L.waterRip)} waterRipSize:${f(L.waterRipSize)} waterBeam:${f(L.waterBeam)} waterBeamW:${f(L.waterBeamW)} waterSheen:${f(L.waterSheen)} waterFollow:${f(L.waterFollow)} waterTint:${f(L.waterTint)} waterHue:${f(L.waterHue)} waterBright:${f(L.waterBright)} waterCon:${f(L.waterCon)} museWake:${f(L.museWake)} softenFar:${f(L.softenFar)} softenAt:${f(L.softenAt)} grassHide:${f(L.grassHide)} grassScreen:${f(L.grassScreen)} grassStir:${f(L.grassStir)} grassEdge:${f(L.grassEdge)} bladeTall:${f(L.bladeTall)} bladeWide:${f(L.bladeWide)} grassCamo:${f(L.grassCamo)} }`;
+  if (m === 'perf') return perfLine();
+  if (m === 'sound') return soundLine();
+  if (m === 'move') { const C = CONFIG; return `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } return lk; }
+function lookOut() { $('lookout').textContent = lookLine(); }
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
   if (def.length <= 2) { mv = def[1] || 'look'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
@@ -4199,7 +4201,9 @@ $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.le
     else { tip.style.right = ($('lookpanel').offsetWidth + 22) + 'px'; tip.style.width = '230px'; tip.style.top = clamp(row.getBoundingClientRect().top - 8, 6, innerHeight - tip.offsetHeight - 6) + 'px'; } };
   $('lookrows').addEventListener('mouseover', e => show(e.target.closest('.lrow'))); $('lookpanel').addEventListener('mouseleave', () => show(null)); $('lookrows').addEventListener('scroll', () => show(null));
   $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
-$('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
+/* THE FIVE BUTTONS (Joe, 6 Dec). copy tab and reset tab act on the tab that is open; copy all and reset all act on all four tabs at once. */
+{ const reset = all => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (!row._def || !all && row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); };
+  $('lookresettab').addEventListener('click', () => reset(false)); $('lookreset').addEventListener('click', () => reset(true)); }
 /* THE TUNER'S SEARCH (Joe, 6 Dec: 'I'm having a hard time finding things now'). A small box in the panel's top right corner, the same in all three tuners.
    Type part of a slider's name: every slider on this tab whose name has it lights up, a folded section holding one opens (and folds again when the box is cleared), any OTHER tab holding a match has its name turn gold,
    and the first is brought into view. If no name matches, the help text of each slider is searched instead, so 'jagged' finds Edge smoothing. Enter jumps to the first one; Escape clears. */
@@ -4235,9 +4239,11 @@ $('lookclose').addEventListener('click', () => lookPanel(false));
   gr.addEventListener('pointermove', e => { if (drag) setW(innerWidth - 14 - e.clientX); });
   const end = () => { if (!drag) return; drag = false; try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }; gr.addEventListener('pointerup', end); gr.addEventListener('pointercancel', end);
   gr.addEventListener('dblclick', () => { setW(pn.classList.contains('wide') ? 280 : 560); try { localStorage.setItem('beacon.panelw', parseInt(pn.style.width)); } catch (e) {} }); }
-$('lookcopy').addEventListener('click', () => { const t = $('lookout').textContent;
-  const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
+{ const copy = (btn, text) => { const name = btn.textContent, done = () => { btn.textContent = 'copied'; setTimeout(() => { btn.textContent = name; }, 1400); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text()).then(done).catch(() => {});
+    else { $('lookout').textContent = text(); const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } };
+  $('lookcopy').addEventListener('click', e => copy(e.currentTarget, () => lookLine()));
+  $('lookcopyall').addEventListener('click', e => copy(e.currentTarget, () => ['look', 'move', 'sound', 'perf'].map(m => lookLine(m)).join('\n'))); }
 if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);
 if (Q.has('perfui')) setTimeout(() => { if (S.started) lookPanel(true, 'perf'); }, 1600);
 if (Q.has('soundui')) { const t = setInterval(() => { if (S.started && !S.cine && A.ctx) { clearInterval(t); lookPanel(true, 'sound'); } }, 500); }   // ?soundui opens the sound tuner straight away (testing)   // ?perfui opens the performance tuner straight away   // ?lookui opens the panel straight away (testing)
