@@ -530,7 +530,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.179.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.180.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3848,7 +3848,11 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
   if (def.length <= 2) { mv = def[1] || 'look'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
     const box = sec = document.createElement('div'); box.className = 'lbox';
-    h.addEventListener('click', () => { box.style.display = box.style.display === 'none' ? '' : 'none'; h.classList.toggle('shut'); });
+    /* 5 Dec, Joe: each section remembers whether it was open or closed, on this device, across reloads (beacon.tunerShut in the browser's storage) */
+    const sk = mv + ':' + def[0], shutSet = () => { try { return new Set(JSON.parse(localStorage.getItem('beacon.tunerShut') || '[]')); } catch (e) { return new Set(); } };
+    if (shutSet().has(sk)) { box.style.display = 'none'; h.classList.add('shut'); }
+    h.addEventListener('click', () => { const shut = box.style.display !== 'none'; box.style.display = shut ? 'none' : ''; h.classList.toggle('shut', shut);
+      try { const st = shutSet(); shut ? st.add(sk) : st.delete(sk); localStorage.setItem('beacon.tunerShut', JSON.stringify([...st])); } catch (e) {} });
     const wrap = document.createElement('div'); wrap.className = 'lsecw'; wrap.dataset.mode = mv; wrap.append(h, box); $('lookrows').append(wrap); continue; }   // a section travels as one piece, so a widened panel can set sections side by side
   def.move = mv === 'move'; def.mode = mv;
   const cur = +def[4](); if (def[6] === undefined) def[6] = cur;   // a performance row brings its own shipped value: what it reads now may be something kept on this device

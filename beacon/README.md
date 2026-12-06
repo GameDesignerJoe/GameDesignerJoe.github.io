@@ -1997,3 +1997,5 @@ RB straight up and LB straight down, at full speed; RT faster and LT slower, by 
 LT to a fifth); A sets MUSE-8 down where the camera is; B leaves the fly camera with him where he was; Menu still pauses.
 Every other pad button does nothing while flying (X and Y used to nudge it down and spawn). The hint under the ping bar
 names these buttons while the pad is in use. Tested headless: up, down, the three speeds, turning, B and A.
+
+**0.180.0: the tuners remember their sections (Joe, 5 Dec).** In the Looks, Movement and Performance tuners, a section you close stays closed and one you open stays open, across reloads, on that device (`beacon.tunerShut` in the browser's storage, one entry per tuner and section).
