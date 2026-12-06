@@ -425,6 +425,7 @@ function menuHtml(){
    '<div class="block"><span class="label">Fresh dates</span><p>Ask GitHub when each project last changed.</p><button class="btn solid" data-act="github">Check GitHub now</button><span class="hint" id="ghmsg">'+(S.liveAt?"Last checked "+new Date(S.liveAt).toLocaleString():"Not checked yet")+'</span></div>'+
    '<div class="block"><span class="label">Skills</span><p class="hint">Things Claude Code knows how to do in your repo. The ones marked per project are also under More on each project\'s page.</p>'+
      SKILLS.map(function(k){ return '<div class="skill"><b>'+esc(k.name)+'</b>'+(k.per?'<span class="pill">per project</span>':'')+'<p>'+esc(k.what)+'</p><p class="hint">Say: “'+esc(k.say)+'”</p>'+(k.all?'<a class="btn line" href="'+esc(codeLink(skillPrompt(k.key,null)))+'" target="_blank" rel="noopener" data-act="skill" data-k="'+k.key+'">'+esc(k.all)+'</a>':'')+'</div>'; }).join("")+'</div>'+
+   '<div class="block"><span class="label">Refresh app</span><p class="hint">Not seeing the newest version? This clears what this browser saved of the page and loads it fresh. Changes waiting on this device are kept.</p><button class="btn solid" data-act="refreshapp">Refresh app</button></div>'+
    '<div class="block"><span class="label">Saving to your repo</span>'+
      (GH.token()?'<p>A GitHub token is saved on this device. "Push" and "Save to repo" commit straight to main.</p><div class="chatacts"><button class="btn line" data-act="tktest">Test it</button><button class="btn line" data-act="tkclear">Remove it</button></div>'
       :'<p class="hint">Without a token, changes can only go to the repo through Claude Code. To save from here: on github.com open Settings, Developer settings, Fine-grained tokens, and make one for this repository only, with Contents set to Read and write and nothing else. Paste it here once per device. It stays in this browser and is only ever sent to GitHub.</p><form class="add" data-form="token"><input id="tk" type="password" placeholder="Paste the token" autocomplete="off" aria-label="GitHub token"><button aria-label="Save">+</button></form>')+
@@ -467,6 +468,14 @@ document.addEventListener("click", function(e){
   else if(a==="rmdoc"){ var arr=notesOf(p).slice(); arr.splice(+t.dataset.i,1); S.notes[id]=arr; if(arr.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); }
   else if(a==="editdoc"){ var inp=document.getElementById("notelink"), form=inp&&inp.form; if(!inp) return; form.dataset.edit=t.dataset.i; inp.value=notesOf(p)[+t.dataset.i]; inp.focus(); inp.select(); toast("Change it, then press +. Clear it and press + to remove."); }
   else if(a==="firstdoc"){ var ar2=notesOf(p).slice(), mv=ar2.splice(+t.dataset.i,1)[0]; ar2.unshift(mv); S.notes[id]=ar2; if(ar2.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); toast("That's now the running notes. Send to repo to keep it on every device."); }
+  else if(a==="refreshapp"){
+    toast("Refreshing…");
+    var go=function(){ var u=location.pathname+"?v="+Date.now(); location.replace(u); };
+    var jobs=[];
+    try{ if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+    Promise.all(jobs).then(go, go);
+  }
   else if(a==="review"){ UI.review=true; renderSheet(); }
   else if(a==="discard"){ var ch=changes().filter(function(c){ return c.k===t.dataset.k; })[0]; if(ch){ ch.undo(); save(); renderAll(); if(!changes().length) UI.review=false; renderSheet(); } }
   else if(a==="discardall"){ if(!confirm("Throw away everything waiting on this device?")) return; S.love={}; S.notes={}; S.nfp={}; S.proto={}; S.checks={}; S.ignore=[]; S.starSet=false; S.hidSet=false; reconcile(); save(); UI.review=false; renderAll(); toast("Discarded."); }
