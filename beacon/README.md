@@ -2005,3 +2005,5 @@ Every other pad button does nothing while flying (X and Y used to nudge it down 
 names these buttons while the pad is in use. Tested headless: up, down, the three speeds, turning, B and A.
 
 **0.180.0: the tuners remember their sections (Joe, 5 Dec).** In the Looks, Movement and Performance tuners, a section you close stays closed and one you open stays open, across reloads, on that device (`beacon.tunerShut` in the browser's storage, one entry per tuner and section).
+
+**0.184.0: a search box in the tuners (6 Dec).** Top right of the Look, Movement and Performance tuning panels. Type part of a slider's name and every match lights up in gold; a folded section holding one opens, and folds again when the box is cleared. If no name matches, the sliders' help text is searched instead (so `jagged` finds Edge smoothing). Enter jumps to the first match, Escape clears. Typing in it does not move MUSE-8.

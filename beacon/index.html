@@ -440,6 +440,8 @@
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
   #lookgrip{position:absolute;left:-7px;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none} #lookgrip::after{content:'';position:absolute;left:5px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#f4e2aa;opacity:.45} #lookgrip:hover::after{opacity:1}
   #lookpanel .lsecw{display:flex;flex-direction:column;gap:6px}
+  #looksearch{position:absolute;right:14px;top:8px;width:84px;height:auto;margin:0;padding:1px 2px;font:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#f4e2aa;background:transparent;border:0;border-bottom:1px solid rgba(244,226,170,.35);border-radius:0;outline:none;-webkit-user-select:text;user-select:text} #looksearch::placeholder{color:rgba(244,226,170,.45)} #looksearch:focus{border-bottom-color:#f4e2aa}
+  #lookpanel.wide #looksearch{width:170px;font-size:12px} .lrow.hit{background:rgba(244,226,170,.16);box-shadow:-5px 0 0 rgba(244,226,170,.16),6px 0 0 rgba(244,226,170,.16),-7px 0 0 #f4e2aa} .lrow.hit label{opacity:1;color:#f4e2aa}   /* the tuner's search (6 Dec): type part of a slider's name and it lights up, its section opening if it was folded */
   #lookpanel.wide{font-size:13px} #lookpanel.wide b{font-size:12px}
   #lookpanel.wide .lsec{font-size:11px;opacity:.7} #lookpanel.wide .lrow label{flex-basis:128px;font-size:11px} #lookpanel.wide .lrow .lnum{flex-basis:50px;width:50px;font-size:12px} #lookpanel.wide .lout{font-size:11px} #lookpanel.wide #lookout{max-height:54px}
   #lookpanel.wide #perfgraph{height:56px} #lookpanel.wide #perftxt{font-size:12px;line-height:1.55}   /* one column always, the frame strip on top (Joe, 5 Dec): wider only means bigger type and longer sliders */
@@ -530,7 +532,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.183.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.184.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4029,7 +4031,20 @@ $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.le
   $('lookrows').addEventListener('mouseover', e => show(e.target.closest('.lrow'))); $('lookpanel').addEventListener('mouseleave', () => show(null)); $('lookrows').addEventListener('scroll', () => show(null));
   $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
 $('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
-function lookPanel(on, mode) { if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
+/* THE TUNER'S SEARCH (Joe, 6 Dec: 'I'm having a hard time finding things now'). A small box in the panel's top right corner, the same in all three tuners.
+   Type part of a slider's name: every slider whose name has it lights up, a folded section holding one opens (and folds again when the box is cleared),
+   and the first is brought into view. If no name matches, the help text of each slider is searched instead, so 'jagged' finds Edge smoothing. Enter jumps to the first one; Escape clears. */
+const LSRCH = document.createElement('input'); LSRCH.id = 'looksearch'; LSRCH.type = 'text'; LSRCH.placeholder = 'search'; LSRCH.autocomplete = 'off'; LSRCH.spellcheck = false; LSRCH.setAttribute('aria-label', 'find a slider'); $('lookpanel').append(LSRCH);
+function lookSearch() { const q = LSRCH.value.trim().toLowerCase(), rows = [...$('lookrows').querySelectorAll('.lrow')].filter(r => r._def && r._def.mode === LOOKMODE);
+  for (const r of $('lookrows').querySelectorAll('.lrow.hit')) r.classList.remove('hit');
+  for (const b of $('lookrows').querySelectorAll('[data-srch]')) { delete b.dataset.srch; b.style.display = 'none'; b.previousElementSibling.classList.add('shut'); }   // sections the last search opened fold again
+  if (!q) return []; let hits = rows.filter(r => r._def[0].toLowerCase().includes(q)); if (!hits.length) hits = rows.filter(r => (r.dataset.tip || '').toLowerCase().includes(q));
+  for (const r of hits) { r.classList.add('hit'); const box = r.parentElement, h = box.previousElementSibling; if (box.style.display === 'none' && h && h.classList.contains('lsec')) { box.style.display = ''; h.classList.remove('shut'); box.dataset.srch = 1; } }
+  if (hits[0]) hits[0].scrollIntoView({ block: 'nearest' }); return hits; }
+LSRCH.addEventListener('input', lookSearch);
+for (const t of ['keydown', 'keyup', 'keypress', 'mousedown', 'click', 'touchstart']) LSRCH.addEventListener(t, e => { e.stopPropagation();   // typing here is not flying
+  if (t === 'keydown' && e.key === 'Escape') { LSRCH.value = ''; lookSearch(); LSRCH.blur(); } if (t === 'keydown' && e.key === 'Enter') { const h = lookSearch()[0]; if (h) h.querySelector('input[type=range]').focus(); } });
+function lookPanel(on, mode) { LSRCH.value = ''; lookSearch(); if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
 $('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
