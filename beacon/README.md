@@ -1911,3 +1911,13 @@ bottom the way a session runs, in four labelled sections:
 - **What stays with the world:** anything see-through or glowing round him (lamp halo, ping rings, beam, tags), because it reaches outside his patch.
 - **`MUSE-8 sharpness` ships at 3 on a computer** (all the pixels the screen has; a phone stays at 1). With Auto sharpness on it is the first thing given up when frames drop, before the world is blurred. On a plain 1x screen he still gets his smoothed patch.
 - **Cost measured headless on this laptop at 4K size, on a busy machine, so loose:** about 4.5 ms for the full screen against 7 before; the cost is stretching the world onto the bigger screen, he himself is under half a millisecond.
+
+**0.166.0: the frame survey rebuilt (6 Dec).** One pass, no quick and full.
+- **Each view is held for a second.** It used to get five frames and keep the better of two, which measured a view before the game had settled into it and threw away every hitch. Now: .4 s to settle, .6 s watched, every frame timed. The view's cost is the middle frame; its worst frame and its hitches (a frame at least twice the usual and 6 ms over) are kept beside it.
+- **MUSE-8 stands in front of the camera** for the whole survey, 5 m ahead where a player has him. Only his model is moved; the game still thinks he is where he was, so nothing is collected or set off. Before this he was left at the start and was almost never in a measured view, so his own pass had never been measured.
+- **Two new rows in the cost table:** `MUSE-8 himself` (his body and his smoothed patch) and `MUSE-8's sharper screen` (stretching the world up to the screen's own pixels).
+- **Where a typical frame goes:** a new line splits it into the game working things out, handing the draws to the graphics card, and waiting for the card to paint them. Works on a phone too.
+- **A busy machine no longer spoils the run.** The same reference view is measured again every 16 views. If its cost has moved, the survey waits for the machine to settle (20 s at most) and measures those 16 views again; the report says how many. Only if it never settles does it carry the old warning.
+- **Weighing uses the quickest frame of each watch.** Anything else the machine is doing can only make a frame slower, so the quickest is the one that is purely the game. `weigh this spot` watches its one view three times.
+- **Size and time:** 64 places and 256 views on every machine (a computer used to do 121 places), about 4 minutes of looking and 3 of weighing. The progress line gives the minutes left.
+- **Old reports do not compare with new ones:** the old numbers were best-of-two and without MUSE-8.

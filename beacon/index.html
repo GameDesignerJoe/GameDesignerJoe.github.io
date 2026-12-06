@@ -518,7 +518,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.165.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.166.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1261,12 +1261,12 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0, skyTop: 0, skyTopCol: [.67, .45, .56], distTint: 0, distTintCol: [.60, .50, .74], builtViolet: 0, gateShadow: 0, foreBlades: 1, bladeTwo: 0, gradeS: 0, gradeSCol: [.42, .36, .62], gradeH: 0, gradeHCol: [1, .86, .62],   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
-  uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() },
+  uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() }, uDistTint: { value: V3() }, uDistAmt: { value: 0 }, uBuiltViolet: { value: LOOK.builtViolet }, uGate: { value: new THREE.Vector4(0, 0, 1, 0) }, uGateOn: { value: 0 }, uFore: { value: LOOK.foreBlades - 1 }, uBTwo: { value: LOOK.bladeTwo },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uMuseGrain: { value: LOOK.museGrain }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uBuiltShade: { value: LOOK.builtShade }, uBuiltSoft: { value: LOOK.builtSoft }, uStain: { value: LOOK.stain }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
@@ -1279,7 +1279,7 @@ const U = {
   uPing: { value: new THREE.Vector4(0, 0, 0, 0) }, uPingCone: { value: V3(0, 1, 2) }, uPingCol: { value: V3(.2, .55, 1) },   // origin x,z / radius / alpha  +  direction x,z / cos(half width)
 };
 const ATMOS = /* glsl */`
-  uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow;
+  uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uZenith,uDronePos,uDroneLight,uLookShadow,uDistTint; uniform float uDistAmt,uBuiltViolet,uGateOn,uFore,uBTwo; uniform vec4 uGate;
   uniform float uFogDen,uFogH,uTime,uShadow,uWet,uWindStr,uW,uSeg,uLookTwo,uLookSplit,uLookGold,uBand,uTreeShade,uGreenWarm,uHazeTop,uCrownRound,uCrownFlat,uRockWarm,uRockLevel,uHillShade,uMusePaint,uMuseGrain,uFlowerAmt,uFlowerWarm,uFarSil,uBuiltShade,uBuiltSoft,uStain;
   uniform vec2 uWindDir,uWindOff;
   uniform sampler2D uNoise,uHmap,uBio,uShade,uCast; uniform vec3 uCastCol,uCastDir; uniform vec4 uMuse; uniform float uCastAmt; uniform float uShadeK,uMist,uMistTop,uMote;
@@ -1335,7 +1335,8 @@ const ATMOS = /* glsl */`
     float kp=gKeep<0.?uBuiltShade:gKeep, ew=gKeep<0.?uBuiltSoft*.5:gKeep*.12;   // built things: the shaded side keeps some sun and the line between the two values has a little width, so a wall in shade is a colour and a round tower turns instead of snapping
     float ndl=mix(raw,mix(kp,1.,smoothstep(uLookSplit-ew-.0005,uLookSplit+ew+.0005,raw)),uLookTwo);                  // the Season rule: a surface is in light or in shadow, nothing between
     vec3 amb=mix(uAmbGnd,uAmbSky,N.y*.5+.5);
-    amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));                  // shadows cool toward violet instead of only darkening
+    amb*=mix(vec3(1.),uLookShadow,uLookTwo*(1.-ndl));
+    if(gKeep<0.) alb*=mix(vec3(1.),vec3(.80,.76,1.16),uBuiltViolet*uLookTwo*(1.-smoothstep(uLookSplit-ew-.0005,uLookSplit+ew+.0005,raw)));   // Built violet: the shaded side of a built thing is a violet, not a dimmer cream (the key art's gate pillars and wheel struts)                  // shadows cool toward violet instead of only darkening
     vec3 dv=wp-uDronePos; vec3 dl=uDroneLight/(1.+dot(dv,dv)*.016);
     return alb*(uSunCol*ndl*cloudShade(wp.xz)+amb+dl);
   }
@@ -1353,14 +1354,22 @@ const ATMOS = /* glsl */`
     f*=1.-smoothstep(110.,210.,wp.y)*.6*(1.-uHazeTop);                               // tall things ride above the fog band as silhouettes: distant peaks, mast tops
     float s=pow(max(dot(v/d,uSunDir),0.),6.);
     vec3 fcol=mix(uFogCol,uZenith,.35);                                // the fog itself leans rose-mauve, not brown: distance stays colourful
-    return mix(c,mix(fcol,uFogSun,s*.7),f);
+    float dt=uDistAmt*smoothstep(260.,1300.,d); fcol=mix(fcol,uDistTint,dt);         // Distance tint: the far distance goes to its own colour (the key art's blue-violet mountains and far woods) while the near haze stays the horizon's peach
+    return mix(c,mix(fcol,uFogSun,s*.7*(1.-dt*.6)),f);
   }
   vec2 hmapUV(vec2 xz){ return ((xz+uW*.5)/uW*uSeg+.5)/(uSeg+1.); }
+  // the gate's own shadow, exact: the texture's two-metre dots can only smudge it, and in the key art it is the strongest shape on the ground. Each piece is a box between two heights;
+  // a spot of ground is in its shadow if, walking back toward the sun, the line passes over the box's footprint while it is between those heights
+  float boxSh(vec2 q,vec2 hf,float h0,float h1){ vec2 u=vec2(dot(uCastDir.xy,uGate.zw),dot(uCastDir.xy,vec2(-uGate.w,uGate.z)))*uCastDir.z;   // metres of shadow per metre of height, in the gate's own axes
+    vec2 iu=1./(abs(u)+1e-4)*sign(u+1e-5), a=(q-hf)*iu, b=(q+hf)*iu; vec2 lo=min(a,b), hi=max(a,b);
+    float t0=max(max(lo.x,lo.y),h0), t1=min(min(hi.x,hi.y),h1); return smoothstep(-.12,.12,t1-t0); }
+  float gateSh(vec2 xz){ vec2 d=xz-uGate.xy; if(uGateOn<=0.||dot(d,d)>6400.) return 0.; vec2 q=vec2(dot(d,uGate.zw),dot(d,vec2(-uGate.w,uGate.z)));
+    return max(max(boxSh(q-vec2(-10.8,0.),vec2(.85,.85),0.,8.2),boxSh(q-vec2(10.8,0.),vec2(.85,.85),0.,8.2)),boxSh(q,vec2(12.2,.45),7.9,11.2))*uGateOn; }
   vec3 castShade(vec2 xz){
     // MUSE-8's own shadow is worked out exactly, here, from where he is and how high he is hovering: an oval slid away from the sun. The texture is far too coarse for something a metre across
     vec2 d=xz-(uMuse.xy+uCastDir.xy*uMuse.z*uCastDir.z); float st=min(3.,length(vec2(1.,uCastDir.z)));
     float a=dot(d,uCastDir.xy)/(uMuse.w*st), b=dot(d,vec2(-uCastDir.y,uCastDir.x))/uMuse.w, me=1.-smoothstep(.7,1.,a*a+b*b);
-    return mix(vec3(1.),uCastCol,max(texture2D(uCast,xz/uW+.5).r,me)*uCastAmt); }   // cast shadows: where a tree, a club or a mast stands between this ground and the sun, the sun's part of the light is taken away
+    return mix(vec3(1.),uCastCol,max(max(texture2D(uCast,xz/uW+.5).r,me),gateSh(xz))*uCastAmt); }   // cast shadows: where a tree, a club or a mast stands between this ground and the sun, the sun's part of the light is taken away
   float canopy(vec2 xz){ float s=texture2D(uShade,hmapUV(xz)).r; return 1.-s*uShadeK*(.78+.22*smoothstep(.3,.7,texture2D(uNoise,xz*.09).r)); }   // dim under trees, with moving chinks of light
   float gust(vec2 xz){ return texture2D(uNoise,(xz-uWindOff*8.)*.006).g; }
 `;
@@ -1857,7 +1866,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
     for (const r of ROCKS) blob(r.x, r.z, .5 * r.sy, Math.max(1.7, 1.05 * r.sx), 210);                                   /* rocks: a soft smudge, about as fine as the texture can draw */
     for (const h of HOUSES) for (const hh of [1.5, 3.5]) blob(h.x, h.z, hh, 4.6);
     for (const lm of LANDMARKS) { const r = Math.min(16, (lm.clear || 30) * .28); for (const hh of [3, 8, 13]) blob(lm.x, lm.z, hh, r); }
-    for (const m of MINORS) if (m.type === 'gate') { const c = Math.cos(m.rot || 0), sn = Math.sin(m.rot || 0), gw = 5.4 * CONFIG.humanScale; for (const sx of [-1, 1]) stem(m.x + sx * gw * c, m.z - sx * gw * sn, 11, 1.2); for (let t = -1; t <= 1; t += .2) blob(m.x + t * gw * c, m.z - t * gw * sn, 11, 1.5); }
+    for (const m of MINORS) if (m.type === 'gate' && !(LOOK.gateShadow > 0)) { const c = Math.cos(m.rot || 0), sn = Math.sin(m.rot || 0), gw = 5.4 * CONFIG.humanScale; for (const sx of [-1, 1]) stem(m.x + sx * gw * c, m.z - sx * gw * sn, 11, 1.2); for (let t = -1; t <= 1; t += .2) blob(m.x + t * gw * c, m.z - t * gw * sn, 11, 1.5); }
     CAST.tex.needsUpdate = true; };
   // ---- atmosphere, part one: shade under the trees. Every tree leaves a soft dark blot on the ground texture; in a wood they run together, so the floor of a forest is dim.
   //      (drawn by tsShade, from inside tsBuild above, and drawn again whenever the editor changes the trees) ----
@@ -1921,7 +1930,13 @@ function grassLayer(count, flower, far) {
         #endif
         if(s<.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float y=position.y, ang=aRnd.x*6.2832; vec2 dir=vec2(cos(ang),sin(ang));
-        float ht=uBH*(.55+.95*aRnd.y)*mix(mix(.45,.1,uBlend),1.,min(s,edgeH))*mix(.55,1.,grow);   // height follows the Blend taper; the blade count never does. High uBlend lets new blades rise from almost nothing, so the edge never pops
+        float fore=0.;
+        #ifndef FAR
+        #ifndef FLOWER
+        fore=step(.955,fract(aRnd.y*5.37+aRnd.x*2.11))*smoothstep(1.8,3.2,camd)*(1.-smoothstep(5.5,9.,camd))*uFore; { vec2 cm=uMuse.xy-cameraPosition.xz; float cl=max(length(cm),.01); fore*=smoothstep(1.1,2.6,abs(dot(xz-cameraPosition.xz,vec2(-cm.y,cm.x)/cl))); }   /* and none in the lane between the camera and MUSE-8: he is never behind a blade */   // Foreground blades: about one blade in twenty, a few metres in front of the camera, stands this much taller and wider: the key art's big blades along the bottom of the frame. None right under the lens, where one blade would cover the screen
+        #endif
+        #endif
+        float ht=uBH*(.55+.95*aRnd.y)*mix(mix(.45,.1,uBlend),1.,min(s,edgeH))*mix(.55,1.,grow)*(1.+fore);   // height follows the Blend taper; the blade count never does. High uBlend lets new blades rise from almost nothing, so the edge never pops
         if(s<jit*.9+.05){ gl_Position=vec4(0.,0.,3.,1.); return; }
         float g=gust(xz);
         float bend=(g-.32)*1.5*uWindStr+sin(uTime*2.6+aOff.z*40.)*.07*(.5+uWindStr);
@@ -1931,7 +1946,7 @@ function grassLayer(count, flower, far) {
         ht=(.55+.5*aRnd.y)*s+.25;
         wp.xz+=dir*position.x*.055;
         #else
-        wp.xz+=dir*position.x*uBW*(.7+.6*aRnd.z)*mix(.75,1.,grow);
+        wp.xz+=dir*position.x*uBW*(.7+.6*aRnd.z)*mix(.75,1.,grow)*(1.+fore*.5);
         #endif
         wp.y+=y*ht*(1.-abs(bend)*.25*y);
         wp.xz+=(uWindDir*bend+dir*.12)*y*y*ht*.85;
@@ -1955,6 +1970,9 @@ function grassLayer(count, flower, far) {
           vec3 fc=k<.4?vec3(1.,.42,.08):k<.65?vec3(.92,.12,.08):k<.82?vec3(1.,.83,.2):k<.93?vec3(.95,.93,.88):vec3(.55,.35,.9);
           fc=mix(fc,k<.62?vec3(1.,.46,.12):vec3(1.,.72,.22),uFlowerWarm);   // Flower palette: the key art's flecks are all orange and gold
           c=lit(fc,vec3(0.,1.,0.),wp,1.)*mix(1.15,.55,smoothstep(.3,1.5,length(uDroneLight))); }   // don't let his lamp turn night flowers into confetti
+        #endif
+        #ifndef FLOWER
+        { float bt=fract(aRnd.z*9.13+aRnd.y*4.71); c*=mix(vec3(1.),bt<.3?vec3(1.30,1.26,.92):bt>.78?vec3(.70,.88,.86):vec3(1.),uBTwo*(1.-smoothstep(20.,70.,camd))); }   // Blade two-tone: near blades are each either caught by the sun (gold) or in shade (green), measured off the key art's foreground
         #endif
         c*=mix(1.-uNearDark*.4,1.,smoothstep(6.,55.,camd));                                               // blades join the ground's darker near ring
         c=mix(c,lit(vec3(.38,.41,.14)*1.35,vec3(0.,1.,0.),wp,.55),uFarFlat*smoothstep(70.,480.,camd));    // and distant blades melt into the same flat field
@@ -3272,7 +3290,8 @@ function updateSky(dt) {
     sunC.multiplyScalar(L.worldLight); ambS.multiplyScalar(L.worldLight); ambG.multiplyScalar(L.worldLight);   // World light: how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left exactly as they are
     if (L.skySoft) for (const c of [zen, hor]) { const l = (c.x + c.y + c.z) / 3; c.lerp(grey.set(l, l, l), L.skySoft * .6); }   // Sky softness: takes the candy out of the sky and haze only
     sunC.x *= 1 + .30 * L.sunWarm; sunC.z *= 1 - .40 * L.sunWarm;                            // sunlight toward orange (+) or cool (-)
-    zen.x *= 1 + .55 * L.skyPink; zen.y *= 1 - .15 * L.skyPink; zen.z *= 1 - .18 * L.skyPink;   // the sky's top, from violet toward pink-mauve
+    zen.x *= 1 + .55 * L.skyPink; zen.y *= 1 - .15 * L.skyPink; zen.z *= 1 - .18 * L.skyPink;
+    if (L.skyTop > 0) zen.lerp(grey.set(...L.skyTopCol), L.skyTop * smooth(-.08, .12, el));   // Sky top: the top of the sky goes to its own colour (the key art's dusty mauve), which Sky pink and Sky softness could not reach between them. By day only, until each time of day has its own   // the sky's top, from violet toward pink-mauve
     const hs = L.horShift; hor.x *= 1 + .20 * Math.max(hs, 0); hor.y *= 1 + .20 * Math.min(hs, 0); hor.z *= 1 - .30 * Math.max(hs, 0) - .35 * Math.min(hs, 0);   // horizon (and so fog + distance) toward orange (+) or pink (-)
     ambS.x *= 1 + .22 * L.ambWarm; ambS.z *= 1 - .25 * L.ambWarm; ambG.x *= 1 + .22 * L.ambWarm; ambG.z *= 1 - .25 * L.ambWarm; }   // the light shadows receive, warm or cool
   const night = smooth(.02, -.2, el), day = smooth(-.08, .12, el);
@@ -3288,6 +3307,8 @@ function updateSky(dt) {
   U.uCastAmt.value = LOOK.cast * smooth(.02, .12, el) * (1 - oc * .9); U.uCastCol.value.set(.74, .79, 1.45);   /* measured off the key art: its cast shadow on the field is the field's own colour x (.76, .80, 1.57), lighter and far more violet than taking the sun away would give. In a wood the shadows run together and the floor stays a colour, not a hole */
   U.uAmbSky.value.copy(ambS).multiplyScalar(1 + oc * .18); U.uAmbGnd.value.copy(ambG).multiplyScalar(1 + oc * .1);
   U.uZenith.value.copy(zen); U.uFogCol.value.copy(hor);
+  { const hl = (hor.x + hor.y + hor.z) / 3; U.uDistTint.value.set(...LOOK.distTintCol).multiplyScalar(Math.min(1.25, hl / .72)); U.uDistAmt.value = LOOK.distTint; }   // the distance tint keeps step with how bright the horizon is, so it darkens with the evening
+  { const gm = MINORS.find(m => m.type === 'gate'); if (gm) U.uGate.value.set(gm.x, gm.z, Math.cos(gm.rot || 0), -Math.sin(gm.rot || 0)); U.uGateOn.value = gm ? LOOK.gateShadow : 0; }
   U.uFogSun.value.copy(hor).lerp(tmp.a.copy(sunC).multiplyScalar(1.05), el > -.03 ? .55 * (1 - oc) : 0);
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
@@ -3530,6 +3551,14 @@ const LOOK_TIPS = {
   'Flower amount': 'How many meadow flowers there are.',
   'Flower palette': 'Pulls the flower colours toward orange and gold.',
   'Soften': 'Blurs every edge a touch across the whole screen. Any Finish slider above 0 adds a full-screen step that costs frame rate.',
+  'Sky top': 'The top of the sky goes to its own colour, the dusty mauve of the key art (skyTopCol in tuning.js). Sky pink and Sky softness could not get there between them. By day only for now.',
+  'Distance tint': 'Far things (mountains, far woods, the far field) fade to their own blue-violet (distTintCol in tuning.js) and not to the peach of the horizon, so mountains stand out against the sky as they do in the key art. Starts about 260 m out, full by 1300 m.',
+  'Built violet': 'The shaded side of a built thing (the pillars of the gate, the struts of the wheel, a wall) turns violet as well as dimmer.',
+  'Gate shadow': 'On (1): the gate throws an exact, hard-edged shadow of its two pillars and its sign. Off (0): the old soft smudge.',
+  'Foreground blades': 'About one grass blade in twenty, a few metres in front of the camera, stands this many times taller (and wider): the big blades along the bottom of the key art. 1 is off.',
+  'Blade two-tone': 'Near blades are each either caught by the sun (gold) or in shade (green) and not all one tone. Fades out by 70 m so the far field stays flat.',
+  'Shadow grade': 'The darks of the finished picture lean toward one colour (gradeSCol in tuning.js, a violet), brightness kept. Adds the full-screen step. The lever for a whole-picture night or dusk mood.',
+  'Highlight grade': 'The lights of the finished picture lean toward one colour (gradeHCol in tuning.js, a warm cream), brightness kept. Adds the full-screen step.',
   'Lift darks': 'No pure black: the darkest tones are raised. Adds the full-screen step.',
   'Cap whites': 'No pure white: the brightest tones are held down. Adds the full-screen step.',
   'Speed': 'His speed at an easy push, in metres a second.',
@@ -3589,6 +3618,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Cast shadows', 0, 1, .02, () => LOOK.cast, v => { LOOK.cast = v; }],
   ['Rock warmth', 0, 1.5, .02, () => LOOK.rockWarm, v => { LOOK.rockWarm = v; U.uRockWarm.value = v; }],
   ['Built shade', 0, 1, .02, () => LOOK.builtShade, v => { LOOK.builtShade = v; U.uBuiltShade.value = v; }],
+  ['Built violet', 0, 1, .02, () => LOOK.builtViolet, v => { LOOK.builtViolet = v; U.uBuiltViolet.value = v; }],
+  ['Gate shadow', 0, 1, 1, () => LOOK.gateShadow, v => { LOOK.gateShadow = v; CAST.dir = null; }],
   ['Built edge', 0, 1, .02, () => LOOK.builtSoft, v => { LOOK.builtSoft = v; U.uBuiltSoft.value = v; }],
   ['Weathering', 0, 1, .02, () => LOOK.stain, v => { LOOK.stain = v; U.uStain.value = v; }],
   ['MUSE-8 painted', 0, 1, .02, () => LOOK.musePaint, v => { LOOK.musePaint = v; U.uMusePaint.value = v; }],
@@ -3607,6 +3638,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Green warmth', 0, 1.5, .02, () => LOOK.greenWarm, v => { LOOK.greenWarm = v; U.uGreenWarm.value = v; }],
   ['Sky softness', 0, 1, .02, () => LOOK.skySoft, v => { LOOK.skySoft = v; }],
   ['SKY & AIR'],
+  ['Sky top', 0, 1, .02, () => LOOK.skyTop, v => { LOOK.skyTop = v; }],
+  ['Distance tint', 0, 1, .02, () => LOOK.distTint, v => { LOOK.distTint = v; }],
   ['Peach height', .5, .95, .01, () => LOOK.peach, v => { LOOK.peach = v; skyU.uPeachHi.value = v; }],
   ['Cloud peach', 0, 1, .01, () => LOOK.cloudPeach, v => { LOOK.cloudPeach = v; }],
   ['Cloud shade', 0, 1, .02, () => LOOK.cloudShade, v => { LOOK.cloudShade = v; for (const bc of BCLOUDS) { bc.sp.material.map.dispose(); bc.sp.material.map = cloudTex(bc.seed); } }],
@@ -3623,6 +3656,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Blade blend', 0, 1, .02, () => LOOK.bladeBlend, v => { LOOK.bladeBlend = v; grassU.uBlend.value = v; }],
   ['Blade contrast', 0, 1, .02, () => LOOK.bladeCon, v => { LOOK.bladeCon = v; grassU.uBCon.value = v; }],
   ['Grass match', 0, 1, .02, () => LOOK.grassMatch, v => { LOOK.grassMatch = v; grassU.uMatch.value = v; }],
+  ['Foreground blades', 1, 5, .05, () => LOOK.foreBlades, v => { LOOK.foreBlades = v; U.uFore.value = v - 1; }],
+  ['Blade two-tone', 0, 1, .02, () => LOOK.bladeTwo, v => { LOOK.bladeTwo = v; U.uBTwo.value = v; }],
   ['Ground detail', .1, 1.3, .02, () => LOOK.gDetail, v => { LOOK.gDetail = v; U.uGDetail.value = v; }],
   ['Near dark', -1, 1, .02, () => LOOK.nearDark, v => { LOOK.nearDark = v; U.uNearDark.value = v; }],
   ['Far flat', 0, 1, .02, () => LOOK.farFlat, v => { LOOK.farFlat = v; U.uFarFlat.value = v; }],
@@ -3632,6 +3667,8 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Soften', 0, 1, .02, () => LOOK.soften, v => { LOOK.soften = v; }],
   ['Lift darks', 0, .3, .005, () => LOOK.lift, v => { LOOK.lift = v; }],
   ['Cap whites', 0, .3, .005, () => LOOK.cap, v => { LOOK.cap = v; }],
+  ['Shadow grade', 0, 1, .02, () => LOOK.gradeS, v => { LOOK.gradeS = v; }],
+  ['Highlight grade', 0, 1, .02, () => LOOK.gradeH, v => { LOOK.gradeH = v; }],
   ['SPEED', 'move'],
   ['Speed', 4, 25, .1, () => CONFIG.speed, v => { CONFIG.speed = v; }],
   ['Run boost', 1, 2.5, .02, () => CONFIG.run, v => { CONFIG.run = v; }],
@@ -3688,7 +3725,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
 ];
 let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture) and 'move' (how MUSE-8 handles). Each shows only its own sections and writes its own read-out
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} }`;
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} }`;
   if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
   if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
@@ -3748,10 +3785,11 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
    What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
    and it sits on paper. When any of the three Finish sliders is above zero the picture is drawn to a texture first and this one extra full-screen step puts those in.
    With all three at zero (how the game ships) the step is skipped entirely and the game draws straight to the screen as before. */
-const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, tZ: { value: null }, tH: { value: null }, uOff: { value: new THREE.Vector2() }, uScl: { value: new THREE.Vector2(1, 1) }, uC: { value: new THREE.Vector2() }, uS: { value: new THREE.Vector2(1, 1) }, uUv: { value: new THREE.Vector2(1, 1) }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
+const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, tZ: { value: null }, tH: { value: null }, uOff: { value: new THREE.Vector2() }, uScl: { value: new THREE.Vector2(1, 1) }, uC: { value: new THREE.Vector2() }, uS: { value: new THREE.Vector2(1, 1) }, uUv: { value: new THREE.Vector2(1, 1) }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 }, uGSA: { value: 0 }, uGHA: { value: 0 }, uGS: { value: new THREE.Vector3(1, 1, 1) }, uGH: { value: new THREE.Vector3(1, 1, 1) } }, v: new THREE.Vector2() };
 FIN.mat = new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp,uGSA,uGHA; uniform vec3 uGS,uGH; varying vec2 vUv;
+    vec3 gradeC(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); c=mix(c,c*uGS/max(dot(uGS,vec3(.299,.587,.114)),.01),uGSA*(1.-smoothstep(.0,.55,l))); return mix(c,c*uGH/max(dot(uGH,vec3(.299,.587,.114)),.01),uGHA*smoothstep(.45,1.,l)); }   // the grade: darks lean to one colour and lights to another, brightness kept (Finish > Shadow grade, Highlight grade)
     void main(){ vec3 c=texture2D(tD,vUv).rgb;
       if(uSharp>0.){   // sharpen (performance tuner): the picture was drawn smaller than the screen and stretched; this puts the crispness of its edges back. Contrast-adaptive (the idea behind AMD's RCAS): strong where an edge is soft, backing off where it is already hard, so flat colour stays flat and nothing rings
         vec3 n=texture2D(tD,vUv+vec2(0.,uPx.y)).rgb, s=texture2D(tD,vUv-vec2(0.,uPx.y)).rgb, e=texture2D(tD,vUv+vec2(uPx.x,0.)).rgb, w=texture2D(tD,vUv-vec2(uPx.x,0.)).rgb;
@@ -3760,14 +3798,14 @@ FIN.mat = new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWri
         c=clamp((lobe*(n+s+e+w)+c)/(4.*lobe+1.),0.,1.); }
       if(uSoft>0.){ vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
       c=mix(c,b,uSoft*.75); }                                  // soften: every edge gives a little to its neighbours
-      c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
+      c=gradeC(c); c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
       gl_FragColor=vec4(c,1.); }` });
 FIN.matZ = new THREE.ShaderMaterial({ uniforms: FIN.u, colorWrite: false, depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth,   // his buffer is first told how far away the world is at each of its pixels, so he still goes behind grass and walls
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
   fragmentShader: 'uniform sampler2D tZ; uniform vec2 uOff,uScl; varying vec2 vUv; void main(){ gl_FragColor=vec4(0.); gl_FragDepth=texture2D(tZ,uOff+vUv*uScl).r; }' });
 FIN.matC = new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false, transparent: true, premultipliedAlpha: true,   // then his finished picture is laid over the world, in the one rectangle he occupies
   vertexShader: 'uniform vec2 uC,uS,uUv; varying vec2 vUv; void main(){ vUv=uv*uUv; gl_Position=vec4(position.xy*uS+uC,0.,1.); }',
-  fragmentShader: 'uniform sampler2D tH; varying vec2 vUv; void main(){ gl_FragColor=texture2D(tH,vUv); }' });
+  fragmentShader: 'uniform sampler2D tH; uniform float uLift,uCap,uGSA,uGHA; uniform vec3 uGS,uGH; varying vec2 vUv; vec3 gradeC(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); c=mix(c,c*uGS/max(dot(uGS,vec3(.299,.587,.114)),.01),uGSA*(1.-smoothstep(.0,.55,l))); return mix(c,c*uGH/max(dot(uGH,vec3(.299,.587,.114)),.01),uGHA*smoothstep(.45,1.,l)); } void main(){ vec4 t=texture2D(tH,vUv); vec3 c=t.a>0.?t.rgb/t.a:vec3(0.); c=gradeC(c); c=c*(1.-uLift-uCap)+uLift; gl_FragColor=vec4(c*t.a,t.a); }' });   // his patch gets the same Finish as the world under it (it used to skip it, so with Lift darks on he was the one thing with true blacks)
 FIN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.mat); FIN.quad.frustumCulled = false; FIN.scene.add(FIN.quad);
 const HERO = { rt: null, list: [], r: .6, t: -1e9, c: new THREE.Vector3(), col: new THREE.Color(), x: 0, y: 0, w: 0, h: 0, zq: new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.matZ) };
 HERO.zq.frustumCulled = false; HERO.zq.renderOrder = -1e9; HERO.zq.layers.set(5);
@@ -3790,7 +3828,7 @@ function heroRect(cw, ch, now) {
 /* The picture reaches the screen one of two ways. DIRECT (how the game ships): straight onto the canvas, which smooths edges itself and is shrunk to lose sharpness.
    BUFFERED: the canvas stays at full size and the world is drawn into a buffer of its own at Sharpness x that size, with as much edge smoothing as the tuner asks for,
    then one full-screen step stretches it up, sharpens it, and does the Finish sliders. Buffered is used whenever something only it can do is asked for. */
-const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0;
+const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0 || LOOK.gradeS > 0 || LOOK.gradeH > 0;
 /* MUSE-8'S OWN PASS (the 'MUSE-8 sharpness' slider; rebuilt 6 Dec). He is the one thing always in the middle of the screen, and he is a couple of dozen draws of smooth hard shapes:
    cheap to draw, and the first place soft edges show. With the slider over 1 the screen itself is made that many times sharper than the world's buffer (never past what the screen has)
    and the world is stretched up onto it as usual. He is then drawn alone into a small buffer of his own, only as big as the patch of screen he covers, at the screen's own sharpness
@@ -3799,7 +3837,7 @@ const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LO
    Known trade: see-through things that pass in front of him (motes, rain, spray) are drawn before he is, so he covers them; where grass crosses him the edge is as coarse as the world's pixels. */
 function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
   grassCells();
-  const res = QUAL.res || 1, wp = worldPR(), want = PERF.hero > 1, shed = OPT.auto && QUAL.lvl > 0 && !SHOWN.res, cp = Math.min(devicePixelRatio, wp * (shed ? 1 : PERF.hero)), big = want && cp > wp * 1.02;   /* shed: the first thing Auto sharpness gives up is the sharper screen, before it blurs the world. He keeps his smoothed patch either way */   // big: the screen is sharper than the world. Decided by the settings alone, never by whether he is in view, so the screen is not rebuilt as he comes and goes. On a plain 1x screen there is nothing sharper to give him, but he still gets his own smoothed patch (want)
+  const res = QUAL.res || 1, wp = worldPR(), want = PERF.hero > 1, shed = SV.flat || OPT.auto && QUAL.lvl > 0 && !SHOWN.res, cp = Math.min(devicePixelRatio, wp * (shed ? 1 : PERF.hero)), big = want && cp > wp * 1.02;   /* shed: the first thing Auto sharpness gives up is the sharper screen, before it blurs the world. He keeps his smoothed patch either way */   // big: the screen is sharper than the world. Decided by the settings alone, never by whether he is in view, so the screen is not rebuilt as he comes and goes. On a plain 1x screen there is nothing sharper to give him, but he still gets his own smoothed patch (want)
   const buf = want || perfBuffered(), pr = big ? cp : wp * (buf ? 1 : res), k = big ? wp * res / cp : res;   // k: the world's buffer against the screen's own size
   if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
   const sz = renderer.getDrawingBufferSize(FIN.v), hero = want && drone.visible && heroRect(sz.x, sz.y, performance.now());
@@ -3808,7 +3846,7 @@ function drawScene() { renderer.info.reset();   // counters cover one whole pipe
   const w = Math.max(1, Math.round(sz.x * k)), h = Math.max(1, Math.round(sz.y * k)), ns = want ? 0 : Math.round(PERF.msaa);   // his pass needs the world's distances as a picture it can read, and a smoothed buffer cannot give one
   if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns || !!FIN.rt.depthTexture !== want) { if (FIN.rt) { if (FIN.rt.depthTexture) FIN.rt.depthTexture.dispose(); FIN.rt.dispose(); }
     FIN.rt = new THREE.WebGLRenderTarget(w, h, want ? { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) } : { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
-  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
+  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uGSA.value = LOOK.gradeS; FIN.u.uGHA.value = LOOK.gradeH; FIN.u.uGS.value.set(...LOOK.gradeSCol); FIN.u.uGH.value.set(...LOOK.gradeHCol); FIN.u.uSharp.value = PERF.sharpen;
   if (hero) for (const m of HERO.list) m.layers.disable(0);   // his solid pieces sit out the world's pass
   FIN.quad.material = FIN.mat; renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam);
   if (!hero) return;
@@ -3823,7 +3861,7 @@ function drawScene() { renderer.info.reset();   // counters cover one whole pipe
   renderer.setClearColor(H.col, oa); renderer.setRenderTarget(null); renderer.autoClear = false;
   FIN.u.tH.value = H.rt.texture; FIN.u.uUv.value.set(H.w / H.rt.width, H.h / H.rt.height); FIN.u.uS.value.set(H.w / sz.x, H.h / sz.y); FIN.u.uC.value.set(-1 + (2 * H.x + H.w) / sz.x, 1 - (2 * H.y + H.h) / sz.y);
   FIN.quad.material = FIN.matC; renderer.render(FIN.scene, FIN.cam); renderer.autoClear = true; }
-const LOOK_ONE = ['Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
+const LOOK_ONE = ['Foreground blades', 'Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
 $('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });
@@ -5420,6 +5458,7 @@ function frame(now) {
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
   mgLabel();
+  if (SV.on && SV.muse) drone.position.copy(SV.muse);   // the survey stands him in front of its camera, where a player always has him. Only his model moves: the game still thinks he is where he was, so nothing is collected or set off
   propCull(now); PH.d0 = performance.now(); perfQ0(); drawScene(); perfQ1(); if (fbWant) fbTake(); perfHud(now);
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
   else if (SV.on) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px); SV.ms = performance.now() - svT;
@@ -5427,9 +5466,10 @@ function frame(now) {
     // then the TRUE drawing cost: once the game runs at 60, the browser makes every frame wait for the screen, so SV.ms reads
     // ~16 ms whatever the view really costs. So run the game's OWN full pipeline twice more - drawScene, finishing pass and all,
     // exactly what the player pays - and time that. The screen's cap hides headroom; this measures it
-    const dT = performance.now(); drawScene(); drawScene();
+    const dT = performance.now(); drawScene(); drawScene(); const dS = performance.now();
     g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, SV.px);   // one pixel off the main buffer: makes the graphics card finish EVERYTHING queued, the two test draws included, before the clock stops
-    SV.draw = (performance.now() - dT) / 2; SV.tick++; }
+    SV.draw = (performance.now() - dT) / 2; SV.sub = (dS - dT) / 2; SV.logic = PH.d0 - PH.f0;   // sub: how long the game's code took to hand the draws over. The rest of draw is waiting for the card to paint them. logic: everything the game did this frame before drawing
+    SV.tick++; if (SV.bag) SV.bag.push([SV.draw, SV.sub, SV.logic]); }
 }
 requestAnimationFrame(frame);
 
@@ -5495,7 +5535,7 @@ if (S.started) refreshPin();
    Then it takes the slowest views and a spread of others, and re-times them with one thing switched off at a time (grass, trees,
    ground, water, buildings...) and once at half the pixels. What a view gains with a thing off is what that thing costs.
    The result is a map from above, coloured by cost, with the worst places named (tap one to go and stand there), and a table. */
-function svClass(o) { if (o.userData.sys) return o.userData.sys; if (o === sky) return 'sky'; if (Object.values(LAYERS).includes(o)) return 'grass'; if (o.userData.kind || svLows.has(o)) return 'trees and rocks'; if (svGround.has(o)) return 'ground';
+function svClass(o) { if (o === drone) return 'muse'; if (o.userData.sys) return o.userData.sys; if (o === sky) return 'sky'; if (Object.values(LAYERS).includes(o)) return 'grass'; if (o.userData.kind || svLows.has(o)) return 'trees and rocks'; if (svGround.has(o)) return 'ground';
   if (o.isPoints) return 'points (signals, rain, motes)'; if (o.isSprite) return 'glows and name tags'; return 'buildings and props'; }
 let svLows = new Set(), svGround = new Set();
 async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) return; pause(false); $('sv').style.display = 'flex'; $('svbody').innerHTML = ''; const say = t => { $('svhead').textContent = t; };
@@ -5508,24 +5548,46 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
   const run = { ...SHOWN };        // the pinned state the tests return to between weighings
   try { document.exitPointerLock?.(); } catch (e) {}   // give the mouse back: the survey runs by itself, so you can alt-tab and use the computer. Just keep some of the window visible, or the browser stops drawing and the survey stands still until you come back
   const wait = n => new Promise(res => { const t = SV.tick + n, f = () => (SV.tick >= t || SV.stop ? res() : requestAnimationFrame(f)); f(); });
-  let lookN = 0, canary = null, busy = 1, inCanary = false;   // the same reference view, re-measured through the run: if its cost moves, the MACHINE moved, not the game, and the report says so
-  const look = async (p, yaw, settle = 3) => { S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; await wait(settle); const a = SV.ms, ad = SV.draw; await wait(1); const r = { ms: Math.min(a, SV.ms), draw: Math.min(ad, SV.draw), tri: SV.tri, calls: SV.calls };
-    if (!inCanary) { if (!canary) canary = { x: p.x, z: p.z, yaw, d: r.draw };
-      else if (++lookN % 34 === 0) { inCanary = true; const c = await look({ x: canary.x, z: canary.z }, canary.yaw, 2); busy = Math.max(busy, c.draw / canary.d, canary.d / c.draw); inCanary = false; } }
-    return r; };
+  /* THE PASS (rebuilt 6 Dec). It used to give each view five frames and keep the better of two, which measured the view before the game had finished settling into it
+     (far things are re-checked, trees swap detail) and threw away every hitch. Now each view is held: .4 s to settle, then .6 s watched, every frame of it timed.
+     The view's cost is the MIDDLE frame of those; its worst frame and its hitches (a frame at least twice the usual and 6 ms over) are kept beside it.
+     MUSE-8 stands 5 m in front of the camera the whole time, as he does for a player, so his own pass is in every number. */
+  const waitMs = ms => new Promise(res => { const t = performance.now() + ms, f = () => (SV.stop || (performance.now() >= t && !document.hidden) ? res() : requestAnimationFrame(f)); f(); });
+  const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+  SV.muse = new THREE.Vector3();
+  const look = async (p, yaw, settle = 400, watch = 600) => { const mx = p.x - Math.sin(yaw) * 5, mz = p.z - Math.cos(yaw) * 5;
+    S.fly.pos.set(p.x, Math.max(groundAt(p.x, p.z), 0) + CONFIG.hover + 2.5, p.z); S.yaw = yaw; S.pitch = -.06; SV.muse.set(mx, Math.max(groundAt(mx, mz), 0) + CONFIG.hover + .6, mz); PCULL.t = -1e9;
+    await waitMs(settle); await wait(2); SV.bag = []; await waitMs(watch); await wait(1); const b = SV.bag; SV.bag = null; if (!b.length) b.push([SV.draw, SV.sub, SV.logic]);
+    const d = med(b.map(q => q[0])); return { ms: SV.ms, draw: d, lo: Math.min(...b.map(q => q[0])), worst: Math.max(...b.map(q => q[0])), hit: b.filter(q => q[0] > d * 2 && q[0] - d > 6).length, sub: med(b.map(q => q[1])), logic: med(b.map(q => q[2])), n: b.length, tri: SV.tri, calls: SV.calls }; };
+  /* the same reference view, measured again every 16 views: if ITS cost has moved, the machine moved, not the game. The survey then waits for the machine to settle (20 s at most)
+     and measures those 16 views again, so a busy minute no longer spoils the report. Only if it never settles does the report carry the warning. */
+  let canary = null, busy = 1, redo = 0;
+  const canaryNow = async () => { const c = await look({ x: canary.x, z: canary.z }, canary.yaw, 300, 400); if (canary.d / c.draw > 1.45) { busy = Math.max(busy, canary.d / c.draw); canary.d = c.draw; return 1; }   // the machine got FASTER: it was busy when the reference was taken. Take the new one as the truth and say so in the report
+    return c.draw / canary.d; };
+  const steady = async batch => { let q = await canaryNow(); if (q <= 1.45 || SV.stop) return;
+    say('the machine got busy: waiting for it to settle\u2026'); for (let i = 0; i < 20 && q > 1.45 && !SV.stop; i++) { await waitMs(1000); q = await canaryNow(); }
+    if (q > 1.45) { busy = Math.max(busy, q); return; }
+    say('measuring the last views again\u2026'); for (const r of batch) { if (SV.stop) break; Object.assign(r, await look(r.p, r.yaw)); redo++; } };
   // 'weigh this spot' (runSurvey('here')): one place, one view - where the player stands, facing the way they face.
   // Made for the cliff spots the full survey finds: tap the dot to fly there, then weigh just that view to see WHAT is dear in it
   const here = size === 'here' ? { x: S.fly.pos.x, z: S.fly.pos.z, yaw: keep.yaw } : null;
-  const n = +size > 1 ? +size : TOUCH ? 8 : 11, pts = []; if (!here) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = PLAN.w(70 + i / (n - 1) * 1460, 130 + j / (n - 1) * 1420); if (Math.abs(p.x) < W / 2 - 60 && Math.abs(p.z) < W / 2 - 60 && sample(H, p.x, p.z) > .5) pts.push(p); }
+  const n = +size > 1 ? +size : 8, pts = [], T0 = performance.now();   /* 8 x 8 on every machine now: each view is held a second, so 64 places is about five minutes */ if (!here) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = PLAN.w(70 + i / (n - 1) * 1460, 130 + j / (n - 1) * 1420); if (Math.abs(p.x) < W / 2 - 60 && Math.abs(p.z) < W / 2 - 60 && sample(H, p.x, p.z) > .5) pts.push(p); }
   const views = []; let k = 0;
-  if (here) { say('weighing this spot\u2026 tap to stop'); const p = { x: here.x, z: here.z }; p.v = []; const r = await look(p, here.yaw, 4); r.p = p; r.yaw = here.yaw; p.v.push(r); views.push(r); Object.assign(p, { ms: r.ms, draw: r.draw, tri: r.tri, calls: r.calls }); pts.push(p); }
-  else for (const p of pts) { p.v = []; for (let d = 0; d < 4 && !SV.stop; d++) { const r = await look(p, d * Math.PI / 2); r.p = p; r.yaw = d * Math.PI / 2; p.v.push(r); views.push(r); } p.ms = Math.max(...p.v.map(v => v.ms)); p.draw = Math.max(...p.v.map(v => v.draw)); p.tri = Math.max(...p.v.map(v => v.tri)); p.calls = Math.max(...p.v.map(v => v.calls)); say(`looking around: ${++k} of ${pts.length} places · tap to stop`); if (SV.stop) break; }
+  if (here) { say('weighing this spot\u2026 tap to stop'); const p = { x: here.x, z: here.z }; p.v = []; const r = await look(p, here.yaw, 600, 1000); r.p = p; r.yaw = here.yaw; p.v.push(r); views.push(r); Object.assign(p, { ms: r.ms, draw: r.draw, tri: r.tri, calls: r.calls }); pts.push(p); }
+  else { let batch = []; say('looking around: starting… about 7 min · tap to stop');
+    for (const p of pts) { p.v = []; for (let d = 0; d < 4 && !SV.stop; d++) { const r = await look(p, d * Math.PI / 2); r.p = p; r.yaw = d * Math.PI / 2; p.v.push(r); views.push(r); batch.push(r);
+        if (!canary) canary = { x: p.x, z: p.z, yaw: r.yaw, d: r.draw }; else if (batch.length >= 16) { await steady(batch); batch = []; } }
+      k++; say(`looking around: ${k} of ${pts.length} places \u00b7 about ${Math.max(1, Math.round((performance.now() - T0) / k * (pts.length - k) / 60000 + 2.5))} min left \u00b7 tap to stop`); if (SV.stop) break; }
+    if (batch.length > 3 && !SV.stop) await steady(batch);
+    for (const p of pts) if (p.v && p.v.length) { p.ms = Math.max(...p.v.map(v => v.ms)); p.draw = Math.max(...p.v.map(v => v.draw)); p.worst = Math.max(...p.v.map(v => v.worst)); p.tri = Math.max(...p.v.map(v => v.tri)); p.calls = Math.max(...p.v.map(v => v.calls)); } }
   // what each thing costs: the slowest views and a spread of the rest, timed again with one thing off
-  const sorted = views.slice().sort((a, b) => b.draw - a.draw), set = sorted.slice(0, 8).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 10)) === 3)).slice(0, 18), groups = {};
+  const sorted = views.slice().sort((a, b) => b.draw - a.draw), set = sorted.slice(0, 4).concat(views.filter((_, i) => i % Math.max(1, Math.floor(views.length / 5)) === 3)).slice(0, 8), groups = {};   /* the 4 slowest views and 4 spread through the rest; each is held .6 s per weighing */
   for (const o of scene.children) (groups[svClass(o)] = groups[svClass(o)] || []).push(o);
-  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); PCULL.hold = !!off; PCULL.dirty = true; }, avg = async () => { let s = 0; for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 2)).draw; } return s / set.length; };   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
+  const hide = (list, off) => { for (const o of list) o.traverse(c => c.layers.set(off ? 31 : 0)); PCULL.hold = !!off; PCULL.dirty = true; }, avg = async () => { let s = 0, n = 0; for (let rnd = 0; rnd < (set.length < 4 ? 3 : 1); rnd++) for (const v of set) { if (SV.stop) break; s += (await look(v.p, v.yaw, 250, 350)).lo; n++; } return s / Math.max(1, n); };   /* weighing uses each watch's QUICKEST frame: anything else going on in the machine can only make a frame slower, never faster, so the quickest is the one that is purely the game. One view alone ('weigh this spot') is watched three times */   // the cost table is built from the TRUE drawing cost, so it stays honest even when the game runs capped at 60
   const tests = [['fine grass', () => { SHOWN.fine = false; }], ['far grass', () => { SHOWN.far = false; }], ['flowers', () => { SHOWN.flowers = false; }], ['trees', () => { SHOWN.trees = false; }], ['rocks', () => { SHOWN.rocks = false; }]]
-    .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]));
+    .concat(Object.keys(groups).filter(g => g !== 'grass' && g !== 'trees and rocks' && g !== 'muse').map(g => [g, () => hide(groups[g], true), () => hide(groups[g], false)]))
+    .concat([['MUSE-8 himself (his body and his own smoothed patch)', () => { drone.visible = false; }, () => { drone.visible = true; }],
+      ['MUSE-8\'s sharper screen (stretching the world up to the screen\'s own pixels; the MUSE-8 sharpness slider)', () => { SV.flat = true; }, () => { SV.flat = false; }]]);
   // each thing is weighed against its own FRESH baseline taken right next to it in time. A survey runs for minutes and the
   // machine itself drifts (the graphics card warms up and slows down), so one baseline from the start poisons the late rows -
   // that is how a run once claimed the sky was saving 21 ms
@@ -5534,11 +5596,11 @@ async function runSurvey(size) { if (SV.on || !S.started || S.cine || S.over) re
       const b = await avg(); off(); applyQuality(); const a = await avg(); if (on) on(); Object.assign(SHOWN, run); applyQuality(); sys.push({ name, ms: b - a }); base += b; bn++; }
     if (!SV.stop) { say('weighing: half the pixels…'); const b = await avg(); SHOWN.res = run.res * .7071; applyQuality(); const a = await avg();   /* .7071 each way IS half the pixels. Until 0.152 this row set .5, a QUARTER of them, so older reports overstate it by half again */ SHOWN.res = run.res; applyQuality(); sys.push({ name: 'HALF THE PIXELS (sheer pixel-painting; the sharpness setting is the lever on it)', ms: b - a, px: true }); base += b; bn++; }
     if (bn) base /= bn; }
-  Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false;
+  Object.assign(SHOWN, keep.shown); applyQuality(); for (const g in groups) hide(groups[g], false); S.fly = keep.fly; S.yaw = keep.yaw; S.pitch = keep.pitch; SV.on = false; SV.muse = null; SV.flat = false; SV.bag = null; drone.visible = true;
   S.wxName = keep.wxName; S.wxAuto = keep.wxAuto; S.wx = keep.wx; FRZ = keep.frz; S.hour = keep.hour; S.hourTo = keep.hourTo; U.uWet.value = keep.wet;   // the sky goes back to whatever it was doing
   if (SV.rt) { SV.rt.dispose(); SV.rt = null; }   // and the measuring buffer is handed back
   if (here) { SV.spot = { p: pts[0], yaw: here.yaw, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString() }; pause(true); svSpotShow(); return; }
-  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0, perf: perfWord() };
+  SV.res = { pts: pts.filter(p => p.v && p.v.length === 4), views, sys: sys.sort((a, b) => b.ms - a.ms), base, at: new Date().toISOString(), ver: VERSION, busy: busy > 1.45 ? busy : 0, redo, mins: (performance.now() - T0) / 60000, perf: perfWord() };
   try { localStorage.setItem('beacon.survey', JSON.stringify(SV.res, (k, v) => k === 'p' ? undefined : v)); } catch (e) {}   // kept across refreshes ('p' is a circular backref; LAST RESULT doesn't need it)
   pause(true); svShow('ms'); }
 function svSpotShow() { const T = SV.spot; if (!T) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'This spot, weighed'; const body = $('svbody'); body.innerHTML = '';
@@ -5561,7 +5623,12 @@ function svReport() { const R = SV.res; if (!R) return ''; const dn = ['north', 
     `  typical spot ${fps(typ)} · slow spots ${fps(pcd(.9))} · worst spot ${fps(dv[dv.length - 1])} · the goal is 60`,
     `THE BUDGET: 60 a second means drawing each frame in 16.7 ms. A typical frame here takes ${typ.toFixed(1)} ms` + (typ > 16.7 ? ` -` : ','),
     typ > 16.7 ? `  so ${(typ - 16.7).toFixed(1)} ms must be won back; the table below is the shopping list. Spots that would dip under 60: ${under} of ${dv.length}` : `  leaving ${(16.7 - typ).toFixed(1)} ms a frame to spend on new things. Spots that would dip under 60: ${under} of ${dv.length}`,
-    '', 'WORST PLACES (slowest first)', ...worst.map(p => `  ${fps(p.draw ?? p.ms)} a second (${(p.draw ?? p.ms).toFixed(1)} ms) looking ${dn[p.v.indexOf(wview(p))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}`), '',
+    ...(R.views[0] && R.views[0].sub != null ? (() => { const md = k => { const a = R.views.map(q => q[k]).sort((x, y) => x - y); return a[a.length >> 1]; }, sub = md('sub'), lg = md('logic'), hv = R.views.filter(q => q.hit > 0), wf = R.views.reduce((a, b) => b.worst > a.worst ? b : a);
+      return ['', `WHERE A TYPICAL FRAME GOES: ${lg.toFixed(1)} ms the game working things out \u00b7 ${sub.toFixed(1)} ms handing the draws to the graphics card \u00b7 ${Math.max(0, typ - sub).toFixed(1)} ms waiting for the card to paint them`,
+        `  (the first two are the game's code: fewer separate things to draw brings them down. The last is the card: fewer pixels or simpler shapes brings it down.)`,
+        `HITCHES (a frame at least twice its view's usual): in ${hv.length} of ${R.views.length} views \u00b7 the worst single frame was ${wf.worst.toFixed(0)} ms, where the usual there is ${wf.draw.toFixed(1)}`,
+        `HOW IT WAS MEASURED: each view held for a second (.4 settling, .6 watched, the middle frame kept), MUSE-8 standing in front of the camera \u00b7 ${R.mins ? R.mins.toFixed(1) + ' minutes' : ''}` + (R.redo ? ` \u00b7 ${R.redo} views measured again after the machine got busy` : '')]; })() : []),
+    '', 'WORST PLACES (slowest first)', ...worst.map(p => `  ${fps(p.draw ?? p.ms)} a second (${(p.draw ?? p.ms).toFixed(1)} ms) looking ${dn[p.v.indexOf(wview(p))]} · ${(p.tri / 1e6).toFixed(2)}M triangles · ${p.calls} draws · x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} · ${svNear(p)}${p.worst ? ` \u00b7 worst frame ${p.worst.toFixed(0)} ms` : ''}`), '',
     `WHAT COSTS WHAT, out of a typical frame's ${R.base.toFixed(1)} ms (each thing weighed against its own fresh baseline)`,
     ...R.sys.map(q => Math.abs(q.ms) < .5 ? `    ~0 ms   -  ${q.name} (too small to measure)` : `  ${q.ms >= 0 ? ' ' : ''}${q.ms.toFixed(1)} ms  ${Math.round(q.ms / R.base * 100)}%  ${q.name}`)].join('\n'); }
 function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display = 'flex'; $('svhead').textContent = 'Frame survey'; const body = $('svbody'); body.innerHTML = '';
