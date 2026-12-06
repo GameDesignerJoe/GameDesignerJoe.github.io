@@ -1958,6 +1958,8 @@ start sound from a pad button alone, so a pad-only player sees "No sound yet" on
 Tested headless with a simulated pad: title, launch, pause, Settings, back out, Media tabs, all three mini-games (won, and a
 full-push tear). Not yet tried with a real controller in hand.
 
+**0.174.0: MUSE-8's own shadow sits down in the grass (6 Dec).** A blade whose root was inside his shadow went dark from root to tip, so with the big foreground blades it was a clump of painted spikes. On blades his shadow is now full at the root and gone by the tip; it has its own strength (`museCast`, .8 of a tree's) and its own edge, wide and soft and fainter the higher he hovers (`museCastSoft`, .45). Two new sliders in Ground shadows: MUSE-8 shadow, MUSE-8 shadow soft. Tree, gate and building shadows are unchanged. Joe's panel values are the new defaults: `cast` .92, `castDark` .39, `castViolet` .6.
+
 **0.173.0: MUSE-8 takes the shadow he is standing in (6 Dec).** Joe saw him fully sunlit in the middle of a tree's shadow. Cast shadows were only ever applied to the ground and the grass. His shader now reads the same shadow map once, at his middle, and takes the sun off him by that much, with the violet shade colour coming up and the gloss going; the gate's exact shadow counts too. One texture read on the pixels he covers, so it costs nothing to speak of. New Look slider: MUSE-8 in shade (`museShade`). Other things (people, props, buildings) still do not take cast shadows.
 
 **0.172.0: the survey culls by distance like play does, and a phone's first settings of its own (6 Dec).**

@@ -129,7 +129,7 @@ export default {
     skyPink: 0,               // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
     horShift: 0.15,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
-    cast: 1,                // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
+    cast: .92,              // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: .9,              // how long they are (1 is true to where the sun is)
     flowerAmt: 0.2,         // the share of meadow flowers that are there at all (1 was the old confetti)
     flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
@@ -153,9 +153,11 @@ export default {
     distTintCol: [.60, .50, .74],   // the key art's blue-violet distance
     builtViolet: .3,        // the shaded side of a built thing turns violet as well as dimmer (0 - 1)
     castCol: [.7, .64, .98],   // the colour a cast shadow turns the ground: the ground loses most of its own colour first, then is multiplied by this, so it is the same soft violet on grass, dirt and road
-    castDark: .3,           // how much light the ground loses inside a cast shadow (0 none - .9 nearly black)
-    castViolet: 1,          // how far a cast shadow leans to castCol's violet (0 is plain grey)
+    castDark: .39,          // how much light the ground loses inside a cast shadow (0 none - .9 nearly black)
+    castViolet: .6,         // how far a cast shadow leans to castCol's violet (0 is plain grey)
     museShade: 1,           // how much MUSE-8 darkens when he stands in a cast shadow (0 - 1)
+    museCast: .8,           // how strong MUSE-8's own shadow on the ground is, against a tree's (0 - 1)
+    museCastSoft: .45,     // how wide and soft its edge is; higher also fades it as he hovers higher (0 - 1)
     sunTurn: 0,             // Sun bearing: the sun's whole path turned round the compass, in degrees (-180 to 180). 0 = afternoon sun in the west-south-west
     gateShadow: 1,          // 1 = the gate throws an exact hard-edged shadow of its pillars and sign; 0 = the old soft smudge
     foreBlades: 2.2,        // about one grass blade in twenty, a few metres in front of the camera, stands this many times taller: the key art's big foreground blades (1 = off)
