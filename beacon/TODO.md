@@ -12,11 +12,11 @@ push, and adds what the work turns up.
 - [ ] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
 - [ ] Design notes unlocking new places: how many notes per key code, which places (inside the Hall, down the lift, more), and whether it's in for itch.io
 - [ ] Write the cut list: what's out, and stays out
-- [x] Lock the look: `LOOK.md` is in the folder
+- [x] Lock the look: `LOOK.md` is in the folder, with Joe's decisions of 5 Dec (maintained world, a palette per set, no colour arc, no outlines)
 - [ ] Decide where the game is hosted and how the music fits: smaller audio files, songs kept out of Git, files stored elsewhere, or itch.io serving the release build. Pick one before adding songs
 - [ ] Decide how many songs each station needs and where they come from, then get them, at least double on most stations
 - [ ] Build Joe's new map layout (needs his file or drawing)
-- [ ] Put a fence round the whole map so you can't roll off the edge of the world
+- [x] Put a fence round the whole map so you can't roll off the edge of the world (0.157.0; the model is on ASSETS.md)
 - [ ] The lift gate at the entrance: a Blender model of it, or remove it
 - [ ] Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC
 - [ ] Try other times of day and decide whether the clock runs again
@@ -26,6 +26,7 @@ push, and adds what the work turns up.
 - [ ] Rewrite the placeholder notes (35 places) in Joe's voice
 - [ ] Decide whether the Companion radio inserts are in; if so, record them in ElevenLabs and wire them in
 - [ ] Decide whether the stray signals stay
+- [ ] Decide which testing keys stay for players (V clear view, H hide HUD, + / − speed)
 - [ ] Build one screen to final quality, good enough for a store page
 - [ ] Play the map start to finish on the phone and report how it feels
 - [ ] Check each song's light-show style and fix the wrong ones

@@ -2,6 +2,42 @@
 
 **Where things are:** `TODO.md` is the to-do list toward the itch.io release; `FEATURES.md` lists every feature by discipline with its status and the release it ships in (Claude updates both in the same push as the work); `ASSETS.md` the Blender models; `LOOK.md` the look; `docs/Ideas.md` parked ideas.
 
+## The game as it stands (5 Dec 2026, v0.164.0)
+
+Read this first. Everything after it is the build log, oldest ideas first, and much of it has been changed or replaced since it was written. Where the log disagrees with this section, this section wins. For more detail on the look, the features, the to-do list and the models, see the four files named above.
+
+**What it is.** MUSE-8, a small Companion drone who only cares about music, is dropped at the gate of Second Spring, a reserve the Companions built for the people who went underground and online. The Companions keep it up, waiting for the humans to come offline and come back to the surface. He rolls round one hand-laid map, collects what's left of the music, and goes home when it's all found. The ship comes back for him and the ending is a dance party, then a trophy-case credit roll. There is one place, played once: the title offers only Continue and New game.
+
+**What you need to go home (100 things), and how you find each:**
+- **10 radio stations.** The ping points at the next one, and the tuning mini-game unlocks it. Each station carries its own songs (45 in all).
+- **15 band posters** on the club walls, taken with the peel mini-game. Each poster's back is a Club Crawl flyer that leads to the next club.
+- **5 videos** in the video houses, unlocked with the code mini-game. Each house is hidden in a thick wood at the end of an S-shaped path. Coloured power-line bands lead from Substation 1 to each house, one colour per house.
+- **70 stickers** along the roads, worn on MUSE-8's shell. Each adds to his speed. The sticker reader (picked up at a Companion station) blinks hotter as you get closer.
+
+**Optional:**
+- **Notes at 35 places.** The residents' map, from a brochure stand at a resident area, boxes every place that has a note and crosses each one off once you have it.
+- **Stray signals.**
+
+Nests are set dressing now, not a collectible.
+
+**Around the collecting:**
+- "You are here" boards and fingerposts, and districts named as you enter them.
+- A set-complete celebration when you finish any set.
+- The radio in the HUD and in the pause menu.
+- A fence round the whole reserve.
+- The Companion blinds with lifts, and the service side (cooling towers, turbines, data hall, kiosk, Substation 1).
+
+**For Joe while testing:**
+- **Keys:**
+  - V turns on clear view: no fog, flat light.
+  - H hides the HUD.
+  - + and − change MUSE-8's speed, and = sets it back.
+  - Shift+D is the fly camera, which has no draw distance.
+- **Debug page:** go-to, grant all collectibles, scenes, and the look and performance tuners.
+- **Map editor:** `?edit`, opened with F2 once it's switched on in Debug.
+
+**The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against. In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.
+
 (Was "Beacon" until 30 Nov 2026. The folder, the save key and the Ship It id are still `beacon`, so links and saves keep working.)
 
 A little drone, a big quiet island, and ten radio stations still playing to nobody. Hot/cold
@@ -11,7 +47,7 @@ Live: https://gamedesignerjoe.github.io/beacon/
 
 **Version:** shown bottom-right on the title screen and under the song markers in play.
 It's `VERSION` at the top of the script in `index.html`. Bump it on every push: the
-middle number for a new build, the last number for a small fix. Current: 0.157.0. One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
+middle number for a new build, the last number for a small fix. Current: 0.164.0 (5 Dec 2026). One place, played once (think A Short Hike): the title offers only Continue and New game, and after the credits the only button is New game. Possible ending to explore: he goes underground, sees the sleeping residents, and wakes them with a dance party. Junk is 26 pieces: five first-draft pieces that the reserve rewrite had replaced (the walk programme story, the bell texts, Day 12 on the lead, the walk trail rules, the engineer's note) are back in as pieces of their own. The poster map now shows rivers and lakes as a blue wash. Tapping a playing video takes it full screen; tapping again puts it back in the corner. On the main pause page, a tap anywhere off the buttons resumes. After taking a poster or a note the ping button turns into Look or Read for 12 seconds (`readOffer`): a quarter-second hold (`readHold`), or R on a keyboard, opens the media page at that item. The title screen offers Continue and, once there is a save, New game (wipes everything but the settings; asks first).
 
 ## Tuning
 

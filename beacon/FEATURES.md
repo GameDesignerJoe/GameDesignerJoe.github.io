@@ -10,7 +10,7 @@ history in `README.md`.
 **Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
 phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
 
-Last updated: 5 Dec 2026, v0.156.0.
+Last updated: 5 Dec 2026, v0.164.0.
 
 ---
 
@@ -24,7 +24,7 @@ Last updated: 5 Dec 2026, v0.156.0.
 | Videos (5) in the video houses, taken with the unlock mini-game | ✅ | itch | |
 | Stickers (70) on MUSE-8's shell, along the roads | ✅ | itch | |
 | Sticker reader: a blinker that leads to the nearest sticker | ✅ | itch | Picked up at a Companion station; hot/cold colour bands, "this way" double blink |
-| Power lines: Substation 1 and banded, numbered pole lines to each video house | ✅ | itch | The way to find every video. White poles, muted bands; plain supply lines from the cooling towers and turbines |
+| Power lines: Substation 1 and colour-banded pole lines to each video house | ✅ | itch | The way to find every video. White poles dressed in green, with the reserve's sticker and plain colour bands (no numbers). Kept clear of the start and round the Hall's edge; a plain supply line runs behind the tree line from the cooling towers and turbines. The video list shows each video's line colour |
 | Video houses hidden in thick woods, reached by an S-shaped path | ✅ | itch | |
 | Residents' map: brochure stands at resident places, take one | ✅ | itch | Boxes and Xs at every place with a note |
 | "You are here" boards and fingerposts | ✅ | itch | Boards tick places off as you visit them |
@@ -33,14 +33,14 @@ Last updated: 5 Dec 2026, v0.156.0.
 | Stray signals | ✅ | ? | Still counted; decide whether they stay |
 | Nests | ✅ | itch | Set dressing only; cut as a collectible |
 | Three mini-games: tune, unlock, peel | ✅ | itch | |
-| Ping, with the bar and button | ✅ | itch | Hidden once every station is found, back at the end to point home |
+| Ping, with the bar and button | ✅ | itch | Shown as rings, not a word. Hidden once every station is found, back at the end to point home |
 | Set-complete celebration | ✅ | itch | Hops, spins, light show, beeps |
-| Opening scene, and the ending with the ship's dance party and credits | ✅ | itch | |
+| Opening scene, and the ending with the ship's dance party and credits | ✅ | itch | When everything is found, the ship comes back and waits over the drop point. The credits are a trophy case of everything found |
 | Districts named as you enter them | ✅ | itch | |
 | Companion blinds with lifts | ✅ | itch | |
 | Fixed, hand-laid map (the Flower) | ✅ | itch | To be replaced by Joe's new layout |
 | Joe's new map layout | ⬜ | itch | Waiting on Joe's file or drawing |
-| Fence round the whole map | ⬜ | itch | So you can't roll off the edge of the world |
+| Fence round the whole map | ✅ | itch | 0.157.0 (`CONFIG.fence`); the model is still to make (ASSETS.md) |
 | Time of day that moves | 🔨 | ? | The clock is frozen at the moment; try other times and decide |
 | A reward the drone gains for each find | 💭 | later | From the backlog |
 | Notes unlock new places: collect N notes, piece together a key code, get in (inside the Hall, down the lift, more) | 💭 | ? | Joe, 5 Dec. Needs the places themselves designed and built |
@@ -56,6 +56,8 @@ Last updated: 5 Dec 2026, v0.156.0.
 | Map editor (`?edit`): objects, content, terrain, paint, paths, trees, rocks, districts | ✅ | itch | A dev tool; not shown to players |
 | Baked map files (map.json, map.dat) | ✅ | itch | |
 | Adaptive sharpness and frame-rate readout | ✅ | itch | |
+| Performance tuner (render scale, smoothing, sharpen, grass, distances) | ✅ | itch | Debug › Tuning. Computer defaults are Joe's laptop settings |
+| Testing keys: V clear view, H hide the HUD, + / − / = speed, Shift+D fly camera (no draw distance) | ✅ | cut | For Joe's testing and trailer shots; decide which stay for players |
 | Frame rate and quality pass | ⬜ | itch | Get the FPS and the picture quality up together |
 | Real object shadows | ⬜ | later | |
 | Hosting: where the build and the music live | ⬜ | itch | The Git history is about 766 MB, the songs about 194 MB. Pick an option before adding songs |
@@ -67,16 +69,17 @@ Last updated: 5 Dec 2026, v0.156.0.
 
 | Feature | Status | Release | Notes |
 |---|---|---|---|
-| The look: LOOK.md, key art match, poster light, violet shadows | ✅ | itch | |
+| The look: LOOK.md, key art match, poster light, violet shadows | ✅ | itch | Decided 5 Dec: the world looks maintained; one tone with a palette per set of things; no colour arc; no outlines |
 | Sky, clouds and fog to the key art | ✅ | itch | |
 | Grass, trees and rocks by biome | ✅ | itch | |
 | Station light show, six styles, timed to the beat | ✅ | itch | Check each song's style |
 | Promo stickers on the clubs and posters | ✅ | itch | |
+| MUSE-8's light beams perform to the beat (fan, sweep, scissor, lighthouse, fountain, wave) | ✅ | itch | |
 | One screen at store-page quality | ⬜ | itch | |
 
 ## Assets (Blender)
 
-The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/assets_status.py` prints it. 30 of 42 made (5 Dec). Still to make, most-seen first:
+The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/assets_status.py` prints it. 30 of 43 made (5 Dec). Still to make, most-seen first:
 
 | Asset | Status | Release | Notes |
 |---|---|---|---|
@@ -116,10 +119,13 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Info column, top left: place, radio or video, counter | ✅ | itch | |
 | Boxed compass | ✅ | itch | Under the buttons on an upright phone |
 | Pause menu: radio, Media, Map, Settings | ✅ | itch | |
+| Video plays in MUSE-8's own window | ✅ | itch | |
+| Every prompt and message on the dark HUD panel | ✅ | itch | |
 | Media: stations, posters, videos, stickers, junk | ✅ | itch | |
 | Settings, including "Radio always shown" | ✅ | itch | |
 | Title screen with the "X of 100 found" count | ✅ | itch | |
 | Read and take prompts | ✅ | itch | |
+| Action button words (take, tune, watch, peel, unlock) as pictures | ⬜ | ? | From the feedback sheet; the mini-games read those words, so they need reworking first |
 
 ## Polish and finish
 

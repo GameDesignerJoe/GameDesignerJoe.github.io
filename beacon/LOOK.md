@@ -51,6 +51,15 @@ The same prop recipe applies: flat per-face colours, no wood-grain textures.
 UI: gold `#f4e2aa` text/accents on near-black `rgba(10,12,16,.84)` panels, body text
 `#e8e2d0`.
 
+## Decisions (5 Dec 2026, Joe)
+
+These settle the questions the Art Direction Comparables doc left open (Google Drive, Beacon › Art Direction). That doc is background reading now, and this file is the art direction.
+
+- **The world looks maintained.** The Companions have kept it up, waiting for the humans to come offline and return to the surface. Nothing cracked, grimy, rusted or overgrown on purpose. Nature can press in at the edges, but every built thing is clean and cared for.
+- **One tone, several palettes.** Different sets of things can have their own palette: the Companions' cream and green, the residents' natural wood, the clubs and bands, the service side. Everything shares the same tone and mood: golden hour, flat paint, warm and a little wistful.
+- **No colour arc.** The world isn't greyed out at the start and filled in as songs come back. That is too abstract. The look is the same from the first minute to the last.
+- **No outlines**, not even on the big landmarks. Silhouette, colour and the haze do the job.
+
 ## Light (this is the style)
 
 - **Two-value lighting.** Every surface is either *in light* or *in shadow* — one hard
@@ -95,6 +104,26 @@ or in Blender and dropped in as a GLB, every prop follows the same recipe:
    the map. Use fixed constants, `jitterH()`, or a private hash (see `grassLayer`'s
    headroom fill) for new variation.
 
+## Getting pictures that match (ChatGPT image prompt)
+
+Attach `docs/key-art.png` as the style reference and change only the Subject line. For a model sheet to build from in Blender, add the last line.
+
+```
+Create a 16:9 illustration in exactly the style of the attached key art for the game Welcome to Second Spring.
+Subject: [what you want].
+Style: a sun-faded 1960s national-park travel poster you could walk into. Flat painted shapes, no outlines, no textures, no brush grain, nothing photoreal. Chunky, simple forms with clean silhouettes, like low-poly shapes painted flat. Everything matte.
+Light: golden hour, about 4:30 in the afternoon. Two-value lighting only: every surface is either in warm light or in shadow, with one hard edge between them and no soft gradient. Shadows are a cool violet colour, not darkness, and fall long across the ground.
+Sky: soft lilac-mauve at the top, fading to warm peach and salmon at the horizon. A few long, low clouds with flat undersides and long sharp points at each end, cream on top where the sun catches them, salmon underneath.
+Land: an olive-gold meadow, with greens always pushed toward gold, never pure green. Tall pointed grass blades in the foreground with a few small orange leaf flecks. A line of round, simple trees on short trunks in the middle distance. Layered blue-violet mountains with soft snowcaps far back, melting into the haze at the horizon.
+Built things: cream-painted structures with deep-green trim and a few pastel touches (salmon, butter yellow, sage). Tidy, paired, a little too perfect, cared for, and nobody around.
+Palette: cream #f0e6c8, deep green #2a5234, olive-gold #aca245 to #6b7030, salmon and peach #e89c7c, violet shadow #6b5a8c, near-black road #1d1f22. Blue (#2a6adf) only ever on MUSE-8, the drone.
+Mood: calm, warm and a little wistful. A cheerful place, beautifully lit, with no one in it.
+Avoid: people, words other than painted signs, outlines, lens flare, god rays, bloom, glossy or metallic surfaces, realistic fluffy clouds, neon greens, grime, cracks or decay.
+(For a model sheet:) Show it alone on a plain cream background in front, side, back and three-quarter views, same light, same palette.
+```
+
+For a resident's cabin, swap the Built things line for: "a steep A-frame cabin in bare natural wood on stilts, warm light glowing in the big front window, a green door".
+
 ## Sky and clouds
 
 Clouds are **hand-painted canvas cut-outs** on billboards, built to the key art's
@@ -134,6 +163,6 @@ never white-fluffy, never clipped straight at an edge.
   shading. When in doubt: would it print on a 1960s national-park poster?
 
 ---
-*Status: being tuned — Joe is converging the game on `docs/key-art.png` recipe by
+*Status (5 Dec 2026): the decisions above are settled. Being tuned — Joe is converging the game on `docs/key-art.png` recipe by
 recipe. This doc describes the system; `tuning.js` holds today's values. Still open:
 grass may get a rethink, clouds judged close but not 1:1.*
