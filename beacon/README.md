@@ -1843,3 +1843,5 @@ bottom the way a session runs, in four labelled sections:
 0.161.1 (Joe, 5 Dec): every prompt and message the player has to read now sits on the HUD's dark panel with the gold edge. That covers the hold-E take prompt with its ring (it couldn't be seen over a poster wall), the toasts, the upgrade line, the song line, the PC key help and the skip button. The debug readout at the foot of the screen gets a lighter panel. The ping bar, the bottom key plate, subtitles, the unlock card and the mini-game panel already had one.
 
 0.161.2 (Joe, 5 Dec): V (clear view) now works everywhere: rolling about as MUSE-8, in the fly camera and in the editor. Before this it only worked in the fly camera, because the editor handles its keys first. It's ignored while a mini-game is up or you're typing in a text box.
+
+0.161.3 (Joe, 5 Dec): no draw distance in the editor or the fly camera. Every forest and rock is drawn however far away it is, and small far built things aren't skipped either. Normal play keeps its draw distances (`drawDist`, `rockDist` and the Small far things setting).

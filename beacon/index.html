@@ -490,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.161.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.161.3';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1983,7 +1983,7 @@ function propCull(now) { if (PCULL.hold) return;
       const rec = { o, px: o.position.x, py: o.position.y, pz: o.position.z, on: true, dyn: false, age: 0, join: null, noJoin: false }; propMeasure(rec); PCULL.list.push(rec); } }
   if (now - PJOIN.t > 400) { PJOIN.t = now; propWatch(); }
   if (PCULL.dirty) for (const rec of PCULL.list) if (rec.join) for (const x of rec.join.src) x.m.layers.disable(0);   // the survey's un-hide switches every layer back on, the joined originals included
-  const P = PERF.small, k = vh / (2 * Math.tan(camera.fov * Math.PI / 360)), cam = camera.position; let off = 0;
+  const P = EDIT || S.fly ? 0 : PERF.small, k = vh / (2 * Math.tan(camera.fov * Math.PI / 360)), cam = camera.position; let off = 0;   /* the editor and the fly camera draw everything, however far (Joe, 5 Dec); only play keeps the draw distances */
   for (const rec of PCULL.list) { if (rec.dyn) continue; const o = rec.o;
     if (o.position.x !== rec.px || o.position.y !== rec.py || o.position.z !== rec.pz || !o.parent) { rec.dyn = true; propUnjoin(rec, true); propShow(rec, true); continue; }   // it moved, or left the world: not ours to hide, ever again
     if (rec.odd) continue;
@@ -5244,7 +5244,7 @@ function frame(now) {
     const den = U.uFogDen.value, fh = U.uFogH.value, top = U.uHazeTop.value, cy = camera.position.y, gone = Math.log(50);
     for (const im of cullList) { const c = im.boundingSphere.center, d = c.distanceTo(camera.position) - im.boundingSphere.radius, lo = im.userData.low, fa = im.userData.far;
       const hf = lerp(Math.exp(-Math.max((c.y + im.boundingSphere.radius * .3 + cy) * .5, 0) / fh), 1, top), haze = den > 0 && (top > .99 || c.y + im.boundingSphere.radius < 110) ? gone / (den * hf) : 1e9;   /* above 110 m tall things ride out of the haze (fog() lets them), so those cells are left alone */
-      const on = d < (EDIT ? 6000 : Math.min(CONFIG.drawDist, haze, im.userData.kind === 'rocks' ? CONFIG.rockDist ?? 1e9 : 1e9)) && SHOWN[im.userData.kind];
+      const on = d < (EDIT || S.fly ? 1e9 : Math.min(CONFIG.drawDist, haze, im.userData.kind === 'rocks' ? CONFIG.rockDist ?? 1e9 : 1e9)) && SHOWN[im.userData.kind];
       const tier = !SHOWN.lod || !lo ? 0 : fa && d > CONFIG.treeFarDist ? 2 : d > CONFIG.treeLodDist ? 1 : 0;   /* 0 near, 1 low (fartrees.py _low), 2 crossed cards (_far) */
       im.visible = on && tier === 0; if (lo) lo.visible = on && tier === 1; if (fa) fa.visible = on && tier === 2; } }
   for (const c of terrainLod) { const far = c.c.distanceTo(camera.position) - c.r > 1300; c.near.visible = !far; c.far.visible = far; }
