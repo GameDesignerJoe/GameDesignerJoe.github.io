@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="logo-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -42,10 +42,9 @@
 </div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js"></script>
-<script src="icons.js"></script>
-<script src="shots.js"></script>
-<script src="repo.js"></script>
-<script src="app.js"></script>
+<script>
+// Always fetch the newest scripts: a Home Screen app otherwise keeps running the copy it saved.
+["config.js","icons.js","shots.js","repo.js","app.js"].forEach(function(n){ document.write('<script src="'+n+'?v='+Date.now()+'"><\/script>'); });
+</script>
 </body>
 </html>
