@@ -125,20 +125,20 @@ export default {
   look: {
     twoValue: 1,            // 1 = every surface is either in light or in shadow, nothing in between (the look). 0 = the old soft light
     split: .43,             // where the light/shadow line falls on a surface (higher = more of the world sits in shadow; at .52 flat ground fell into shadow at golden hour)
-    gold: 0.55,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
+    gold: .65,               // pushes the greens toward muted olive-gold like a sun-faded travel poster (0 = the old greens)
     shadowTint: [.80, .78, 1.22],   // what shadow does to colour: below 1 darkens, above 1 tints. This one cools shadows toward violet
-    peach: 0.55,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
+    peach: .5,             // how far up the sky the warm horizon colour climbs (higher = more peach, less purple)
     cloudPeach: 0.3,        // how much of the horizon colour the painted clouds soak up
     cloudShade: 0.7,        // how strong the warm poster bands on the clouds' undersides are (0 = pure cream cut-outs)
-    fogMul: 0.6,               // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
+    fogMul: .45,               // multiplies the weather's fog thickness (under 1 thinner, over 1 thicker)
     fogHMul: 1,             // multiplies how high the fog climbs (raise it and the haze swallows the mountains)
     band: 0.6,              // the poster band: how fully the far distance fades into the horizon colour
     // ---- colour balance: bends the whole palette (sky, fog, clouds, light, distance) together. 0 / 1 = untouched ----
     exposure: 1.0,            // overall brightness of every palette colour (.6 dim - 1.5 bright)
-    sat: 1.2,               // overall colour saturation (.5 washed out - 2 vivid)
+    sat: 1.3,               // overall colour saturation (.5 washed out - 2 vivid)
     sunWarm: -0.1,             // sunlight colour: + pushes orange, - pushes cool (range -1 to 1.5)
-    skyPink: 0,               // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
-    horShift: 0.15,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
+    skyPink: 1,               // the sky's top: 0 = the palette's violet, 1 = pink-mauve like the key art
+    horShift: 0,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: .92,              // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: .9,              // how long they are (1 is true to where the sun is)
@@ -158,14 +158,14 @@ export default {
     gradeH: 0,              // Highlight grade: the lights lean toward gradeHCol (0 - 1)
     gradeHCol: [1, .86, .62],     //   a warm cream
     // ---- added 5 Dec to close on the key art (docs/look-before-after.png) ----
-    skyTop: 1,              // the top of the sky goes to skyTopCol, the key art's dusty mauve (0 = the palette's own sky top with Sky pink and Sky softness on it)
+    skyTop: .6,              // the top of the sky goes to skyTopCol, the key art's dusty mauve (0 = the palette's own sky top with Sky pink and Sky softness on it)
     skyTopCol: [.67, .45, .56],
     distTint: .6,           // far things (mountains, far woods) fade to distTintCol and not to the horizon's peach (0 - 1). From about 260 m, full by 1300 m
     distTintCol: [.60, .50, .74],   // the key art's blue-violet distance
     builtViolet: .3,        // the shaded side of a built thing turns violet as well as dimmer (0 - 1)
     castCol: [.7, .64, .98],   // the colour a cast shadow turns the ground: the ground loses most of its own colour first, then is multiplied by this, so it is the same soft violet on grass, dirt and road
     castDark: .39,          // how much light the ground loses inside a cast shadow (0 none - .9 nearly black)
-    castViolet: .6,         // how far a cast shadow leans to castCol's violet (0 is plain grey)
+    castViolet: .9,         // how far a cast shadow leans to castCol's violet (0 is plain grey)
     museShade: 1,           // how much MUSE-8 darkens when he stands in a cast shadow (0 - 1)
     museCast: .8,           // how strong MUSE-8's own shadow on the ground is, against a tree's (0 - 1)
     museCastSoft: .45,     // how wide and soft its edge is; higher also fades it as he hovers higher (0 - 1)
@@ -199,6 +199,8 @@ export default {
     grassScreen: 25,   // metres from the camera the blades still stand (hidden grass)
     grassStir: 3,   // metres around MUSE-8 his wind lifts the blades (hidden grass)
     grassEdge: .32,   // tufts left standing along roads and bare ground (hidden grass)
+    grassLight: 1.08,   // brightness of the meadow alone, ground and blades (1 = no change)
+    grassGold: .5,   // pulls the meadow alone toward the key art field's golden olive (0 - 1.5)
     bladeTall: .45,   // how tall every blade stands, times this (1 = stock)
     bladeWide: .6,   // how wide every blade is, times this (1 = stock)
     grassCamo: .75,   // blades painted exactly as the ground under them (0 - 1); at 1 they show by outline only
@@ -207,9 +209,9 @@ export default {
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)
     crownRound: 1,          // tree crowns lit as one round shape (1) or a light per facet, the old lumpy look (0)
     crownFlat: 0.7,         // how far a crown's leaf colours are pulled to its one average colour (0 - 1)
-    worldLight: 1.04,          // how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left alone: brightness without exposure (.5 - 1.8)
-    greenWarm: 0.8,            // the greens take on the sun: redder and less acid, toward the key art's olive-gold field (0 off - 1.5)
-    skySoft: 0.1,              // takes the candy out of the sky and haze only (0 - 1)
+    worldLight: 1.3,          // how bright the lit world is (ground, trees, buildings) with the sky, fog and clouds left alone: brightness without exposure (.5 - 1.8)
+    greenWarm: 1,            // the greens take on the sun: redder and less acid, toward the key art's olive-gold field (0 off - 1.5)
+    skySoft: 0,              // takes the candy out of the sky and haze only (0 - 1)
     hazeTop: 0.35,             // haze over peaks: at 1 the distance haze ignores height, so far mountains fade into the horizon (0 - 1)
     // ---- grass & ground: how detailed vs flat the meadow reads ----
     bladeReach: 1.08,       // how far out the grass blades go before flat painted ground takes over (.3 close - 2.5 far)
