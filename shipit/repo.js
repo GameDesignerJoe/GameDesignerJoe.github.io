@@ -11,7 +11,7 @@ var GH=(function(){
     var h={"Accept":"application/vnd.github+json"}, t=token();
     if(t) h["Authorization"]="Bearer "+t;
     if(opts.body) h["Content-Type"]="application/json";
-    return fetch("https://api.github.com/repos/"+REPO+"/"+path, {method:opts.method||"GET", headers:h, body:opts.body?JSON.stringify(opts.body):undefined})
+    return fetch("https://api.github.com/repos/"+REPO+(path?"/"+path:""), {method:opts.method||"GET", headers:h, body:opts.body?JSON.stringify(opts.body):undefined})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
         if(!r.ok){ var e=new Error(j.message||("GitHub said "+r.status)); e.status=r.status; throw e; }
         return j; }); });
@@ -41,5 +41,12 @@ var GH=(function(){
   function canWrite(){
     return api("").then(function(j){ return j.permissions ? !!j.permissions.push : null; });
   }
-  return {token:token, setToken:setToken, get:get, put:put, canWrite:canWrite};
+  // Which hop fails? Plain request first (is GitHub reachable at all?), then with the token.
+  function diagnose(){
+    var url="https://api.github.com/repos/"+REPO, out=[];
+    return fetch(url).then(function(r){ out.push("Reaching GitHub without the token: ok ("+r.status+")."); }, function(e){ out.push("Reaching GitHub without the token: blocked ("+e.message+"). This browser or a content blocker is stopping requests to api.github.com."); })
+      .then(function(){ return fetch(url,{headers:{"Authorization":"Bearer "+token()}}).then(function(r){ out.push("With the token: GitHub answered "+r.status+(r.status===200?" (good).":r.status===401?" (the token is wrong or expired).":" (the token can't see this repository).")); }, function(e){ out.push("With the token: blocked ("+e.message+"). Sending the token is what fails, which usually means the browser's privacy protection."); }); })
+      .then(function(){ return out.join(" "); });
+  }
+  return {token:token, setToken:setToken, diagnose:diagnose, get:get, put:put, canWrite:canWrite};
 })();

@@ -494,7 +494,7 @@ document.addEventListener("click", function(e){
   else if(a==="mdreload"){ var pth=UI.md.path; UI.md=null; mdOpen(pth); }
   else if(a==="mdcopy"){ copy(UI.md.lines.join("\n"), "Copied your version."); }
   else if(a==="tkclear"){ GH.setToken(""); keepScroll(renderSheet); toast("Token removed from this device."); }
-  else if(a==="tktest"){ var tm=document.getElementById("tkmsg"); if(tm) tm.textContent="Checking…"; GH.canWrite().then(function(ok){ if(tm) tm.textContent=ok===false?"That token can read this repo but not write to it. It needs Contents: read and write.":"The token works."; }).catch(function(e){ if(tm) tm.textContent="GitHub refused it: "+e.message; }); }
+  else if(a==="tktest"){ var tm=document.getElementById("tkmsg"); if(tm) tm.textContent="Checking…"; GH.canWrite().then(function(ok){ if(tm) tm.textContent=ok===false?"That token can read this repo but not write to it. It needs Contents: read and write.":"The token works."; }).catch(function(e){ if(e&&e.status){ if(tm) tm.textContent=tokenWhy(e); } else { if(tm) tm.textContent="Checking what's blocked…"; GH.diagnose().then(function(d){ if(tm) tm.textContent=d; }); } }); }
   else if(a==="showall"){ UI.allItems=true; keepScroll(renderSheet); }
   else if(a==="nownext"){ UI.nowIdx++; renderNow(); }
   else if(a==="go"){ copy(goPrompt(p,(nextItem(p)||{}).t), "Opening Claude Code. The request is copied too."); }
@@ -520,7 +520,9 @@ function cleanDocLink(v){
 document.addEventListener("submit", function(e){
   var tf=e.target.closest('[data-form="token"]');
   if(tf){ e.preventDefault(); var tv=tf.querySelector("input").value.trim(); if(!tv) return; GH.setToken(tv);
-    GH.canWrite().then(function(ok){ toast(ok===false?"Saved, but that token can't write to this repo.":"Token saved on this device."); }).catch(function(e){ GH.setToken(""); var m=document.getElementById("tkmsg"); var why=tokenWhy(e); if(m) m.textContent=why; toast(why); }).then(function(){ keepScroll(renderSheet); }); return; }
+    GH.canWrite().then(function(ok){ toast(ok===false?"Saved, but that token can't write to this repo.":"Token saved on this device."); }).catch(function(e){ var m=document.getElementById("tkmsg"), why=tokenWhy(e);
+      if(e&&e.status){ GH.setToken(""); if(m) m.textContent=why; toast(why); return; }
+      if(m) m.textContent="Checking what's blocked…"; GH.diagnose().then(function(d){ if(m) m.textContent=d; toast("Couldn't reach GitHub with the token. Details are under the box."); }); }).then(function(){ keepScroll(renderSheet); }); return; }
   var lf=e.target.closest('[data-form="link"]'); if(!lf) return; e.preventDefault();
   var lv=lf.querySelector("input").value.trim(), lp=BY[lf.dataset.id], ei=lf.dataset.edit!=null&&lf.dataset.edit!==""?+lf.dataset.edit:-1;
   var cur=notesOf(lp).slice();
