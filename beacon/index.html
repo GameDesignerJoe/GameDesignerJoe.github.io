@@ -447,7 +447,7 @@
   #lookpanel.wide #perfgraph{height:56px} #lookpanel.wide #perftxt{font-size:12px;line-height:1.55}   /* one column always, the frame strip on top (Joe, 5 Dec): wider only means bigger type and longer sliders */
   #looktip{display:none;position:fixed;z-index:41;right:302px;width:230px;box-sizing:border-box;padding:9px 11px;background:rgba(10,12,16,.92);border:1px solid rgba(244,226,170,.35);border-radius:2px;color:#e8e2d0;font-size:11px;line-height:1.5;letter-spacing:.03em;text-transform:none;pointer-events:none}   /* what a tuning slider does: beside the panel, level with the row under the pointer */
   #looktip b{display:block;margin-bottom:3px;font-weight:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f4e2aa}
-  #lookpanel>*{flex:none} #lookpanel #lookout{max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
+  #lookpanel>*{flex:none} #lookpanel #lookout{white-space:pre-wrap;max-height:66px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain} #lookpanel #lookout::-webkit-scrollbar{display:none}
   #lookpanel #lookrows{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding-right:2px} #lookpanel #lookrows::-webkit-scrollbar{display:none} #lookpanel #lookrows>*{flex:none}   /* the sliders scroll (no bar); the title, the read-out and the buttons stay put */
   #lookpanel .lbox{display:flex;flex-direction:column;gap:6px} #lookpanel [hidden]{display:none!important}
   #lookpanel .lsec{margin-top:2px;font-size:9px;letter-spacing:.2em;opacity:.55;cursor:pointer;user-select:none}
@@ -490,7 +490,7 @@
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
-    <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u><u id="dperf">performance</u></div>
+    <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u><u id="dsound">sound</u><u id="dperf">performance</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u><u id="dspot">weigh this spot</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -513,7 +513,8 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';
-import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
+import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';
+import { createAmbience } from './ambience.js';   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
 { const st = document.createElement('style'); st.textContent = NOTE_CSS; document.head.appendChild(st); }   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
@@ -532,7 +533,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.184.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.185.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3237,6 +3238,7 @@ function initAudio() {
     const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(0, Math.random()); return { f: fl, g }; };
   A.wind = noise('bandpass', 420, .5); A.wind2 = noise('bandpass', 1400, 1.2); A.rain = noise('highpass', 2600, .3); A.hiss = noise('bandpass', 3200, .8); A.static = noise('bandpass', 2200, 1.1);
   A.hum = ctx.createGain(); A.hum.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; A.hum.connect(lp).connect(out);
+  try { A.amb = createAmbience({ ctx, out, version: VERSION, tuning: CONFIG }); } catch (e) { A.amb = null; }   /* ambience.js: beds, scatter and point layers from audio/sounds.json */
   A.osc = [88, 132.5, 177].map((f, i) => { const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = i ? .5 : .25; o.connect(g).connect(A.hum); o.start(); return o; });
   // one player for the songs. It starts (silently) on the launch tap so phones let us fade songs in later.
   const el = A.el = new Audio(); el.preload = 'auto'; el.loop = true;
@@ -3291,6 +3293,29 @@ function tuneStatic() { const c = A.ctx, n = A.static; if (!c || !n) return; con
   try { const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2600, t); o.frequency.exponentialRampToValueAtTime(500, t + .55); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.035, t + .06); og.gain.linearRampToValueAtTime(0, t + .6); o.connect(og).connect(A.out); o.start(t); o.stop(t + .65); } catch (e) {}
   if (A.dry) { A.dry.gain.cancelScheduledValues(t); A.dry.gain.setValueAtTime(Math.min(A.dry.gain.value, .15), t); }   /* whatever was on drops under the static; the new song then comes up out of it */
   const t0 = performance.now(), end = () => { if (A.tuneN !== me) return; const dt = performance.now() - t0; if (dt < 700 || (A.wait && A.el && dt < 6000)) return setTimeout(end, 120); g.setTargetAtTime(0, c.currentTime, .16); }; setTimeout(end, 700); }
+/* ---- what the ambience needs to know about where he is (ambience.js) ----
+   country: the kind of country under him. canopy: how thick the tree cover is round him (the forest-floor shade, averaged over about 25 m).
+   water / paved / dirt: metres to the nearest lake, blacktop and dirt track (searched outwards in 6 m rings). near / places: the placed things
+   by kind (mast, club, house, nest, every landmark and small place type, town, turbine). rx, rz: the camera's right-hand side, for panning */
+const AMBQ = { places: null, near: new Map() };
+function ambPlaces() { if (AMBQ.places) return AMBQ.places; const L = [], add = (kind, o) => { if (o && isFinite(o.x)) L.push({ kind, x: o.x, z: o.z, i: L.length }); };
+  sites.forEach(o => add('mast', o)); POSTERS.forEach(o => add('club', o)); HOUSES.forEach(o => add('house', o)); NESTS.forEach(o => add('nest', o));
+  LANDMARKS.forEach(o => { add(o.type, o); if (o.type === 'turbines') add('turbine', o); }); MINORS.forEach(o => add(o.type, o)); if (TOWN) add('town', TOWN);
+  return AMBQ.places = L; }
+const ambRing = (x, z, test, max) => { if (test(x, z)) return 0; for (let r = 6; r <= max; r += 6) { const n = Math.max(8, Math.ceil(r * 1.05)); for (let k = 0; k < n; k++) { const a = k / n * 6.2832; if (test(x + Math.cos(a) * r, z + Math.sin(a) * r)) return r; } } return max + 1; };
+function ambProbe(env) { const x = S.pos.x, z = S.pos.z, ix = v => clamp(Math.round((v + W / 2) / CELL), 0, SEG);
+  const country = BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)];
+  const sh = U.uShade.value && U.uShade.value.image && U.uShade.value.image.data; let cs = 0, cn = 0;
+  if (sh) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { cs += sh[ix(z + j * 6) * N1 + ix(x + i * 6)] / 255; cn++; }
+  const e = camera.matrixWorld.elements, rl = Math.hypot(e[0], e[2]) || 1, P = AMBQ;
+  P.near.clear();
+  return { x, z, country, canopy: clamp((cn ? cs / cn : 0) / Math.max(.05, CONFIG.ambCanopyFull ?? .35), 0, 1),
+    water: ambRing(x, z, (a, b) => LAKEY[ix(b) * N1 + ix(a)] > 0, 200), paved: ambRing(x, z, (a, b) => sample(PAVED, a, b) > .5, 100),
+    dirt: ambRing(x, z, (a, b) => sample(PATH, a, b) > .5 && sample(PAVED, a, b) < .5, 100), height: groundAt(x, z),
+    night: env ? env.night : 0, hour: ((S.hour % 24) + 24) % 24, rain: S.wx.rain || 0, fog: clamp(((S.wx.fog || 0) - .0045) / .0075, 0, 1), cover: S.wx.cover || 0,
+    song: !!(S.playing && A.el && !A.el.paused && !A.wait), indoors: S.indoors || 0, rx: e[0] / rl, rz: e[2] / rl,
+    places: (kind, R) => ambPlaces().filter(p => p.kind === kind && Math.abs(p.x - x) < R && Math.abs(p.z - z) < R),
+    near: (kind, R) => { if (P.near.has(kind)) return P.near.get(kind); let d = 1e9; for (const p of ambPlaces()) if (p.kind === kind) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); P.near.set(kind, d); return d; } }; }
 const ramp = (p, v, tc = .4) => p && A.ctx && p.setTargetAtTime(v, A.ctx.currentTime, tc);
 const songUrl = song => 'songs/' + encodeURIComponent(song.f);
 function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.el.src = songUrl(song); A.el.loop = true; A.el.play().catch(() => {}); }
@@ -3582,7 +3607,7 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
-function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain'); if (on) setTimeout(radDraw, 0);
+function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; A.amb?.hold(on); if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain'); if (on) setTimeout(radDraw, 0);
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     /* the song plays on through the pause menu and the Media window (4 Dec): it only stops when the page itself is hidden, below */ if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el && !A.vidHeld && A.el.paused && !document.hidden) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
@@ -3705,6 +3730,17 @@ const LOOK_TIPS = {
   'Tumble slope': 'How steep a way down has to be before he rolls. Lower makes him tumble on gentler slopes.',
   'Tumble spin': 'How fast he goes head over heels. 6.3 is one full turn a second.',
   'Wee gap': 'Seconds before he will shout "Wee!" again.',
+  'Ambience': 'Master volume of all the sheet\'s ambience: beds, birds and point sounds together. 0 is off.',
+  'Fade between places': 'Seconds for one place\'s sound to fade into the next as he moves, say from under the pines out onto the meadow.',
+  'Scatter often': 'How often the one-off sounds come (birds, creaks, the owl). 2 is twice as often, 0 is never. Dawn always doubles it.',
+  'Tree cover full at': 'How thick the woods must be to count as fully under trees. Lower makes thin woods sound like deep forest.',
+  'Point reach': 'Stretches how far the point sounds carry (mast wires and the like). 1 is the distance in the sheet.',
+  'Song duck': 'How far the ambience drops while a song is playing, in dB. -6 is about half as loud. 0 is no drop.',
+  'Vocal dip': 'While a song plays, the ambience also loses a little around 1.5 kHz, where voices sit, so it never talks over the singer.',
+  'Duck release': 'Seconds for the ambience to come back up after a song stops.',
+  'Fog muffle': 'In thick fog, how muffled everything gets: lower is more muffled. 20000 is no muffle.',
+  'Indoor drop': 'How much quieter the outside is when he is inside a club or a hide, in dB.',
+  'Wind and hum': 'The always-on bed made in code: the wind that follows the gusts, and his motor. 1 is how loud it used to be.',
   'Sharpness': 'How many of the screen\'s pixels the world is drawn with. 1 is every pixel; .7 is half of them, stretched to fit. The biggest single lever on a machine that is slow at painting pixels (the survey\'s HALF THE PIXELS row). With Auto sharpness on, this is the most it will ever use.',
   'Most pixels': 'A ceiling on how many pixels the world is drawn with, in millions, whatever screen the game is on. 0 is no ceiling. Ships at 3 on a computer, none on a phone. A 1080p screen is 2.1 million; a 4K monitor at 150% asks for 8.3 million, which no laptop without a graphics card can paint 60 times a second. Try 3, with Sharpen at .5.',
   'Pixel cap': 'The most pixels drawn for each point of the screen. A sharp laptop or phone screen has 2 or 3 real pixels per point; drawing all of them costs 4 to 9 times a plain screen. Ships at 2 (1.5 on a phone). Above what this screen has, it does nothing.',
@@ -3846,6 +3882,21 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Tumble slope', .1, 1.5, .02, () => CONFIG.tumbleSlope, v => { CONFIG.tumbleSlope = v; }],
   ['Tumble spin', 0, 16, .1, () => CONFIG.tumbleSpin, v => { CONFIG.tumbleSpin = v; }],
   ['Wee gap', 0, 30, .5, () => CONFIG.weeGap, v => { CONFIG.weeGap = v; }],
+  ['AMBIENCE', 'sound'],
+  ['Ambience', 0, 2, .02, () => CONFIG.ambience, v => { CONFIG.ambience = v; A.amb?.hold(S.paused); }],
+  ['Fade between places', .2, 10, .1, () => CONFIG.ambFade, v => { CONFIG.ambFade = v; }],
+  ['Scatter often', 0, 4, .05, () => CONFIG.ambScatter, v => { CONFIG.ambScatter = v; }],
+  ['Tree cover full at', .1, 1.5, .02, () => CONFIG.ambCanopyFull, v => { CONFIG.ambCanopyFull = v; }],
+  ['Point reach', .2, 3, .05, () => CONFIG.ambPointReach, v => { CONFIG.ambPointReach = v; }],
+  ['UNDER THE SONGS', 'sound'],
+  ['Song duck', -30, 0, .5, () => CONFIG.ambDuck, v => { CONFIG.ambDuck = v; }],
+  ['Vocal dip', -15, 0, .5, () => CONFIG.ambDuckMid, v => { CONFIG.ambDuckMid = v; }],
+  ['Duck release', .2, 10, .1, () => CONFIG.ambDuckRelease, v => { CONFIG.ambDuckRelease = v; }],
+  ['FOG & INDOORS', 'sound'],
+  ['Fog muffle', 500, 20000, 100, () => CONFIG.ambFog, v => { CONFIG.ambFog = v; }],
+  ['Indoor drop', -30, 0, .5, () => CONFIG.ambIndoor, v => { CONFIG.ambIndoor = v; }],
+  ['THE BED', 'sound'],
+  ['Wind and hum', 0, 2, .02, () => CONFIG.bedVolume, v => { CONFIG.bedVolume = v; }],
   ['PIXELS', 'perf'],
   ['Sharpness', .4, 1, .01, () => PERF.scale, v => perfSet('scale', v), PERF0.scale],
   ['Pixel cap', 1, 3, .25, () => PERF.cap, v => perfSet('cap', v), PERF0.cap],
@@ -3878,6 +3929,7 @@ let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
   $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} museShade:${f(L.museShade)} museCast:${f(L.museCast)} museCastSoft:${f(L.museCastSoft)} skyBandAmt:${f(L.skyBandAmt)} waterPaint:${f(L.waterPaint)} waterPatch:${f(L.waterPatch)} waterSize:${f(L.waterSize)} waterRip:${f(L.waterRip)} waterRipSize:${f(L.waterRipSize)} waterBeam:${f(L.waterBeam)} waterBeamW:${f(L.waterBeamW)} waterSheen:${f(L.waterSheen)} waterFollow:${f(L.waterFollow)} waterTint:${f(L.waterTint)} waterHue:${f(L.waterHue)} waterBright:${f(L.waterBright)} waterCon:${f(L.waterCon)} museWake:${f(L.museWake)} }`;
   if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
+  if (LOOKMODE === 'sound') { $('lookout').textContent = soundLine(); return; }
   if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
   if (def.length <= 2) { mv = def[1] || 'look'; const h = document.createElement('div'); h.className = 'lsec'; h.textContent = def[0];
@@ -3896,6 +3948,9 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
 function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
+const soundLine = () => { const C = CONFIG, f = n => +(+n).toFixed(2), on = A.amb ? A.amb.playing() : [];   /* what is sounding where he is now (first, so it shows without scrolling; it updates while the panel is open), then the settings */
+  return 'here: ' + (A.amb && A.amb.ready ? (on.length ? on.map(([n, w]) => n + ' ' + Math.round(w * 100) + '%').join(', ') : 'nothing') : 'no audio/sounds.json') + '\n' + `sound{ ambience:${f(C.ambience)} ambFade:${f(C.ambFade)} ambScatter:${f(C.ambScatter)} ambCanopyFull:${f(C.ambCanopyFull)} ambPointReach:${f(C.ambPointReach)} ambDuck:${f(C.ambDuck)} ambDuckMid:${f(C.ambDuckMid)} ambDuckRelease:${f(C.ambDuckRelease)} ambFog:${f(C.ambFog)} ambIndoor:${f(C.ambIndoor)} bedVolume:${f(C.bedVolume)} }`; };
+setInterval(() => { if (LOOKMODE === 'sound' && $('lookpanel').style.display === 'flex') $('lookout').textContent = soundLine(); }, 500);
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
 const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} join:${f(P.join)} hero:${f(P.hero)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
 /* the performance tuner's live read-out: a strip of the last 120 frames against the budget line, and four plain lines under it.
@@ -4017,7 +4072,7 @@ function drawScene() { renderer.info.reset();   // counters cover one whole pipe
   FIN.u.tH.value = H.rt.texture; FIN.u.uUv.value.set(H.w / H.rt.width, H.h / H.rt.height); FIN.u.uS.value.set(H.w / sz.x, H.h / sz.y); FIN.u.uC.value.set(-1 + (2 * H.x + H.w) / sz.x, 1 - (2 * H.y + H.h) / sz.y);
   FIN.quad.material = FIN.matC; renderer.render(FIN.scene, FIN.cam); renderer.autoClear = true; }
 const LOOK_ONE = ['Patch size', 'Ripple size', 'Sun path width', 'Water brightness', 'Water contrast', 'Built light', 'Foreground blades', 'Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
-const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
+const lookNone = d => d.mode === 'sound' ? (['Fog muffle'].includes(d[0]) ? 20000 : d[1] <= 0 && d[2] >= 0 ? 0 : d[6]) /* a sound row switched off: no effect (no duck, no muffle, silent ambience); fades and reach go back to what shipped */ : d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
 $('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });
 $('lookrows').addEventListener('change', e => { const row = e.target.closest('.lrow'); if (!row || !e.target.classList.contains('lnum')) return; const v = parseFloat(e.target.value); lookSet(row, isFinite(v) ? v : row._v); lookOut(); });   /* a typed number is taken as typed, even past the ends of the slider */
@@ -4044,10 +4099,10 @@ function lookSearch() { const q = LSRCH.value.trim().toLowerCase(), rows = [...$
 LSRCH.addEventListener('input', lookSearch);
 for (const t of ['keydown', 'keyup', 'keypress', 'mousedown', 'click', 'touchstart']) LSRCH.addEventListener(t, e => { e.stopPropagation();   // typing here is not flying
   if (t === 'keydown' && e.key === 'Escape') { LSRCH.value = ''; lookSearch(); LSRCH.blur(); } if (t === 'keydown' && e.key === 'Enter') { const h = lookSearch()[0]; if (h) h.querySelector('input[type=range]').focus(); } });
-function lookPanel(on, mode) { LSRCH.value = ''; lookSearch(); if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
+function lookPanel(on, mode) { LSRCH.value = ''; lookSearch(); if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : LOOKMODE === 'sound' ? 'SOUND TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
-$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
+$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dsound').addEventListener('click', () => lookPanel(true, 'sound')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
 /* the grip on the panel's left edge: drag it out and the panel widens, the type grows and the sections sit side by side (Joe, 5 Dec). The width is kept on this device */
 { const pn = $('lookpanel'), gr = $('lookgrip'), setW = w => { w = Math.round(clamp(w, 280, Math.max(280, Math.min(720, innerWidth - 28)))); pn.style.width = w + 'px'; pn.classList.toggle('wide', w >= 400); return w; };
@@ -4060,7 +4115,8 @@ $('lookcopy').addEventListener('click', () => { const t = $('lookout').textConte
   const done = () => { $('lookcopy').textContent = 'copied — paste it to Claude'; setTimeout(() => { $('lookcopy').textContent = 'copy settings'; }, 1800); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents($('lookout')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(); } });
 if (Q.has('lookui')) setTimeout(() => { if (S.started) lookPanel(true); }, 1600);
-if (Q.has('perfui')) setTimeout(() => { if (S.started) lookPanel(true, 'perf'); }, 1600);   // ?perfui opens the performance tuner straight away   // ?lookui opens the panel straight away (testing)
+if (Q.has('perfui')) setTimeout(() => { if (S.started) lookPanel(true, 'perf'); }, 1600);
+if (Q.has('soundui')) { const t = setInterval(() => { if (S.started && !S.cine && A.ctx) { clearInterval(t); lookPanel(true, 'sound'); } }, 500); }   // ?soundui opens the sound tuner straight away (testing)   // ?perfui opens the performance tuner straight away   // ?lookui opens the panel straight away (testing)
 // on the main pause page, a tap anywhere that isn't a button is the same as Resume
 function menuBack() { if ($('mmain').classList.contains('on')) pause(false); else { page('mmain'); refreshMenu(); } }   // one level up: a submenu goes back to the main page, the main page resumes
 { let armed = 0, downIn = false; for (const t of ['mousedown', 'touchstart']) $('menu').addEventListener(t, e => { downIn = !!e.target.closest('.mcol,.mb,u'); }, true);   /* the same guard as the media window below: a press that began on a button or the panel is never a tap on the backdrop */
@@ -5769,6 +5825,7 @@ function frame(now) {
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
+    if (A.amb && A.amb.ready && !S.cine) A.amb.tick(ambProbe(env));   /* the sheet's soundscape: where he is, what is round him, the time and the weather (ambience.js) */
     /* his motor (Joe, 5 Dec): a quarter quieter (humVol), working harder up a hill and easing off down one, bending up or down as he jukes left or right, and warbling while he tumbles */
     const gr = clamp(S.grade || 0, -.8, 1), tum = S.tumble === 1, bend = clamp(S.bankS || 0, -1.5, 1.5) * (CONFIG.humJuke ?? .1);
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);

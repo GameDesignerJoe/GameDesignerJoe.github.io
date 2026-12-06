@@ -1,0 +1,301 @@
+<!doctype html><meta charset="utf-8"><title>Second Spring sounds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#6f7a4a;--panel:#5d673c;--deep:#2f3a22;--cream:#f0e6c8;--ink:#10140c;--salmon:#e9967a;--gold:#e8c35a;--blue:#7fb8d8}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{background:var(--bg);margin:0;font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--cream)}
+header{position:sticky;top:0;z-index:5;background:var(--deep);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:0 2px 0 #0004}
+h1{font-size:15px;margin:0 8px 0 0;letter-spacing:.04em}
+h2{font-size:13px;margin:22px 0 8px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+main{padding:4px 16px 60px;max-width:1180px}
+button{font:inherit;background:var(--cream);color:var(--ink);border:0;padding:4px 10px;cursor:pointer;box-shadow:0 2px 0 #0005}
+button:hover{background:#fff6dc}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--gold)}
+button.loading{background:linear-gradient(var(--gold),var(--gold)) no-repeat left/0% 100%,var(--cream);animation:fill 5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fill{to{background-size:92% 100%,auto}}button.keep{background:#bfe0a0}button.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1px #f0e6c855}
+a{color:var(--cream)}
+.muted{opacity:.7}.small{font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:2px 9px;box-shadow:inset 0 0 0 1px #f0e6c866;cursor:pointer;user-select:none}.chip.on{background:var(--cream);color:var(--ink)}
+.warn{background:#7a4a2f;padding:8px 12px;margin:10px 0}.warn div{margin:2px 0}
+.err{background:#8a3a2a;padding:8px 12px;margin:10px 0}
+.row{background:var(--panel);margin:0 0 8px;padding:10px 12px;box-shadow:0 2px 0 #0003}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.id{font-weight:bold;font-size:14px}.type{opacity:.75}
+.badge{padding:1px 7px;font-size:11px;color:var(--ink)}
+.b-new{background:var(--blue)}.b-changed{background:var(--gold)}.b-pick{background:var(--salmon)}.b-kept{background:#bfe0a0}.b-stale{background:#d9a0d0}
+.prompt{margin:4px 0 6px;max-width:900px}
+.takes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.take{background:var(--deep);padding:6px 8px;min-width:210px}
+.take.old{opacity:.55}.take.kept{box-shadow:inset 0 0 0 2px #bfe0a0}
+.flag{color:#ffcf9a;font-size:12px}.ok{color:#bfe0a0;font-size:12px}
+.preview{background:var(--panel);padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}
+.preview label{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--gold)}
+select{font:inherit;background:var(--cream);color:var(--ink);border:0;padding:2px 4px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;vertical-align:top;border-bottom:1px solid #f0e6c822}
+th{opacity:.75;font-weight:normal}
+.lib{background:var(--deep);padding:8px 10px;margin-top:8px}.lib input[type=text]{font:inherit;width:300px;background:var(--cream);color:var(--ink);border:0;padding:3px 6px}.lib input[type=number]{font:inherit;width:56px;background:var(--cream);color:var(--ink);border:0;padding:2px 4px}.hit{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #f0e6c818}.hit .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug{margin-top:8px}.sug .head{cursor:pointer;user-select:none}.why{display:inline-block;background:#f0e6c822;padding:0 5px;margin-right:3px;font-size:11px}.dir{opacity:.55}
+.meter{display:inline-block;height:8px;background:var(--gold);vertical-align:middle}
+</style>
+
+<header>
+  <h1>Second Spring · sounds</h1>
+  <button id=pull>Pull sheet</button>
+  <button id=makeAll class=ghost>Make all changed</button>
+  <span id=job class=small></span>
+  <span style="flex:1"></span>
+  <span id=credits class="small muted"></span>
+  <a id=sheet class=small target=_blank>open sheet</a>
+</header>
+
+<main>
+  <div id=msgs></div>
+  <h2>Sounds</h2>
+  <div class=chips id=filters></div>
+  <div id=rows style="margin-top:10px"></div>
+
+  <h2>Listen to a spot</h2>
+  <div class="small muted" style="margin-bottom:6px">Set where MUSE-8 is, and hear the layers from the sheet mixed the way the game will mix them (kept sounds only).</div>
+  <div class=preview id=preview></div>
+  <div id=mix class=small style="margin-top:8px"></div>
+
+  <h2>Layers</h2>
+  <table id=layers></table>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let S = null, filter = 'all', poll = null;
+const libOpen = new Set(), libQ = {}, libHits = {}, sugFlip = new Set(); let SUG = {};
+const ac = new (window.AudioContext || window.webkitAudioContext)();
+const bufs = {};
+async function buf(url) { if (!bufs[url]) bufs[url] = fetch(url).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)); return bufs[url]; }
+
+// ---------------------------------------------------------------- audition one file
+let solo = null;
+function stopSolo() {
+  if (!solo) return;
+  if (solo.el) { solo.el.pause(); solo.el.src = ''; } else if (solo.src) solo.src.stop();
+  solo.btn.classList.remove('loading'); solo.btn.textContent = solo.label; solo = null;
+}
+async function play(url, loop, btn) {
+  ac.resume();
+  const was = solo && solo.url; stopSolo(); if (was === url) return;
+  const label = btn.textContent, me = { btn, label, url };
+  solo = me; btn.textContent = label; btn.classList.add('loading');    // fills while the sound is fetched
+  const started = () => { if (solo !== me) return; btn.classList.remove('loading'); btn.textContent = 'stop'; };
+  const ended = () => { if (solo === me) { btn.textContent = label; btn.classList.remove('loading'); solo = null; } };
+  if (url.startsWith('/api/libclip')) {                                // library: streamed, plays as soon as the first bit arrives
+    const el = new Audio(url); me.el = el; el.loop = false;
+    el.addEventListener('playing', started); el.addEventListener('ended', ended);
+    el.addEventListener('error', () => { ended(); showError('Could not play that file.'); });
+    el.play().catch(() => {});
+    return;
+  }
+  const b = await buf(url);
+  if (solo !== me) return;
+  const src = ac.createBufferSource(); me.src = src;
+  src.buffer = b; src.loop = loop; src.connect(ac.destination); src.start(); started();
+  src.onended = ended;
+}
+
+// ---------------------------------------------------------------- talking to make_sounds.py
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body || {}) });
+  const d = await r.json();
+  if (d.error) { showError(d.error); return null; }
+  S = d; draw(); watch(); return d;
+}
+function showError(e) { const m = $('#msgs'); const d = document.createElement('div'); d.className = 'err'; d.textContent = e; m.prepend(d); setTimeout(() => d.remove(), 12000); }
+function watch() { if (S && S.job.busy && !poll) poll = setInterval(async () => { await call('/api/state'); if (!S.job.busy) { clearInterval(poll); poll = null; loadCredits(); } }, 1500); }
+async function loadCredits() { const d = await (await fetch('/api/credits')).json(); $('#credits').textContent = d.credits ? `${d.credits.left.toLocaleString()} credits left` + (S && S.key ? ` · key from ${S.key}` : '') : (S && S.key ? `key from ${S.key}` : 'no ElevenLabs key found'); }
+
+$('#pull').onclick = async () => { $('#pull').disabled = true; $('#pull').textContent = 'pulling…'; await call('/api/pull', {}); buildPreview(); loadSug(); $('#pull').disabled = false; $('#pull').textContent = 'Pull sheet'; };
+$('#makeAll').onclick = () => { if (S.changed.rows && confirm(`Make takes for ${S.changed.rows} changed rows? About ${S.changed.cost.toLocaleString()} credits.`)) call('/api/make_changed', {}); };
+
+// ---------------------------------------------------------------- drawing
+const FILTERS = [['all', 'all'], ['todo', 'to do'], ['pick', 'needs a pick'], ['kept', 'kept'], ['bed', 'beds'], ['point', 'points'], ['oneshot', 'one-shots']];
+function draw() {
+  $('#sheet').href = S.sheet;
+  const j = S.job;
+  $('#job').innerHTML = j.busy ? `making ${j.done + 1} of ${j.total}: ${j.msg}` : (S.pulled ? `pulled ${S.pulled}` : '');
+  $('#makeAll').textContent = S.changed.rows ? `Make all changed (${S.changed.rows} · ~${S.changed.cost.toLocaleString()} cr)` : 'Nothing changed';
+  $('#makeAll').disabled = j.busy || !S.changed.rows;
+  const errs = (j.errors || []).map(e => `<div>${esc(e)}</div>`).join('');
+  $('#msgs').innerHTML = (S.warnings.length ? `<div class=warn><b>From the sheet</b>${S.warnings.map(w => `<div>${esc(w)}</div>`).join('')}</div>` : '') + (errs ? `<div class=err>${errs}</div>` : '');
+  $('#filters').innerHTML = FILTERS.map(([k, t]) => `<span class="chip ${filter === k ? 'on' : ''}" data-f=${k}>${t}</span>`).join('');
+  $('#filters').querySelectorAll('.chip').forEach(c => c.onclick = () => { filter = c.dataset.f; draw(); });
+  const show = S.rows.filter(r => filter === 'all' || r.type === filter || r.status === filter || (filter === 'todo' && ['new', 'changed', 'pick', 'stale'].includes(r.status)));
+  $('#rows').innerHTML = show.map(rowHtml).join('') || '<div class=muted>Nothing here.</div>';
+  $('#rows').querySelectorAll('[data-make]').forEach(b => b.onclick = () => call('/api/make', { id: b.dataset.make, n: +b.dataset.n || 0 }));
+  $('#rows').querySelectorAll('[data-keep]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'finishing…'; delete bufs[`/audio/${b.dataset.keep}.ogg`]; await call('/api/keep', { id: b.dataset.keep, file: b.dataset.file }); buildPreview(); });
+  $('#rows').querySelectorAll('[data-play]').forEach(b => b.onclick = () => play(b.dataset.play, b.dataset.loop === '1', b));
+  $('#rows').querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { const id = b.dataset.lib; libOpen.has(id) ? libOpen.delete(id) : libOpen.add(id); draw(); const i = $(`[data-libq="${id}"]`); if (i) i.focus(); });
+  $('#rows').querySelectorAll('[data-sug]').forEach(h => h.onclick = () => { const id = h.dataset.sug; sugFlip.has(id) ? sugFlip.delete(id) : sugFlip.add(id); draw(); });
+  $('#rows').querySelectorAll('[data-libq]').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') libSearch(i.dataset.libq, i.value); });
+  $('#rows').querySelectorAll('[data-libgo]').forEach(b => b.onclick = () => libSearch(b.dataset.libgo, $(`[data-libq="${b.dataset.libgo}"]`).value));
+  $('#rows').querySelectorAll('[data-hear]').forEach(b => b.onclick = () => { const st = +$(`#st-${b.dataset.k}`).value || 0; play(`/api/libclip?rel=${encodeURIComponent(b.dataset.hear)}&start=${st}&len=60`, false, b); });
+  $('#rows').querySelectorAll('[data-libadd]').forEach(b => b.onclick = async () => { const st = +$(`#st-${b.dataset.k}`).value || 0, keep = !!b.dataset.keepit; b.disabled = true; b.textContent = keep ? 'keeping…' : 'adding…'; if (keep) delete bufs[`/audio/${b.dataset.libadd}.ogg`]; await call('/api/libtake', { id: b.dataset.libadd, rel: b.dataset.rel, start: st, keep }); if (keep) buildPreview(); });
+  drawLayers();
+  if (!$('#preview').children.length) buildPreview();
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STATUS = { new: 'new', changed: 'prompt changed', pick: 'needs a pick', kept: 'kept', stale: 'kept, but the row changed' };
+function rowHtml(r) {
+  const loop = r.loop && r.type !== 'oneshot' ? 1 : 0, busy = S.job.busy;
+  const cur = r.list.filter(t => t.current), old = r.list.filter(t => !t.current);
+  const take = t => {
+    const kept = r.kept && r.kept.take === t.file;
+    const flags = t.qa && t.qa.flags.length ? t.qa.flags.map(f => `<div class=flag>· ${esc(f)}</div>`).join('') : `<div class=ok>· no problems found</div>`;
+    return `<div class="take ${t.current ? '' : 'old'} ${kept ? 'kept' : ''}">
+      <div class=small>${esc(t.file)} · ${t.qa ? t.qa.seconds + ' s' : ''} · ${esc(t.made || '')}</div>${flags}
+      <div style="margin-top:5px;display:flex;gap:6px"><button data-play="${t.url}" data-loop=${loop}>${loop ? 'loop' : 'play'}</button>
+      ${kept ? '<span class=ok>kept</span>' : `<button class=keep data-keep="${r.id}" data-file="${esc(t.file)}">keep</button>`}</div></div>`;
+  };
+  const keptBtn = r.kept ? `<button class=ghost data-play="/audio/${r.id}.ogg?v=${encodeURIComponent(r.kept.kept)}" data-loop=${loop}>${loop ? 'loop' : 'play'} kept file</button>` : '';
+  return `<div class=row>
+    <div class=top><span class=id>${r.id}</span><span class=type>${r.type}${r.seconds ? ' · ' + r.seconds + ' s' : ''}${loop ? ' · loops' : ''}</span>
+      <span class="badge b-${r.status}">${STATUS[r.status]}</span>${r.go ? '' : '<span class="small muted">parked (Go = N)</span>'}
+      <span style="flex:1"></span>${keptBtn}
+      <button data-make="${r.id}" ${busy ? 'disabled' : ''}>make ${r.takes} · ${(r.cost * r.takes).toLocaleString()} cr</button>
+      <button class=ghost data-make="${r.id}" data-n=1 ${busy ? 'disabled' : ''}>+1 take</button>
+      ${S.library ? `<button class=ghost data-lib="${r.id}">${libOpen.has(r.id) ? 'close search' : 'search library'}</button>` : ''}</div>
+    <div class=prompt>${esc(r.prompt)}</div>${r.notes ? `<div class="small muted">${esc(r.notes)}</div>` : ''}
+    <div class=takes>${cur.map(take).join('')}</div>
+    ${sugHtml(r)}
+    ${libOpen.has(r.id) ? libHtml(r) : ''}
+    ${old.length ? `<details class=small style="margin-top:6px"><summary class=muted>${old.length} take${old.length > 1 ? 's' : ''} from earlier prompts</summary><div class=takes>${old.map(take).join('')}</div></details>` : ''}
+  </div>`;
+}
+async function loadSug() {
+  try { const d = await (await fetch('/api/libsuggest')).json(); SUG = d.rows || {}; } catch (e) { SUG = {}; }
+  if (S) draw();
+}
+async function libSearch(id, q) {
+  libQ[id] = q;
+  const d = await (await fetch('/api/lib?q=' + encodeURIComponent(q) + '&id=' + encodeURIComponent(id))).json();
+  if (d.error) return showError(d.error);
+  libHits[id] = d; draw();
+}
+function hitHtml(r, f, k) {
+  const len = r.seconds || (r.type === 'oneshot' ? 4 : 30);
+  const parts = f.rel.split(/[\\/]/), name = parts.pop(), dir = parts.join(' / ');
+  const tip = esc(f.rel + (f.desc ? '\n' + f.desc : ''));
+  return `<div class=hit><button data-hear="${esc(f.rel)}" data-k="${k}">play</button>
+      <span class=name title="${tip}">${esc(name)} ${dir ? `<span class=dir>· ${esc(dir)}</span>` : ''}</span>
+      ${f.why ? f.why.map(w => `<span class=why>${esc(w)}</span>`).join('') + (f.of ? `<span class="small muted">${f.why.length}/${f.of}</span>` : '') : ''}
+      <span class=muted>${f.secs ? Math.round(f.secs) + ' s' : f.mb + ' MB'}</span>
+      from <input type=number id="st-${k}" min=0 step=1 value=0> s
+      <button class=ghost data-libadd="${r.id}" data-rel="${esc(f.rel)}" data-k="${k}" title="Put ${len} s of it with the row's takes, to compare">add</button>
+      <button class=keep data-libadd="${r.id}" data-keepit=1 data-rel="${esc(f.rel)}" data-k="${k}" title="Use ${len} s of it as this row's sound">keep</button></div>`;
+}
+function sugHtml(r) {
+  const hits = SUG[r.id];
+  if (!S.library || !hits) return '';
+  if (!hits.length) return `<div class="sug small muted">Nothing in your library matches this prompt. Try search library.</div>`;
+  const open = (r.status !== 'kept') !== sugFlip.has(r.id);
+  return `<div class="sug lib"><div class="head small" data-sug="${r.id}">${open ? '▾' : '▸'} ${hits.length} matches in your library for this prompt</div>
+    ${open ? hits.map((f, i) => hitHtml(r, f, r.id + '-s' + i)).join('') : ''}</div>`;
+}
+function libHtml(r) {
+  const d = libHits[r.id];
+  const hits = d ? d.files.map((f, i) => hitHtml(r, f, r.id + '-' + i)).join('') : '';
+  return `<div class=lib><div style="display:flex;gap:8px;align-items:center"><input type=text data-libq="${r.id}" placeholder="search file names: forest birds, lake lapping…" value="${esc(libQ[r.id] || '')}"><button data-libgo="${r.id}">search</button>
+    ${d ? `<span class="small muted">${d.count} found${d.count > d.files.length ? `, showing ${d.files.length}` : ''}</span>` : ''}</div>${hits}</div>`;
+}
+function drawLayers() {
+  $('#layers').innerHTML = '<tr><th>Layer</th><th>Kind</th><th>Sounds</th><th>Where</th><th>dB</th><th>When</th><th>Weather</th><th>Every</th></tr>' +
+    S.layers.map(L => `<tr><td>${esc(L.name)}</td><td>${L.kind}</td><td>${L.sounds.map(s => S.rows.find(r => r.id === s && r.kept) ? esc(s) : `<span class=flag>${esc(s)}</span>`).join(', ')}</td><td>${esc(L.where)}</td><td>${L.volume}</td><td>${L.when.join(', ')}</td><td>${L.weather.join(', ')}</td><td>${L.every || ''}</td></tr>`).join('');
+}
+
+// ---------------------------------------------------------------- listen to a spot (the same weights the game uses; see AUDIO.md)
+const CTX = { country: 'pine', canopy: .8, water: 200, road: 100, surface: 'paved', near: 'mast', nearDist: 300, height: 120, time: 'day', weather: 'clear' };
+const COUNTRIES = ['grass', 'park', 'hills', 'lakeside', 'pine', 'snow', 'birch', 'evergreen', 'heath', 'aspen', 'meadow', 'spruce', 'reeds', 'marsh', 'thicket', 'wild', 'belt'];
+const ramp = (d, full, gone) => d <= full ? 1 : d >= gone ? 0 : 1 - (d - full) / (gone - full);
+function weight(L, c) {
+  if (!L.when.includes('any') && !L.when.includes(c.time)) return 0;
+  if (!L.weather.includes('any') && !L.weather.includes(c.weather)) return 0;
+  let w = 1;
+  for (const t of L.terms) {
+    if (t.t === 'country') w *= c.country === t.name ? 1 : 0;
+    else if (t.t === 'canopy') w *= c.canopy;
+    else if (t.t === 'open') w *= 1 - c.canopy;
+    else if (t.t === 'water') w *= ramp(c.water, t.full, t.gone);
+    else if (t.t === 'road') w *= (t.surface === 'any' || t.surface === c.surface) ? ramp(c.road, t.full, t.gone) : 0;
+    else if (t.t === 'near') w *= c.near === t.kind ? ramp(c.nearDist, t.full, t.gone) : 0;
+    else if (t.t === 'height') w *= c.height >= t.from && c.height <= t.to ? 1 : 0;
+  }
+  return w;
+}
+function buildPreview() {
+  if (!S) return;
+  const kinds = [...new Set(S.layers.flatMap(L => L.terms.filter(t => t.t === 'near').map(t => t.kind)))];
+  if (kinds.length && !kinds.includes(CTX.near)) CTX.near = kinds[0];
+  const sel = (k, opts) => `<select data-k=${k}>${opts.map(o => `<option ${CTX[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  const rng = (k, min, max, step, unit) => `<input type=range data-k=${k} min=${min} max=${max} step=${step} value=${CTX[k]}><span data-v=${k}>${CTX[k]}${unit}</span>`;
+  $('#preview').innerHTML = `
+    <label>country ${sel('country', COUNTRIES)}</label>
+    <label>time ${sel('time', ['dawn', 'day', 'dusk', 'night'])}</label>
+    <label>weather ${sel('weather', ['clear', 'overcast', 'rain', 'fog'])}</label>
+    <label>tree cover ${rng('canopy', 0, 1, .05, '')}</label>
+    <label>to water ${rng('water', 0, 200, 1, ' m')}</label>
+    <label>to road ${sel('surface', ['paved', 'dirt'])} ${rng('road', 0, 100, 1, ' m')}</label>
+    <label>near ${sel('near', kinds.length ? kinds : ['mast'])} ${rng('nearDist', 0, 300, 1, ' m')}</label>
+    <label>height ${rng('height', 0, 300, 5, ' m')}</label>
+    <label><button id=listen>listen</button></label>`;
+  $('#preview').querySelectorAll('[data-k]').forEach(el => el.oninput = () => {
+    CTX[el.dataset.k] = el.type === 'range' ? +el.value : el.value;
+    const v = $(`[data-v=${el.dataset.k}]`); if (v) v.textContent = el.value + (el.dataset.k === 'canopy' ? '' : ' m');
+    if (live) mixUpdate();
+  });
+  $('#listen').onclick = () => live ? stopMix() : startMix();
+  mixUpdate();
+}
+let live = null;
+async function startMix() {
+  ac.resume(); stopSolo();
+  live = { beds: {}, timers: [], out: ac.createGain() };
+  live.out.connect(ac.destination);
+  $('#listen').textContent = 'stop';
+  for (const L of S.layers) {
+    if (L.kind === 'scatter') { scatter(L); continue; }
+    const id = L.sounds[0], r = S.rows.find(x => x.id === id);
+    if (!r || !r.kept) continue;
+    const g = ac.createGain(); g.gain.value = 0; g.connect(live.out);
+    const src = ac.createBufferSource(); src.buffer = await buf(`/audio/${id}.ogg?v=${encodeURIComponent(r.kept.kept)}`); src.loop = true; src.connect(g); src.start(0, Math.random() * src.buffer.duration);
+    live.beds[L.name] = { g, src, L };
+  }
+  mixUpdate();
+}
+function scatter(L) {
+  const tick = async () => {
+    if (!live) return;
+    const w = weight(L, CTX), dawn = CTX.time === 'dawn' ? 2 : 1;
+    const ok = L.sounds.filter(id => S.rows.find(r => r.id === id && r.kept));
+    if (w > 0 && ok.length) {
+      const id = ok[Math.floor(Math.random() * ok.length)], r = S.rows.find(x => x.id === id);
+      const src = ac.createBufferSource(); src.buffer = await buf(`/audio/${id}.ogg?v=${encodeURIComponent(r.kept.kept)}`);
+      src.playbackRate.value = 1 + (Math.random() - .5) * .12;
+      const g = ac.createGain(); g.gain.value = Math.pow(10, (L.volume - Math.random() * 6) / 20) * w;
+      const p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      if (p) { p.pan.value = Math.random() * 1.6 - .8; src.connect(g).connect(p).connect(live.out); } else src.connect(g).connect(live.out);
+      src.start();
+    }
+    live && live.timers.push(setTimeout(tick, 1000 * (L.every || 10) * (.5 + Math.random()) / (w > 0 ? dawn : 1)));
+  };
+  live.timers.push(setTimeout(tick, 400 + Math.random() * 2000));
+}
+function stopMix() { if (!live) return; Object.values(live.beds).forEach(b => b.src.stop()); live.timers.forEach(clearTimeout); live.out.disconnect(); live = null; $('#listen').textContent = 'listen'; mixUpdate(); }
+function mixUpdate() {
+  if (!S) return;
+  const rows = S.layers.map(L => ({ L, w: weight(L, CTX) })).filter(x => x.w > 0);
+  if (live) for (const b of Object.values(live.beds)) b.g.gain.setTargetAtTime(Math.pow(10, b.L.volume / 20) * weight(b.L, CTX), ac.currentTime, .5);
+  $('#mix').innerHTML = rows.length ? 'Playing here: ' + rows.map(({ L, w }) => {
+    const missing = L.sounds.filter(id => !S.rows.find(r => r.id === id && r.kept));
+    return `<span style="margin-right:14px">${esc(L.name)} <span class=meter style="width:${Math.round(w * 40)}px"></span> ${Math.round(w * 100)}%${missing.length ? ` <span class=flag>(not kept yet: ${missing.join(', ')})</span>` : ''}</span>`;
+  }).join('') : '<span class=muted>No layer matches this spot.</span>';
+}
+
+call('/api/state').then(async () => { loadCredits(); if (!S.pulled) await call('/api/pull', {}); loadSug(); });
+</script>

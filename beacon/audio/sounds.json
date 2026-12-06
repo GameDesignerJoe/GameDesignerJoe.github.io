@@ -1,0 +1,536 @@
+{
+ "sounds": {
+  "bed_pine_day": {
+   "file": "audio/bed_pine_day.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "774bd97e_1.mp3",
+   "hash": "774bd97e",
+   "lufs": -24.0,
+   "kept": "2026-12-05 22:53",
+   "stale": false
+  },
+  "bed_pine_night": {
+   "file": "audio/bed_pine_night.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "49b0a20b_1.mp3",
+   "hash": "49b0a20b",
+   "lufs": -24.0,
+   "kept": "2026-12-05 22:53",
+   "stale": false
+  },
+  "bed_open_day": {
+   "file": "audio/bed_open_day.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "94d442d2_1.mp3",
+   "hash": "94d442d2",
+   "lufs": -24.0,
+   "kept": "2026-12-05 22:53",
+   "stale": false
+  },
+  "bed_open_night": {
+   "file": "audio/bed_open_night.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "0cf34a2b_1.mp3",
+   "hash": "0cf34a2b",
+   "lufs": -24.0,
+   "kept": "2026-12-05 22:54",
+   "stale": false
+  },
+  "bed_water_day": {
+   "file": "audio/bed_water_day.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "87a04c2a_1.mp3",
+   "hash": "87a04c2a",
+   "lufs": -24.0,
+   "kept": "2026-12-05 22:54",
+   "stale": false
+  },
+  "bed_rain_light": {
+   "file": "audio/bed_rain_light.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.26,
+   "take": "00cce9bd_lib1.mp3",
+   "hash": "00cce9bd",
+   "lufs": -24.0,
+   "kept": "2026-12-05 23:24",
+   "stale": false
+  },
+  "bed_water_night": {
+   "file": "audio/bed_water_night.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "088ed00e_1.mp3",
+   "hash": "088ed00e",
+   "lufs": -24.0,
+   "kept": "2026-12-05 23:24",
+   "stale": false
+  },
+  "bed_rain_canopy": {
+   "file": "audio/bed_rain_canopy.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.26,
+   "take": "27e065d4_lib1.mp3",
+   "hash": "27e065d4",
+   "lufs": -24.0,
+   "kept": "2026-12-05 23:25",
+   "stale": false
+  },
+  "bed_rain_water": {
+   "file": "audio/bed_rain_water.ogg",
+   "type": "bed",
+   "loop": true,
+   "seconds": 29.25,
+   "take": "5cb6d267_2.mp3",
+   "hash": "5cb6d267",
+   "lufs": -24.0,
+   "kept": "2026-12-05 23:25",
+   "stale": false
+  },
+  "pt_mast_wires": {
+   "file": "audio/pt_mast_wires.ogg",
+   "type": "point",
+   "loop": true,
+   "seconds": 19.25,
+   "take": "d82be18d_1.mp3",
+   "hash": "d82be18d",
+   "lufs": -24.0,
+   "kept": "2026-12-05 23:26",
+   "stale": false
+  },
+  "os_woodpecker_far": {
+   "file": "audio/os_woodpecker_far.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 2.33,
+   "take": "48082cc3_1.mp3",
+   "hash": "48082cc3",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:26",
+   "stale": false
+  },
+  "os_bird_far_a": {
+   "file": "audio/os_bird_far_a.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 2.36,
+   "take": "a8195a1f_1.mp3",
+   "hash": "a8195a1f",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:26",
+   "stale": false
+  },
+  "os_bird_far_b": {
+   "file": "audio/os_bird_far_b.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 0.38,
+   "take": "e100cb51_1.mp3",
+   "hash": "e100cb51",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:27",
+   "stale": false
+  },
+  "os_pine_creak": {
+   "file": "audio/os_pine_creak.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 2.61,
+   "take": "7272758e_2.mp3",
+   "hash": "7272758e",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:27",
+   "stale": false
+  },
+  "os_cone_drop": {
+   "file": "audio/os_cone_drop.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 1.1,
+   "take": "615945d7_2.mp3",
+   "hash": "615945d7",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:27",
+   "stale": false
+  },
+  "os_twig_snap": {
+   "file": "audio/os_twig_snap.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 0.53,
+   "take": "1281b7ae_1.mp3",
+   "hash": "1281b7ae",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:27",
+   "stale": false
+  },
+  "os_owl_far": {
+   "file": "audio/os_owl_far.ogg",
+   "type": "oneshot",
+   "loop": false,
+   "seconds": 2.31,
+   "take": "bff0c0ea_1.mp3",
+   "hash": "bff0c0ea",
+   "lufs": -20.0,
+   "kept": "2026-12-05 23:27",
+   "stale": false
+  }
+ },
+ "layers": [
+  {
+   "name": "pine_under_day",
+   "kind": "bed",
+   "sounds": [
+    "bed_pine_day"
+   ],
+   "where": "pine & under trees",
+   "terms": [
+    {
+     "t": "country",
+     "name": "pine"
+    },
+    {
+     "t": "canopy"
+    }
+   ],
+   "volume": 0.0,
+   "when": [
+    "day",
+    "dawn",
+    "dusk"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  },
+  {
+   "name": "pine_under_night",
+   "kind": "bed",
+   "sounds": [
+    "bed_pine_night"
+   ],
+   "where": "pine & under trees",
+   "terms": [
+    {
+     "t": "country",
+     "name": "pine"
+    },
+    {
+     "t": "canopy"
+    }
+   ],
+   "volume": 0.0,
+   "when": [
+    "night"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  },
+  {
+   "name": "open_day",
+   "kind": "bed",
+   "sounds": [
+    "bed_open_day"
+   ],
+   "where": "open sky",
+   "terms": [
+    {
+     "t": "open"
+    }
+   ],
+   "volume": -3.0,
+   "when": [
+    "day",
+    "dawn",
+    "dusk"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  },
+  {
+   "name": "open_night",
+   "kind": "bed",
+   "sounds": [
+    "bed_open_night"
+   ],
+   "where": "open sky",
+   "terms": [
+    {
+     "t": "open"
+    }
+   ],
+   "volume": -3.0,
+   "when": [
+    "night"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  },
+  {
+   "name": "road_day",
+   "kind": "bed",
+   "sounds": [
+    "bed_open_day"
+   ],
+   "where": "paved road 0-12",
+   "terms": [
+    {
+     "t": "road",
+     "surface": "paved",
+     "full": 0.0,
+     "gone": 12.0
+    }
+   ],
+   "volume": -6.0,
+   "when": [
+    "day",
+    "dawn",
+    "dusk"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  },
+  {
+   "name": "water_day",
+   "kind": "bed",
+   "sounds": [
+    "bed_water_day"
+   ],
+   "where": "water 4-50",
+   "terms": [
+    {
+     "t": "water",
+     "full": 4.0,
+     "gone": 50.0
+    }
+   ],
+   "volume": -2.0,
+   "when": [
+    "day",
+    "dawn",
+    "dusk"
+   ],
+   "weather": [
+    "clear",
+    "overcast",
+    "fog"
+   ],
+   "every": null
+  },
+  {
+   "name": "water_night",
+   "kind": "bed",
+   "sounds": [
+    "bed_water_night"
+   ],
+   "where": "water 4-50",
+   "terms": [
+    {
+     "t": "water",
+     "full": 4.0,
+     "gone": 50.0
+    }
+   ],
+   "volume": -2.0,
+   "when": [
+    "night"
+   ],
+   "weather": [
+    "clear",
+    "overcast",
+    "fog"
+   ],
+   "every": null
+  },
+  {
+   "name": "rain_open",
+   "kind": "bed",
+   "sounds": [
+    "bed_rain_light"
+   ],
+   "where": "open sky",
+   "terms": [
+    {
+     "t": "open"
+    }
+   ],
+   "volume": -4.0,
+   "when": [
+    "any"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "every": null
+  },
+  {
+   "name": "rain_trees",
+   "kind": "bed",
+   "sounds": [
+    "bed_rain_canopy"
+   ],
+   "where": "under trees",
+   "terms": [
+    {
+     "t": "canopy"
+    }
+   ],
+   "volume": -4.0,
+   "when": [
+    "any"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "every": null
+  },
+  {
+   "name": "rain_water",
+   "kind": "bed",
+   "sounds": [
+    "bed_rain_water"
+   ],
+   "where": "water 4-50",
+   "terms": [
+    {
+     "t": "water",
+     "full": 4.0,
+     "gone": 50.0
+    }
+   ],
+   "volume": -4.0,
+   "when": [
+    "any"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "every": null
+  },
+  {
+   "name": "pine_birds",
+   "kind": "scatter",
+   "sounds": [
+    "os_woodpecker_far",
+    "os_bird_far_a",
+    "os_bird_far_b"
+   ],
+   "where": "pine",
+   "terms": [
+    {
+     "t": "country",
+     "name": "pine"
+    }
+   ],
+   "volume": -10.0,
+   "when": [
+    "day",
+    "dawn"
+   ],
+   "weather": [
+    "clear",
+    "overcast"
+   ],
+   "every": 9.0
+  },
+  {
+   "name": "pine_creaks",
+   "kind": "scatter",
+   "sounds": [
+    "os_pine_creak",
+    "os_cone_drop",
+    "os_twig_snap"
+   ],
+   "where": "pine & under trees",
+   "terms": [
+    {
+     "t": "country",
+     "name": "pine"
+    },
+    {
+     "t": "canopy"
+    }
+   ],
+   "volume": -12.0,
+   "when": [
+    "any"
+   ],
+   "weather": [
+    "clear",
+    "overcast",
+    "fog"
+   ],
+   "every": 14.0
+  },
+  {
+   "name": "pine_owl",
+   "kind": "scatter",
+   "sounds": [
+    "os_owl_far"
+   ],
+   "where": "pine",
+   "terms": [
+    {
+     "t": "country",
+     "name": "pine"
+    }
+   ],
+   "volume": -12.0,
+   "when": [
+    "night"
+   ],
+   "weather": [
+    "clear",
+    "overcast",
+    "fog"
+   ],
+   "every": 40.0
+  },
+  {
+   "name": "mast_wires",
+   "kind": "point",
+   "sounds": [
+    "pt_mast_wires"
+   ],
+   "where": "near mast 8-90",
+   "terms": [
+    {
+     "t": "near",
+     "kind": "mast",
+     "full": 8.0,
+     "gone": 90.0
+    }
+   ],
+   "volume": -6.0,
+   "when": [
+    "any"
+   ],
+   "weather": [
+    "any"
+   ],
+   "every": null
+  }
+ ],
+ "version": 1796542054
+}

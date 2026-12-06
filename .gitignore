@@ -22,3 +22,6 @@ Thumbs.db
 
 # Claude Code personal settings (per machine)
 .claude/settings.local.json
+
+# Second Spring: every sound take stays on the computer; only kept files in beacon/audio/ are committed
+beacon/audio/takes/

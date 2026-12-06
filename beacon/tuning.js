@@ -72,6 +72,17 @@ export default {
   gravity: 34,                     // how fast he drops when the ground falls away. Higher = heavier
   halo: 1,                         // the soft glow around him while a song plays. 0 turns it off
   bedVolume: .5,                   // the always-on bed: his hum and the wind. 1 = how loud it used to be
+  // ambience (ambience.js, AUDIO.md): the sheet's layers, mixed. Live sliders in Debug > Tuning > sound
+  ambience: .7,                    // master volume of all the ambience. 0 = off
+  ambDuck: -8,                     // dB the ambience drops while a song is playing
+  ambDuckMid: -4,                  // dB dip around 1.5 kHz while a song plays, to keep out of the vocals
+  ambDuckRelease: 3,               // seconds for the ambience to come back after a song stops
+  ambFog: 2500,                    // Hz: in thick fog everything is muffled down to this
+  ambIndoor: -10,                  // dB the outside drops when he is inside a club or a hide
+  ambFade: 2.5,                    // seconds to fade between beds as he moves from one place to another
+  ambScatter: 1,                   // how often the scatter sounds (birds, creaks) come. 2 = twice as often
+  ambCanopyFull: .35,              // how thick the tree cover has to be to count as fully "under trees"
+  ambPointReach: 1,                // stretches how far point sounds (mast wires...) carry. 1 = what the sheet says
   beatNudge: 0,                    // seconds. If the lights land late against the music, make this negative; early, positive
   camDist: 6.4, camUp: 1.5, fov: 62,
   zoomIn: .3,                      // mouse wheel or a two-finger pinch on the look side brings the camera in on MUSE-8: this is how close, as a share of camDist (.3 = about 2 m)
