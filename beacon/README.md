@@ -1829,3 +1829,13 @@ bottom the way a session runs, in four labelled sections:
 - **On a phone the feedback box sits at the top of the screen**, so the keyboard cannot cover it.
 - **The thumbsticks are not drawn.** Both still work as before; there is just no stick under your thumb and no "move" / "look" ghost.
 
+0.161.0 (Joe, 5 Dec): power lines, third pass, and a clear view for the fly camera.
+- **Start kept clear.** No poles within 420 m of the start (`poleStartClear`). The house lines are routed round it: roads near the start cost 30 times as much. You first meet the poles on the main road by the Hall.
+- **Supply line, to Joe's layout.** One plain line runs from the substation out to the corner of the main tree line (`supplyCorner`), then east behind the trees, through the cooling towers to the wind turbines. It runs cross-country, not along the roads.
+- **Pole dressing:**
+  - a green crossbar;
+  - a small concrete footing with four green bolts;
+  - green rings above and below the colour bands, and two more under the crossbar;
+  - the reserve's mark (the half sun and the shoot) with SECOND SPRING round the pole, about 8 ft up.
+- **Bands.** Colour only now, no numbers, and a quarter smaller. They are stacked top-down in line order between the green rings.
+- **Clear view (V).** In the fly camera or the editor, V turns off the fog, mist, haze and poster band and the shadows, and evens out the light, so the map reads from the air. Press V again to go back. The fly camera's hint shows it.

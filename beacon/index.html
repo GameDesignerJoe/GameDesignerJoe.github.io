@@ -487,7 +487,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.160.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.161.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1088,15 +1088,17 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
       // Dijkstra from the substation's road spot (a few thousand nodes, once)
       const dist = new Float64Array(NODE.length).fill(1e18), from = new Int32Array(NODE.length).fill(-1), done = new Uint8Array(NODE.length); dist[s0] = 0;
       const heap = [[0, s0]], push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
-      while (heap.length) { const [d, n] = pop(); if (done[n]) continue; done[n] = 1; for (const [m, w] of adj[n]) if (d + w < dist[m]) { dist[m] = d + w; from[m] = n; push([dist[m], m]); } }
+      const nearStart = NODE.map(q => Math.hypot(q.x - START.x, q.z - START.z) < CONFIG.poleStartClear);   /* no poles round the start (Joe, 5 Dec): those roads cost 30 times as much, so the lines go round */
+      while (heap.length) { const [d, n] = pop(); if (done[n]) continue; done[n] = 1; for (const [m, w0] of adj[n]) { const w = nearStart[m] ? w0 * 30 : w0; if (d + w < dist[m]) { dist[m] = d + w; from[m] = n; push([dist[m], m]); } } }
       HOUSES.forEach((hs, hi) => { const P = hs.line || [{ x: hs.x, z: hs.z }], t = nearest(P[0].x, P[0].z), pts = [{ x: POWER.sub.x, z: POWER.sub.z, yard: 1 }];
         if (from[t] >= 0 || t === s0) { const chain = []; for (let n = t; n >= 0; n = from[n]) chain.push(NODE[n]); chain.reverse(); for (const q of chain) pts.push({ x: q.x, z: q.z, road: 1 }); }
         for (const q of P) pts.push({ x: q.x, z: q.z, foot: 1 }); POWER.routes.push({ hs, line: hi, pts }); });
-      /* and the supply: plain lines with no bands from the cooling towers and the wind turbines into the substation, so you can see where the power comes from */
-      for (const L of LANDMARKS.filter(l => l.type === 'cooling' || l.type === 'turbines')) { const t = nearest(L.x, L.z), pts = [{ x: POWER.sub.x, z: POWER.sub.z, yard: 1 }];
-        if (from[t] >= 0 || t === s0) { const chain = []; for (let n = t; n >= 0; n = from[n]) chain.push(NODE[n]); chain.reverse(); for (const q of chain) pts.push({ x: q.x, z: q.z, road: 1 }); }
-        const q = pts[pts.length - 1], d = Math.hypot(L.x - q.x, L.z - q.z); for (let k = 1, n = Math.ceil(d / 3); k <= n; k++) pts.push({ x: q.x + (L.x - q.x) * k / n, z: q.z + (L.z - q.z) * k / n, foot: 1 });
-        POWER.routes.push({ end: L, line: -1, pts }); } } }
+      /* and the supply (Joe's layout, 5 Dec): one plain line with no bands from the substation out to the corner of the main tree line, then along
+         behind it through the cooling towers and on to the wind turbines, so you can see where the power comes from. Cross-country, not on the roads */
+      { const cl = LANDMARKS.find(l => l.type === 'cooling'), tu = LANDMARKS.find(l => l.type === 'turbines');
+        if (cl && tu) { const way = [{ x: POWER.sub.x, z: POWER.sub.z }, { x: CONFIG.supplyCorner[0], z: CONFIG.supplyCorner[1] }, { x: cl.x, z: cl.z + 30 }, { x: tu.x, z: tu.z + 30 }], pts = [{ x: POWER.sub.x, z: POWER.sub.z, yard: 1 }];
+          for (let w = 0; w < way.length - 1; w++) { const a = way[w], c = way[w + 1], d = Math.hypot(c.x - a.x, c.z - a.z); for (let k = 1, n = Math.ceil(d / 3); k <= n; k++) pts.push({ x: a.x + (c.x - a.x) * k / n, z: a.z + (c.z - a.z) * k / n, foot: 1 }); }
+          POWER.routes.push({ end: tu, line: -1, pts }); } } } }
 const MAPDOC = BAKED ? BAKED.doc : mapDoc(); if (BAKED) _s = BAKED.doc.rnd; for (const id in MAPDOC.notes || {}) { const j = JUNK.find(o => o.id === id); if (j) Object.assign(j, MAPDOC.notes[id]); else JUNK.push({ id, ...MAPDOC.notes[id] }); }   /* notes rewritten or added in the editor */
 /**/   /* from here on both ways of making the map draw the same random numbers, so the trees stand in the same places */
 // ---- 5. slopes, and where grass grows (not on steep ground, shoreline, high snow or roads) ----
@@ -2818,21 +2820,31 @@ const landLights = [], rotors = [];
         if (!okp) { x = P[i].x + uz * off; z = P[i].z - ux * off; }
         const tgt = R.hs || R.end; if (Math.hypot(tgt.x - x, tgt.z - z) < (R.hs ? 10 : 45)) break;
         let pole = POLES.find(q => Math.abs(q.x - x) < 15 && Math.abs(q.z - z) < 15 && Math.hypot(q.x - x, q.z - z) < 15);
-        if (!pole) { if (groundAt(x, z) < .3 || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40) || (SUB && Math.hypot(SUB.x - x, SUB.z - z) < 22) || SITE_PICKS.some(m => Math.hypot(m.x - x, m.z - z) < 10)) continue;
+        if (!pole) { if (groundAt(x, z) < .3 || (R.line >= 0 && Math.hypot(START.x - x, START.z - z) < CONFIG.poleStartClear) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40) || (SUB && Math.hypot(SUB.x - x, SUB.z - z) < 22) || SITE_PICKS.some(m => Math.hypot(m.x - x, m.z - z) < 10)) continue;
           pole = { x, z, y: Math.max(groundAt(x, z), 0), ya: Math.atan2(ux, uz), lines: new Set() }; pole.tops = [-1.05, 1.05].map(s2 => V3(x + uz * s2, pole.y + 9.5, z - ux * s2)); POLES.push(pole); }
         acc = 0; pole.lines.add(R.line); if (pole === prev) continue;
         const key = prev ? [POLES.indexOf(prev), POLES.indexOf(pole)].sort().join('-') : 'g' + POLES.indexOf(pole);
         if (!wired.has(key)) { wired.add(key); if (prev) prev.tops.forEach((t, k) => span(t, pole.tops[k])); else if (gantry) gantry.forEach((t, k) => span(t, pole.tops[k])); }
         prev = last = pole; }
       if (last && R.hs) { const roof = V3(R.hs.x, R.hs.y + 5.2, R.hs.z); last.tops.forEach(t => span(t, roof)); } }
-    for (const q of POLES) { b.add(box(.3, 10.5, .3), M4(q.x, q.y + 4.9, q.z), flat(wood)); b.add(box(2.3, .17, .17), M4(q.x, q.y + 9.4, q.z, 1, 1, 1, 0, q.ya, 0), flat(wood)); addCol(q.x, q.z, .35); }   // 25% taller and thicker than before, painted white (Joe, 5 Dec)
+    const green = [.16, .32, .2], conc = [.62, .6, .56];
+    for (const q of POLES) { const R4 = (x, y, z, sx, sy, sz) => M4(q.x, q.y + y, q.z, 1, 1, 1, 0, q.ya, 0).multiply(M4(x, 0, z, sx, sy, sz));
+      b.add(box(.3, 10.5, .3), M4(q.x, q.y + 4.9, q.z), flat(wood)); b.add(box(2.3, .17, .17), M4(q.x, q.y + 9.4, q.z, 1, 1, 1, 0, q.ya, 0), flat(green));   // white pole, green crossbar (Joe, 5 Dec)
+      b.add(box(.75, .5, .75), M4(q.x, q.y + .15, q.z, 1, 1, 1, 0, q.ya, 0), flat(conc)); for (const [bx, bz] of [[-.27, -.27], [.27, -.27], [-.27, .27], [.27, .27]]) b.add(box(.09, .1, .09), R4(bx, .44, bz, 1, 1, 1), flat(green));   // a small concrete footing, bolted, green bolts
+      for (const y of [.6, 1.98, 8.2, 8.45]) b.add(cyl(.27, .27, .1, 12), M4(q.x, q.y + y, q.z), flat(green));   // green rings: either side of the five number slots, and two up under the crossbar
+      addCol(q.x, q.z, .45); }   // 25% taller and thicker than before, painted white (Joe, 5 Dec)
     const me = new THREE.Mesh(b.build(), mat); me.frustumCulled = false; scene.add(me);
-    // the bands: one ring per line the pole carries, in number order from the top, each a colour with its number in a white disc, all the way round
-    const ring = new THREE.CylinderGeometry(.25, .25, .48, 16, 1, true), bands = POWER_COLS.map(() => []);
-    for (const q of POLES) [...q.lines].filter(L => L >= 0).sort((a, c) => a - c).forEach((L, k) => bands[L].push(M4(q.x, q.y + 2.6 - k * .56, q.z, 1, 1, 1, 0, q.ya, 0)));
-    bands.forEach((ms, L) => { if (!ms.length || L >= POWER_COLS.length) return; const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = POWER_COLS[L]; x.fillRect(0, 0, 512, 96); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 512, 6); x.fillRect(0, 90, 512, 6);
-      for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, 48, 32, 0, 6.3); x.fill(); x.fillStyle = POWER_COLS[L]; x.font = 'bold 48px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(L + 1), cx, 51); }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const geo = mergeTo(ring, ms), m = new THREE.Mesh(geo, posterMat(tex)); m.frustumCulled = false; scene.add(m); });
+    // the bands: one plain colour ring per line the pole carries, top down in line order between the green rings (Joe, 5 Dec: colour only, no numbers, a quarter smaller)
+    { const cb = new GB(), rgb = POWER_COLS.map(h => [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255));
+      for (const q of POLES) [...q.lines].filter(L => L >= 0 && L < POWER_COLS.length).sort((a, c) => a - c).forEach((L, k) => cb.add(cyl(.255, .255, .225, 14), M4(q.x, q.y + 1.8 - k * .26, q.z), flat(rgb[L])));
+      if (POLES.length) { const m = new THREE.Mesh(cb.build(), mat); m.frustumCulled = false; scene.add(m); } }
+    /* the reserve's mark round every pole, about 8 ft up, just above the number slots: the half sun and the shoot, and SECOND SPRING, three times round */
+    if (POLES.length) { const c = document.createElement('canvas'); c.width = 768; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#f0e6c8'; x.fillRect(0, 0, 768, 160); x.fillStyle = '#2a5234'; x.fillRect(0, 0, 768, 8); x.fillRect(0, 152, 768, 8);
+      for (let k = 0; k < 3; k++) { const cx = 128 + k * 256; x.save(); x.translate(cx, 66); x.beginPath(); x.arc(0, 22, 34, Math.PI, 0); x.fill(); x.fillRect(-40, 25, 80, 5); x.fillStyle = '#f0e6c8'; x.fillRect(-4, -14, 8, 38); x.fillStyle = '#2a5234'; x.fillRect(-2.5, -16, 5, 38);
+        for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(0, -14); x.bezierCurveTo(sd * 7, -36, sd * 28, -38, sd * 30, -25); x.bezierCurveTo(sd * 25, -12, sd * 8, -8, 0, -14); x.fill(); } x.restore();
+        x.font = 'bold 24px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.textAlign = 'center'; x.fillText('SECOND SPRING', cx, 134); }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const lr = new THREE.CylinderGeometry(.255, .255, .62, 16, 1, true);
+      const lm = new THREE.Mesh(mergeTo(lr, POLES.map(q => M4(q.x, q.y + 2.4, q.z, 1, 1, 1, 0, q.ya, 0))), posterMat(tex)); lm.frustumCulled = false; scene.add(lm); }
     POWER.poles = POLES; }
   /* The fence: a tall three-board farm fence all the way round the reserve (CONFIG.fence: a rectangle with rounded corners, so one sum says how far inside it any spot is).
      A post every `post` metres standing on the ground, three boards between each pair following the slope. Boards are 55 cm with 95 cm between them and under the lowest: less than
@@ -2988,6 +3000,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) return edKey(
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
   keys[e.code] = true;
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
+  if (e.code === 'KeyV' && (S.fly || EDIT)) { S.clearView = !S.clearView; if (!S.clearView) { U.uBand.value = LOOK.band ?? U.uBand.value; U.uLookTwo.value = LOOK.twoValue; U.uFarFlat.value = LOOK.farFlat; } toast(S.clearView ? 'Clear view' : 'Normal view', S.clearView ? 'no fog, flat light · V again to go back' : '', 2500); return; }
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
@@ -3217,6 +3230,7 @@ function updateSky(dt) {
   { const h = ((S.hour % 24) + 24) % 24, dawn = Math.exp(-((h - 6.3) ** 2) / 2.4), dusk = Math.exp(-((h - 20.2) ** 2) / 3) * .5, dark = h < 4.8 || h > 21.8 ? .4 : 0;   // mist: thick at first light, a little at dusk and through the night, more after rain
     U.uMist.value = CONFIG.mist * Math.max(dawn, dusk, dark, wx.rain * .5); U.uShaft.value = CONFIG.shafts * day * (1 - oc) * smooth(-.02, .12, el) * (1.5 - el); U.uMote.value = (.35 + .65 * day) * (1 - wx.rain) * (.6 + wx.wind); if (SHAFTS) SHAFTS.visible = U.uShaft.value > .01; }
   U.uFogDen.value = wx.fog * LOOK.fogMul * (EDIT ? clamp(260 / Math.max(1, camera.position.y), .04, 1) : 1); U.uFogH.value = wx.fogH * LOOK.fogHMul;   /* in the editor the haze thins as the camera climbs, so the whole map can be seen from above */ U.uShadow.value = (1 - oc) * .32 * day;   /* cloud shadows kept gentle: the poster look wants a clean lit field */ U.uWet.value = lerp(U.uWet.value, wx.rain, 1 - Math.exp(-dt / 12));
+  if (S.clearView) { U.uFogDen.value = 0; U.uMist.value = 0; U.uShaft.value = 0; U.uShadow.value = 0; U.uCastAmt.value = 0; U.uBand.value = 0; U.uLookTwo.value = 0; U.uFarFlat.value = 0; U.uAmbSky.value.multiplyScalar(1.5); U.uAmbGnd.value.multiplyScalar(1.5); }   /* clear view (V, Joe 5 Dec): no fog, haze or poster band, no shadows, flat even light, so the map reads from the fly camera */
   const g = .75 + .35 * Math.sin(S.time * .23) * Math.sin(S.time * .071 + 2); S.gust = g;
   U.uWindStr.value = wx.wind * g; U.uWindOff.value.addScaledVector(U.uWindDir.value, dt * (.25 + wx.wind) * 1.2);
   skyU.uGlow.value.copy(sunC).multiplyScalar((1 - oc * .9) * smooth(-.06, .05, el)); skyU.uMoon.value = night * (1 - oc);
@@ -4299,7 +4313,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
     S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
-  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up' : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : '') + '<em>[Q]</em> ping'; if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; } $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
+  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up &nbsp; <em>[V]</em> ' + (S.clearView ? 'normal view' : 'clear view') : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : '') + '<em>[Q]</em> ping'; if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; } $('pingBtn').textContent = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; $('pingBtn').classList.toggle('read', offer);
   { const tip = $('pingtip'), on = !TOUCH && !EDIT && !SAVE.pinged && S.started && !S.paused && !S.over && !S.cine && !S.mg && !S.fly && S.drop <= 0 && ready >= 1 && $('prompt').style.opacity !== '1';   /* "Press Q to ping" (it steps aside while there is something to press E for), up and to the left of him, until he has pinged once */
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
