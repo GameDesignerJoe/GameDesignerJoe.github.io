@@ -15,6 +15,11 @@ flat paint, soft machines, nothing in a hurry.
   blessed by Joe (Dec 2026). When a change is "done" is judged by standing at the gate
   at 16:30 (`?tl=16.5` is the default now) and comparing against this image. Match it
   before inventing.
+- **`docs/key-art-night.png` — the same view at night.** Added by Joe (5 Dec 2026): the gate
+  shot after dark. A deep navy sky full of small stars, the clouds as flat slate-violet cut-outs
+  with no sunlit band, the land in dark green-grey, shadows still hard-edged, and the only warm
+  light the little yellow windows in the town and the homes. The judge for the night, the way
+  `key-art.png` is for 16:30.
 - **Season: A Letter to the Future** — the feeling Joe is after: painterly calm,
   bicycle-pace melancholy. We take its *mood*, not its painterly texture work — our
   version is flatter, more "postcard resort".
