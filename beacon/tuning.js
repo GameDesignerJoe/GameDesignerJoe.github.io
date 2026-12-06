@@ -142,7 +142,7 @@ export default {
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: .92,              // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
     castLen: .9,              // how long they are (1 is true to where the sun is)
-    flowerAmt: 0.2,         // the share of meadow flowers that are there at all (1 was the old confetti)
+    flowerAmt: 0.1,         // the share of meadow flowers that are there at all (1 was the old confetti)
     flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
     farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
     cloudSize: 3,           // the painted clouds, times this
@@ -195,6 +195,11 @@ export default {
     waterPatch: 0,          // hard patches of sky colour (0 none - 1)
     waterSize: .58,         // how big those patches are
     waterCol: [.55, .62, 1],   // the water's own colour, as a multiple of the sky top's: darker and bluer
+    treeShade: 0.6,   // from the Look panel
+    grassHide: 1,   // the grass experiment: 1 = flat ground with the blades hidden in it, 0 = the normal field
+    grassScreen: 0,   // metres from the camera the blades still stand (hidden grass)
+    grassStir: 3,   // metres around MUSE-8 his wind lifts the blades (hidden grass)
+    grassEdge: 0.22,   // tufts left standing along roads and bare ground (hidden grass)
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)
@@ -209,7 +214,7 @@ export default {
     bladeDensity: .82,      // blades: 1 = the stock budget at reach 1; the game draws budget x density x reach-squared, capped at 6x. (Joe's 2 Dec recipe said 5.15 on the old relative scale; .82 is the same field on this absolute one)
     bladeBlend: 0,          // how softly the blades hand over to flat ground
     bladeCon: 1,            // blade-to-blade contrast: 1 = every blade draws its own line, 0 = the lines wash out into one tone
-    grassMatch: .98,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
+    grassMatch: 1,          // paints the blades with the ground's own grass colour: at 1, field and blades become one wash: 0 = full-height blades right to the edge, 1 = they thin and shrink from almost underfoot, so the edge never shows
     gDetail: .10,           // ground noise: 1 = full patchiness, lower = flat paint washes (the painterly lever)
     nearDark: 0,            // the darker ring of meadow right around the camera (negative brightens it; -1 to 1)
     farFlat: 0.72,           // the far field flattens into one lighter olive-gold like the key art (0 off - 1 fully)
