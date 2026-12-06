@@ -323,6 +323,9 @@
   #credits .cstn{display:block;line-height:1.5;margin:.35em 0} #credits .cstn em{font-style:normal;color:var(--sc)} #credits .cstn i{font-size:.8em;opacity:.75}
   #credits .cvid{display:block} #credits .cvid b.ln{display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;font:600 .7em ui-monospace,monospace;letter-spacing:0;color:#14181d;margin:0 .7em 0 0;vertical-align:.15em;margin-left:0}
   #credits i span{opacity:.6}
+  /* H: the HUD off (5 Dec, Joe). Everything over the picture goes; the menus, the Media window, the feedback box and the map close-up are not .hud and still work */
+  body.nohud .hud,body.nohud .btn,body.nohud .stick,body.nohud .ghost,body.nohud #pin,body.nohud #pip,body.nohud #pinme{opacity:0!important;visibility:hidden!important}
+  body.nohud.medon #tl,body.nohud.medon #pip{visibility:visible!important;opacity:1!important}   /* a video watched from the Media window still shows */
   /* the black the ship's return fades through (5 Dec, Joe) */
   #afade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
   /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
@@ -470,7 +473,7 @@
     <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
-    <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u></div>
+    <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u><u id="dperf">performance</u></div>
@@ -514,7 +517,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.163.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.164.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3041,6 +3044,9 @@ const S = { pos: V3(), vel: V3(), yaw: 0, pitch: -.05, hour: +Q.get('t') || WORL
   if (Q.has('yaw')) S.yaw = +Q.get('yaw'); if (Q.has('pitch')) S.pitch = +Q.get('pitch'); if (Q.has('alt')) S.pos.y += +Q.get('alt');
 }
 const keys = {}, inp = { mx: 0, mz: 0, lx: 0, ly: 0, scan: false };
+/* 5 Dec, Joe: H hides everything drawn over the picture (the bar, the radio, the prompts, subtitles, the pinned map, the video window, the touch
+   buttons, the readouts) so the screen is just the image, for screenshots and trailer shots. The menus still open and work. In the fly camera too */
+function hudToggle() { const on = document.body.classList.toggle('nohud'); $('dhud').classList.toggle('on', on); if (!on) toast('HUD back', 'H hides it again', 1800); fbLog(on ? 'HUD hidden' : 'HUD shown'); }
 function clearViewToggle() { S.clearView = !S.clearView; if (!S.clearView) { U.uBand.value = LOOK.band ?? U.uBand.value; U.uLookTwo.value = LOOK.twoValue; U.uFarFlat.value = LOOK.farFlat; } toast(S.clearView ? 'Clear view' : 'Normal view', S.clearView ? 'no fog, flat light · V again to go back' : '', 2500); }
 addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code === 'KeyV' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return clearViewToggle(); return edKey(e); }
   if (e.code === 'F2' && OPT.ed && !TOUCH && !S.cine) { e.preventDefault(); return toEditor(); }   /* F2: into the map editor, if it has been switched on in Debug */
@@ -3054,7 +3060,8 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
   if ((e.key === '+' || e.key === '-' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + / - speed him up or slow him down by a quarter of his normal speed, = puts it back (Joe, 5 Dec) */
     const up = e.key === '+' || e.code === 'NumpadAdd', dn = e.key === '-' || e.code === 'NumpadSubtract'; S.speedK = up ? Math.min(5, (S.speedK || 1) + .25) : dn ? Math.max(.25, (S.speedK || 1) - .25) : 1;
     toast('Speed ×' + S.speedK.toFixed(2).replace(/0$/, '').replace(/\.0$/, ''), '+ faster · - slower · = normal', 1800); return; }
-  if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }   /* everywhere (Joe, 5 Dec), not only the fly camera */
+  if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }
+  if (e.code === 'KeyH' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { hudToggle(); return; }   /* the HUD off and on, anywhere, fly camera included */   /* everywhere (Joe, 5 Dec), not only the fly camera */
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
@@ -3846,6 +3853,7 @@ hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; 
 { const u = (set, drop) => { const x = new URL(location.href); x.searchParams.delete('map'); if (drop) x.searchParams.delete(drop); for (const k in set) x.searchParams.set(k, set[k]); return x.pathname + x.search.replace(/=(&|$)/g, '$1'); }, src = v => { try { v ? localStorage.setItem('beacon.map', v) : localStorage.removeItem('beacon.map'); } catch (e) {} location.href = u({}); };
   $('dmap' + (BAKED ? 'b' : 'r')).classList.add('on'); hold($('dmapb'), () => src('')); hold($('dmapr'), () => src('rules')); hold($('dedit'), toEditor); hold($('dedkey'), () => { OPT.ed = !OPT.ed; persist(); refreshMenu(); }); hold($('medit'), toEditor); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; }   /* which map: the saved file, or built again from the rules. And the way into the editor */
 gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); if (NC.open) { const b = $('ncbody'); if (b.scrollHeight > b.clientHeight + 4) { b.scrollTop += e.deltaY; return; } }   /* a long note open: the wheel reads on instead of zooming */ S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
+hold($('dhud'), hudToggle);
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
