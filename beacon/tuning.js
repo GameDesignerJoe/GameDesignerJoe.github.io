@@ -169,14 +169,19 @@ export default {
     builtFoot: .7,          // the bottom metre and a half of a built thing is darker and more olive (0 - 1)
     skyBands: 4,            // the sky is cut into this many flat steps from horizon to top (0 is the smooth blend)
     skyBandAmt: .2,         // how strongly the bands show over the smooth blend (0 none - 1 flat steps)
-    waterPaint: 1,          // the water is the key art water: flat violet with hard patches of sky colour (0 is the old glossy water)
-    waterRip: .5,           // how many small ripple marks lie on the water (0 none - 1)
+    waterPaint: 0,          // 0 the rippled, reflecting water (Joe's pick, 6 Dec); 1 one flat colour. Every water value below works on either
+    waterTint: .2,          // leans the water toward waterHue, lights and darks kept (0 its own colour)
+    waterHue: .72,          // which colour, round the wheel: 0 red, .33 green, .5 teal, .6 blue, .72 violet, .85 pink
+    waterBright: 1,         // lightens or darkens the water as a whole
+    waterCon: 1,            // under 1 flattens the water's lights and darks together, over 1 pushes them apart
+    waterBeam: 1,           // the cone of light toward the sun or moon, broken up by the ripples (0 none; over 1 more solid)
+    waterBeamW: 1.08,       // how wide it is
+    waterFollow: .35,       // 1 the light starts from the camera and slides with every step; 0 it starts from the lake shore and stays put
+    waterRip: 0,            // small flat ripple marks (0 none - 1)
     waterRipSize: 1,        // how big they are
-    waterBeam: 1,           // the broken path of light from you to the sun or moon (0 none - 1)
-    waterBeamW: 1,          // how wide it is
-    waterSheen: .25,        // the far water takes a touch of the horizon colour (0 is one flat colour)
-    waterPatch: 0,          // the hard patches of sky colour from the first try (0 none - 1)
-    waterSize: 1,           // how big those patches are
+    waterSheen: .2,         // the far water takes a touch of the horizon colour (0 none)
+    waterPatch: 0,          // hard patches of sky colour (0 none - 1)
+    waterSize: .58,         // how big those patches are
     waterCol: [.55, .62, 1],   // the water's own colour, as a multiple of the sky top's: darker and bluer
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)

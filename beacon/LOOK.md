@@ -98,7 +98,7 @@ These settle the questions the Art Direction Comparables doc left open (Google D
   shaded side of built things leans violet (`builtViolet`).
 - **Foreground grass is a few big blades, each gold or green** (`foreBlades`, `bladeTwo`). The two-tone stops about 16 m out (`bladeTwoReach`): past that the field is one calm wash, and depth there comes from movement, not from detail.
 - **Built things are warm cream in the sun, never white** (`builtLight`, `builtWarm`), with a brighter sunward face (`builtHi`) and a darker, olive foot where they meet the grass (`builtFoot`).
-- **Water is one flat colour with small quiet ripples and a single broken path of light to the sun or moon**, never a glossy mirror and never drifting blobs (`waterPaint`, `waterRip`, `waterBeam`, `waterSheen`, `waterCol`). References: Joe's lake postcards, and `docs/key-art-dusk-water.png` for colour.
+- **Water is rippled and reflects the sky, leaned a little toward violet, with one path of light to the sun or moon that the ripples break up**: never drawn strokes, never drifting blobs (`waterPaint` 0, `waterTint`, `waterHue`, `waterBeam`, `waterFollow`). References: Joe's lake postcards, and `docs/key-art-dusk-water.png` for colour.
 - **The sky climbs in flat bands, not a smooth blend** (`skyBands`).
 - **Cast shadows are one soft violet on any ground**, and no wider than the thing that throws them (`castCol`, `castLen`).
   Never in the lane between the camera and MUSE-8.

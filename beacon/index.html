@@ -530,7 +530,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.180.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.181.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1274,13 +1274,13 @@ const bioTex = (() => { const d = new Uint8Array(N1 * N1 * 4);   // rgb: what th
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // the Season look (see tuning.js). ?look=0 shows the old soft light for comparison
 const LOOK = Object.assign({ twoValue: 1, split: .52, gold: .35, shadowTint: [.8, .78, 1.22], peach: .74, cloudPeach: .45, cloudShade: .55, fogMul: 1, fogHMul: 1, band: .82,
-  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0, skyTop: 0, skyTopCol: [.67, .45, .56], distTint: 0, distTintCol: [.60, .50, .74], builtViolet: 0, gateShadow: 0, foreBlades: 1, bladeTwo: 0, gradeS: 0, gradeSCol: [.42, .36, .62], gradeH: 0, gradeHCol: [1, .86, .62], sunTurn: 0, castCol: [.7, .64, .98], castDark: .3, castViolet: 1, museShade: 1, museCast: 1, museCastSoft: 0, builtLight: 1, builtWarm: 0, builtHi: 0, builtFoot: 0, skyBands: 0, skyBandAmt: 1, waterPaint: 0, waterPatch: 0, waterSize: 1, waterRip: .5, waterRipSize: 1, waterBeam: 1, waterBeamW: 1, waterSheen: 0, waterCol: [.55, .62, 1], bladeTwoReach: 16,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
+  exposure: 1, sat: 1, sunWarm: 0, skyPink: 0, horShift: 0, ambWarm: 0, worldLight: 1, greenWarm: 0, hazeTop: 0, skySoft: 0, crownRound: 1, crownFlat: .85, cast: .8, castLen: 1, rockWarm: .7, rockLevel: .8, hillShade: .3, musePaint: .85, museGrain: .6, builtShade: .42, builtSoft: .3, stain: .15, flowerAmt: .35, flowerWarm: .85, farSil: .8, cloudSize: 2.2, cloudLow: .5, soften: 0, lift: 0, cap: 0, skyTop: 0, skyTopCol: [.67, .45, .56], distTint: 0, distTintCol: [.60, .50, .74], builtViolet: 0, gateShadow: 0, foreBlades: 1, bladeTwo: 0, gradeS: 0, gradeSCol: [.42, .36, .62], gradeH: 0, gradeHCol: [1, .86, .62], sunTurn: 0, castCol: [.7, .64, .98], castDark: .3, castViolet: 1, museShade: 1, museCast: 1, museCastSoft: 0, builtLight: 1, builtWarm: 0, builtHi: 0, builtFoot: 0, skyBands: 0, skyBandAmt: 1, waterPaint: 0, waterPatch: 0, waterSize: 1, waterRip: .5, waterRipSize: 1, waterBeam: 1, waterBeamW: 1, waterSheen: 0, waterFollow: 1, waterTint: 0, waterHue: .72, waterBright: 1, waterCon: 1, waterCol: [.55, .62, 1], bladeTwoReach: 16,   // colour balance, applied to the whole palette every frame (0 / 1 = untouched)
   bladeReach: 1, bladeBlend: .35, bladeDensity: 1, bladeCon: 1, grassMatch: 0, gDetail: 1, nearDark: 0, farFlat: 0 }, CONFIG.look);     // grass: how far blades reach, how softly they hand over to flat ground, how painterly the ground is, the dark near ring, the flat far field
 if (Q.get('look') === '0') { LOOK.twoValue = 0; LOOK.gold = 0; }
 const SUN_UP = new THREE.Vector3(0, 1, 0);
 const U = {
   uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3() }, uAmbSky: { value: V3() }, uAmbGnd: { value: V3() },
-  uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() }, uDistTint: { value: V3() }, uDistAmt: { value: 0 }, uBuiltViolet: { value: LOOK.builtViolet }, uGate: { value: new THREE.Vector4(0, 0, 1, 0) }, uGateOn: { value: 0 }, uFore: { value: LOOK.foreBlades - 1 }, uBTwo: { value: LOOK.bladeTwo }, uBTwoR: { value: LOOK.bladeTwoReach }, uBuiltLight: { value: LOOK.builtLight }, uBuiltWarm: { value: LOOK.builtWarm }, uBuiltHi: { value: LOOK.builtHi }, uBuiltFoot: { value: LOOK.builtFoot }, uMuseShade: { value: LOOK.museShade }, uMeAmt: { value: LOOK.museCast }, uMeSoft: { value: LOOK.museCastSoft }, uWPaint: { value: LOOK.waterPaint }, uWPatch: { value: LOOK.waterPatch }, uWSize: { value: LOOK.waterSize }, uWRip: { value: LOOK.waterRip }, uWRipS: { value: LOOK.waterRipSize }, uWBeam: { value: LOOK.waterBeam }, uWBeamW: { value: LOOK.waterBeamW }, uWSheen: { value: LOOK.waterSheen }, uWaterCol: { value: new THREE.Vector3(...LOOK.waterCol) },
+  uFogCol: { value: V3() }, uFogSun: { value: V3() }, uZenith: { value: V3() }, uDistTint: { value: V3() }, uDistAmt: { value: 0 }, uBuiltViolet: { value: LOOK.builtViolet }, uGate: { value: new THREE.Vector4(0, 0, 1, 0) }, uGateOn: { value: 0 }, uFore: { value: LOOK.foreBlades - 1 }, uBTwo: { value: LOOK.bladeTwo }, uBTwoR: { value: LOOK.bladeTwoReach }, uBuiltLight: { value: LOOK.builtLight }, uBuiltWarm: { value: LOOK.builtWarm }, uBuiltHi: { value: LOOK.builtHi }, uBuiltFoot: { value: LOOK.builtFoot }, uMuseShade: { value: LOOK.museShade }, uMeAmt: { value: LOOK.museCast }, uMeSoft: { value: LOOK.museCastSoft }, uWPaint: { value: LOOK.waterPaint }, uWPatch: { value: LOOK.waterPatch }, uWSize: { value: LOOK.waterSize }, uWRip: { value: LOOK.waterRip }, uWRipS: { value: LOOK.waterRipSize }, uWBeam: { value: LOOK.waterBeam }, uWBeamW: { value: LOOK.waterBeamW }, uWSheen: { value: LOOK.waterSheen }, uWFollow: { value: LOOK.waterFollow }, uWTint: { value: LOOK.waterTint }, uWHue: { value: LOOK.waterHue }, uWBright: { value: LOOK.waterBright }, uWCon: { value: LOOK.waterCon }, uWaterCol: { value: new THREE.Vector3(...LOOK.waterCol) },
   uShade: { value: null }, uCast: { value: null }, uCastCol: { value: new THREE.Vector3(.5, .5, .7) }, uCastAmt: { value: 0 }, uCastDir: { value: new THREE.Vector3(1, 0, 1) }, uMuse: { value: new THREE.Vector4(0, 0, 1, .62) }, uShadeK: { value: CONFIG.shade }, uMist: { value: 0 }, uMistTop: { value: CONFIG.mistTop }, uShaft: { value: 0 }, uMote: { value: 0 },
   uFogDen: { value: .001 }, uFogH: { value: 200 }, uTime: { value: 0 }, uShadow: { value: .5 }, uWet: { value: 0 },
   uLookTwo: { value: LOOK.twoValue }, uLookSplit: { value: LOOK.split }, uGreenWarm: { value: LOOK.greenWarm }, uCrownRound: { value: LOOK.crownRound }, uCrownFlat: { value: LOOK.crownFlat }, uRockWarm: { value: LOOK.rockWarm }, uRockLevel: { value: LOOK.rockLevel }, uHillShade: { value: LOOK.hillShade }, uMusePaint: { value: LOOK.musePaint }, uMuseGrain: { value: LOOK.museGrain }, uFlowerAmt: { value: LOOK.flowerAmt }, uFlowerWarm: { value: LOOK.flowerWarm }, uFarSil: { value: LOOK.farSil }, uBuiltShade: { value: LOOK.builtShade }, uBuiltSoft: { value: LOOK.builtSoft }, uStain: { value: LOOK.stain }, uHazeTop: { value: LOOK.hazeTop }, uTreeShade: { value: CONFIG.treeShade ?? .4 }, uLookGold: { value: LOOK.gold }, uLookShadow: { value: V3(...LOOK.shadowTint) }, uBand: { value: LOOK.band },
@@ -1542,11 +1542,12 @@ const terrainLod = [];
 
 /* ---------- water ---------- */
 {
+  U.uLakes = { value: Array.from({ length: 6 }, (_, i) => { const l = PLAN.lakes[i]; return l ? new THREE.Vector3(l.x, l.z, Math.max(l.rx, l.rz)) : new THREE.Vector3(1e6, 1e6, 0); }) };   // each planned lake's middle and reach, for where the Sun path starts when it is not following the camera
   const m = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader: `varying vec3 vWp; void main(){ vWp=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vWp,1.); }`,
     fragmentShader: ATMOS + /* glsl */`
-      varying vec3 vWp; uniform float uWPaint,uWPatch,uWSize,uWRip,uWRipS,uWBeam,uWBeamW,uWSheen; uniform vec3 uWaterCol;
+      varying vec3 vWp; uniform float uWPaint,uWPatch,uWSize,uWRip,uWRipS,uWBeam,uWBeamW,uWSheen,uWFollow,uWTint,uWHue,uWBright,uWCon; uniform vec3 uWaterCol; uniform vec3 uLakes[6];
       float whash(vec2 c){ return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453); }
       vec2 wrip(vec2 q,float amt){ vec2 c=floor(q), f=fract(q)-.5; float h=whash(c); vec2 o=(vec2(whash(c+7.3),whash(c+3.1))-.5)*.4; float sz=.5+.5*whash(c+1.7);
         vec2 ee=(f-o)/(vec2(.46,.19)*sz); return vec2(step(dot(ee,ee),1.)*step(h,amt*.6),h); }
@@ -1560,46 +1561,46 @@ const terrainLod = [];
         vec3 R=reflect(-V,N);
         vec3 refl=mix(uFogCol,uZenith,pow(max(R.y,0.),.6));
         vec3 deep=vec3(.05,.19,.22)*(uAmbSky*1.6+uSunCol*.35);
-        vec3 col=mix(deep,refl,fr);
-        col+=uSunCol*pow(max(dot(R,uSunDir),0.),260.)*1.6*cloudShade(p);
-        float al=mix(.78,1.,fr);
-        if(uWPaint>0.){
-          /* painted water, second go (0.178), after the lake postcards Joe sent: one flat colour, small quiet ripples, and a single broken path of light running to the sun (or the moon). Each layer has its own slider and is fully off at 0.
-             The colour is the sky top's, darker and bluer (waterCol), so it follows the time of day. */
-          vec2 dc=p-cameraPosition.xz; float r=length(dc); vec2 dn=dc/max(r,.001);
-          float gz=pow(1.-max(V.y,0.),14.), e=.012;
-          vec3 base=uZenith*uWaterCol; base=mix(base,mix(base,uFogCol,.5),gz*uWSheen);   // Horizon sheen: a touch of the horizon's colour far out, where water is seen at a glance
-          vec3 pcol=base;
-          // Ripples: small flat ovals, some a shade darker and some a shade lighter. They are round on the water and the low camera squashes them into dashes. Small ones near, bigger ones far, none past where they would only flicker
-          if(uWRip>0.){
-            float kn=smoothstep(5.,32.,r)*(1.-smoothstep(90.,170.,r)), kf=smoothstep(90.,170.,r)*(1.-smoothstep(600.,1100.,r));
-            vec2 dr=vec2(uTime*.11,uTime*.05);
-            vec2 a1=wrip((p+dr)/(2.6*uWRipS),uWRip), a2=wrip((p+dr*2.)/(10.*uWRipS)+17.,uWRip);
-            float m=max(a1.x*kn,a2.x*kf), hh=a1.x*kn>a2.x*kf?a1.y:a2.y;
-            pcol=mix(pcol,fract(hh*17.)>.5?mix(base,uFogCol,.22):base*.86,m);
-          }
-          // Sky patches: the hard patches of horizon colour from the first go. Off unless asked for
-          if(uWPatch>0.){
-            float sc=.016/uWSize, td=uTime*.012;
-            float n=texture2D(uNoise,p*sc+vec2(td,td*.4)).r*.6+texture2D(uNoise,p*sc*2.7-vec2(td*1.4,td*.3)+.37).g*.4;
-            float thr=mix(.68,.52,gz)-(uWPatch-.5)*.3;
-            pcol=mix(pcol,mix(base,uFogCol,.6)*vec3(1.,.9,1.),smoothstep(thr-e,thr+e,n));
-            pcol=mix(pcol,mix(uFogCol,uFogSun,.25),smoothstep(thr+.07-e,thr+.07+e,n));
-          }
-          // Sun path: the one strong light on the water. It is worked out from where the camera stands, so it always runs from you to the sun and moves as you move. Rows of flat strokes, each its own width, solid down the middle and ragged at the sides, shifting slowly
-          if(uWBeam>0.){
-            vec2 sh=normalize(uSunDir.xz+vec2(.0001)); float fwd=dot(dn,sh), sa=dot(dn,vec2(-sh.y,sh.x))/max(fwd,.001), bw=uWBeamW*.14;
-            float stroke=0.;
-            for(int k=0;k<2;k++){   // two sets of rows, half a row apart, so the strokes overlap loosely and no two line up
-              float fk=float(k), row=log(r+1.)*11.-uTime*.2+fk*.5, rid=floor(row)+fk*57., rf=fract(row);
-              float h1=whash(vec2(rid,3.7)), h2=whash(vec2(rid,9.1)), h3=whash(vec2(rid,5.3));
-              float cx=(h3-.5)*bw*1.1, hl=bw*(.22+.5*h1)*(.85+.15*sin(uTime*1.1+h1*40.));
-              stroke=max(stroke,step(abs(sa-cx),hl)*step(.2,rf)*step(rf,.8)*step(h2,.62+.3*gz));
-            }
-            vec3 bc=min(mix(uFogCol,uFogSun,.6)*1.12+.06,vec3(1.));
-            pcol=mix(pcol,bc,stroke*step(0.,fwd)*smoothstep(-.02,.1,uSunDir.y)*uWBeam*cloudShade(p));
-          }
-          col=mix(col,pcol,uWPaint); al=mix(al,.95,uWPaint);
+        vec3 col=mix(deep,refl,fr); float al=mix(.78,1.,fr);
+        /* Every layer below has its own Look slider, is fully off at 0, and works on either water: the rippled, reflecting one above (Water painted 0, the one Joe kept) or the flat painted one (Water painted 1). */
+        float r=length(p-cameraPosition.xz), gz=pow(1.-max(V.y,0.),14.), e=.012;
+        col=mix(col,uZenith*uWaterCol,uWPaint); al=mix(al,.95,uWPaint);
+        col=mix(col,mix(col,uFogCol,.5),gz*uWSheen);   // Horizon sheen
+        // colour: Water tint leans it to the colour picked by Water hue, brightness kept; then contrast and brightness
+        { vec3 hc=clamp(abs(fract(uWHue+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.); hc=mix(vec3(1.),hc,.42); hc/=dot(hc,vec3(.299,.587,.114));
+          col=mix(col,dot(col,vec3(.299,.587,.114))*hc,uWTint);
+          float pv=dot(uFogCol,vec3(.333))*.6; col=max((col-pv)*uWCon+pv,0.)*uWBright; }
+        vec3 wc=col;
+        // Ripples: small flat ovals, a shade darker or lighter, squashed into dashes by the low camera
+        if(uWRip>0.){
+          float kn=smoothstep(5.,32.,r)*(1.-smoothstep(90.,170.,r)), kf=smoothstep(90.,170.,r)*(1.-smoothstep(600.,1100.,r));
+          vec2 dr=vec2(uTime*.11,uTime*.05);
+          vec2 a1=wrip((p+dr)/(2.6*uWRipS),uWRip), a2=wrip((p+dr*2.)/(10.*uWRipS)+17.,uWRip);
+          float m=max(a1.x*kn,a2.x*kf), hh=a1.x*kn>a2.x*kf?a1.y:a2.y;
+          col=mix(col,fract(hh*17.)>.5?mix(wc,uFogCol,.22):wc*.86,m);
+        }
+        // Sky patches: hard patches of the horizon colour
+        if(uWPatch>0.){
+          float sc=.016/uWSize, td=uTime*.012;
+          float n=texture2D(uNoise,p*sc+vec2(td,td*.4)).r*.6+texture2D(uNoise,p*sc*2.7-vec2(td*1.4,td*.3)+.37).g*.4;
+          float thr=mix(.68,.52,gz)-(uWPatch-.5)*.3;
+          col=mix(col,mix(wc,uFogCol,.6)*vec3(1.,.9,1.),smoothstep(thr-e,thr+e,n));
+          col=mix(col,mix(uFogCol,uFogSun,.25),smoothstep(thr+.07-e,thr+.07+e,n));
+        }
+        /* Sun path: a cone of light on the water, opening toward the sun or moon. It is not a drawn shape: inside the cone the light shows wherever the surface's own ripples (the same a and b that tilt the reflection) turn to it, nearly solid down the middle and breaking into loose glints at the sides, and the ripples bend the cone's edges. So it moves and breaks as the water does.
+           Sun path follow says where the cone starts: at 1 from the camera, the true thing, which slides along the water with every step; at 0 from the shore of the nearest lake opposite the sun, fixed in the world. */
+        if(uWBeam>0.){
+          vec2 sh=normalize(uSunDir.xz+vec2(.0001));
+          vec3 lk=uLakes[0]; float bd=1e12; for(int i=0;i<6;i++){ vec2 q=p-uLakes[i].xy; float d2=dot(q,q); if(d2<bd){ bd=d2; lk=uLakes[i]; } }
+          vec2 dc=p-cameraPosition.xz, dn=dc/max(length(dc),.001), sp=vec2(-sh.y,sh.x);
+          float fwd=mix(1.,dot(dn,sh),uWFollow), w=uWBeamW*.16;
+          // from the camera it is a cone (an angle either side of the sun's bearing); fixed, it is a band across the lake's middle about a twentieth of the lake wide. In between, the light's middle line sits part way from one to the other, so it shifts by only that share of each step
+          float sa=mix(dot(p-lk.xy,sp)/(max(lk.z,20.)*.35),dot(dn,sp)/max(dot(dn,sh),.001),uWFollow*step(0.,dot(dn,sh)))+(a-1.)*w*.45;
+          float m=1.-abs(sa)/w;
+          float g=b*.3+texture2D(uNoise,p*.17+vec2(t*2.,-t*1.3)).r*.4;
+          float gl=smoothstep(-.02,.02,g-(1.-m*(.45+.3*uWBeam)))*step(0.,m)*step(0.,fwd);
+          vec3 bc=min(mix(uFogCol,uFogSun,.6)*1.12+.06,vec3(1.));
+          col=mix(col,bc,gl*min(uWBeam,1.)*smoothstep(-.02,.1,uSunDir.y)*cloudShade(p));
         }
         gl_FragColor=vec4(fog(col,vWp),al);
       }` }));
@@ -3587,13 +3588,18 @@ const LOOK_TIPS = {
   'MUSE-8 in shade': 'How much MUSE-8 darkens when he is in a shadow cast on the ground: under a tree, behind a building, under the gate. 0 leaves him sunlit everywhere, as before 0.173.',
   'MUSE-8 shadow': 'How strong his own shadow on the ground is, against a tree shadow at 1. On grass blades it is always full at the root and gone by the tip.',
   'MUSE-8 shadow soft': 'How wide and soft the edge of his own shadow is. Higher also fades it as he hovers higher.',
-  'Water painted': 'At 1 the water is the key art water: flat violet with hard patches of the sky colour on it. At 0 it is the old smooth, glossy water.',
-  'Ripples': 'How many small flat ripple marks lie on the water, a shade darker or lighter than it. 0 is none: plain flat water.',
+  'Water painted': 'At 0 the water is the rippled, reflecting kind. At 1 it is one flat colour. Every other Water slider works on either.',
+  'Water tint': 'Leans the water toward the colour picked by Water hue, keeping its lights and darks. 0 leaves its own colour alone.',
+  'Water hue': 'Which colour Water tint leans to, round the colour wheel: 0 red, .1 orange, .33 green, .5 teal, .6 blue, .72 violet, .85 pink.',
+  'Water brightness': 'Lightens or darkens the water as a whole.',
+  'Water contrast': 'Under 1 pulls the lights and darks of the water together toward one flat tone; over 1 pushes them apart.',
+  'Sun path': 'The cone of light on the water toward the sun or moon, broken up by the ripples. 0 is none; over 1 fills it in more solidly.',
+  'Sun path width': 'How wide the cone of light is.',
+  'Sun path follow': 'At 1 the light starts from the camera and slides along the water with every step, as real light does. At 0 it starts from the lake shore opposite the sun and stays put.',
+  'Ripples': 'How many small flat ripple marks lie on the water, a shade darker or lighter than it. 0 is none.',
   'Ripple size': 'How big the ripple marks are.',
-  'Sun path': 'The broken path of light on the water that runs from you to the sun or the moon and moves as you move. 0 is none.',
-  'Sun path width': 'How wide the path of light is.',
-  'Horizon sheen': 'The far water takes a touch of the horizon colour. 0 is one flat colour all the way out.',
-  'Sky patches': 'The hard patches of sky colour from the first try at painted water. 0 is none.',
+  'Horizon sheen': 'The far water takes a touch of the horizon colour. 0 is none.',
+  'Sky patches': 'Hard patches of sky colour lying on the water. 0 is none.',
   'Patch size': 'How big the Sky patches are.',
   'Shadow darkness': 'How much light the ground loses inside a cast shadow. Higher is darker, toward black. Cast shadows is how much of the shadow shows at all; this is how deep it is.',
   'Shadow violet': 'How far a cast shadow on the ground leans to violet (castCol in tuning.js). 0 is a plain grey shadow.',
@@ -3734,10 +3740,15 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Gate shadow', 0, 1, 1, () => LOOK.gateShadow, v => { LOOK.gateShadow = v; CAST.dir = null; }],
   ['WATER'],
   ['Water painted', 0, 1, .02, () => LOOK.waterPaint, v => { LOOK.waterPaint = v; U.uWPaint.value = v; }],
+  ['Water tint', 0, 1, .02, () => LOOK.waterTint, v => { LOOK.waterTint = v; U.uWTint.value = v; }],
+  ['Water hue', 0, 1, .01, () => LOOK.waterHue, v => { LOOK.waterHue = v; U.uWHue.value = v; }],
+  ['Water brightness', .4, 1.8, .02, () => LOOK.waterBright, v => { LOOK.waterBright = v; U.uWBright.value = v; }],
+  ['Water contrast', 0, 2, .02, () => LOOK.waterCon, v => { LOOK.waterCon = v; U.uWCon.value = v; }],
+  ['Sun path', 0, 2, .02, () => LOOK.waterBeam, v => { LOOK.waterBeam = v; U.uWBeam.value = v; }],
+  ['Sun path width', .2, 3, .02, () => LOOK.waterBeamW, v => { LOOK.waterBeamW = v; U.uWBeamW.value = v; }],
+  ['Sun path follow', 0, 1, .02, () => LOOK.waterFollow, v => { LOOK.waterFollow = v; U.uWFollow.value = v; }],
   ['Ripples', 0, 1, .02, () => LOOK.waterRip, v => { LOOK.waterRip = v; U.uWRip.value = v; }],
   ['Ripple size', .3, 3, .02, () => LOOK.waterRipSize, v => { LOOK.waterRipSize = v; U.uWRipS.value = v; }],
-  ['Sun path', 0, 1, .02, () => LOOK.waterBeam, v => { LOOK.waterBeam = v; U.uWBeam.value = v; }],
-  ['Sun path width', .2, 3, .02, () => LOOK.waterBeamW, v => { LOOK.waterBeamW = v; U.uWBeamW.value = v; }],
   ['Horizon sheen', 0, 1, .02, () => LOOK.waterSheen, v => { LOOK.waterSheen = v; U.uWSheen.value = v; }],
   ['Sky patches', 0, 1, .02, () => LOOK.waterPatch, v => { LOOK.waterPatch = v; U.uWPatch.value = v; }],
   ['Patch size', .3, 3, .02, () => LOOK.waterSize, v => { LOOK.waterSize = v; U.uWSize.value = v; }],
@@ -3842,7 +3853,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
 ];
 let LOOKMODE = 'look';   // the one panel serves two tuners: 'look' (the picture) and 'move' (how MUSE-8 handles). Each shows only its own sections and writes its own read-out
 function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L = LOOK;
-  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} museShade:${f(L.museShade)} museCast:${f(L.museCast)} museCastSoft:${f(L.museCastSoft)} skyBandAmt:${f(L.skyBandAmt)} waterPaint:${f(L.waterPaint)} waterPatch:${f(L.waterPatch)} waterSize:${f(L.waterSize)} waterRip:${f(L.waterRip)} waterRipSize:${f(L.waterRipSize)} waterBeam:${f(L.waterBeam)} waterBeamW:${f(L.waterBeamW)} waterSheen:${f(L.waterSheen)} }`;
+  $('lookout').textContent = `look{ split:${f(L.split)} gold:${f(L.gold)} shadowTint:[${f(s.x)},${f(s.y)},${f(s.z)}] peach:${f(L.peach)} cloudPeach:${f(L.cloudPeach)} cloudShade:${f(L.cloudShade)} fogMul:${f(L.fogMul)} fogHMul:${f(L.fogHMul)} band:${f(L.band)} exposure:${f(L.exposure)} sat:${f(L.sat)} sunWarm:${f(L.sunWarm)} skyPink:${f(L.skyPink)} horShift:${f(L.horShift)} ambWarm:${f(L.ambWarm)} bladeReach:${f(L.bladeReach)} bladeDensity:${f(L.bladeDensity)} bladeBlend:${f(L.bladeBlend)} bladeCon:${f(L.bladeCon)} grassMatch:${f(L.grassMatch)} gDetail:${f(L.gDetail)} nearDark:${f(L.nearDark)} farFlat:${f(L.farFlat)} cast:${f(L.cast)} castLen:${f(L.castLen)} rockWarm:${f(L.rockWarm)} rockLevel:${f(L.rockLevel)} hillShade:${f(L.hillShade)} musePaint:${f(L.musePaint)} museGrain:${f(L.museGrain)} builtShade:${f(L.builtShade)} builtSoft:${f(L.builtSoft)} stain:${f(L.stain)} flowerAmt:${f(L.flowerAmt)} flowerWarm:${f(L.flowerWarm)} farSil:${f(L.farSil)} cloudSize:${f(L.cloudSize)} cloudLow:${f(L.cloudLow)} soften:${f(L.soften)} lift:${f(L.lift)} cap:${f(L.cap)} crownRound:${f(L.crownRound)} crownFlat:${f(L.crownFlat)} treeShade:${f(U.uTreeShade.value)} worldLight:${f(L.worldLight)} greenWarm:${f(L.greenWarm)} skySoft:${f(L.skySoft)} hazeTop:${f(L.hazeTop)} skyTop:${f(L.skyTop)} distTint:${f(L.distTint)} builtViolet:${f(L.builtViolet)} gateShadow:${f(L.gateShadow)} foreBlades:${f(L.foreBlades)} bladeTwo:${f(L.bladeTwo)} gradeS:${f(L.gradeS)} gradeH:${f(L.gradeH)} sunTurn:${f(L.sunTurn)} builtLight:${f(L.builtLight)} builtWarm:${f(L.builtWarm)} builtHi:${f(L.builtHi)} builtFoot:${f(L.builtFoot)} skyBands:${f(L.skyBands)} bladeTwoReach:${f(L.bladeTwoReach)} castDark:${f(L.castDark)} castViolet:${f(L.castViolet)} museShade:${f(L.museShade)} museCast:${f(L.museCast)} museCastSoft:${f(L.museCastSoft)} skyBandAmt:${f(L.skyBandAmt)} waterPaint:${f(L.waterPaint)} waterPatch:${f(L.waterPatch)} waterSize:${f(L.waterSize)} waterRip:${f(L.waterRip)} waterRipSize:${f(L.waterRipSize)} waterBeam:${f(L.waterBeam)} waterBeamW:${f(L.waterBeamW)} waterSheen:${f(L.waterSheen)} waterFollow:${f(L.waterFollow)} waterTint:${f(L.waterTint)} waterHue:${f(L.waterHue)} waterBright:${f(L.waterBright)} waterCon:${f(L.waterCon)} }`;
   if (LOOKMODE === 'perf') { $('lookout').textContent = perfLine(); return; }
   if (LOOKMODE === 'move') { const C = CONFIG; $('lookout').textContent = `move{ speed:${f(C.speed)} run:${f(C.run)} runUp:${f(C.runUp)} accel:${f(C.accel)} juke:${f(C.juke)} bank:${f(C.bank)} bankYaw:${f(C.bankYaw)} bankSnap:${f(C.bankSnap)} bankLead:${f(C.bankLead)} camFollow:${f(C.camFollow)} camFollowWait:${f(C.camFollowWait)} camLevel:${f(C.camLevel)} mouseSens:${(+C.mouseSens).toFixed(4)} stickLook:${f(C.stickLook[0])} camDist:${f(C.camDist)} camUp:${f(C.camUp)} zoomIn:${f(C.zoomIn)} hover:${f(C.hover)} hop:${f(C.hop)} tumbleSlope:${f(C.tumbleSlope)} tumbleSpin:${f(C.tumbleSpin)} weeGap:${f(C.weeGap)} }`; } }
 { let sec = null, mv = 'look'; for (const def of LOOK_SLIDERS) {
@@ -3982,7 +3993,7 @@ function drawScene() { renderer.info.reset();   // counters cover one whole pipe
   renderer.setClearColor(H.col, oa); renderer.setRenderTarget(null); renderer.autoClear = false;
   FIN.u.tH.value = H.rt.texture; FIN.u.uUv.value.set(H.w / H.rt.width, H.h / H.rt.height); FIN.u.uS.value.set(H.w / sz.x, H.h / sz.y); FIN.u.uC.value.set(-1 + (2 * H.x + H.w) / sz.x, 1 - (2 * H.y + H.h) / sz.y);
   FIN.quad.material = FIN.matC; renderer.render(FIN.scene, FIN.cam); renderer.autoClear = true; }
-const LOOK_ONE = ['Patch size', 'Ripple size', 'Sun path width', 'Built light', 'Foreground blades', 'Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
+const LOOK_ONE = ['Patch size', 'Ripple size', 'Sun path width', 'Water brightness', 'Water contrast', 'Built light', 'Foreground blades', 'Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
 $('lookrows').addEventListener('input', e => { const row = e.target.closest('.lrow'); if (!row || e.target.type !== 'range') return; lookSet(row, +e.target.value); lookOut(); });
