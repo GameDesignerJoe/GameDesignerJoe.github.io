@@ -124,13 +124,13 @@ export default {
     horShift: 0.15,          // horizon (and fog and far mountains): + pushes orange, - pushes pink (range -1 to 1)
     ambWarm: 0,             // the light shadows receive: + warm, - cool (range -1 to 1)
     cast: 1,                // cast shadows on the ground from trees, clubs and masts: how dark (0 none - 1 the sun fully gone)
-    castLen: 1.3,             // how long they are (1 is true to where the sun is)
+    castLen: .9,              // how long they are (1 is true to where the sun is)
     flowerAmt: 0.2,         // the share of meadow flowers that are there at all (1 was the old confetti)
     flowerWarm: .85,        // how far their five colours are pulled to orange and gold, the key art's flecks (0 - 1)
     farSil: .8,             // far trees flatten into one silhouette colour (0 - 1)
     cloudSize: 3,           // the painted clouds, times this
     cloudLow: 0.7,           // how far every other cloud is brought down toward the horizon (0 - 1)
-    builtShade: 0.3,        // how much sun the shaded side of a built thing keeps (0 was the old hard, dark cut)
+    builtShade: .38,        // how much sun the shaded side of a built thing keeps (0 was the old hard, dark cut)
     builtSoft: 0.1,          // how wide the line between lit and shaded is on built things (0 a knife edge)
     stain: .15,             // weather blotches on built things (1 was the old amount; it made cream paint look dirty)
     musePaint: .85,         // MUSE-8 lit as two flat values with no gloss, like the rest of the picture (0 the old smooth, shiny ball - 1)
@@ -146,11 +146,17 @@ export default {
     distTint: .6,           // far things (mountains, far woods) fade to distTintCol and not to the horizon's peach (0 - 1). From about 260 m, full by 1300 m
     distTintCol: [.60, .50, .74],   // the key art's blue-violet distance
     builtViolet: .3,        // the shaded side of a built thing turns violet as well as dimmer (0 - 1)
-    castCol: [.62, .64, 1.6],   // what a cast shadow does to the ground's colour: below 1 darkens, above 1 tints. Measured off the key art's gate shadow (violet #645374 on a field of #a4873d); it was [.74, .79, 1.45]
+    castCol: [.7, .64, .98],   // the colour a cast shadow turns the ground: the ground loses most of its own colour first, then is multiplied by this, so it is the same soft violet on grass, dirt and road
     sunTurn: 0,             // Sun bearing: the sun's whole path turned round the compass, in degrees (-180 to 180). 0 = afternoon sun in the west-south-west
     gateShadow: 1,          // 1 = the gate throws an exact hard-edged shadow of its pillars and sign; 0 = the old soft smudge
     foreBlades: 2.2,        // about one grass blade in twenty, a few metres in front of the camera, stands this many times taller: the key art's big foreground blades (1 = off)
     bladeTwo: .45,          // near blades are each either sunlit gold or shaded green, not one tone (0 - 1)
+    bladeTwoReach: 16,      // metres out to which the two-tone shows; beyond it the field is one calm wash
+    builtLight: .86,        // how bright the sunlit side of built things is against the rest of the world (1 burned cream paint out to white)
+    builtWarm: .6,          // the sunlit side of built things takes a warm cream (0 - 1)
+    builtHi: .7,            // faces turned most squarely to the sun are a step brighter: the pale sunward edge of a pillar (0 - 1)
+    builtFoot: .7,          // the bottom metre and a half of a built thing is darker and more olive (0 - 1)
+    skyBands: 4,            // the sky is cut into this many flat steps from horizon to top (0 is the smooth blend)
     hillShade: .3,          // how dark the side of a hill facing away from the sun goes (1 was the old hard, near-black cut; 0 no shade at all)
     rockLevel: .8,          // rocks lit in level bands (top in sun, sides in shade) instead of a light per triangle (0 old - 1)
     rockWarm: .7,           // rocks and pale bark take the sun's orange on their lit side (0 off - 1.5)

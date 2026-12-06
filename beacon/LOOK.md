@@ -96,7 +96,10 @@ These settle the questions the Art Direction Comparables doc left open (Google D
   fade to a blue-violet (`distTint`), so mountains stand out against the sky.
 - **Cast shadows are violet and hard.** The gate throws an exact shadow (`gateShadow`); the
   shaded side of built things leans violet (`builtViolet`).
-- **Foreground grass is a few big blades, each gold or green** (`foreBlades`, `bladeTwo`).
+- **Foreground grass is a few big blades, each gold or green** (`foreBlades`, `bladeTwo`). The two-tone stops about 16 m out (`bladeTwoReach`): past that the field is one calm wash, and depth there comes from movement, not from detail.
+- **Built things are warm cream in the sun, never white** (`builtLight`, `builtWarm`), with a brighter sunward face (`builtHi`) and a darker, olive foot where they meet the grass (`builtFoot`).
+- **The sky climbs in flat bands, not a smooth blend** (`skyBands`).
+- **Cast shadows are one soft violet on any ground**, and no wider than the thing that throws them (`castCol`, `castLen`).
   Never in the lane between the camera and MUSE-8.
 - **No god rays, no bloom flares.** Pulled on purpose (Dec 2026). Lights in the world
   are small dots that blink; they never grow with distance or beam into the sky.
