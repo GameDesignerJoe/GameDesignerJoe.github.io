@@ -169,14 +169,15 @@ export default {
     builtFoot: .7,          // the bottom metre and a half of a built thing is darker and more olive (0 - 1)
     skyBands: 4,            // the sky is cut into this many flat steps from horizon to top (0 is the smooth blend)
     skyBandAmt: .2,         // how strongly the bands show over the smooth blend (0 none - 1 flat steps)
-    waterPaint: 0,          // 0 the rippled, reflecting water (Joe's pick, 6 Dec); 1 one flat colour. Every water value below works on either
-    waterTint: .2,          // leans the water toward waterHue, lights and darks kept (0 its own colour)
-    waterHue: .72,          // which colour, round the wheel: 0 red, .33 green, .5 teal, .6 blue, .72 violet, .85 pink
+    waterPaint: .78,        // 0 the rippled, reflecting water (Joe's pick, 6 Dec); 1 one flat colour. Every water value below works on either
+    waterTint: .1,          // leans the water toward waterHue, lights and darks kept (0 its own colour)
+    waterHue: .19,          // which colour, round the wheel: 0 red, .33 green, .5 teal, .6 blue, .72 violet, .85 pink
     waterBright: 1,         // lightens or darkens the water as a whole
-    waterCon: 1,            // under 1 flattens the water's lights and darks together, over 1 pushes them apart
-    waterBeam: 1,           // the cone of light toward the sun or moon, broken up by the ripples (0 none; over 1 more solid)
-    waterBeamW: 1.08,       // how wide it is
+    waterCon: .82,          // under 1 flattens the water's lights and darks together, over 1 pushes them apart
+    waterBeam: 1.02,        // the cone of light toward the sun or moon, broken up by the ripples (0 none; over 1 more solid)
+    waterBeamW: 1.8,        // how wide it is
     waterFollow: .35,       // 1 the light starts from the camera and slides with every step; 0 it starts from the lake shore and stays put
+    museWake: 1,            // MUSE-8's marks on water: rings when he hovers still, a V of wake when he moves (0 none)
     waterRip: 0,            // small flat ripple marks (0 none - 1)
     waterRipSize: 1,        // how big they are
     waterSheen: .2,         // the far water takes a touch of the horizon colour (0 none)
