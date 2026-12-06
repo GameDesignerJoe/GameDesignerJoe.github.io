@@ -236,6 +236,14 @@
   .mb{border:1px solid rgba(241,234,216,.6);padding:9px 0;width:230px;text-align:center}
   .mrow{display:flex;align-items:center;gap:8px;width:min(92vw,520px)} .mrow span{width:92px;opacity:.65;font-size:10px;text-align:right;margin-right:6px}
   .mrow u{text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:6px 9px;font-size:10px;letter-spacing:.14em} .mrow u.on{border-color:#ffb454;color:#ffb454}
+  /* Debug > Sound > sound map: what the ambience is playing and where it comes from */
+  #sndviz{position:fixed;inset:0;pointer-events:none;z-index:40;display:none;font:10px/1.4 ui-monospace,Menlo,monospace;color:#f1ead8;letter-spacing:.04em}
+  #sndviz .sp{position:absolute;left:12px;top:46px;max-width:380px;background:rgba(22,18,34,.74);border:1px solid rgba(241,234,216,.18);padding:8px 10px}
+  #sndviz .sp h3{margin:6px 0 2px;font-size:9px;letter-spacing:.18em;opacity:.6;font-weight:400} #sndviz .sp h3:first-child{margin-top:0}
+  #sndviz .sp div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #sndviz .bar{display:inline-block;height:6px;background:#ffb454;vertical-align:middle;margin-right:6px}
+  #sndviz .mk{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px #000;padding:1px 4px}
+  #sndviz .k-bed{color:#ffb454} #sndviz .k-point{color:#f2a08a} #sndviz .k-shot{color:#c8f08a} #sndviz .k-water{color:#8cc8ff} #sndviz .k-road{color:#cfc7b6}
+  .mrow.vol input[type=range]{flex:0 1 220px;min-width:120px;accent-color:#ffb454;height:14px;margin:0} .mrow.vol b{font-size:10px;letter-spacing:.14em;min-width:3em;text-align:left}
   .mrow b{font-weight:400;min-width:4em;text-align:center}
   .mrow u{white-space:nowrap} #drawrow{flex-wrap:wrap;justify-content:center;max-width:94vw}
   /* the Debug page: every row starts at the same left edge, so the labels make one column and the buttons another; a long row wraps under its own first button */
@@ -494,6 +502,7 @@
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mrow"><span>Tuning</span><u id="dlook">looks</u><u id="dmove">movement</u><u id="dsound">sound</u><u id="dperf">performance</u></div>
+    <div class="mrow"><span>Sound</span><u id="dsndviz">sound map</u></div>
     <div class="mrow" id="drawrow"><span>Draw</span><u data-k="fine">fine grass</u><u data-k="far">far grass</u><u data-k="flowers">flowers</u><u data-k="trees">trees</u><u data-k="lod">simple far trees</u></div>
     <div class="mrow"><span>Performance</span><u id="dsurvey">frame survey</u><u id="dsurveylast">last result</u><u id="dspot">weigh this spot</u></div>
     <div class="mrow" id="resrow"><span>Sharpness</span><u data-r="0">auto</u><u data-r="1">100%</u><u data-r=".75">75%</u><u data-r=".5">50%</u></div>
@@ -504,12 +513,15 @@
     <div class="mrow tog" id="ocompass"><span>Compass</span><u></u></div>
     <div class="mrow tog" id="oradiopin"><span>Radio always shown</span><u></u></div>
     <div class="mrow tog" id="oauto"><span>Auto quality</span><u></u></div>
+    <div class="mrow vol" id="omusic"><span>Music</span><input type="range" min="0" max="1" step="0.01" aria-label="music volume"><b></b></div>
+    <div class="mrow vol" id="ofx"><span>Sound FX</span><input type="range" min="0" max="1" step="0.01" aria-label="sound effects volume"><b></b></div>
     <div class="mrow tog" id="omute"><span>Mute sound</span><u></u></div>
     <div class="mrow tog" id="ohud"><span>HUD</span><u></u></div>
     <div class="mrow" id="oupd"><span>App</span><u id="updbtn">update app</u><b id="updinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
     <div class="mb" id="sback">Back</div></div>
 </div>
 <div id="rot">turn your phone sideways</div>
+<div id="sndviz"></div>
 
 <!-- lets three's add-ons (the GLB loader for the debug drone) find the same three the game uses -->
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
@@ -536,7 +548,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.189.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.190.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -748,7 +760,8 @@ SAVE.vids = SAVE.vids || [];
 SAVE.posters = SAVE.posters || []; SAVE.junk = SAVE.junk || [];   // band posters (by style) and junk notes (by id) collected, across every area
 if (!SAVE.here || SAVE.here.seed !== SAVE.seed) SAVE.here = { seed: SAVE.seed, posters: [], junk: [] };
 SAVE.here.seen = SAVE.here.seen || []; SAVE.here.sig = SAVE.here.sig || []; SAVE.here.nests = SAVE.here.nests || []; SAVE.here.vids = SAVE.here.vids || []; SAVE.vids = SAVE.vids.filter(id => VIDEOS.some(v => v.id === id));   // landmarks visited on this map, and (here.vid) whether the house's video has been watched: both get crossed off the map   // which walls and notice posts have been emptied on this map
-const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, radioPin: true, pos: true, auto: true, mute: false, hud: true, drone: 'muse8' }, SAVE.opt);   // the settings menu
+const OPT = SAVE.opt = Object.assign({ lights: true, day: false, compass: true, radioPin: true, pos: true, auto: true, mute: false, hud: true, drone: 'muse8', music: 1, fx: 1 }, SAVE.opt);
+const volCurve = v => { v = Math.max(0, Math.min(1, +v || 0)); return v * v; };   // a settings slider to a volume: squared, so the middle of the slider sounds like half; all the way down is silent   // the settings menu
 if (OPT.droneV !== 2) { OPT.droneV = 2; OPT.drone = 'muse8'; }   // the Blender-built MUSE-8 became the default; one-time bump for saves from before it
 const persist = () => { if (EDIT) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
@@ -3263,19 +3276,22 @@ hold($('pstop'), () => userStop());
 const A = { ctx: null, song: null, queue: [] };
 function initAudio() {
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  const ctx = A.ctx = new C(), out = A.out = ctx.createGain(); out.gain.value = OPT.mute ? 0 : .9; out.connect(ctx.destination);
+  const ctx = A.ctx = new C(), master = A.master = ctx.createGain(); master.gain.value = OPT.mute ? 0 : .9; master.connect(ctx.destination);
+  /* two settings sliders (Joe, 6 Dec): everything that is not a song goes out -> fx (Sound FX), the songs go music (Music); both into master (Mute sound) */
+  const fx = A.fx = ctx.createGain(), out = A.out = ctx.createGain(); fx.gain.value = volCurve(OPT.fx); out.connect(fx).connect(master);
+  A.music = ctx.createGain(); A.music.gain.value = volCurve(OPT.music); A.music.connect(master);
   const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(0, Math.random()); return { f: fl, g }; };
   A.wind = noise('bandpass', 420, .5); A.wind2 = noise('bandpass', 1400, 1.2); A.rain = noise('highpass', 2600, .3); A.hiss = noise('bandpass', 3200, .8); A.static = noise('bandpass', 2200, 1.1);
   A.hum = ctx.createGain(); A.hum.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; A.hum.connect(lp).connect(out);
-  try { A.amb = createAmbience({ ctx, out, version: VERSION, tuning: CONFIG }); } catch (e) { A.amb = null; }   /* ambience.js: beds, scatter and point layers from audio/sounds.json */
+  try { A.scape = createAmbience({ ctx, out, version: VERSION, tuning: CONFIG }); } catch (e) { A.scape = null; }   /* ambience.js: beds, scatter and point layers from audio/sounds.json */
   A.osc = [88, 132.5, 177].map((f, i) => { const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = i ? .5 : .25; o.connect(g).connect(A.hum); o.start(); return o; });
   // one player for the songs. It starts (silently) on the launch tap so phones let us fade songs in later.
   const el = A.el = new Audio(); el.preload = 'auto'; el.loop = true;
   try { const src = ctx.createMediaElementSource(el); A.dry = ctx.createGain(); A.dry.gain.value = 0; A.radio = ctx.createGain(); A.radio.gain.value = 0;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 3.5;
-    src.connect(A.dry).connect(out); src.connect(bp).connect(A.radio).connect(out);
+    src.connect(A.dry).connect(A.music); src.connect(bp).connect(A.radio).connect(A.music);
     A.an = ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .55; A.buf = new Uint8Array(256); src.connect(A.an); } catch (e) { el.volume = 0; }
   el.addEventListener('ended', () => { if (!(el.duration > 0) || el.currentTime < el.duration - 2) { if (S.playing) el.play().catch(() => {}); return; }   /* phones can say "ended" for a song that has not even loaded; only a song that reached its end moves the station on */
     if (RADIO.st && A.song && performance.now() - (A.playAt || 0) < 8000) { fbLog('song ended at once: ' + A.song.t); return radioFail(); }   /* "ended" seconds after it began is not a song that played: count it as a failure, so a station can never race through its list */
@@ -3328,25 +3344,58 @@ function tuneStatic() { const c = A.ctx, n = A.static; if (!c || !n) return; con
    country: the kind of country under him. canopy: how thick the tree cover is round him (the forest-floor shade, averaged over about 25 m).
    water / paved / dirt: metres to the nearest lake, blacktop and dirt track (searched outwards in 6 m rings). near / places: the placed things
    by kind (mast, club, house, nest, every landmark and small place type, town, turbine). rx, rz: the camera's right-hand side, for panning */
-const AMBQ = { places: null, near: new Map() };
+const AMBQ = { places: null, near: new Map(), hits: {}, last: null, t: 0 };
 function ambPlaces() { if (AMBQ.places) return AMBQ.places; const L = [], add = (kind, o) => { if (o && isFinite(o.x)) L.push({ kind, x: o.x, z: o.z, i: L.length }); };
   sites.forEach(o => add('mast', o)); POSTERS.forEach(o => add('club', o)); HOUSES.forEach(o => add('house', o)); NESTS.forEach(o => add('nest', o));
   LANDMARKS.forEach(o => { add(o.type, o); if (o.type === 'turbines') add('turbine', o); }); MINORS.forEach(o => add(o.type, o)); if (TOWN) add('town', TOWN);
   return AMBQ.places = L; }
-const ambRing = (x, z, test, max) => { if (test(x, z)) return 0; for (let r = 6; r <= max; r += 6) { const n = Math.max(8, Math.ceil(r * 1.05)); for (let k = 0; k < n; k++) { const a = k / n * 6.2832; if (test(x + Math.cos(a) * r, z + Math.sin(a) * r)) return r; } } return max + 1; };
+const ambRing = (x, z, test, max, key) => { const hit = (d, hx, hz) => { if (key) AMBQ.hits[key] = { d, x: hx, z: hz }; return d; }; if (key) delete AMBQ.hits[key];   /* key: remember where it was found, for the sound map */
+  if (test(x, z)) return hit(0, x, z); for (let r = 6; r <= max; r += 6) { const n = Math.max(8, Math.ceil(r * 1.05)); for (let k = 0; k < n; k++) { const a = k / n * 6.2832, hx = x + Math.cos(a) * r, hz = z + Math.sin(a) * r; if (test(hx, hz)) return hit(r, hx, hz); } } return max + 1; };
 function ambProbe(env) { const x = S.pos.x, z = S.pos.z, ix = v => clamp(Math.round((v + W / 2) / CELL), 0, SEG);
   const country = BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)];
   const sh = U.uShade.value && U.uShade.value.image && U.uShade.value.image.data; let cs = 0, cn = 0;
   if (sh) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { cs += sh[ix(z + j * 6) * N1 + ix(x + i * 6)] / 255; cn++; }
   const e = camera.matrixWorld.elements, rl = Math.hypot(e[0], e[2]) || 1, P = AMBQ;
   P.near.clear();
-  return { x, z, country, canopy: clamp((cn ? cs / cn : 0) / Math.max(.05, CONFIG.ambCanopyFull ?? .35), 0, 1),
-    water: ambRing(x, z, (a, b) => LAKEY[ix(b) * N1 + ix(a)] > 0, 200), paved: ambRing(x, z, (a, b) => sample(PAVED, a, b) > .5, 100),
-    dirt: ambRing(x, z, (a, b) => sample(PATH, a, b) > .5 && sample(PAVED, a, b) < .5, 100), height: groundAt(x, z),
+  return P.last = { x, z, country, canopy: clamp((cn ? cs / cn : 0) / Math.max(.05, CONFIG.ambCanopyFull ?? .35), 0, 1),
+    water: ambRing(x, z, (a, b) => LAKEY[ix(b) * N1 + ix(a)] > 0, 200, 'water'), paved: ambRing(x, z, (a, b) => sample(PAVED, a, b) > .5, 100, 'blacktop'),
+    dirt: ambRing(x, z, (a, b) => sample(PATH, a, b) > .5 && sample(PAVED, a, b) < .5, 100, 'dirt'), height: groundAt(x, z),
     night: env ? env.night : 0, hour: ((S.hour % 24) + 24) % 24, rain: S.wx.rain || 0, fog: clamp(((S.wx.fog || 0) - .0045) / .0075, 0, 1), cover: S.wx.cover || 0,
     song: !!(S.playing && A.el && !A.el.paused && !A.wait), indoors: S.indoors || 0, rx: e[0] / rl, rz: e[2] / rl,
     places: (kind, R) => ambPlaces().filter(p => p.kind === kind && Math.abs(p.x - x) < R && Math.abs(p.z - z) < R),
     near: (kind, R) => { if (P.near.has(kind)) return P.near.get(kind); let d = 1e9; for (const p of ambPlaces()) if (p.kind === kind) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); P.near.set(kind, d); return d; } }; }
+/* ---- Debug > Sound > sound map (Joe, 6 Dec: 'I might need a way to visualize what's playing and where it's coming from') ----
+   A panel at top left: where he is as the ambience sees it (country, tree cover, how far to water and roads, time, weather, song),
+   then every bed playing and how strongly, every scatter layer and its last sound, every point source. In the world: a label on
+   each point source playing, a label where each scatter sound just played (fades over six seconds), and where the nearest water,
+   blacktop and dirt were found. Labels for things off screen sit on the screen's edge, pointing the way. Remembered on this device. */
+const SNDV = { on: (() => { try { return localStorage.getItem('beacon.sndviz') === '1'; } catch (e) { return false; } })(), els: [], v: null };
+function sndVizSet(on) { SNDV.on = on; try { localStorage.setItem('beacon.sndviz', on ? '1' : '0'); } catch (e) {} $('sndviz').style.display = on ? 'block' : 'none'; const u = $('dsndviz'); if (u) { u.classList.toggle('on', on); u.textContent = on ? 'sound map ✓' : 'sound map'; } }
+function sndVizDraw() { if (!SNDV.on) return; const box = $('sndviz'), P = AMBQ.last, sc = A.scape;
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])), pct = w => Math.round(w * 100) + '%', bar = w => `<span class="bar" style="width:${Math.round(Math.min(1, w) * 40)}px"></span>`;
+  let html = '<div class="sp">';
+  if (!sc || !sc.ready) html += '<div>no ambience yet (audio starts on the first tap; needs audio/sounds.json)</div>';
+  else if (!P) html += '<div>waiting for the first reading…</div>';
+  else { const d = sc.debug(), m = v => v > 150 ? 'far' : Math.round(v) + ' m', h = P.hour, night = P.night;
+    html += `<h3>WHERE HE IS</h3><div>${esc(P.country)} · under trees ${pct(P.canopy)} · water ${m(P.water)} · blacktop ${m(P.paved)} · dirt ${m(P.dirt)} · ${Math.round(P.height)} m up</div>`;
+    html += `<div>${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')} · night ${pct(night)} · rain ${pct(P.rain)} · fog ${pct(P.fog)}${P.indoors > .5 ? ' · indoors' : ''}${P.song ? ' · song playing (ambience ducked)' : ''}${S.paused ? ' · paused (silent)' : ''}</div>`;
+    html += '<h3>BEDS</h3>' + (d.beds.length ? d.beds.sort((a, b) => b.w - a.w).map(b => `<div class="k-bed">${bar(b.w)}${esc(b.name)} · ${esc(b.id)} · ${pct(b.w)} <span style="opacity:.55">(${esc(b.where)})</span></div>`).join('') : '<div style="opacity:.55">none here</div>');
+    const on = new Map(sc.playing());
+    html += '<h3>SCATTER</h3>' + d.scatters.map(s => { const w = on.get(s.name) || 0, last = d.shots.filter(x => x.name === s.name).pop();
+      return `<div class="k-shot" style="opacity:${w > 0 ? 1 : .4}">${bar(w)}${esc(s.name)} · ${w > 0 ? pct(w) + ' · next in ' + Math.round(s.next) + ' s' : 'not here'}${last ? ' · just played ' + esc(last.id) : ''}</div>`; }).join('');
+    html += '<h3>POINTS</h3>' + (d.points.length ? d.points.map(p => `<div class="k-point">${bar(p.w)}${esc(p.name)} · ${esc(p.id)} · ${Math.round(Math.hypot(p.x - P.x, p.z - P.z))} m · ${pct(p.w)}</div>`).join('') : '<div style="opacity:.55">none in reach</div>');
+    const marks = [];
+    for (const p of d.points) marks.push(['k-point', `◉ ${p.id} ${pct(p.w)}`, p.x, p.z, 1, 8]);
+    for (const s of d.shots) marks.push(['k-shot', `♪ ${s.id}`, s.x, s.z, 1 - (performance.now() - s.t) / 6000, 3]);
+    for (const [k, cls] of [['water', 'k-water'], ['blacktop', 'k-road'], ['dirt', 'k-road']]) { const q = AMBQ.hits[k]; if (q && q.d > 0) marks.push([cls, `${k === 'water' ? '≈' : '▬'} ${k} ${Math.round(q.d)} m`, q.x, q.z, .9, 1]); }
+    html += '</div>'; box.innerHTML = html;
+    const v = SNDV.v || (SNDV.v = new THREE.Vector3()), W2 = innerWidth, H2 = innerHeight, mg = 16;
+    for (const [cls, txt, x, z, op, up] of marks) { v.set(x, groundAt(x, z) + up, z).project(camera); const behind = v.z > 1; let sx = (v.x * .5 + .5) * W2, sy = (-v.y * .5 + .5) * H2;
+      if (behind) { sx = W2 - sx; sy = H2 - mg; } const off = behind || sx < mg || sx > W2 - mg || sy < mg || sy > H2 - mg;
+      const ar = !off ? '' : behind ? '↓ ' : sx < mg ? '← ' : sx > W2 - mg ? '→ ' : sy < mg ? '↑ ' : '↓ ';   /* which edge it is off */
+      sx = clamp(sx, mg + 40, W2 - mg - 40); sy = clamp(sy, mg + 14, H2 - mg); const e = document.createElement('div'); e.className = 'mk ' + cls; e.style.left = sx + 'px'; e.style.top = sy + 'px'; e.style.opacity = Math.max(.15, op) * (off ? .7 : 1); e.textContent = ar + txt; box.appendChild(e); }
+    return; }
+  box.innerHTML = html + '</div>'; }
 const ramp = (p, v, tc = .4) => p && A.ctx && p.setTargetAtTime(v, A.ctx.currentTime, tc);
 const songUrl = song => 'songs/' + encodeURIComponent(song.f);
 function setSong(song) { if (!A.el || A.song === song) return; A.song = song; A.el.src = songUrl(song); A.el.loop = true; A.el.play().catch(() => {}); }
@@ -3638,7 +3687,7 @@ hold($('mall'), () => { if (!SAVE.col.length) return; A.queue = SAVE.col.slice(1
 
 // ---- the pause menu: Resume / Playlist / Debug / Settings ----
 const page = id => { for (const k of ['mmain', 'mdbg', 'mset']) $(k).classList.toggle('on', k === id); window.__menuArm?.(); };   // armed: when mousedown switches the page, the button vanishes and the browser retargets the CLICK at the backdrop — without this, pressing any menu button also counted as a click outside
-function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; A.amb?.hold(on); if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain'); if (on) setTimeout(radDraw, 0);
+function pause(on) { if (!S.started || S.over || on === S.paused || (on && SV.on)) return; S.paused = on; A.scape?.hold(on); $('sndviz').style.visibility = on ? 'hidden' : ''; if (on) closeNote();   /* nothing pauses a running survey — not alt-tab, not Esc, not losing the mouse lock — so it can run unattended */ document.body.classList.toggle('paused', on); $('menu').style.display = on ? 'flex' : 'none'; page('mmain'); if (on) setTimeout(radDraw, 0);
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); toggleMediaOff(); for (const k in keys) keys[k] = false; inp.scan = false;
     /* the song plays on through the pause menu and the Media window (4 Dec): it only stops when the page itself is hidden, below */ if (pipPlaying()) { pipPause(true); S.vidHeld = true; } for (const n of [A.wind, A.wind2, A.rain, A.hiss]) n && ramp(n.g.gain, 0, .15); ramp(A.hum && A.hum.gain, 0, .15); refreshMenu(); }
   else { toggleMediaOff(); if (A.el && !A.vidHeld && A.el.paused && !document.hidden) A.el.play().catch(() => {}); if (S.vidHeld) { S.vidHeld = false; pipPause(false); } lockMouse(); last = performance.now(); } }
@@ -3649,6 +3698,7 @@ function toEditor() { try { let v = {}; try { v = JSON.parse(sessionStorage.getI
   const u = new URL(location.href); for (const k of ['demo', 'draft', 'x', 'z', 'yaw', 'pitch', 'alt', 'map', 'reset']) u.searchParams.delete(k); u.searchParams.set('edit', ''); location.href = u.pathname + u.search.replace(/=(&|$)/g, '$1'); }
 function refreshMenu() { $('dpos').classList.toggle('on', OPT.pos); $('dedkey').classList.toggle('on', !!OPT.ed); $('medit').style.display = OPT.ed && !TOUCH ? '' : 'none'; for (const u of $('drawrow').querySelectorAll('u')) u.classList.toggle('on', SHOWN[u.dataset.k]); for (const u of $('resrow').querySelectorAll('u')) u.classList.toggle('on', +u.dataset.r === SHOWN.res); for (const u of $('wxrow').querySelectorAll('u')) u.classList.toggle('on', u.dataset.wx === (S.wxAuto ? 'auto' : S.wxName));
   for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute'], ['ohud', 'hud']]) { const u = $(id).querySelector('u'); u.textContent = OPT[k] ? 'on' : 'off'; u.classList.toggle('on', OPT[k]); }
+  for (const [id, k] of [['omusic', 'music'], ['ofx', 'fx']]) { const v = clamp(OPT[k] ?? 1, 0, 1); $(id).querySelector('input').value = v; $(id).querySelector('b').textContent = v > 0 ? Math.round(v * 100) + '%' : 'off'; }
   $('compass').style.display = OPT.compass ? '' : 'none'; $('dinfo').textContent = `v${VERSION} · area ${SAVE.area} · seed ${SAVE.seed} · ${SAVE.done.length} of ${sites.length} found`; }
 // ---- the look panel: live art-direction sliders over the running game (Debug > Look). WASD still moves; close it to get mouse-look back ----
 const LOOKP = { depth: 1, violet: 1 };
@@ -3928,7 +3978,7 @@ const LOOK_SLIDERS = [   // a one-element entry is a fold-away section header; r
   ['Tumble spin', 0, 16, .1, () => CONFIG.tumbleSpin, v => { CONFIG.tumbleSpin = v; }],
   ['Wee gap', 0, 30, .5, () => CONFIG.weeGap, v => { CONFIG.weeGap = v; }],
   ['AMBIENCE', 'sound'],
-  ['Ambience', 0, 2, .02, () => CONFIG.ambience, v => { CONFIG.ambience = v; A.amb?.hold(S.paused); }],
+  ['Ambience', 0, 2, .02, () => CONFIG.ambience, v => { CONFIG.ambience = v; A.scape?.hold(S.paused); }],
   ['Fade between places', .2, 10, .1, () => CONFIG.ambFade, v => { CONFIG.ambFade = v; }],
   ['Scatter often', 0, 4, .05, () => CONFIG.ambScatter, v => { CONFIG.ambScatter = v; }],
   ['Tree cover full at', .1, 1.5, .02, () => CONFIG.ambCanopyFull, v => { CONFIG.ambCanopyFull = v; }],
@@ -3994,8 +4044,8 @@ function lookOut() { const s = U.uLookShadow.value, f = n => (+n).toFixed(2), L 
   sec.appendChild(row); } }
 function lookSet(row, v) { const d = row._def; row._v = v; d[5](row._off ? lookNone(d) : v); row.querySelector('input[type=range]').value = v; row.querySelector('.lnum').value = (+v).toFixed(2); }   /* the row keeps its own setting (_v); switched off by its eye, the game gets the shipped value instead and the setting waits */
 function perfSet(k, v) { PERF[k] = v; SHOWN.res = 0;   /* the Debug menu's fixed Sharpness would silently beat every slider here (it did, on Joe's laptop, 5 Dec): touching the tuner hands sharpness back to it */ if (PERF_CFG[k]) CONFIG[PERF_CFG[k]] = v; applyQuality(); grassReach(); perfMotes(); perfSave(); }
-const soundLine = () => { const C = CONFIG, f = n => +(+n).toFixed(2), on = A.amb ? A.amb.playing() : [];   /* what is sounding where he is now (first, so it shows without scrolling; it updates while the panel is open), then the settings */
-  return 'here: ' + (A.amb && A.amb.ready ? (on.length ? on.map(([n, w]) => n + ' ' + Math.round(w * 100) + '%').join(', ') : 'nothing') : 'no audio/sounds.json') + '\n' + `sound{ ambience:${f(C.ambience)} ambFade:${f(C.ambFade)} ambScatter:${f(C.ambScatter)} ambCanopyFull:${f(C.ambCanopyFull)} ambPointReach:${f(C.ambPointReach)} ambDuck:${f(C.ambDuck)} ambDuckMid:${f(C.ambDuckMid)} ambDuckRelease:${f(C.ambDuckRelease)} ambFog:${f(C.ambFog)} ambIndoor:${f(C.ambIndoor)} bedVolume:${f(C.bedVolume)} }`; };
+const soundLine = () => { const C = CONFIG, f = n => +(+n).toFixed(2), on = A.scape ? A.scape.playing() : [];   /* what is sounding where he is now (first, so it shows without scrolling; it updates while the panel is open), then the settings */
+  return 'here: ' + (A.scape && A.scape.ready ? (on.length ? on.map(([n, w]) => n + ' ' + Math.round(w * 100) + '%').join(', ') : 'nothing') : 'no audio/sounds.json') + '\n' + `sound{ ambience:${f(C.ambience)} ambFade:${f(C.ambFade)} ambScatter:${f(C.ambScatter)} ambCanopyFull:${f(C.ambCanopyFull)} ambPointReach:${f(C.ambPointReach)} ambDuck:${f(C.ambDuck)} ambDuckMid:${f(C.ambDuckMid)} ambDuckRelease:${f(C.ambDuckRelease)} ambFog:${f(C.ambFog)} ambIndoor:${f(C.ambIndoor)} bedVolume:${f(C.bedVolume)} }`; };
 setInterval(() => { if (LOOKMODE === 'sound' && $('lookpanel').style.display === 'flex') $('lookout').textContent = soundLine(); }, 500);
 const perfWord = () => { const d = []; for (const n in PERF0) if (n !== 'scale' && PERF[n] !== PERF0[n]) d.push(n + ' ' + +(+PERF[n]).toFixed(2)); return `${Math.round((SHOWN.res || PERF.scale) * 100)}% sharp` + (d.length ? ' (tuned: ' + d.join(', ') + ')' : ''); };   // one line for the survey's header: what was being measured
 const perfLine = () => { const f = n => +(+n).toFixed(2), P = PERF; return `perf{ scale:${f(P.scale)} cap:${f(P.cap)} maxMP:${f(P.maxMP)} msaa:${f(P.msaa)} sharpen:${f(P.sharpen)} canvasAA:${f(P.canvasAA)} auto:${+OPT.auto} targetFps:${f(P.targetFps)} minScale:${f(P.minScale)} fine:${f(P.fine)} far:${f(P.far)} farReach:${f(P.farReach)} farWide:${f(P.farWide)} treeLod:${f(P.treeLod)} treeFar:${f(P.treeFar)} drawDist:${f(P.drawDist)} rockDist:${f(P.rockDist)} motes:${f(P.motes)} small:${f(P.small)} join:${f(P.join)} hero:${f(P.hero)} lodFade:${f(P.lodFade)} } on ${innerWidth}x${innerHeight} x${f(devicePixelRatio)} ${TOUCH ? 'touch' : 'keyboard'}: ${PH.fps} fps, ${PH.draw.toFixed(1)} ms to draw (card ${PH.gpu.toFixed(1)}, code ${PH.cpu.toFixed(1)}), ${(PH.tri / 1e6).toFixed(2)}M tris, ${PH.calls} draws, ${(PH.px / 1e6).toFixed(2)}M px, ${perfSpikes(performance.now())}`; };
@@ -4160,7 +4210,7 @@ for (const t of $('looktabs').children) t.addEventListener('click', () => lookTa
 function lookPanel(on, mode) { LSRCH.value = ''; if (on) lookTab(mode); else lookSearch();
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
-$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dsound').addEventListener('click', () => lookPanel(true, 'sound')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
+$('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dsound').addEventListener('click', () => lookPanel(true, 'sound')); $('dsndviz').addEventListener('click', () => sndVizSet(!SNDV.on)); sndVizSet(SNDV.on); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
 $('lookclose').addEventListener('click', () => lookPanel(false));
 /* the grip on the panel's left edge: drag it out and the panel widens, the type grows and the sections sit side by side (Joe, 5 Dec). The width is kept on this device */
 { const pn = $('lookpanel'), gr = $('lookgrip'), setW = w => { w = Math.round(clamp(w, 280, Math.max(280, Math.min(720, innerWidth - 28)))); pn.style.width = w + 'px'; pn.classList.toggle('wide', w >= 400); return w; };
@@ -4244,7 +4294,12 @@ for (const ev of ['click', 'touchend']) $('updveil').addEventListener(ev, e => {
 checkUpdate();
 // settings
 for (const [id, k] of [['olights', 'lights'], ['oday', 'day'], ['ocompass', 'compass'], ['oradiopin', 'radioPin'], ['oauto', 'auto'], ['omute', 'mute'], ['ohud', 'hud']]) hold($(id), () => { OPT[k] = !OPT[k]; persist(); if (k === 'hud') applyHud(); if (k === 'auto') { Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); applyQuality(); } if (k === 'mute') applyMute(); refreshMenu(); });
-function applyMute() { const m = !!OPT.mute; if (A.out) A.out.gain.value = m ? 0 : .9; $('pv').muted = m; try { if (YTP.player) m ? YTP.player.mute() : YTP.player.unMute(); } catch (e) {} }   // one switch for everything: the world, the songs, the videos
+function applyMute() { const m = !!OPT.mute || !(OPT.music > 0); if (A.master) A.master.gain.value = OPT.mute ? 0 : .9; if (A.fx) A.fx.gain.value = volCurve(OPT.fx); if (A.music) A.music.gain.value = volCurve(OPT.music);
+  $('pv').muted = m; $('pv').volume = clamp(OPT.music ?? 1, 0, 1); try { if (YTP.player) { m ? YTP.player.mute() : YTP.player.unMute(); YTP.player.setVolume(Math.round(100 * clamp(OPT.music ?? 1, 0, 1))); } } catch (e) {} }   /* Mute sound silences everything; Music covers the songs and the videos; Sound FX everything else */   // one switch for everything: the world, the songs, the videos
+for (const [id, k] of [['omusic', 'music'], ['ofx', 'fx']]) { const inp = $(id).querySelector('input');
+  inp.addEventListener('input', () => { OPT[k] = +inp.value; applyMute(); $(id).querySelector('b').textContent = OPT[k] > 0 ? Math.round(OPT[k] * 100) + '%' : 'off'; });
+  inp.addEventListener('change', () => persist());
+  for (const t of ['keydown', 'keyup']) inp.addEventListener(t, e => e.stopPropagation()); }   // arrow keys on a slider move the slider, not him
 applyMute();
 $('compass').style.display = OPT.compass ? '' : 'none';
 /* ---- Settings › HUD (Joe, 5 Dec): a player can turn the HUD off. Off, the bar along the top (place, compass, buttons), the radio readout,
@@ -5886,7 +5941,8 @@ function frame(now) {
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
-    if (A.amb && A.amb.ready && !S.cine) A.amb.tick(ambProbe(env));   /* the sheet's soundscape: where he is, what is round him, the time and the weather (ambience.js) */
+    if (A.scape && A.scape.ready && !S.cine && performance.now() - (AMBQ.t || 0) > 200) { AMBQ.t = performance.now(); A.scape.tick(ambProbe(env)); }
+    sndVizDraw();   /* Debug > Sound > sound map */   /* the sheet's soundscape: where he is, what is round him, the time and the weather (ambience.js) */
     /* his motor (Joe, 5 Dec): a quarter quieter (humVol), working harder up a hill and easing off down one, bending up or down as he jukes left or right, and warbling while he tumbles */
     const gr = clamp(S.grade || 0, -.8, 1), tum = S.tumble === 1, bend = clamp(S.bankS || 0, -1.5, 1.5) * (CONFIG.humJuke ?? .1);
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);

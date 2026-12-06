@@ -17,7 +17,7 @@ const ramp = (d, full, gone) => d <= full ? 1 : d >= gone ? 0 : 1 - (d - full) /
 export function createAmbience(opt) {
   const { ctx, out, base = '', version = '' } = opt;
   const T = opt.tuning;   // live CONFIG: ambience, ambDuck, ambDuckMid, ambDuckRelease, ambFog, ambIndoor, ambFade, ambScatter, ambCanopyFull, ambPointReach
-  const M = { sounds: {}, layers: [], ready: false, held: false, bufs: new Map(), beds: new Map(), points: new Map(), timers: new Map(), last: 0, info: [] };
+  const M = { sounds: {}, layers: [], ready: false, held: false, bufs: new Map(), beds: new Map(), points: new Map(), timers: new Map(), last: 0, info: [], dbg: { beds: [], points: [], shots: [] } };
 
   // the bus: every layer -> duck/indoor gain -> vocal dip -> fog/indoor low-pass -> master -> the game's out (which carries mute)
   const bus = ctx.createGain(), dip = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), master = ctx.createGain();
@@ -80,11 +80,13 @@ export function createAmbience(opt) {
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     if (pan) { pan.pan.value = clamp(dx * P.rx + dz * P.rz, -1, 1) * .85; src.connect(g).connect(pan).connect(bus); } else src.connect(g).connect(bus);
     src.start(); src.onended = () => { g.disconnect(); if (pan) pan.disconnect(); };
+    M.dbg.shots.push({ name: L.name, id, x: P.x + dx * d, z: P.z + dz * d, t: performance.now(), len: b.duration });   // for the debug sound map
+    if (M.dbg.shots.length > 24) M.dbg.shots.shift();
   }
 
   function tick(P) {   // P from the game's probe(); call every frame, it does the work a few times a second
     if (!M.ready) return;
-    const now = performance.now(); if (now - M.last < 200) return; M.last = now;
+    const now = performance.now(); if (now - M.last < 100) return; M.last = now;   // the game calls it about five times a second
     const fade = Math.max(.1, T.ambFade) / 3;   // setTargetAtTime reaches ~95% in 3 time constants
     // the bus: master, under the songs, indoors, in fog
     const song = !!P.song, ind = clamp(P.indoors, 0, 1);
@@ -92,7 +94,7 @@ export function createAmbience(opt) {
     set(bus.gain, dB((song ? T.ambDuck : 0) + T.ambIndoor * ind), song ? .4 : Math.max(.1, T.ambDuckRelease) / 3);
     set(dip.gain, song ? T.ambDuckMid : 0, .4);
     set(lp.frequency, Math.min(20000 + (T.ambFog - 20000) * clamp(P.fog, 0, 1), 20000 + (1800 - 20000) * ind), .6);
-    const live = new Set(), info = [];
+    const live = new Set(), info = []; M.dbg.beds = []; M.dbg.points = [];
     for (const L of M.layers) {
       if (L.kind === 'point') { pointLayer(L, P, fade, live, info); continue; }
       const w = weight(L, P);
@@ -108,7 +110,7 @@ export function createAmbience(opt) {
       const id = L.sounds[0]; if (!id || !M.sounds[id]) continue;
       let n = M.beds.get(L.name);
       if (w > .002 && !n) { n = bedOn(L, id); if (n) M.beds.set(L.name, n); }
-      if (n) { set(n.g.gain, dB(L.volume) * w, fade); live.add(L.name); if (w > .002) { n.zero = 0; info.push([L.name, w]); } else if (!n.zero) n.zero = now; else if (now - n.zero > 30000) { stop(n); M.beds.delete(L.name); } }
+      if (n) { set(n.g.gain, dB(L.volume) * w, fade); live.add(L.name); if (w > .002) { n.zero = 0; info.push([L.name, w]); M.dbg.beds.push({ name: L.name, id, w, vol: L.volume, where: L.where }); } else if (!n.zero) n.zero = now; else if (now - n.zero > 30000) { stop(n); M.beds.delete(L.name); } }
     }
     M.info = info;
     for (const [k, b] of M.bufs) if (now - b.used > 60000 && ![...M.beds.values(), ...M.points.values()].some(n => n.src.buffer === b.buf)) M.bufs.delete(k);   // forget what has not been needed for a minute
@@ -126,7 +128,7 @@ export function createAmbience(opt) {
       if (!n) continue;
       set(n.g.gain, dB(L.volume) * w, fade / 2);
       if (n.pan && d > .5) set(n.pan.pan, clamp(((pl.x - P.x) * P.rx + (pl.z - P.z) * P.rz) / d, -1, 1) * clamp(d / 12, 0, .9), .15);
-      if (w > .002) { n.zero = 0; info.push([L.name, w]); } else if (!n.zero) n.zero = performance.now(); else if (performance.now() - n.zero > 20000) { stop(n); M.points.delete(key); }
+      if (w > .002) { n.zero = 0; info.push([L.name, w]); M.dbg.points.push({ name: L.name, id, x: pl.x, z: pl.z, w, reach, full: near.full }); } else if (!n.zero) n.zero = performance.now(); else if (performance.now() - n.zero > 20000) { stop(n); M.points.delete(key); }
     }
     for (const [key, n] of M.points) if (key.startsWith(L.name + '@') && !P.places(near.kind, reach + 30).some(pl => key === L.name + '@' + pl.i)) { set(n.g.gain, 0, fade / 2); if (!n.zero) n.zero = performance.now(); else if (performance.now() - n.zero > 20000) { stop(n); M.points.delete(key); } }
   }
@@ -135,6 +137,8 @@ export function createAmbience(opt) {
     tick,
     hold(on) { M.held = !!on; set(master.gain, on ? 0 : T.ambience, .1); },   // the pause menu: silent, and everything picks up where it was
     playing: () => M.info.slice().sort((a, b) => b[1] - a[1]),                 // [layer, weight] now sounding, loudest first (for the debug read-out)
+    debug: () => ({ beds: M.dbg.beds, points: M.dbg.points, shots: M.dbg.shots.filter(s => performance.now() - s.t < 6000),   // what the sound map draws
+      scatters: M.layers.filter(L => L.kind === 'scatter').map(L => ({ name: L.name, sounds: L.sounds, next: Math.max(0, ((M.timers.get(L.name) || 0) - performance.now()) / 1000) })) }),
     get ready() { return M.ready; },
   };
 }

@@ -88,6 +88,11 @@ A layer can name a sound that has no file yet: skip it quietly.
 audition page's "Listen to a spot" (`weight()` in `tools/sounds.html`) uses the same weights. The sheet's
 country words are mapped to the game's own: lakeside = lake, reeds = reed, evergreen = cedar (wild and belt
 also exist). The Sound tuner is Debug > Tuning > sound; its read-out shows what is sounding where he is.
+**Debug > Sound > sound map** (0.190.0) shows, live, what the ambience thinks of the spot (country, tree cover,
+distances to water and roads, time, weather), every bed, scatter layer and point source playing and how strongly,
+and labels in the world for point sources, where each scatter sound just played, and the nearest water and roads.
+Use it when something plays where it shouldn't: if only the right layers are listed, the sound file itself is wrong.
+Players' volumes are in Settings: **Music** (songs and videos) and **Sound FX** (everything else, ambience included).
 
 ### Each frame (or every ~0.2 s), work out where MUSE-8 is
 
