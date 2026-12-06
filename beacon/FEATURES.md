@@ -30,7 +30,7 @@ Last updated: 6 Dec 2026, v0.177.0.
 | "You are here" boards and fingerposts | ✅ | itch | Boards tick places off as you visit them |
 | Club Crawl flyers on the poster backs | ✅ | itch | |
 | Notes (35 places), read in their own styles | ✅ | itch | Writing is placeholder: see Narrative |
-| Stray signals | ✅ | ? | Still counted; decide whether they stay |
+| Stray signals | ✅ | cut | Still counted; decide whether they stay |
 | Nests | ✅ | itch | Set dressing only; cut as a collectible |
 | Three mini-games: tune, unlock, peel | ✅ | itch | |
 | Ping, with the bar and button | ✅ | itch | Shown as rings, not a word. Hidden once every station is found, back at the end to point home |
@@ -41,10 +41,10 @@ Last updated: 6 Dec 2026, v0.177.0.
 | Fixed, hand-laid map (the Flower) | ✅ | itch | To be replaced by Joe's new layout |
 | Joe's new map layout | ⬜ | itch | Waiting on Joe's file or drawing |
 | Fence round the whole map | ✅ | itch | 0.157.0 (`CONFIG.fence`); the model is still to make (ASSETS.md) |
-| Time of day that moves | 🔨 | ? | The clock is frozen at the moment; try other times and decide |
+| Time of day that moves | 🔨 | itch | The clock is frozen at the moment; try other times and decide |
 | A reward the drone gains for each find | 💭 | later | From the backlog |
-| Notes unlock new places: collect N notes, piece together a key code, get in (inside the Hall, down the lift, more) | 💭 | ? | Joe, 5 Dec. Needs the places themselves designed and built |
-| MUSE's Ultimate Playlist | 💭 | ? | See `docs/Ideas.md` |
+| Notes unlock new places: collect N notes, piece together a key code, get in (inside the Hall, down the lift, more) | 💭 | later | Joe, 5 Dec. Needs the places themselves designed and built |
+| MUSE's Ultimate Playlist | 💭 | later | See `docs/Ideas.md` |
 
 ## Engineering
 
@@ -84,12 +84,12 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 
 | Asset | Status | Release | Notes |
 |---|---|---|---|
-| A-frame cabins, the residents' homes (enterable) | ⬜ | ? | 50 to 100 across the woods; replaces the pods as where people live |
+| A-frame cabins, the residents' homes (enterable) | ⬜ | itch | 50 to 100 across the woods; replaces the pods as where people live |
 | Telephone pole | ⬜ | itch | About 270 of them; bands stay in code |
 | Perimeter fence section | ⬜ | itch | |
 | Substation 1 | ⬜ | itch | |
 | Sticker reader | ⬜ | itch | To Joe's turnaround |
-| Lift gate at the arrival gate | ⬜ | ? | Model it, or remove it |
+| Lift gate at the arrival gate | ⬜ | itch | Model it, or remove it |
 | Reader kit, brochure stand, quarter lamp post, walk-loop posts, video house tablet | ⬜ | later | Small, few of each |
 | Far low-detail versions of the repeated scenery | 🔨 | itch | |
 
@@ -101,7 +101,7 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Radio in the HUD and the pause menu, presets, "No signal" | ✅ | itch | |
 | MUSE-8 motor hum that follows hills, jukes and tumbles | ✅ | itch | |
 | UI beeps and MUSE-8 sounds | ✅ | itch | |
-| Companion radio inserts (29, script in `docs/Radio Inserts.md`) | ⬜ | ? | Record in ElevenLabs, then wire in |
+| Companion radio inserts (29, script in `docs/Radio Inserts.md`) | ⬜ | itch | Record in ElevenLabs, then wire in |
 | Voices for the ship and MUSE-8 in the opening | 💭 | later | From the backlog |
 
 ## Narrative and writing
@@ -126,7 +126,7 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Settings, including "Radio always shown" | ✅ | itch | |
 | Title screen with the "X of 100 found" count | ✅ | itch | |
 | Read and take prompts | ✅ | itch | |
-| Action button words (take, tune, watch, peel, unlock) as pictures | ⬜ | ? | From the feedback sheet; the mini-games read those words, so they need reworking first |
+| Action button words (take, tune, watch, peel, unlock) as pictures | ⬜ | itch | From the feedback sheet; the mini-games read those words, so they need reworking first |
 
 ## Polish and finish
 
