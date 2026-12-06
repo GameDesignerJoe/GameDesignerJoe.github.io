@@ -497,6 +497,14 @@ still change time and weather directly.)
 Phone (landscape): left thumb moves, right thumb looks. Ping and Scan buttons on the
 right, the menu button at top right.
 
+Controller (any standard gamepad; Xbox names, PlayStation in brackets): left stick moves,
+right stick looks, hold A [cross] to take, scan or tune, X [square] pings, Y [triangle] reads
+or looks (the R key), B [circle] backs out or closes a note, LB / RB dip and hop, LT / RT zoom
+out and in (R3 puts it back), d-pad up Media, d-pad down stops the song, d-pad left / right
+change station, View [Share] the map, Menu [Options] pauses and skips scenes. In every menu
+the d-pad or left stick moves a gold box, A presses, B backs out, LB / RB change Media tab, the
+right stick scrolls. Numbers in `tuning.js` (`padDead`, `padLook`, `padInvert`, `padTune`, `padPeel`).
+
 ## URL switches (for looking at conditions)
 
 `?t=18` hour, `?w=clear|overcast|rain|fog`, `?at=2` start beside station 2,
@@ -1934,3 +1942,16 @@ bottom the way a session runs, in four labelled sections:
 
 **0.167.0: a HUD setting for players (Joe, 5 Dec).** Settings › HUD on/off (saved with the other settings). Off, the standing HUD goes: the bar along the top (place, compass, feedback and pause buttons), the radio readout, the pinned map, the counters, the ping bar and the key hints. What turns up only when needed stays: the action prompt, the phone's action and ping buttons, subtitles, the note card, the video window, messages. On a phone, a tap in the top right brings the HUD back for four seconds so the pause button and the rest can be reached; it stays while a menu, Media, the map close-up or the feedback box is open, and hides again a moment and a half after you are back in the game. On a computer Esc still opens the menu. This is separate from the debug H, which hides everything for screenshots.
 
+**0.170.0: controller support (Joe, 6 Dec).** The whole game plays on a gamepad, buttons as in Controls above. Each button
+is sent to the game as the key it stands for, so a pad press does exactly what that key does wherever it is pressed. The last
+thing used, pad or keyboard and mouse (or touch), decides which buttons the prompts name: "hold A to take the poster",
+"[X] ping", "Press X to ping", "[B] close", "Menu to skip". Menus (title, pause, Settings, Debug, Media, feedback, the end)
+get a gold focus box (`.padfocus`) moved by spatial nearest-neighbour; anything wired with `tap()` or `hold()` is a stop.
+The mini-games: **tune**, the left stick steers the dot; **unlock**, left / right moves a gold box over the note, A enters,
+X takes one back; **peel**, push the stick the way a strip points to take hold of it, and how far you push is how fast you
+pull: past about two thirds (`padPeel` x `peelSpeed`), or off to the side, it tears; let go to drop it. A tear, a wrong
+password and a win give a short rumble where the pad supports it. Pulling the pad out mid-play pauses. Not covered: placing
+stickers on MUSE-8 in Media > Stickers (it needs a pointer), the map editor, the Look and Movement tuners. Browsers will not
+start sound from a pad button alone, so a pad-only player sees "No sound yet" once and needs one key press or click.
+Tested headless with a simulated pad: title, launch, pause, Settings, back out, Media tabs, all three mini-games (won, and a
+full-push tear). Not yet tried with a real controller in hand.

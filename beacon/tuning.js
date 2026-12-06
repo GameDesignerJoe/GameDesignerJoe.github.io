@@ -80,6 +80,12 @@ export default {
   camFollowWait: .4,               // seconds after you last moved the camera yourself before it starts doing that
   camLevel: .35,                   // how fast it drifts back to looking level while you travel (0 = never)
   mouseSens: .0022, stickLook: [2.4, 1.5],
+  // a controller (gamepad)
+  padDead: .18,                    // how far a stick has to move before it counts (0 to 1). Raise it if a worn stick makes him creep
+  padLook: [2.6, 1.6],             // how fast the right stick turns the view: side to side, up and down
+  padInvert: false,                // true: push the right stick up to look down
+  padTune: .55,                    // tuning mini-game: how fast the left stick moves the dot (a full push crosses the square in about two seconds)
+  padPeel: 1.5,                    // peel mini-game: a full push pulls this many times peelSpeed, so anything past about two thirds tears
   // the hunt
   siteCount: 10,
   // getting around

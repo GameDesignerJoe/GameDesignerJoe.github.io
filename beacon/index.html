@@ -337,6 +337,8 @@
   body.touch #fb{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
   /* 5 Dec, Joe: the thumbsticks still work but are not drawn: no stick under your thumb, no "move" / "look" ghosts */
   .stick,.ghost{opacity:0!important}
+  /* a controller in use (6 Dec): the gold box is where the d-pad is in a menu. Square, gold, 1px gap, as LOOK.md's panels */
+  body.pad .padfocus{outline:2px solid #f4e2aa!important;outline-offset:3px;color:#f4e2aa} body.pad{cursor:none}
   @media (orientation:landscape) and (max-height:540px){
     :root{--mh:calc(100dvh - 104px)}
     #media{padding:8px calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left))}
@@ -524,7 +526,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.169.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.170.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3139,11 +3141,11 @@ function stickEvt(e) { e.preventDefault();
       s.dx = dx; s.dy = dy; $('s' + side).firstChild.style.transform = `translate(${dx * 42}px,${dy * 42}px)`; } } }
 for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) gl.addEventListener(t, stickEvt, { passive: false });
 /* a tap that lets the page scroll (5 Dec, Joe: on a phone, trying to scroll the posters kept opening one). It fires when the finger lifts, and only if it barely moved; a drag scrolls as normal */
-const tap = (el, fn) => { let t0 = null; el.addEventListener('touchstart', e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, t: performance.now(), moved: false }; }, { passive: true });
+const tap = (el, fn) => { el.dataset.pad = ''; let t0 = null; el.addEventListener('touchstart', e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, t: performance.now(), moved: false }; }, { passive: true });
   el.addEventListener('touchmove', e => { if (!t0) return; const p = e.touches[0]; if (Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 10) t0.moved = true; }, { passive: true });
   el.addEventListener('touchend', e => { const g = t0; t0 = null; if (!g || g.moved || performance.now() - g.t > 600) return; e.preventDefault(); fn(); }, { passive: false });
   el.addEventListener('touchcancel', () => { t0 = null; }); el.addEventListener('click', e => { if (e.pointerType === 'touch' || e.sourceCapabilities?.firesTouchEvents) return; fn(); }); };
-const hold = (el, down, up) => { BTNS.push({ el, down, up }); el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
+const hold = (el, down, up) => { el.dataset.pad = ''; BTNS.push({ el, down, up }); el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
 hold($('pingBtn'), () => { if (offerOn()) S.readHold = performance.now(); else ping(); }, () => { S.readHold = 0; }); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
 hold($('pstop'), () => userStop());
 
@@ -4092,8 +4094,8 @@ function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone ==
 function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; document.body.classList.toggle('mgpeel', kind === 'peel'); mg.K = clamp(Math.ceil((mgC.clientWidth || MGW) * Math.min(devicePixelRatio || 1, 2) / MGW), 2, 6); mgC.width = MGW * mg.K; mgC.height = G.h * mg.K;   /* drawn at the size it is shown, so a big one is not a small one blown up */ if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
 function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; document.body.classList.remove('mgpeel'); if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
-  const x = mgC.getContext('2d'); x.setTransform(mg.K, 0, 0, mg.K, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); const r = mg.G.draw(mg.st, x, dt, mg.t); $('mgt').textContent = mg.st.msg || '';
-  if (r === 'win') { beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
+  const x = mgC.getContext('2d'); x.setTransform(mg.K, 0, 0, mg.K, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); padMg(dt); const r = mg.G.draw(mg.st, x, dt, mg.t); padMgDraw(x); $('mgt').textContent = padMgMsg(mg.st.msg || '');
+  if (r === 'win') { rumble(160, .5, .5); beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
 { const pt = e => { const r = mgC.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * MGW, (e.clientY - r.top) / r.height * mg.G.h]; };
   mgC.addEventListener('pointerdown', e => { if (!mg) return; e.preventDefault(); e.stopPropagation(); try { mgC.setPointerCapture(e.pointerId); } catch (x) {} mg.st.held = true; mg.G.down && mg.G.down(mg.st, ...pt(e)); });
   mgC.addEventListener('pointermove', e => { if (!mg || !mg.st.held) return; e.preventDefault(); mg.G.move && mg.G.move(mg.st, ...pt(e)); });
@@ -4565,6 +4567,8 @@ function updateDrone(dt) {
   const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);
   let f = k('KeyW', 'KeyS') || k('ArrowUp', 'ArrowDown'), r = k('KeyD', 'KeyA') || k('ArrowRight', 'ArrowLeft'); const hop = k('Space', 'KeyC');
   if (sticks.l) { f = -sticks.l.dy; r = sticks.l.dx; }
+  if (PAD.lx || PAD.ly) { f = -PAD.ly; r = PAD.lx; }   /* the controller's left stick, like the phone's */
+  if (PAD.rx || PAD.ry) { const c = v => Math.sign(v) * v * v, L = CONFIG.padLook || [2.6, 1.6]; S.lookT = S.time; S.yaw -= c(PAD.rx) * L[0] * dt; S.pitch -= c(PAD.ry) * L[1] * dt * (CONFIG.padInvert ? -1 : 1); }
   if (sticks.r) { const c = v => Math.sign(v) * v * v; if (Math.hypot(sticks.r.dx, sticks.r.dy) > .08) S.lookT = S.time; S.yaw -= c(sticks.r.dx) * CONFIG.stickLook[0] * dt; S.pitch -= c(sticks.r.dy) * CONFIG.stickLook[1] * dt; }
   if (Q.has('fly')) f = 1;
   if (S.fly) { // debug camera: he stays put, the camera flies free, straight through anything, wherever you look
@@ -5446,8 +5450,131 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edadd', () => { if (!ED.can) return; ED.adding = !ED.adding; $('edq').value = ''; edDraw(); edNote(); }); go('edrebuild', async () => { edKeep(); edView(); $('edrebuild').textContent = 'rebuilding…'; await edLandKeep(); await edTreeKeep(); location.reload(); });
   go('eddiscard', () => { if (!ED.n && !ED.land && !ED.trees) return; if (ED.sure) { try { localStorage.removeItem('beacon.mapdraft'); } catch (e) {} ED.n = 0; ED.land = false; ED.trees = false; clearTimeout(LAND.keepT); clearTimeout(TSYS.kT); edView(); edKV('land', 0).catch(() => {}).then(() => edKV('trees', 0)).catch(() => {}).then(() => location.reload()); } else { ED.sure = true; $('eddiscard').textContent = 'click again to throw them away'; setTimeout(() => { ED.sure = false; $('eddiscard').textContent = 'discard changes'; }, 3000); } });
   go('edsave', () => edSave()); go('edfolder', () => edSave(true)); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
+/* =====================================================================
+   CONTROLLER (6 Dec, Joe): a gamepad plays the whole game.
+   Standard layout, Xbox names (PlayStation in brackets):
+     left stick move · right stick look · hold A [cross] take, scan, tune · X [square] ping · Y [triangle] read, look, lift
+     B [circle] back, close a note · LB / RB dip / hop · LT / RT zoom out / in · R3 zoom back to normal
+     d-pad up Media · d-pad down stop the song · d-pad left / right previous / next station · View [Share] map · Menu [Options] pause
+   In any menu the d-pad or left stick moves a gold box between buttons, A presses, B backs out a level, LB / RB change Media tab,
+   the right stick scrolls, Menu closes it. The mini-games have their own (see padMg).
+   A press is sent to the game as the key it stands for, so every rule about what a key does where still holds for the pad.
+   Whichever was used last, pad or keyboard and mouse, decides which prompts are shown (body.pad).
+   ===================================================================== */
+const PAD = { on: false, idx: -1, prev: [], held: {}, lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, focus: null, root: null, fx: null, fy: 0, navDir: '', navT: 0, flx: 0, said: false, last: 0, soundT: 0 };
+const padDz = (x, y) => { const dz = CONFIG.padDead ?? .18, m = Math.hypot(x, y); if (m < dz) return [0, 0]; const k = Math.min(1, (m - dz) / (1 - dz)) / m; return [x * k, y * k]; };   /* a round dead zone, rescaled so a full push is still 1 */
+function padSend(code, down) { dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code === 'Escape' || code === 'Enter' ? code : code === 'Space' ? ' ' : code.replace(/^Key/, '').toLowerCase(), bubbles: true })); }
+const padTap = code => { padSend(code, true); padSend(code, false); };
+function padHold(code, on) { on = !!on; if (!!PAD.held[code] === on) return; PAD.held[code] = on; padSend(code, on); }
+function padRelease() { for (const c in PAD.held) if (PAD.held[c]) padHold(c, false); }
+function rumble(ms = 120, strong = .5, weak = .5) { if (!PAD.on) return; try { navigator.getGamepads?.()[PAD.idx]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); } catch (e) {} }
+function padUse(on) { if (on === PAD.on) return; PAD.on = on; document.body.classList.toggle('pad', on); S.pingLbl = null; if (!on) { padRelease(); padFocus(null); PAD.root = null; if (NC.open) ncHint(); } padWords(); }
+addEventListener('keydown', e => { if (e.isTrusted) padUse(false); }, true);   /* the keyboard or the mouse takes over again the moment it is used */
+addEventListener('mousemove', e => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 4) padUse(false); }, true);
+addEventListener('touchstart', () => padUse(false), { capture: true, passive: true });
+addEventListener('gamepaddisconnected', e => { if (e.gamepad.index !== PAD.idx) return; PAD.idx = -1; padUse(false); if (S.started && !S.paused && !S.over && !S.cine) pause(true); });   /* pulled out (or its battery died) mid-play: pause, like a console would */
+const PAD_KEYS_OFF = $('keys').innerHTML;
+function padWords() { const p = PAD.on; $('pingtip').innerHTML = `Press <b>${p ? 'X' : 'Q'}</b> to ping`; $('skip').textContent = p ? 'Menu to skip' : TOUCH ? 'skip ▸' : 'enter to skip';
+  $('keys').innerHTML = p ? 'left stick move &middot; right stick look &middot; LB / RB dip, hop<br>X ping &middot; hold A take &middot; Y read &middot; B back &middot; Menu pause' : PAD_KEYS_OFF;
+  $('mgx').innerHTML = p ? '<em>[B]</em> leave' : 'leave'; }
+/* the prompts the game writes every frame say E, Q and R (or "hold take" on a phone): with the pad in use they are put into its buttons */
+function padText() { if (!PAD.on) return; const p = $('ptxt'), t = p.textContent, n = t.replace(/\b(press|hold) E\b/, '$1 A').replace(/^tap (\w+)/, 'press A to $1').replace(/^hold (\w+)$/, 'hold A to $1').replace(/^tune in · /, 'press A to tune in · '); if (n !== t) p.textContent = n;
+  const l = $('pinglbl'), h = l.innerHTML; if (/\[[QRE]\]/.test(h)) l.innerHTML = h.replace('[Q]</em> <em>[E]', '[LB]</em> <em>[RB]').replace('[R]', '[Y]').replace('[Q]', '[X]');
+  if (NC.open && !$('ncx').innerHTML.includes('[B]')) $('ncx').innerHTML = '<em>[B]</em> close'; }
+
+/* ---- which menu, if any, the pad is driving ---- */
+function padLayer() {
+  if ($('fb').style.display === 'flex') return { root: $('fb'), back: fbClose, def: 'fbs' };
+  if ($('pinbig').style.display === 'flex') return { solo: true, back: () => pinZoom(false) };
+  if (ended) return $('endpanel').classList.contains('on') ? { root: $('endpanel'), def: 'again' } : { solo: true, back: () => padTap('Enter') };
+  if ($('media').style.display === 'flex') return { root: $('mcard'), back: () => padTap('Escape'), media: true };
+  if (S.paused) return { root: document.querySelector('#menu .mcol.on'), back: () => padTap('Escape'), def: 'resume' };
+  if (!S.started && $('veil').style.pointerEvents !== 'none') return { root: $('veil'), def: 'go' };
+  return null; }
+const PAD_SEL = 'u, .mb, .go, #newgame, [data-pad]';
+function padItems(root) { const all = [...root.querySelectorAll(PAD_SEL)].filter(el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && +cs.opacity > .05 && cs.pointerEvents !== 'none'; });
+  return all.filter(el => !all.some(o => o !== el && o.contains(el))); }   /* a settings row and the switch inside it are one stop, not two */
+function padFocus(el) { if (PAD.focus) PAD.focus.classList.remove('padfocus'); PAD.focus = el || null; if (!el) return; el.classList.add('padfocus'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = el.getBoundingClientRect(); PAD.fx = r.left + r.width / 2; PAD.fy = r.top + r.height / 2; }
+function padNear(items, x, y) { let best = items[0] || null, bd = 1e9; for (const el of items) { const r = el.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); if (d < bd) { bd = d; best = el; } } return best; }
+function padStep(items, d) { const cur = PAD.focus; if (!cur) return; const [dx, dy] = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[d], a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9;
+  for (const el of items) { if (el === cur) continue; const b = el.getBoundingClientRect(), vx = b.left + b.width / 2 - ax, vy = b.top + b.height / 2 - ay, along = vx * dx + vy * dy; if (along < 6) continue; const s = along + Math.abs(vx * dy - vy * dx) * 2.5; if (s < bs) { bs = s; best = el; } }
+  if (best) { padFocus(best); beep(760, .025, .04); } }
+function padPress(el) { if (!el) return; const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0, view: window };
+  for (const t of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(t, o)); }   /* the same three events a mouse click makes, so buttons wired either way (hold, tap, click) answer */
+function padScroller(el, root) { for (let e = el; e; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; if (e === root) break; } return null; }
+function padMenu(L, B, hit, lx, ly, ry, dt) {
+  if (L.solo) { padFocus(null); PAD.root = null; if (hit(0) || hit(1) || hit(3) || hit(9)) L.back(); return; }
+  if (!L.root) return; const items = padItems(L.root);
+  if (PAD.root !== L.root || !PAD.focus || !items.includes(PAD.focus)) {   /* a new menu: start on its usual button. The same menu rebuilt under the box (a list redrawn after a press): stay where it was */
+    const same = PAD.root === L.root && PAD.fx != null; PAD.root = L.root;
+    padFocus(same ? padNear(items, PAD.fx, PAD.fy) : (L.def && items.includes($(L.def)) ? $(L.def) : L.media ? ($('mtabs').querySelector('u.on') || items[0]) : items[0])); }
+  let d = B[12] ? 'u' : B[13] ? 'd' : B[14] ? 'l' : B[15] ? 'r' : '';
+  if (!d && Math.hypot(lx, ly) > .55) d = Math.abs(lx) > Math.abs(ly) ? (lx > 0 ? 'r' : 'l') : (ly > 0 ? 'd' : 'u');
+  if (d !== PAD.navDir) { PAD.navDir = d; PAD.navT = .38; if (d) padStep(items, d); } else if (d && (PAD.navT -= dt) <= 0) { PAD.navT = .11; padStep(items, d); }   /* held: one step, a pause, then a quick run */
+  if (hit(0)) padPress(PAD.focus);
+  else if (hit(1) && L.back) L.back();
+  else if (hit(9)) { if (L.media || S.paused) { if ($('media').style.display === 'flex') toggleMedia(false); S.mediaDirect = false; if (S.paused) pause(false); } else if (L.def === 'go') padPress($('go')); }
+  if (L.media && (hit(4) || hit(5))) { const T = [...$('mtabs').querySelectorAll('u')], i = T.findIndex(u => u.classList.contains('on')); padPress(T[(i + (hit(5) ? 1 : -1) + T.length) % T.length]); PAD.root = null; }
+  if (ry) { const s = padScroller(PAD.focus, L.root); if (s) s.scrollTop += ry * 900 * dt; } }
+
+/* ---- mini-games ----
+   tune: the left stick steers the white dot (a gentle push for the last bit).
+   unlock: left / right picks a character on the note, A enters it, X takes the last one back.
+   peel: push the left stick the way a strip points and it takes hold of that strip; how far you push is how fast you pull.
+         Past about two thirds it is too fast and tears, and so does pushing off to the side. Let go of the stick to drop it */
+const PAD_MG = [['drag in the square until the two waves match', 'steer with the left stick until the two waves match'], ['Tap the characters', 'left and right to choose, A to enter, X takes one back'],
+  ['peel each strip of tape: pull slowly and smoothly, out along the tape', 'push the left stick the way a strip points, gently: push too hard and it tears'], ['then the tape: slowly, out along each one', 'then the tape. Push the stick the way each one points, gently'],
+  ['Take hold of what’s left and go again, slowly', 'let go of the stick, then push again, gently']];
+const padMgMsg = m => { if (PAD.on) for (const [a, b] of PAD_MG) m = m.replace(a, b); return m; };
+function padMgPress(hit, flick) { const st = mg.st, H = MGS.hack; if (mg.kind !== 'hack' || st.end) return;
+  const mv = (hit(14) ? -1 : 0) + (hit(15) ? 1 : 0) + flick; if (mv) { st.pc = ((st.pc || 0) + mv + 4) % 4; beep(600, .03, .04); }
+  if (hit(0)) { const n0 = st.guess.length, r0 = st.rows.length; H.down(st, 111 + 36 * (st.pc || 0), 50);
+    if (st.rows.length > r0) { st.pc = 0; if (st.end <= 0) rumble(st.end < 0 ? 400 : 140, st.end < 0 ? .9 : .4, .3); }
+    else if (st.guess.length > n0) { const nx = [1, 2, 3].map(j => ((st.pc || 0) + j) % 4).find(i => !st.guess.includes(st.note[i])); if (nx != null) st.pc = nx; } }
+  if (hit(2) || hit(13)) H.down(st, 150, 116); }
+function padMg(dt) { if (!PAD.on || !mg) return; const st = mg.st, lx = PAD.lx, ly = PAD.ly;
+  if (mg.kind === 'tune') { const c = v => v * Math.abs(v), s = CONFIG.padTune ?? .55; st.u = clamp(st.u + c(lx) * s * dt, 0, 1); st.v = clamp(st.v + c(ly) * s * dt, 0, 1); }
+  if (mg.kind === 'peel') { const G = MGS.peel, m = Math.hypot(lx, ly);
+    if (m < .12) { if (st.padGrab) { G.up(st); st.padGrab = false; } st.padWait = false; st.padT = 0; return; }
+    if (st.padWait) return;   /* it tore, or that strip came off: let go of the stick before taking the next one */
+    if (!st.cur) { let best = null, bd = .7; for (const t of st.tape) { if (t.p >= 1) continue; const dd = (lx * t.ux + ly * t.uy) / m; if (dd > bd) { bd = dd; best = t; } } if (!best) return;
+      const [gx, gy] = G.grab(best); G.down(st, gx, gy); st.cur = best; st.hx = gx; st.hy = gy; st.padGrab = true; }
+    const now = performance.now(), rdt = Math.min(.6, (now - (st.padT || now)) / 1000); st.padT = now;   /* real seconds, not game ones: the tear is judged against the clock, so a slow frame must not make a hard push gentle */
+    const r0 = st.rips, cur = st.cur, rate = (CONFIG.peelSpeed || 170) * (CONFIG.padPeel ?? 1.5); st.hx += lx * rate * rdt; st.hy += ly * rate * rdt; G.move(st, st.hx, st.hy);
+    if (st.rips > r0) rumble(220, .9, .6); if (st.cur !== cur) { st.padWait = true; st.padGrab = false; } } }
+function padMgDraw(x) { if (!PAD.on || !mg || mg.kind !== 'hack' || mg.st.end) return; x.save(); x.translate(165, 49); x.rotate(-.035); x.strokeStyle = '#ffb454'; x.lineWidth = 2; x.strokeRect(-54 + (mg.st.pc || 0) * 36 - 15, -18, 30, 42); x.restore(); }
+
+/* ---- every frame, paused or not ---- */
+function padTick(now) { const dt = Math.min(.1, PAD.last ? (now - PAD.last) / 1000 : 0); PAD.last = now; if (EDIT || !navigator.getGamepads) return;
+  const list = navigator.getGamepads(); let g = PAD.idx >= 0 ? list[PAD.idx] : null;
+  if (!g || !g.connected) { g = null; for (const q of list) if (q && q.connected && (q.buttons.some(b => b.pressed) || q.axes.some(a => Math.abs(a) > .6))) { g = q; break; }   /* the first pad anyone touches is the one */
+    if (!g) return; PAD.idx = g.index; PAD.prev = g.buttons.map(() => false); fbLog('controller: ' + g.id);
+    if (!PAD.said && S.started) { PAD.said = true; toast('Controller', 'left stick move · right stick look · hold A take · X ping · Y read · Menu pause', 5000); } }
+  const B = g.buttons.map(b => b.pressed || b.value > .5), was = PAD.prev; PAD.prev = B; const hit = i => !!B[i] && !was[i];
+  const [lx, ly] = padDz(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = padDz(g.axes[2] || 0, g.axes[3] || 0);
+  if (B.some(Boolean) || lx || ly || rx || ry) padUse(true);
+  PAD.lx = PAD.ly = PAD.rx = PAD.ry = 0; if (!PAD.on) return;
+  if (B.some((b, i) => b && !was[i]) && A.ctx && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {});
+  if (A.ctx && A.ctx.state === 'suspended' && S.started && !PAD.soundT) PAD.soundT = now + 2500;   /* browsers will not start sound from a pad button alone. Say so once */
+  if (PAD.soundT > 0 && now > PAD.soundT) { PAD.soundT = -1; if (A.ctx && A.ctx.state === 'suspended') toast('No sound yet', 'the browser wants one key press or click first, then the pad does the rest', 6000); }
+  const L = padLayer(); if (L || S.mg || S.cine) padRelease();
+  if (S.mg) { const fx = lx > .6 ? 1 : lx < -.6 ? -1 : 0, flick = fx !== PAD.flx ? fx : 0; PAD.flx = fx; PAD.lx = lx; PAD.ly = ly; if (hit(1)) mgClose(false); else padMgPress(hit, flick); return; }
+  if (L) return padMenu(L, B, hit, lx, ly, ry, dt);
+  if (PAD.focus) { padFocus(null); PAD.root = null; }
+  if (!S.started) return;
+  if (S.cine) { if (hit(9)) padTap('Enter'); return; }
+  PAD.lx = lx; PAD.ly = ly; PAD.rx = rx; PAD.ry = ry;
+  if (NC.open && ry) { $('ncbody').scrollTop += ry * 900 * dt; PAD.ry = 0; ncHint(); }   /* a note is open: the right stick reads on down it */
+  padHold('KeyE', B[0]); padHold('KeyC', B[4]); padHold('Space', B[5]);
+  if (hit(2)) padTap('KeyQ'); if (hit(3)) padTap('KeyR');
+  if (hit(1)) { if (NC.open) closeNote(); else if (S.dbgEnd) padTap('Escape'); }
+  if (hit(9)) padTap('KeyP'); if (hit(8)) padTap('KeyM');
+  if (hit(12)) openMediaNow(); if (hit(13)) padTap('KeyX'); if (hit(14)) radStep(-1); if (hit(15)) radStep(1);
+  if (hit(11)) S.zoom = 0; const lt = g.buttons[6]?.value || 0, rt = g.buttons[7]?.value || 0; if (lt > .05 || rt > .05) S.zoom = clamp((S.zoom || 0) + (rt - lt) * 1.2 * dt, 0, 1); }
+padWords();
+
 function frame(now) {
-  requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0; PH.f0 = performance.now();
+  requestAnimationFrame(frame); resize(); padTick(now); const svT = SV.on ? performance.now() : 0; PH.f0 = performance.now();
   if (last) { warmTick(Math.min(.5, (now - last) / 1000)); autoQuality(Math.min(.5, (now - last) / 1000)); }
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
@@ -5496,7 +5623,7 @@ function frame(now) {
     const gr = clamp(S.grade || 0, -.8, 1), tum = S.tumble === 1, bend = clamp(S.bankS || 0, -1.5, 1.5) * (CONFIG.humJuke ?? .1);
     const pitch = (1 + speed * .012) * (1 + gr * (CONFIG.humHill ?? .35)) * (1 + bend) * (tum ? 1 + .22 * Math.sin(S.time * 19) + .12 : 1);
     ramp(A.hum.gain, (.05 + speed * .0022) * CONFIG.bedVolume * (CONFIG.humVol ?? .75) * (1 + Math.max(0, gr) * .7 - Math.max(0, -gr) * .35 + (tum ? .5 : 0)), .15); A.osc.forEach((o, i) => ramp(o.frequency, [88, 132.5, 177][i] * pitch, tum ? .04 : .15)); }
-  mgLabel();
+  mgLabel(); padText();   /* last word on the prompts: a controller in use gets its own buttons in them */
   if (SV.on && SV.muse) drone.position.copy(SV.muse);   // the survey stands him in front of its camera, where a player always has him. Only his model moves: the game still thinks he is where he was, so nothing is collected or set off
   propCull(now); PH.d0 = performance.now(); perfQ0(); drawScene(); perfQ1(); if (fbWant) fbTake(); perfHud(now);
   if (SV.on && (document.hidden || SV.coolH > 0)) { SV.coolH = document.hidden ? 2 : SV.coolH - 1; }   // window hidden: measure nothing - a covered window loses its graphics priority and every number from that stretch is garbage. The survey just waits
