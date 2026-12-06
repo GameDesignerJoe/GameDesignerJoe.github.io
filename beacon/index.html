@@ -490,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.162.2';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.162.3';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1109,7 +1109,7 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
       // Dijkstra from the substation's road spot (a few thousand nodes, once)
       const dist = new Float64Array(NODE.length).fill(1e18), from = new Int32Array(NODE.length).fill(-1), done = new Uint8Array(NODE.length); dist[s0] = 0;
       const heap = [[0, s0]], push = e => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
-      const nearStart = NODE.map(q => Math.hypot(q.x - START.x, q.z - START.z) < CONFIG.poleStartClear);   /* no poles round the start (Joe, 5 Dec): those roads cost 30 times as much, so the lines go round */
+      const hallLm = LANDMARKS.find(l => l.type === 'hall'), nearStart = NODE.map(q => Math.hypot(q.x - START.x, q.z - START.z) < CONFIG.poleStartClear || (hallLm && Math.hypot(q.x - hallLm.x, q.z - hallLm.z) < CONFIG.poleHallClear));   /* and none across the Hall's front (Joe, 5 Dec): the lines keep to the road round its edge */   /* no poles round the start (Joe, 5 Dec): those roads cost 30 times as much, so the lines go round */
       while (heap.length) { const [d, n] = pop(); if (done[n]) continue; done[n] = 1; for (const [m, w0] of adj[n]) { const w = nearStart[m] ? w0 * 30 : w0; if (d + w < dist[m]) { dist[m] = d + w; from[m] = n; push([dist[m], m]); } } }
       HOUSES.forEach((hs, hi) => { const P = hs.line || [{ x: hs.x, z: hs.z }], t = nearest(P[0].x, P[0].z), pts = [{ x: POWER.sub.x, z: POWER.sub.z, yard: 1 }];
         if (from[t] >= 0 || t === s0) { const chain = []; for (let n = t; n >= 0; n = from[n]) chain.push(NODE[n]); chain.reverse(); for (const q of chain) pts.push({ x: q.x, z: q.z, road: 1 }); }
@@ -2844,7 +2844,7 @@ const landLights = [], rotors = [];
         if (!okp) { x = P[i].x + uz * off; z = P[i].z - ux * off; }
         const tgt = R.hs || R.end; if (Math.hypot(tgt.x - x, tgt.z - z) < (R.hs ? 10 : 45)) break;
         let pole = POLES.find(q => Math.abs(q.x - x) < 15 && Math.abs(q.z - z) < 15 && Math.hypot(q.x - x, q.z - z) < 15);
-        if (!pole) { if (groundAt(x, z) < .3 || (R.line >= 0 && Math.hypot(START.x - x, START.z - z) < CONFIG.poleStartClear) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40) || (SUB && Math.hypot(SUB.x - x, SUB.z - z) < 22) || SITE_PICKS.some(m => Math.hypot(m.x - x, m.z - z) < 10)) continue;
+        if (!pole) { if (groundAt(x, z) < .3 || (R.line >= 0 && Math.hypot(START.x - x, START.z - z) < CONFIG.poleStartClear) || LANDMARKS.some(l => l.type === 'hall' && Math.hypot(l.x - x, l.z - z) < CONFIG.poleHallClear - 8) || (TOWN && Math.hypot(TOWN.x - x, TOWN.z - z) < 40) || (SUB && Math.hypot(SUB.x - x, SUB.z - z) < 22) || SITE_PICKS.some(m => Math.hypot(m.x - x, m.z - z) < 10)) continue;
           pole = { x, z, y: Math.max(groundAt(x, z), 0), ya: Math.atan2(ux, uz), lines: new Set() }; pole.tops = [-1.05, 1.05].map(s2 => V3(x + uz * s2, pole.y + 9.5, z - ux * s2)); POLES.push(pole); }
         acc = 0; pole.lines.add(R.line); if (pole === prev) continue;
         const key = prev ? [POLES.indexOf(prev), POLES.indexOf(pole)].sort().join('-') : 'g' + POLES.indexOf(pole);

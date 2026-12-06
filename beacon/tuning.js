@@ -206,8 +206,9 @@ export default {
   subScale: 1.9,         // the substation yard's size against the first build
   houseWood: 70,         // metres round each video house that are thick wood; the footpath turns into an S where it enters
   houseWoodGap: 4.5,       // metres between the extra trees planted in those woods
-  poleStartClear: 420,   // metres round the start with no line poles (Joe, 5 Dec: too much, too distracting); the lines route round it
+  poleStartClear: 300,   // metres round the start with no line poles (Joe, 5 Dec: too much, too distracting); the lines route round it
   supplyCorner: [-940, 1420],   // where the plain supply line turns from the substation to run east behind the main tree line to the cooling towers and turbines
+  poleHallClear: 60,   // no line poles or routing within this many metres of the Hall: the lines keep to the road round its edge
   poleGap: 40,   // metres between power poles along the lines from Substation 1 to the video houses
   pipShow: 30, pipCycle: 2.8, pipIdle: 5,   // the counters top left: seconds one stays up after you collect that kind of thing; seconds each gets when they take turns; seconds of standing still before they take turns again
   posterCount: 9,           // broken walls with a band poster on them, per map, set beside the roads
