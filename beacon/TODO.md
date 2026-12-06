@@ -29,6 +29,26 @@ push, and adds what the work turns up.
 - [ ] Play the map start to finish on the phone and report how it feels
 - [ ] Check each song's light-show style and fix the wrong ones
 
+## From the feedback sheet (5 Dec)
+
+Joe's playtest on 0.152 to 0.159. Ticked as each one ships.
+
+- [ ] MUSE-8's light beams do more than point up: sweep down, spin, other show moves
+- [ ] Top bar with the compass less in the way: lighter background, 20% shorter
+- [ ] Video list shows each video's power-line colour, so you can see which lines are done
+- [ ] MUSE-8 by the exercise ball: "Dad? Is that you?" then "Just kidding."
+- [ ] Radio readout and place name flush to the left edge, no gap between them and the panels
+- [ ] Nests set back from roads, blacktop most of all
+- [ ] You can pick things up (notes and the rest) while a video plays
+- [ ] The moment everything is found: fade to the mothership coming back and hovering over the start, MUSE-8: "Looks like my ride's here." Before any video or station plays
+- [ ] Pin the brochure map
+- [ ] Notes menu, and every Media screen, works on a phone in portrait and landscape
+- [ ] Feedback form sits at the top of the screen on a phone, clear of the keyboard
+- [ ] Touch move stick and look pad aren't drawn on screen
+- [ ] A window frame round the video, as if MUSE-8 is playing it on his own screen; a ping button that shows rings, not the word; other text buttons that could be icons
+- [ ] Notes that scroll always open at the top
+- [ ] The ending: camera stops clipping trees and the big wheel, stays on the ship to the end, then fade and credits. Credits become a trophy case: stations, posters, videos, the bands with their logos, then every song found
+
 ## Later gates
 
 - **Production:** no placeholder art or text left; every screen follows LOOK.md and is clear of AI defaults
