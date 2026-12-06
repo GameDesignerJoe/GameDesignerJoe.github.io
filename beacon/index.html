@@ -394,6 +394,7 @@
   <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
 <div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster &middot; Ctrl+Z undo &middot; F2: play from here<br><span id="edh2"></span></div>
 <div id="edbar"></div>
+<div id="warm" style="position:fixed;inset:0;background:#0a0c10;opacity:0;pointer-events:none;z-index:4"></div>
 <div id="veil">
   <div class="go" id="go">SURVEYING&hellip;</div>
   <div id="vveil"></div>
@@ -517,7 +518,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.164.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.165.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1208,8 +1209,8 @@ function collide(p) { const cx = Math.floor(p.x / CG), cz = Math.floor(p.z / CG)
    and a frame survey has to be able to run on the settings being tried. 'reset all' in the panel clears them. PERF0 is what ships. */
 /* 0.158: the computer defaults are the set Joe tuned on his laptop (5 Dec: 60 fps, 8.7 ms, no spikes on a 4K screen at 150%): no more than 3 million pixels, no edge smoothing, sharpen .5,
    twice the near grass, half the motes, trees simplified sooner. A phone keeps what it had: nobody has tuned one yet, and near grass is the dearest thing it draws. */
-const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: TOUCH ? 4 : 0, sharpen: TOUCH ? 0 : .5, canvasAA: 1, maxMP: TOUCH ? 0 : 3, minScale: TOUCH ? .6 : .75, targetFps: CONFIG.targetFps, fine: TOUCH ? 1 : 2, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
-  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: .5, small: 1.5, join: 1, hero: 1 };
+const PERF0 = { scale: 1, cap: TOUCH ? 1.5 : 2, msaa: TOUCH ? 4 : 0, sharpen: TOUCH ? 0 : .5, canvasAA: TOUCH ? 1 : 0, maxMP: TOUCH ? 0 : 3, minScale: TOUCH ? .6 : .75, targetFps: CONFIG.targetFps, fine: TOUCH ? 1 : 2, far: 1, farReach: 1, farWide: CONFIG.grassFarWide,
+  treeLod: CONFIG.treeLodDist, treeFar: CONFIG.treeFarDist, drawDist: CONFIG.drawDist, rockDist: CONFIG.rockDist, motes: .5, small: 1.5, join: 1, hero: TOUCH ? 1 : 3 };
 const PERF = { ...PERF0 }; try { const k = JSON.parse(localStorage.getItem('beacon.perf') || 'null'); if (k) for (const n in PERF0) if (Number.isFinite(k[n])) PERF[n] = k[n]; } catch (e) {}
 const PERF_CFG = { targetFps: 'targetFps', farWide: 'grassFarWide', treeLod: 'treeLodDist', treeFar: 'treeFarDist', drawDist: 'drawDist', rockDist: 'rockDist' };   // the ones that live in CONFIG, where the game already reads them every frame
 for (const n in PERF_CFG) CONFIG[PERF_CFG[n]] = PERF[n];
@@ -3055,7 +3056,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
   if (S.mg && e.code === 'Escape') { mgClose(false); return; }   /* Esc backs out of a mini-game rather than opening the menu over it */
   if ($('pinbig').style.display === 'flex' && (e.code === 'Escape' || e.code === 'KeyR' || (e.code === 'KeyM' && ZM.sign))) { pinZoom(false); return; }
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
-  keys[e.code] = true;
+  keys[e.code] = true; if (e.code === 'KeyW') WARM.w = 0;   // his own W takes over from the start-up push
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
   if ((e.key === '+' || e.key === '-' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + / - speed him up or slow him down by a quarter of his normal speed, = puts it back (Joe, 5 Dec) */
     const up = e.key === '+' || e.code === 'NumpadAdd', dn = e.key === '-' || e.code === 'NumpadSubtract'; S.speedK = up ? Math.min(5, (S.speedK || 1) + .25) : dn ? Math.max(.25, (S.speedK || 1) - .25) : 1;
@@ -3558,8 +3559,8 @@ const LOOK_TIPS = {
   'Pixel cap': 'The most pixels drawn for each point of the screen. A sharp laptop or phone screen has 2 or 3 real pixels per point; drawing all of them costs 4 to 9 times a plain screen. Ships at 2 (1.5 on a phone). Above what this screen has, it does nothing.',
   'Edge smoothing': 'How many samples each pixel takes along edges, so they are not jagged: 0, 2 or 4. Grass makes nearly every pixel an edge, so this can be dear on a laptop. Try 2, or 0 with a high Sharpness on a sharp screen. For a true cost, set Canvas smoothing to 0 and reload.',
   'Sharpen': 'Puts crisp edges back after the picture has been drawn smaller and stretched. The pairing to try: Sharpness .75, Sharpen .5, and compare it with Sharpness 1.',
-  'MUSE-8 sharpness': 'How many times sharper MUSE-8 is drawn than the world around him. 1 is the same as the world (off). Above 1 he gets a pass of his own, straight onto the screen with smooth edges, while the world stays at its cheaper size underneath. It cannot go past the real pixels this screen has, so on a plain 1x screen at full sharpness it does nothing. The cost is filling the bigger screen, not him: watch the graphics card line as you raise it. While it is on, the world gets no edge smoothing, and motes or rain passing in front of him are covered by him.',
-  'Canvas smoothing': 'The edge smoothing the browser builds into the screen itself: always 4 samples, cannot be changed while playing. Set to 0 and RELOAD the page to hand the job to Edge smoothing above instead. The setting is kept on this device.',
+  'MUSE-8 sharpness': 'How many times sharper MUSE-8 is drawn than the world around him. 1 is the same as the world (off). Above 1 the screen is made that much sharper, the world is stretched onto it, and he is drawn by himself into a small smoothed patch at the screen\'s own sharpness. It cannot go past the real pixels this screen has, so 3 simply means all of them (how it ships on a computer). The cost is stretching the world onto the bigger screen; he himself is cheap. With Auto sharpness on, this is the first thing given up when frames drop. While it is on, the world gets no edge smoothing, and motes or rain passing in front of him are covered by him.',
+  'Canvas smoothing': 'The edge smoothing the browser builds into the screen itself: always 4 samples, cannot be changed while playing. Off on a computer since 6 Dec (the world is drawn into a buffer there, so smoothing the screen as well only cost time and memory); on for a phone. Change it and RELOAD the page to hand the job to Edge smoothing above instead. The setting is kept on this device.',
   'Auto sharpness': 'The same switch as Settings, Auto quality. On: when frames drop under the target the game gives up sharpness, then grass, a notch at a time. Off (0): everything holds exactly where the sliders are, which is what you want while comparing.',
   'Target fps': 'The frame rate Auto sharpness defends. It steps down below about 92% of this. At 60 on a 60-a-second screen any small dip counts; 55 gives it some slack.',
   'Lowest sharpness': 'The floor Auto sharpness may never go under. Raise it to stop the picture ever getting blurry and let frames drop instead.',
@@ -3737,7 +3738,7 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
     const d = (performance.now() - t0) / 2; PH.draw = PH.draw ? PH.draw * .6 + d * .4 : d; PH.skip = 2; PH.prev = PH.prev2 = null; }   // the frame that carried the two test draws is left off the strip: that hitch is the meter's, not the game's
   const buf = perfBuffered() || !!FIN.hero, sz = renderer.getDrawingBufferSize(FIN.v), full = vw * vh * devicePixelRatio * devicePixelRatio, budget = 1000 / CONFIG.targetFps; PH.px = sz.x * sz.y * (FIN.k || 1) * (FIN.k || 1);
   let worst = 0; for (const m of PH.ms) worst = Math.max(worst, m);
-  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length} \u00b7 ${PJOIN.src} building pieces joined into ${PJOIN.made}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${FIN.hero ? `MUSE-8 drawn ${FIN.hero.toFixed(2)}x sharper than the world, on a ${(sz.x * sz.y / 1e6).toFixed(2)} million pixel screen` : buf ? `buffered, smoothing x${Math.round(PERF.msaa)}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
+  $('perftxt').textContent = `one bar is one frame \u00b7 orange went over the line, too slow for ${Math.round(CONFIG.targetFps)} a second\n${PH.fps} frames a second on screen \u00b7 slowest recent frame ${worst.toFixed(0)} ms\n${PH.ext ? `graphics card ${PH.gpu.toFixed(1)} ms a frame \u00b7 the game's code ${PH.cpu.toFixed(1)} ms` : `this view costs ${PH.draw.toFixed(1)} ms to draw (a test draw every 2.5 s: that small hitch is the meter's)`}: ${PH.draw > budget ? `OVER the ${budget.toFixed(1)} ms budget, ${Math.round(1000 / PH.draw)} a second at best` : `room for ${Math.round(1000 / PH.draw)} a second`}\n${(PH.tri / 1e6).toFixed(2)}M triangles \u00b7 ${PH.calls} draws \u00b7 grass cells ${GCELL.seen} of ${GCELL.all} \u00b7 small far things skipped ${PCULL.off} of ${PCULL.list.length} \u00b7 ${PJOIN.src} building pieces joined into ${PJOIN.made}\ndrawing ${(PH.px / 1e6).toFixed(2)} of this screen's ${(full / 1e6).toFixed(2)} million pixels \u00b7 ${FIN.hero ? `MUSE-8 drawn ${FIN.hero.toFixed(2)}x sharper than the world (his own ${HERO.w}x${HERO.h} patch, smoothed x4), on a ${(sz.x * sz.y / 1e6).toFixed(2)} million pixel screen` : buf ? `buffered, smoothing x${FIN.rt ? FIN.rt.samples : 0}` : 'direct, canvas smoothing x4'} \u00b7 ${sharpWord()}` + (!!PERF.canvasAA !== PERF_AA ? '\nCANVAS SMOOTHING CHANGED: reload the page for it to take effect' : '') + perfSpikes(now, true);
   const cv = $('perfgraph'); { const cw = Math.round(cv.clientWidth * 2), ch = Math.round(cv.clientHeight * 2); if (cw && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; } }   /* drawn at the size it is shown, so the label is never stretched */
   const x = cv.getContext('2d'), W = cv.width, H = cv.height, top = Math.max(33.4, budget * 2), bw = W / 120; x.clearRect(0, 0, W, H);
   for (let k = 0; k < 120; k++) { const m = PH.ms[(PH.i + k) % 120]; if (!m) continue; const h = Math.min(1, m / top) * H; x.fillStyle = m > budget * 1.12 ? '#ff8a1a' : 'rgba(244,226,170,.55)'; x.fillRect(k * bw, H - h, Math.max(1, bw - 1), h); }
@@ -3747,14 +3748,10 @@ function perfHud(now) { if (LOOKMODE !== 'perf' || $('lookpanel').style.display 
    What makes the key art read as painted and the game as rendered is partly at the very end: the painting has no pure black and no pure white, its edges are a touch soft,
    and it sits on paper. When any of the three Finish sliders is above zero the picture is drawn to a texture first and this one extra full-screen step puts those in.
    With all three at zero (how the game ships) the step is skipped entirely and the game draws straight to the screen as before. */
-const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, tZ: { value: null }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
-FIN.mk = hero => new THREE.ShaderMaterial({ uniforms: FIN.u, defines: hero ? { HERO: 1 } : {}, depthTest: hero, depthWrite: hero, depthFunc: THREE.AlwaysDepth,
+const FIN = { rt: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u: { tD: { value: null }, tZ: { value: null }, tH: { value: null }, uOff: { value: new THREE.Vector2() }, uScl: { value: new THREE.Vector2(1, 1) }, uC: { value: new THREE.Vector2() }, uS: { value: new THREE.Vector2(1, 1) }, uUv: { value: new THREE.Vector2(1, 1) }, uPx: { value: new THREE.Vector2() }, uSoft: { value: 0 }, uLift: { value: 0 }, uCap: { value: 0 }, uSharp: { value: 0 } }, v: new THREE.Vector2() };
+FIN.mat = new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tD; 
-#ifdef HERO
- uniform sampler2D tZ;
-#endif
- uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tD; uniform vec2 uPx; uniform float uSoft,uLift,uCap,uSharp; varying vec2 vUv;
     void main(){ vec3 c=texture2D(tD,vUv).rgb;
       if(uSharp>0.){   // sharpen (performance tuner): the picture was drawn smaller than the screen and stretched; this puts the crispness of its edges back. Contrast-adaptive (the idea behind AMD's RCAS): strong where an edge is soft, backing off where it is already hard, so flat colour stays flat and nothing rings
         vec3 n=texture2D(tD,vUv+vec2(0.,uPx.y)).rgb, s=texture2D(tD,vUv-vec2(0.,uPx.y)).rgb, e=texture2D(tD,vUv+vec2(uPx.x,0.)).rgb, w=texture2D(tD,vUv-vec2(uPx.x,0.)).rgb;
@@ -3764,35 +3761,68 @@ FIN.mk = hero => new THREE.ShaderMaterial({ uniforms: FIN.u, defines: hero ? { H
       if(uSoft>0.){ vec3 b=(texture2D(tD,vUv+uPx*vec2(1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,1.6)).rgb+texture2D(tD,vUv+uPx*vec2(1.6,-1.6)).rgb+texture2D(tD,vUv+uPx*vec2(-1.6,-1.6)).rgb)*.25;
       c=mix(c,b,uSoft*.75); }                                  // soften: every edge gives a little to its neighbours
       c=c*(1.-uLift-uCap)+uLift;                               // no pure black, no pure white
-      gl_FragColor=vec4(c,1.);
-#ifdef HERO
-      gl_FragDepth=texture2D(tZ,vUv).r;   // MUSE-8's own pass comes next, straight onto the screen: it needs to know how far away the world is at each pixel, so he still goes behind things
-#endif
-    }` });
-FIN.mat = FIN.mk(false); FIN.matH = FIN.mk(true); FIN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.mat); FIN.scene.add(FIN.quad);
+      gl_FragColor=vec4(c,1.); }` });
+FIN.matZ = new THREE.ShaderMaterial({ uniforms: FIN.u, colorWrite: false, depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth,   // his buffer is first told how far away the world is at each of its pixels, so he still goes behind grass and walls
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: 'uniform sampler2D tZ; uniform vec2 uOff,uScl; varying vec2 vUv; void main(){ gl_FragColor=vec4(0.); gl_FragDepth=texture2D(tZ,uOff+vUv*uScl).r; }' });
+FIN.matC = new THREE.ShaderMaterial({ uniforms: FIN.u, depthTest: false, depthWrite: false, transparent: true, premultipliedAlpha: true,   // then his finished picture is laid over the world, in the one rectangle he occupies
+  vertexShader: 'uniform vec2 uC,uS,uUv; varying vec2 vUv; void main(){ vUv=uv*uUv; gl_Position=vec4(position.xy*uS+uC,0.,1.); }',
+  fragmentShader: 'uniform sampler2D tH; varying vec2 vUv; void main(){ gl_FragColor=texture2D(tH,vUv); }' });
+FIN.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.mat); FIN.quad.frustumCulled = false; FIN.scene.add(FIN.quad);
+const HERO = { rt: null, list: [], r: .6, t: -1e9, c: new THREE.Vector3(), col: new THREE.Color(), x: 0, y: 0, w: 0, h: 0, zq: new THREE.Mesh(new THREE.PlaneGeometry(2, 2), FIN.matZ) };
+HERO.zq.frustumCulled = false; HERO.zq.renderOrder = -1e9; HERO.zq.layers.set(5);
+/* which of his pieces go in his own pass: the solid ones. Anything see-through or glowing round him (his lamp's halo, ping rings, a beam, a name tag) reaches well outside the patch
+   and would be cut off square at its edge, so those stay with the world. Looked over once a second, which is also when a newly loaded body or a new sticker joins in. */
+function heroMeasure() { for (const m of HERO.list) { m.layers.enable(0); m.layers.disable(5); } HERO.list.length = 0; let R = 0; const p = drone.position, c = HERO.c;
+  (function walk(o) { if (!o.visible) return; if (o.isMesh && o !== HERO.zq && !o.isInstancedMesh && o.material && !o.material.transparent && o.material.blending === THREE.NormalBlending && o.material.depthWrite && o.layers.test(camera.layers)) {
+      const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const e = o.matrixWorld.elements, sc = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
+      R = Math.max(R, c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).distanceTo(p) + g.boundingSphere.radius * sc); HERO.list.push(o); o.layers.enable(5); }
+    for (const k of o.children) walk(k); })(drone);
+  HERO.r = R * 1.08; }
+/* the rectangle of screen MUSE-8 occupies this frame, in the screen's own pixels from the top left. false when he is off screen, behind the camera, or so close he fills it (then he is drawn with the world as before) */
+function heroRect(cw, ch, now) {
+  if (now - HERO.t > 1000) { HERO.t = now; heroMeasure(); } if (!HERO.list.length) return false;
+  const c = HERO.c.copy(drone.position).applyMatrix4(camera.matrixWorldInverse), d = -c.z, r = HERO.r; if (d < r * 1.5) return false;
+  const f = ch / (2 * Math.tan(camera.fov * Math.PI / 360)), R = r / Math.sqrt(d * d - r * r) * f * Math.hypot(1, c.x / d, c.y / d) + 4, px = cw / 2 + c.x / d * f, py = ch / 2 - c.y / d * f;
+  const x0 = Math.max(0, Math.floor(px - R)), x1 = Math.min(cw, Math.ceil(px + R)), y0 = Math.max(0, Math.floor(py - R)), y1 = Math.min(ch, Math.ceil(py + R));
+  if (x1 - x0 < 2 || y1 - y0 < 2 || (x1 - x0) * (y1 - y0) > 4e6) return false;
+  HERO.x = x0; HERO.y = y0; HERO.w = x1 - x0; HERO.h = y1 - y0; return true; }
 /* The picture reaches the screen one of two ways. DIRECT (how the game ships): straight onto the canvas, which smooths edges itself and is shrunk to lose sharpness.
    BUFFERED: the canvas stays at full size and the world is drawn into a buffer of its own at Sharpness x that size, with as much edge smoothing as the tuner asks for,
    then one full-screen step stretches it up, sharpens it, and does the Finish sliders. Buffered is used whenever something only it can do is asked for. */
 const perfBuffered = () => !PERF_AA || PERF.msaa !== 4 || PERF.sharpen > 0 || LOOK.soften > 0 || LOOK.lift > 0 || LOOK.cap > 0;
-/* MUSE-8'S OWN PASS (0.158, the 'MUSE-8 sharpness' slider). He is the one thing always in the middle of the screen, and he is 23 draws of smooth hard shapes: cheap to draw, and the first place soft edges show.
-   So with the slider over 1 the screen itself is made that many times sharper than the world's buffer (never past what the screen has), the world is stretched up onto it as usual,
-   its distances are copied across with it, and then he alone is drawn straight onto the screen at the screen's own sharpness with the canvas's edge smoothing.
-   The cost is the bigger screen to fill, not him. Known trade: see-through things that pass in front of him (motes, rain, spray) are drawn before he is, so he covers them. */
+/* MUSE-8'S OWN PASS (the 'MUSE-8 sharpness' slider; rebuilt 6 Dec). He is the one thing always in the middle of the screen, and he is a couple of dozen draws of smooth hard shapes:
+   cheap to draw, and the first place soft edges show. With the slider over 1 the screen itself is made that many times sharper than the world's buffer (never past what the screen has)
+   and the world is stretched up onto it as usual. He is then drawn alone into a small buffer of his own, only as big as the patch of screen he covers, at the screen's own sharpness
+   with 4x edge smoothing, and that patch is laid over the world. The first version drew him straight onto a screen that was smoothed all over, which meant smoothing eight million
+   pixels to tidy the edge of one ball: on the laptop that was 7 ms a frame and stalls at the start. Now the screen is not smoothed at all and only his patch is.
+   Known trade: see-through things that pass in front of him (motes, rain, spray) are drawn before he is, so he covers them; where grass crosses him the edge is as coarse as the world's pixels. */
 function drawScene() { renderer.info.reset();   // counters cover one whole pipeline (scene + finishing pass), not just whichever render ran last - autoReset is off
   grassCells();
-  const res = QUAL.res || 1, wp = worldPR(), cp = Math.min(devicePixelRatio, wp * PERF.hero), hero = PERF.hero > 1 && drone.visible && cp > wp * 1.02;
-  const buf = hero || perfBuffered(), pr = hero ? cp : wp * (buf ? 1 : res), k = hero ? wp * res / cp : res;   // k: the world's buffer against the screen's own size
-  FIN.res = res; FIN.k = buf ? k : 1; FIN.hero = hero ? cp / (wp * res) : 0;
+  const res = QUAL.res || 1, wp = worldPR(), want = PERF.hero > 1, shed = OPT.auto && QUAL.lvl > 0 && !SHOWN.res, cp = Math.min(devicePixelRatio, wp * (shed ? 1 : PERF.hero)), big = want && cp > wp * 1.02;   /* shed: the first thing Auto sharpness gives up is the sharper screen, before it blurs the world. He keeps his smoothed patch either way */   // big: the screen is sharper than the world. Decided by the settings alone, never by whether he is in view, so the screen is not rebuilt as he comes and goes. On a plain 1x screen there is nothing sharper to give him, but he still gets his own smoothed patch (want)
+  const buf = want || perfBuffered(), pr = big ? cp : wp * (buf ? 1 : res), k = big ? wp * res / cp : res;   // k: the world's buffer against the screen's own size
   if (Math.abs(renderer.getPixelRatio() - pr) > .001) { renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); }
+  const sz = renderer.getDrawingBufferSize(FIN.v), hero = want && drone.visible && heroRect(sz.x, sz.y, performance.now());
+  FIN.res = res; FIN.k = buf ? k : 1; FIN.hero = hero ? cp / (wp * res) : 0;
   if (!buf) return renderer.render(scene, camera);
-  const sz = renderer.getDrawingBufferSize(FIN.v), w = Math.max(1, Math.round(sz.x * k)), h = Math.max(1, Math.round(sz.y * k)), ns = hero ? 0 : Math.round(PERF.msaa);   // his pass needs the world's distances as a picture it can read, and a smoothed buffer cannot give one: smoothing is off for the world while he has his own
-  if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns || !!FIN.rt.depthTexture !== hero) { if (FIN.rt) { if (FIN.rt.depthTexture) FIN.rt.depthTexture.dispose(); FIN.rt.dispose(); }
-    FIN.rt = new THREE.WebGLRenderTarget(w, h, hero ? { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) } : { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
-  FIN.u.tD.value = FIN.rt.texture; FIN.u.tZ.value = hero ? FIN.rt.depthTexture : null; FIN.quad.material = hero ? FIN.matH : FIN.mat;
-  FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
-  if (hero) drone.visible = false;
-  renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam);
-  if (hero) { drone.visible = true; renderer.autoClear = false; renderer.render(drone, camera); renderer.autoClear = true; } }
+  const w = Math.max(1, Math.round(sz.x * k)), h = Math.max(1, Math.round(sz.y * k)), ns = want ? 0 : Math.round(PERF.msaa);   // his pass needs the world's distances as a picture it can read, and a smoothed buffer cannot give one
+  if (!FIN.rt || FIN.rt.width !== w || FIN.rt.height !== h || FIN.rt.samples !== ns || !!FIN.rt.depthTexture !== want) { if (FIN.rt) { if (FIN.rt.depthTexture) FIN.rt.depthTexture.dispose(); FIN.rt.dispose(); }
+    FIN.rt = new THREE.WebGLRenderTarget(w, h, want ? { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) } : { samples: ns, depthBuffer: true }); FIN.rt.texture.minFilter = FIN.rt.texture.magFilter = THREE.LinearFilter; }
+  FIN.u.tD.value = FIN.rt.texture; FIN.u.uPx.value.set(1 / w, 1 / h); FIN.u.uSoft.value = LOOK.soften; FIN.u.uLift.value = LOOK.lift; FIN.u.uCap.value = LOOK.cap; FIN.u.uSharp.value = PERF.sharpen;
+  if (hero) for (const m of HERO.list) m.layers.disable(0);   // his solid pieces sit out the world's pass
+  FIN.quad.material = FIN.mat; renderer.setRenderTarget(FIN.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(FIN.scene, FIN.cam);
+  if (!hero) return;
+  for (const m of HERO.list) m.layers.enable(0); const H = HERO, W2 = Math.ceil(H.w / 256) * 256, H2 = Math.ceil(H.h / 256) * 256;   // his buffer grows in steps and never shrinks, so it is not rebuilt as he drifts nearer and further
+  if (!H.rt || H.rt.width < W2 || H.rt.height < H2) { const nw = Math.max(W2, H.rt ? H.rt.width : 0), nh = Math.max(H2, H.rt ? H.rt.height : 0); if (H.rt) H.rt.dispose(); H.rt = new THREE.WebGLRenderTarget(nw, nh, { samples: 4, depthBuffer: true }); H.rt.texture.minFilter = H.rt.texture.magFilter = THREE.LinearFilter; H.rt.scissorTest = true;
+    renderer.properties.get(H.rt).__ignoreDepthValues = true; }   // three.js would otherwise copy the smoothed buffer's distances out as well as its colours after every draw; nothing reads them, and on this laptop's graphics that copy alone cost 4 ms
+  H.rt.viewport.set(0, 0, H.w, H.h); H.rt.scissor.set(0, 0, H.w, H.h);
+  FIN.u.tZ.value = FIN.rt.depthTexture; FIN.u.uOff.value.set(H.x / sz.x, 1 - (H.y + H.h) / sz.y); FIN.u.uScl.value.set(H.w / sz.x, H.h / sz.y);
+  const oa = renderer.getClearAlpha(); renderer.getClearColor(H.col); renderer.setClearColor(0x000000, 0);
+  const lm = camera.layers.mask; camera.layers.set(5); camera.setViewOffset(sz.x, sz.y, H.x, H.y, H.w, H.h); drone.add(H.zq);   // the game's own camera, looking only at his patch and only at his solid pieces; one extra piece rides along that writes the world's distances in first
+  renderer.setRenderTarget(H.rt); renderer.render(drone, camera); drone.remove(H.zq); camera.clearViewOffset(); camera.layers.mask = lm;
+  renderer.setClearColor(H.col, oa); renderer.setRenderTarget(null); renderer.autoClear = false;
+  FIN.u.tH.value = H.rt.texture; FIN.u.uUv.value.set(H.w / H.rt.width, H.h / H.rt.height); FIN.u.uS.value.set(H.w / sz.x, H.h / sz.y); FIN.u.uC.value.set(-1 + (2 * H.x + H.w) / sz.x, 1 - (2 * H.y + H.h) / sz.y);
+  FIN.quad.material = FIN.matC; renderer.render(FIN.scene, FIN.cam); renderer.autoClear = true; }
 const LOOK_ONE = ['Flower amount', 'Cloud size', 'Exposure', 'Saturation', 'World light', 'Shadow length', 'Fog height', 'Blade reach', 'Blade density'];   /* sliders that multiply: "no effect" is 1. For the rest it is 0, or the low end where a slider cannot reach 0 */
 const lookNone = d => d.mode === 'perf' ? (d[1] === 0 ? 0 : d[6]) /* a performance row switched off: nothing of it where it can go to nothing, otherwise what ships */ : d.move ? d[6] /* a movement row switched off goes back to what shipped: there is no 'no speed' worth testing */ : LOOK_ONE.includes(d[0]) ? 1 : d[1] <= 0 && d[2] >= 0 ? 0 : d[1];
 function lookEye(row) { row._off = !row._off; row.classList.toggle('off', row._off); row._def[5](row._off ? lookNone(row._def) : row._v); }
@@ -4830,7 +4860,7 @@ function grassReach() { const v = LOOK.bladeReach, fv = v * PERF.farReach; grass
   grassFarU.uBH.value = CONFIG.bladeH * CONFIG.grassFarTall * Math.max(.6, Math.min(1, v)); grassCounts(); }
 function perfMotes() { if (MOTES) MOTES.geometry.setDrawRange(0, Math.round(MOTES.geometry.attributes.position.count * PERF.motes)); }
 applyQuality(); perfMotes();   // apply tuning.js's density and reach, and anything kept by the performance tuner, from the first frame
-function autoQuality(dt) { if (SV.on) return; if (!OPT.auto || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
+function autoQuality(dt) { if (SV.on || WARM.on) return; if (!OPT.auto || S.paused || !S.started || document.hidden || Q.has('lite') && !Q.has('auto')) return;
   QUAL.t0 += dt; if (QUAL.t0 < 4) return;                       // let the first few seconds of loading hitches go by
   if (QUAL.off) { QUAL.offT -= dt; if (QUAL.offT > 0) return; QUAL.off = false; QUAL.fps0 = 0; }   // giving up is a two-minute nap now, never retirement: the old latch pinned 100% for the whole session with 'auto' still on the readout
   QUAL.acc += dt; QUAL.n++; if (QUAL.acc < CONFIG.qualityEvery) return;
@@ -5341,7 +5371,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edsave', () => edSave()); go('edfolder', () => edSave(true)); go('edquit', () => { edKeep(); location.href = url({}, ['edit']); }); }
 function frame(now) {
   requestAnimationFrame(frame); resize(); const svT = SV.on ? performance.now() : 0; PH.f0 = performance.now();
-  if (last) autoQuality(Math.min(.5, (now - last) / 1000));
+  if (last) { warmTick(Math.min(.5, (now - last) / 1000)); autoQuality(Math.min(.5, (now - last) / 1000)); }
   FPS.n++; if (now - FPS.t >= 500) { FPS.v = Math.round(FPS.n * 1000 / (now - FPS.t)); FPS.n = 0; FPS.t = now; }   // counted over half a second so the number is steady enough to read
   if (S.paused && stkViewOn()) { last = now; updateSky(0); stkRender(); return; }   /* the sticker turntable: the game draws him close up, and the Media window shows that picture */
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
@@ -5429,7 +5459,17 @@ function fenceCull() { if (!FENCE.runs.length) return; const c = camera.position
 let posKeepT = 0; function posKeep(now) { if (S.wiped || !S.started || S.cine || S.over || S.fly || EDIT || S.dbgEnd) return; const x = S.pos.x, z = S.pos.z, g = groundAt(x, z); if (!(g > .3) || S.pos.y - floorAt(x, z) > CONFIG.hover + 6) return;
   const a = SAVE.here.at; if (!now && a && Math.hypot(a[0] - x, a[1] - z) < 1.5 && Math.abs((a[2] || 0) - S.yaw) < .2) return; SAVE.here.at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(S.yaw * 100) / 100]; persist(); }
 addEventListener('pagehide', () => posKeep(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
+/* THE FIRST SECONDS (6 Dec). Right after the game starts the graphics card is still taking in the world: on Joe's laptop that was 9 frames a second, then 20, and only smooth once he moved.
+   So the game now starts behind black: it waits for 24 smooth frames in a row (7 seconds at most), gives MUSE-8 a short push forward under the black (W held for him for .7 s,
+   through the ordinary movement code so fences and water still stop him; not during a scene), and only then fades in. Auto sharpness does not count these seconds against the picture. */
+const WARM = { on: false, t: 0, good: 0, w: 0, first: true };
+function warmTick(dt) { if (WARM.w && (WARM.wt += dt) > .7) { WARM.w = 0; keys.KeyW = false; }
+  if (!WARM.on) return; WARM.t += dt;
+  if (WARM.first) { WARM.first = false; if (!S.cine && !keys.KeyW) { keys.KeyW = true; WARM.w = 1; WARM.wt = 0; } }
+  WARM.good = dt < .028 ? WARM.good + 1 : 0;
+  if (WARM.good >= 24 || WARM.t > 7) { WARM.on = false; const w = $('warm'); w.style.transition = 'opacity .9s ease'; w.style.opacity = 0; } }
 function launch() { if (S.started) return; S.started = true; drone.visible = true; refreshPin(); initAudio();
+  { const w = $('warm'); w.style.transition = 'none'; w.style.opacity = 1; WARM.on = true; WARM.t = 0; WARM.good = 0; WARM.first = true; }
   ytLoad();   // started and stopped on this tap, so the phone will let it play when found
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) try { gl.requestPointerLock?.()?.catch?.(() => {}); } catch (e) {}   // on an auto-launch (?go) there's no gesture yet: the first click in play grabs the mouse instead
