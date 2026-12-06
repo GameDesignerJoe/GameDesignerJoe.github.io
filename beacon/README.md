@@ -2016,3 +2016,10 @@ names these buttons while the pad is in use. Tested headless: up, down, the thre
 - The mix: under a playing song the ambience drops (`ambDuck`) with a dip where voices sit (`ambDuckMid`); fog muffles it; inside a club it drops; the pause menu silences it. The procedural wind and his hum are unchanged.
 - **Debug > Tuning > sound**: a third tuner with those settings, help text on every row, and a read-out of what is sounding where he is now (layer and strength), updated twice a second. `?soundui` opens it straight away.
 - Tested headless at four spots: deep pine at 23:00 (owl, pine night bed and creaks, a little open night), Long Water's shore in rain (rain on open ground and on water), the same shore on a clear afternoon (water bed), and by the gate's mast (mast wires 82%).
+
+**0.187.0: one tuning window with four tabs (6 Dec).**
+- **Look, move, sound, perf** are tabs of a single Tuning window. Those are all the tuners there are. The four Debug buttons still exist and open the window on their own tab.
+- **It costs nothing in frames.** All four sets of sliders were always built once at load and hidden by mode; a tab only changes which set shows.
+- **The performance read-out** (frame strip, timings, spike log) measures only while the perf tab is showing. On the other tabs it does nothing.
+- **Search looks through all four tabs.** Matches on the tab you are on light up as before. If another tab holds a match, its name turns gold and stays put: you pick the tab yourself. The search text is kept as you move between tabs.
+- Copy settings and reset all still act on the tab that is showing only.

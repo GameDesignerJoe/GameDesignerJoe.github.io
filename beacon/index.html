@@ -440,6 +440,8 @@
   #lookpanel b{font-size:10px;letter-spacing:.22em;opacity:.85}
   #lookgrip{position:absolute;left:-7px;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none} #lookgrip::after{content:'';position:absolute;left:5px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#f4e2aa;opacity:.45} #lookgrip:hover::after{opacity:1}
   #lookpanel .lsecw{display:flex;flex-direction:column;gap:6px}
+  #looktabs{display:flex;gap:5px;margin-top:2px} #looktabs u{flex:1;text-align:center;padding:4px 2px;border:1px solid rgba(244,226,170,.22);border-radius:6px;cursor:pointer;text-decoration:none;text-transform:uppercase;font-size:9px;letter-spacing:.18em;color:#e8e2d0;opacity:.6;user-select:none;-webkit-user-select:none}
+  #looktabs u.hit{color:#f4e2aa;border-color:#f4e2aa;opacity:1} #looktabs u.on{background:#f4e2aa;border-color:#f4e2aa;color:#14181d;opacity:1} #lookpanel.wide #looktabs u{font-size:11px;padding:5px 2px}   /* one tuning window, four tabs (6 Dec). on: the tab showing. hit: the search found something on that tab; its name goes gold and Joe picks it himself */
   #looksearch{position:absolute;right:14px;top:8px;width:84px;height:auto;margin:0;padding:1px 2px;font:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#f4e2aa;background:transparent;border:0;border-bottom:1px solid rgba(244,226,170,.35);border-radius:0;outline:none;-webkit-user-select:text;user-select:text} #looksearch::placeholder{color:rgba(244,226,170,.45)} #looksearch:focus{border-bottom-color:#f4e2aa}
   #lookpanel.wide #looksearch{width:170px;font-size:12px} .lrow.hit{background:rgba(244,226,170,.16);box-shadow:-5px 0 0 rgba(244,226,170,.16),6px 0 0 rgba(244,226,170,.16),-7px 0 0 #f4e2aa} .lrow.hit label{opacity:1;color:#f4e2aa}   /* the tuner's search (6 Dec): type part of a slider's name and it lights up, its section opening if it was folded */
   #lookpanel.wide{font-size:13px} #lookpanel.wide b{font-size:12px}
@@ -468,7 +470,8 @@
 </style>
 <div id="looktip"></div>
 <div id="lookpanel">
-  <b>LOOK TUNING</b><i id="lookgrip" title="drag to make the panel wider"></i>
+  <b>TUNING</b><i id="lookgrip" title="drag to make the panel wider"></i>
+  <div id="looktabs"><u data-m="look">look</u><u data-m="move">move</u><u data-m="sound">sound</u><u data-m="perf">perf</u></div>
   <div id="perfhud" hidden><canvas id="perfgraph" width="520" height="84"></canvas><div class="lout" id="perftxt"></div></div>
   <div id="lookrows"></div>
   <div class="lout" id="lookout"></div>
@@ -533,7 +536,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.186.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.187.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4094,19 +4097,29 @@ $('lookrows').addEventListener('click', e => { const eye = e.target.closest('.le
   $('lookrows').addEventListener('click', e => { if (e.target.tagName === 'LABEL') { const row = e.target.closest('.lrow'); show(tip._row === row ? null : row); } }); }
 $('lookreset').addEventListener('click', () => { for (const row of $('lookrows').querySelectorAll('.lrow')) { if (row._def.mode !== LOOKMODE) continue; row._off = false; row.classList.remove('off'); lookSet(row, row._def[6]); } lookOut(); });
 /* THE TUNER'S SEARCH (Joe, 6 Dec: 'I'm having a hard time finding things now'). A small box in the panel's top right corner, the same in all three tuners.
-   Type part of a slider's name: every slider whose name has it lights up, a folded section holding one opens (and folds again when the box is cleared),
+   Type part of a slider's name: every slider on this tab whose name has it lights up, a folded section holding one opens (and folds again when the box is cleared), any OTHER tab holding a match has its name turn gold,
    and the first is brought into view. If no name matches, the help text of each slider is searched instead, so 'jagged' finds Edge smoothing. Enter jumps to the first one; Escape clears. */
 const LSRCH = document.createElement('input'); LSRCH.id = 'looksearch'; LSRCH.type = 'text'; LSRCH.placeholder = 'search'; LSRCH.autocomplete = 'off'; LSRCH.spellcheck = false; LSRCH.setAttribute('aria-label', 'find a slider'); $('lookpanel').append(LSRCH);
-function lookSearch() { const q = LSRCH.value.trim().toLowerCase(), rows = [...$('lookrows').querySelectorAll('.lrow')].filter(r => r._def && r._def.mode === LOOKMODE);
-  for (const r of $('lookrows').querySelectorAll('.lrow.hit')) r.classList.remove('hit');
+function lookSearch() { const q = LSRCH.value.trim().toLowerCase(), all = [...$('lookrows').querySelectorAll('.lrow')].filter(r => r._def);
+  for (const r of $('lookrows').querySelectorAll('.lrow.hit')) r.classList.remove('hit'); for (const t of $('looktabs').children) t.classList.remove('hit');
   for (const b of $('lookrows').querySelectorAll('[data-srch]')) { delete b.dataset.srch; b.style.display = 'none'; b.previousElementSibling.classList.add('shut'); }   // sections the last search opened fold again
-  if (!q) return []; let hits = rows.filter(r => r._def[0].toLowerCase().includes(q)); if (!hits.length) hits = rows.filter(r => (r.dataset.tip || '').toLowerCase().includes(q));
+  if (!q) return []; let found = all.filter(r => r._def[0].toLowerCase().includes(q)); if (!found.length) found = all.filter(r => (r.dataset.tip || '').toLowerCase().includes(q));   // names first, across all four tabs; only if no name anywhere has it, the help text
+  for (const t of $('looktabs').children) if (t.dataset.m !== LOOKMODE && found.some(r => r._def.mode === t.dataset.m)) t.classList.add('hit');   // a match on another tab: that tab's name goes gold. Nothing switches by itself
+  const hits = found.filter(r => r._def.mode === LOOKMODE);
   for (const r of hits) { r.classList.add('hit'); const box = r.parentElement, h = box.previousElementSibling; if (box.style.display === 'none' && h && h.classList.contains('lsec')) { box.style.display = ''; h.classList.remove('shut'); box.dataset.srch = 1; } }
   if (hits[0]) hits[0].scrollIntoView({ block: 'nearest' }); return hits; }
 LSRCH.addEventListener('input', lookSearch);
 for (const t of ['keydown', 'keyup', 'keypress', 'mousedown', 'click', 'touchstart']) LSRCH.addEventListener(t, e => { e.stopPropagation();   // typing here is not flying
   if (t === 'keydown' && e.key === 'Escape') { LSRCH.value = ''; lookSearch(); LSRCH.blur(); } if (t === 'keydown' && e.key === 'Enter') { const h = lookSearch()[0]; if (h) h.querySelector('input[type=range]').focus(); } });
-function lookPanel(on, mode) { LSRCH.value = ''; lookSearch(); if (on) { LOOKMODE = mode || 'look'; $('lookpanel').firstElementChild.textContent = LOOKMODE === 'move' ? 'MOVEMENT TUNING' : LOOKMODE === 'perf' ? 'PERFORMANCE TUNING' : LOOKMODE === 'sound' ? 'SOUND TUNING' : 'LOOK TUNING'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); } for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; }
+/* ONE TUNING WINDOW (6 Dec). There were four tuners that each opened as the whole panel (look, movement, sound, performance), and a slider was easy to hunt for in the wrong one.
+   They are tabs of one window now. All four sets of sliders were always built once and hidden by mode, so tabs cost nothing: switching only changes which set shows.
+   The performance read-out (frame strip, timings, spike log) measures only while the perf tab is the one showing; on the other tabs it does nothing at all.
+   The search box looks through all four tabs at once and keeps its text as you move between them. */
+function lookTab(mode) { LOOKMODE = mode || 'look'; $('perfhud').hidden = LOOKMODE !== 'perf'; PH.t = 0; if (LOOKMODE === 'perf' && SHOWN.res) { SHOWN.res = 0; applyQuality(); }
+  for (const el of $('lookrows').children) el.hidden = el.dataset.mode !== LOOKMODE; for (const t of $('looktabs').children) t.classList.toggle('on', t.dataset.m === LOOKMODE);
+  $('looktip').style.display = 'none'; $('looktip')._row = null; lookOut(); lookSearch(); }
+for (const t of $('looktabs').children) t.addEventListener('click', () => lookTab(t.dataset.m));
+function lookPanel(on, mode) { LSRCH.value = ''; if (on) lookTab(mode); else lookSearch();
   $('lookpanel').style.display = on ? 'flex' : 'none'; $('looktip').style.display = 'none'; $('looktip')._row = null;
   if (on) { pause(false); if (document.pointerLockElement) document.exitPointerLock(); lookOut(); } else lockMouse(); }
 $('dlook').addEventListener('click', () => lookPanel(true)); $('dmove').addEventListener('click', () => lookPanel(true, 'move')); $('dsound').addEventListener('click', () => lookPanel(true, 'sound')); $('dperf').addEventListener('click', () => lookPanel(true, 'perf'));
