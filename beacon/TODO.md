@@ -36,13 +36,13 @@ Joe's playtest on 0.152 to 0.159. Ticked as each one ships.
 
 - [ ] MUSE-8's light beams do more than point up: sweep down, spin, other show moves
 - [x] Top bar with the compass less in the way: lighter background, 20% shorter
-- [ ] Video list shows each video's power-line colour, so you can see which lines are done
-- [ ] MUSE-8 by the exercise ball: "Dad? Is that you?" then "Just kidding."
+- [x] Video list shows each video's power-line colour, so you can see which lines are done
+- [x] MUSE-8 by the exercise ball: "Dad? Is that you?" then "Just kidding."
 - [x] Radio readout and place name flush to the left edge, no gap between them and the panels
-- [ ] Nests set back from roads, blacktop most of all
-- [ ] You can pick things up (notes and the rest) while a video plays
+- [x] Nests set back from roads, blacktop most of all
+- [x] You can pick things up (notes and the rest) while a video plays
 - [ ] The moment everything is found: fade to the mothership coming back and hovering over the start, MUSE-8: "Looks like my ride's here." Before any video or station plays
-- [ ] Pin the brochure map
+- [x] Pin the brochure map
 - [x] Notes menu, and every Media screen, works on a phone in portrait and landscape
 - [x] Feedback form sits at the top of the screen on a phone, clear of the keyboard
 - [x] Touch move stick and look pad aren't drawn on screen

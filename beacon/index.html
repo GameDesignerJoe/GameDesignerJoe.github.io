@@ -190,12 +190,12 @@
   #mlist,#mvids{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,auto);gap:3px 30px;justify-content:start}
   #mlist div,#mvids div{padding:4px 2px;white-space:nowrap} #mlist div.now,#mvids div.now{color:#ffb454} #mlist div.off{opacity:.38} #mlist div span{display:block;padding:3px 0 2px 17px;font-size:10px;opacity:.85}
   #mvh{margin:14px 0 6px;text-transform:uppercase;opacity:.6;letter-spacing:.3em;font-size:10px}
-  #mvids{grid-template-rows:repeat(3,auto)} .mempty{opacity:.55}
+  #mvids{grid-template-rows:repeat(3,auto)} #mvids div b.ln{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;font:600 9px ui-monospace,monospace;letter-spacing:0;color:#14181d;margin-right:9px;vertical-align:1px;text-shadow:none} #mvids div.off{opacity:.45} .mempty{opacity:.55}
   #pin{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:min(19vw,170px);display:none;border:1px solid rgba(241,234,216,.55);box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;cursor:pointer;line-height:0}
   #pin canvas{width:100%;display:block} body.over #pin,body.cine #pin,body.paused #pin{display:none!important}
   #pinbig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:16px;background:rgba(6,10,14,.6);z-index:30} #pinbig{touch-action:none;overflow:hidden} #pinbig img{height:min(94vh,900px);box-shadow:0 6px 30px rgba(0,0,0,.6);transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
   #pinme{position:fixed;display:none;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #2f7fe0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);pointer-events:none;z-index:1}
-  #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh}
+  #pinbig u{position:absolute;right:14px;top:14px;z-index:2;background:rgba(6,10,14,.7);text-decoration:none;border:1px solid rgba(241,234,216,.5);padding:7px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#f1ead8;align-self:flex-start;margin-top:3vh} #pinbig u#pintm{display:none;left:14px;right:auto;border-color:#ffb454;color:#ffb454;cursor:pointer}
   #pbar{display:flex;flex-direction:column;gap:9px;align-self:center} #pbar u{text-decoration:none;border:1px solid rgba(241,234,216,.45);padding:8px 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-align:center} #pbar u.on{border-color:#ffb454;color:#ffb454} #pbar small{font-size:9px;opacity:.6;max-width:16em;letter-spacing:.08em;text-transform:none;line-height:1.5}
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
   #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.tune #mgc{width:min(94vw,1000px,calc((100dvh - 110px) * 1.2595))} #mg.peel #mgt,#mg.tune #mgt{max-width:none;font-size:11px} #mg.peel #mgx,#mg.tune #mgx{font-size:11px}   /* taking a poster down, and tuning a mast, fill the screen: they may cover him */
@@ -385,7 +385,7 @@
 </div>
 <div id="mg"><canvas id="mgc"></canvas><div id="mgt"></div><u id="mgx">leave</u></div>
 <div id="pin"><canvas id="pinc"></canvas></div>
-<div id="pinbig"><img id="pinimg" alt=""><i id="pinme"></i><u>tap to close &middot; pinch to zoom</u></div>
+<div id="pinbig"><img id="pinimg" alt=""><i id="pinme"></i><u>tap to close &middot; pinch to zoom</u><u id="pintm">pin to screen</u></div>
 <div id="media"><div id="mcard">
   <div id="mhead"><b>Collection</b><span id="mcount"></span><u id="mall">play all</u><u id="mstop">stop</u><u id="mclose">close</u></div>
   <div id="mtabs"><u data-t="songs">Stations</u><u data-t="posters">Posters</u><u data-t="videos">Videos</u><u data-t="stickers">Stickers</u><u data-t="junk">Junk I don&rsquo;t care about</u></div>
@@ -490,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.161.3';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.162.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1052,6 +1052,24 @@ if (BAKED) { MINORS.push(...BAKED.minors); NESTS.push(...BAKED.nests); SIGNALS.p
       if (left) { next -= d; if (next <= 0) { next = 7; if (dead(R[i])) SIGNALS.push({ x: R[i].x, z: R[i].z, line, idx: n - left, n, id: SIGNALS.length }); left--; if (!left) acc = 0; } } } }
   for (const sg of SIGNALS) sg.n = SIGNALS.filter(o => o.line === sg.line).length;
 }
+/* 5 Dec, Joe (feedback sheet): nobody would put a nest beside a road. Each nest steps back from the roads, the blacktop most of all,
+   to quiet ground near its trail: never into a lake, never onto anything built. Done as the map loads, on top of the saved map */
+{ const NC = CONFIG.nestClear || [34, 22, 13];   // metres a nest keeps from: a paved road, any other road, a walking trail
+  const lines = [...ROADS.map(R => [R, R.paved ? NC[0] : NC[1]]), ...(PLAN.trails || []).map(T => [T, NC[2]])];
+  const wet = (x, z) => sample(H, x, z) < Math.max(0, LAKEY[clamp(Math.round((z + W / 2) / CELL), 0, SEG) * N1 + clamp(Math.round((x + W / 2) / CELL), 0, SEG)]) + .6;
+  const built = [...MINORS, ...HOUSES, ...LANDMARKS, ...POSTERS, ...SITE_PICKS, ...(TOWN ? [TOWN] : []), START];
+  const taken = (x, z, self) => wet(x, z) || built.some(o => Math.abs(o.x - x) < 26 && Math.abs(o.z - z) < 26 && Math.hypot(o.x - x, o.z - z) < 26) || NESTS.some(o => o !== self && Math.hypot(o.x - x, o.z - z) < 24);
+  const short = (x, z) => { let worst = 0, ux = 0, uz = 0; for (const [P, need] of lines) for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1];
+      if ((a.x - x > need && b.x - x > need) || (x - a.x > need && x - b.x > need) || (a.z - z > need && b.z - z > need) || (z - a.z > need && z - b.z > need)) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1), cx = a.x + dx * t, cz = a.z + dz * t, d = Math.hypot(x - cx, z - cz);
+      if (need - d > worst) { worst = need - d; ux = d > .01 ? (x - cx) / d : -dz; uz = d > .01 ? (z - cz) / d : dx; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; } }
+    return { worst, ux, uz }; };
+  for (const n of NESTS) { const ox = n.x, oz = n.z; let x = n.x, z = n.z;
+    for (let it = 0; it < 30; it++) { const r = short(x, z); if (r.worst <= .5) break; const step = Math.min(r.worst + 2, 12); let moved = false;
+      for (const turn of [0, .6, -.6, 1.2, -1.2]) { const c = Math.cos(turn), sn = Math.sin(turn), mx = r.ux * c - r.uz * sn, mz = r.ux * sn + r.uz * c, nx = x + mx * step, nz = z + mz * step;
+        if (!taken(nx, nz, n)) { x = nx; z = nz; moved = true; break; } }
+      if (!moved) break; }
+    if (Math.hypot(x - ox, z - oz) > 1) { n.x = x; n.z = z; n.y = sample(H, x, z); n.rot = Math.atan2(ox - x, oz - z); n.moved = true; } } }   // faces back the way it came, toward its trail
   /* ---- the power network (Joe, 5 Dec): Substation 1 stands by the road between the cooling towers and the turbines, and from it one line runs
      to each video house, along the roads the way real lines do, then up the house's own footpath. Each line has a colour and a number,
      banded on every pole that carries it, like a subway map: near the substation the poles carry all five, further out they part ways.
@@ -2207,19 +2225,21 @@ const RFID_NOTE = { id: 'rfid', kind: 'Note in a case · for Companions', t: 'St
 const MAP_NOTE = { id: 'townmap', kind: 'Brochure · for new residents', t: 'Second Spring: a place to begin again', b: 'Welcome home.\n\nSecond Spring is yours to explore. Your Companion knows the way, so you never have to. Every place marked on this map has something left for you to read.\n\nPlease stay on the paths. You will be collected.\n\n(The map itself is in the pause menu.)' };
 function addMapNote() { if (!JUNK.some(j => j.id === 'townmap')) JUNK.push({ ...MAP_NOTE }); }
 const TMAP = { wc: {} };
-function townMap() { const W2 = 512, H2 = 584, c = TMAP.c || (TMAP.c = document.createElement('canvas')); c.width = W2 * 2; c.height = H2 * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
+function townMap(forPin) { const W2 = 512, H2 = 584, c = TMAP.c || (TMAP.c = document.createElement('canvas')); c.width = W2 * 2; c.height = H2 * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
   const K = sketch(x, W2, H2, SAVE.seed + 404), M = [16, 70, 480]; x.fillStyle = '#ece6d6'; x.fillRect(0, 0, W2, H2);
   x.fillStyle = '#1f3a2c'; x.fillRect(0, 0, W2, 58); x.fillStyle = '#ece6d6'; x.font = '34px Impact,"Arial Narrow Bold",Arial,sans-serif'; x.fillText(CONFIG.reserveName.toUpperCase(), 16, 40); x.font = 'italic 15px Georgia,serif'; x.textAlign = 'right'; x.fillText('residents’ map', 496, 38); x.textAlign = 'left';
   if (!TMAP.box) { let a = 1e9, b = -1e9, c2 = 1e9, d = -1e9; for (const n of [...NOTES, START]) { a = Math.min(a, n.x); b = Math.max(b, n.x); c2 = Math.min(c2, n.z); d = Math.max(d, n.z); } TMAP.box = { cx: (a + b) / 2, cz: (c2 + d) / 2, span: Math.min(W - 20, Math.max(b - a, d - c2) + 260) }; }
   const { cx, cz, span } = TMAP.box, [mx, mz] = K.land(cx, cz, span, M, TMAP.wc), inb = (px, py) => px > M[0] + 4 && px < M[0] + M[2] - 4 && py > M[1] + 4 && py < M[1] + M[2] - 4;
   for (const n of NOTES) K.taken.push([mx(n.x) - 6, mz(n.z) - 6, mx(n.x) + 6, mz(n.z) + 6]);
   for (const n of NOTES) { const px = mx(n.x), py = mz(n.z); if (!inb(px, py)) continue; K.wob([[px - 5, py - 5], [px + 5, py - 5], [px + 5, py + 5], [px - 5, py + 5]], '#1f3a2c', 1.8, true); const nm = PLACE_NAMES.get(n.k); if (nm) K.label(nm, px, py, 12, '#1f3a2c', 9, M); if (n.done) K.been(px, py, 8); }
-  const hx = mx(S.pos.x), hy = mz(S.pos.z); if (inb(hx, hy)) { x.fillStyle = '#c8402a'; x.beginPath(); x.arc(hx, hy, 6, 0, 6.3); x.fill(); K.label('you are here', hx, hy, 15, '#c8402a', 10, M); }
+  TMAP.mx = mx; TMAP.mz = mz;   /* kept for the pinned copy, which draws MUSE-8's arrow on top */
+  const hx = mx(S.pos.x), hy = mz(S.pos.z); if (!forPin && inb(hx, hy)) { x.fillStyle = '#c8402a'; x.beginPath(); x.arc(hx, hy, 6, 0, 6.3); x.fill(); K.label('you are here', hx, hy, 15, '#c8402a', 10, M); }
   K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.4)', 1.4, true);
   const ax = 486, ay = 96; K.pen(K.ink, 2); x.beginPath(); x.moveTo(ax, ay + 16); x.lineTo(ax, ay - 14); x.moveTo(ax - 5, ay - 7); x.lineTo(ax, ay - 15); x.lineTo(ax + 5, ay - 7); x.stroke(); K.text('N', ax - 5, ay - 20, 14);
   const got = NOTES.filter(n => n.done).length; K.wob([[20, 566], [30, 566], [30, 576], [20, 576]], '#1f3a2c', 1.6, true); K.text('something to read', 38, 576, 14); K.been(170, 571, 6); K.text('read it', 182, 576, 14); K.text(`${got} of ${NOTES.length}`, 420, 576, 15, '#c8402a');
   x.font = '12px Georgia,serif'; x.fillStyle = '#555'; x.fillText('Please stay on the paths. You will be collected.', 16, 554); return c; }
-function openTownMap() { if (!SAVE.townmap) return; signZoom({ img: townMap }, true); }
+function openTownMap() { if (!SAVE.townmap) return; signZoom({ img: townMap }, true); const b = $('pintm'); b.textContent = SAVE.pin === 'townmap' ? 'unpin' : 'pin to screen'; b.style.display = 'block'; }
+function pinTownMap() { SAVE.pin = SAVE.pin === 'townmap' ? null : 'townmap'; persist(); pinZoom(false); refreshPin(); toast(SAVE.pin ? 'Map pinned' : 'Map unpinned', SAVE.pin ? 'it sits in the top left · tap it to look closer' : '', 3500); }
 function addRfidNote() { if (!JUNK.some(j => j.id === 'rfid')) JUNK.push({ ...RFID_NOTE }); }
 if (Q.has('blinker')) SAVE.blinker = true;   // ?blinker: start with the reader on, for testing
 const halo = mkSprite(0xffffff, 8); halo.material.opacity = 0; drone.add(halo);
@@ -2392,15 +2412,16 @@ function posterBack(key) { const hit = backCan[key]; if (hit && hit.ver === back
   K.wob([[M[0], M[1]], [M[0] + M[2], M[1]], [M[0] + M[2], M[1] + M[2]], [M[0], M[1] + M[2]]], 'rgba(43,42,51,.35)', 1.2, true);
   const ky = M[1] + M[2] + 34; K.text(`about ${Math.round(Math.hypot(here.x - next.x, here.z - next.z) / 50) * 50} metres. take the roads.`, 30, ky, 17); K.text(next.done ? 'you’ve got their poster already. flip it over for the next stop.' : 'grab their poster. there’s another stop on the back of it.', 30, ky + 30, 15, next.done ? '#1f5fa8' : K.ink); K.text(`${POSTERS.length} clubs. it goes all the way round.`, 30, ky + 56, 15, '#b02a22'); K.text('walking’s good for you. so’s the music.  x', 150, ky + 96, 15, K.ink, -.04);
   c.mx = mx; c.mz = mz; c.nextW = next; backCan[key] = { c, ver: backVer, wc }; return c; }
-const mapCrop = (k, px) => { const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
+const mapCrop = (k, px) => { if (k === 'townmap') { const c = townMap(true), cv = document.createElement('canvas'); cv.width = cv.height = px; cv.getContext('2d').drawImage(c, 16 * 2, 70 * 2, 480 * 2, 480 * 2, 0, 0, px, px); return cv; }   /* 5 Dec, Joe: the residents' map can be pinned too: its map square, with MUSE-8's arrow on it */
+  const b = posterBack(k), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = px;
   if (b.noMap) x.drawImage(posterCanvas(k), 0, 106, 512, 512, 0, 0, px, px); else x.drawImage(b, MAPBOX.x * 3, MAPBOX.y * 3, MAPBOX.s * 3, MAPBOX.s * 3, 0, 0, px, px); return cv; };
-function refreshPin() { const el = $('pin'), k = SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; if (!ZM.sign) $('pinbig').style.display = 'none'; return; }
+function refreshPin() { const el = $('pin'), k = SAVE.pin === 'townmap' ? (SAVE.townmap ? 'townmap' : null) : SAVE.pin && SAVE.posters.includes(SAVE.pin) ? SAVE.pin : null; if (!k) { el.style.display = 'none'; if (!ZM.sign) $('pinbig').style.display = 'none'; return; }
   const cv = $('pinc'); cv.width = cv.height = 340; pinBase = mapCrop(k, 340); cv.getContext('2d').drawImage(pinBase, 0, 0); pinMeT = 0;
   el.style.display = /^(block|flex)$/.test(pipEl.style.display) ? 'none' : 'block'; if ($('pinbig').style.display === 'flex' && !ZM.sign) $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); }
 // MUSE-8 on the pinned map: a blue arrowhead where he is, pointing the way he's facing. Off the edge of the sheet it sits on the border, pointing at him.
 let pinBase = null, pinMeT = 0;
-function pinMe() { const k = SAVE.pin, big = $('pinbig').style.display === 'flex' && !ZM.sign, dot = $('pinme'); if (!big) dot.style.display = 'none'; if (!CONFIG.pinMuse || !k || !pinBase || !S.started) return; const b = posterBack(k); if (!b.mx) return;
-  let fx = (b.mx(S.pos.x) - MAPBOX.x) / MAPBOX.s, fy = (b.mz(S.pos.z) - MAPBOX.y) / MAPBOX.s, ang = Math.atan2(-Math.sin(S.yaw), Math.cos(S.yaw)); const off = fx < .03 || fx > .97 || fy < .03 || fy > .97;
+function pinMe() { const k = SAVE.pin, big = $('pinbig').style.display === 'flex' && !ZM.sign, dot = $('pinme'); if (!big) dot.style.display = 'none'; if (!CONFIG.pinMuse || !k || !pinBase || !S.started) return; const tm = k === 'townmap', b = tm ? null : posterBack(k); if (tm ? !TMAP.mx : !b.mx) return;
+  let fx = tm ? (TMAP.mx(S.pos.x) - 16) / 480 : (b.mx(S.pos.x) - MAPBOX.x) / MAPBOX.s, fy = tm ? (TMAP.mz(S.pos.z) - 70) / 480 : (b.mz(S.pos.z) - MAPBOX.y) / MAPBOX.s, ang = Math.atan2(-Math.sin(S.yaw), Math.cos(S.yaw)); const off = fx < .03 || fx > .97 || fy < .03 || fy > .97;
   if (off) { const dx = fx - .5, dy = fy - .5, m = .46 / Math.max(Math.abs(dx), Math.abs(dy)); ang = Math.atan2(dx, -dy); fx = .5 + dx * m; fy = .5 + dy * m; }
   if (big) { const r = $('pinimg').getBoundingClientRect(); dot.style.display = 'block'; dot.style.left = r.left + fx * r.width + 'px'; dot.style.top = r.top + fy * r.height + 'px'; dot.style.transform = `translate(-50%,-50%) rotate(${ang}rad)`; dot.style.opacity = off ? .55 : 1; }
   if (performance.now() - pinMeT < 200 || $('pin').style.display === 'none') return; pinMeT = performance.now(); const cv = $('pinc'), x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(pinBase, 0, 0);
@@ -2408,8 +2429,8 @@ function pinMe() { const k = SAVE.pin, big = $('pinbig').style.display === 'flex
 // the closer look: just the map, as big as the screen allows, and you can pinch (or scroll) to zoom and drag to move around it
 const ZM = { s: 1, x: 0, y: 0 };
 const zoomApply = () => { const m = (ZM.s - 1) * Math.min(innerWidth, innerHeight) * .5; ZM.x = clamp(ZM.x, -m, m); ZM.y = clamp(ZM.y, -m, m); $('pinimg').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`; };
-function signZoom(r, tall) { ZM.sign = true; $('pinimg').src = r.img().toDataURL('image/jpeg', .92); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); $('pinbig').classList.toggle('sign', !tall); $('pinbig').style.display = 'flex'; }
-function pinZoom(on) { const k = SAVE.pin; $('pinbig').classList.remove('sign'); ZM.sign = false; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
+function signZoom(r, tall) { ZM.sign = true; $('pintm').style.display = 'none'; $('pinimg').src = r.img().toDataURL('image/jpeg', .92); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); $('pinbig').classList.toggle('sign', !tall); $('pinbig').style.display = 'flex'; }
+function pinZoom(on) { const k = SAVE.pin; $('pintm').style.display = 'none'; $('pinbig').classList.remove('sign'); ZM.sign = false; if (on && k) { $('pinimg').src = mapCrop(SAVE.pin, 1404).toDataURL('image/jpeg', .9); ZM.s = 1; ZM.x = ZM.y = 0; zoomApply(); } $('pinbig').style.display = on && k ? 'flex' : 'none'; }
 function mapTouched() { backVer++; for (const d of BOARDS) d(); refreshPin(); if ($('media').style.display === 'flex') renderMedia(); }   // something on the map just got crossed off
 /* ---------- reserve signage: painted boards, drawn here ---------- */
 const SIGNS = [['PLEASE DO NOT', 'FEED THE HUMANS', 'they are fed'], ['QUIET PLEASE', 'RESIDENTS RESTING', 'they are always resting'], ['KEEP TO THE PATH', 'RESIDENTS STARTLE', 'and may sit down'], ['SAY HELLO', 'TO A NEIGHBOUR', 'they would like that. so would we'], ['MUSIC AT DUSK', 'DO NOT TURN IT OFF', 'it gets them moving'], ['YOU ARE IN', 'SECOND SPRING', 'a place to begin again']];
@@ -3284,7 +3305,12 @@ function renderMedia() { if (SAVE.blinker) addRfidNote(); if (SAVE.townmap) addM
     R.className = 'art'; R.appendChild(noteArt(junkOpen)); R.scrollTop = 0; requestAnimationFrame(() => { R.scrollTop = 0; }); return; }   /* 5 Dec, Joe: opens at the top of the note, every time */   /* the note as the thing it is (notes.js), the same as when it was taken */
   if (mediaTab === 'videos') { const V = $('mvids'); V.textContent = ''; $('mcount').textContent = SAVE.vids.length + ' of ' + VIDEOS.length + ' videos';
     if (!SAVE.vids.length) { const d = document.createElement('div'); d.className = 'mempty'; d.textContent = 'Nothing yet. Somebody out there left their lights on.'; V.appendChild(d); }
-    SAVE.vids.forEach(id => { const v = VIDEOS.find(x => x.id === id); if (!v) return; const d = document.createElement('div'); d.textContent = '▷ ' + v.t + (v.a ? ' · ' + v.a : ''); tap(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); }); return; }
+    /* 5 Dec, Joe: each video wears the colour and number of the power line that leads to its house, and the lines not done yet are listed too, so the list shows which lines are left */
+    const vRow = (v, li) => { const d = document.createElement('div'), got = v && SAVE.vids.includes(v.id); if (li >= 0) { const c = document.createElement('b'); c.className = 'ln'; c.style.background = POWER_COLS[li % POWER_COLS.length]; c.textContent = li + 1; d.appendChild(c); }
+      d.appendChild(document.createTextNode(got ? '▷ ' + v.t + (v.a ? ' · ' + v.a : '') : 'line ' + (li + 1) + ' · not found yet')); if (!got) { d.className = 'off'; return V.appendChild(d); }
+      tap(d, () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } openPip(v); }); V.appendChild(d); };
+    const onLine = new Set(); if (SAVE.vids.length) HOUSES.forEach((h, i) => { if (h.video) { onLine.add(h.video.id); vRow(h.video, i); } });
+    SAVE.vids.forEach(id => { if (onLine.has(id)) return; const v = VIDEOS.find(x => x.id === id); if (v) vRow(v, -1); }); return; }
   const L = $('mlist'), got = new Set(sites.filter(q => q.done).map(q => q.stn)); L.textContent = ''; $('mcount').textContent = got.size + ' of ' + STATIONS.length + ' stations';
   for (const st of STATIONS) { const d = document.createElement('div'), on = got.has(st), live = on && RADIO.st === st && !!S.playing;   /* every station on the dial: the ones found can be tuned in, the rest are static */
     d.textContent = on ? (live ? '▶ ' : '♪ ') + st.freq + ' ' + st.id + ' · ' + st.tag : '· ' + st.freq.replace(/\d/g, '–') + ' · static. find its mast'; d.className = live ? 'now' : on ? '' : 'off'; if (on) tap(d, () => radioTune(st.id)); L.appendChild(d);
@@ -3309,14 +3335,15 @@ function ytPlay(v) { YTP.want = v.yt; $('ptap').style.display = 'none';
         onStateChange: e => { if (!YTP.want && (e.data === 1 || e.data === 3)) { try { e.target.stopVideo(); } catch (x) {} return; } if (e.data === 1) duck(true); else if (e.data === 2) duck(false); else if (e.data === 0) setTimeout(closePip, 1200); },
         onError: () => { $('pcap').textContent = 'YouTube would not play this one'; } } }); })
     .catch(() => { $('pcap').textContent = 'Can’t reach YouTube right now'; }); }
-function openPip(v) { if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
+let pipNow = null;   /* the video on screen, if any */
+function openPip(v) { pipNow = v; if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
   $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.classList.toggle('yt', !!v.yt); pipEl.style.display = 'block'; document.body.classList.add('vidon'); $('pin').style.display = 'none'; songHold(true);
   if (v.yt) { pv.pause(); ytPlay(v); return; }
   if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
 const pipPause = on => { try { if (pipEl.classList.contains('yt')) { if (YTP.player && YTP.player.pauseVideo) on ? YTP.player.pauseVideo() : YTP.player.playVideo(); } else on ? pv.pause() : pv.play().catch(() => {}); } catch (e) {} };
 const pipPlaying = () => { try { return pipEl.classList.contains('yt') ? !!(YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === 1) : !pv.paused; } catch (e) { return false; } };
-function closePip() { pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; document.body.classList.remove('vidon'); duck(false); songHold(false); refreshPin(); }
+function closePip() { pipNow = null; pv.pause(); YTP.want = null; try { if (YTP.player && YTP.player.stopVideo) YTP.player.stopVideo(); } catch (e) {} pipEl.classList.remove('big'); pipEl.style.display = 'none'; document.body.classList.remove('vidon'); duck(false); songHold(false); refreshPin(); }
 const pipBig = () => { pipEl.classList.toggle('big'); pipEl.style.display = 'block'; };   // larger and back: never full screen, so he can still be played. YouTube's player keeps its own taps, so there is a button for it as well
 hold($('pclose'), () => closePip()); hold($('pfull'), pipBig); hold($('pcap'), pipBig);
 hold(pv, () => { pipBig(); if (pv.paused) pv.play().then(() => duck(true)).catch(() => {}); });
@@ -3381,6 +3408,7 @@ function fbSend() { const ta = $('fbt'), text = ta.value.trim(); if (!text) { ta
 hold($('mmap'), () => openTownMap()); $('mmap').style.display = SAVE.townmap ? '' : 'none';
 hold($('mbtn'), () => { S.mediaDirect = false; toggleMedia(true); }); hold($('mclose'), () => { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }); hold($('mstop'), () => userStop());
 hold($('pin'), () => pinZoom(true));
+{ const b = $('pintm'); for (const ev of ['touchstart', 'mousedown']) b.addEventListener(ev, e => { e.stopPropagation(); }, { passive: true }); b.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); pinTownMap(); }, { passive: false }); b.addEventListener('click', e => { e.stopPropagation(); pinTownMap(); }); }
 { const el = $('pinbig'); let g = null;   // g: the gesture in progress
   const pts = e => [...e.touches].map(t => [t.clientX, t.clientY]), dist = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mid = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
   const begin = p => { g = { p, s: ZM.s, x: ZM.x, y: ZM.y, moved: g ? g.moved || p.length > 1 : false, t: g ? g.t : performance.now() }; };
@@ -4201,6 +4229,11 @@ const HI = { song: ['There it is!', 'I can hear it from here.', 'Just what I’m
   sticker: ['Is that a sticker?', 'Ooh. That would look good on me.', 'Something shiny on a stick!'],
   poster: ['What’s this?', 'Is that a poster?', 'Somebody played here!', 'Oh, nice!'], video: ['The lights are on…', 'Is somebody home?', 'What’s in there?'],
   junk: ['What’s this? …Oh.', 'Paper. Probably nothing.', 'Something pinned up over there.'], nest: ['Oh, nice!', 'I hear something slow.', 'Cosy.', 'Somebody left the music on.'] };
+/* 5 Dec, Joe: at an exercise yard MUSE-8 sees the big exercise ball, a round thing like him. Once per yard each time you play, and not twice in five minutes */
+const YARDJOKE = { seen: new Set(), next: 0 };
+function yardJoke() { if (S.cine || S.over || !S.started || mg || S.time < YARDJOKE.next || S.sayUntil > S.time) return;
+  for (const m of MINORS) { if (m.type !== 'yard' || YARDJOKE.seen.has(m)) continue; if (Math.abs(m.x - S.pos.x) > 14 || Math.abs(m.z - S.pos.z) > 14 || Math.hypot(m.x - S.pos.x, m.z - S.pos.z) > 12 * (CONFIG.humanScale || 1) / 2) continue;
+    YARDJOKE.seen.add(m); YARDJOKE.next = S.time + 300; say('Dad? Is that you?', 2.4, 1.6); setTimeout(() => { if (!S.over && !S.cine) say('Just kidding.', 2.2, .9); }, 2600); return; } }
 function noteChime(dt) { for (const sp of TAGS) { const d = Math.hypot(sp.position.x - S.pos.x, sp.position.z - S.pos.z); sp.visible = d < CONFIG.tagDist && !S.cine; if (sp.visible) sp.material.opacity = smooth(CONFIG.tagDist, CONFIG.tagDist * .6, d); }
   if (S.cine || S.over || !S.started || mg) return; let bd = 1e9; for (const n of NOTES) if (!n.done) bd = Math.min(bd, Math.hypot(n.x - S.pos.x, n.z - S.pos.z)); if (bd > CONFIG.chimeDist) return;
   S.chimeT = (S.chimeT || 0) - dt; if (S.chimeT > 0) return; const k = 1 - bd / CONFIG.chimeDist; S.chimeT = 2.6 - k * 2.1 + Math.random() * .4; const f = [1568, 1760, 2093, 2349][(Math.random() * 4) | 0]; beep(f, .015 + k * .06, .5); setTimeout(() => beep(f * 1.5, .01 + k * .035, .6), 120); }   // nearer is louder and more often
@@ -4210,7 +4243,7 @@ function approach() { if (S.cine || S.over || !S.started || S.drop > 0 || mg) re
   if (TOWN && !TOWN.hi && Math.hypot(TOWN.x - S.pos.x, TOWN.z - S.pos.z) < 34) { TOWN.hi = true; S.hiT = S.time; say(['It’s all my size!', 'A whole town. For someone small.', 'Tiny shops! Tiny cars!'][(Math.random() * 3) | 0], 3.4, 1.4); return; }
   if (TOWN && TOWN.lights) { const n = .35 + .65 * smooth(.2, .7, S.night || 0); for (const l of TOWN.lights) l.material.opacity = n * (.85 + .15 * Math.sin(S.time * 3 + l.position.x)); }
   see(sites, 'song', 70, CONFIG.scanRange + 2); see(POSTERS, 'poster', 30, 7); see(HOUSES, 'video', 34, 6); see(NOTES, 'junk', 22, 7); see(STICKS, 'sticker', 24, 6); }
-function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; SIGN_GLOW.value = lerp(.15, 1.5, env.night); updateNests(dt); updateStickers(dt); approach(); noteChime(dt);
+function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.night = env.night; SIGN_GLOW.value = lerp(.15, 1.5, env.night); updateNests(dt); updateStickers(dt); approach(); noteChime(dt); yardJoke();
   const t = target(), live = S.started && !S.over && !S.cine;
   // a station's song bleeds through as thin radio once you're close: the only "warmer" you get without pinging
   const near = S.near = t ? smooth(CONFIG.hearRange, 25, t.d) : 0;
@@ -4227,7 +4260,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   let atKit = null; if (!SAVE.townmap && live && !inRange && !atWall) for (const K of MAPSTANDS) if (Math.hypot(K.x - S.pos.x, K.z - S.pos.z) < 3.8) atKit = K;
   if (!atKit && kitsOn && live && !inRange && !atWall) for (const K of KITS) if (Math.hypot(K.x - S.pos.x, K.z - S.pos.z) < 3.2 && Math.abs(K.y - S.pos.y) < 2.8) atKit = K;
   if (atKit && atNote) { if (Math.hypot(atNote.x - S.pos.x, atNote.z - S.pos.z) < Math.hypot(atKit.x - S.pos.x, atKit.z - S.pos.z)) atKit = null; else atNote = null; }   // in a blind the keepers' post and the reader's case are side by side: the nearer one is what E takes
-  const atTablet = live && !inRange && !atWall && !atNote && !atKit && !/^(block|flex)$/.test(pipEl.style.display) ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6) || null : null;
+  const atTablet = live && !inRange && !atWall && !atNote && !atKit ? HOUSES.find(o => Math.hypot(o.tx - S.pos.x, o.tz - S.pos.z) < 3.6 && !(o.done && pipNow === o.video && /^(block|flex)$/.test(pipEl.style.display))) || null : null;   /* 5 Dec, Joe: a video playing no longer stops you taking the next one; only the one already on screen is not offered again */
   let atStick = null; if (live && !inRange && !atWall && !atNote && !atKit && !atTablet) { let bd = 4.2; for (const k of STICKS) { const d = Math.hypot(k.x - S.pos.x, k.z - S.pos.z); if (!k.done && !k.road && d < bd) { bd = d; atStick = k; } } }
   /* the sticker reader: its kits come out once he has found a few stickers the hard way */
   if (atKit && atKit.townmap && S.scan >= 1) { S.scan = 0; atKit = null; SAVE.townmap = true; addMapNote(); if (!SAVE.junk.includes('townmap')) SAVE.junk.push('townmap'); persist(); renderMedia(); $('mmap').style.display = '';
@@ -4254,11 +4287,11 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); updateSignals(dt); S.
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
   if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; persist(); renderMedia(); showPip('stickers');   /* a peeled sticker gives the same short burst as one off the road */
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
-  if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
+  if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); if (/^(block|flex)$/.test(pipEl.style.display)) closePip(); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
   if (live) LANDMARKS.forEach((lm, k) => { if (!SAVE.here.seen.includes(k) && !NOTES.some(n => n.k === k && !n.done) && Math.hypot(lm.x - S.pos.x, lm.z - S.pos.z) < (lm.clear || 40) + 12) { SAVE.here.seen.push(k); persist(); mapTouched(); } });   // a ruin with nothing left to take is crossed off just for going there
   if (live) for (const m of MINORS) if (!SAVE.here.seen.includes(m.k) && !SERVICE.has(m.type) && !NOTES.some(n => n.k === m.k && !n.done) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < 28 * (m.sc || 1)) { SAVE.here.seen.push(m.k); persist(); mapTouched(); }   /* 5 Dec, Joe: the small places too. Three residents' quarters have no note, so before this nothing could ever cross them off the boards */
-  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; const unpin = SAVE.pin && posterBack(SAVE.pin).nextW === atWall;   /* 5 Dec, Joe: the pinned map led here, so with this poster taken it has done its job and comes off the screen */ atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); if (unpin) { SAVE.pin = null; refreshPin(); } const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
+  if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; const unpin = SAVE.pin && SAVE.pin !== 'townmap' && posterBack(SAVE.pin).nextW === atWall;   /* 5 Dec, Joe: the pinned map led here, so with this poster taken it has done its job and comes off the screen */ atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); if (unpin) { SAVE.pin = null; refreshPin(); } const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
     toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
     S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
@@ -5407,7 +5440,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { HOUSES, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

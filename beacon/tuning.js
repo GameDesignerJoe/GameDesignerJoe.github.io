@@ -101,6 +101,7 @@ export default {
   tagDist: 55,              // unused since 0.136.0: the names that floated over places are gone
   chimeDist: 85,            // within this many metres, a notice post with something still on it can be heard
   nestCount: 24,            // nests out in the meadows, each with a slow song to collect by driving up to it
+  nestClear: [34, 22, 13],  // metres a nest keeps from a paved road, any other road, a walking trail; nests too close step back as the map loads (5 Dec, Joe)
   minorCount: 18,           // small places beside the roads (walk trails, walk stops, data halls, pods, charging kiosks), each with a junk note
   signalClear: 75, signalMastClear: 190, signalPull: 9,   // signals keep this many metres from anything you would stop for, and this many from a mast. Within the last number of metres, one flies to you
   // THE LOOK (Season-style poster light — tuned in the Look Lab; ?look=0 in the address bar shows the old light)
