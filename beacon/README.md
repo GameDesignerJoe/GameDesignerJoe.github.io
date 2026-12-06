@@ -1854,3 +1854,5 @@ bottom the way a session runs, in four labelled sections:
 
 
 0.162.1 (Joe, 5 Dec): everything on the poles is now wrapped flat round the square pole like a sticker, with no round rings: the green tape, the colour bands and the reserve's mark. The mark is now a sticker in the style of MUSE-8's (white edge, cream, green frame, the half sun and shoot, SECOND / SPRING), one on each face.
+
+0.162.2 (Joe, 5 Dec): + and - change MUSE-8's speed by a quarter of his normal speed each press (from ×0.25 up to ×5), and = puts it back to normal. A toast shows the current setting. This sits on top of the speed-ups from stickers and signals, works with the number-pad keys too, and is ignored in mini-games and text boxes. It resets on reload.

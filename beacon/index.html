@@ -490,7 +490,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.162.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.162.2';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3027,6 +3027,9 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
   keys[e.code] = true;
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
+  if ((e.key === '+' || e.key === '-' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + / - speed him up or slow him down by a quarter of his normal speed, = puts it back (Joe, 5 Dec) */
+    const up = e.key === '+' || e.code === 'NumpadAdd', dn = e.key === '-' || e.code === 'NumpadSubtract'; S.speedK = up ? Math.min(5, (S.speedK || 1) + .25) : dn ? Math.max(.25, (S.speedK || 1) - .25) : 1;
+    toast('Speed ×' + S.speedK.toFixed(2).replace(/0$/, '').replace(/\.0$/, ''), '+ faster · - slower · = normal', 1800); return; }
   if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }   /* everywhere (Joe, 5 Dec), not only the fly camera */
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
@@ -4035,7 +4038,7 @@ const allFound = () => !leftToFind().length;   /* the ship only comes back when 
 const pingCd = () => pick(CONFIG.pingCooldown, upLevel('recharge'));
 const pingShow = () => pick(CONFIG.pingShow, upLevel('duration'));
 const stkSpeed = () => STICKS.length ? (CONFIG.stickerSpeed ?? .56) * Math.min(1, SAVE.here.stk.length / STICKS.length) : 0;   /* 5 Dec (Joe): speed comes from stickers now, not stations. Each sticker adds its share; all of them is +56% of the starting speed, a couple of m/s past the old four Speed upgrades (+40%) */
-const moveSpeed = () => CONFIG.speed * (1 + CONFIG.speedUp * upLevel('speed') + stkSpeed()) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
+const moveSpeed = () => CONFIG.speed * (S.speedK || 1) * (1 + CONFIG.speedUp * upLevel('speed') + stkSpeed()) * (1 + (CONFIG.signalBoost - 1) * smooth(0, .7, (S.boostT || 0) - S.time));   // a stray signal is a burst of speed that eases off at the end
 function showUpgrade(kind, lvl) { const el = $('upg'); el.textContent = `${UPNAME[kind]} ${ROMAN[lvl]}`; const sm = document.createElement('small'); sm.textContent = UPSUB[kind]; el.appendChild(sm);
   el.style.opacity = 1; clearTimeout(showUpgrade.t); showUpgrade.t = setTimeout(() => el.style.opacity = 0, 5000); beep(660, .09, .25); setTimeout(() => beep(990, .14, .25), 110); }
 function ping() { if (S.fly) return spawnHere(); if (S.noPing) return; if (!S.started || S.paused || S.over || S.cine || S.time - S.pingT < pingCd()) return; let t = target() || (allFound() ? { s: PICKUP } : null);
