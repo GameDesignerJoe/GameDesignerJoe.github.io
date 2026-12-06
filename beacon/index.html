@@ -526,7 +526,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.174.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.174.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -5685,14 +5685,14 @@ let posKeepT = 0; function posKeep(now) { if (S.wiped || !S.started || S.cine ||
   const a = SAVE.here.at; if (!now && a && Math.hypot(a[0] - x, a[1] - z) < 1.5 && Math.abs((a[2] || 0) - S.yaw) < .2) return; SAVE.here.at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(S.yaw * 100) / 100]; persist(); }
 addEventListener('pagehide', () => posKeep(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
 /* THE FIRST SECONDS (6 Dec). Right after the game starts the graphics card is still taking in the world: on Joe's laptop that was 9 frames a second, then 20, and only smooth once he moved.
-   So the game now starts behind black: it waits for 24 smooth frames in a row (7 seconds at most), gives MUSE-8 a short push forward under the black (W held for him for .7 s,
-   through the ordinary movement code so fences and water still stop him; not during a scene), and only then fades in. Auto sharpness does not count these seconds against the picture. */
+   So the game starts with a short fade in from black (about a second in all) and gives MUSE-8 a short push forward as it clears (W held for him for .7 s,
+   through the ordinary movement code so fences and water still stop him; not during a scene), It does not wait for the frame rate. */
 const WARM = { on: false, t: 0, good: 0, w: 0, first: true };
 function warmTick(dt) { if (WARM.w && (WARM.wt += dt) > .7) { WARM.w = 0; keys.KeyW = false; }
   if (!WARM.on) return; WARM.t += dt;
   if (WARM.first) { WARM.first = false; if (!S.cine && !keys.KeyW) { keys.KeyW = true; WARM.w = 1; WARM.wt = 0; } }
-  WARM.good = dt < .028 ? WARM.good + 1 : 0;
-  if (WARM.good >= 24 || WARM.t > 7) { WARM.on = false; const w = $('warm'); w.style.transition = 'opacity .9s ease'; w.style.opacity = 0; } }
+
+  if (WARM.t > .3) { WARM.on = false;   /* 0.3 s of black, then the fade. It first waited for smooth frames, up to 7 s: Joe, 6 Dec: four seconds of black reads as broken and bought nothing */ const w = $('warm'); w.style.transition = 'opacity .9s ease'; w.style.opacity = 0; } }
 function launch() { if (S.started) return; S.started = true; drone.visible = true; refreshPin(); initAudio();
   { const w = $('warm'); w.style.transition = 'none'; w.style.opacity = 1; WARM.on = true; WARM.t = 0; WARM.good = 0; WARM.first = true; }
   ytLoad();   // started and stopped on this tap, so the phone will let it play when found

@@ -1968,3 +1968,5 @@ full-push tear). Not yet tried with a real controller in hand.
 - **Phone defaults, first guesses:** simple trees from 120 m (was 200), cards from 260 m (was 380), near grass .7 (was 1), rocks to 450 m (was 700). The 6 Dec phone surveys said the phone waits on its graphics card for two thirds of a frame and pixels are nearly free, so it is short of shapes, not pixels. A computer is unchanged.
 - **Casting to a TV costs nothing measurable:** the phone alone and the phone casting gave the same survey (32 and 31 a second typical).
 - **Not yet done:** the laptop's cost table still swings too much to read (rows from -9 to +9 ms); the weighing needs to alternate on and off several times there. Fewer, larger ground tiles far away, for the phone.
+
+**0.174.1: the start is a short fade, not a wait (6 Dec).** 0.165 held the game behind black until frames were smooth, up to 7 seconds. In practice that was about four seconds of black, which read as broken and did not help. Now it is 0.3 s of black and a 0.9 s fade, whatever the frame rate, with the same short push forward for MUSE-8.
