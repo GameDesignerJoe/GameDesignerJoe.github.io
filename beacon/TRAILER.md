@@ -69,11 +69,17 @@ so nothing anyone else pushed is overwritten. The map editor and the sound tool 
 ## The set
 
 Outside the reserve's south fence, behind the arrival gate, around x -260 to 450, z 1460 to 2130. It is out of bounds in play.
-The first time the trailer runs it raises the mast's knoll, plants a thick pine wood along the path and paints its floor dark,
-lays the fallen logs, clears the meadow, puts up the mast (with a big board of the station's sign on the tower) and the back
-gate in the fence (the front gate's arch with CLOSED UNTIL FURTHER HUMANS hung under it), and plants a copse just inside the
-gate for him to disappear into. The shore is to the south. All of it is done in memory; the map files don't change, and the
-props and the fence gap only show while the trailer plays.
+In the map editor, fly to about x 0, z 1820 (south of the arrival gate) to find it.
+
+**The ground and trees are in the map for real** (since 0.205.0): the mast's knoll, the thick pine wood along the path with its
+dark pine floor, the cleared path and meadow, and the copses by the gate are baked into map.dat and map.trees.dat. Edit them in
+the map editor like any other ground and trees (ground G, biome C, trees T), then save. `set.baked: true` in trailer.json tells
+the trailer not to build those again; the `knolls`, `wood`, `copses` and `meadow` entries stay in the file as a record of how
+they were made. Moving a camera no longer clears trees out of its way: thin them by hand in the editor.
+
+**The props are still built by the trailer** when it runs, and only show while it plays: the mast (with a big board of the
+station's sign on the tower), the fallen logs, the back gate in the fence (the front gate's arch with CLOSED UNTIL FURTHER
+HUMANS hung under it) and the gap in the fence for it. The shore is to the south.
 
 - **Darkness volume** (`set.dark`): while the camera is inside it, the light itself is turned down (`amount`), fading over
   `soft` metres at its edges. It covers the wood, so it is dark in there and opens up at the sun break.
@@ -193,4 +199,5 @@ Recorded in play and cut in, a cut every two beats (about a second each), ten cu
 
 - The real orchestral bed for the opening (the made-up music stands in).
 - Higher fidelity on the set: light shafts in the wood, the fallen logs as Blender models, better grass in the close-ups.
+- The props (mast, logs, back gate) as things you can move in the map editor.
 - His sounds are first drafts made in code. The mast still shows KDAN's sign.
