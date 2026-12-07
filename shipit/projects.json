@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.196.0 (6 Dec): the map editor has a Sound tool (World > sound, N) for listening, mixing, trying and keeping sounds and placing them by hand where you hear them, with changes written back to the sound sheet; next, Joe sets up the sheet's write-back once and fills in the places that have no sound yet.",
+      "left": "0.197.0 (6 Dec): trailer mode is in (Debug > Trailer or ?trailer), its own set outside the south fence and five shots locked to the music with slates on screen, script in beacon/TRAILER.md; next for the trailer is Sunlit Adventure's mp3 and the orchestral bed, and from 0.196.0 Joe still sets up the sound sheet's write-back once and fills in the places that have no sound yet.",
       "love": "",
       "star": false,
       "hidden": false,

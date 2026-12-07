@@ -33,7 +33,7 @@ Nests are set dressing now, not a collectible.
   - H hides the HUD.
   - + and − change MUSE-8's speed, and = sets it back.
   - Shift+D is the fly camera, which has no draw distance.
-- **Debug page:** go-to, grant all collectibles, scenes, and the look and performance tuners.
+- **Debug page:** go-to, grant all collectibles, scenes, the trailer (`TRAILER.md`), and the look and performance tuners.
 - **Map editor:** `?edit`, opened with F2 once it's switched on in Debug.
 
 **The look** is `LOOK.md`, and `docs/key-art.png` is the image the game is judged against (with `key-art-noon.png`, `key-art-dawn.png`, `key-art-night.png`, `key-art-dusk-water.png` and `key-art-night-water.png` beside it in `docs/` for other hours and the lake). In short: a sun-faded travel poster, golden hour, two-value light with violet shadows, flat colours, and a maintained, a-little-too-perfect reserve.

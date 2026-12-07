@@ -2,6 +2,7 @@
 
 What each version did, newest first. Moved here from Ship It's "where I left off" line on 6 Dec 2026; add a line here (or say it in the commit message) for each new version, and keep Ship It's line to one sentence.
 
+- 0.197.0 (6 Dec): trailer mode, first pass. A set of its own outside the south fence (a dark pine wood with a path and fallen logs, the mast on a knoll with its station's sign big on the tower, a back gate in the fence: CLOSED UNTIL FURTHER HUMANS) and five shots on a timeline locked to the music (Locked In standing in for Sunlit Adventure), with on-screen slates for each shot and beat. Debug > Trailer, or ?trailer. Script and set in beacon/trailer.js, written out in beacon/TRAILER.md. Next: Sunlit Adventure's mp3, the orchestral bed, then Joe's notes on the shots.
 - 0.194.0 (6 Dec): colour pass measured against the key art: field and sky now match it closely; new Grass light and Grass gold sliders; before/after in beacon/docs/look-before-after-2.jpg. Waiting on Joe's eye.
 - 0.193.0 (6 Dec): Joe's short, narrow, camouflaged dense grass (density 5.5, screen reach 25 m) and hover 1.1 are the defaults.
 - 0.192.0 (6 Dec): the tuner has five small square buttons: copy tab, copy all (all four tabs' lines), reset tab, reset all (every tab), close.

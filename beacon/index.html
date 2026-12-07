@@ -364,6 +364,15 @@
   body.hudoff.touch:not(.hudpeek):not(.cine):not(.over) #hudtap{display:block}
   /* the black the ship's return fades through (5 Dec, Joe) */
   #afade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
+  /* trailer mode (trailer.js): a slate for each placeholder shot, top left, and the montage card. S hides the slates for a clean take */
+  body.trailer #skip{display:none!important}
+  #trslate{display:none;position:fixed;left:18px;top:16px;max-width:min(560px,60vw);background:rgba(10,12,16,.84);border-left:3px solid #f4e2aa;padding:10px 16px 11px 14px;pointer-events:none;z-index:30;color:#e8e2d0;font-size:12px;line-height:1.45;transition:opacity .3s}
+  #trslate.off{opacity:0} #trslate b{display:block;color:#f4e2aa;letter-spacing:.2em;text-transform:uppercase;font-weight:normal;font-size:11px;margin-bottom:5px}
+  #trslate span{display:block;font-size:16px;line-height:1.35;margin-bottom:6px} #trslate i{display:block;font-style:normal;opacity:.7;font-size:11px;margin-top:2px}
+  #trslate em{position:fixed;right:18px;top:16px;font-style:normal;color:#f4e2aa;letter-spacing:.14em;font-size:12px;background:rgba(10,12,16,.84);padding:6px 10px}
+  #trslate.off em{opacity:0} #trslate.carded{opacity:0}
+  #trcard{display:none;position:fixed;inset:0;background:#0a0c10;z-index:29;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;color:#e8e2d0;text-align:center;padding:0 12vw}
+  #trcard b{color:#f4e2aa;font-weight:normal;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(22px,4vw,42px)} #trcard span{font-size:clamp(14px,1.8vw,20px);line-height:1.6;max-width:760px}
   /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
   body.touch #fb{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
   /* 5 Dec, Joe: the thumbsticks still work but are not drawn: no stick under your thumb, no "move" / "look" ghosts */
@@ -403,7 +412,7 @@
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
-<div id="afade"></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
+<div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
@@ -518,6 +527,7 @@
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
+    <div class="mrow"><span>Trailer</span><u id="dtrail">play</u><u data-tshot="1">shot 1</u><u data-tshot="2">2</u><u data-tshot="3">3</u><u data-tshot="4">4</u><u data-tshot="5">5</u></div>
     <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
@@ -570,7 +580,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.196.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.197.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3103,7 +3113,7 @@ const landLights = [], rotors = [];
       for (let i = c0; i < Math.min(N, c0 + RUN); i++) { const A = P[i], B2 = P[(i + 1) % N]; mx += A.x; mz += A.z; n++;
         b.add(box(.3, F.height + .4, .3), M4(A.x, A.y + F.height / 2 - .2, A.z, 1, 1, 1, 0, Math.atan2(B2.x - A.x, B2.z - A.z), 0), flat(postC));
         for (const h of F.boards) { o.position.set((A.x + B2.x) / 2, (A.y + B2.y) / 2 + h, (A.z + B2.z) / 2); o.lookAt(B2.x, B2.y + h, B2.z); o.scale.set(1, 1, Math.hypot(B2.x - A.x, B2.y - A.y, B2.z - A.z) + .1); o.updateMatrix(); b.add(box(.09, F.board, 1), o.matrix.clone(), flat(boardC)); } }
-      const me = new THREE.Mesh(b.build(), mat); me.userData.sys = 'fence'; me.userData.mid = [mx / n, mz / n]; scene.add(me); FENCE.runs.push(me); } }
+      const me = new THREE.Mesh(b.build(), mat); me.userData.sys = 'fence'; me.userData.mid = [mx / n, mz / n]; me.userData.c0 = c0; scene.add(me); FENCE.runs.push(me); } FENCE.P = P; FENCE.mat = mat; }
   /* ---- the residents' map (Joe, 5 Dec): ten brochure stands where residents go (snack stops, exercise yards, walk stops, the bandstand, the pods), "a place to begin again", take one. Take one and the rest are gone,
      like the sticker reader. The map shows every place a note is kept, boxed until you have its note and crossed once you do, in the same
      hand as the boards and the club crawl flyers. It opens from the pause menu (or M) ---- */
@@ -4317,6 +4327,7 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
+hold($('dtrail'), () => startTrailer(0)); for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = (await import('./trailer.js?v=' + Date.now())).TRAILER, sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
 /* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
 { let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
     SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
@@ -5181,9 +5192,200 @@ function updateOutro(dt) {
   if (face) drone.rotation.set(Math.atan2(cCam.y - S.pos.y, Math.hypot(dx, dz)) * .8 + talk, Math.atan2(-dx, -dz) + talk, 0, 'YXZ');
   else drone.rotation.set(lerp(drone.rotation.x, .7, .06), drone.rotation.y, 0, 'YXZ');   // looking up at it
 }
-const skipCine = () => { if (!S.cine) return; if (S.cine.kind === 'outro') endOutro(); else if (S.cine.kind === 'arrive') endArrive(); else { gameCam(); endCine(); } };
+const skipCine = () => { if (!S.cine) return; if (S.cine.kind === 'trailer') return endTrailer(); if (S.cine.kind === 'outro') endOutro(); else if (S.cine.kind === 'arrive') endArrive(); else { gameCam(); endCine(); } };
 addEventListener('keydown', e => { if (S.cine && (e.code === 'Enter' || e.code === 'Escape')) skipCine(); });
 hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter to skip';
+
+/* =====================================================================
+   TRAILER MODE (6 Dec, Joe): the trailer, shot for shot, on a timeline locked to the music. Its set and its script are data
+   in trailer.js (read afresh every time it plays, so an edit there shows on the next play without a reload; the set itself
+   is built once a page load). Debug > Trailer plays it, or a shot of it; ?trailer plays it as soon as the game starts
+   (?trailer=20 from that second; add &hold to stop the clock there). While it plays: 1 to 5 jump to a shot, S shows or hides
+   the slates (shot name, beat, what's in it), Space holds the clock, Esc or Enter ends it.
+   ===================================================================== */
+const TRL = { set: null, slates: !Q.has('noslate'), dish: null, padOut: null, fenceHid: [] };
+const trlEase = u => u * u * (3 - 2 * u);
+function trlGround(x, z) { return Math.max(groundAt(x, z), 0); }
+/* the set: built in memory the first time the trailer plays. The ground and trees stay changed for the rest of the visit
+   (it is all outside the fence); the props are only shown while it plays */
+function trailerSet(T) {
+  if (TRL.set) return TRL.set; const D = T.set, grp = new THREE.Group(); grp.visible = false; scene.add(grp); const out = { grp, lights: [] };
+  // the ground: each knoll raised and rounded off, then the textures and meshes told
+  for (const k of D.knolls || []) { const n = Math.ceil(k.r / CELL) + 1, ci = Math.round((k.x + W / 2) / CELL), cj = Math.round((k.z + W / 2) / CELL);
+    for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { if (i < 1 || j < 1 || i >= SEG || j >= SEG) continue; const d = Math.hypot(-W / 2 + i * CELL - k.x, -W / 2 + j * CELL - k.z) / k.r; if (d < 1) H[j * N1 + i] += k.h * (.5 + .5 * Math.cos(Math.PI * d)); }
+    edLandRefresh(ci - n - 1, cj - n - 1, ci + n + 1, cj + n + 1); for (const c of terrainLod) c.near.geometry.computeBoundingSphere(); }
+  // the wood: a path through it, more pines either side, the meadow cleared
+  const P = D.path || [], dPath = (x, z) => { let b = 1e9; for (let i = 0; i + 1 < P.length; i++) b = Math.min(b, segD(x, z, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1])); return b; };
+  const M = D.meadow, inMeadow = (x, z) => M && x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1;
+  const camPts = []; for (const sh of T.shots) for (const k of sh.cam || []) if (k.p) camPts.push(k.p);
+  const kill = []; for (const L of [TREES, ROCKS]) for (const t of L) { if (Math.abs(t.z - 1810) > 260 || t.x < -200 || t.x > 520) continue;
+    if (dPath(t.x, t.z) < (D.pathClear || 3) + (t.k === 'rock' ? 0 : t.sx * .8) || inMeadow(t.x, t.z) || camPts.some(p => Math.hypot(p[0] - t.x, p[1] - t.z) < 3 + t.sx) || Math.hypot(t.x - D.gate.x, t.z - D.gate.z) < 24) kill.push(t); }
+  for (const t of kill) tsRemove(t);
+  if (D.wood) { const Wd = D.wood; let s = 90731; const r = () => (s = Math.imul(s ^ (s >>> 13), 1274126177) >>> 0) / 4294967296, area = (Wd.x1 - Wd.x0) * Wd.belt * 2, n = Math.round(area / 1e4 * Wd.perHa);
+    for (let q = 0; q < n; q++) { const x = lerp(Wd.x0, Wd.x1, r()), zc = 1819, z = zc + (r() * 2 - 1) * Wd.belt, d = dPath(x, z); if (d < (D.pathClear || 3) + 2.2 || inMeadow(x, z) || camPts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.5)) continue;
+      const s2 = .85 + r() * .75, v = .62 + r() * .2, pine = r() < (Wd.pines ?? .9); tsAdd({ k: pine ? 'conifer' : 'broadleaf', x, z, ry: r() * 6.28, sx: s2, sy: s2 * (.95 + r() * .4), c: pine ? [v * .92, v, v * .9] : [v * .95, v, v * .7] }); } }
+  if (D.wood && D.wood.floor && PLAN.BIO[D.wood.floor]) { const Wd = D.wood, g = CELL * BG, b = { i0: 1e9, i1: -1, j0: 1e9, j1: -1 };   /* the wood's floor: that country's darker tint and thin grass */
+    for (let j = 0; j < BM; j++) for (let i = 0; i < BM; i++) { const x = -W / 2 + i * g, z = -W / 2 + j * g; if (x < Wd.x0 || x > Wd.x1 || dPath(x, z) > Wd.belt) continue; BIOK[j * BM + i] = Wd.floor; b.i0 = Math.min(b.i0, i); b.i1 = Math.max(b.i1, i); b.j0 = Math.min(b.j0, j); b.j1 = Math.max(b.j1, j); }
+    if (b.i1 >= 0) edBioRefresh(b); }
+  tsShade(); CAST.dir = null;
+  const mat = propMat({ vcol: true, side: THREE.DoubleSide });
+  // the mast, its station's board on the shack roof and a big one on the tower, and its red lamp
+  if (D.mast) { const m = D.mast, y = trlGround(m.x, m.z), st = STN[T.station] || STATIONS[0], G = MAST_GEO, ry = (m.face ?? 270) * Math.PI / 180;
+    const mesh = new THREE.Mesh(G || new THREE.CylinderGeometry(.2, .4, 18, 6), G ? mat : propMat({ col: [.8, .78, .7] })); mesh.scale.setScalar(1.25); mesh.position.set(m.x, y - .4, m.z); mesh.rotation.y = Math.atan2(Math.sin(ry), -Math.cos(ry)); grp.add(mesh);   /* face: compass degrees the shack door looks toward, as the game's masts turn theirs down the road */
+    let roof = 3.2; if (G) { const PA = G.attributes.position; roof = 0; for (let q = 0; q < PA.count; q++) { const x = PA.getX(q), yy = PA.getY(q), z = PA.getZ(q); if (x > 2.1 && x < 4.4 && z > -.5 && z < 2.4 && yy < 6) roof = Math.max(roof, yy); } }
+    const sm = signMat(stationSign(st)); for (const r2 of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.76, .93), sm); pl.position.set(3.4, roof + .56, .82 + (r2 ? -.03 : .03)); pl.rotation.y = r2; mesh.add(pl); }
+    if (m.logo) { const L = m.logo, bh = L.w * .93 / 2.76, board = new THREE.Group(), dx = Math.sin(ry), dz = -Math.cos(ry); board.position.set(m.x + dx * 1.9, y + L.y, m.z + dz * 1.9); board.rotation.y = mesh.rotation.y; grp.add(board);   /* the station's sign, big, on the tower, facing the way the door does */
+      const b = new GB(); b.add(new THREE.BoxGeometry(L.w + .5, bh + .5, .3), M4(0, 0, -.2), () => [.94, .9, .78]); b.add(new THREE.BoxGeometry(L.w + .7, .3, .5), M4(0, -bh / 2 - .35, -.15), () => [.16, .32, .2]); b.add(new THREE.BoxGeometry(.3, 1.6, .3), M4(0, -bh / 2 - 1.2, -.5), () => [.16, .32, .2]);
+      board.add(new THREE.Mesh(b.build(), mat)); const pl = new THREE.Mesh(new THREE.PlaneGeometry(L.w, bh), sm); pl.position.z = -.04; board.add(pl); const p2 = new THREE.Mesh(new THREE.PlaneGeometry(L.w, bh), sm); p2.position.z = -.36; p2.rotation.y = Math.PI; board.add(p2); }
+    out.lamp = mkSprite(0xff3b2a, 1.8); out.lamp.position.set(m.x, y + 21, m.z); grp.add(out.lamp); out.mast = { x: m.x, y, z: m.z }; }
+  // fallen logs: bark-brown, flat faces, a broken stub of branch or two
+  for (const lg of D.logs || []) { const b = new GB(), y = trlGround(lg.x, lg.z), bark = [.13, .1, .075], cut = [.42, .33, .22];
+    b.add(new THREE.CylinderGeometry(lg.r, lg.r * 1.12, lg.len, 7), M4(0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), v => Math.abs(v.x) > lg.len / 2 - .01 ? cut : bark);
+    b.add(new THREE.CylinderGeometry(lg.r * .25, lg.r * .35, lg.r * 2.4, 5), M4(lg.len * .18, lg.r * 1.1, 0, 1, 1, 1, .5, 0, -.6), () => bark);
+    b.add(new THREE.CylinderGeometry(lg.r * .2, lg.r * .3, lg.r * 1.8, 5), M4(-lg.len * .25, lg.r * .6, lg.r * .8, 1, 1, 1, 1.1, 0, .3), () => bark);
+    const me = new THREE.Mesh(b.build(), mat); me.position.set(lg.x, y + lg.r * .7, lg.z); me.rotation.y = (lg.turn || 0) * Math.PI / 180; grp.add(me); }
+  // the back gate: the front gate's arch, its board, and the fence opened up for it
+  if (D.gate) { const gt = D.gate, y = trlGround(gt.x, gt.z), g = new THREE.Group(); g.position.set(gt.x, y, gt.z); g.scale.setScalar(CONFIG.humanScale); grp.add(g);
+    let top = 7; if (GATE_GEO) { const b = new GB(); glbInto(b, GATE_GEO, M4(0, 0, 0)); g.add(new THREE.Mesh(b.build(), mat)); GATE_GEO.computeBoundingBox(); top = GATE_GEO.boundingBox.max.y; }
+    else { const b = new GB(); for (const sx of [-1, 1]) b.add(new THREE.BoxGeometry(.7, 6, .7), M4(sx * 4, 3, 0), () => [.94, .9, .78]); b.add(new THREE.BoxGeometry(9, 1.9, .3), M4(0, 6.4, 0), () => [.16, .32, .2]); g.add(new THREE.Mesh(b.build(), mat)); }
+    out.gateTop = y + top * CONFIG.humanScale; const hy = top * .5, sw = 5.2, sh2 = sw * 288 / 640, sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh2), posterMat(signTex(gt.sign, '#2a5234', '#f0e6c8'))); sign.position.set(0, hy, .14); g.add(sign);
+    const back = sign.clone(); back.rotation.y = Math.PI; back.position.z = -.12; g.add(back); { const b = new GB(); b.add(new THREE.BoxGeometry(sw + .3, sh2 + .3, .22), M4(0, hy, 0), () => [.94, .9, .78]); for (const sx of [-1, 1]) b.add(new THREE.BoxGeometry(.06, top * .86 - hy - sh2 / 2, .06), M4(sx * sw * .38, (hy + sh2 / 2 + top * .86) / 2, 0), () => [.2, .2, .2]); g.add(new THREE.Mesh(b.build(), mat)); }
+    out.signY = y + hy * CONFIG.humanScale;
+    // the fence: hide the runs that cross the gateway and put the same fence back either side of it
+    if (FENCE.P) { const F = CONFIG.fence, PP = FENCE.P, N = PP.length, near = i => Math.abs(PP[i].x - gt.x) < gt.gap && Math.abs(PP[i].z - gt.z) < 30;
+      for (const me of FENCE.runs) { const c0 = me.userData.c0; let hit = false; for (let i = c0; i < Math.min(N, c0 + 24); i++) if (near(i) || near((i + 1) % N)) hit = true; if (hit) TRL.fenceHid.push(me); }
+      const o = new THREE.Object3D(), b = new GB(), postC = [.3, .22, .15], boardC = [.5, .4, .29];
+      for (const me of TRL.fenceHid) { const c0 = me.userData.c0; for (let i = c0; i < Math.min(N, c0 + 24); i++) { const A2 = PP[i], B2 = PP[(i + 1) % N], postIn = near(i), spanIn = near(i) || near((i + 1) % N);
+        if (!postIn) b.add(new THREE.BoxGeometry(.3, F.height + .4, .3), M4(A2.x, A2.y + F.height / 2 - .2, A2.z, 1, 1, 1, 0, Math.atan2(B2.x - A2.x, B2.z - A2.z), 0), () => postC);
+        if (spanIn) continue; for (const h of F.boards) { o.position.set((A2.x + B2.x) / 2, (A2.y + B2.y) / 2 + h, (A2.z + B2.z) / 2); o.lookAt(B2.x, B2.y + h, B2.z); o.scale.set(1, 1, Math.hypot(B2.x - A2.x, B2.y - A2.y, B2.z - A2.z) + .1); o.updateMatrix(); b.add(new THREE.BoxGeometry(.09, F.board, 1), o.matrix.clone(), () => boardC); } } }
+      grp.add(new THREE.Mesh(b.build(), FENCE.mat || mat)); } }
+  TRL.set = out; return out; }
+/* MUSE-8's little dish: up out of the top of him, scanning */
+function trlDish() { if (TRL.dish) return TRL.dish; const g = new THREE.Group(), cream = propMat({ col: [.94, .9, .78], self: 1 }), green = propMat({ col: [.16, .32, .2], self: 1 }), dark = propMat({ col: [.12, .13, .14], self: 1 });
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .42, 8), dark); stalk.position.y = .21; g.add(stalk);
+  const head = new THREE.Group(); head.position.y = .44; g.add(head);
+  const tilt = new THREE.Group(); tilt.rotation.x = -.95; head.add(tilt);   /* the bowl looks forward and up */
+  tilt.add(new THREE.Mesh(new THREE.CylinderGeometry(.27, .05, .11, 18, 1, true), propMat({ col: [.84, .78, .66], self: 1, side: THREE.DoubleSide })));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.27, .02, 6, 24), green); rim.rotation.x = Math.PI / 2; rim.position.y = .055; tilt.add(rim);
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .24, 5), dark); feed.position.y = .12; tilt.add(feed);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), propMat({ col: [0, 0, 0], emis: [1.4, .5, .3], self: 1 })); tip.position.y = .25; tilt.add(tip);
+  g.userData.head = head; g.visible = false; g.position.y = .25; drone.add(g); TRL.dish = g; return g; }
+/* his voice and the set's sounds, made here like the rest of his beeps */
+const trlNote = (f0, f1, d, at, vol = .06, type = 'sine', vib = 0) => { const c = A.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + d);
+  if (vib) { const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 7; vg.gain.value = vib; v.connect(vg).connect(o.frequency); v.start(t); v.stop(t + d + .05); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, d / 4)); g.gain.setValueAtTime(vol, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(A.out); o.start(t); o.stop(t + d + .05); };
+const TRL_SFX = {
+  whistle() { let t = 0; for (const [f, d] of [[1046, .28], [1318, .22], [1568, .4], [1396, .2], [1318, .2], [1174, .5], [0, .3], [1318, .22], [1568, .22], [1760, .55]]) { if (f) trlNote(f, f * 1.01, d, t, .045, 'sine', 9); t += d + .03; } },
+  owl() { for (const [at, d] of [[0, .55], [.9, .32], [1.3, .7]]) { trlNote(392, 330, d, at, .09, 'sine', 4); trlNote(784, 660, d, at, .012); } },
+  whimper() { whimper(); },
+  beeps() { for (let i = 0; i < 9; i++) trlNote(900 + (i % 3) * 240 + i * 30, 1100 + i * 40, .06, i * .11, .045, i % 2 ? 'square' : 'sine'); },
+  yippee() { trlNote(500, 1700, .28, 0, .07, 'sine'); trlNote(1700, 2300, .12, .3, .06); for (let i = 0; i < 5; i++) trlNote(2100 - i * 60, 2400 - i * 60, .05, .44 + i * .07, .05, 'square'); },
+  yelp() { trlNote(480, 2300, .16, 0, .09, 'square'); trlNote(2300, 1900, .12, .16, .06); },
+  whatevs() { trlNote(430, 330, .26, 0, .07, 'sawtooth', 6); trlNote(360, 230, .55, .3, .07, 'sawtooth', 10); },
+  pad(len) { const c = A.ctx; if (!c) return; const out = c.createGain(), lp = c.createBiquadFilter(), t0 = c.currentTime + .1; lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(out).connect(A.out); TRL.padOut = out;
+    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.55, t0 + 3); out.gain.setValueAtTime(.55, t0 + len - 2.5); out.gain.linearRampToValueAtTime(0, t0 + len);
+    const ch = [[146.83, 220, 293.66, 369.99], [130.81, 196, 261.63, 329.63], [110, 164.81, 220, 277.18], [123.47, 185, 246.94, 311.13], [146.83, 220, 293.66, 440]], bar = len / ch.length;
+    ch.forEach((cd, k) => { const t = t0 + k * bar; for (const f of cd) for (const det of [-6, 7]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + bar * .45); g.gain.linearRampToValueAtTime(0, t + bar + 1.4); o.connect(g).connect(lp); o.start(t); o.stop(t + bar + 1.5); } }); },
+};
+/* a smooth path through MUSE-8's keys: each stretch is a curve between two keys, flat at a key where he holds still */
+function trlPath(K, t) { if (!K || !K.length) return null; if (t <= K[0].t) return { x: K[0].x, z: K[0].z, vx: 0, vz: 0, k: K[0] }; const L = K[K.length - 1]; if (t >= L.t) return { x: L.x, z: L.z, vx: 0, vz: 0, k: L };
+  let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++; const a = K[i], b = K[i + 1], dt = b.t - a.t || 1e-3, u = (t - a.t) / dt;
+  const tan = j => { const p = K[j - 1], q = K[j + 1], k = K[j]; if (!p || !q) return [0, 0]; if (Math.hypot(k.x - p.x, k.z - p.z) < .01 || Math.hypot(q.x - k.x, q.z - k.z) < .01) return [0, 0]; return [(q.x - p.x) / (q.t - p.t), (q.z - p.z) / (q.t - p.t)]; };
+  const ma = tan(i), mb = tan(i + 1), h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
+  const d00 = 6 * u * u - 6 * u, d10 = 3 * u * u - 4 * u + 1, d01 = -6 * u * u + 6 * u, d11 = 3 * u * u - 2 * u;
+  return { x: h00 * a.x + h10 * dt * ma[0] + h01 * b.x + h11 * dt * mb[0], z: h00 * a.z + h10 * dt * ma[1] + h01 * b.z + h11 * dt * mb[1],
+    vx: (d00 * a.x + d10 * dt * ma[0] + d01 * b.x + d11 * dt * mb[0]) / dt, vz: (d00 * a.z + d10 * dt * ma[1] + d01 * b.z + d11 * dt * mb[1]) / dt, k: a.face != null && b.face != null ? a : null }; }
+function trlShotAt(T, t) { let s = T.shots[0]; for (const sh of T.shots) if (t >= sh.from) s = sh; return s; }
+function trlCamKey(k, mp, myaw, out, look) { const fwdx = -Math.sin(myaw), fwdz = -Math.cos(myaw), rx = Math.cos(myaw), rz = -Math.sin(myaw);
+  if (k.rel) { const [bk, up, sd] = k.rel; out.set(mp.x - fwdx * bk + rx * sd, mp.y + up, mp.z - fwdz * bk + rz * sd); }
+  else { out.set(k.p[0], trlGround(k.p[0], k.p[1]) + k.p[2], k.p[1]); }
+  if (k.rel || k.l === 'muse') { const la = k.la || [0, 0]; look.set(mp.x + fwdx * la[0], mp.y + la[1], mp.z + fwdz * la[0]); }
+  else look.set(k.l[0], trlGround(k.l[0], k.l[1]) + k.l[2], k.l[1]); }
+const trlA = V3(), trlB = V3(), trlLA = V3(), trlLB = V3();
+async function startTrailer(from = 0, hold = false) {
+  if (S.cine && !S.cine.kind) { gameCam(); endCine(); }   /* the opening is still on (a first launch): it gives way */
+  if (S.cine || S.over || EDIT || !S.started) return;
+  let T; try { T = (await import('./trailer.js?v=' + Date.now())).TRAILER; } catch (e) { toast('Trailer', "trailer.js didn't load: " + e.message, 9000); return; }
+  if (S.paused) pause(false); if (document.pointerLockElement) document.exitPointerLock(); if (pipNow) closePip(); stopPlay(); RADIO.st = null; A.queue = [];
+  const set = trailerSet(T); set.grp.visible = true; for (const me of TRL.fenceHid) me.userData.trlHide = true;
+  TRL.prev = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch, frz: FRZ, hour: S.hour, wx: S.wxName, wxAuto: S.wxAuto };
+  FRZ = T.hour; S.wxName = 'clear'; S.wxAuto = false; Object.assign(S.wx, CONFIG.weather.clear);
+  const song = { f: T.music.file, t: T.music.title, a: '', style: T.music.style || 'pop' }; TRL.song = song;
+  if (A.el) { A.song = song; A.el.src = songUrl(song); A.el.loop = false; A.el.pause(); A.el.load(); }
+  S.cine = { kind: 'trailer', t: from, T, hold, fired: new Set(), shot: null, lights: false, music: false, yaw: 0, lookOff: 0, dish: 0, spin: 0, hop: 0, rock: 0, look: 0, pitch: 0 };
+  for (const sh of T.shots) for (const b of sh.beats || []) if (b.t < from - .05) S.cine.fired.add(b);   // starting part way in: what has already happened is not replayed (the light show and the dish are put right below)
+  { const B = T.shots.flatMap(s => s.beats || []), at = k => (B.find(b => b.do === k) || { t: 1e9 }).t, c = S.cine;   /* starting part way in: put him in the state he would be in by then */
+    c.lights = from >= at('yelp') + .2; if (from > at('dishUp') && !c.lights) { trlDish(); c.dishTo = c.dish = 1; } if (from > at('tune') && from < T.music.at) trlDo('tune', c, from); c.snapYaw = true; }
+  document.body.classList.add('cine', 'trailer'); $('trslate').style.display = 'block'; $('subM').style.opacity = 0; $('afade').style.opacity = 0;
+  if (from < T.music.at - 3) TRL_SFX.pad(T.music.at - from + 1.5); fbLog('trailer from ' + from); }
+function endTrailer() { const c = S.cine; if (!c || c.kind !== 'trailer') return; S.cine = null; document.body.classList.remove('cine', 'trailer'); $('trslate').style.display = 'none'; $('trcard').style.display = 'none'; $('afade').style.opacity = 0;
+  if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null);
+  if (TRL.padOut) { ramp(TRL.padOut.gain, 0, .3); TRL.padOut = null; } if (A.static) ramp(A.static.g.gain, 0, .2); S.playing = null; if (A.el) { if (A.dry) ramp(A.dry.gain, 0, .3); setTimeout(() => { if (!S.playing) A.el.pause(); }, 600); }
+  const p = TRL.prev; if (p) { FRZ = p.frz; S.hour = p.hour; S.wxName = p.wx; S.wxAuto = p.wxAuto; S.pos.copy(p.pos); S.yaw = p.yaw; S.pitch = p.pitch; S.vel.set(0, 0, 0); S.vy = 0; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
+  home.copy(S.pos); if (!TOUCH) try { lockMouse(); } catch (e) {} }
+function updateTrailer(dt) {
+  const c = S.cine, T = c.T, M = T.music;
+  // the clock: free running until the music is in, then read off the song itself, so the pictures cannot drift off the beat
+  if (!c.hold) { if (c.music && A.el && !A.el.paused && A.el.currentTime >= M.from - .05) c.t = Math.max(c.t, M.at + (A.el.currentTime - M.from)); else c.t += dt; }   /* until the seek has landed, the free clock carries on */
+  const t = c.t;
+  if (t >= T.length) { endTrailer(); return 0; }
+  if (!c.music && t >= M.at - .02 && A.el) { c.music = true; const seek = () => { try { A.el.currentTime = M.from + Math.max(0, c.t - M.at); } catch (e) {} }; if (A.el.readyState >= 1) seek(); else A.el.addEventListener('loadedmetadata', seek, { once: true }); A.el.play().catch(() => {}); if (A.dry) { A.dry.gain.cancelScheduledValues(A.ctx.currentTime); A.dry.gain.setValueAtTime(1, A.ctx.currentTime); ramp(A.radio.gain, 0, .05); }
+    S.playing = { song: TRL.song, light: TRL.set && TRL.set.lamp }; if (TRL.padOut) { ramp(TRL.padOut.gain, 0, .08); TRL.padOut = null; } if (A.static) ramp(A.static.g.gain, 0, .05); }
+  if (c.music && M.fade && t > M.fade && A.dry) ramp(A.dry.gain, clamp(1 - (t - M.fade) / (T.length - M.fade), 0, 1), .1);
+  $('afade').style.opacity = clamp((t - (T.length - 1.1)) / 1, 0, 1);
+  const sh = trlShotAt(T, t); if (sh !== c.shot) { c.shot = sh; if (sh.hour != null) FRZ = sh.hour; trlSlate(sh, null); }
+  // beats: the actions, once each, as their time comes round
+  let beat = null; for (const b of sh.beats || []) { if (t >= b.t) beat = b; }
+  for (const s2 of T.shots) for (const b of s2.beats || []) if (!c.fired.has(b) && t >= b.t && t < b.t + 1.5) { c.fired.add(b); trlDo(b.do, c, t); }
+  if (beat !== c.beat) { c.beat = beat; trlSlate(sh, beat); }
+  // MUSE-8
+  const p = trlPath(sh.muse, t) || { x: S.pos.x, z: S.pos.z, vx: 0, vz: 0 }, sp = Math.hypot(p.vx, p.vz);
+  let want = sp > .4 ? Math.atan2(-p.vx, -p.vz) : c.yaw; if (p.k && p.k.face != null) want = -p.k.face * Math.PI / 180 + Math.PI;
+  if (c.snapYaw || t - sh.from < .05) { c.yaw = want; c.snapYaw = false; } else c.yaw += Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)) * (1 - Math.exp(-dt * 7));
+  c.look = lerp(c.look, c.lookTo || 0, 1 - Math.exp(-dt * 10)); c.pitch = lerp(c.pitch, c.pitchTo || 0, 1 - Math.exp(-dt * 8));
+  const hopT = t - (c.hopAt ?? -9), hop = hopT >= 0 && hopT < .6 ? Math.sin(hopT / .6 * Math.PI) * 1.5 : 0;
+  const rk = c.rockAt != null && t >= c.rockAt && t < c.rockAt + c.rockLen ? smooth(0, .4, t - c.rockAt) * smooth(c.rockLen, c.rockLen - .4, t - c.rockAt) : 0, rt = t - (c.rockAt || 0);
+  const rf = Math.sin(rt * 3.4) * rk, rs = Math.sin(rt * 2.3 + 1) * rk;
+  const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), rxv = Math.cos(c.yaw), rzv = -Math.sin(c.yaw);
+  const gx = p.x + fx * rf * .45 + rxv * rs * .45, gz = p.z + fz * rf * .45 + rzv * rs * .45, gy = Math.max(floorAt(gx, gz), 0) + CONFIG.hover;
+  const show = S.show * (c.lights ? 1 : 0), bob = Math.sin(S.time * 1.7) * .07 + Math.sin(S.time * 2.9) * .03;
+  S.pos.set(gx, gy + hop, gz); drone.position.copy(S.pos); drone.position.y += bob + S.beat * show * .4 * S.bounceK;
+  const spinT = t - (c.spinAt ?? -9), twirl = spinT >= 0 && spinT < 1.4 ? trlEase(spinT / 1.4) * Math.PI * 4 : 0;
+  drone.rotation.set(-sp * .012 + rf * .32 + c.pitch, c.yaw + c.look + twirl, -rs * .3 + S.swayV * .22 * show, 'YXZ'); S.yaw = c.yaw; S.face = c.yaw;
+  if (TRL.dish) { const d = TRL.dish; c.dish = lerp(c.dish, c.dishTo || 0, 1 - Math.exp(-dt * 6)); d.visible = c.dish > .02; d.scale.setScalar(Math.max(.001, c.dish)); d.position.y = .2 + .25 * c.dish; d.userData.head.rotation.y = Math.sin(t * 1.9) * .9 * (c.tuning ? 1 : .35); d.userData.head.rotation.x = Math.sin(t * 1.3) * .15; }
+  // the static while he tunes: louder when he leans away from the signal, quieter as he finds it, gone the moment the music hits
+  if (A.static && c.tuning && !c.music) { const near = clamp(1 - Math.abs(rf * .7 + rs * .5), 0, 1), k = smooth(c.rockAt, c.rockAt + c.rockLen, t); ramp(A.static.g.gain, lerp(.2, .03, clamp(near * .5 + k * .6, 0, 1)), .06); ramp(A.static.f.frequency, 1200 + 2600 * Math.abs(rs), .1); }
+  // the camera
+  const K = sh.cam || []; let i = -1; for (let q = 0; q < K.length; q++) if (K[q].t <= t) i = q;
+  const ka = K[Math.max(0, i)], kb = K[i + 1], mp = drone.position;
+  trlCamKey(ka, mp, c.yaw, trlA, trlLA); let fov = ka.fov || CONFIG.fov;
+  if (i >= 0 && kb && !kb.cut) { trlCamKey(kb, mp, c.yaw, trlB, trlLB); const u = trlEase(clamp((t - ka.t) / (kb.t - ka.t), 0, 1)); trlA.lerp(trlB, u); trlLA.lerp(trlLB, u); fov = lerp(fov, kb.fov || CONFIG.fov, u); }
+  trlA.y = Math.max(trlA.y, trlGround(trlA.x, trlA.z) + .3);
+  if (ka.rel && i >= 0) { camera.position.lerp(trlA, c.camCut ? 1 : 1 - Math.exp(-dt * 30)); } else camera.position.copy(trlA); c.camCut = false;
+  camera.lookAt(trlLA); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); U.uMuse.value.set(S.pos.x, S.pos.z, Math.max(0, S.pos.y - trlGround(S.pos.x, S.pos.z)), .62);
+  $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / (60 / 136 * 4)) + 1}` : '') + (c.hold ? '  ·  held' : '');
+  return sp; }
+function trlDo(what, c, t) { if (!what) return;
+  if (TRL_SFX[what]) TRL_SFX[what]();
+  if (what === 'lookLeft') { c.lookTo = .85; museLook(.25, 0); } else if (what === 'lookRight') { c.lookTo = -.85; museLook(-.25, 0); } else if (what === 'lookAhead') { c.lookTo = 0; c.pitchTo = 0; museLook(0, 0); }
+  else if (what === 'lookUp') { c.pitchTo = -.42; museLook(0, -.2); }
+  else if (what === 'hop') c.hopAt = t;
+  else if (what === 'dishUp') { trlDish(); c.dishTo = 1; trlNote(300, 900, .5, 0, .03, 'square'); }
+  else if (what === 'tune') { c.tuning = true; c.rockAt = t; c.rockLen = c.T.music.at - t; if (A.static) { ramp(A.static.g.gain, .2, .05); } }
+  else if (what === 'bam') { c.tuning = false; }
+  else if (what === 'spin') { c.spinAt = t; c.hopAt = t + .9; setTimeout(() => { if (S.cine === c) c.hopAt = c.t; }, 1700); }
+  else if (what === 'yelp') { setTimeout(() => { if (S.cine === c) { c.lights = true; c.dishTo = 0; c.hopAt = c.t; } }, 200); } }
+function trlSlate(sh, beat) { const T = S.cine && S.cine.T; if (!T) return; const card = beat && beat.card, n = T.shots.length, f = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+  $('trshot').textContent = `Shot ${sh.n} of ${n}  ·  ${sh.name}  ·  ${f(sh.from)} to ${f(sh.to)}`;
+  $('trbeat').textContent = beat ? beat.text : ''; $('trwhat').textContent = sh.what || ''; $('trsound').textContent = sh.sound ? 'Sound: ' + sh.sound : '';
+  $('trslate').classList.toggle('off', !TRL.slates);
+  const cd = $('trcard'); cd.style.display = card ? 'flex' : 'none'; $('trslate').classList.toggle('carded', !!card); if (card) { $('trctitle').textContent = 'Montage'; $('trctext').textContent = beat.text; } }
+addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trailer') return; if (!['KeyS', 'Space', 'Escape', 'Enter'].includes(e.code) && !/^Digit[1-9]$/.test(e.code)) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.repeat) return;
+  if (e.code === 'Escape' || e.code === 'Enter') endTrailer();
+  else if (e.code === 'KeyS') { TRL.slates = !TRL.slates; $('trslate').classList.toggle('off', !TRL.slates); }
+  else if (e.code === 'Space') { c.hold = !c.hold; if (A.el) c.hold ? A.el.pause() : c.music && A.el.play().catch(() => {}); }
+  else if (/^Digit[1-9]$/.test(e.code)) { const sh = c.T.shots[+e.code.slice(5) - 1]; if (sh) { const from = sh.from; endTrailer(); startTrailer(from); } } }, true);
 
 /* =====================================================================
    LOOP
@@ -5230,7 +5432,7 @@ function lightShow(dt, env) {
     if (bass > S.bassAvg * 1.12 + .03 && bass > .3 && S.beatCd <= 0) { S.beatCd = .2; onBeat(st, 1, S.beatN + 1, S.beatN % 4 === 3); } }
   S.beat *= Math.exp(-dt * st.decay); S.ringA *= Math.exp(-dt * lerp(2.2, .9, st.soft)); S.ringR += dt * lerp(40, 16, st.soft); S.spotT += dt * st.spotSpeed;
   S.swayV = Math.sin(phase * Math.PI) * st.sway; S.bounceK = st.bounce; S.tilt = lerp(S.tilt, st.tilt, .03);
-  const I = S.show = OPT.lights || SHOW.src ? lerp(S.show, bd ? smooth(.12, .8, S.level) : smooth(.18, .7, S.level), .12) : 0, B = S.beat * st.flash;   // settings: light show off (the ending keeps its lights)
+  const I = S.show = (OPT.lights || SHOW.src) && !(S.cine && S.cine.kind === 'trailer' && !S.cine.lights) ? lerp(S.show, bd ? smooth(.12, .8, S.level) : smooth(.18, .7, S.level), .12) : 0, B = S.beat * st.flash;   // settings: light show off (the ending keeps its lights)
   // colours: the rainbow, or this style's own few, cutting or fading on the beat
   if (st.pal) { const n = st.pal.length, ci = Math.floor(S.beatN / st.every); tgtA.set(...st.pal[((ci % n) + n) % n]); tgtB.set(...st.pal[(((ci + 1) % n) + n) % n]); }
   else { hueCol.setHSL(S.hue, 1, .55); tgtA.set(hueCol.r, hueCol.g, hueCol.b); hueCol.setHSL((S.hue + .5) % 1, 1, .55); tgtB.set(hueCol.r, hueCol.g, hueCol.b); }
@@ -5964,7 +6166,7 @@ function frame(now) {
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); } fenceCull();
   const env = updateSky(dt);
-  const speed = S.cine ? ((S.cine.kind === 'outro' ? updateOutro : S.cine.kind === 'arrive' ? updateArrive : updateCine)(dt), 0) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
+  const speed = S.cine ? (S.cine.kind === 'trailer' ? updateTrailer(dt) : ((S.cine.kind === 'outro' ? updateOutro : S.cine.kind === 'arrive' ? updateArrive : updateCine)(dt), 0)) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
@@ -6005,7 +6207,7 @@ function frame(now) {
   if (A.ctx) { const w = U.uWindStr.value;
     ramp(A.wind.g.gain, (.035 + w * .22 + speed * .0016) * CONFIG.bedVolume, .5); ramp(A.wind.f.frequency, 300 + w * 420 + speed * 9, .5);
     ramp(A.wind2.g.gain, w * w * .05, .8); ramp(A.rain.g.gain, S.wx.rain * .16, 1.5);
-    if (A.scape && A.scape.ready && !S.cine && performance.now() - (AMBQ.t || 0) > 200) { AMBQ.t = performance.now(); A.scape.tick(ambProbe(env)); }
+    if (A.scape && A.scape.ready && (!S.cine || S.cine.kind === 'trailer') && performance.now() - (AMBQ.t || 0) > 200) { AMBQ.t = performance.now(); A.scape.tick(ambProbe(env)); }
     sndVizDraw();   /* Debug > Sound > sound map */   /* the sheet's soundscape: where he is, what is round him, the time and the weather (ambience.js) */
     /* his motor (Joe, 5 Dec): a quarter quieter (humVol), working harder up a hill and easing off down one, bending up or down as he jukes left or right, and warbling while he tumbles */
     const gr = clamp(S.grade || 0, -.8, 1), tum = S.tumble === 1, bend = clamp(S.bankS || 0, -1.5, 1.5) * (CONFIG.humJuke ?? .1);
@@ -6049,7 +6251,7 @@ function fenceSd(x, z) { const F = CONFIG.fence, r = F.round, qx = Math.abs(x - 
 function fenceKeep(p, vel) { const F = CONFIG.fence; if (!F || !F.on) return false; const d = fenceSd(p.x, p.z) + .75; if (d <= 0) return false;   /* .75: his own half metre and a little, so he stops with his shell just off the boards */
   const e = .5, gx = fenceSd(p.x + e, p.z) - fenceSd(p.x - e, p.z), gz = fenceSd(p.x, p.z + e) - fenceSd(p.x, p.z - e), L = Math.hypot(gx, gz) || 1, ux = gx / L, uz = gz / L; p.x -= ux * d; p.z -= uz * d;
   if (vel) { const out = vel.x * ux + vel.z * uz; if (out > 0) { vel.x -= ux * out; vel.z -= uz * out; } } return true; }   /* he keeps whatever speed runs along the fence, and loses the part that runs into it */
-function fenceCull() { if (!FENCE.runs.length) return; const c = camera.position, see = CONFIG.fence.see; for (const m of FENCE.runs) m.visible = Math.hypot(m.userData.mid[0] - c.x, m.userData.mid[1] - c.z) < see; }
+function fenceCull() { if (!FENCE.runs.length) return; const c = camera.position, see = CONFIG.fence.see; for (const m of FENCE.runs) m.visible = !m.userData.trlHide && Math.hypot(m.userData.mid[0] - c.x, m.userData.mid[1] - c.z) < see; }
 let posKeepT = 0; function posKeep(now) { if (S.wiped || !S.started || S.cine || S.over || S.fly || EDIT || S.dbgEnd) return; const x = S.pos.x, z = S.pos.z, g = groundAt(x, z); if (!(g > .3) || S.pos.y - floorAt(x, z) > CONFIG.hover + 6) return;
   const a = SAVE.here.at; if (!now && a && Math.hypot(a[0] - x, a[1] - z) < 1.5 && Math.abs((a[2] || 0) - S.yaw) < .2) return; SAVE.here.at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(S.yaw * 100) / 100]; persist(); }
 addEventListener('pagehide', () => posKeep(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) posKeep(true); });
@@ -6068,7 +6270,8 @@ function launch() { if (S.started) return; S.started = true; drone.visible = tru
   $('veil').style.opacity = 0; $('veil').style.pointerEvents = 'none';
   if (!TOUCH) try { gl.requestPointerLock?.()?.catch?.(() => {}); } catch (e) {}   // on an auto-launch (?go) there's no gesture yet: the first click in play grabs the mouse instead
   if (TOUCH) document.documentElement.requestFullscreen?.().catch(() => {});
-  if (!SAVE.intro || wantIntro) startCine();
+  if (Q.has('trailer')) setTimeout(() => startTrailer(+Q.get('trailer') || 0, Q.has('hold')), 400);
+  else if (!SAVE.intro || wantIntro) startCine();
   else { home.set(S.pos.x, Math.max(groundAt(S.pos.x, S.pos.z), 0) + CONFIG.hover, S.pos.z); S.pos.copy(home); } }   // continue: set down right where he stands — no ship, no drop
 $('veil').addEventListener('click', launch); $('veil').addEventListener('touchend', e => { e.preventDefault(); launch(); });
 if (Q.has('demo')) { S.started = true; $('veil').style.display = 'none'; home.copy(S.pos); }
@@ -6218,7 +6421,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { groundAt, CONFIG, S, startTrailer, endTrailer, TRL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
