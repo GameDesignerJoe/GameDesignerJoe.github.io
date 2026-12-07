@@ -372,6 +372,8 @@
   #trslate em{position:fixed;right:18px;top:16px;font-style:normal;color:#f4e2aa;letter-spacing:.14em;font-size:12px;background:rgba(10,12,16,.84);padding:6px 10px}
   #trslate.off em{opacity:0} #trslate.carded{opacity:0}
   #trcard{display:none;position:fixed;inset:0;background:#0a0c10;z-index:29;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;color:#e8e2d0;text-align:center;padding:0 12vw}
+  #trmont{display:none;position:fixed;inset:0;background:#000;z-index:28;pointer-events:none} #trmont img,#trmont video{width:100%;height:100%;object-fit:cover;display:none}
+  body.trtool #trmont{inset:auto;left:var(--trv-l);top:var(--trv-t);width:var(--trv-w);height:var(--trv-h)}
   #trcard b{color:#f4e2aa;font-weight:normal;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(22px,4vw,42px)} #trcard span{font-size:clamp(14px,1.8vw,20px);line-height:1.6;max-width:760px}
   /* 5 Dec, Joe: on a phone the feedback box sits at the top of the screen, clear of the keyboard */
   body.touch #fb{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
@@ -412,7 +414,7 @@
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
-<div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
+<div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trmont"><img alt=""><video muted playsinline loop></video></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
@@ -528,7 +530,7 @@
     <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>GitHub</span><u id="dgh">connect</u></div>
-    <div class="mrow"><span>Trailer</span><u id="dtrail">play</u><u data-tshot="1">shot 1</u><u data-tshot="2">2</u><u data-tshot="3">3</u><u data-tshot="4">4</u><u data-tshot="5">5</u></div>
+    <div class="mrow"><span>Trailer</span><u id="dtrail" title="Play the trailer from the top">play</u><u id="dtredit" title="Open the trailer held at the start, with its timeline editor">editor</u></div>
     <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
@@ -583,7 +585,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.201.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.202.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3279,7 +3281,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (SV.on) return; if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });   /* a running survey owns the view: the mouse can't nudge it */
-const lockMouse = () => { if (TOUCH || S.mg || SV.on || (S.cine && S.cine.kind === 'trailer') || $('lookpanel').style.display === 'flex') return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey, nor while the look panel is up: the mouse stays free */
+const lockMouse = () => { if (TOUCH || S.mg || SV.on || (S.cine && S.cine.kind === 'trailer') || S.trlStarting || $('lookpanel').style.display === 'flex') return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey, nor while the look panel is up: the mouse stays free */
 gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
@@ -4317,7 +4319,7 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
-hold($('dtrail'), () => startTrailer(0)); hold($('dgh'), () => ghPanel(() => { $('dgh').textContent = ghReady() ? 'connected' : 'connect'; })); $('dgh').textContent = ghReady() ? 'connected' : 'connect';   /* Debug > GitHub: Joe's token, for committing from the game */ for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = await trlLoad(), sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
+hold($('dtrail'), () => startTrailer(0)); hold($('dgh'), () => ghPanel(() => { $('dgh').textContent = ghReady() ? 'connected' : 'connect'; })); $('dgh').textContent = ghReady() ? 'connected' : 'connect';   /* Debug > GitHub: Joe's token, for committing from the game */ hold($('dtredit'), async () => { await startTrailer(0, true); if (TRTOOL && S.cine && S.cine.kind === 'trailer') TRTOOL.toggle(true); });   /* Debug > Trailer > editor */
 /* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
 { let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
     SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
@@ -5341,7 +5343,7 @@ async function startTrailer(from = 0, hold = false) {
   if (S.cine && S.cine.kind === 'trailer') { trlSeek(from); if (hold) trlHold(true); return; }
   if (S.cine || S.over || EDIT || !S.started) return;
   let T; try { T = await trlLoad(); } catch (e) { toast('Trailer', "trailer.json didn't load: " + e.message, 9000); return; }
-  if (S.paused) pause(false); if (document.pointerLockElement) document.exitPointerLock(); if (pipNow) closePip(); stopPlay(); RADIO.st = null; A.queue = [];
+  S.trlStarting = true; if (S.paused) pause(false); if (document.pointerLockElement) document.exitPointerLock(); if (pipNow) closePip(); stopPlay(); RADIO.st = null; A.queue = [];
   const set = trailerSet(T); set.grp.visible = true; for (const me of TRL.fenceHid) me.userData.trlHide = true;
   TRL.prev = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch, frz: FRZ, hour: S.hour, wx: S.wxName, wxAuto: S.wxAuto };
   FRZ = T.hour; S.wxName = 'clear'; S.wxAuto = false; Object.assign(S.wx, CONFIG.weather.clear);
@@ -5349,7 +5351,7 @@ async function startTrailer(from = 0, hold = false) {
   if (A.el) { A.song = song; A.el.src = songUrl(song); A.el.loop = false; A.el.pause(); A.el.load(); }
   S.cine = { kind: 'trailer', t: 0, T, hold: false, fired: new Set(), yaw: 0, look: 0, pitch: 0, dish: 0 };
   document.body.classList.add('cine', 'trailer'); $('trslate').style.display = 'block'; $('subM').style.opacity = 0; $('afade').style.opacity = 0;
-  trlSeek(from); if (hold) trlHold(true); if (TRTOOL) TRTOOL.started(); fbLog('trailer from ' + from); }
+  trlSeek(from); if (hold) trlHold(true); if (TRTOOL) TRTOOL.started(); S.trlStarting = false; fbLog('trailer from ' + from); }
 /* jump to any second: what has already happened by then is put in place (lights, dish, where he looks), nothing replays */
 function trlSeek(t) { const c = S.cine; if (!c || c.kind !== 'trailer') return; const T = c.T; t = clamp(+t || 0, 0, T.length - .05);
   c.t = t; c.fired = new Set(trlBeats(T).filter(b => b.t < t - .02)); c.shot = null; c.beat = undefined; c.snapYaw = true; c.camCut = true;
@@ -5370,7 +5372,7 @@ function trlHold(on) { const c = S.cine; if (!c || c.kind !== 'trailer') return;
   else if (c.music) { trlMusicIn(c, c.t); } else TRL_SFX.bed(c.t, c.T);
   if (TRTOOL) TRTOOL.refresh(); }
 function endTrailer() { const c = S.cine; if (!c || c.kind !== 'trailer') return; S.cine = null; document.body.classList.remove('cine', 'trailer'); $('trslate').style.display = 'none'; $('trcard').style.display = 'none'; $('afade').style.opacity = 0;
-  if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null); S.voiceLit = null; TRL.fly = null; S.pingSite = null; S.pingLife = 0;
+  $('trmont').style.display = 'none'; $('trmont').dataset.f = ''; if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null); S.voiceLit = null; TRL.fly = null; S.pingSite = null; S.pingLife = 0;
   trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .2); S.playing = null; S.sayUntil = 0; $('subM').style.opacity = 0; if (A.el) { if (A.dry) ramp(A.dry.gain, 0, .3); setTimeout(() => { if (!S.playing) A.el.pause(); }, 600); }
   const p = TRL.prev; if (p) { FRZ = p.frz; S.hour = p.hour; S.wxName = p.wx; S.wxAuto = p.wxAuto; S.pos.copy(p.pos); S.yaw = p.yaw; S.pitch = p.pitch; S.vel.set(0, 0, 0); S.vy = 0; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
   home.copy(S.pos); if (TRTOOL) TRTOOL.ended(); if (!TOUCH) try { lockMouse(); } catch (e) {} }
@@ -5423,6 +5425,10 @@ function updateTrailer(dt) {
   sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); U.uMuse.value.set(S.pos.x, S.pos.z, Math.max(0, S.pos.y - trlGround(S.pos.x, S.pos.z)), .62);
   // the wood's darkness: the light itself turned down while the camera is in it
   c.dark = lerp(c.dark || 0, trlDarkAt(T, camera.position.x, camera.position.z), c.camCut ? 1 : 1 - Math.exp(-dt * 4)); if (c.dark > .005) { const k = 1 - c.dark; U.uSunCol.value.multiplyScalar(k); U.uCastCol.value.multiplyScalar(k); U.uAmbSky.value.multiplyScalar(1 - c.dark * .8); U.uAmbGnd.value.multiplyScalar(1 - c.dark * .8); U.uFogCol.value.multiplyScalar(1 - c.dark * .5); }
+  /* the montage: the stills (or clips) of the gameplay cuts, a cut every few beats, until it is recorded in play */
+  { const mo = sh.montage, mel = $('trmont'); if (mo && mo.files && mo.files.length && t >= mo.from && t < sh.to && !TRL.fly) { const cut = (mo.beats || 2) * 60 / (M.bpm || 120), i = Math.min(mo.files.length - 1, Math.floor((t - mo.from) / cut)), f = mo.files[i];
+      if (mel.dataset.f !== f) { mel.dataset.f = f; const vid = /\.(mp4|webm|mov)$/i.test(f), im = mel.querySelector('img'), vd = mel.querySelector('video'); im.style.display = vid ? 'none' : 'block'; vd.style.display = vid ? 'block' : 'none'; if (vid) { vd.src = f; vd.play().catch(() => {}); } else { vd.pause(); im.src = f; } }
+      mel.style.display = 'block'; } else if (mel.style.display !== 'none') { mel.style.display = 'none'; mel.dataset.f = ''; mel.querySelector('video').pause(); } }
   $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / M.bar) + 1}` : '') + (c.hold ? '  ·  held' : '') + (TRL.fly ? '  ·  free camera' : '');
   if (TRTOOL) TRTOOL.tick(t);
   return sp; }
@@ -5444,15 +5450,17 @@ function trlSlate(sh, beat) { const T = S.cine && S.cine.T; if (!T) return; cons
   $('trslate').classList.toggle('off', !TRL.slates);
   const cd = $('trcard'); cd.style.display = card ? 'flex' : 'none'; $('trslate').classList.toggle('carded', !!card); if (card) { $('trctitle').textContent = 'Montage'; $('trctext').textContent = beat.text; } }
 /* the free camera (C): fly about while the trailer plays to see what is going on. WASD moves, drag looks, Q and E go down and up, Shift is quick, F turns to face him */
-function trlFlyOn(on) { if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); TRL.fly = { pos: camera.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(clamp(d.y, -1, 1)), speed: 12 }; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
+function trlFlyOn(on) { TRL.flyKeys.clear(); if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); TRL.fly = { pos: camera.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(clamp(d.y, -1, 1)), speed: 12 }; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
   else { TRL.fly = null; if (S.cine) S.cine.camCut = true; } if (S.cine && S.cine.shot) trlSlate(S.cine.shot, S.cine.beat); if (TRTOOL) TRTOOL.refresh(); }
 function trlFace() { const f = TRL.fly; if (!f) return; const d = drone.position.clone().sub(f.pos); f.yaw = Math.atan2(-d.x, -d.z); f.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); }
-function trlFly(dt) { const f = TRL.fly, k = TRL.flyKeys, sp = f.speed * (k.has('ShiftLeft') || k.has('ShiftRight') ? 4 : 1) * dt, fw = V3(-Math.sin(f.yaw) * Math.cos(f.pitch), Math.sin(f.pitch), -Math.cos(f.yaw) * Math.cos(f.pitch)), rt = V3(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
+function trlFly(dt) { if (!document.hasFocus()) TRL.flyKeys.clear(); const f = TRL.fly, k = TRL.flyKeys, sp = f.speed * (k.has('ShiftLeft') || k.has('ShiftRight') ? 4 : 1) * dt, fw = V3(-Math.sin(f.yaw) * Math.cos(f.pitch), Math.sin(f.pitch), -Math.cos(f.yaw) * Math.cos(f.pitch)), rt = V3(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
   if (k.has('KeyW')) f.pos.addScaledVector(fw, sp); if (k.has('KeyS')) f.pos.addScaledVector(fw, -sp); if (k.has('KeyD')) f.pos.addScaledVector(rt, sp); if (k.has('KeyA')) f.pos.addScaledVector(rt, -sp); if (k.has('KeyE')) f.pos.y += sp; if (k.has('KeyQ')) f.pos.y -= sp;
   f.pos.y = Math.max(f.pos.y, trlGround(f.pos.x, f.pos.z) + .3); camera.position.copy(f.pos); camera.lookAt(f.pos.x + fw.x, f.pos.y + fw.y, f.pos.z + fw.z); }
 addEventListener('pointerdown', e => { if (!TRL.fly || !S.cine || S.cine.kind !== 'trailer' || e.target !== renderer.domElement) return; const f = TRL.fly; let x = e.clientX, y = e.clientY; const mv = ev => { f.yaw -= (ev.clientX - x) * .004; f.pitch = clamp(f.pitch - (ev.clientY - y) * .004, -1.45, 1.45); x = ev.clientX; y = ev.clientY; }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
 addEventListener('wheel', e => { if (TRL.fly && e.target === renderer.domElement) TRL.fly.speed = clamp(TRL.fly.speed * (e.deltaY > 0 ? .85 : 1.18), 2, 200); }, { passive: true });
 addEventListener('keyup', e => TRL.flyKeys.delete(e.code), true);
+addEventListener('blur', () => TRL.flyKeys.clear()); document.addEventListener('visibilitychange', () => TRL.flyKeys.clear());   /* a key let go while the window wasn't listening must not keep the free camera drifting */
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && ((S.cine && S.cine.kind === 'trailer') || S.trlStarting)) document.exitPointerLock(); });   /* the mouse is never captured in trailer mode */
 addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trailer') return; const tag = (e.target && e.target.tagName) || ''; if (/INPUT|SELECT|TEXTAREA/.test(tag)) { if (e.code === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; }
   const fly = !!TRL.fly, flyKey = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code);
   if (fly && flyKey) { TRL.flyKeys.add(e.code); e.stopImmediatePropagation(); e.preventDefault(); return; }

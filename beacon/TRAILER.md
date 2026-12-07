@@ -10,7 +10,7 @@ in the middle is recorded from play (H hides the HUD) and cut in afterwards.
 
 ## Playing it
 
-- **Debug > Trailer > play** plays it from the top. **shot 1** to **5** start from that shot.
+- **Debug > Trailer > play** plays it from the top. **editor** opens it held at the start with the timeline open.
 - **`?trailer`** in the address plays it as soon as you tap Launch (`?trailer=20` from 0:20; add `&hold` to freeze the clock there).
 - While it plays:
   - **Space** plays and holds (the music and sounds stop and carry on from the same second).
@@ -20,15 +20,20 @@ in the middle is recorded from play (H hides the HUD) and cut in afterwards.
 
 ## The timeline (T)
 
-The whole trailer as tracks under a ruler: the shots, the camera keys (a diamond eases to the next key, a bar is a cut),
-MUSE-8's moves (blue dots), his sounds and beats (amber squares; hollow ones only change the shot notes) and his lines (blue
-bars, as long as each stays on screen). While it is open the picture sits above it at 16 by 9, with black either side. Every
+The whole trailer as tracks under a ruler: the shots; the cameras (gold for fixed, green for follow; a diamond moves smoothly
+from the key before, a bar cuts to it); MUSE-8's path (blue dots); sounds (amber, click to hear); actions (lilac: look about,
+hop, spin, dish, tune, bam; click to try); his lines (blue bars, as long as each stays on screen); and shot notes (hollow:
+text for the notes box only). Hover anything for what it is. Below the tracks: + fixed camera, + follow camera, + sound,
++ action, + line, + shot note, + MUSE-8 point, each added at the playhead. While it is open the picture sits above it at 16 by 9, with black either side. Every
 button shows its key.
 
 - **Watch it free:** C (or the "shot camera" button) gives you a free camera while it plays. WASD moves, drag to look, Q and E go
   down and up, Shift is quick, the mouse wheel sets the speed, F turns to face him.
 - **Scrub:** click or drag on the time ruler.
-- **Move a camera:** click its key, fly the free camera to where you want it, press "put it where the free camera is". "aim at
+- **Fixed or follow:** a fixed camera stays where it is put; a follow camera rides along with him at the same offset. Switch a
+  key between the two with its "type".
+- **Move a camera:** click its key, fly the free camera to where you want it, press "put it where the free camera is" (for a
+  follow camera, that sets its offset from him). "aim at
   MUSE-8" keeps it pointed at him; untick it to aim at a fixed spot. "cut to it" makes it a cut instead of a move. "lens" is the
   zoom (smaller is tighter). "look through it" jumps there with the shot's camera.
 - **How long a camera holds:** drag its key along the track, or type the time. A camera holds (or moves) until the next key.
@@ -160,7 +165,7 @@ Times are from the start of the trailer; bars count from the bam.
 
 ## Montage (0:40.4 to 0:50.6, five bars)
 
-Recorded in play and cut in, a cut every two beats (about a second each), ten cuts. Stills of each are in `docs/trailer-montage/`.
+Recorded in play and cut in, a cut every two beats (about a second each), ten cuts. Stills of each are in `docs/trailer-montage/`, and until the real clips are in, the trailer shows the stills there (shot 4's `montage` in trailer.json: the files in order, and how many beats a cut; an .mp4 in the list plays as a clip).
 
 | Cut | Beats | What | Still |
 |---|---|---|---|

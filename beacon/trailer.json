@@ -149,7 +149,7 @@
       "beats": [
         {"t": 32.16, "text": "He rolls off the knoll and away down the hill, light show going."},
         {"t": 36.27, "text": "Along the water's edge: a disco ball rolling by the sea at sunset."},
-        {"t": 40.37, "text": "MONTAGE (recorded in play, cut in, two beats a cut): the lake at golden hour, the ping, tuning in at a mast, a light show, peeling a band poster, a sticker onto his shell, unlocking a video house, a music video in his window, rain at the Hall, the wheel at dusk.", "card": true}
+        {"t": 40.37, "text": "MONTAGE (recorded in play, cut in on the beat; stills stand in for now): the lake at golden hour, the ping, tuning in, a light show, peeling a poster, unlocking a video house, a music video in his window, rain at the Hall, the wheel at dusk. Still to record: a sticker onto his shell."}
       ],
       "muse": [
         {"t": 32.16, "x": 186, "z": 1812.5},
@@ -164,7 +164,8 @@
         {"t": 36.27, "p": [201, 1840, 1.5], "l": "muse", "la": [0, 0.6], "fov": 44},
         {"t": 36.28, "cut": true, "p": [214, 2119, 1.5], "l": "muse", "la": [0, 0.5], "fov": 46},
         {"t": 40.37, "p": [212, 2119.5, 1.6], "l": "muse", "la": [0, 0.8], "fov": 46}
-      ]
+      ],
+      "montage": {"from": 40.37, "beats": 2, "files": ["docs/trailer-montage/01-lakeside.webp", "docs/trailer-montage/02-ping.webp", "docs/trailer-montage/03-tuning-in.webp", "docs/trailer-montage/04-light-show.webp", "docs/trailer-montage/05-poster-peel.webp", "docs/trailer-montage/07-video-unlock.webp", "docs/trailer-montage/08-music-video.webp", "docs/trailer-montage/09-rain-at-the-hall.webp", "docs/trailer-montage/10-wheel-at-dusk.webp"]}
     },
     {
       "n": 5,

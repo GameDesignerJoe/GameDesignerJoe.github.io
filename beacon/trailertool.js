@@ -12,11 +12,10 @@
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r2 = v => Math.round(v * 100) / 100;
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-// what a beat can make him do or say. Each has a word for the dropdown and its track label
-const ACTIONS = [['', '(nothing: screen text only)'], ['whistle', 'whistle (beeps)'], ['beeps', 'hurried beeps'], ['yippee', 'yippee'], ['yelp', 'yelp + light show'], ['whatevs', 'whatevs'], ['whimper', 'whimper'],
-  ['say', 'say a line'], ['owl', 'owl (the set)'], ['ping', 'ping toward a spot'], ['hop', 'hop'], ['spin', 'spin and hop'], ['lookLeft', 'look left'], ['lookRight', 'look right'], ['lookUp', 'look up'], ['lookAhead', 'look ahead'],
-  ['dishUp', 'dish up'], ['tune', 'tune (static, move about)'], ['bam', 'bam (music in)']];
-
+// what a beat can make him do. Sounds are noises; actions are things he does; 'say' is a line; a beat with neither is a shot note
+const SOUNDS = ['whistle', 'beeps', 'yippee', 'yelp', 'whatevs', 'whimper', 'owl', 'ping'], MOVES = ['lookLeft', 'lookRight', 'lookUp', 'lookAhead', 'hop', 'spin', 'dishUp', 'tune', 'bam'], SOUND_DO = new Set(SOUNDS);
+const DO_NAME = { whistle: 'whistle', beeps: 'hurried beeps', yippee: 'yippee', yelp: 'yelp (starts the light show)', whatevs: 'whatevs', whimper: 'whimper', owl: 'owl (the set)', ping: 'ping toward a spot',
+  lookLeft: 'look left', lookRight: 'look right', lookUp: 'look up', lookAhead: 'look ahead', hop: 'hop', spin: 'spin and hop', dishUp: 'dish up', tune: 'tune (static, moves about)', bam: 'bam (music in)', say: 'say a line' };
 /* trailer.json as people read it, the same layout tools/make_sounds.py writes */
 export function trailerText(T) {
   const one = v => JSON.stringify(v).replace(/,"/g, ', "').replace(/":/g, '": ').replace(/,(?=[\[{\d-])/g, ', '), out = ['{'];
@@ -51,7 +50,8 @@ export function createTrailerTool(o) {
     #trtool .shot.sel{background:rgba(255,180,84,.25)} #trtool .edge{position:absolute;top:0;bottom:0;width:7px;margin-left:-3px;cursor:col-resize;z-index:2}
     #trtool .mk{position:absolute;top:5px;width:10px;height:10px;margin-left:-5px;cursor:grab;z-index:2;box-sizing:border-box}
     #trtool .mk.cam{background:#f4e2aa;transform:rotate(45deg)} #trtool .mk.cam.cut{top:2px;height:16px;width:4px;margin-left:-2px;transform:none}
-    #trtool .mk.mu{background:#7cc6ff;border-radius:50%} #trtool .mk.bt{background:#ffb454} #trtool .mk.bt.quiet{background:transparent;border:1px solid #ffb454}
+    #trtool .mk.mu{background:#7cc6ff;border-radius:50%} #trtool .mk.bt{background:#ffb454} #trtool .mk.bt.act{background:#c9a6ff} #trtool .mk.bt.quiet{background:transparent;border:1px solid #f4e2aa} #trtool .mk.cam.fol{background:#9fe0b0}
+    #trtool,#trtool *{cursor:default} #trtool u,#trtool .mk,#trtool .shot,#trtool .ln,#trtool select{cursor:pointer} #trtool .edge{cursor:col-resize} #trtool .ttruler{cursor:ew-resize}
     #trtool .mk.sel{outline:2px solid #fff;outline-offset:1px}
     #trtool .ln{position:absolute;top:2px;bottom:2px;background:rgba(124,198,255,.18);border-left:2px solid #7cc6ff;font-size:10px;padding:3px 6px;white-space:nowrap;overflow:hidden;cursor:grab;box-sizing:border-box;z-index:2} #trtool .ln.sel{outline:2px solid #fff}
     #trtool .lbl{position:absolute;top:4px;font-size:9px;opacity:.75;white-space:nowrap;pointer-events:none;margin-left:7px}
@@ -78,48 +78,70 @@ export function createTrailerTool(o) {
   function snapT(t) { const M = T().music, beat = 60 / (M.bpm || 120); if (snap === 'off') return r2(t); const g = snap === 'bar' ? beat * 4 : beat; return r2(M.at + Math.round((t - M.at) / g) * g); }
   const shotOf = t => o.shotAt(T(), t);
   // what is drawn
+  const TIP = {
+    play: 'Play from the playhead, or hold it still (Space)', cam: 'Swap between the shot\'s own camera and a free camera you fly yourself (C). Free: WASD moves, drag with a mouse button held to look, Q/E down and up, Shift quick, F faces him',
+    slates: 'Show or hide the shot notes, the box top left: which shot, what is happening, what you should hear (S). Hide them for a clean take', snap: 'Dragged keys land on the song\'s beats or bars, or anywhere (off)',
+    commit: 'Write trailer.json straight to the repo on GitHub with your token. The site has it a minute or two later', connect: 'Connect GitHub (your token), so Commit can write trailer.json to the repo',
+    save: 'Write trailer.json in the beacon folder (the sound tool\'s server)', download: 'Download trailer.json, to put in the beacon folder in place of the old one', undo: 'Throw away your edits and go back to trailer.json as it is on the site', close: 'Close the timeline (T). The trailer carries on',
+    scrub: 'Click or drag to move the playhead', shots: 'The five shots. Click one to rename it or change its length; drag the edge between two to change where one ends and the next starts',
+    cameras: 'Camera keys. A diamond moves smoothly from the key before; a bar cuts straight to it. Click one to change it, drag it to change when it happens', muse: 'Where MUSE-8 is at each moment. He rolls smoothly from dot to dot. Click one to change it, drag to retime',
+    sounds: 'His noises and the set\'s (whistle, beeps, yippee, the owl...). Click one to hear it', actions: 'Things he does: look about, hop, spin, the dish, tuning, the bam. Click one to try it',
+    lines: 'What he says, in the text box. Each bar is as long as the line stays on screen', notes: 'Text for the shot notes only: what is happening at this moment. No sound, no action',
+    addcam: 'Add a camera that stays where it is put, at the playhead. With the free camera on it goes where the free camera is', addfollow: 'Add a camera that rides along with him, at the playhead. With the free camera on, it keeps the free camera\'s offset from him',
+    addsound: 'Add one of his noises at the playhead', addaction: 'Add something for him to do at the playhead', addline: 'Add a line for him to say at the playhead', addnote: 'Add a shot note at the playhead', addmuse: 'Add a point on his path at the playhead, where he is now',
+    view: 'Move this camera to where the free camera is (turn on the free camera with C and fly there first)', lookfrom: 'Turn off the free camera and see the shot through this key', del: 'Delete this key', desel: 'Done with this key',
+    here: 'Move this point to where he is right now', hear: 'Play or do this now', go: 'Jump to the start of this shot' };
+  const tip = k => TIP[k] ? ` title="${esc(TIP[k])}"` : '';
+  const btn = (a, label, cls = '') => `<u data-a="${a}" class="${cls}"${tip(a)}>${label}</u>`;
+  const kindOf = b => b.do === 'say' ? 'lines' : !b.do ? 'notes' : SOUND_DO.has(b.do) ? 'sounds' : 'actions';
   function render() { if (!isOpen()) return; const tt = T(); if (!tt) { el.innerHTML = '<div class="hint">Start the trailer (Debug > Trailer) to use the timeline.</div>'; return; }
     const c = cine(), fly = !!o.fly(), L = tt.length, gh = o.github && o.github.ready();
-    let h = `<div class="tthead"><b>Trailer timeline</b><u data-a="play" class="${c.hold ? '' : 'on'}">${c.hold ? '▶ play' : '❚❚ hold'} (space)</u><span class="tttime"></span>
-      <u data-a="cam" class="${fly ? 'on' : ''}">${fly ? 'free camera' : 'shot camera'} (C)</u><u data-a="slates" class="${o.slates() ? 'on' : ''}" title="the notes box, top left: which shot, what is happening, what you should hear">shot notes (S)</u>
-      <label>snap <select data-a="snap">${['off', 'beat', 'bar'].map(s => `<option ${s === snap ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      ${gh ? '<u data-a="commit" class="' + (o.edited() ? 'on' : '') + '">commit</u>' : '<u data-a="connect">connect GitHub</u>' + (local ? '<u data-a="save">save</u>' : '<u data-a="download">download</u>')}<u data-a="undo" class="${o.edited() ? '' : 'off'}">undo edits</u><u data-a="close">close (T)</u><span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
+    let h = `<div class="tthead"><b>Trailer timeline</b>${btn('play', (c.hold ? '▶ play' : '❚❚ hold') + ' (space)', c.hold ? '' : 'on')}<span class="tttime"></span>
+      ${btn('cam', (fly ? 'free camera' : 'shot camera') + ' (C)', fly ? 'on' : '')}${btn('slates', 'shot notes (S)', o.slates() ? 'on' : '')}
+      <label${tip('snap')}>snap <select data-a="snap">${['off', 'beat', 'bar'].map(s => `<option ${s === snap ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      ${gh ? btn('commit', 'commit', o.edited() ? 'on' : '') : btn('connect', 'connect GitHub') + (local ? btn('save', 'save') : btn('download', 'download'))}${btn('undo', 'undo edits', o.edited() ? '' : 'off')}${btn('close', 'close (T)')}<span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
     // ruler: seconds, and the bam
     let ticks = ''; for (let s = 0; s <= L; s += 5) ticks += `<div class="tick" style="left:${pc(s)}">${s}</div>`; ticks += `<div class="tick bam" style="left:${pc(tt.music.at)}">bam</div>`;
-    h += `<div class="ttrow"><div class="ttlab">time</div><div class="tttrack ttruler" data-a="scrub">${ticks}<div class="head"></div></div></div>`;
+    const lab = (k, text) => `<div class="ttlab"${tip(k)}>${text}</div>`;
+    h += `<div class="ttrow">${lab('scrub', 'time')}<div class="tttrack ttruler" data-a="scrub"${tip('scrub')}>${ticks}<div class="head"></div></div></div>`;
     // shots, with their edges
-    let shots = ''; tt.shots.forEach((sh, i) => { shots += `<div class="shot ${sel && sel.kind === 'shot' && sel.item === sh ? 'sel' : ''}" data-a="shot" data-i="${i}" style="left:${pc(sh.from)};width:${pc(sh.to - sh.from)}">${sh.n}. ${esc(sh.name)}</div>`; if (i) shots += `<div class="edge" data-a="edge" data-i="${i}" style="left:${pc(sh.from)}"></div>`; });
-    h += `<div class="ttrow"><div class="ttlab">shots</div><div class="tttrack">${shots}<div class="head"></div></div></div>`;
+    let shots = ''; tt.shots.forEach((sh, i) => { shots += `<div class="shot ${sel && sel.kind === 'shot' && sel.item === sh ? 'sel' : ''}" data-a="shot" data-i="${i}" style="left:${pc(sh.from)};width:${pc(sh.to - sh.from)}" title="${esc(sh.n + '. ' + sh.name + ' (' + fmt(sh.from) + ' to ' + fmt(sh.to) + ')')}">${sh.n}. ${esc(sh.name)}</div>`; if (i) shots += `<div class="edge" data-a="edge" data-i="${i}" style="left:${pc(sh.from)}" title="Drag to change where shot ${i} ends and shot ${i + 1} starts"></div>`; });
+    h += `<div class="ttrow">${lab('shots', 'shots')}<div class="tttrack">${shots}<div class="head"></div></div></div>`;
     const pxs = Math.max(300, (el.clientWidth || innerWidth) - 124) / L;   // pixels a second, so labels only show where there is room for them
-    const row = (lab, kind, key, cls, label, only = () => true) => { let m = '', lastX = -1e9; tt.shots.forEach((sh, si) => (sh[key] || []).forEach((k, ki) => { if (!only(k)) return; const s = sel && sel.item === k, lb = label(k) || '';
-      m += `<div class="mk ${cls(k)} ${s ? 'sel' : ''}" data-a="mk" data-k="${kind}" data-s="${si}" data-i="${ki}" style="left:${pc(k.t)}" title="${esc(fmt(k.t) + '  ' + (lb || k.text || ''))}"></div>`;
+    const row = (tk, text, kind, key, cls, label, only = () => true, desc = () => '') => { let m = '', lastX = -1e9; tt.shots.forEach((sh, si) => (sh[key] || []).forEach((k, ki) => { if (!only(k)) return; const s = sel && sel.item === k, lb = label(k) || '';
+      m += `<div class="mk ${cls(k)} ${s ? 'sel' : ''}" data-a="mk" data-k="${kind}" data-s="${si}" data-i="${ki}" style="left:${pc(k.t)}" title="${esc(fmt(k.t) + '  ' + (desc(k) || lb || k.text || ''))}"></div>`;
       if (lb && k.t * pxs - lastX > lb.length * 6 + 14) { m += `<div class="lbl" style="left:${pc(k.t)}">${esc(lb)}</div>`; lastX = k.t * pxs; } }));
-      return `<div class="ttrow"><div class="ttlab">${lab}</div><div class="tttrack">${m}<div class="head"></div></div></div>`; };
-    h += row('cameras', 'cam', 'cam', k => 'cam' + (k.cut ? ' cut' : ''), () => '');
-    h += row('MUSE-8 moves', 'muse', 'muse', () => 'mu', () => '');
-    h += row('sounds', 'beat', 'beats', b => 'bt' + (b.do ? '' : ' quiet'), b => b.do || '', b => b.do !== 'say');
+      return `<div class="ttrow">${lab(tk, text)}<div class="tttrack">${m}<div class="head"></div></div></div>`; };
+    h += row('cameras', 'cameras', 'cam', 'cam', k => 'cam' + (k.cut ? ' cut' : '') + (k.rel ? ' fol' : ''), () => '', () => true, k => (k.rel ? 'follow camera' : 'fixed camera') + (k.cut ? ', cut' : ', moves from the last key'));
+    h += row('muse', 'MUSE-8 path', 'muse', 'muse', () => 'mu', () => '', () => true, k => `x ${k.x}, z ${k.z}` + (k.keep ? ', no turn' : ''));
+    h += row('sounds', 'sounds', 'beat', 'beats', () => 'bt', b => b.do, b => kindOf(b) === 'sounds', b => (DO_NAME[b.do] || b.do) + ': click to hear');
+    h += row('actions', 'actions', 'beat', 'beats', () => 'bt act', b => DO_NAME[b.do] || b.do, b => kindOf(b) === 'actions', b => (DO_NAME[b.do] || b.do) + ': click to try');
     { let m = ''; tt.shots.forEach((sh, si) => (sh.beats || []).forEach((b, ki) => { if (b.do !== 'say') return; const s = sel && sel.item === b;   /* his lines, as bars as long as they stay on screen */
         m += `<div class="ln ${s ? 'sel' : ''}" data-a="mk" data-k="beat" data-s="${si}" data-i="${ki}" style="left:${pc(b.t)};width:${pc(b.secs || 2.6)}" title="${esc(fmt(b.t) + '  ' + (b.line || ''))}">${esc(b.line || '')}</div>`; }));
-      h += `<div class="ttrow"><div class="ttlab">his lines</div><div class="tttrack">${m}<div class="head"></div></div></div>`; }
+      h += `<div class="ttrow">${lab('lines', 'his lines')}<div class="tttrack">${m}<div class="head"></div></div></div>`; }
+    h += row('notes', 'shot notes', 'beat', 'beats', () => 'bt quiet', () => '', b => kindOf(b) === 'notes', b => b.text || '');
     h += `<div class="ttins">${inspector()}</div>`;
     el.innerHTML = h; fit(); lastT = -1; tick(c.t); }
   function inspector() { const tt = T(), c = cine(), fly = !!o.fly();
-    const num = (f, v, w = 7, st = .05) => `<input type="number" data-f="${f}" value="${v ?? ''}" step="${st}" style="width:${w}ch">`, txt = (f, v, w) => `<input type="text" data-f="${f}" value="${esc(v ?? '')}" style="width:${w}ch">`;
-    const chk = (f, v, l) => `<label><input type="checkbox" data-f="${f}" ${v ? 'checked' : ''}>${l}</label>`;
-    if (!sel) return `<span class="hint">Click a key to change it, drag it to retime it; drag a shot's edge to change how long it runs. Click a sound to hear it. Space plays and holds, ←/→ step, C free camera (WASD moves, hold the right or left button and drag to look, Q/E down/up, Shift quick, F faces him), S the shot notes, T closes this.</span>
-      <u data-a="addcam">+ camera key here</u><u data-a="addbeat">+ sound or beat here</u><u data-a="addmuse">+ MUSE-8 key here</u>`;
-    const k = sel.item;
+    const num = (f, v, w = 7, st = .05, t = '') => `<input type="number" data-f="${f}" value="${v ?? ''}" step="${st}" style="width:${w}ch"${t ? ` title="${esc(t)}"` : ''}>`, txt = (f, v, w, t = '') => `<input type="text" data-f="${f}" value="${esc(v ?? '')}" style="width:${w}ch"${t ? ` title="${esc(t)}"` : ''}>`;
+    const chk = (f, v, l, t = '') => `<label${t ? ` title="${esc(t)}"` : ''}><input type="checkbox" data-f="${f}" ${v ? 'checked' : ''}>${l}</label>`;
+    if (!sel) return `<span class="hint">Click anything to change it; drag it along to retime it. Hover for what each thing is.</span>
+      ${btn('addcam', '+ fixed camera')}${btn('addfollow', '+ follow camera')}${btn('addsound', '+ sound')}${btn('addaction', '+ action')}${btn('addline', '+ line')}${btn('addnote', '+ shot note')}${btn('addmuse', '+ MUSE-8 point')}`;
+    const k = sel.item, at = num('t', k.t, 7, .05, 'When it happens, in seconds from the start');
     if (sel.kind === 'cam') { const muse = k.rel || k.l === 'muse' || !k.l;
-      return `<b>camera key · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label>${chk('cut', k.cut, 'cut to it')}<label>lens ${num('fov', k.fov ?? 62, 5, 1)}°</label>${chk('aim', muse, 'aim at MUSE-8')}
-        ${k.rel ? '<span class="hint">rides along with him</span>' : ''}<u data-a="view" class="${fly ? '' : 'off'}" title="turn on the free camera (C), fly to where you want it, then press this">put it where the free camera is</u>
-        <u data-a="lookfrom">look through it</u><u data-a="del">delete</u><u data-a="desel">done</u>`; }
-    if (sel.kind === 'muse') return `<b>MUSE-8 key · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label><label>x ${num('x', k.x, 8, .5)}</label><label>z ${num('z', k.z, 8, .5)}</label>${chk('keep', k.keep, 'keep facing (no turn)')}<label>face ${num('face', k.face, 5, 5)}°</label>
-        <u data-a="here">move it to where he is now</u><u data-a="del">delete</u><u data-a="desel">done</u>`;
-    if (sel.kind === 'beat') return `<b>${k.do === 'say' ? 'line' : 'sound / beat'} · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label><label>does <select data-f="do">${ACTIONS.map(([v, l]) => `<option value="${v}" ${(k.do || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        ${k.do === 'say' ? `<label>line ${txt('line', k.line, 40)}</label><label>for ${num('secs', k.secs ?? 2.6, 5, .1)}s</label>` : ''}${k.do === 'ping' ? `<label>toward x ${num('ax', (k.at || [0, 0])[0], 7, 1)} z ${num('az', (k.at || [0, 0])[1], 7, 1)}</label>` : ''}
-        <label>screen text ${txt('text', k.text, 54)}</label><u data-a="hear">▶ try it</u><u data-a="del">delete</u><u data-a="desel">done</u>`;
-    if (sel.kind === 'shot') return `<b>shot ${k.n}</b><label>name ${txt('name', k.name, 26)}</label><label>from ${fmt(k.from)} for ${num('len', r2(k.to - k.from), 6)}s</label><label>hour ${num('hour', k.hour ?? tt.hour, 6, .05)}</label>
-        <label>what's in it ${txt('what', k.what, 44)}</label><u data-a="go">go to it</u><u data-a="desel">done</u>`;
+      return `<b>${k.rel ? 'follow' : 'fixed'} camera · shot ${sel.sh.n}</b><label>at ${at}</label>
+        <label title="Fixed: stays where it is put. Follow: rides along with him at the same offset">type <select data-f="type"><option value="fixed" ${k.rel ? '' : 'selected'}>fixed</option><option value="follow" ${k.rel ? 'selected' : ''}>follows him</option></select></label>
+        ${chk('cut', k.cut, 'cut to it', 'Cut straight to this camera instead of moving smoothly from the one before')}<label title="How wide the lens is: smaller is tighter (zoomed in)">lens ${num('fov', k.fov ?? 62, 5, 1)}°</label>${k.rel ? '' : chk('aim', muse, 'aim at MUSE-8', 'Keep the camera pointed at him; untick to aim at a fixed spot')}
+        ${btn('view', 'put it where the free camera is', fly ? '' : 'off')}${btn('lookfrom', 'look through it')}${btn('del', 'delete')}${btn('desel', 'done')}`; }
+    if (sel.kind === 'muse') return `<b>MUSE-8 point · shot ${sel.sh.n}</b><label>at ${at}</label><label title="East to west, in map metres">x ${num('x', k.x, 8, .5)}</label><label title="North to south, in map metres">z ${num('z', k.z, 8, .5)}</label>${chk('keep', k.keep, 'no turn', 'Getting to this point he keeps facing the way he was, like a step back')}<label title="Face a fixed way here, in degrees (0 north, 90 east). Leave empty to face the way he rolls">face ${num('face', k.face, 5, 5)}°</label>
+        ${btn('here', 'move it to where he is now')}${btn('del', 'delete')}${btn('desel', 'done')}`;
+    if (sel.kind === 'beat') { const kd = kindOf(k), opts = kd === 'sounds' ? SOUNDS : kd === 'actions' ? MOVES : [];
+      const head = kd === 'lines' ? 'line' : kd === 'notes' ? 'shot note' : kd === 'sounds' ? 'sound' : 'action';
+      return `<b>${head} · shot ${sel.sh.n}</b><label>at ${at}</label>${opts.length ? `<label title="Which ${head}">${head} <select data-f="do">${opts.map(v => `<option value="${v}" ${k.do === v ? 'selected' : ''}>${DO_NAME[v]}</option>`).join('')}</select></label>` : ''}
+        ${kd === 'lines' ? `<label>says ${txt('line', k.line, 44, 'What he says, in the text box')}</label><label title="How long the line stays on screen">for ${num('secs', k.secs ?? 2.6, 5, .1)}s</label>` : ''}${k.do === 'ping' ? `<label title="Where the ping points, in map metres">toward x ${num('ax', (k.at || [0, 0])[0], 7, 1)} z ${num('az', (k.at || [0, 0])[1], 7, 1)}</label>` : ''}
+        <label>shot note ${txt('text', k.text, kd === 'lines' ? 30 : 54, 'What the shot notes box says from here on')}</label>${kd === 'notes' ? '' : btn('hear', kd === 'actions' ? '▶ try it' : '▶ hear it')}${btn('del', 'delete')}${btn('desel', 'done')}`; }
+    if (sel.kind === 'shot') return `<b>shot ${k.n}</b><label>name ${txt('name', k.name, 26)}</label><label title="How long the shot runs; the next shot starts when it ends">from ${fmt(k.from)} for ${num('len', r2(k.to - k.from), 6)}s</label><label title="Time of day in this shot (16.5 is golden hour)">hour ${num('hour', k.hour ?? tt.hour, 6, .05)}</label>
+        <label>what's in it ${txt('what', k.what, 44)}</label>${btn('go', 'go to it')}${btn('desel', 'done')}`;
     return ''; }
   function tick(t) { if (!isOpen() || !T()) return; if (Math.abs(t - lastT) < .02) return; lastT = t; const p = pc(t); el.querySelectorAll('.head').forEach(h => h.style.left = p);
     const sp = el.querySelector('.tttime'); if (sp) { const M = T().music, c = cine(); sp.textContent = `${fmt(t)} / ${fmt(T().length)}` + (t >= M.at ? `  bar ${Math.floor((t - M.at) / M.bar) + 1}` : ''); } }
@@ -156,24 +178,34 @@ export function createTrailerTool(o) {
         .catch(err => { note = 'not committed: ' + err.message; render(); }); }
     else if (act === 'go' && k) o.seek(k.from);
     else if (act === 'lookfrom' && k) { if (o.fly()) o.flyOn(false); o.seek(k.t + .01); if (c.hold) o.hold(true); }
-    else if (act === 'view' && k && o.fly()) { putCam(k); changed('camera key moved to the free camera'); }
+    else if (act === 'view' && k && o.fly()) { if (k.rel) toFollow(k, o.camera.position); else putCam(k); changed('camera moved to where the free camera is'); }
     else if (act === 'here' && k) { k.x = r2(o.drone.position.x); k.z = r2(o.drone.position.z); changed(); }
     else if (act === 'hear' && k) o.sfx(k);
     else if (act === 'del' && k) { const key = { cam: 'cam', muse: 'muse', beat: 'beats' }[sel.kind]; const L = sel.sh[key]; L.splice(L.indexOf(k), 1); sel = null; changed('deleted'); }
     else if (act === 'addcam') { const sh = shotOf(c.t), k2 = { t: r2(c.t) }; putCam(k2, true); sh.cam.push(k2); sortShot(sh); sel = { kind: 'cam', sh, item: k2 }; changed('camera key added' + (o.fly() ? ' where the free camera is' : '')); }
-    else if (act === 'addbeat') { const sh = shotOf(c.t), b = { t: r2(c.t), text: '', do: 'beeps' }; sh.beats.push(b); sortShot(sh); sel = { kind: 'beat', sh, item: b }; changed('beat added'); }
+    else if (act === 'addfollow') { const sh = shotOf(c.t), k2 = { t: r2(c.t), fov: 56 }; toFollow(k2, o.fly() ? o.camera.position : null); sh.cam.push(k2); sortShot(sh); sel = { kind: 'cam', sh, item: k2 }; changed('follow camera added'); }
+    else if (['addsound', 'addaction', 'addline', 'addnote'].includes(act)) { const sh = shotOf(c.t), b = { t: r2(c.t), text: '' };
+      if (act === 'addsound') b.do = 'beeps'; else if (act === 'addaction') b.do = 'hop'; else if (act === 'addline') { b.do = 'say'; b.line = '...'; b.secs = 2.6; } else b.text = 'What happens here.';
+      sh.beats.push(b); sortShot(sh); sel = { kind: 'beat', sh, item: b }; changed(act.slice(3) + ' added'); }
     else if (act === 'addmuse') { const sh = shotOf(c.t), m = { t: r2(c.t), x: r2(o.drone.position.x), z: r2(o.drone.position.z) }; sh.muse.push(m); sortShot(sh); sel = { kind: 'muse', sh, item: m }; changed('MUSE-8 key added'); } }
   // a camera key put where the camera is now (the free one, or the shot's own), looking the way it looks
   function putCam(k, fresh) { const cam = o.camera, p = cam.position, g = o.ground(p.x, p.z), d = new (o.V3().constructor)(); cam.getWorldDirection(d);
     k.p = [r2(p.x), r2(p.z), r2(p.y - g)]; const aimMuse = !fresh && (k.l === 'muse' || k.rel || !k.l); delete k.rel;
     if (aimMuse) { k.l = 'muse'; k.la = k.la || [0, .3]; } else { const q = p.clone().addScaledVector(d, 20); k.l = [r2(q.x), r2(q.z), r2(q.y - o.ground(q.x, q.z))]; delete k.la; }
     k.fov = Math.round(cam.fov); }
+  /* a follow camera's offset from him: back, up and to his right, from a point in the world (or a sensible one) */
+  function toFollow(k, pos) { const m = o.drone.position, yaw = (cine() && cine().yaw) || 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    if (pos) { const dx = pos.x - m.x, dz = pos.z - m.z; k.rel = [r2(-(dx * fx + dz * fz)), r2(pos.y - m.y), r2(dx * rx + dz * rz)]; } else k.rel = k.rel || [4, 1.2, .8];
+    k.la = [8, .4]; delete k.p; delete k.l; }
+  function toFixed(k) { const m = o.drone.position, yaw = (cine() && cine().yaw) || 0, [bk, up, sd] = k.rel || [4, 1.2, 0], x = m.x + Math.sin(yaw) * bk + Math.cos(yaw) * sd, z = m.z + Math.cos(yaw) * bk - Math.sin(yaw) * sd;
+    k.p = [r2(x), r2(z), r2(m.y + up - o.ground(x, z))]; k.l = 'muse'; k.la = [0, .3]; delete k.rel; }
   // a value typed into the inspector
   function input(e) { const f = e.target.dataset.f; if (!f || !sel) return; const k = sel.item, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, n = parseFloat(v);
     if (sel.kind === 'shot') { const tt = T(), i = tt.shots.indexOf(k);
       if (f === 'len' && n > .3) { const next = tt.shots[i + 1], to = r2(k.from + n); k.to = next ? Math.min(to, next.to - .3) : to; if (next) next.from = k.to; else tt.length = k.to; }
       else if (f === 'hour') k.hour = n; else k[f] = v; return changed(); }
     if (f === 't') { if (!isNaN(n)) { k.t = Math.max(sel.sh.from, Math.min(sel.sh.to, r2(n))); sortShot(sel.sh); } }
+    else if (f === 'type') { if (v === 'follow' && !k.rel) toFollow(k, null); else if (v === 'fixed' && k.rel) toFixed(k); }
     else if (f === 'cut' || f === 'keep') { if (v) k[f] = true; else delete k[f]; }
     else if (f === 'aim') { if (v) { if (k.p) { k.l = 'muse'; k.la = k.la || [0, .3]; } } else if (k.p) { const q = o.drone.position; k.l = [r2(q.x), r2(q.z), 1]; delete k.la; } }
     else if (f === 'fov' || f === 'x' || f === 'z' || f === 'secs') { if (!isNaN(n)) k[f] = n; }
