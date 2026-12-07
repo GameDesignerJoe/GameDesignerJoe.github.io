@@ -15,13 +15,15 @@ in the middle is recorded from play (H hides the HUD) and cut in afterwards.
 - While it plays:
   - **Space** plays and holds (the music and sounds stop and carry on from the same second).
   - **←/→** step a tenth of a second (Shift: a whole second). **1 to 5** jump to a shot.
-  - **S** shows or hides the slates (top left: the shot, the beat happening now, what's in it, what you should hear). Press it for a clean take.
+  - **S** shows or hides the shot notes (the box top left: the shot, the beat happening now, what's in it, what you should hear). Press it for a clean take.
   - **T** opens the timeline. **C** swaps the shot's camera for a free one. **Esc** closes the timeline, or ends the trailer.
 
 ## The timeline (T)
 
 The whole trailer as tracks under a ruler: the shots, the camera keys (a diamond eases to the next key, a bar is a cut),
-MUSE-8's moves (blue dots) and his sounds and beats (amber squares; hollow ones only change the screen text).
+MUSE-8's moves (blue dots), his sounds and beats (amber squares; hollow ones only change the shot notes) and his lines (blue
+bars, as long as each stays on screen). While it is open the picture sits above it at 16 by 9, with black either side. Every
+button shows its key.
 
 - **Watch it free:** C (or the "shot camera" button) gives you a free camera while it plays. WASD moves, drag to look, Q and E go
   down and up, Shift is quick, the mouse wheel sets the speed, F turns to face him.
@@ -31,11 +33,11 @@ MUSE-8's moves (blue dots) and his sounds and beats (amber squares; hollow ones 
   zoom (smaller is tighter). "look through it" jumps there with the shot's camera.
 - **How long a camera holds:** drag its key along the track, or type the time. A camera holds (or moves) until the next key.
 - **How long a shot runs:** drag the edge between two shots, or click the shot and type its length.
-- **His sounds and lines:** click a beat to change what it does (whistle, beeps, yippee, yelp, whatevs, whimper, say a line,
+- **His sounds and lines:** click a sound to hear it (and to change it). Click a beat to change what it does (whistle, beeps, yippee, yelp, whatevs, whimper, say a line,
   ping, hop, spin, look left/right/up/ahead, dish up, tune, the owl), its line, and the screen text. "▶ try it" plays it now.
   Drag it to retime it. "+ sound or beat here" adds one at the playhead.
 - **Snap** keeps dragged keys on the song's beats or bars (or off).
-- **Saving:** every change is kept in this browser straight away (the slate says "edited"). **Commit** writes `trailer.json`
+- **Saving:** every change is kept in this browser straight away (the shot notes say "edited"). **Commit** writes `trailer.json`
   straight to the repo on GitHub; the live site has it a minute or two later. It needs your token once, in **Debug > GitHub**
   (see below). Without a token the button is **Save** when the game is opened from the sound tool
   (`python tools\make_sounds.py`, then http://localhost:8790/), or **Download** anywhere else. "undo edits" goes back to the file.

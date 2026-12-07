@@ -53,6 +53,7 @@ export function createTrailerTool(o) {
     #trtool .mk.cam{background:#f4e2aa;transform:rotate(45deg)} #trtool .mk.cam.cut{top:2px;height:16px;width:4px;margin-left:-2px;transform:none}
     #trtool .mk.mu{background:#7cc6ff;border-radius:50%} #trtool .mk.bt{background:#ffb454} #trtool .mk.bt.quiet{background:transparent;border:1px solid #ffb454}
     #trtool .mk.sel{outline:2px solid #fff;outline-offset:1px}
+    #trtool .ln{position:absolute;top:2px;bottom:2px;background:rgba(124,198,255,.18);border-left:2px solid #7cc6ff;font-size:10px;padding:3px 6px;white-space:nowrap;overflow:hidden;cursor:grab;box-sizing:border-box;z-index:2} #trtool .ln.sel{outline:2px solid #fff}
     #trtool .lbl{position:absolute;top:4px;font-size:9px;opacity:.75;white-space:nowrap;pointer-events:none;margin-left:7px}
     #trtool .ttins{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;min-height:26px}
     #trtool .ttins b{color:#f4e2aa;font-weight:normal;letter-spacing:.16em;text-transform:uppercase;font-size:10px}
@@ -65,7 +66,11 @@ export function createTrailerTool(o) {
   function build() { if (el) return; css(); el = document.createElement('div'); el.id = 'trtool'; document.body.appendChild(el);
     el.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); }
   const isOpen = () => !!el && el.style.display === 'block';
-  function toggle(v) { build(); const on = v ?? !isOpen(); el.style.display = on ? 'block' : 'none'; document.body.classList.toggle('trtool', on); render(); }
+  function toggle(v) { build(); const on = v ?? !isOpen(); el.style.display = on ? 'block' : 'none'; document.body.classList.toggle('trtool', on); render(); if (!on) o.resize && o.resize(); }
+  /* the picture above the panel, as big as fits at 16 by 9, black either side */
+  function fit() { if (!isOpen()) return; const ph = el.offsetHeight, ah = Math.max(120, innerHeight - ph), w = Math.min(innerWidth, ah * 16 / 9), h = w * 9 / 16, R = document.documentElement.style;
+    R.setProperty('--trv-w', w + 'px'); R.setProperty('--trv-h', h + 'px'); R.setProperty('--trv-l', (innerWidth - w) / 2 + 'px'); R.setProperty('--trv-t', (ah - h) / 2 + 'px'); R.setProperty('--trtool-h', ph + 'px'); if (o.resize) o.resize(); }
+  addEventListener('resize', () => fit());
   // time on the tracks
   const trackBox = () => el.querySelector('.ttruler').getBoundingClientRect();
   const x2t = x => { const b = trackBox(); return Math.max(0, Math.min(T().length, (x - b.left) / b.width * T().length)); };
@@ -75,10 +80,10 @@ export function createTrailerTool(o) {
   // what is drawn
   function render() { if (!isOpen()) return; const tt = T(); if (!tt) { el.innerHTML = '<div class="hint">Start the trailer (Debug > Trailer) to use the timeline.</div>'; return; }
     const c = cine(), fly = !!o.fly(), L = tt.length, gh = o.github && o.github.ready();
-    let h = `<div class="tthead"><b>Trailer timeline</b><u data-a="play" class="${c.hold ? '' : 'on'}">${c.hold ? '▶ play' : '❚❚ hold'}</u><span class="tttime"></span>
-      <u data-a="cam" class="${fly ? 'on' : ''}">${fly ? 'free camera' : 'shot camera'}</u><u data-a="slates" class="${o.slates() ? 'on' : ''}">slates</u>
+    let h = `<div class="tthead"><b>Trailer timeline</b><u data-a="play" class="${c.hold ? '' : 'on'}">${c.hold ? '▶ play' : '❚❚ hold'} (space)</u><span class="tttime"></span>
+      <u data-a="cam" class="${fly ? 'on' : ''}">${fly ? 'free camera' : 'shot camera'} (C)</u><u data-a="slates" class="${o.slates() ? 'on' : ''}" title="the notes box, top left: which shot, what is happening, what you should hear">shot notes (S)</u>
       <label>snap <select data-a="snap">${['off', 'beat', 'bar'].map(s => `<option ${s === snap ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      ${gh ? '<u data-a="commit" class="' + (o.edited() ? 'on' : '') + '">commit</u>' : '<u data-a="connect">connect GitHub</u>' + (local ? '<u data-a="save">save</u>' : '<u data-a="download">download</u>')}<u data-a="undo" class="${o.edited() ? '' : 'off'}">undo edits</u><u data-a="close">close</u><span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
+      ${gh ? '<u data-a="commit" class="' + (o.edited() ? 'on' : '') + '">commit</u>' : '<u data-a="connect">connect GitHub</u>' + (local ? '<u data-a="save">save</u>' : '<u data-a="download">download</u>')}<u data-a="undo" class="${o.edited() ? '' : 'off'}">undo edits</u><u data-a="close">close (T)</u><span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
     // ruler: seconds, and the bam
     let ticks = ''; for (let s = 0; s <= L; s += 5) ticks += `<div class="tick" style="left:${pc(s)}">${s}</div>`; ticks += `<div class="tick bam" style="left:${pc(tt.music.at)}">bam</div>`;
     h += `<div class="ttrow"><div class="ttlab">time</div><div class="tttrack ttruler" data-a="scrub">${ticks}<div class="head"></div></div></div>`;
@@ -86,19 +91,22 @@ export function createTrailerTool(o) {
     let shots = ''; tt.shots.forEach((sh, i) => { shots += `<div class="shot ${sel && sel.kind === 'shot' && sel.item === sh ? 'sel' : ''}" data-a="shot" data-i="${i}" style="left:${pc(sh.from)};width:${pc(sh.to - sh.from)}">${sh.n}. ${esc(sh.name)}</div>`; if (i) shots += `<div class="edge" data-a="edge" data-i="${i}" style="left:${pc(sh.from)}"></div>`; });
     h += `<div class="ttrow"><div class="ttlab">shots</div><div class="tttrack">${shots}<div class="head"></div></div></div>`;
     const pxs = Math.max(300, (el.clientWidth || innerWidth) - 124) / L;   // pixels a second, so labels only show where there is room for them
-    const row = (lab, kind, key, cls, label) => { let m = '', lastX = -1e9; tt.shots.forEach((sh, si) => (sh[key] || []).forEach((k, ki) => { const s = sel && sel.item === k, lb = label(k) || '';
+    const row = (lab, kind, key, cls, label, only = () => true) => { let m = '', lastX = -1e9; tt.shots.forEach((sh, si) => (sh[key] || []).forEach((k, ki) => { if (!only(k)) return; const s = sel && sel.item === k, lb = label(k) || '';
       m += `<div class="mk ${cls(k)} ${s ? 'sel' : ''}" data-a="mk" data-k="${kind}" data-s="${si}" data-i="${ki}" style="left:${pc(k.t)}" title="${esc(fmt(k.t) + '  ' + (lb || k.text || ''))}"></div>`;
       if (lb && k.t * pxs - lastX > lb.length * 6 + 14) { m += `<div class="lbl" style="left:${pc(k.t)}">${esc(lb)}</div>`; lastX = k.t * pxs; } }));
       return `<div class="ttrow"><div class="ttlab">${lab}</div><div class="tttrack">${m}<div class="head"></div></div></div>`; };
     h += row('cameras', 'cam', 'cam', k => 'cam' + (k.cut ? ' cut' : ''), () => '');
     h += row('MUSE-8 moves', 'muse', 'muse', () => 'mu', () => '');
-    h += row('sounds', 'beat', 'beats', b => 'bt' + (b.do ? '' : ' quiet'), b => b.do === 'say' ? '"' + (b.line || '').slice(0, 18) + '"' : b.do || '');
+    h += row('sounds', 'beat', 'beats', b => 'bt' + (b.do ? '' : ' quiet'), b => b.do || '', b => b.do !== 'say');
+    { let m = ''; tt.shots.forEach((sh, si) => (sh.beats || []).forEach((b, ki) => { if (b.do !== 'say') return; const s = sel && sel.item === b;   /* his lines, as bars as long as they stay on screen */
+        m += `<div class="ln ${s ? 'sel' : ''}" data-a="mk" data-k="beat" data-s="${si}" data-i="${ki}" style="left:${pc(b.t)};width:${pc(b.secs || 2.6)}" title="${esc(fmt(b.t) + '  ' + (b.line || ''))}">${esc(b.line || '')}</div>`; }));
+      h += `<div class="ttrow"><div class="ttlab">his lines</div><div class="tttrack">${m}<div class="head"></div></div></div>`; }
     h += `<div class="ttins">${inspector()}</div>`;
-    el.innerHTML = h; document.documentElement.style.setProperty('--trtool-h', el.offsetHeight + 'px'); lastT = -1; tick(c.t); }
+    el.innerHTML = h; fit(); lastT = -1; tick(c.t); }
   function inspector() { const tt = T(), c = cine(), fly = !!o.fly();
     const num = (f, v, w = 7, st = .05) => `<input type="number" data-f="${f}" value="${v ?? ''}" step="${st}" style="width:${w}ch">`, txt = (f, v, w) => `<input type="text" data-f="${f}" value="${esc(v ?? '')}" style="width:${w}ch">`;
     const chk = (f, v, l) => `<label><input type="checkbox" data-f="${f}" ${v ? 'checked' : ''}>${l}</label>`;
-    if (!sel) return `<span class="hint">Click a key to change it, drag it to retime it; drag a shot's edge to change how long it runs. Space plays and holds, ←/→ step, C free camera (WASD, drag to look, Q/E down/up, Shift quick, F faces him).</span>
+    if (!sel) return `<span class="hint">Click a key to change it, drag it to retime it; drag a shot's edge to change how long it runs. Click a sound to hear it. Space plays and holds, ←/→ step, C free camera (WASD moves, hold the right or left button and drag to look, Q/E down/up, Shift quick, F faces him), S the shot notes, T closes this.</span>
       <u data-a="addcam">+ camera key here</u><u data-a="addbeat">+ sound or beat here</u><u data-a="addmuse">+ MUSE-8 key here</u>`;
     const k = sel.item;
     if (sel.kind === 'cam') { const muse = k.rel || k.l === 'muse' || !k.l;
@@ -107,7 +115,7 @@ export function createTrailerTool(o) {
         <u data-a="lookfrom">look through it</u><u data-a="del">delete</u><u data-a="desel">done</u>`; }
     if (sel.kind === 'muse') return `<b>MUSE-8 key · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label><label>x ${num('x', k.x, 8, .5)}</label><label>z ${num('z', k.z, 8, .5)}</label>${chk('keep', k.keep, 'keep facing (no turn)')}<label>face ${num('face', k.face, 5, 5)}°</label>
         <u data-a="here">move it to where he is now</u><u data-a="del">delete</u><u data-a="desel">done</u>`;
-    if (sel.kind === 'beat') return `<b>sound / beat · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label><label>does <select data-f="do">${ACTIONS.map(([v, l]) => `<option value="${v}" ${(k.do || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    if (sel.kind === 'beat') return `<b>${k.do === 'say' ? 'line' : 'sound / beat'} · shot ${sel.sh.n}</b><label>at ${num('t', k.t)}</label><label>does <select data-f="do">${ACTIONS.map(([v, l]) => `<option value="${v}" ${(k.do || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         ${k.do === 'say' ? `<label>line ${txt('line', k.line, 40)}</label><label>for ${num('secs', k.secs ?? 2.6, 5, .1)}s</label>` : ''}${k.do === 'ping' ? `<label>toward x ${num('ax', (k.at || [0, 0])[0], 7, 1)} z ${num('az', (k.at || [0, 0])[1], 7, 1)}</label>` : ''}
         <label>screen text ${txt('text', k.text, 54)}</label><u data-a="hear">▶ try it</u><u data-a="del">delete</u><u data-a="desel">done</u>`;
     if (sel.kind === 'shot') return `<b>shot ${k.n}</b><label>name ${txt('name', k.name, 26)}</label><label>from ${fmt(k.from)} for ${num('len', r2(k.to - k.from), 6)}s</label><label>hour ${num('hour', k.hour ?? tt.hour, 6, .05)}</label>
@@ -131,7 +139,7 @@ export function createTrailerTool(o) {
     if (drag.kind === 'edge') { const a = tt.shots[drag.i - 1], b = tt.shots[drag.i], v = Math.max(a.from + .3, Math.min(b.to - .3, snapT(t))); a.to = b.from = v; drag.moved = true; render(); return; }
     if (drag.kind === 'mk' && sel) { if (!drag.moved && Math.abs(e.clientX - drag.x0) < 3) return; drag.moved = true; sel.item.t = Math.max(sel.sh.from, Math.min(sel.sh.to, snapT(t))); render(); } }
   function up() { if (!drag) return; const d = drag; drag = null; if (d.kind === 'edge' && d.moved) changed('shot length changed');
-    if (d.kind === 'mk' && sel) { if (d.moved) { sortShot(sel.sh); changed('moved to ' + fmt(sel.item.t)); } const c = cine(); if (c && c.hold) { o.seek(sel.item.t + .01); o.hold(true); } } }
+    if (d.kind === 'mk' && sel) { if (d.moved) { sortShot(sel.sh); changed('moved to ' + fmt(sel.item.t)); } const c = cine(); if (c && c.hold) { o.seek(sel.item.t + .01); o.hold(true); } if (!d.moved && sel.kind === 'beat') o.sfx(sel.item); } }   // a click on a sound plays it
   function click(act) { const tt = T(), c = cine(), k = sel && sel.item;
     if (act === 'play') o.hold(!c.hold);
     else if (act === 'cam') o.flyOn(!o.fly());
