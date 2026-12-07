@@ -18,15 +18,16 @@
      (0 north, 90 east) instead of the way he is moving. Two keys at the same spot hold him still between them.
    A beat: t, what happens (on screen as the beat line), and do: the action, if it is one trailer mode knows. */
 
-const BAR = 60 / 136 * 4;      // one bar of the stand-in music (Locked In, 136 bpm): 1.765 s
+const BAR = 60 / 116.9 * 4;    // one bar of Sunlit Adventure (116.9 bpm): 2.05 s
 const BAM = 20;                 // the second the music hits
 const bar = n => +(BAM + n * BAR).toFixed(2);   // the start of bar n after the bam (bar(0) is the bam itself)
+const END = 58.3;               // the song is 38.8 s long and starts at the bam, so the trailer ends just before 20 + 38.5
 
 export const TRAILER = {
-  // the music. Locked In stands in until Sunlit Adventure's mp3 is in: change file, from (where in the file the bam is,
-  // in seconds) and BAR above, and the beat times follow
-  music: { file: 'Beacon - Pop - Wrong Way Right - Locked In.mp3', title: 'Locked In (stand-in for Sunlit Adventure)', style: 'pop', from: 4.27, at: BAM, fade: 55.4 },
-  length: 57.4,                 // the last frame; it fades to black over the second before
+  // the music: Sunlit Adventure (0:38), made for the trailer, starting on the bam. from: where in the file the bam is
+  // (its first downbeat), in seconds. To try another song, change file, from and BAR above, and the beat times follow
+  music: { file: 'Beacon - Trailer - Sunlit Adventure.mp3', title: 'Sunlit Adventure', style: 'pop', from: .32, at: BAM, bar: BAR, fade: END - 1.6 },
+  length: END,                  // the last frame: the song runs out here (it fades to black over the second before)
   hour: 16.55,                  // late afternoon; each shot can set its own (golden hour is about 16.6 to 17.2)
   station: 'KDAN',              // whose logo is on the mast (KDAN plays Wrong Way Right); change it for Sunlit Adventure's station
 
@@ -96,7 +97,7 @@ export const TRAILER = {
       cam: [{ t: bar(3), p: [214, 1788, 1.5], l: 'muse', la: [0, .6], fov: 50 }, { t: bar(5), p: [228, 1780, 1.6], l: 'muse', la: [0, .6], fov: 50 },
         { t: bar(5) + .02, cut: true, rel: [4.5, 1.2, -2.2], la: [8, .2], fov: 58 }, { t: bar(7), rel: [4.2, 1.1, -2], la: [8, .2], fov: 58 }] },
 
-    { n: 5, name: 'Closed until further humans', from: bar(12), to: 57.4, hour: 16.8,
+    { n: 5, name: 'Closed until further humans', from: bar(12), to: END, hour: 16.8,
       what: 'The back gate in the reserve fence, an arch like the one at the front, a board hung under it: CLOSED UNTIL FURTHER HUMANS. The reserve beyond.',
       sound: 'The song, to the end. His "whatevs".',
       beats: [
@@ -105,9 +106,9 @@ export const TRAILER = {
         { t: bar(14) + .4, text: 'A "whatevs" noise.', do: 'whatevs' },
         { t: bar(15), text: 'Back to the music: he rolls on, under the sign.', do: 'lookAhead' },
         { t: bar(16), text: 'The camera pulls back to frame the sign, and him rolling off into the reserve, lights going, not a care in the world.' } ],
-      muse: [{ t: bar(12), x: 416, z: 1642 }, { t: bar(13) + .3, x: 420, z: 1624 }, { t: bar(15), x: 420, z: 1624, face: 0 }, { t: bar(16) + .6, x: 420, z: 1594 }, { t: 51, x: 421, z: 1566 }, { t: 57.4, x: 425, z: 1528 }],
+      muse: [{ t: bar(12), x: 416, z: 1642 }, { t: bar(13) + .3, x: 420, z: 1624 }, { t: bar(15), x: 420, z: 1624, face: 0 }, { t: bar(16) + .6, x: 420, z: 1594 }, { t: bar(17) + .5, x: 421, z: 1568 }, { t: END, x: 425, z: 1536 }],
       cam: [{ t: bar(12), p: [419, 1614, 1.4], l: 'muse', la: [0, .7], fov: 34 }, { t: bar(13) + .5, p: [418.5, 1611, 1.4], l: 'muse', la: [0, .9], fov: 40 },
         { t: bar(13) + .55, cut: true, p: [421.5, 1633, 1.0], l: [420, 1600, 10], fov: 52 }, { t: bar(16), p: [421.5, 1634, 1.1], l: [420, 1600, 9.5], fov: 52 },
-        { t: 56, p: [422, 1676, 17], l: [424, 1560, 3], fov: 52 }] },
+        { t: END - 1.2, p: [422, 1676, 17], l: [424, 1560, 3], fov: 52 }] },
   ],
 };

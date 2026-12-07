@@ -580,7 +580,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.197.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.198.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -645,7 +645,8 @@ const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coult
   {"f":"Beacon - Teen - Cabbi Ibbac - A Brand-New Story.mp3","t":"A Brand-New Story","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
-  {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"}];
+  {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
+  {"f":"Beacon - Ballad - Lighthouse Union - I Broke Mine Too.mp3","t":"I Broke Mine Too","a":"Lighthouse Union","style":"ballad","st":"KHRT"}];
 // the ten stations. Each mast broadcasts one; finding the mast unlocks the station for good. "st" on a song above says which station plays it.
 const STATIONS = [
   { id: 'KHLR', col: '#ef6a4c', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
@@ -4402,6 +4403,7 @@ const SONG_SAYS = {
   'A Little Room Beside Me': ['There is room beside me. I am very small.', 'They only wanted somebody close by. So simple.'],
   "I'll Lead the Way": ['I am usually the one following a ping.', 'Somebody says "this way" and you just go. Nice.'],
   'Just Wait': ['I am not good at waiting. I am trying.', 'Still waiting. Worth it so far.'],
+  'I Broke Mine Too': ['Broke mine too. A rotor, in a hedge. It still spins.', 'Slow and heavy. Good music for hovering low.'],
   'Nobody’s Kid Tonight': ['Nobody is my kid either. Solidarity.', 'A night off from being looked after. Imagine.'],
   'First Love': ['First love. Mine was a kick drum.', 'Soft one. I am hovering lower out of respect.'],
   'Stay Home, Stay Quiet': ['Stay home, stay quiet. They did, didn’t they.', 'Very calm. A bit too calm. Still pretty.'],
@@ -5364,7 +5366,7 @@ function updateTrailer(dt) {
   if (ka.rel && i >= 0) { camera.position.lerp(trlA, c.camCut ? 1 : 1 - Math.exp(-dt * 30)); } else camera.position.copy(trlA); c.camCut = false;
   camera.lookAt(trlLA); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); U.uMuse.value.set(S.pos.x, S.pos.z, Math.max(0, S.pos.y - trlGround(S.pos.x, S.pos.z)), .62);
-  $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / (60 / 136 * 4)) + 1}` : '') + (c.hold ? '  ·  held' : '');
+  $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / (M.bar || 2)) + 1}` : '') + (c.hold ? '  ·  held' : '');
   return sp; }
 function trlDo(what, c, t) { if (!what) return;
   if (TRL_SFX[what]) TRL_SFX[what]();

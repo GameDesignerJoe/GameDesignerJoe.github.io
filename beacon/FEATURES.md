@@ -137,6 +137,6 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Someone else has played it | ⬜ | itch | Alpha gate |
 | Debug text and dev shortcuts removed | ⬜ | itch | Beta gate |
 | App icon, tab icon, link preview | ⬜ | itch | Beta gate |
-| Trailer | 🔨 | itch | Trailer mode (0.197.0): its own set outside the south fence and five shots on a timeline locked to the music, slates on screen; Debug > Trailer or ?trailer. Script in `TRAILER.md`, data in `trailer.js`. Waiting on Sunlit Adventure's mp3 and the orchestral bed; the montage is recorded in play |
+| Trailer | 🔨 | itch | Trailer mode (0.197.0): its own set outside the south fence and five shots on a timeline locked to the music, slates on screen; Debug > Trailer or ?trailer. Script in `TRAILER.md`, data in `trailer.js`. Runs to Sunlit Adventure (0.198.0). Waiting on the orchestral bed; the montage is recorded in play |
 | itch.io page: thumbnail, 10-second GIF, short pitch | ⬜ | itch | Release I |
 | Price on itch.io: free, pay what you want, or a minimum | ⬜ | itch | Release I |

@@ -22,7 +22,7 @@ push, and adds what the work turns up.
 - [ ] Try other times of day and decide whether the clock runs again
 - [ ] Blender model of the sticker reader
 - [ ] A-frame cabins: model (natural wood, warm light, on stilts, enterable), then place 50 to 100 across the woods
-- [ ] A proper trailer for the itch.io page. First pass of trailer mode is in (0.197.0, `TRAILER.md`): next, Sunlit Adventure's mp3 in place of Locked In, the orchestral bed, Joe's notes on the five shots, then record the montage in play
+- [ ] A proper trailer for the itch.io page. First pass of trailer mode is in (0.197.0, `TRAILER.md`): Sunlit Adventure is in (0.198.0); next, the orchestral bed, Joe's notes on the five shots, then record the montage in play
 - [ ] Rewrite the placeholder notes (35 places) in Joe's voice
 - [ ] Decide whether the Companion radio inserts are in; if so, record them in ElevenLabs and wire them in
 - [ ] Decide whether the stray signals stay
