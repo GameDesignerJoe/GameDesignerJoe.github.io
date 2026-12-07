@@ -94,6 +94,21 @@ and labels in the world for point sources, where each scatter sound just played,
 Use it when something plays where it shouldn't: if only the right layers are listed, the sound file itself is wrong.
 Players' volumes are in Settings: **Music** (songs and videos) and **Sound FX** (everything else, ambience included).
 
+## The editor's Sound tool (0.196.0)
+
+Run the sound tool, open `http://localhost:8790/?edit`, press **N** (World > sound). Listen where the camera is,
+hear it as any time or weather, see every layer's strength there, solo one, change it (heard at once, written to
+the sheet), try any take or library match in the real mix, keep it, make a new take, and place sounds by hand
+(the sheet's **Placed** tab: Place, Sound, X, Z, Full, Gone, Volume (dB), When, Weather). `soundtool.js` is the
+panel; `ambience.js` gained `reload()`, `setLayer()`, `setPlaced()`, `preview()`, `solo()` and `weightOf()`.
+
+Where can also say **in <district>** (districts are drawn in the editor, B).
+
+**Write-back:** the sheet is read through its share link, so writing needs `tools/sheet_writeback.gs`, a small
+Apps Script web app attached to the sheet, set up once from the Sound tab. Its token is made on the computer and
+kept in `audio/takes/writeback.json` (never committed). Edits made before it is set up, or while it can't be
+reached, wait in `audio/takes/sheet_pending.json`, are laid over every pull, and are sent when they can be.
+
 ### Each frame (or every ~0.2 s), work out where MUSE-8 is
 
 | Context | Where it comes from |

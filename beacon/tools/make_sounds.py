@@ -29,7 +29,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 
 SHEET_ID = '1_2hnd2Ly_Q4WGAmKGgsS0Umuz-kwhXrjFd6mXey-rq0'
-TABS = {'sounds': 0, 'layers': 1, 'settings': 2}          # the tabs' gid numbers
+TABS = {'sounds': 0, 'layers': 1, 'settings': 2, 'placed': 4}   # the tabs' gid numbers
 PORT = 8790
 SR = 44100
 API = 'https://api.elevenlabs.io'
@@ -55,7 +55,9 @@ WEATHERS = {'clear', 'overcast', 'rain', 'fog', 'any'}
 
 LOCK = threading.Lock()
 JOB = {'busy': False, 'msg': '', 'done': 0, 'total': 0, 'errors': []}
-STATE = {'rows': [], 'layers': [], 'settings': dict(DEFAULTS), 'warnings': [], 'pulled': None}
+STATE = {'rows': [], 'layers': [], 'placed': [], 'settings': dict(DEFAULTS), 'warnings': [], 'pulled': None}
+WRITEBACK = os.path.join(TAKES, 'writeback.json')        # the sheet's write-back address and token: on this computer only
+PENDING = os.path.join(TAKES, 'sheet_pending.json')      # edits made in the editor that have not reached the sheet yet
 
 
 # ---------------------------------------------------------------- small helpers
@@ -116,10 +118,14 @@ def find_key():
 
 # ---------------------------------------------------------------- the sheet
 
-def fetch_tab(gid):
+def fetch_tab(gid, optional=False):
     url = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={gid}'
-    with urllib.request.urlopen(url, timeout=30) as r:
-        text = r.read().decode('utf-8-sig')
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            text = r.read().decode('utf-8-sig')
+    except urllib.error.HTTPError:
+        if optional: return []
+        raise
     if text.lstrip().startswith('<'):
         raise RuntimeError('The sheet could not be read. In the sheet: Share > General access > "Anyone with the link" > Viewer.')
     rows = list(csv.reader(io.StringIO(text)))
@@ -139,6 +145,7 @@ def parse_where(text, warn, layer):
             elif name == 'height': terms.append({'t': 'height', 'from': a, 'to': b})
             elif name.startswith('near '): terms.append({'t': 'near', 'kind': name[5:].strip(), 'full': a, 'gone': b})
             else: warn.append(f'Layer {layer}: "{raw}" is not a distance I know (water, paved road, dirt road, height, near …).')
+        elif raw.startswith('in '): terms.append({'t': 'district', 'name': raw[3:].strip()})   # a district drawn in the map editor: "in pinewood"
         elif raw in ('under trees', 'canopy'): terms.append({'t': 'canopy'})
         elif raw in ('open sky', 'open'): terms.append({'t': 'open'})
         elif raw in ('everywhere', 'any', 'all'): terms.append({'t': 'all'})
@@ -185,16 +192,43 @@ def pull():
         if not prompt: warn.append(f'Sound "{rid}" has no prompt.')
         r['hash'] = row_hash(r)
         rows.append(r)
-    layers = []
-    for s in fetch_tab(TABS['layers']):
-        name = s.get('layer', '').strip()
-        if not name: continue
+    pend = load_json(PENDING, {})
+    layer_rows = merge_rows(fetch_tab(TABS['layers']), 'layer', pend.get('Layers', {}))
+    placed_rows = merge_rows(fetch_tab(TABS['placed'], optional=True), 'place', pend.get('Placed', {}))
+    layers = [L for L in (layer_from_row(s, seen, warn) for s in layer_rows) if L]
+    placed = [P for P in (placed_from_row(s, seen, warn) for s in placed_rows) if P]
+    with LOCK:
+        STATE.update(rows=rows, layers=layers, placed=placed, settings=settings, warnings=warn, pulled=time.strftime('%H:%M:%S'))
+        write_manifest()
+    try: lib_scan(force=True)
+    except Exception as e: warn.append(f'Library: {e}')
+    for w in warn: say('  ! ' + w)
+    say(f'Pulled the sheet: {len(rows)} sounds, {len(layers)} layers, {len(placed)} placed sounds.')
+    if pend: threading.Thread(target=flush_pending, daemon=True).start()
+
+def merge_rows(rows, key, pending):
+    """The sheet's rows with any edits that have not reached it yet laid over them (None = deleted)."""
+    out, seen = [], set()
+    for s in rows:
+        k = s.get(key, '').strip(); seen.add(k)
+        if k in pending:
+            if pending[k] is None: continue
+            s = {**s, **{h.lower(): str(v) for h, v in pending[k].items()}}
+        out.append(s)
+    for k, v in pending.items():
+        if k not in seen and v is not None: out.append({key: k, **{h.lower(): str(x) for h, x in v.items()}})
+    return out
+
+def layer_from_row(s, seen, warn):
+    name = s.get('layer', '').strip()
+    if not name: return None
+    if True:
         kind = (s.get('kind') or 'bed').strip().lower()
         if kind not in ('bed', 'scatter', 'point'): warn.append(f'Layer {name}: kind "{kind}" should be bed, scatter or point.'); kind = 'bed'
         snd = [x.strip() for x in s.get('sounds', '').split(',') if x.strip()]
         for x in snd:
             if x not in seen: warn.append(f'Layer {name}: sound "{x}" is not on the Sounds tab.')
-        layer = {'name': name, 'kind': kind, 'sounds': snd, 'where': s.get('where', ''),
+        layer = {'name': name, 'kind': kind, 'sounds': snd, 'where': s.get('where', ''), '_row': dict(s),
                  'terms': parse_where(s.get('where'), warn, name),
                  'volume': num(s.get('volume (db)', s.get('volume')), 0),
                  'when': listify(s.get('when'), TIMES, warn, f'Layer {name} When'),
@@ -203,14 +237,88 @@ def pull():
         if kind == 'scatter' and not layer['every']: warn.append(f'Layer {name}: a scatter layer needs Every (s).'); layer['every'] = 10
         if kind == 'point' and not any(t['t'] == 'near' for t in layer['terms']):
             warn.append(f'Layer {name}: a point layer needs a "near <kind> a-b" in Where, to know what to sit on.')
-        layers.append(layer)
+        return layer
+
+def placed_from_row(s, seen, warn):
+    """A sound put down by hand in the map editor (the Placed tab): it plays from that spot, louder as he nears it."""
+    name = s.get('place', '').strip()
+    if not name: return None
+    snd = s.get('sound', '').strip()
+    if snd and snd not in seen: warn.append(f'Placed {name}: sound "{snd}" is not on the Sounds tab.')
+    x, z = num(s.get('x')), num(s.get('z'))
+    if x is None or z is None: warn.append(f'Placed {name}: needs an X and a Z.'); return None
+    return {'name': name, 'sound': snd, 'x': x, 'z': z, '_row': dict(s), 'full': num(s.get('full'), 4), 'gone': num(s.get('gone'), 40),
+            'volume': num(s.get('volume (db)', s.get('volume')), -6),
+            'when': listify(s.get('when'), TIMES, warn, f'Placed {name} When'), 'weather': listify(s.get('weather'), WEATHERS, warn, f'Placed {name} Weather'),
+            'notes': s.get('notes', '')}
+
+
+# ---------------------------------------------------------------- writing back to the sheet (editor changes)
+# The sheet can only be read by link; writing goes through a small Google Apps Script web app attached to it
+# (tools/sheet_writeback.gs, set up once from the editor's Sound tab). Until it is set up, or while it can't be
+# reached, edits are kept in audio/takes/sheet_pending.json, laid over every pull, and sent when it can.
+
+def writeback_cfg():
+    c = load_json(WRITEBACK, {})
+    if not c.get('token'):
+        c['token'] = hashlib.sha1(os.urandom(32)).hexdigest(); save_json(WRITEBACK, c)
+    return c
+
+def writeback_script():
+    src = open(os.path.join(os.path.dirname(__file__), 'sheet_writeback.gs'), encoding='utf-8').read()
+    return src.replace('PUT-TOKEN-HERE', writeback_cfg()['token'])
+
+def sheet_post(body):
+    c = writeback_cfg()
+    if not c.get('url'): raise RuntimeError('write-back is not set up yet')
+    req = urllib.request.Request(c['url'], data=json.dumps({**body, 'token': c['token']}).encode(), method='POST',
+                                 headers={'Content-Type': 'text/plain;charset=utf-8'})
+    with urllib.request.urlopen(req, timeout=30) as r: out = r.read().decode('utf-8', 'replace')
+    try: d = json.loads(out)
+    except ValueError: raise RuntimeError('the script answered with something that is not JSON (is it deployed as "Anyone"?)')
+    if not d.get('ok'): raise RuntimeError(d.get('error') or 'the script said no')
+    return d
+
+def flush_pending():
+    """Send every edit still waiting to the sheet. Returns how many are left."""
+    with LOCK: pend = load_json(PENDING, {})
+    for tab, rows in list(pend.items()):
+        for key, row in list(rows.items()):
+            try: sheet_post({'tab': tab, 'key': key, 'row': row or {}, 'delete': row is None})
+            except Exception as e: say(f'  sheet: not written yet ({e})'); return sum(len(v) for v in pend.values())
+            with LOCK:
+                cur = load_json(PENDING, {})
+                if cur.get(tab, {}).get(key, '∅') == row: del cur[tab][key]
+                if tab in cur and not cur[tab]: del cur[tab]
+                save_json(PENDING, cur); pend = cur
+    return 0
+
+def edit(tab, key, row, delete=False):
+    """An edit from the editor: applied here at once (game and manifest), then sent to the sheet."""
+    tab = {'layers': 'Layers', 'placed': 'Placed'}[tab]
     with LOCK:
-        STATE.update(rows=rows, layers=layers, settings=settings, warnings=warn, pulled=time.strftime('%H:%M:%S'))
+        pend = load_json(PENDING, {}); t = pend.setdefault(tab, {})
+        t[key] = None if delete else {**(t.get(key) or {}), **row}
+        save_json(PENDING, pend)
+        warn = []; seen = {r['id'] for r in STATE['rows']}
+        if tab == 'Layers':
+            cur = next((L for L in STATE['layers'] if L['name'] == key), None)
+            base = dict(cur['_row']) if cur and cur.get('_row') else {'layer': key}
+            if delete: STATE['layers'] = [L for L in STATE['layers'] if L['name'] != key]
+            else:
+                L = layer_from_row({**base, **{h.lower(): str(v) for h, v in row.items()}}, seen, warn)
+                STATE['layers'] = [L if x['name'] == key else x for x in STATE['layers']] if cur else STATE['layers'] + [L]
+        else:
+            cur = next((P for P in STATE['placed'] if P['name'] == key), None)
+            base = dict(cur['_row']) if cur and cur.get('_row') else {'place': key}
+            if delete: STATE['placed'] = [P for P in STATE['placed'] if P['name'] != key]
+            else:
+                P = placed_from_row({**base, **{h.lower(): str(v) for h, v in row.items()}}, seen, warn)
+                if P: STATE['placed'] = [P if x['name'] == key else x for x in STATE['placed']] if cur else STATE['placed'] + [P]
+        STATE['warnings'] = [w for w in STATE['warnings'] if key not in w] + warn
         write_manifest()
-    try: lib_scan(force=True)
-    except Exception as e: warn.append(f'Library: {e}')
-    for w in warn: say('  ! ' + w)
-    say(f'Pulled the sheet: {len(rows)} sounds, {len(layers)} layers.')
+    left = flush_pending()
+    return 'saved to the sheet' if not left else ('kept here; the sheet gets it once write-back is set up' if not writeback_cfg().get('url') else 'kept here; the sheet could not be reached, will retry')
 
 
 # ---------------------------------------------------------------- ElevenLabs
@@ -364,7 +472,8 @@ def write_manifest():
     if STATE['pulled']:
         live = {r['id']: r['hash'] for r in STATE['rows']}
         for rid, s in man['sounds'].items(): s['stale'] = rid in live and s.get('hash') != live[rid]
-        man['layers'] = [{k: v for k, v in L.items() if k != 'notes'} for L in STATE['layers']]
+        man['layers'] = [{k: v for k, v in L.items() if k not in ('notes', '_row')} for L in STATE['layers']]
+        man['placed'] = [{k: v for k, v in P.items() if k not in ('notes', '_row')} for P in STATE['placed']]
     man['version'] = int(time.time())
     save_json(MANIFEST, man)
 
@@ -641,7 +750,11 @@ def state():
             rows.append({**{k: r[k] for k in ('id', 'type', 'prompt', 'full_prompt', 'seconds', 'loop', 'takes', 'go', 'notes', 'hash')},
                          'cost': cost(r), 'status': status, 'kept': kept, 'list': takes})
         need = changed_rows()
-        return {'rows': rows, 'layers': STATE['layers'], 'warnings': STATE['warnings'], 'pulled': STATE['pulled'],
+        strip = lambda o: {k: v for k, v in o.items() if k != '_row'}
+        pend = load_json(PENDING, {})
+        return {'rows': rows, 'layers': [strip(L) for L in STATE['layers']], 'placed': [strip(P) for P in STATE['placed']],
+                'warnings': STATE['warnings'], 'pulled': STATE['pulled'],
+                'writeback': bool(load_json(WRITEBACK, {}).get('url')), 'pending': sum(len(v) for v in pend.values()),
                 'job': dict(JOB), 'key': src, 'sheet': SHEET_URL, 'library': lib_root(),
                 'changed': {'rows': len(need), 'cost': sum(cost(r) * r['takes'] for r in need)}}
 
@@ -665,6 +778,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/api/state'): return self.reply(state())
         if self.path.startswith('/api/credits'): return self.reply({'credits': credits()})
+        if self.path.startswith('/api/writeback'): return self.reply({'set': bool(writeback_cfg().get('url')), 'script': writeback_script()})
         if self.path.startswith('/api/lib'):
             from urllib.parse import urlparse, parse_qs
             q = parse_qs(urlparse(self.path).query)
@@ -693,6 +807,15 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
             if self.path == '/api/pull':
                 pull(); return self.reply(state())
+            if self.path == '/api/edit':                            # the editor's Sound tab changed a layer or a placed sound
+                msg = edit(body['tab'], body['key'], body.get('row') or {}, bool(body.get('delete'))); return self.reply({**state(), 'saved': msg})
+            if self.path == '/api/writeback':                       # the web app's address, pasted into the Sound tab once
+                url = (body.get('url') or '').strip()
+                if not url.startswith('https://script.google.com/'): return self.reply({'error': 'That should be the web app address from Deploy, starting https://script.google.com/'}, 400)
+                c = writeback_cfg(); c['url'] = url; save_json(WRITEBACK, c)
+                try: sheet_post({'ping': True})
+                except Exception as e: return self.reply({'error': f'Saved, but the test did not get through: {e}'}, 400)
+                left = flush_pending(); return self.reply({**state(), 'saved': 'write-back works' + (f'; {left} edits still waiting' if left else '')})
             if self.path == '/api/libtake':
                 lib_take(body['id'], body['rel'], float(body.get('start') or 0), bool(body.get('keep'))); return self.reply(state())
             if self.path == '/api/keep':

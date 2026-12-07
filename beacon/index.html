@@ -25,6 +25,25 @@
   #edtop .op{display:none!important;margin-top:-3px;padding-left:9px;border-left:2px solid #2a363d}
   #ed.m-land .op-land,#ed.m-bio .op-bio,#ed.m-tree .op-tree,#ed.m-path .op-path,#ed.m-dist .op-dist,#ed.m-land .op-sl,#ed.m-bio .op-sl,#ed.m-tree .op-sl{display:flex!important}
   #ed.m-bio #edkwrap{display:none}
+  /* the Sound tool (soundtool.js): takes the place of the list and the details */
+  #edsnd{display:none;flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;padding:8px 14px 16px;color:#d8d2c0;line-height:1.45} #edsnd::-webkit-scrollbar{display:none}
+  #ed.m-sound #edq,#ed.m-sound #edlist,#ed.m-sound #edsplit,#ed.m-sound #eddet{display:none!important} #ed.m-sound #edsnd{display:block}
+  #edsnd .sb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0} #edsnd .sb span{color:#7d8a8f;width:52px} #edsnd i{font-style:normal;color:#7d8a8f}
+  #edsnd .sstat{color:#aab3b0;font-size:11px;min-height:2.9em} #edsnd .snote{color:#aab3b0} #edsnd .snote b{color:#f1ead8;font-weight:normal}
+  #edsnd .ssec{margin:14px 0 4px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#56646b}
+  #edsnd .sl{display:flex;align-items:center;gap:6px;padding:3px 4px;cursor:pointer;border-radius:3px} #edsnd .sl:hover{background:#18222a} #edsnd .sl.sel{background:#22303a} #edsnd .sl.dim{opacity:.45}
+  #edsnd .sl .bar{display:inline-block;height:6px;background:#ffb454;flex:0 0 auto} #edsnd .sl em{font-style:normal;color:#ffd76a;width:34px;font-size:11px} #edsnd .sl b{font-weight:normal;color:#f1ead8;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #edsnd .sl small{color:#7d8a8f} #edsnd .sl u{padding:1px 6px;font-size:11px}
+  #edsnd table.sd{border-collapse:collapse;width:100%} #edsnd .sd td{padding:3px 0;vertical-align:middle} #edsnd .sd td:first-child{color:#7d8a8f;width:76px} #edsnd .sd td u{display:inline-block;padding:1px 6px;margin:1px 2px 1px 0;font-size:11px}
+  #edsnd input,#edsnd select{font:inherit;color:#f1ead8;background:#0b1014;border:1px solid #2a363d;border-radius:3px;padding:3px 6px;outline:none;max-width:100%;-webkit-user-select:text;user-select:text} #edsnd input:focus{border-color:#ffb454}
+  #edsnd input[type=range]{width:130px;accent-color:#ffb454;padding:0;border:0;background:none;vertical-align:middle} #edsnd .sd b{font-weight:normal;color:#f1ead8;margin-left:6px}
+  #edsnd .ssnd{margin:10px 0 0;padding:8px 9px;border:1px solid #2a363d;border-radius:3px;background:#0d1317} #edsnd .ssnd .sh b{font-weight:normal;color:#ffd76a} #edsnd .ssnd .sh small{color:#7d8a8f;margin-left:6px}
+  #edsnd .sk{margin:7px 0 2px;color:#56646b;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+  #edsnd .st{display:flex;align-items:center;gap:5px;padding:2px 0} #edsnd .st span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aab3b0;font-size:11px} #edsnd .st u{padding:1px 6px;font-size:11px} #edsnd .st.kept span{color:#8fd6a0} #edsnd .st.try span{color:#ffd76a}
+  #edsnd u.off{opacity:.4;pointer-events:none} #edsnd u.warn{border-color:#4a2d2a;color:#c98f88} #edsnd .swarn{color:#e0a07a;font-size:11px;margin:6px 0} #edsnd .swarn summary{cursor:pointer}
+  #edsnd .swb{margin:8px 0;padding:8px 9px;border:1px solid #4a3d2a;border-radius:3px;color:#aab3b0;font-size:11px} #edsnd .swb b{color:#ffd76a;font-weight:normal} #edsnd .swb input{margin:4px 4px 0 0}
+  body.edit #sndviz .sp{top:58px}
+  #ed.m-sound #edtop{max-height:40%} #ed.m-sound #edtop p{display:none}   /* the Sound tool wants the room: the tool rows scroll, the counts hide */
+  #edsnd .swb summary{cursor:pointer;list-style:none} #edsnd .swb summary::-webkit-details-marker{display:none} #edsnd .swb .sb span{width:14px;color:#ffd76a}
   #ed u.dd::after{content:' \25BE';opacity:.55}
   #ed u.tg::before{content:'\25CB  ';color:#7d8a8f} #ed u.tg.on{background:transparent;color:#ffd76a;border-color:#ffb454} #ed u.tg.on::before{content:'\25CF  ';color:#ffb454}
   #eddiscard{margin-left:auto;border-color:#4a2d2a;color:#c98f88} #eddiscard:hover{border-color:#ff5a49!important;color:#ff5a49!important}
@@ -393,7 +412,7 @@
   <div id="edtop"><div id="edmode"><b id="edmline"></b></div>
     <div class="sec">Tools</div>
     <div><span>Things</span><u id="edpick">select <em>Q</em></u><u id="edmove">move <em>W</em></u><u id="edturn">turn <em>E</em></u><u id="edsize">size <em>R</em></u></div>
-    <div><span>World</span><u id="edwland">ground <em>G</em></u><u id="edbio">country <em>C</em></u><u id="edwtree">trees <em>T</em></u><u id="edwpath">paths <em>P</em></u><u id="edwdist">districts <em>B</em></u></div>
+    <div><span>World</span><u id="edwland">ground <em>G</em></u><u id="edbio">country <em>C</em></u><u id="edwtree">trees <em>T</em></u><u id="edwpath">paths <em>P</em></u><u id="edwdist">districts <em>B</em></u><u id="edwsnd">sound <em>N</em></u></div>
     <div class="op op-land"><u id="edraise">raise</u><u id="edlower">lower</u><u id="edsmooth">smooth</u><u id="edlevel">level</u></div>
     <div class="op op-bio"><u id="edbiok" class="dd">pine</u></div>
     <div class="op op-tree"><u id="edtrp">plant</u><u id="edtre">erase</u><u id="edtrk" class="dd">broadleaf</u></div>
@@ -410,7 +429,8 @@
   <input id="edq" placeholder="search places" spellcheck="false" autocomplete="off">
   <div id="edlist"></div>
   <div id="edsplit"></div>
-  <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div></div>
+  <div id="eddet"><h3>Details</h3><div id="eddetb"></div></div>
+  <div id="edsnd"></div></div>
 <div id="edhint">hold right mouse: look &middot; WASD fly &middot; Q down, E up &middot; wheel: speed &middot; Shift: faster &middot; Ctrl+Z undo &middot; F2: play from here<br><span id="edh2"></span></div>
 <div id="edbar"></div>
 <div id="warm" style="position:fixed;inset:0;background:#0a0c10;opacity:0;pointer-events:none;z-index:4"></div>
@@ -530,7 +550,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';
 import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';
-import { createAmbience } from './ambience.js';   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
+import { createAmbience } from './ambience.js';
+import { createSoundTool } from './soundtool.js';   // the map editor's Sound tool (World > sound, N)   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
 { const st = document.createElement('style'); st.textContent = NOTE_CSS; document.head.appendChild(st); }   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
@@ -549,7 +570,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.195.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.196.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3358,25 +3379,28 @@ function tuneStatic() { const c = A.ctx, n = A.static; if (!c || !n) return; con
    water / paved / dirt: metres to the nearest lake, blacktop and dirt track (searched outwards in 6 m rings). near / places: the placed things
    by kind (mast, club, house, nest, every landmark and small place type, town, turbine). rx, rz: the camera's right-hand side, for panning */
 const AMBQ = { places: null, near: new Map(), hits: {}, last: null, t: 0 };
+let SNDT = null;   // the map editor's Sound tool, made in edStart()
 function ambPlaces() { if (AMBQ.places) return AMBQ.places; const L = [], add = (kind, o) => { if (o && isFinite(o.x)) L.push({ kind, x: o.x, z: o.z, i: L.length }); };
   sites.forEach(o => add('mast', o)); POSTERS.forEach(o => add('club', o)); HOUSES.forEach(o => add('house', o)); NESTS.forEach(o => add('nest', o));
   LANDMARKS.forEach(o => { add(o.type, o); if (o.type === 'turbines') add('turbine', o); }); MINORS.forEach(o => add(o.type, o)); if (TOWN) add('town', TOWN);
   return AMBQ.places = L; }
 const ambRing = (x, z, test, max, key) => { const hit = (d, hx, hz) => { if (key) AMBQ.hits[key] = { d, x: hx, z: hz }; return d; }; if (key) delete AMBQ.hits[key];   /* key: remember where it was found, for the sound map */
   if (test(x, z)) return hit(0, x, z); for (let r = 6; r <= max; r += 6) { const n = Math.max(8, Math.ceil(r * 1.05)); for (let k = 0; k < n; k++) { const a = k / n * 6.2832, hx = x + Math.cos(a) * r, hz = z + Math.sin(a) * r; if (test(hx, hz)) return hit(r, hx, hz); } } return max + 1; };
-function ambProbe(env) { const x = S.pos.x, z = S.pos.z, ix = v => clamp(Math.round((v + W / 2) / CELL), 0, SEG);
+function ambProbe(env) { const at = EDIT && S.fly ? S.fly.pos : S.pos, x = at.x, z = at.z,   /* in the map editor it listens where the camera is */ ix = v => clamp(Math.round((v + W / 2) / CELL), 0, SEG);
   const country = BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)];
   const sh = U.uShade.value && U.uShade.value.image && U.uShade.value.image.data; let cs = 0, cn = 0;
   if (sh) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { cs += sh[ix(z + j * 6) * N1 + ix(x + i * 6)] / 255; cn++; }
   const e = camera.matrixWorld.elements, rl = Math.hypot(e[0], e[2]) || 1, P = AMBQ;
   P.near.clear();
-  return P.last = { x, z, country, canopy: clamp((cn ? cs / cn : 0) / Math.max(.05, CONFIG.ambCanopyFull ?? .35), 0, 1),
+  const dd = typeof distAt === 'function' ? distAt(x, z) : null;
+  const out = { x, z, country, district: dd ? dd.name : '', canopy: clamp((cn ? cs / cn : 0) / Math.max(.05, CONFIG.ambCanopyFull ?? .35), 0, 1),
     water: ambRing(x, z, (a, b) => LAKEY[ix(b) * N1 + ix(a)] > 0, 200, 'water'), paved: ambRing(x, z, (a, b) => sample(PAVED, a, b) > .5, 100, 'blacktop'),
     dirt: ambRing(x, z, (a, b) => sample(PATH, a, b) > .5 && sample(PAVED, a, b) < .5, 100, 'dirt'), height: groundAt(x, z),
     night: env ? env.night : 0, hour: ((S.hour % 24) + 24) % 24, rain: S.wx.rain || 0, fog: clamp(((S.wx.fog || 0) - .0045) / .0075, 0, 1), cover: S.wx.cover || 0,
     song: !!(S.playing && A.el && !A.el.paused && !A.wait), indoors: S.indoors || 0, rx: e[0] / rl, rz: e[2] / rl,
     places: (kind, R) => ambPlaces().filter(p => p.kind === kind && Math.abs(p.x - x) < R && Math.abs(p.z - z) < R),
-    near: (kind, R) => { if (P.near.has(kind)) return P.near.get(kind); let d = 1e9; for (const p of ambPlaces()) if (p.kind === kind) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); P.near.set(kind, d); return d; } }; }
+    near: (kind, R) => { if (P.near.has(kind)) return P.near.get(kind); let d = 1e9; for (const p of ambPlaces()) if (p.kind === kind) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); P.near.set(kind, d); return d; } };
+  return P.last = SNDT ? SNDT.override(out) : out; }   /* the Sound tool can have it heard as another time or weather */
 /* ---- Debug > Sound > sound map (Joe, 6 Dec: 'I might need a way to visualize what's playing and where it's coming from') ----
    A panel at top left: where he is as the ambience sees it (country, tree cover, how far to water and roads, time, weather, song),
    then every bed playing and how strongly, every scatter layer and its last sound, every point source. In the world: a label on
@@ -3384,7 +3408,8 @@ function ambProbe(env) { const x = S.pos.x, z = S.pos.z, ix = v => clamp(Math.ro
    blacktop and dirt were found. Labels for things off screen sit on the screen's edge, pointing the way. Remembered on this device. */
 const SNDV = { on: (() => { try { return localStorage.getItem('beacon.sndviz') === '1'; } catch (e) { return false; } })(), els: [], v: null };
 function sndVizSet(on) { SNDV.on = on; try { localStorage.setItem('beacon.sndviz', on ? '1' : '0'); } catch (e) {} $('sndviz').style.display = on ? 'block' : 'none'; const u = $('dsndviz'); if (u) { u.classList.toggle('on', on); u.textContent = on ? 'sound map ✓' : 'sound map'; } }
-function sndVizDraw() { if (!SNDV.on) return; const box = $('sndviz'), P = AMBQ.last, sc = A.scape;
+function sndVizDraw() { const edSnd = EDIT && ED.mode === 'sound' && !!A.scape;   /* the editor's Sound tool always shows it */
+  $('sndviz').style.display = SNDV.on || edSnd ? 'block' : 'none'; if (!SNDV.on && !edSnd) return; const box = $('sndviz'), P = AMBQ.last, sc = A.scape;
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])), pct = w => Math.round(w * 100) + '%', bar = w => `<span class="bar" style="width:${Math.round(Math.min(1, w) * 40)}px"></span>`;
   let html = '<div class="sp">';
   if (!sc || !sc.ready) html += '<div>no ambience yet (audio starts on the first tap; needs audio/sounds.json)</div>';
@@ -3399,6 +3424,7 @@ function sndVizDraw() { if (!SNDV.on) return; const box = $('sndviz'), P = AMBQ.
     html += '<h3>POINTS</h3>' + (d.points.length ? d.points.map(p => `<div class="k-point">${bar(p.w)}${esc(p.name)} · ${esc(p.id)} · ${Math.round(Math.hypot(p.x - P.x, p.z - P.z))} m · ${pct(p.w)}</div>`).join('') : '<div style="opacity:.55">none in reach</div>');
     const marks = [];
     for (const p of d.points) marks.push(['k-point', `◉ ${p.id} ${pct(p.w)}`, p.x, p.z, 1, 8]);
+    if (edSnd) for (const q of sc.placed()) if (!d.points.some(p => p.name === q.name)) marks.push(['k-point', `◎ ${q.name} · ${q.sound}`, q.x, q.z, .55, 4]);   /* every hand-placed sound, heard or not */
     for (const s of d.shots) marks.push(['k-shot', `♪ ${s.id}`, s.x, s.z, 1 - (performance.now() - s.t) / 6000, 3]);
     for (const [k, cls] of [['water', 'k-water'], ['blacktop', 'k-road'], ['dirt', 'k-road']]) { const q = AMBQ.hits[k]; if (q && q.d > 0) marks.push([cls, `${k === 'water' ? '≈' : '▬'} ${k} ${Math.round(q.d)} m`, q.x, q.z, .9, 1]); }
     html += '</div>'; box.innerHTML = html;
@@ -5353,8 +5379,8 @@ function edView() { try { const P = S.fly.pos; sessionStorage.setItem('beacon.ed
 function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.posters.length, videos: MAPDOC.houses.length, nests: MAPDOC.nests.length, signals: MAPDOC.signals.length, trees: TREES.length, rocks: ROCKS.length };
   $('ednote').textContent = !ED.can ? 'Built from the rules: look, and save, only. Switch to "saved file" to change things.' : ED.fail ? 'Could not keep the draft in this browser. Save the map files now.' : ED.undo.length || ED.land || ED.trees ? `${ED.undo.length ? ED.undo.length + ' change' + (ED.undo.length > 1 ? 's' : '') : 'Ground or tree changes'} not in the saved file yet. Rebuild puts grass, notes, lamps and collision right.` : 'No changes yet.'; if (RD.draw) $('ednote').textContent = `Drawing a ${RD.draw.list === 'trails' ? 'trail' : RD.draw.paved ? 'paved path' : 'dirt track'}: click the ground for each point (${RD.draw.c.length / 2} so far). Enter or double-click finishes, Backspace takes the last point back, Esc gives up.`; if (ED.msg) $('ednote').textContent += ' ' + ED.msg;
   $('edcount').textContent = Object.entries(c).map(([k, v]) => v + ' ' + k).join(' · '); for (const [id, on] of [['edundo', ED.undo.length], ['edredo', ED.redo.length], ['eddiscard', ED.n || ED.land || ED.trees]]) $(id).style.opacity = on ? 1 : .35;
-  const paths = ED.pathsOn || !!RD.draw, pane = ED.distOn ? 'dist' : RD.draw || paths ? 'path' : { land: 'land', bio: 'bio', tree: 'tree' }[ED.mode] || 'things';   /* which tool's options are open */
-  const box = $('ed'); for (const k of ['things', 'land', 'bio', 'tree', 'path', 'dist']) box.classList.toggle('m-' + k, pane === k); $('edwdist').classList.toggle('on', !!ED.distOn); $('eddsn').classList.toggle('on', !!DS.draw); if (DS.grp || ED.distOn) dsShow();
+  const paths = ED.pathsOn || !!RD.draw, pane = ED.distOn ? 'dist' : RD.draw || paths ? 'path' : { land: 'land', bio: 'bio', tree: 'tree', sound: 'sound' }[ED.mode] || 'things';   /* which tool's options are open */
+  const box = $('ed'); for (const k of ['things', 'land', 'bio', 'tree', 'path', 'dist', 'sound']) box.classList.toggle('m-' + k, pane === k); $('edwsnd').classList.toggle('on', pane === 'sound'); if (pane === 'sound' && !ED.sndWas && SNDT) SNDT.open(); ED.sndWas = pane === 'sound'; $('edwdist').classList.toggle('on', !!ED.distOn); $('eddsn').classList.toggle('on', !!DS.draw); if (DS.grp || ED.distOn) dsShow();
   for (const m of ['pick', 'move', 'turn', 'size']) $('ed' + m).classList.toggle('on', ED.mode === m && !paths && !ED.distOn); for (const m of ['raise', 'lower', 'smooth', 'level']) $('ed' + m).classList.toggle('on', ED.mode === 'land' && ED.brush === m);
   $('edwland').classList.toggle('on', ED.mode === 'land'); $('edbio').classList.toggle('on', ED.mode === 'bio'); $('edwtree').classList.toggle('on', ED.mode === 'tree'); $('edwpath').classList.toggle('on', paths); $('edblock').classList.toggle('on', U.uBlock.value > .5);
   $('edtrp').classList.toggle('on', ED.mode === 'tree' && ED.treeOp === 'plant'); $('edtre').classList.toggle('on', ED.mode === 'tree' && ED.treeOp === 'erase'); $('edtrk').textContent = ED.treeKind === 'mix' ? 'country mix' : ED.treeKind; $('edrdp').classList.toggle('on', !!RD.draw && RD.draw.list === 'roads' && RD.draw.paved); $('edrdd').classList.toggle('on', !!RD.draw && RD.draw.list === 'roads' && !RD.draw.paved); $('edrdt').classList.toggle('on', !!RD.draw && RD.draw.list === 'trails'); $('edbiok').textContent = ED.bio; $('edbioshow').classList.toggle('on', U.uBioShow.value > .5);
@@ -5370,6 +5396,7 @@ function edNote() { const c = { songs: MAPDOC.masts.length, posters: MAPDOC.post
     bio: ['Country: painting ' + ED.bio + ' \u2014 hold the left button \u00b7 trees follow the paint', 'hold left mouse to paint \u00b7 Alt+click picks up the country under the mouse \u00b7 [ ]: brush size'],
     tree: [ED.treeOp === 'erase' ? 'Trees: erasing \u2014 hold the left button \u00b7 Shift plants instead' : 'Trees: planting ' + kind + ' \u2014 hold the left button \u00b7 Shift erases', 'hold left mouse to ' + (ED.treeOp === 'erase' ? 'erase' : 'plant') + ' \u00b7 Shift: the other way \u00b7 [ ]: brush size'],
     path: ['Paths \u2014 click a line to select it, or press + to draw a new one', 'click a line to select \u00b7 drag a ball to bend \u00b7 click the line to add a point \u00b7 Del removes the selected point'] };
+  MODE.sound = ED.sndNote ? [ED.sndNote, 'click the ground \u00b7 Esc gives up'] : ['Sound \u2014 listen where the camera is \u00b7 pick a layer to change it, try takes and library sounds in place', 'Listen starts the sound \u00b7 solo hears one layer alone \u00b7 changes are written back to the sheet'];
   let line = MODE[paths && !RD.draw ? 'path' : ED.mode] || MODE.pick;
   if (ED.distOn) line = DS.draw ? ['Drawing a district \u2014 click the ground for each corner', 'click for each corner \u00b7 Enter or double-click closes it \u00b7 Backspace takes the last corner back \u00b7 Esc gives up'] : ['Districts \u2014 click inside one to select it, or + district to draw a new one', 'click inside to select \u00b7 drag a ball to move a corner \u00b7 click the outline to add a corner \u00b7 Del removes \u00b7 rename in Details'];
   if (RD.draw) line = ['Drawing a ' + (RD.draw.list === 'trails' ? 'trail' : RD.draw.paved ? 'paved path' : 'dirt track') + ' \u2014 click the ground for each point', 'click the ground for each point \u00b7 Enter or double-click finishes \u00b7 Backspace takes the last point back \u00b7 Esc gives up'];
@@ -5423,6 +5450,7 @@ function edGizmoMake() { const G = new THREE.Group(), mat = c => new THREE.MeshB
   add(new THREE.TorusGeometry(1, .035, 8, 56), 0xffb454, 'rot', 'turn', m => m.rotation.x = Math.PI / 2); add(new THREE.CylinderGeometry(.02, .02, 1, 6).translate(0, 0, 0), 0xffb454, 'rot', 'turn', m => { m.rotation.x = Math.PI / 2; m.position.z = .5; });
   add(new THREE.CylinderGeometry(.03, .03, 1, 8).translate(0, .5, 0), 0xffe08a, 'sc', 'size'); add(new THREE.BoxGeometry(.24, .24, .24).translate(0, 1.1, 0), 0xffe08a, 'sc', 'size'); G.visible = false; scene.add(G); return G; }
 function edDown(e) { if (e.button !== 0 || ED.rmb) return; $('edq').blur(); document.activeElement && document.activeElement.blur && document.activeElement !== document.body && document.activeElement.blur(); const ray = edAim(e), it = ED.sel;
+  if (ED.mode === 'sound') { const g = edGround(ray); if (g && SNDT && SNDT.ground(g.p)) e.preventDefault(); return; }   /* the Sound tool: placing or moving a sound */
   if (ED.mode === 'bio') { if (!ED.can) return; const g = edGround(ray); if (g && e.altKey) { ED.bio = bioKeyAt(g.p.x, g.p.z); edNote(); } else if (g) LAND.stroke = { bio: true, before: BIOK.slice(), tAdd: [], tDel: [], i0: 1e9, i1: -1, j0: 1e9, j1: -1 }; e.preventDefault(); return; }
   if (ED.mode === 'tree') { if (!ED.can) return; const g = edGround(ray); if (g) LAND.stroke = { tree: true, tAdd: [], tDel: [] }; e.preventDefault(); return; }
   if (ED.mode === 'land') { if (!ED.can) return; const g = edGround(ray); if (g) LAND.stroke = { before: H.slice(), level: g.p.y, i0: 1e9, i1: -1, j0: 1e9, j1: -1, objs: new Map() }; e.preventDefault(); return; }
@@ -5449,6 +5477,8 @@ function edKey(e) { const typing = /INPUT|TEXTAREA/.test(document.activeElement?
   const c = e.ctrlKey || e.metaKey;
   if (c && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? edRedo() : edUndo(); } if (c && e.code === 'KeyY') { e.preventDefault(); return edRedo(); } if (c && e.code === 'KeyD') { e.preventDefault(); return edDup(); } if (c) return;
   const m = { KeyQ: 'pick', KeyW: 'move', KeyE: 'turn', KeyR: 'size' }[e.code]; if (m) { ED.pathsOn = false; ED.distOn = false; ED.mode = m; edNote(); }
+  if (e.code === 'KeyN') { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.adding = false; ED.mode = 'sound'; edSelect(null); edNote(); }
+  if (e.code === 'Escape' && ED.mode === 'sound' && SNDT && SNDT.cancel()) return;
   if (e.code === 'KeyB') { rdFinish(false); ED.pathsOn = false; ED.distOn = true; ED.adding = false; ED.mode = 'pick'; edSelect(null); edNote(); }
   const wm = { KeyG: 'land', KeyC: 'bio', KeyT: 'tree' }[e.code]; if (wm) { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = wm; edNote(); } if (e.code === 'KeyP') { rdFinish(false); ED.pathsOn = true; ED.distOn = false; ED.adding = false; ED.mode = 'pick'; edNote(); } if (e.code === 'BracketLeft' || e.code === 'BracketRight') { ED.bsize = clamp(ED.bsize * (e.code === 'BracketRight' ? 1.2 : 1 / 1.2), 6, 400); edNote(); } if (e.code === 'F2') { e.preventDefault(); return toPlay(); } if (dsKey(e)) { e.preventDefault(); return; } if (rdKey(e)) { e.preventDefault(); return; } if (e.code === 'KeyF') edFocus(); if (e.code === 'Delete' || e.code === 'Backspace') edDel(); if (e.code === 'Escape') { ED.adding = false; edSelect(null); }
   if (e.code === 'End' && ED.sel && ED.sel.K.y) { const it = ED.sel; edEdit(it, () => { it.doc.y = edR4(groundAt(it.doc.x, it.doc.z)); }); } }
@@ -5755,7 +5785,10 @@ async function edSave(ask) { edKeep(); const pk = tsPack(); if (ED.trees) edKV('
       ED.msg = `Saved into your "${h.name}" folder at ${at}. ` + (ED.msg2 || '') + (looks ? ' Commit and push to put it on the site.' : 'That folder has no tuning.js in it, so it may not be the beacon folder: "choose folder" changes it.'); return edNote(); } catch (e) { ED.msg = 'Could not write into the folder, so the files were downloaded instead. '; } }
   const dl = (name, data, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   dl('map.json', o.json, 'application/json'); setTimeout(() => dl('map.dat', o.dat, 'application/octet-stream'), 300); setTimeout(() => dl('map.trees.dat', ot, 'application/octet-stream'), 600); ED.msg = (ED.msg || '') + `Downloaded map.json, map.dat and map.trees.dat at ${at}. They go in the beacon folder.`; edNote(); }
-function edStart() { document.body.classList.add('edit'); S.started = true; home.copy(S.pos); S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; S.hour = 12; vw = 0; resize();
+function edStart() { document.body.classList.add('edit'); S.started = true;
+  SNDT = createSoundTool({ box: $('edsnd'), scape: () => A.scape, startAudio: () => { if (!A.ctx) initAudio(); else A.ctx.resume(); }, probe: () => AMBQ.last,
+    flyTo: (x, z) => { S.fly.pos.set(x, groundAt(x, z) + 30, z + 40); S.pitch = -.55; S.yaw = 0; }, note: t => { ED.sndNote = t || null; edNote(); },
+    mapOn: () => SNDV.on, mapToggle: () => sndVizSet(!SNDV.on) }); home.copy(S.pos); S.wxName = 'clear'; S.wxAuto = false; S.wx = { ...CONFIG.weather.clear }; S.hour = 12; vw = 0; resize();
   S.yaw = 0; S.pitch = -.35; S.fly = { pos: V3(START.x, groundAt(START.x, START.z) + 60, START.z + 150) };
   ED.mark = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 600, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: .5, depthTest: false, fog: false })); ED.mark.visible = false; ED.mark.renderOrder = 999; scene.add(ED.mark); ED.gz = edGizmoMake();
   MAPDOC.props = MAPDOC.props || []; if (!PROP_MAT) PROP_MAT = propMat({ vcol: true, land: 1, side: THREE.DoubleSide }); const live = { masts: sites, posters: POSTERS, houses: HOUSES, landmarks: LANDMARKS, minors: MINORS, nests: NESTS, signals: SIGNALS, props: PROPS }; for (const l in live) MAPDOC[l].forEach((d, i) => edMake(l, d, live[l][i])); if (MAPDOC.town) edMake('town', MAPDOC.town, TOWN); for (const l of ['roads', 'trails']) for (const e of MAPDOC[l]) if (!e.uid) e.uid = MAPDOC.nextUid = (MAPDOC.nextUid || 0) + 1;
@@ -5777,7 +5810,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true; home
   go('edplay', toPlay);
   const edTool = m => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = m; edNote(); };
   go('edpick', () => edTool('pick')); go('edmove', () => edTool('move')); go('edturn', () => edTool('turn')); go('edsize', () => edTool('size'));
-  go('edwland', () => edTool('land')); go('edwtree', () => edTool('tree')); go('edwdist', () => { rdFinish(false); ED.pathsOn = false; ED.distOn = true; ED.adding = false; ED.mode = 'pick'; edSelect(null); edNote(); }); go('eddsn', dsNew); go('edwpath', () => { ED.pathsOn = true; ED.distOn = false; ED.adding = false; ED.mode = 'pick'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => edTool('bio')); go('edrdp', () => rdNew('roads', true)); go('edrdd', () => rdNew('roads', false)); go('edrdt', () => rdNew('trails')); gl.addEventListener('dblclick', () => rdFinish(true)); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', libDrop); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
+  go('edwland', () => edTool('land')); go('edwtree', () => edTool('tree')); go('edwdist', () => { rdFinish(false); ED.pathsOn = false; ED.distOn = true; ED.adding = false; ED.mode = 'pick'; edSelect(null); edNote(); }); go('eddsn', dsNew); go('edwsnd', () => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.adding = false; ED.mode = 'sound'; edSelect(null); edNote(); }); go('edwpath', () => { ED.pathsOn = true; ED.distOn = false; ED.adding = false; ED.mode = 'pick'; edNote(); }); for (const m of ['raise', 'lower', 'smooth', 'level']) go('ed' + m, () => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = 'land'; ED.brush = m; edNote(); }); go('edbio', () => edTool('bio')); go('edrdp', () => rdNew('roads', true)); go('edrdd', () => rdNew('roads', false)); go('edrdt', () => rdNew('trails')); gl.addEventListener('dblclick', () => rdFinish(true)); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', libDrop); go('edbioshow', () => { if (!LAND.bioMap) edBioMap(); U.uBioShow.value = U.uBioShow.value > .5 ? 0 : 1; edNote(); });
   go('edbiok', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'bio'; ED.choose = { head: 'Paint which country?', opts: Object.keys(PLAN.BIO).map(k => [k, k]), cur: ED.bio, pick: v => { ED.choose = null; ED.bio = v; edDraw(); edNote(); } }; edDraw(); edNote(); });
   go('edtrp', () => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = 'tree'; ED.treeOp = 'plant'; edNote(); }); go('edtre', () => { rdFinish(false); ED.pathsOn = false; ED.distOn = false; ED.mode = 'tree'; ED.treeOp = 'erase'; edNote(); });
   go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; ED.choose = { head: 'Plant what?', opts: [['the country’s own tree mix', 'mix']].concat(Object.keys(TSYS.kinds).map(k => [k, k])), cur: ED.treeKind, pick: v => { ED.choose = null; ED.treeKind = v; edDraw(); edNote(); } }; edDraw(); edNote(); });

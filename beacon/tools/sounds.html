@@ -225,6 +225,7 @@ function weight(L, c) {
     else if (t.t === 'road') w *= (t.surface === 'any' || t.surface === c.surface) ? ramp(c.road, t.full, t.gone) : 0;
     else if (t.t === 'near') w *= c.near === t.kind ? ramp(c.nearDist, t.full, t.gone) : 0;
     else if (t.t === 'height') w *= c.height >= t.from && c.height <= t.to ? 1 : 0;
+    /* 'in <district>' is not modelled here (the page has no map): it counts as a match. Hear districts in the editor's Sound tool */
   }
   return w;
 }
