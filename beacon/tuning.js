@@ -270,6 +270,9 @@ export default {
   blinkAimGap: 10,           //   ...at most once every this many seconds in a band (a new band can give one straight away)
   blinkerAfter: 0,          // the sticker reader's kits appear once this many stickers have been found the hard way (0: from the start, Joe 4 Dec)
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
+  songFetchNear: 1000,   // a mast's song is saved to the phone once he is this many metres off it (it starts to bleed through at twice hearRange)
+  songKeep: 16,          // most songs kept saved on the phone at once: one ready per found station, the next song, and masts he is nearing
+  tuneGiveUp: 30,        // seconds a song can keep failing to come in (tried again with longer gaps) before the station moves on to its next song
   radioPeek: 6,   // seconds the radio readout stays out after a new song, when "Radio always shown" is off in Settings
   subAt: [-1479, 691],   // where Joe wants Substation 1; it stands by the nearest blacktop road to this spot
   subScale: 1.9,         // the substation yard's size against the first build
