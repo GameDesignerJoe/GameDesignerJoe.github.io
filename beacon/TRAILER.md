@@ -157,7 +157,7 @@ Recorded in play and cut in, a cut every two beats (about a second each), ten cu
 | 5 | 9-10 | Peeling a band poster off a club wall | `05-poster-peel.webp` |
 | 6 | 11-12 | A sticker going onto his shell | (record in play) |
 | 7 | 13-14 | Unlocking a video house (the code game) | `07-video-unlock.webp` |
-| 8 | 15-16 | A music video playing in his corner window | (record in play: needs YouTube) |
+| 8 | 15-16 | A music video playing in his corner window | `08-music-video.webp` |
 | 9 | 17-18 | Rain at the Hall | `09-rain-at-the-hall.webp` |
 | 10 | 19-20 | The wheel at dusk, lights going, into the back gate | `10-wheel-at-dusk.webp` |
 

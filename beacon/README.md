@@ -95,10 +95,9 @@ replace both. Credits still say who really wrote the songs.
 - `pingPosters: true` in `tuning.js` puts them back on the ping (pink paint) if wanted.
 
 **Music videos** (in, 0.28.0). These replace the earlier "micro drama" idea. They are
-Joe's own videos on YouTube (playlist "Songs I Wrote"; the 19 distinct ones are listed in
-`VIDEOS` in `index.html`, each tied to its song so it gets the right band). They play in
-YouTube's player, in the corner window; the ⤢ button or the title bar takes it full
-screen. Needs a connection.
+Joe's own videos, kept as files in `beacon/videos/` (listed in `VIDEOS` in `index.html`,
+each tied to its song so it gets the right band). They play in the corner window; the ⤢
+button or the title bar makes it bigger.
 
 - Seven houses a map (`houseCount`), deep in the forest and at least 450 m apart, one
   within about a kilometre of the start. Each has a tablet with one video.
@@ -640,7 +639,7 @@ below it.
 | 1 | Consistent location | Strong: a mast on a hilltop | Strong: a broken wall beside a road | Fair: a house in deep forest, but "deep forest" is most of the map | Strong: a post at every big landmark |
 | 2 | Discoverability | Strong: ping, radio bleed, red lights | Good after the first (the map); the first is luck | Weak: only the lights, only at night | Strong: landmarks show for a kilometre, are on the map, and the lamp flashes |
 | 3 | Fictional justification | Good | Good: bands had gigs | Weak: why is a tablet playing in a lit house? | Strong: the notes are the fiction |
-| 4 | World building | Weak: a song says nothing about here | Fair: bands and venues, in passing | Weak, and YouTube's player breaks the spell | Strong: it is the whole story |
+| 4 | World building | Weak: a song says nothing about here | Fair: bands and venues, in passing | Weak, and a video player breaks the spell | Strong: it is the whole story |
 | 5 | Character attachment | Good: a line and a hop per song | Good: funny lines | Thin: one line, the first time only | Good: his not caring is the joke |
 | 6 | Fun, skillful mechanic | Half: the hunt is skill, the collect is a held button | Half: map-reading is skill, the collect is a held button | Weak: wander until you see a light, hold a button | Weak: drive to the obvious thing, hold a button |
 | 7 | Appropriate reward | Strong: song, light show, an upgrade | Uneven: the first gives the map; the rest give a picture, and after six bands a duplicate | Good: a whole music video | Fair: a paragraph for the player, nothing for MUSE-8 |
@@ -1000,7 +999,7 @@ small place. `mapSeed` in `tuning.js` only changes the small bumps and where eac
 - Frame rate on a phone and PC with the new forests (belts are 15,000 trees to the square kilometre).
 - The yank test for the tape could not be made to tear in the slow test browser. Needs a real hand.
 - The Hall is a stand-in building. The homes are rings of the existing pods, not yet designed places.
-- Underground ending: paused. Dusting mini-game: held. Videos stay on YouTube until Joe adds a folder for them.
+- Underground ending: paused. Dusting mini-game: held. Videos are files in `beacon/videos/`.
 - Songs: unchanged for now. When Joe has more, masts become radio stations; positions and design stay as they are.
 
 ## TO DO: Blender
@@ -1708,8 +1707,7 @@ bottom the way a session runs, in four labelled sections:
 
 **0.131.0: a video and a song never play together.**
 - Opening a video pauses the song where it is; closing the video carries the song on. Leaving the pause menu no longer restarts the song under an open video. Tuning to a station while a video is up closes the video.
-- A YouTube video closed while it was still loading used to start up anyway, unseen, and play its sound. It is now stopped the moment it becomes ready or tries to play with nothing asking for it.
-- Checked with a stand-in audio player (the headless tests have no sound, and YouTube is not reachable from them): the real thing needs Joe's ears.
+- Checked with a stand-in audio player (the headless tests have no sound): the real thing needs Joe's ears.
 
 **0.132.0: stickers, second pass: nothing pokes through.** 0.128.0 measured the shell at 25 spots per sticker and let the patch follow it down 1.4 cm, so a raised edge that fell between two spots (the lens rim above all) still cut through. Now every one of a patch's 169 corners is measured (`wornMeasure`) and takes the highest reading among itself and its neighbours: raised edges are covered, seams are bridged, and the sticker lifts a little before a step up. Measuring is done once per sticker and spot; stickers from a save are measured a few at a time after loading and sit on a plain patch for a moment until their turn. Known limit: a feature thinner than about 2 cm that every ray misses could still show through.
 
@@ -1732,7 +1730,7 @@ bottom the way a session runs, in four labelled sections:
 - **Tuning a mast** gets the poster game's treatment: the window is up to 1000 px wide, as tall as the screen allows, and sits in the middle of the screen (the peel game is centred the same way now). Same game, same rules.
 
 **0.139.0: five videos, kept in the repo, and five houses to find them in.**
-- **Videos.** `VIDEOS` is down from 17 YouTube links to five files in `beacon/videos/` (Poetries, Ghost Upon My Skin, Nobody's Kid Tonight, Show Me That Dad Bod, Crunchyroll & Pho), 720p H.264 at about 20 MB each. Nothing in the game reaches YouTube now, though the player still accepts a `yt` id in place of `src`. The ids are the old YouTube ids, so a save keeps what it had seen of these five; the twelve dropped videos fall out of saves on load.
+- **Videos.** `VIDEOS` is five files in `beacon/videos/` (Poetries, Ghost Upon My Skin, Nobody's Kid Tonight, Show Me That Dad Bod, Crunchyroll & Pho), 720p H.264 at about 20 MB each. The ids are the ones they always had, so a save keeps what it had seen of these five; the twelve dropped videos fall out of saves on load.
 - **Houses.** Two more video houses on the map, so there is one per video: one south-east of the service town at (580, 900), wired from the road at (447, 593), and one in the south-west at (-1660, 900), wired from the road at (-1256, 997). Each has its levelled ground, its own thick wood, a pole line off the road and a footpath under the wires, written into map.json and map.dat by hand (the editor's copy does not wire a house). Their lines are gentle curves, not routed round hills like the first three. Videos are dealt to houses again on load because the count changed.
 - **Side effect:** trees are dealt in one pass over the whole map, so adding the two woods and paths moves trees everywhere a little.
 - **Room:** the site is close to GitHub Pages' 1 GB limit (about 810 MB before this). More videos need to live somewhere else.
