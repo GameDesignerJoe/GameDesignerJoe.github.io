@@ -27,6 +27,13 @@ text for the notes box only). Hover anything for what it is. Below the tracks: +
 + action, + line, + shot note, + MUSE-8 point, each added at the playhead. While it is open the picture sits above it at 16 by 9, with black either side. Every
 button shows its key.
 
+- **Record a shot (R):** after a 3 2 1 you drive MUSE-8 yourself through the shot at the playhead, with the normal controls
+  and camera, while the music runs. What you drive becomes that shot's path (a point every 0.3 s, facing the way you faced);
+  hops (Space) and pings (Q) become actions and sounds at those moments. R stops and keeps it, Esc throws it away. The rest
+  of the shot (cameras, sounds, lines) stays as it was.
+- **His path on the ground (P):** with the timeline open, his path shows in the world as a line with a knot at each point,
+  and a marker over it for each sound (amber), action (lilac) and line (blue). Click a knot to pick it: the timeline jumps
+  there, and you can add a sound, action or line at that point. Drag a knot to move it.
 - **Watch it free:** C (or the "shot camera" button) gives you a free camera while it plays. WASD moves, drag to look, Q and E go
   down and up, Shift is quick, the mouse wheel sets the speed, F turns to face him.
 - **Scrub:** click or drag on the time ruler.

@@ -372,6 +372,8 @@
   #trslate em{position:fixed;right:18px;top:16px;font-style:normal;color:#f4e2aa;letter-spacing:.14em;font-size:12px;background:rgba(10,12,16,.84);padding:6px 10px}
   #trslate.off em{opacity:0} #trslate.carded{opacity:0}
   #trcard{display:none;position:fixed;inset:0;background:#0a0c10;z-index:29;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;color:#e8e2d0;text-align:center;padding:0 12vw}
+  #trrec{display:none;position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:31;background:rgba(10,12,16,.86);border:1px solid #ff5a4a;color:#ffd9d3;padding:8px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
+  #trrec.count{top:40%;font-size:64px;letter-spacing:0;padding:10px 34px;border-color:#f4e2aa;color:#f4e2aa}
   #trmont{display:none;position:fixed;inset:0;background:#000;z-index:28;pointer-events:none} #trmont img,#trmont video{width:100%;height:100%;object-fit:cover;display:none}
   body.trtool #trmont{inset:auto;left:var(--trv-l);top:var(--trv-t);width:var(--trv-w);height:var(--trv-h)}
   #trcard b{color:#f4e2aa;font-weight:normal;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(22px,4vw,42px)} #trcard span{font-size:clamp(14px,1.8vw,20px);line-height:1.6;max-width:760px}
@@ -414,7 +416,7 @@
 <div class="hud" id="keys">WASD move &middot; mouse look &middot; space hop<br>
   Q ping &middot; hold E scan &middot; X stop song &middot; P or Esc menu</div>
 
-<div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trmont"><img alt=""><video muted playsinline loop></video></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
+<div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trrec"></div><div id="trmont"><img alt=""><video muted playsinline loop></video></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
 <div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
@@ -585,7 +587,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.202.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.203.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3281,7 +3283,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const gl = $('gl');
 addEventListener('mousemove', e => { if (SV.on) return; if (document.pointerLockElement === gl) { S.lookT = S.time; S.yaw -= e.movementX * CONFIG.mouseSens; S.pitch = clamp(S.pitch - e.movementY * CONFIG.mouseSens, -1.45, 1.45); } });   /* a running survey owns the view: the mouse can't nudge it */
-const lockMouse = () => { if (TOUCH || S.mg || SV.on || (S.cine && S.cine.kind === 'trailer') || S.trlStarting || $('lookpanel').style.display === 'flex') return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey, nor while the look panel is up: the mouse stays free */
+const lockMouse = () => { if (TOUCH || S.mg || SV.on || (S.cine && S.cine.kind === 'trailer' && !S.cine.rec) || S.trlStarting || $('lookpanel').style.display === 'flex') return; try { const p = gl.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };   /* never while a mini-game is up: it needs the cursor. Nor during a survey, nor while the look panel is up: the mouse stays free */
 gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' && document.pointerLockElement) { pinZoom(false); return; } if (S.started && !S.paused && !EDIT) lockMouse(); });
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
@@ -5323,13 +5325,13 @@ const TRL_SFX = {
 };
 function trlBedStop() { const b = TRL.bed; if (!b || !A.ctx) return; TRL.bed = null; const t = A.ctx.currentTime; b.out.gain.cancelScheduledValues(t); b.out.gain.setValueAtTime(b.out.gain.value, t); b.out.gain.linearRampToValueAtTime(0, t + .12); setTimeout(() => { for (const o of b.nodes) try { o.stop(); } catch (e) {} b.out.disconnect(); }, 300); }
 /* a smooth path through MUSE-8's keys: each stretch is a curve between two keys, flat at a key where he holds still */
-function trlPath(K, t) { if (!K || !K.length) return null; if (t <= K[0].t) return { x: K[0].x, z: K[0].z, vx: 0, vz: 0, k: K[0] }; const L = K[K.length - 1]; if (t >= L.t) return { x: L.x, z: L.z, vx: 0, vz: 0, k: L, keep: L.keep };
+function trlPath(K, t) { if (!K || !K.length) return null; if (t <= K[0].t) return { x: K[0].x, z: K[0].z, vx: 0, vz: 0, face: K[0].face ?? null }; const L = K[K.length - 1]; if (t >= L.t) return { x: L.x, z: L.z, vx: 0, vz: 0, face: L.face ?? null, keep: L.keep };
   let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++; const a = K[i], b = K[i + 1], dt = b.t - a.t || 1e-3, u = (t - a.t) / dt;
   const tan = j => { const p = K[j - 1], q = K[j + 1], k = K[j]; if (!p || !q) return [0, 0]; if (Math.hypot(k.x - p.x, k.z - p.z) < .01 || Math.hypot(q.x - k.x, q.z - k.z) < .01 || q.t - k.t < .03 || k.t - p.t < .03) return [0, 0]; return [(q.x - p.x) / (q.t - p.t), (q.z - p.z) / (q.t - p.t)]; };
   const ma = tan(i), mb = tan(i + 1), h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
   const d00 = 6 * u * u - 6 * u, d10 = 3 * u * u - 4 * u + 1, d01 = -6 * u * u + 6 * u, d11 = 3 * u * u - 2 * u;
   return { x: h00 * a.x + h10 * dt * ma[0] + h01 * b.x + h11 * dt * mb[0], z: h00 * a.z + h10 * dt * ma[1] + h01 * b.z + h11 * dt * mb[1],
-    vx: (d00 * a.x + d10 * dt * ma[0] + d01 * b.x + d11 * dt * mb[0]) / dt, vz: (d00 * a.z + d10 * dt * ma[1] + d01 * b.z + d11 * dt * mb[1]) / dt, k: a.face != null && b.face != null ? a : null, keep: !!b.keep }; }
+    vx: (d00 * a.x + d10 * dt * ma[0] + d01 * b.x + d11 * dt * mb[0]) / dt, vz: (d00 * a.z + d10 * dt * ma[1] + d01 * b.z + d11 * dt * mb[1]) / dt, face: a.face != null && b.face != null ? a.face + (((b.face - a.face) % 360 + 540) % 360 - 180) * u : null, keep: !!b.keep }; }
 function trlShotAt(T, t) { let s = T.shots[0]; for (const sh of T.shots) if (t >= sh.from) s = sh; return s; }
 function trlCamKey(k, mp, myaw, out, look) { const fwdx = -Math.sin(myaw), fwdz = -Math.cos(myaw), rx = Math.cos(myaw), rz = -Math.sin(myaw);
   if (k.rel) { const [bk, up, sd] = k.rel; out.set(mp.x - fwdx * bk + rx * sd, mp.y + up, mp.z - fwdz * bk + rz * sd); }
@@ -5371,7 +5373,7 @@ function trlHold(on) { const c = S.cine; if (!c || c.kind !== 'trailer') return;
   if (on) { if (A.el) A.el.pause(); trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .05); }
   else if (c.music) { trlMusicIn(c, c.t); } else TRL_SFX.bed(c.t, c.T);
   if (TRTOOL) TRTOOL.refresh(); }
-function endTrailer() { const c = S.cine; if (!c || c.kind !== 'trailer') return; S.cine = null; document.body.classList.remove('cine', 'trailer'); $('trslate').style.display = 'none'; $('trcard').style.display = 'none'; $('afade').style.opacity = 0;
+function endTrailer() { const c = S.cine; if (!c || c.kind !== 'trailer') return; if (c.rec) trlRecStop(false); S.cine = null; document.body.classList.remove('cine', 'trailer'); $('trslate').style.display = 'none'; $('trcard').style.display = 'none'; $('afade').style.opacity = 0;
   $('trmont').style.display = 'none'; $('trmont').dataset.f = ''; if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null); S.voiceLit = null; TRL.fly = null; S.pingSite = null; S.pingLife = 0;
   trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .2); S.playing = null; S.sayUntil = 0; $('subM').style.opacity = 0; if (A.el) { if (A.dry) ramp(A.dry.gain, 0, .3); setTimeout(() => { if (!S.playing) A.el.pause(); }, 600); }
   const p = TRL.prev; if (p) { FRZ = p.frz; S.hour = p.hour; S.wxName = p.wx; S.wxAuto = p.wxAuto; S.pos.copy(p.pos); S.yaw = p.yaw; S.pitch = p.pitch; S.vel.set(0, 0, 0); S.vy = 0; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
@@ -5394,9 +5396,10 @@ function updateTrailer(dt) {
   if (beat !== c.beat) { c.beat = beat; trlSlate(sh, beat); }
   { let ln = null; for (const b of trlBeats(T)) if (b.do === 'say' && b.line && t >= b.t && t < b.t + (b.secs || 2.6)) ln = b;   /* his lines: on screen for their time, whether playing, held or scrubbed to */
     if (ln !== c.line) { c.line = ln; $('subM').textContent = ln ? ln.line : ''; $('subM').style.opacity = ln ? 1 : 0; } }
+  if (c.rec && c.rec.go) { trlRecSample(c, t); trlAfter(c, T, M, t, dt); return 0; }
   // MUSE-8
   const p = trlPath(sh.muse, t) || { x: S.pos.x, z: S.pos.z, vx: 0, vz: 0 }, sp = Math.hypot(p.vx, p.vz);
-  let want = sp > .4 && !p.keep ? Math.atan2(-p.vx, -p.vz) : c.yaw; if (p.k && p.k.face != null) want = -p.k.face * Math.PI / 180 + Math.PI;
+  let want = sp > .4 && !p.keep ? Math.atan2(-p.vx, -p.vz) : c.yaw; if (p.face != null) want = -p.face * Math.PI / 180;   /* compass degrees: 0 north, 90 east */
   if (c.snapYaw) { c.yaw = want; c.snapYaw = false; } else c.yaw += Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)) * (1 - Math.exp(-dt * 7));
   c.look = lerp(c.look, c.lookTo || 0, 1 - Math.exp(-dt * 10)); c.pitch = lerp(c.pitch, c.pitchTo || 0, 1 - Math.exp(-dt * 8));
   const hopT = t - (c.hopAt ?? -9), hop = hopT >= 0 && hopT < .6 ? Math.sin(hopT / .6 * Math.PI) * 1.5 : 0;
@@ -5411,8 +5414,6 @@ function updateTrailer(dt) {
   if (TRL.dish) { const d = TRL.dish; c.dish = lerp(c.dish, c.dishTo || 0, 1 - Math.exp(-dt * 6)); d.visible = c.dish > .02; d.scale.setScalar(Math.max(.001, c.dish)); d.position.y = .2 + .25 * c.dish; d.userData.head.rotation.y = Math.sin(t * 1.9) * .9 * (c.tuning ? 1 : .35); d.userData.head.rotation.x = Math.sin(t * 1.3) * .15; }
   // the static while he tunes: louder when he strays from the signal, quieter as he finds it, gone the moment the music hits
   if (A.static && c.tuning && !c.music && !c.hold) { const near = clamp(1 - Math.abs(rf * .7 + rs * .5), 0, 1), k = smooth(c.rockAt, c.rockAt + c.rockLen, t); ramp(A.static.g.gain, lerp(.2, .03, clamp(near * .5 + k * .6, 0, 1)), .06); ramp(A.static.f.frequency, 1200 + 2600 * Math.abs(rs), .1); }
-  // his lights blink with every note he makes
-  if (A.ctx) { const now = A.ctx.currentTime; let lv = 0; TRL.voice = TRL.voice.filter(v => v[1] > now - .05); for (const v of TRL.voice) if (now >= v[0] && now <= v[1]) lv = Math.max(lv, v[2]); S.voiceLit = lv > 0 ? .4 + lv * 2.2 : (S.time < S.chirpUntil ? null : 0); }
   // the camera: the shot's own, or the free one (C)
   if (TRL.fly) trlFly(dt);
   else { const K = sh.cam || []; let i = -1; for (let q = 0; q < K.length; q++) if (K[q].t <= t) i = q;
@@ -5422,6 +5423,12 @@ function updateTrailer(dt) {
       trlA.y = Math.max(trlA.y, trlGround(trlA.x, trlA.z) + .3);
       if (ka.rel && i >= 0 && !c.camCut) camera.position.lerp(trlA, 1 - Math.exp(-dt * 30)); else camera.position.copy(trlA); c.camCut = false;
       camera.lookAt(trlLA); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); } } }
+  trlAfter(c, T, M, t, dt);
+  return sp; }
+/* what every frame of the trailer ends with, recording or not: his lights, the wood's darkness, the montage, the clock */
+function trlAfter(c, T, M, t, dt) { const sh = c.shot;
+  // his lights blink with every note he makes
+  if (A.ctx) { const now = A.ctx.currentTime; let lv = 0; TRL.voice = TRL.voice.filter(v => v[1] > now - .05); for (const v of TRL.voice) if (now >= v[0] && now <= v[1]) lv = Math.max(lv, v[2]); S.voiceLit = lv > 0 ? .4 + lv * 2.2 : (S.time < S.chirpUntil ? null : 0); }
   sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); U.uMuse.value.set(S.pos.x, S.pos.z, Math.max(0, S.pos.y - trlGround(S.pos.x, S.pos.z)), .62);
   // the wood's darkness: the light itself turned down while the camera is in it
   c.dark = lerp(c.dark || 0, trlDarkAt(T, camera.position.x, camera.position.z), c.camCut ? 1 : 1 - Math.exp(-dt * 4)); if (c.dark > .005) { const k = 1 - c.dark; U.uSunCol.value.multiplyScalar(k); U.uCastCol.value.multiplyScalar(k); U.uAmbSky.value.multiplyScalar(1 - c.dark * .8); U.uAmbGnd.value.multiplyScalar(1 - c.dark * .8); U.uFogCol.value.multiplyScalar(1 - c.dark * .5); }
@@ -5431,7 +5438,28 @@ function updateTrailer(dt) {
       mel.style.display = 'block'; } else if (mel.style.display !== 'none') { mel.style.display = 'none'; mel.dataset.f = ''; mel.querySelector('video').pause(); } }
   $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / M.bar) + 1}` : '') + (c.hold ? '  ·  held' : '') + (TRL.fly ? '  ·  free camera' : '');
   if (TRTOOL) TRTOOL.tick(t);
-  return sp; }
+}
+/* THE RECORDER (R, or record in the timeline): drive MUSE-8 yourself through one shot with the game's own controls and camera,
+   while the trailer's clock, music and sounds run. A 3 2 1 count first, from where his path for that shot starts. When the shot
+   ends (or R), what you drove becomes that shot's path: a point every 0.3 s, facing the way you faced. Your hops and pings become
+   actions and sounds at those moments. Esc throws the take away. The fence doesn't hold him while recording (the set is outside it) */
+function trlRecStart(sh) { const c = S.cine; if (!c || c.kind !== 'trailer' || c.rec || !sh) return; TRL.flyKeys.clear(); if (TRL.fly) trlFlyOn(false);
+  trlSeek(sh.from); trlHold(true); const p0 = trlPath(sh.muse, sh.from) || { x: S.pos.x, z: S.pos.z };
+  c.rec = { sh, go: false, samples: [], beats: [], fence: !!(CONFIG.fence && CONFIG.fence.on) };
+  S.pos.set(p0.x, Math.max(floorAt(p0.x, p0.z), 0) + CONFIG.hover, p0.z); S.vel.set(0, 0, 0); S.vy = 0; S.yaw = S.face = c.yaw; S.pitch = -.12; S.lookT = -9;
+  try { gl.requestPointerLock?.()?.catch?.(() => {}); } catch (e) {}
+  const el = $('trrec'); el.className = 'count'; el.style.display = 'block'; let n = 3; el.textContent = n; beep(660, .08, .4);
+  const step = () => { if (S.cine !== c || !c.rec) return; n--; if (n > 0) { el.textContent = n; beep(660, .08, .4); setTimeout(step, 800); return; }
+    beep(990, .12, .5); el.className = ''; el.textContent = `● recording shot ${sh.n}  ·  R to stop and keep  ·  Esc to throw away`; c.rec.go = true; if (CONFIG.fence) CONFIG.fence.on = false; trlHold(false); };
+  setTimeout(step, 800); if (TRTOOL) TRTOOL.refresh(); }
+function trlRecDrive(dt) { const c = S.cine; let sp = 0; S.cine = null; try { sp = updateDrone(dt); } finally { S.cine = c; } updateTrailer(dt); return sp; }   /* while recording he is driven exactly as in play */
+function trlRecSample(c, t) { const r = c.rec; if (t < r.sh.from) return; let face = Math.round((-S.face * 180 / Math.PI % 360 + 360) % 360); r.samples.push([t, S.pos.x, S.pos.z, face]); if (t >= r.sh.to - .02) trlRecStop(true); }
+function trlRecStop(keep) { const c = S.cine; if (!c || !c.rec) return; const r = c.rec; c.rec = null; if (CONFIG.fence) CONFIG.fence.on = r.fence; if (document.pointerLockElement) document.exitPointerLock(); $('trrec').style.display = 'none';
+  let n = 0; if (keep && r.samples.length > 3) { const keys = [], S2 = r.samples, rd = v => Math.round(v * 100) / 100;
+    for (let i = 0; i < S2.length; i++) { const q = S2[i], last = keys[keys.length - 1]; if (!last || q[0] - last.t >= .3 || i === S2.length - 1) keys.push({ t: rd(q[0]), x: rd(q[1]), z: rd(q[2]), face: q[3] }); }
+    r.sh.muse = r.sh.muse.filter(k => k.t < r.sh.from - .001 || k.t > r.sh.to + .001).concat(keys).sort((a, b) => a.t - b.t); n = keys.length;
+    for (const b of r.beats) r.sh.beats.push(b); r.sh.beats.sort((a, b) => a.t - b.t); trlKeep(); }
+  trlHold(true); trlSeek(r.sh.from); trlHold(true); if (TRTOOL) TRTOOL.recorded(keep ? n : -1, r.beats.length); }
 function trlDo(b, c, t) { const what = b.do; if (!what) return;
   if (TRL_SFX[what] && what !== 'bed') TRL_SFX[what]();
   if (what === 'lookLeft') { c.lookTo = .85; museLook(.25, 0); } else if (what === 'lookRight') { c.lookTo = -.85; museLook(-.25, 0); } else if (what === 'lookAhead') { c.lookTo = 0; c.pitchTo = 0; museLook(0, 0); }
@@ -5460,8 +5488,14 @@ addEventListener('pointerdown', e => { if (!TRL.fly || !S.cine || S.cine.kind !=
 addEventListener('wheel', e => { if (TRL.fly && e.target === renderer.domElement) TRL.fly.speed = clamp(TRL.fly.speed * (e.deltaY > 0 ? .85 : 1.18), 2, 200); }, { passive: true });
 addEventListener('keyup', e => TRL.flyKeys.delete(e.code), true);
 addEventListener('blur', () => TRL.flyKeys.clear()); document.addEventListener('visibilitychange', () => TRL.flyKeys.clear());   /* a key let go while the window wasn't listening must not keep the free camera drifting */
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && ((S.cine && S.cine.kind === 'trailer') || S.trlStarting)) document.exitPointerLock(); });   /* the mouse is never captured in trailer mode */
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && ((S.cine && S.cine.kind === 'trailer' && !S.cine.rec) || S.trlStarting)) document.exitPointerLock(); });   /* the mouse is never captured in trailer mode */
 addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trailer') return; const tag = (e.target && e.target.tagName) || ''; if (/INPUT|SELECT|TEXTAREA/.test(tag)) { if (e.code === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; }
+  if (c.rec) { if (e.code === 'KeyR' || e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) trlRecStop(e.code === 'KeyR'); return; }
+    if (!c.rec.go) { e.stopImmediatePropagation(); return; }   // nothing during the count
+    if (!e.repeat && (e.code === 'Space' || e.code === 'KeyC')) c.rec.beats.push({ t: Math.round(c.t * 100) / 100, text: '', do: 'hop' });
+    if (!e.repeat && e.code === 'KeyQ') { const m = TRL.set && TRL.set.mast; c.rec.beats.push({ t: Math.round(c.t * 100) / 100, text: '', do: 'ping', at: m ? [m.x, m.z] : [S.pos.x, S.pos.z - 50] }); }
+    return; }   // everything else goes to the game, which is driving him
+  if (e.code === 'KeyR' && !TRL.fly) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) trlRecStart(c.shot || trlShotAt(c.T, c.t)); return; }
   const fly = !!TRL.fly, flyKey = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code);
   if (fly && flyKey) { TRL.flyKeys.add(e.code); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (!['KeyS', 'Space', 'Escape', 'Enter', 'KeyT', 'KeyC', 'KeyF', 'ArrowLeft', 'ArrowRight'].includes(e.code) && !/^Digit[1-9]$/.test(e.code)) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.repeat && !/Arrow/.test(e.code)) return;
@@ -5478,7 +5512,7 @@ addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trail
 const TRTOOL = createTrailerTool({ cine: () => S.cine && S.cine.kind === 'trailer' ? S.cine : null, seek: trlSeek, hold: trlHold, fly: () => TRL.fly, flyOn: trlFlyOn, face: trlFace, keep: trlKeep, forget: trlForget, edited: () => TRL.edited,
   resize, github: { ready: ghReady, commit: commitFiles, connect: () => ghPanel(() => TRTOOL.refresh()), done: trlCommitted },
   slates: () => TRL.slates, setSlates: v => { TRL.slates = v; $('trslate').classList.toggle('off', !v); }, reload: async () => { const t = S.cine ? S.cine.t : 0, open = TRTOOL.open(); endTrailer(); await startTrailer(t, true); if (open) TRTOOL.toggle(true); },
-  camera, drone, ground: trlGround, sfx: b => { const c = S.cine; if (c) trlDo(b, c, c.t); }, shotAt: trlShotAt, V3 });
+  camera, drone, ground: trlGround, sfx: b => { const c = S.cine; if (c) trlDo(b, c, c.t); }, shotAt: trlShotAt, V3, THREE, scene, canvas: gl, path: trlPath, record: sh => trlRecStart(sh), recording: () => !!(S.cine && S.cine.rec) });
 
 /* =====================================================================
    LOOP
@@ -6259,7 +6293,7 @@ function frame(now) {
   if (S.paused) { if (drone.position.y > S.pos.y + 300) drone.position.copy(S.pos); last = now; updateSky(0); drawScene(); if (fbWant) fbTake(); return; }   // paused: the world holds still (the sky still redraws, so debug changes show at once)
   const dt = clamp((now - last) / 1000, 0, .05); last = now; S.time += dt; U.uTime.value = S.time; if (now > posKeepT) { posKeepT = now + 4000; posKeep(); } fenceCull();
   const env = updateSky(dt);
-  const speed = S.cine ? (S.cine.kind === 'trailer' ? updateTrailer(dt) : ((S.cine.kind === 'outro' ? updateOutro : S.cine.kind === 'arrive' ? updateArrive : updateCine)(dt), 0)) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
+  const speed = S.cine ? (S.cine.kind === 'trailer' ? (S.cine.rec && S.cine.rec.go ? trlRecDrive(dt) : updateTrailer(dt)) : ((S.cine.kind === 'outro' ? updateOutro : S.cine.kind === 'arrive' ? updateArrive : updateCine)(dt), 0)) : updateDrone(dt); if (EDIT) edTick(dt); else updateHunt(dt, env); lightShow(dt, env); museEyeTick(dt);
   if (S.drop > 0) { // arriving somewhere new: set down out of the beam, and the ship leaves
     S.drop -= dt; const k = 4 - S.drop; ship.position.set(home.x, home.y + 150 + Math.max(0, k - 2) ** 2 * 45, home.z);
     beam.position.set(home.x, home.y + 75, home.z); beam.scale.set(.55, 162 / 1200, .55); beam.material.opacity = .2 * smooth(0, 1.2, S.drop - .6);
@@ -6513,7 +6547,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { setHour: h => { FRZ = h; S.hour = h; }, groundAt, CONFIG, S, sites, POSTERS, STICKS, ping, skipCine, startTrailer, endTrailer, trlSeek, trlHold, trlFlyOn, TRL, TRTOOL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { trlRecStart, trlRecStop, setHour: h => { FRZ = h; S.hour = h; }, groundAt, CONFIG, S, sites, POSTERS, STICKS, ping, skipCine, startTrailer, endTrailer, trlSeek, trlHold, trlFlyOn, TRL, TRTOOL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

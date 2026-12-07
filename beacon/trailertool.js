@@ -32,7 +32,7 @@ export function trailerText(T) {
 const clean = T => JSON.parse(JSON.stringify(T, (k, v) => (k === 'bar' && typeof v === 'number') ? undefined : v));
 
 export function createTrailerTool(o) {
-  let el = null, sel = null, snap = 'beat', drag = null, note = '', lastT = -1;
+  let el = null, sel = null, snap = 'beat', drag = null, note = '', lastT = -1, showPath = true;
   const T = () => { const c = o.cine(); return c && c.T; }, cine = () => o.cine();
   const local = location.port === '8790';
   function css() { const st = document.createElement('style'); st.textContent = `
@@ -79,7 +79,8 @@ export function createTrailerTool(o) {
   const shotOf = t => o.shotAt(T(), t);
   // what is drawn
   const TIP = {
-    play: 'Play from the playhead, or hold it still (Space)', cam: 'Swap between the shot\'s own camera and a free camera you fly yourself (C). Free: WASD moves, drag with a mouse button held to look, Q/E down and up, Shift quick, F faces him',
+    play: 'Play from the playhead, or hold it still (Space)', path: 'Show his path on the ground (P): a line with a knot at each point. Click a knot to pick it and add things there; drag it to move it',
+    rec: 'Record this shot (R): after a 3 2 1 you drive MUSE-8 yourself with the normal controls while the music runs. What you drive becomes the shot\'s path; your hops and pings are kept too. R stops and keeps it, Esc throws it away', addhere: 'Add this at this point\'s moment', cam: 'Swap between the shot\'s own camera and a free camera you fly yourself (C). Free: WASD moves, drag with a mouse button held to look, Q/E down and up, Shift quick, F faces him',
     slates: 'Show or hide the shot notes, the box top left: which shot, what is happening, what you should hear (S). Hide them for a clean take', snap: 'Dragged keys land on the song\'s beats or bars, or anywhere (off)',
     commit: 'Write trailer.json straight to the repo on GitHub with your token. The site has it a minute or two later', connect: 'Connect GitHub (your token), so Commit can write trailer.json to the repo',
     save: 'Write trailer.json in the beacon folder (the sound tool\'s server)', download: 'Download trailer.json, to put in the beacon folder in place of the old one', undo: 'Throw away your edits and go back to trailer.json as it is on the site', close: 'Close the timeline (T). The trailer carries on',
@@ -97,7 +98,7 @@ export function createTrailerTool(o) {
   function render() { if (!isOpen()) return; const tt = T(); if (!tt) { el.innerHTML = '<div class="hint">Start the trailer (Debug > Trailer) to use the timeline.</div>'; return; }
     const c = cine(), fly = !!o.fly(), L = tt.length, gh = o.github && o.github.ready();
     let h = `<div class="tthead"><b>Trailer timeline</b>${btn('play', (c.hold ? '▶ play' : '❚❚ hold') + ' (space)', c.hold ? '' : 'on')}<span class="tttime"></span>
-      ${btn('cam', (fly ? 'free camera' : 'shot camera') + ' (C)', fly ? 'on' : '')}${btn('slates', 'shot notes (S)', o.slates() ? 'on' : '')}
+      ${btn('cam', (fly ? 'free camera' : 'shot camera') + ' (C)', fly ? 'on' : '')}${btn('slates', 'shot notes (S)', o.slates() ? 'on' : '')}${btn('path', 'path (P)', showPath ? 'on' : '')}${btn('rec', '● record shot ' + o.shotAt(tt, c.t).n + ' (R)')}
       <label${tip('snap')}>snap <select data-a="snap">${['off', 'beat', 'bar'].map(s => `<option ${s === snap ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
       ${gh ? btn('commit', 'commit', o.edited() ? 'on' : '') : btn('connect', 'connect GitHub') + (local ? btn('save', 'save') : btn('download', 'download'))}${btn('undo', 'undo edits', o.edited() ? '' : 'off')}${btn('close', 'close (T)')}<span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
     // ruler: seconds, and the bam
@@ -121,7 +122,7 @@ export function createTrailerTool(o) {
       h += `<div class="ttrow">${lab('lines', 'his lines')}<div class="tttrack">${m}<div class="head"></div></div></div>`; }
     h += row('notes', 'shot notes', 'beat', 'beats', () => 'bt quiet', () => '', b => kindOf(b) === 'notes', b => b.text || '');
     h += `<div class="ttins">${inspector()}</div>`;
-    el.innerHTML = h; fit(); lastT = -1; tick(c.t); }
+    el.innerHTML = h; fit(); lastT = -1; pathDirty = true; tick(c.t); }
   function inspector() { const tt = T(), c = cine(), fly = !!o.fly();
     const num = (f, v, w = 7, st = .05, t = '') => `<input type="number" data-f="${f}" value="${v ?? ''}" step="${st}" style="width:${w}ch"${t ? ` title="${esc(t)}"` : ''}>`, txt = (f, v, w, t = '') => `<input type="text" data-f="${f}" value="${esc(v ?? '')}" style="width:${w}ch"${t ? ` title="${esc(t)}"` : ''}>`;
     const chk = (f, v, l, t = '') => `<label${t ? ` title="${esc(t)}"` : ''}><input type="checkbox" data-f="${f}" ${v ? 'checked' : ''}>${l}</label>`;
@@ -134,6 +135,7 @@ export function createTrailerTool(o) {
         ${chk('cut', k.cut, 'cut to it', 'Cut straight to this camera instead of moving smoothly from the one before')}<label title="How wide the lens is: smaller is tighter (zoomed in)">lens ${num('fov', k.fov ?? 62, 5, 1)}°</label>${k.rel ? '' : chk('aim', muse, 'aim at MUSE-8', 'Keep the camera pointed at him; untick to aim at a fixed spot')}
         ${btn('view', 'put it where the free camera is', fly ? '' : 'off')}${btn('lookfrom', 'look through it')}${btn('del', 'delete')}${btn('desel', 'done')}`; }
     if (sel.kind === 'muse') return `<b>MUSE-8 point · shot ${sel.sh.n}</b><label>at ${at}</label><label title="East to west, in map metres">x ${num('x', k.x, 8, .5)}</label><label title="North to south, in map metres">z ${num('z', k.z, 8, .5)}</label>${chk('keep', k.keep, 'no turn', 'Getting to this point he keeps facing the way he was, like a step back')}<label title="Face a fixed way here, in degrees (0 north, 90 east). Leave empty to face the way he rolls">face ${num('face', k.face, 5, 5)}°</label>
+        <span class="hint">at this point:</span><u data-a="atsound" title="Add one of his noises at this point">+ sound</u><u data-a="ataction" title="Add something for him to do at this point (look about, hop, spin...)">+ action</u><u data-a="atline" title="Add a line for him to say at this point">+ line</u>
         ${btn('here', 'move it to where he is now')}${btn('del', 'delete')}${btn('desel', 'done')}`;
     if (sel.kind === 'beat') { const kd = kindOf(k), opts = kd === 'sounds' ? SOUNDS : kd === 'actions' ? MOVES : [];
       const head = kd === 'lines' ? 'line' : kd === 'notes' ? 'shot note' : kd === 'sounds' ? 'sound' : 'action';
@@ -143,10 +145,11 @@ export function createTrailerTool(o) {
     if (sel.kind === 'shot') return `<b>shot ${k.n}</b><label>name ${txt('name', k.name, 26)}</label><label title="How long the shot runs; the next shot starts when it ends">from ${fmt(k.from)} for ${num('len', r2(k.to - k.from), 6)}s</label><label title="Time of day in this shot (16.5 is golden hour)">hour ${num('hour', k.hour ?? tt.hour, 6, .05)}</label>
         <label>what's in it ${txt('what', k.what, 44)}</label>${btn('go', 'go to it')}${btn('desel', 'done')}`;
     return ''; }
-  function tick(t) { if (!isOpen() || !T()) return; if (Math.abs(t - lastT) < .02) return; lastT = t; const p = pc(t); el.querySelectorAll('.head').forEach(h => h.style.left = p);
+  function tick(t) { pathTick(); if (!isOpen() || !T()) return; if (Math.abs(t - lastT) < .02) return; lastT = t; const p = pc(t); el.querySelectorAll('.head').forEach(h => h.style.left = p);
     const sp = el.querySelector('.tttime'); if (sp) { const M = T().music, c = cine(); sp.textContent = `${fmt(t)} / ${fmt(T().length)}` + (t >= M.at ? `  bar ${Math.floor((t - M.at) / M.bar) + 1}` : ''); } }
   // editing
   const changed = (msg = '') => { note = msg; o.keep(); render(); };
+  let pathDirty = true;
   const sortShot = sh => { for (const k of ['cam', 'muse', 'beats']) sh[k].sort((a, b) => a.t - b.t); };
   function itemAt(d) { const sh = T().shots[+d.s], key = { cam: 'cam', muse: 'muse', beat: 'beats' }[d.k]; return { kind: d.k, sh, item: sh[key][+d.i] }; }
   function down(e) { const a = e.target.closest('[data-a]'); if (!a) return; const act = a.dataset.a, tt = T(); if (!tt) return; const c = cine();
@@ -184,6 +187,10 @@ export function createTrailerTool(o) {
     else if (act === 'del' && k) { const key = { cam: 'cam', muse: 'muse', beat: 'beats' }[sel.kind]; const L = sel.sh[key]; L.splice(L.indexOf(k), 1); sel = null; changed('deleted'); }
     else if (act === 'addcam') { const sh = shotOf(c.t), k2 = { t: r2(c.t) }; putCam(k2, true); sh.cam.push(k2); sortShot(sh); sel = { kind: 'cam', sh, item: k2 }; changed('camera key added' + (o.fly() ? ' where the free camera is' : '')); }
     else if (act === 'addfollow') { const sh = shotOf(c.t), k2 = { t: r2(c.t), fov: 56 }; toFollow(k2, o.fly() ? o.camera.position : null); sh.cam.push(k2); sortShot(sh); sel = { kind: 'cam', sh, item: k2 }; changed('follow camera added'); }
+    else if (act === 'path') { showPath = !showPath; render(); }
+    else if (act === 'rec') o.record(shotOf(c.t));
+    else if (['atsound', 'ataction', 'atline'].includes(act) && k) { const sh = sel.sh, b = { t: k.t, text: '' }; if (act === 'atsound') b.do = 'beeps'; else if (act === 'ataction') b.do = 'lookLeft'; else { b.do = 'say'; b.line = '...'; b.secs = 2.6; }
+      sh.beats.push(b); sortShot(sh); sel = { kind: 'beat', sh, item: b }; changed(act.slice(2) + ' added at that point'); }
     else if (['addsound', 'addaction', 'addline', 'addnote'].includes(act)) { const sh = shotOf(c.t), b = { t: r2(c.t), text: '' };
       if (act === 'addsound') b.do = 'beeps'; else if (act === 'addaction') b.do = 'hop'; else if (act === 'addline') { b.do = 'say'; b.line = '...'; b.secs = 2.6; } else b.text = 'What happens here.';
       sh.beats.push(b); sortShot(sh); sel = { kind: 'beat', sh, item: b }; changed(act.slice(3) + ' added'); }
@@ -215,9 +222,36 @@ export function createTrailerTool(o) {
     else k[f] = v;
     changed(); }
   addEventListener('change', e => { if (el && el.contains(e.target)) input(e); });
+  /* HIS PATH ON THE GROUND (P): a line along where he goes in each shot (brighter in the shot at the playhead), a knot at each
+     point of it, and a marker over the path for each sound (amber), action (lilac) and line (blue). Drawn through the grass so it
+     is always seen. Click a knot or a marker to pick it (the timeline jumps to it); drag a knot to move that point along the ground */
+  const P = { grp: null, pick: [], ray: null, drag: null };
+  const KIND_COL = { sounds: 0xffb454, actions: 0xc9a6ff, lines: 0x7cc6ff };
+  function pathBuild() { const TH = o.THREE, tt = T(); if (!TH || !tt) return;
+    if (!P.grp) { P.grp = new TH.Group(); P.grp.renderOrder = 999; o.scene.add(P.grp); P.ray = new TH.Raycaster(); P.knot = new TH.SphereGeometry(.32, 10, 8); P.dia = new TH.OctahedronGeometry(.3); }
+    for (const ch of [...P.grp.children]) { P.grp.remove(ch); if (ch.geometry !== P.knot && ch.geometry !== P.dia) ch.geometry.dispose(); ch.material.dispose(); }
+    P.pick = []; const c = cine(), cur = o.shotAt(tt, c.t), mat = (col, op = 1) => new TH.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false, depthWrite: false });
+    for (const sh of tt.shots) { const K = sh.muse || []; if (!K.length) continue; const on = sh === cur, pts = [];
+      for (let t = K[0].t; t <= K[K.length - 1].t + 1e-6; t += .1) { const q = o.path(K, t); pts.push(new TH.Vector3(q.x, o.ground(q.x, q.z) + .35, q.z)); }
+      if (pts.length > 1) { const ln = new TH.Line(new TH.BufferGeometry().setFromPoints(pts), new TH.LineBasicMaterial({ color: on ? 0x7cc6ff : 0x4a6a80, transparent: true, opacity: on ? .95 : .5, depthTest: false })); ln.renderOrder = 999; P.grp.add(ln); }
+      K.forEach((k, i) => { const m = new TH.Mesh(P.knot, mat(sel && sel.item === k ? 0xffffff : on ? 0x7cc6ff : 0x4a6a80, on ? 1 : .6)); m.position.set(k.x, o.ground(k.x, k.z) + .35, k.z); m.renderOrder = 1000; m.userData = { kind: 'muse', sh, item: k }; P.grp.add(m); P.pick.push(m); });
+      for (const b of sh.beats || []) { const kd = kindOf(b); if (!KIND_COL[kd] || b.t < K[0].t - .01) continue; const q = o.path(K, Math.min(b.t, K[K.length - 1].t)), m = new TH.Mesh(P.dia, mat(sel && sel.item === b ? 0xffffff : KIND_COL[kd], on ? 1 : .55));
+        m.position.set(q.x, o.ground(q.x, q.z) + 1.5, q.z); m.renderOrder = 1000; m.userData = { kind: 'beat', sh, item: b }; P.grp.add(m); P.pick.push(m); } }
+    pathDirty = false; }
+  function pathTick() { const on = isOpen() && showPath && T() && !o.recording(); if (P.grp) P.grp.visible = !!on; if (!on) return; if (pathDirty || (P.shot !== o.shotAt(T(), cine().t))) { P.shot = o.shotAt(T(), cine().t); pathBuild(); }
+    const cp = o.camera.position; for (const m of P.pick) m.scale.setScalar(Math.max(1, cp.distanceTo(m.position) * .025)); }   // knots stay a clickable size however far off
+  function pathHit(e) { if (!P.grp || !P.grp.visible) return null; const r = o.canvas.getBoundingClientRect(), TH = o.THREE; P.ray.setFromCamera(new TH.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), o.camera);
+    const h = P.ray.intersectObjects(P.pick, false)[0]; return h ? h.object : null; }
+  if (o.canvas) { o.canvas.addEventListener('pointerdown', e => { const m = pathHit(e); if (!m) return; e.stopImmediatePropagation(); e.preventDefault(); const u = m.userData; sel = { kind: u.kind, sh: u.sh, item: u.item };
+      const c = cine(); if (c && c.hold) { o.seek(u.item.t + .01); o.hold(true); } if (u.kind === 'beat') o.sfx(u.item);
+      if (u.kind === 'muse') P.drag = { k: u.item, y: m.position.y, moved: false }; render(); }, true);
+    addEventListener('pointermove', e => { const d = P.drag; if (!d) return; const TH = o.THREE, r = o.canvas.getBoundingClientRect(); P.ray.setFromCamera(new TH.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), o.camera);
+      const hit = new TH.Vector3(); if (P.ray.ray.intersectPlane(new TH.Plane(new TH.Vector3(0, 1, 0), -d.y), hit)) { d.k.x = r2(hit.x); d.k.z = r2(hit.z); d.moved = true; pathBuild(); } });
+    addEventListener('pointerup', () => { const d = P.drag; if (!d) return; P.drag = null; if (d.moved) { changed('point moved'); const c = cine(); if (c && c.hold) { o.seek(d.k.t + .01); o.hold(true); } } }); }
   return {
     open: isOpen, toggle, tick,
     refresh: () => render(),
+    recorded: (n, b) => { note = n < 0 ? 'recording thrown away' : `recorded: ${n} points` + (b ? `, ${b} hops and pings` : ''); pathDirty = true; render(); },
     started: () => { sel = null; note = ''; render(); },
     ended: () => { if (el) { el.style.display = 'none'; document.body.classList.remove('trtool'); } },
   };
