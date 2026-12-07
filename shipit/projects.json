@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-02",
+  "updated": "2026-12-07",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -216,7 +216,7 @@
       "status": "Still in Preproduction: table build 0.7 plays start to finish, but the rules change every build and it isn't proven fun yet. Your last three games were cancelled; the simulator's careful team wins half.",
       "left": "First print-and-play PDF of table build 0.7: 2 rules pages and 36 single-sided poker cards, in crunch/print.",
       "love": "One group half-assing a task and someone coming in later to fix it. Everyone burned out near ship, just trying to get the game out the door. It's funny when things go sideways.",
-      "star": true,
+      "star": false,
       "hidden": false,
       "done": [],
       "docs": "Your design chats with Claude, and your Google Doc \"Crunch Video Game Notes\"",
@@ -544,7 +544,7 @@
       "status": "Steps 1 to 6 are built and dry-run tested. It still needs your first real keyframe and background removal on fal. GASP Studio 1.0 sits beside it as the parts bin.",
       "left": "Sound made from the video itself, ElevenLabs direct, and a simpler Sound tab.",
       "love": "The electric bike, not the Cadillac: few fields, a storyboard grid as home, everything regenerable in place.",
-      "star": true,
+      "star": false,
       "hidden": false,
       "done": [],
       "docs": "gasp2/PLAN.md and gasp2/CLAUDE.md. Commit count covers 1.0 and 2.",
@@ -3124,7 +3124,7 @@
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
       "left": "0.205.0 (7 Dec): the trailer set's ground and trees are in the map for real so the editor can work on them, and the editor's pickers drop down, library tiles drag onto the map and its panel widens; next is your pass on the set and cameras, and the props as editor objects.",
       "love": "",
-      "star": false,
+      "star": true,
       "hidden": false,
       "nfp": false,
       "shot": "landscape",
@@ -3314,11 +3314,11 @@
       "checklist": [
         {
           "t": "Lock the itch.io feature list: go through FEATURES.md and settle every **?**",
-          "done": false
+          "done": true
         },
         {
           "t": "Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (docs/Ideas.md)",
-          "done": false
+          "done": true
         },
         {
           "t": "Design notes unlocking new places: how many notes per key code, which places (inside the Hall, down the lift, more), and whether it's in for itch.io",
@@ -3355,7 +3355,7 @@
         },
         {
           "t": "Frame rate pass: get the FPS and the picture quality up together, on the phone and the PC",
-          "done": false
+          "done": true
         },
         {
           "t": "Try other times of day and decide whether the clock runs again",
