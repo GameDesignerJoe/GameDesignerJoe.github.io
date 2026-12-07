@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.198.0 (6 Dec): I Broke Mine Too is on KHRT and the trailer (Debug > Trailer or ?trailer, script in beacon/TRAILER.md) now runs to Sunlit Adventure, re-timed to its bars; next for the trailer is the orchestral bed and your notes on the five shots, and from 0.196.0 Joe still sets up the sound sheet's write-back once.",
+      "left": "0.199.0 (6 Dec): the trailer's second pass is in (darker, thicker wood, his lines in the clearing, the ping, the sea, a closer gate ending) with a timeline to edit it yourself (T in trailer mode, saved through the sound tool); next is the orchestral bed and your pass on the cameras, with montage stills in beacon/docs/trailer-montage/ to record against.",
       "love": "",
       "star": false,
       "hidden": false,

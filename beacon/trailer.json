@@ -1,0 +1,206 @@
+{
+  "about": "The trailer: its set and its shot script. Trailer mode plays it (Debug > Trailer, or ?trailer); T opens the timeline to change it. Fields are explained in TRAILER.md.",
+  "music": {
+    "file": "Beacon - Trailer - Sunlit Adventure.mp3",
+    "title": "Sunlit Adventure",
+    "style": "pop",
+    "from": 0.32,
+    "at": 26.0,
+    "bpm": 116.9,
+    "fade": 62.8,
+    "lift": 12.2
+  },
+  "length": 64.4,
+  "hour": 16.55,
+  "station": "KDAN",
+  "set": {
+    "knolls": [{"x": 205, "z": 1812, "r": 62, "h": 7}],
+    "mast": {"x": 205, "z": 1812, "face": 270, "logo": {"w": 7.5, "y": 10.5}},
+    "path": [[-250, 1826], [-160, 1822], [-60, 1823], [-20, 1821], [0, 1818], [40, 1818], [60, 1822], [78, 1815], [100, 1819], [122, 1815], [150, 1813]],
+    "pathClear": 3.4,
+    "wood": {"belt": 44, "x0": -260, "x1": 116, "perHa": 950, "pines": 0.93, "floor": "pine"},
+    "copses": [{"x": 434, "z": 1526, "r": 15, "n": 34}, {"x": 408, "z": 1538, "r": 9, "n": 10}, {"x": 458, "z": 1534, "r": 9, "n": 10}],
+    "dark": [{"x0": -270, "x1": 108, "z0": 1765, "z1": 1875, "amount": 0.6, "soft": 22}],
+    "meadow": {"x0": 122, "x1": 300, "z0": 1745, "z1": 1880},
+    "logs": [{"x": 78, "z": 1815, "len": 7, "r": 0.55, "turn": 82}, {"x": 58, "z": 1828, "len": 6, "r": 0.45, "turn": 20}, {"x": 28, "z": 1810, "len": 5, "r": 0.4, "turn": -35}, {"x": 104, "z": 1825, "len": 8, "r": 0.6, "turn": 60}, {"x": -40, "z": 1829, "len": 6, "r": 0.5, "turn": 15}],
+    "gate": {"x": 420, "z": 1600, "gap": 12.5, "sign": ["CLOSED UNTIL", "FURTHER HUMANS", "thank you for your patience"]}
+  },
+  "shots": [
+    {
+      "n": 1,
+      "name": "The wood",
+      "from": 0,
+      "to": 9,
+      "hour": 16.45,
+      "what": "Late afternoon, deep shade under the pines. A narrow path, fallen logs, shafts of low sun behind him.",
+      "sound": "Foreboding music (made up for now). His beepy whistle, an owl, his whimper.",
+      "beats": [
+        {"t": 0, "text": "MUSE-8 rolls along the path toward us through the dark wood, whistling in beeps, his lights blinking with each note.", "do": "whistle"},
+        {"t": 3.2, "text": "An owl hoots somewhere above.", "do": "owl"},
+        {"t": 3.55, "text": "He jumps, whimpers and backs off a step.", "do": "whimper"},
+        {"t": 4.3, "text": "Looks left...", "do": "lookLeft"},
+        {"t": 4.95, "text": "...looks right.", "do": "lookRight"},
+        {"t": 5.6, "text": "A pause.", "do": "lookAhead"},
+        {"t": 6.0, "text": "\"Time to go.\"", "do": "say", "line": "Time to go.", "secs": 1.6},
+        {"t": 6.8, "text": "Ping: the blue cone paints the ground, pointing ahead, toward the mast.", "do": "ping", "at": [205, 1812]},
+        {"t": 7.3, "text": "He hurries on, beeping.", "do": "beeps"}
+      ],
+      "muse": [
+        {"t": 0, "x": -12, "z": 1821},
+        {"t": 3.5, "x": -2, "z": 1819},
+        {"t": 3.95, "x": -3.4, "z": 1819.3, "keep": true},
+        {"t": 7.2, "x": -3.4, "z": 1819.3, "keep": true},
+        {"t": 8.1, "x": 8, "z": 1817},
+        {"t": 9, "x": 22, "z": 1816}
+      ],
+      "cam": [
+        {"t": 0, "p": [5, 1816.8, 1.35], "l": "muse", "la": [0, 0.3], "fov": 50},
+        {"t": 3.4, "p": [4.2, 1817, 1.3], "l": "muse", "la": [0, 0.3], "fov": 50},
+        {"t": 3.45, "cut": true, "p": [-0.2, 1817.4, 1.0], "l": "muse", "la": [0, 0.1], "fov": 42},
+        {"t": 6.6, "p": [-0.1, 1817.3, 1.0], "l": "muse", "la": [0, 0.1], "fov": 42},
+        {"t": 6.65, "cut": true, "p": [-9, 1821.5, 3.4], "l": [12, 1817, 0], "fov": 56},
+        {"t": 7.7, "p": [-8.5, 1821.2, 3.3], "l": [14, 1817, 0], "fov": 56},
+        {"t": 7.75, "cut": true, "rel": [3.6, 1.1, 0.8], "la": [10, 0.4], "fov": 56},
+        {"t": 9, "rel": [3.6, 1.1, 0.8], "la": [10, 0.4], "fov": 56}
+      ]
+    },
+    {
+      "n": 2,
+      "name": "The sun break",
+      "from": 9,
+      "to": 14.5,
+      "hour": 16.6,
+      "what": "Weaving through the trunks, over a fallen log. Then the wood opens: golden light, and the radio mast on its knoll.",
+      "sound": "The music lifts as the light breaks. Hurried beeps, his \"yippee\".",
+      "beats": [
+        {"t": 9, "text": "Weaving between the trees, quick beeps.", "do": "beeps"},
+        {"t": 11.15, "text": "Over a fallen log.", "do": "hop"},
+        {"t": 12.2, "text": "The sun breaks through. Ahead: the radio mast."},
+        {"t": 13.3, "text": "He bursts out of the trees with a \"yippee\".", "do": "yippee"}
+      ],
+      "muse": [
+        {"t": 9, "x": 40, "z": 1818},
+        {"t": 10.2, "x": 62, "z": 1822},
+        {"t": 11.35, "x": 78, "z": 1815},
+        {"t": 12.5, "x": 100, "z": 1819},
+        {"t": 13.4, "x": 122, "z": 1815},
+        {"t": 14, "x": 140, "z": 1814},
+        {"t": 14.5, "x": 150, "z": 1813}
+      ],
+      "cam": [
+        {"t": 9, "rel": [3.6, 1.05, 0.9], "la": [10, 0.4], "fov": 56},
+        {"t": 12.2, "rel": [3.8, 1.3, 0.8], "la": [30, 3], "fov": 56},
+        {"t": 12.6, "cut": true, "p": [114, 1817.5, 1.4], "l": "muse", "la": [8, 1.5], "fov": 54},
+        {"t": 14.5, "p": [119, 1816.5, 1.8], "l": [205, 1812, 9], "fov": 50}
+      ]
+    },
+    {
+      "n": 3,
+      "name": "Tuning in",
+      "from": 14.5,
+      "to": 32.16,
+      "hour": 16.7,
+      "what": "The clearing, the mast on its knoll, the station logo on the tower, nobody about. He looks up, talks, climbs, and tunes in with a little dish.",
+      "sound": "His two lines. Static that comes and goes as he moves about. Then the song hits, loud: BAM. His yelp, on the beat.",
+      "beats": [
+        {"t": 14.5, "text": "He rolls into the clearing and stops at the foot of the knoll."},
+        {"t": 15.4, "text": "Looks up at the mast.", "do": "lookUp"},
+        {"t": 15.8, "text": "\"Ah, that's where the signal was coming from.\"", "do": "say", "line": "Ah, that's where the signal was coming from.", "secs": 2.8},
+        {"t": 18.2, "text": "Up the knoll he goes.", "do": "lookAhead"},
+        {"t": 20.2, "text": "\"Now I should be able to tune into the signal.\"", "do": "say", "line": "Now I should be able to tune into the signal.", "secs": 2.6},
+        {"t": 22.4, "text": "A little dish comes up out of him and scans.", "do": "dishUp"},
+        {"t": 23.0, "text": "Static. He moves about on the ground, forward, back, left, right, like the tuning game. The static comes and goes.", "do": "tune"},
+        {"t": 26.0, "text": "BAM: the music comes through, loud and strong.", "do": "bam"},
+        {"t": 26.15, "text": "He spins and hops, over the moon.", "do": "spin"},
+        {"t": 29.91, "text": "On the beat: a yelp, and the light show starts.", "do": "yelp"}
+      ],
+      "muse": [
+        {"t": 14.5, "x": 156, "z": 1813},
+        {"t": 15.3, "x": 163, "z": 1812.8},
+        {"t": 18.2, "x": 163, "z": 1812.8},
+        {"t": 20.0, "x": 186, "z": 1812.5},
+        {"t": 32.16, "x": 186, "z": 1812.5}
+      ],
+      "cam": [
+        {"t": 14.5, "p": [150, 1820, 1.4], "l": "muse", "la": [0, 0.5], "fov": 48},
+        {"t": 15.3, "p": [151, 1819.5, 1.4], "l": "muse", "la": [0, 0.5], "fov": 48},
+        {"t": 15.35, "cut": true, "p": [156.5, 1814.6, 0.9], "l": [205, 1812, 13], "fov": 46},
+        {"t": 18.1, "p": [157.5, 1814.3, 0.95], "l": [205, 1812, 12], "fov": 46},
+        {"t": 18.15, "cut": true, "p": [176, 1828, 2.2], "l": "muse", "la": [0, 0.6], "fov": 50},
+        {"t": 20.1, "p": [177, 1827, 2.2], "l": "muse", "la": [0, 0.6], "fov": 50},
+        {"t": 20.15, "cut": true, "p": [180, 1809.5, 1.3], "l": "muse", "la": [0, 0.5], "fov": 42},
+        {"t": 22.3, "p": [180.3, 1809.4, 1.3], "l": "muse", "la": [0, 0.5], "fov": 42},
+        {"t": 22.35, "cut": true, "p": [180, 1806.5, 4.8], "l": "muse", "la": [0, 0], "fov": 48},
+        {"t": 25.95, "p": [180.5, 1806, 5.2], "l": "muse", "la": [0, 0], "fov": 48},
+        {"t": 26.0, "cut": true, "p": [179.5, 1806.5, 1.2], "l": "muse", "la": [0, 0.6], "fov": 52},
+        {"t": 29.86, "p": [180, 1806, 1.3], "l": "muse", "la": [0, 0.6], "fov": 52},
+        {"t": 29.91, "cut": true, "p": [174, 1817, 0.6], "l": "muse", "la": [0, 4], "fov": 60},
+        {"t": 32.16, "p": [172, 1818, 0.8], "l": "muse", "la": [0, 5], "fov": 60}
+      ]
+    },
+    {
+      "n": 4,
+      "name": "Away to explore, and the montage",
+      "from": 32.16,
+      "to": 50.64,
+      "hour": 16.8,
+      "what": "Off the knoll and away down the hill, then along the water's edge at sunset, lights going. Then the gameplay montage (recorded in play, cut in).",
+      "sound": "The song.",
+      "beats": [
+        {"t": 32.16, "text": "He rolls off the knoll and away down the hill, light show going."},
+        {"t": 36.27, "text": "Along the water's edge: a disco ball rolling by the sea at sunset."},
+        {"t": 40.37, "text": "MONTAGE (recorded in play, cut in, two beats a cut): the lake at golden hour, the ping, tuning in at a mast, a light show, peeling a band poster, a sticker onto his shell, unlocking a video house, a music video in his window, rain at the Hall, the wheel at dusk.", "card": true}
+      ],
+      "muse": [
+        {"t": 32.16, "x": 186, "z": 1812.5},
+        {"t": 33.16, "x": 190, "z": 1828},
+        {"t": 36.27, "x": 204, "z": 1866},
+        {"t": 36.28, "x": 262, "z": 2125},
+        {"t": 38.32, "x": 205, "z": 2129},
+        {"t": 40.37, "x": 148, "z": 2127}
+      ],
+      "cam": [
+        {"t": 32.16, "p": [199, 1838, 1.4], "l": "muse", "la": [0, 0.6], "fov": 44},
+        {"t": 36.27, "p": [201, 1840, 1.5], "l": "muse", "la": [0, 0.6], "fov": 44},
+        {"t": 36.28, "cut": true, "p": [214, 2119, 1.5], "l": "muse", "la": [0, 0.5], "fov": 46},
+        {"t": 40.37, "p": [212, 2119.5, 1.6], "l": "muse", "la": [0, 0.8], "fov": 46}
+      ]
+    },
+    {
+      "n": 5,
+      "name": "Closed until further humans",
+      "from": 50.64,
+      "to": 64.4,
+      "hour": 16.85,
+      "what": "The back gate in the reserve fence, an arch like the front one, with a board hung under it: CLOSED UNTIL FURTHER HUMANS. He looks, shrugs it off and rolls on into the reserve, a disco ball heading for the trees.",
+      "sound": "The song, to the end. His \"whatevs\".",
+      "beats": [
+        {"t": 50.64, "text": "He rolls up to the back gate in the fence."},
+        {"t": 53.29, "text": "Stops. Looks up at the board: CLOSED UNTIL FURTHER HUMANS.", "do": "lookUp"},
+        {"t": 55.14, "text": "A \"whatevs\" noise.", "do": "whatevs"},
+        {"t": 56.8, "text": "Back to the music: he rolls on, under the sign.", "do": "lookAhead"},
+        {"t": 58.85, "text": "Under the sign and out the other side, lights blazing, off to explore. The camera follows him through the gate, the sign passing overhead."},
+        {"t": 62.0, "text": "He heads up into the trees and is gone."}
+      ],
+      "muse": [
+        {"t": 50.64, "x": 416, "z": 1642},
+        {"t": 52.99, "x": 420, "z": 1624},
+        {"t": 56.8, "x": 420, "z": 1624, "face": 0},
+        {"t": 59.45, "x": 420, "z": 1594},
+        {"t": 61.4, "x": 423, "z": 1572},
+        {"t": 62.8, "x": 430, "z": 1546},
+        {"t": 64.4, "x": 434, "z": 1530}
+      ],
+      "cam": [
+        {"t": 50.64, "p": [419, 1614, 1.4], "l": "muse", "la": [0, 0.7], "fov": 34},
+        {"t": 53.19, "p": [418.5, 1611, 1.4], "l": "muse", "la": [0, 0.9], "fov": 40},
+        {"t": 53.24, "cut": true, "p": [421.5, 1633, 1.0], "l": [420, 1600, 10], "fov": 52},
+        {"t": 56.8, "p": [421.5, 1634, 1.1], "l": [420, 1600, 9.5], "fov": 52},
+        {"t": 57.5, "p": [421.5, 1635, 1.3], "l": "muse", "la": [0, 1.2], "fov": 50},
+        {"t": 59.45, "p": [421, 1612, 2.0], "l": "muse", "la": [0, 1.2], "fov": 46},
+        {"t": 61.4, "p": [422, 1590, 2.4], "l": "muse", "la": [0, 1.2], "fov": 46},
+        {"t": 63.8, "p": [425, 1560, 3.2], "l": "muse", "la": [0, 1.4], "fov": 40}
+      ]
+    }
+  ]
+}

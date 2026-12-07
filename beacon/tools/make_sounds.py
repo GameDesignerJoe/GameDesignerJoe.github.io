@@ -70,6 +70,39 @@ def load_json(path, empty):
         with open(path, encoding='utf-8') as f: return json.load(f)
     except (OSError, ValueError): return empty
 
+def trailer_text(T):
+    """trailer.json as people read it: the top level and each shot on their own lines, every key, beat and camera on one line each."""
+    one = lambda v: json.dumps(v, ensure_ascii=False, separators=(', ', ': '))
+    out = ['{']
+    keys = [k for k in T if k != 'shots']
+    for k in keys:
+        v = T[k]
+        if isinstance(v, dict) and len(one(v)) > 100:
+            out.append(f'  {json.dumps(k)}: {{')
+            sub = list(v.keys())
+            out += [f'    {json.dumps(q)}: {one(v[q])}' + (',' if n < len(sub) - 1 else '') for n, q in enumerate(sub)]
+            out.append('  },')
+        else:
+            out.append(f'  {json.dumps(k)}: {one(v)},')
+    out.append('  "shots": [')
+    for i, sh in enumerate(T['shots']):
+        out.append('    {')
+        sk = list(sh.keys())
+        for j, k in enumerate(sk):
+            end = ',' if j < len(sk) - 1 else ''
+            v = sh[k]
+            if isinstance(v, list) and v and isinstance(v[0], dict):
+                out.append(f'      {json.dumps(k)}: [')
+                out += [f'        {one(x)}' + (',' if n < len(v) - 1 else '') for n, x in enumerate(v)]
+                out.append('      ]' + end)
+            else:
+                out.append(f'      {json.dumps(k)}: {one(v)}{end}')
+        out.append('    }' + (',' if i < len(T['shots']) - 1 else ''))
+    out.append('  ]')
+    out.append('}')
+    return '\n'.join(out) + '\n'
+
+
 def save_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + '.tmp'
@@ -816,6 +849,11 @@ class Handler(SimpleHTTPRequestHandler):
                 try: sheet_post({'ping': True})
                 except Exception as e: return self.reply({'error': f'Saved, but the test did not get through: {e}'}, 400)
                 left = flush_pending(); return self.reply({**state(), 'saved': 'write-back works' + (f'; {left} edits still waiting' if left else '')})
+            if self.path == '/api/trailer':                         # the trailer's timeline (Debug > Trailer, T) saves its script
+                data = body.get('trailer')
+                if not isinstance(data, dict) or not isinstance(data.get('shots'), list) or not data['shots']: return self.reply({'error': 'That is not a trailer script.'}, 400)
+                with open(os.path.join(BEACON, 'trailer.json'), 'w', encoding='utf-8', newline='\n') as f: f.write(trailer_text(data))
+                return self.reply({'saved': 'trailer.json'})
             if self.path == '/api/libtake':
                 lib_take(body['id'], body['rel'], float(body.get('start') or 0), bool(body.get('keep'))); return self.reply(state())
             if self.path == '/api/keep':

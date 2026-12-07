@@ -364,7 +364,7 @@
   body.hudoff.touch:not(.hudpeek):not(.cine):not(.over) #hudtap{display:block}
   /* the black the ship's return fades through (5 Dec, Joe) */
   #afade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
-  /* trailer mode (trailer.js): a slate for each placeholder shot, top left, and the montage card. S hides the slates for a clean take */
+  /* trailer mode (trailer.json): a slate for each placeholder shot, top left, and the montage card. S hides the slates for a clean take */
   body.trailer #skip{display:none!important}
   #trslate{display:none;position:fixed;left:18px;top:16px;max-width:min(560px,60vw);background:rgba(10,12,16,.84);border-left:3px solid #f4e2aa;padding:10px 16px 11px 14px;pointer-events:none;z-index:30;color:#e8e2d0;font-size:12px;line-height:1.45;transition:opacity .3s}
   #trslate.off{opacity:0} #trslate b{display:block;color:#f4e2aa;letter-spacing:.2em;text-transform:uppercase;font-weight:normal;font-size:11px;margin-bottom:5px}
@@ -561,7 +561,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.js';
 import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';
 import { createAmbience } from './ambience.js';
-import { createSoundTool } from './soundtool.js';   // the map editor's Sound tool (World > sound, N)   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
+import { createSoundTool } from './soundtool.js';
+import { createTrailerTool } from './trailertool.js';   // the trailer's timeline (trailer mode, T)   // the map editor's Sound tool (World > sound, N)   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
 { const st = document.createElement('style'); st.textContent = NOTE_CSS; document.head.appendChild(st); }   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
@@ -580,7 +581,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.198.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.199.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4328,7 +4329,7 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
-hold($('dtrail'), () => startTrailer(0)); for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = (await import('./trailer.js?v=' + Date.now())).TRAILER, sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
+hold($('dtrail'), () => startTrailer(0)); for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = await trlLoad(), sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
 /* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
 { let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
     SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
@@ -5200,12 +5201,21 @@ hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter t
 
 /* =====================================================================
    TRAILER MODE (6 Dec, Joe): the trailer, shot for shot, on a timeline locked to the music. Its set and its script are data
-   in trailer.js (read afresh every time it plays, so an edit there shows on the next play without a reload; the set itself
-   is built once a page load). Debug > Trailer plays it, or a shot of it; ?trailer plays it as soon as the game starts
-   (?trailer=20 from that second; add &hold to stop the clock there). While it plays: 1 to 5 jump to a shot, S shows or hides
-   the slates (shot name, beat, what's in it), Space holds the clock, Esc or Enter ends it.
+   in trailer.json (read afresh every time it starts; the set itself is built once a page load). Debug > Trailer plays it, or
+   a shot of it; ?trailer plays it as soon as the game starts (?trailer=20 from that second; add &hold to stop the clock there).
+   While it plays: Space plays and holds, 1 to 5 jump to a shot, S shows or hides the slates, T opens the timeline
+   (trailertool.js), C swaps the shot's camera for a free one, Esc ends it. TRAILER.md has the script and the fields.
    ===================================================================== */
-const TRL = { set: null, slates: !Q.has('noslate'), dish: null, padOut: null, fenceHid: [] };
+const TRL = { set: null, slates: !Q.has('noslate'), dish: null, bed: null, fenceHid: [], voice: [], fly: null, flyKeys: new Set(), edited: false, base: '' };
+const TRL_EDIT = 'beacon.trailer.edit';
+/* the script: trailer.json, unless the timeline has unsaved edits made from this same file (kept in the browser until saved) */
+async function trlLoad() {
+  const txt = await (await fetch('trailer.json?v=' + Date.now(), { cache: 'no-store' })).text(), T = JSON.parse(txt); TRL.base = String(txt.length) + ':' + txt.slice(-200); TRL.edited = false;
+  try { const e = JSON.parse(localStorage.getItem(TRL_EDIT) || 'null'); if (e && e.base === TRL.base && e.T && e.T.shots) { TRL.edited = true; return trlPrep(e.T); } if (e) { localStorage.setItem(TRL_EDIT + '.old', JSON.stringify(e)); localStorage.removeItem(TRL_EDIT); } } catch (err) {}
+  return trlPrep(T); }
+function trlPrep(T) { T.music.bar = 240 / (T.music.bpm || 120); for (const sh of T.shots) for (const k of ['cam', 'muse', 'beats']) (sh[k] = sh[k] || []).sort((a, b) => a.t - b.t); return T; }
+function trlKeep() { const c = S.cine; if (!c || c.kind !== 'trailer') return; TRL.edited = true; try { localStorage.setItem(TRL_EDIT, JSON.stringify({ base: TRL.base, T: c.T, at: Date.now() })); } catch (e) {} }
+function trlForget() { try { localStorage.removeItem(TRL_EDIT); } catch (e) {} TRL.edited = false; }
 const trlEase = u => u * u * (3 - 2 * u);
 function trlGround(x, z) { return Math.max(groundAt(x, z), 0); }
 /* the set: built in memory the first time the trailer plays. The ground and trees stay changed for the rest of the visit
@@ -5220,7 +5230,7 @@ function trailerSet(T) {
   const P = D.path || [], dPath = (x, z) => { let b = 1e9; for (let i = 0; i + 1 < P.length; i++) b = Math.min(b, segD(x, z, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1])); return b; };
   const M = D.meadow, inMeadow = (x, z) => M && x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1;
   const camPts = []; for (const sh of T.shots) for (const k of sh.cam || []) if (k.p) camPts.push(k.p);
-  const kill = []; for (const L of [TREES, ROCKS]) for (const t of L) { if (Math.abs(t.z - 1810) > 260 || t.x < -200 || t.x > 520) continue;
+  const kill = []; for (const L of [TREES, ROCKS]) for (const t of L) { if (Math.abs(t.z - 1810) > 260 || t.x < -320 || t.x > 520) continue;
     if (dPath(t.x, t.z) < (D.pathClear || 3) + (t.k === 'rock' ? 0 : t.sx * .8) || inMeadow(t.x, t.z) || camPts.some(p => Math.hypot(p[0] - t.x, p[1] - t.z) < 3 + t.sx) || Math.hypot(t.x - D.gate.x, t.z - D.gate.z) < 24) kill.push(t); }
   for (const t of kill) tsRemove(t);
   if (D.wood) { const Wd = D.wood; let s = 90731; const r = () => (s = Math.imul(s ^ (s >>> 13), 1274126177) >>> 0) / 4294967296, area = (Wd.x1 - Wd.x0) * Wd.belt * 2, n = Math.round(area / 1e4 * Wd.perHa);
@@ -5229,6 +5239,9 @@ function trailerSet(T) {
   if (D.wood && D.wood.floor && PLAN.BIO[D.wood.floor]) { const Wd = D.wood, g = CELL * BG, b = { i0: 1e9, i1: -1, j0: 1e9, j1: -1 };   /* the wood's floor: that country's darker tint and thin grass */
     for (let j = 0; j < BM; j++) for (let i = 0; i < BM; i++) { const x = -W / 2 + i * g, z = -W / 2 + j * g; if (x < Wd.x0 || x > Wd.x1 || dPath(x, z) > Wd.belt) continue; BIOK[j * BM + i] = Wd.floor; b.i0 = Math.min(b.i0, i); b.i1 = Math.max(b.i1, i); b.j0 = Math.min(b.j0, j); b.j1 = Math.max(b.j1, j); }
     if (b.i1 >= 0) edBioRefresh(b); }
+  { let s = 5519; const r = () => (s = Math.imul(s ^ (s >>> 13), 1274126177) >>> 0) / 4294967296;   /* copses: a clump of pines to roll in behind */
+    for (const cp of D.copses || []) for (let q = 0; q < cp.n; q++) { const a = r() * 6.283, d = Math.sqrt(r()) * cp.r, x = cp.x + Math.cos(a) * d, z = cp.z + Math.sin(a) * d, s2 = .9 + r() * .8, v = .62 + r() * .2;
+      tsAdd({ k: r() < .9 ? 'conifer' : 'broadleaf', x, z, ry: r() * 6.28, sx: s2, sy: s2 * (.95 + r() * .4), c: [v * .92, v, v * .9] }); } }
   tsShade(); CAST.dir = null;
   const mat = propMat({ vcol: true, side: THREE.DoubleSide });
   // the mast, its station's board on the shack roof and a big one on the tower, and its red lamp
@@ -5272,122 +5285,191 @@ function trlDish() { if (TRL.dish) return TRL.dish; const g = new THREE.Group(),
   const feed = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .24, 5), dark); feed.position.y = .12; tilt.add(feed);
   const tip = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), propMat({ col: [0, 0, 0], emis: [1.4, .5, .3], self: 1 })); tip.position.y = .25; tilt.add(tip);
   g.userData.head = head; g.visible = false; g.position.y = .25; drone.add(g); TRL.dish = g; return g; }
-/* his voice and the set's sounds, made here like the rest of his beeps */
-const trlNote = (f0, f1, d, at, vol = .06, type = 'sine', vib = 0) => { const c = A.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + d);
+/* his voice and the set's sounds, made here like the rest of his beeps. Every note he makes is logged so his lights can blink with it */
+const trlNote = (f0, f1, d, at, vol = .06, type = 'sine', vib = 0, voice = true, out = null) => { const c = A.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d);
   if (vib) { const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 7; vg.gain.value = vib; v.connect(vg).connect(o.frequency); v.start(t); v.stop(t + d + .05); }
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, d / 4)); g.gain.setValueAtTime(vol, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(A.out); o.start(t); o.stop(t + d + .05); };
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.02, d / 4)); g.gain.setValueAtTime(vol, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(out || A.out); o.start(t); o.stop(t + d + .05);
+  if (voice) TRL.voice.push([t, t + d, Math.min(1, .45 + (f0 + f1) / 4400)]); };
 const TRL_SFX = {
-  whistle() { let t = 0; for (const [f, d] of [[1046, .28], [1318, .22], [1568, .4], [1396, .2], [1318, .2], [1174, .5], [0, .3], [1318, .22], [1568, .22], [1760, .55]]) { if (f) trlNote(f, f * 1.01, d, t, .045, 'sine', 9); t += d + .03; } },
-  owl() { for (const [at, d] of [[0, .55], [.9, .32], [1.3, .7]]) { trlNote(392, 330, d, at, .09, 'sine', 4); trlNote(784, 660, d, at, .012); } },
-  whimper() { whimper(); },
+  // his whistle is his own: a tune of blips and slides, not a person's
+  whistle() { let t = 0; for (const [f0, f1, d, ty] of [[1200, 1650, .1, 's'], [1650, 1650, .07, 's'], [0, 0, .05], [1850, 1400, .12, 's'], [1400, 1400, .06, 'q'], [0, 0, .09], [1100, 1750, .17, 's'], [1750, 1750, .05, 's'], [2150, 2150, .05, 's'], [0, 0, .15],
+      [1500, 1500, .07, 'q'], [1500, 1500, .07, 'q'], [1900, 2350, .15, 's'], [0, 0, .1], [1300, 950, .2, 's'], [0, 0, .14], [1700, 1700, .06, 's'], [2000, 2000, .06, 's'], [2400, 1800, .22, 's'], [0, 0, .12], [1250, 1250, .06, 'q'], [1650, 2200, .18, 's']]) {
+      if (f0) trlNote(f0, f1, d, t, ty === 'q' ? .022 : .05, ty === 'q' ? 'square' : 'sine'); t += d + .02; } },
+  owl() { for (const [at, d] of [[0, .55], [.9, .32], [1.3, .7]]) { trlNote(392, 330, d, at, .09, 'sine', 4, false); trlNote(784, 660, d, at, .012, 'sine', 0, false); } },
+  whimper() { trlNote(780, 540, .15, 0, .075, 'sine', 14); trlNote(610, 300, .38, .2, .075, 'sine', 14); },
   beeps() { for (let i = 0; i < 9; i++) trlNote(900 + (i % 3) * 240 + i * 30, 1100 + i * 40, .06, i * .11, .045, i % 2 ? 'square' : 'sine'); },
   yippee() { trlNote(500, 1700, .28, 0, .07, 'sine'); trlNote(1700, 2300, .12, .3, .06); for (let i = 0; i < 5; i++) trlNote(2100 - i * 60, 2400 - i * 60, .05, .44 + i * .07, .05, 'square'); },
   yelp() { trlNote(480, 2300, .16, 0, .09, 'square'); trlNote(2300, 1900, .12, .16, .06); },
   whatevs() { trlNote(430, 330, .26, 0, .07, 'sawtooth', 6); trlNote(360, 230, .55, .3, .07, 'sawtooth', 10); },
-  pad(len) { const c = A.ctx; if (!c) return; const out = c.createGain(), lp = c.createBiquadFilter(), t0 = c.currentTime + .1; lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(out).connect(A.out); TRL.padOut = out;
-    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.55, t0 + 3); out.gain.setValueAtTime(.55, t0 + len - 2.5); out.gain.linearRampToValueAtTime(0, t0 + len);
-    const ch = [[146.83, 220, 293.66, 369.99], [130.81, 196, 261.63, 329.63], [110, 164.81, 220, 277.18], [123.47, 185, 246.94, 311.13], [146.83, 220, 293.66, 440]], bar = len / ch.length;
-    ch.forEach((cd, k) => { const t = t0 + k * bar; for (const f of cd) for (const det of [-6, 7]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + bar * .45); g.gain.linearRampToValueAtTime(0, t + bar + 1.4); o.connect(g).connect(lp); o.start(t); o.stop(t + bar + 1.5); } }); },
+  /* the music before the bam (made up, to stand in for the orchestral bed): foreboding in the wood, a low drone, a slow
+     heartbeat, minor chords and a thin high note; then at the sun break (music.lift) it opens out into warm major chords and a
+     little run of plucks that leads into the song. It starts from trailer second t0, so the timeline can start it anywhere */
+  bed(t0, T) { const c = A.ctx; if (!c) return; trlBedStop(); const at = T.music.at, lift = T.music.lift ?? at, out = c.createGain(), lp = c.createBiquadFilter(), base = c.currentTime + .05 - t0, when = x => Math.max(c.currentTime + .02, base + x);
+    lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(out).connect(A.out); out.gain.value = .9; TRL.bed = { out, nodes: [] };
+    const tone = (f, a, b, type, vol, vib = 0, cut = 0) => { if (b <= t0) return; const o = c.createOscillator(), g = c.createGain(), s = when(a), e = when(b); o.type = type; o.frequency.value = f;
+      if (vib) { const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 5; vg.gain.value = vib; v.connect(vg).connect(o.frequency); v.start(s); v.stop(e + .1); TRL.bed.nodes.push(v); }
+      const rise = Math.min(1.2, (b - a) * .4); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, Math.min(e, s + rise)); g.gain.setValueAtTime(vol, Math.max(s, e - (cut || rise))); g.gain.linearRampToValueAtTime(0, e);
+      o.connect(g).connect(lp); o.start(s); o.stop(e + .05); TRL.bed.nodes.push(o); };
+    // the wood
+    tone(73.42, 0, lift + .6, 'sawtooth', .035); tone(110, 0, lift + .6, 'sawtooth', .018, 0); tone(1174.7, 1.5, lift - .5, 'sine', .008, 6);
+    for (let x = .4; x < lift; x += 1.1) { tone(55, x, x + .35, 'sine', .11, 0, .3); tone(52, x + .22, x + .5, 'sine', .07, 0, .25); }
+    const dark = [[146.8, 174.6, 220], [116.5, 146.8, 174.6], [98, 116.5, 146.8], [110, 138.6, 164.8]]; for (let k = 0; k * 3 < lift; k++) for (const f of dark[k % 4]) tone(f, k * 3, Math.min(lift + .4, k * 3 + 3.4), 'triangle', .03);
+    // the sun break
+    const light = [[146.8, 185, 220, 329.6], [196, 246.9, 293.7, 440], [123.5, 146.8, 185, 293.7], [110, 138.6, 164.8, 277.2]], bl = (at - lift) / 4;
+    for (let k = 0; k < 4; k++) for (const f of light[k]) tone(f, lift + k * bl, lift + (k + 1) * bl + .5, 'triangle', .032);
+    const beat = 60 / (T.music.bpm || 120) / 2, arp = [587.3, 740, 880, 1174.7, 880, 740]; let n = 0; for (let x = lift + .5; x < at - .3; x += beat) tone(arp[n++ % arp.length], x, x + .16, 'sine', .022, 0, .1);
+    TRL.bed.out.gain.setValueAtTime(.9, c.currentTime); },
 };
+function trlBedStop() { const b = TRL.bed; if (!b || !A.ctx) return; TRL.bed = null; const t = A.ctx.currentTime; b.out.gain.cancelScheduledValues(t); b.out.gain.setValueAtTime(b.out.gain.value, t); b.out.gain.linearRampToValueAtTime(0, t + .12); setTimeout(() => { for (const o of b.nodes) try { o.stop(); } catch (e) {} b.out.disconnect(); }, 300); }
 /* a smooth path through MUSE-8's keys: each stretch is a curve between two keys, flat at a key where he holds still */
-function trlPath(K, t) { if (!K || !K.length) return null; if (t <= K[0].t) return { x: K[0].x, z: K[0].z, vx: 0, vz: 0, k: K[0] }; const L = K[K.length - 1]; if (t >= L.t) return { x: L.x, z: L.z, vx: 0, vz: 0, k: L };
+function trlPath(K, t) { if (!K || !K.length) return null; if (t <= K[0].t) return { x: K[0].x, z: K[0].z, vx: 0, vz: 0, k: K[0] }; const L = K[K.length - 1]; if (t >= L.t) return { x: L.x, z: L.z, vx: 0, vz: 0, k: L, keep: L.keep };
   let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++; const a = K[i], b = K[i + 1], dt = b.t - a.t || 1e-3, u = (t - a.t) / dt;
-  const tan = j => { const p = K[j - 1], q = K[j + 1], k = K[j]; if (!p || !q) return [0, 0]; if (Math.hypot(k.x - p.x, k.z - p.z) < .01 || Math.hypot(q.x - k.x, q.z - k.z) < .01) return [0, 0]; return [(q.x - p.x) / (q.t - p.t), (q.z - p.z) / (q.t - p.t)]; };
+  const tan = j => { const p = K[j - 1], q = K[j + 1], k = K[j]; if (!p || !q) return [0, 0]; if (Math.hypot(k.x - p.x, k.z - p.z) < .01 || Math.hypot(q.x - k.x, q.z - k.z) < .01 || q.t - k.t < .03 || k.t - p.t < .03) return [0, 0]; return [(q.x - p.x) / (q.t - p.t), (q.z - p.z) / (q.t - p.t)]; };
   const ma = tan(i), mb = tan(i + 1), h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
   const d00 = 6 * u * u - 6 * u, d10 = 3 * u * u - 4 * u + 1, d01 = -6 * u * u + 6 * u, d11 = 3 * u * u - 2 * u;
   return { x: h00 * a.x + h10 * dt * ma[0] + h01 * b.x + h11 * dt * mb[0], z: h00 * a.z + h10 * dt * ma[1] + h01 * b.z + h11 * dt * mb[1],
-    vx: (d00 * a.x + d10 * dt * ma[0] + d01 * b.x + d11 * dt * mb[0]) / dt, vz: (d00 * a.z + d10 * dt * ma[1] + d01 * b.z + d11 * dt * mb[1]) / dt, k: a.face != null && b.face != null ? a : null }; }
+    vx: (d00 * a.x + d10 * dt * ma[0] + d01 * b.x + d11 * dt * mb[0]) / dt, vz: (d00 * a.z + d10 * dt * ma[1] + d01 * b.z + d11 * dt * mb[1]) / dt, k: a.face != null && b.face != null ? a : null, keep: !!b.keep }; }
 function trlShotAt(T, t) { let s = T.shots[0]; for (const sh of T.shots) if (t >= sh.from) s = sh; return s; }
 function trlCamKey(k, mp, myaw, out, look) { const fwdx = -Math.sin(myaw), fwdz = -Math.cos(myaw), rx = Math.cos(myaw), rz = -Math.sin(myaw);
   if (k.rel) { const [bk, up, sd] = k.rel; out.set(mp.x - fwdx * bk + rx * sd, mp.y + up, mp.z - fwdz * bk + rz * sd); }
   else { out.set(k.p[0], trlGround(k.p[0], k.p[1]) + k.p[2], k.p[1]); }
-  if (k.rel || k.l === 'muse') { const la = k.la || [0, 0]; look.set(mp.x + fwdx * la[0], mp.y + la[1], mp.z + fwdz * la[0]); }
+  if (k.rel || k.l === 'muse' || !k.l) { const la = k.la || [0, 0]; look.set(mp.x + fwdx * la[0], mp.y + la[1], mp.z + fwdz * la[0]); }
   else look.set(k.l[0], trlGround(k.l[0], k.l[1]) + k.l[2], k.l[1]); }
 const trlA = V3(), trlB = V3(), trlLA = V3(), trlLB = V3();
+const trlBeats = T => T.shots.flatMap(s => s.beats || []), trlBeatAt = (T, k) => (trlBeats(T).find(b => b.do === k) || { t: 1e9 }).t;
 async function startTrailer(from = 0, hold = false) {
   if (S.cine && !S.cine.kind) { gameCam(); endCine(); }   /* the opening is still on (a first launch): it gives way */
+  if (S.cine && S.cine.kind === 'trailer') { trlSeek(from); if (hold) trlHold(true); return; }
   if (S.cine || S.over || EDIT || !S.started) return;
-  let T; try { T = (await import('./trailer.js?v=' + Date.now())).TRAILER; } catch (e) { toast('Trailer', "trailer.js didn't load: " + e.message, 9000); return; }
+  let T; try { T = await trlLoad(); } catch (e) { toast('Trailer', "trailer.json didn't load: " + e.message, 9000); return; }
   if (S.paused) pause(false); if (document.pointerLockElement) document.exitPointerLock(); if (pipNow) closePip(); stopPlay(); RADIO.st = null; A.queue = [];
   const set = trailerSet(T); set.grp.visible = true; for (const me of TRL.fenceHid) me.userData.trlHide = true;
   TRL.prev = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch, frz: FRZ, hour: S.hour, wx: S.wxName, wxAuto: S.wxAuto };
   FRZ = T.hour; S.wxName = 'clear'; S.wxAuto = false; Object.assign(S.wx, CONFIG.weather.clear);
   const song = { f: T.music.file, t: T.music.title, a: '', style: T.music.style || 'pop' }; TRL.song = song;
   if (A.el) { A.song = song; A.el.src = songUrl(song); A.el.loop = false; A.el.pause(); A.el.load(); }
-  S.cine = { kind: 'trailer', t: from, T, hold, fired: new Set(), shot: null, lights: false, music: false, yaw: 0, lookOff: 0, dish: 0, spin: 0, hop: 0, rock: 0, look: 0, pitch: 0 };
-  for (const sh of T.shots) for (const b of sh.beats || []) if (b.t < from - .05) S.cine.fired.add(b);   // starting part way in: what has already happened is not replayed (the light show and the dish are put right below)
-  { const B = T.shots.flatMap(s => s.beats || []), at = k => (B.find(b => b.do === k) || { t: 1e9 }).t, c = S.cine;   /* starting part way in: put him in the state he would be in by then */
-    c.lights = from >= at('yelp') + .2; if (from > at('dishUp') && !c.lights) { trlDish(); c.dishTo = c.dish = 1; } if (from > at('tune') && from < T.music.at) trlDo('tune', c, from); c.snapYaw = true; }
+  S.cine = { kind: 'trailer', t: 0, T, hold: false, fired: new Set(), yaw: 0, look: 0, pitch: 0, dish: 0 };
   document.body.classList.add('cine', 'trailer'); $('trslate').style.display = 'block'; $('subM').style.opacity = 0; $('afade').style.opacity = 0;
-  if (from < T.music.at - 3) TRL_SFX.pad(T.music.at - from + 1.5); fbLog('trailer from ' + from); }
+  trlSeek(from); if (hold) trlHold(true); if (TRTOOL) TRTOOL.started(); fbLog('trailer from ' + from); }
+/* jump to any second: what has already happened by then is put in place (lights, dish, where he looks), nothing replays */
+function trlSeek(t) { const c = S.cine; if (!c || c.kind !== 'trailer') return; const T = c.T; t = clamp(+t || 0, 0, T.length - .05);
+  c.t = t; c.fired = new Set(trlBeats(T).filter(b => b.t < t - .02)); c.shot = null; c.beat = undefined; c.snapYaw = true; c.camCut = true;
+  c.hopAt = c.spinAt = c.rockAt = null; c.rockLen = 0; c.tuning = false; c.lookTo = c.pitchTo = 0; museLook(0, 0); S.sayUntil = 0; $('subM').style.opacity = 0; TRL.voice.length = 0;
+  for (const b of trlBeats(T)) if (b.t < t) { if (b.do === 'lookLeft') c.lookTo = .85; else if (b.do === 'lookRight') c.lookTo = -.85; else if (b.do === 'lookAhead') { c.lookTo = 0; c.pitchTo = 0; } else if (b.do === 'lookUp') c.pitchTo = -.42; }
+  c.look = c.lookTo; c.pitch = c.pitchTo; c.lights = t >= trlBeatAt(T, 'yelp') + .2;
+  const dishOn = t > trlBeatAt(T, 'dishUp') && !c.lights; if (dishOn) trlDish(); c.dishTo = c.dish = dishOn ? 1 : 0;
+  if (t > trlBeatAt(T, 'tune') && t < T.music.at) { c.tuning = true; c.rockAt = trlBeatAt(T, 'tune'); c.rockLen = T.music.at - c.rockAt; }
+  trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .05); c.music = false; S.playing = null; if (A.el) A.el.pause(); if (A.dry) ramp(A.dry.gain, 0, .02);
+  if (t >= T.music.at) trlMusicIn(c, t); else if (!c.hold) TRL_SFX.bed(t, T); }
+function trlMusicIn(c, t) { const M = c.T.music; c.music = true; if (!A.el) return; const seek = () => { try { A.el.currentTime = M.from + Math.max(0, c.t - M.at); } catch (e) {} };
+  if (A.el.readyState >= 1) seek(); else A.el.addEventListener('loadedmetadata', seek, { once: true }); if (!c.hold) A.el.play().catch(() => {});
+  if (A.dry) { A.dry.gain.cancelScheduledValues(A.ctx.currentTime); A.dry.gain.setValueAtTime(1, A.ctx.currentTime); ramp(A.radio.gain, 0, .05); }
+  S.playing = { song: TRL.song, light: TRL.set && TRL.set.lamp }; trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .05); }
+/* hold: the clock, the music and the made-up bed all stop; let go and they carry on from the same second */
+function trlHold(on) { const c = S.cine; if (!c || c.kind !== 'trailer') return; c.hold = on;
+  if (on) { if (A.el) A.el.pause(); trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .05); }
+  else if (c.music) { trlMusicIn(c, c.t); } else TRL_SFX.bed(c.t, c.T);
+  if (TRTOOL) TRTOOL.refresh(); }
 function endTrailer() { const c = S.cine; if (!c || c.kind !== 'trailer') return; S.cine = null; document.body.classList.remove('cine', 'trailer'); $('trslate').style.display = 'none'; $('trcard').style.display = 'none'; $('afade').style.opacity = 0;
-  if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null);
-  if (TRL.padOut) { ramp(TRL.padOut.gain, 0, .3); TRL.padOut = null; } if (A.static) ramp(A.static.g.gain, 0, .2); S.playing = null; if (A.el) { if (A.dry) ramp(A.dry.gain, 0, .3); setTimeout(() => { if (!S.playing) A.el.pause(); }, 600); }
+  if (TRL.set) TRL.set.grp.visible = false; for (const me of TRL.fenceHid) me.userData.trlHide = false; if (TRL.dish) TRL.dish.visible = false; museLook(null); museGlow(null); S.voiceLit = null; TRL.fly = null; S.pingSite = null; S.pingLife = 0;
+  trlBedStop(); if (A.static) ramp(A.static.g.gain, 0, .2); S.playing = null; S.sayUntil = 0; $('subM').style.opacity = 0; if (A.el) { if (A.dry) ramp(A.dry.gain, 0, .3); setTimeout(() => { if (!S.playing) A.el.pause(); }, 600); }
   const p = TRL.prev; if (p) { FRZ = p.frz; S.hour = p.hour; S.wxName = p.wx; S.wxAuto = p.wxAuto; S.pos.copy(p.pos); S.yaw = p.yaw; S.pitch = p.pitch; S.vel.set(0, 0, 0); S.vy = 0; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
-  home.copy(S.pos); if (!TOUCH) try { lockMouse(); } catch (e) {} }
+  home.copy(S.pos); if (TRTOOL) TRTOOL.ended(); if (!TOUCH) try { lockMouse(); } catch (e) {} }
+/* how dark it is where the camera is: the set's darkness volumes (the wood), fading over their soft edge */
+function trlDarkAt(T, x, z) { let k = 0; for (const d of (T.set && T.set.dark) || []) { const e = Math.min(x - d.x0, d.x1 - x, z - d.z0, d.z1 - z); if (e > 0) k = Math.max(k, d.amount * smooth(0, d.soft || 1, e)); } return k; }
 function updateTrailer(dt) {
   const c = S.cine, T = c.T, M = T.music;
   // the clock: free running until the music is in, then read off the song itself, so the pictures cannot drift off the beat
-  if (!c.hold) { if (c.music && A.el && !A.el.paused && A.el.currentTime >= M.from - .05) c.t = Math.max(c.t, M.at + (A.el.currentTime - M.from)); else c.t += dt; }   /* until the seek has landed, the free clock carries on */
+  if (!c.hold) { if (c.music && A.el && !A.el.paused && A.el.currentTime >= M.from - .05) c.t = Math.max(c.t, M.at + (A.el.currentTime - M.from)); else c.t += dt; }
   const t = c.t;
-  if (t >= T.length) { endTrailer(); return 0; }
-  if (!c.music && t >= M.at - .02 && A.el) { c.music = true; const seek = () => { try { A.el.currentTime = M.from + Math.max(0, c.t - M.at); } catch (e) {} }; if (A.el.readyState >= 1) seek(); else A.el.addEventListener('loadedmetadata', seek, { once: true }); A.el.play().catch(() => {}); if (A.dry) { A.dry.gain.cancelScheduledValues(A.ctx.currentTime); A.dry.gain.setValueAtTime(1, A.ctx.currentTime); ramp(A.radio.gain, 0, .05); }
-    S.playing = { song: TRL.song, light: TRL.set && TRL.set.lamp }; if (TRL.padOut) { ramp(TRL.padOut.gain, 0, .08); TRL.padOut = null; } if (A.static) ramp(A.static.g.gain, 0, .05); }
+  if (t >= T.length) { if (TRTOOL && TRTOOL.open()) { trlHold(true); trlSeek(T.length - .05); trlHold(true); } else { endTrailer(); return 0; } }
+  if (!c.music && t >= M.at - .02 && !c.hold) trlMusicIn(c, t);
   if (c.music && M.fade && t > M.fade && A.dry) ramp(A.dry.gain, clamp(1 - (t - M.fade) / (T.length - M.fade), 0, 1), .1);
-  $('afade').style.opacity = clamp((t - (T.length - 1.1)) / 1, 0, 1);
+  $('afade').style.opacity = TRL.fly ? 0 : clamp((t - (T.length - 1.1)) / 1, 0, 1);
   const sh = trlShotAt(T, t); if (sh !== c.shot) { c.shot = sh; if (sh.hour != null) FRZ = sh.hour; trlSlate(sh, null); }
   // beats: the actions, once each, as their time comes round
   let beat = null; for (const b of sh.beats || []) { if (t >= b.t) beat = b; }
-  for (const s2 of T.shots) for (const b of s2.beats || []) if (!c.fired.has(b) && t >= b.t && t < b.t + 1.5) { c.fired.add(b); trlDo(b.do, c, t); }
+  if (!c.hold) for (const b of trlBeats(T)) if (!c.fired.has(b) && t >= b.t && t < b.t + 1.5) { c.fired.add(b); trlDo(b, c, t); }
   if (beat !== c.beat) { c.beat = beat; trlSlate(sh, beat); }
+  if (S.sayUntil && S.time > S.sayUntil) { S.sayUntil = 0; $('subM').style.opacity = 0; }
   // MUSE-8
   const p = trlPath(sh.muse, t) || { x: S.pos.x, z: S.pos.z, vx: 0, vz: 0 }, sp = Math.hypot(p.vx, p.vz);
-  let want = sp > .4 ? Math.atan2(-p.vx, -p.vz) : c.yaw; if (p.k && p.k.face != null) want = -p.k.face * Math.PI / 180 + Math.PI;
-  if (c.snapYaw || t - sh.from < .05) { c.yaw = want; c.snapYaw = false; } else c.yaw += Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)) * (1 - Math.exp(-dt * 7));
+  let want = sp > .4 && !p.keep ? Math.atan2(-p.vx, -p.vz) : c.yaw; if (p.k && p.k.face != null) want = -p.k.face * Math.PI / 180 + Math.PI;
+  if (c.snapYaw) { c.yaw = want; c.snapYaw = false; } else c.yaw += Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)) * (1 - Math.exp(-dt * 7));
   c.look = lerp(c.look, c.lookTo || 0, 1 - Math.exp(-dt * 10)); c.pitch = lerp(c.pitch, c.pitchTo || 0, 1 - Math.exp(-dt * 8));
   const hopT = t - (c.hopAt ?? -9), hop = hopT >= 0 && hopT < .6 ? Math.sin(hopT / .6 * Math.PI) * 1.5 : 0;
   const rk = c.rockAt != null && t >= c.rockAt && t < c.rockAt + c.rockLen ? smooth(0, .4, t - c.rockAt) * smooth(c.rockLen, c.rockLen - .4, t - c.rockAt) : 0, rt = t - (c.rockAt || 0);
-  const rf = Math.sin(rt * 3.4) * rk, rs = Math.sin(rt * 2.3 + 1) * rk;
+  const rf = Math.sin(rt * 2.6) * rk, rs = Math.sin(rt * 1.7 + 1) * rk;   // moving about on the ground as he tunes: forward and back, side to side
   const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), rxv = Math.cos(c.yaw), rzv = -Math.sin(c.yaw);
-  const gx = p.x + fx * rf * .45 + rxv * rs * .45, gz = p.z + fz * rf * .45 + rzv * rs * .45, gy = Math.max(floorAt(gx, gz), 0) + CONFIG.hover;
+  const gx = p.x + fx * rf * 1.3 + rxv * rs * 1.5, gz = p.z + fz * rf * 1.3 + rzv * rs * 1.5, gy = Math.max(floorAt(gx, gz), 0) + CONFIG.hover;
   const show = S.show * (c.lights ? 1 : 0), bob = Math.sin(S.time * 1.7) * .07 + Math.sin(S.time * 2.9) * .03;
   S.pos.set(gx, gy + hop, gz); drone.position.copy(S.pos); drone.position.y += bob + S.beat * show * .4 * S.bounceK;
   const spinT = t - (c.spinAt ?? -9), twirl = spinT >= 0 && spinT < 1.4 ? trlEase(spinT / 1.4) * Math.PI * 4 : 0;
-  drone.rotation.set(-sp * .012 + rf * .32 + c.pitch, c.yaw + c.look + twirl, -rs * .3 + S.swayV * .22 * show, 'YXZ'); S.yaw = c.yaw; S.face = c.yaw;
+  drone.rotation.set(-sp * .012 + rf * .3 + c.pitch, c.yaw + c.look + twirl, -rs * .28 + S.swayV * .22 * show, 'YXZ'); S.yaw = c.yaw; S.face = c.yaw;
   if (TRL.dish) { const d = TRL.dish; c.dish = lerp(c.dish, c.dishTo || 0, 1 - Math.exp(-dt * 6)); d.visible = c.dish > .02; d.scale.setScalar(Math.max(.001, c.dish)); d.position.y = .2 + .25 * c.dish; d.userData.head.rotation.y = Math.sin(t * 1.9) * .9 * (c.tuning ? 1 : .35); d.userData.head.rotation.x = Math.sin(t * 1.3) * .15; }
-  // the static while he tunes: louder when he leans away from the signal, quieter as he finds it, gone the moment the music hits
-  if (A.static && c.tuning && !c.music) { const near = clamp(1 - Math.abs(rf * .7 + rs * .5), 0, 1), k = smooth(c.rockAt, c.rockAt + c.rockLen, t); ramp(A.static.g.gain, lerp(.2, .03, clamp(near * .5 + k * .6, 0, 1)), .06); ramp(A.static.f.frequency, 1200 + 2600 * Math.abs(rs), .1); }
-  // the camera
-  const K = sh.cam || []; let i = -1; for (let q = 0; q < K.length; q++) if (K[q].t <= t) i = q;
-  const ka = K[Math.max(0, i)], kb = K[i + 1], mp = drone.position;
-  trlCamKey(ka, mp, c.yaw, trlA, trlLA); let fov = ka.fov || CONFIG.fov;
-  if (i >= 0 && kb && !kb.cut) { trlCamKey(kb, mp, c.yaw, trlB, trlLB); const u = trlEase(clamp((t - ka.t) / (kb.t - ka.t), 0, 1)); trlA.lerp(trlB, u); trlLA.lerp(trlLB, u); fov = lerp(fov, kb.fov || CONFIG.fov, u); }
-  trlA.y = Math.max(trlA.y, trlGround(trlA.x, trlA.z) + .3);
-  if (ka.rel && i >= 0) { camera.position.lerp(trlA, c.camCut ? 1 : 1 - Math.exp(-dt * 30)); } else camera.position.copy(trlA); c.camCut = false;
-  camera.lookAt(trlLA); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  // the static while he tunes: louder when he strays from the signal, quieter as he finds it, gone the moment the music hits
+  if (A.static && c.tuning && !c.music && !c.hold) { const near = clamp(1 - Math.abs(rf * .7 + rs * .5), 0, 1), k = smooth(c.rockAt, c.rockAt + c.rockLen, t); ramp(A.static.g.gain, lerp(.2, .03, clamp(near * .5 + k * .6, 0, 1)), .06); ramp(A.static.f.frequency, 1200 + 2600 * Math.abs(rs), .1); }
+  // his lights blink with every note he makes
+  if (A.ctx) { const now = A.ctx.currentTime; let lv = 0; TRL.voice = TRL.voice.filter(v => v[1] > now - .05); for (const v of TRL.voice) if (now >= v[0] && now <= v[1]) lv = Math.max(lv, v[2]); S.voiceLit = lv > 0 ? .4 + lv * 2.2 : (S.time < S.chirpUntil ? null : 0); }
+  // the camera: the shot's own, or the free one (C)
+  if (TRL.fly) trlFly(dt);
+  else { const K = sh.cam || []; let i = -1; for (let q = 0; q < K.length; q++) if (K[q].t <= t) i = q;
+    const ka = K[Math.max(0, i)], kb = K[i + 1], mp = drone.position;
+    if (ka) { trlCamKey(ka, mp, c.yaw, trlA, trlLA); let fov = ka.fov || CONFIG.fov;
+      if (i >= 0 && kb && !kb.cut) { trlCamKey(kb, mp, c.yaw, trlB, trlLB); const u = trlEase(clamp((t - ka.t) / (kb.t - ka.t), 0, 1)); trlA.lerp(trlB, u); trlLA.lerp(trlLB, u); fov = lerp(fov, kb.fov || CONFIG.fov, u); }
+      trlA.y = Math.max(trlA.y, trlGround(trlA.x, trlA.z) + .3);
+      if (ka.rel && i >= 0 && !c.camCut) camera.position.lerp(trlA, 1 - Math.exp(-dt * 30)); else camera.position.copy(trlA); c.camCut = false;
+      camera.lookAt(trlLA); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); } } }
   sky.position.copy(camera.position); grassU.uCenter.value.set(camera.position.x, 0, camera.position.z); U.uDronePos.value.copy(S.pos); U.uMuse.value.set(S.pos.x, S.pos.z, Math.max(0, S.pos.y - trlGround(S.pos.x, S.pos.z)), .62);
-  $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / (M.bar || 2)) + 1}` : '') + (c.hold ? '  ·  held' : '');
+  // the wood's darkness: the light itself turned down while the camera is in it
+  c.dark = lerp(c.dark || 0, trlDarkAt(T, camera.position.x, camera.position.z), c.camCut ? 1 : 1 - Math.exp(-dt * 4)); if (c.dark > .005) { const k = 1 - c.dark; U.uSunCol.value.multiplyScalar(k); U.uCastCol.value.multiplyScalar(k); U.uAmbSky.value.multiplyScalar(1 - c.dark * .8); U.uAmbGnd.value.multiplyScalar(1 - c.dark * .8); U.uFogCol.value.multiplyScalar(1 - c.dark * .5); }
+  $('trtc').textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` + (c.music ? `  ·  bar ${Math.floor((t - M.at) / M.bar) + 1}` : '') + (c.hold ? '  ·  held' : '') + (TRL.fly ? '  ·  free camera' : '');
+  if (TRTOOL) TRTOOL.tick(t);
   return sp; }
-function trlDo(what, c, t) { if (!what) return;
-  if (TRL_SFX[what]) TRL_SFX[what]();
+function trlDo(b, c, t) { const what = b.do; if (!what) return;
+  if (TRL_SFX[what] && what !== 'bed') TRL_SFX[what]();
   if (what === 'lookLeft') { c.lookTo = .85; museLook(.25, 0); } else if (what === 'lookRight') { c.lookTo = -.85; museLook(-.25, 0); } else if (what === 'lookAhead') { c.lookTo = 0; c.pitchTo = 0; museLook(0, 0); }
   else if (what === 'lookUp') { c.pitchTo = -.42; museLook(0, -.2); }
+  else if (what === 'say') { if (b.line) say(b.line, b.secs || 2.6); }
+  else if (what === 'ping') { const at = b.at || [S.pos.x, S.pos.z - 50]; S.pingT = S.time; S.pingN++; S.pingLife = 3.4; S.pingSite = { x: at[0], z: at[1], i: 0, done: false }; S.pingOff = 0; U.uPing.value.w = 1; U.uPingCol.value.set(.2, .55, 1); beep(980, .1, .5); TRL.voice.push([A.ctx ? A.ctx.currentTime : 0, (A.ctx ? A.ctx.currentTime : 0) + .5, 1]); }
   else if (what === 'hop') c.hopAt = t;
   else if (what === 'dishUp') { trlDish(); c.dishTo = 1; trlNote(300, 900, .5, 0, .03, 'square'); }
-  else if (what === 'tune') { c.tuning = true; c.rockAt = t; c.rockLen = c.T.music.at - t; if (A.static) { ramp(A.static.g.gain, .2, .05); } }
+  else if (what === 'tune') { c.tuning = true; c.rockAt = t; c.rockLen = c.T.music.at - t; if (A.static) ramp(A.static.g.gain, .2, .05); if (TRL.bed) ramp(TRL.bed.out.gain, .3, .6); }
   else if (what === 'bam') { c.tuning = false; }
-  else if (what === 'spin') { c.spinAt = t; c.hopAt = t + .9; setTimeout(() => { if (S.cine === c) c.hopAt = c.t; }, 1700); }
+  else if (what === 'spin') { c.spinAt = t; c.hopAt = t + .9; setTimeout(() => { if (S.cine === c && !c.hold) c.hopAt = c.t; }, 1700); }
   else if (what === 'yelp') { setTimeout(() => { if (S.cine === c) { c.lights = true; c.dishTo = 0; c.hopAt = c.t; } }, 200); } }
-function trlSlate(sh, beat) { const T = S.cine && S.cine.T; if (!T) return; const card = beat && beat.card, n = T.shots.length, f = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
-  $('trshot').textContent = `Shot ${sh.n} of ${n}  ·  ${sh.name}  ·  ${f(sh.from)} to ${f(sh.to)}`;
+function trlSlate(sh, beat) { const T = S.cine && S.cine.T; if (!T) return; const card = beat && beat.card && !TRL.fly, n = T.shots.length, f = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+  $('trshot').textContent = `Shot ${sh.n} of ${n}  ·  ${sh.name}  ·  ${f(sh.from)} to ${f(sh.to)}` + (TRL.edited ? '  ·  edited' : '');
   $('trbeat').textContent = beat ? beat.text : ''; $('trwhat').textContent = sh.what || ''; $('trsound').textContent = sh.sound ? 'Sound: ' + sh.sound : '';
   $('trslate').classList.toggle('off', !TRL.slates);
   const cd = $('trcard'); cd.style.display = card ? 'flex' : 'none'; $('trslate').classList.toggle('carded', !!card); if (card) { $('trctitle').textContent = 'Montage'; $('trctext').textContent = beat.text; } }
-addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trailer') return; if (!['KeyS', 'Space', 'Escape', 'Enter'].includes(e.code) && !/^Digit[1-9]$/.test(e.code)) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.repeat) return;
-  if (e.code === 'Escape' || e.code === 'Enter') endTrailer();
-  else if (e.code === 'KeyS') { TRL.slates = !TRL.slates; $('trslate').classList.toggle('off', !TRL.slates); }
-  else if (e.code === 'Space') { c.hold = !c.hold; if (A.el) c.hold ? A.el.pause() : c.music && A.el.play().catch(() => {}); }
-  else if (/^Digit[1-9]$/.test(e.code)) { const sh = c.T.shots[+e.code.slice(5) - 1]; if (sh) { const from = sh.from; endTrailer(); startTrailer(from); } } }, true);
+/* the free camera (C): fly about while the trailer plays to see what is going on. WASD moves, drag looks, Q and E go down and up, Shift is quick, F turns to face him */
+function trlFlyOn(on) { if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); TRL.fly = { pos: camera.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(clamp(d.y, -1, 1)), speed: 12 }; camera.fov = CONFIG.fov; camera.updateProjectionMatrix(); }
+  else { TRL.fly = null; if (S.cine) S.cine.camCut = true; } if (S.cine && S.cine.shot) trlSlate(S.cine.shot, S.cine.beat); if (TRTOOL) TRTOOL.refresh(); }
+function trlFace() { const f = TRL.fly; if (!f) return; const d = drone.position.clone().sub(f.pos); f.yaw = Math.atan2(-d.x, -d.z); f.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); }
+function trlFly(dt) { const f = TRL.fly, k = TRL.flyKeys, sp = f.speed * (k.has('ShiftLeft') || k.has('ShiftRight') ? 4 : 1) * dt, fw = V3(-Math.sin(f.yaw) * Math.cos(f.pitch), Math.sin(f.pitch), -Math.cos(f.yaw) * Math.cos(f.pitch)), rt = V3(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
+  if (k.has('KeyW')) f.pos.addScaledVector(fw, sp); if (k.has('KeyS')) f.pos.addScaledVector(fw, -sp); if (k.has('KeyD')) f.pos.addScaledVector(rt, sp); if (k.has('KeyA')) f.pos.addScaledVector(rt, -sp); if (k.has('KeyE')) f.pos.y += sp; if (k.has('KeyQ')) f.pos.y -= sp;
+  f.pos.y = Math.max(f.pos.y, trlGround(f.pos.x, f.pos.z) + .3); camera.position.copy(f.pos); camera.lookAt(f.pos.x + fw.x, f.pos.y + fw.y, f.pos.z + fw.z); }
+addEventListener('pointerdown', e => { if (!TRL.fly || !S.cine || S.cine.kind !== 'trailer' || e.target !== renderer.domElement) return; const f = TRL.fly; let x = e.clientX, y = e.clientY; const mv = ev => { f.yaw -= (ev.clientX - x) * .004; f.pitch = clamp(f.pitch - (ev.clientY - y) * .004, -1.45, 1.45); x = ev.clientX; y = ev.clientY; }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+addEventListener('wheel', e => { if (TRL.fly && e.target === renderer.domElement) TRL.fly.speed = clamp(TRL.fly.speed * (e.deltaY > 0 ? .85 : 1.18), 2, 200); }, { passive: true });
+addEventListener('keyup', e => TRL.flyKeys.delete(e.code), true);
+addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trailer') return; const tag = (e.target && e.target.tagName) || ''; if (/INPUT|SELECT|TEXTAREA/.test(tag)) { if (e.code === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; }
+  const fly = !!TRL.fly, flyKey = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code);
+  if (fly && flyKey) { TRL.flyKeys.add(e.code); e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (!['KeyS', 'Space', 'Escape', 'Enter', 'KeyT', 'KeyC', 'KeyF', 'ArrowLeft', 'ArrowRight'].includes(e.code) && !/^Digit[1-9]$/.test(e.code)) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.repeat && !/Arrow/.test(e.code)) return;
+  if (e.code === 'Escape') { if (TRTOOL && TRTOOL.open()) TRTOOL.toggle(false); else endTrailer(); }
+  else if (e.code === 'Enter') endTrailer();
+  else if (e.code === 'KeyS') { TRL.slates = !TRL.slates; $('trslate').classList.toggle('off', !TRL.slates); if (TRTOOL) TRTOOL.refresh(); }
+  else if (e.code === 'Space') trlHold(!c.hold);
+  else if (e.code === 'KeyT') { if (TRTOOL) TRTOOL.toggle(); }
+  else if (e.code === 'KeyC') trlFlyOn(!fly);
+  else if (e.code === 'KeyF') trlFace();
+  else if (/Arrow/.test(e.code)) { trlSeek(c.t + (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : .1)); if (c.hold) trlHold(true); }
+  else { const sh = c.T.shots[+e.code.slice(5) - 1]; if (sh) trlSeek(sh.from); } }, true);
+/* the timeline (T): trailertool.js, handed what it needs from here */
+const TRTOOL = createTrailerTool({ cine: () => S.cine && S.cine.kind === 'trailer' ? S.cine : null, seek: trlSeek, hold: trlHold, fly: () => TRL.fly, flyOn: trlFlyOn, face: trlFace, keep: trlKeep, forget: trlForget, edited: () => TRL.edited,
+  slates: () => TRL.slates, setSlates: v => { TRL.slates = v; $('trslate').classList.toggle('off', !v); }, reload: async () => { const t = S.cine ? S.cine.t : 0, open = TRTOOL.open(); endTrailer(); await startTrailer(t, true); if (open) TRTOOL.toggle(true); },
+  camera, drone, ground: trlGround, sfx: b => { const c = S.cine; if (c) trlDo(b, c, c.t); }, shotAt: trlShotAt, V3 });
 
 /* =====================================================================
    LOOP
@@ -5441,7 +5523,7 @@ function lightShow(dt, env) {
   const cf = lerp(.03, 1, st.snap); colA.lerp(tgtA, cf); colB.lerp(tgtB, cf);
   U.uDiscoA.value.copy(colA); U.uDiscoB.value.copy(colB); U.uDiscoS.value.set(st.pal ? 0 : 1, st.spots, st.soft);
   // his own lights
-  const talk = S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 ;
+  const talk = S.voiceLit != null ? S.voiceLit : S.time < S.chirpUntil ? .5 + Math.random() * .9 : 0, e = .5 + env.night * .8 + talk + I * 2.2 + B * I * 3 ;
   glowMats.forEach((m, i) => { const c = i % 2 ? colB : colA; m.uniforms.uEmis.value.set(lerp(blue.r, c.x * 1.6, I), lerp(blue.g, c.y * 1.6, I), lerp(blue.b, c.z * 1.6, I)).multiplyScalar(e); });
   eyeGlow.material.opacity = Math.min(1, .25 + env.night * .6 + S.scan * .8 + I * .5 + B * I + talk * .4); eyeGlow.scale.setScalar(1.6 + B * I * 1.5);
   if (MUSE_GLOW.a) glowMats.forEach((m, i) => { const c = (i % 2 && MUSE_GLOW.b) || MUSE_GLOW.a; m.uniforms.uEmis.value.set(c.r, c.g, c.b).multiplyScalar(1.6 * e * MUSE_GLOW.k); });   // the game's own colours for him (museGlow)
@@ -6423,7 +6505,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { groundAt, CONFIG, S, startTrailer, endTrailer, TRL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { setHour: h => { FRZ = h; S.hour = h; }, groundAt, CONFIG, S, sites, POSTERS, STICKS, ping, skipCine, startTrailer, endTrailer, trlSeek, trlHold, trlFlyOn, TRL, TRTOOL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, YTP, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>
