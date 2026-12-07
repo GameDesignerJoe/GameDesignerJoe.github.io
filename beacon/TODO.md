@@ -7,6 +7,9 @@ Every feature and its release flag is in `FEATURES.md`. Claude ticks items here 
 push, and adds what the work turns up.
 
 ## Now
+- [ ] Start using the editor in earnest to see what it does and doesn’t do. 
+- [ ] Do preparing for layout of Second Spring
+- [ ] Make successful edits in the trailer video to see how it is working. 
 
 - [ ] Lock the itch.io feature list: go through `FEATURES.md` and settle every **?**
 - [x] Decide: is MUSE's Ultimate Playlist in for itch.io, or after? (`docs/Ideas.md`)
