@@ -525,6 +525,7 @@
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
     <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
+    <div class="mrow"><span>GitHub</span><u id="dgh">connect</u></div>
     <div class="mrow"><span>Trailer</span><u id="dtrail">play</u><u data-tshot="1">shot 1</u><u data-tshot="2">2</u><u data-tshot="3">3</u><u data-tshot="4">4</u><u data-tshot="5">5</u></div>
     <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
@@ -560,7 +561,8 @@ import { clubSign, doorSign, stationSign, promoSticker, PROMOS } from './signs.j
 import { noteArt, noteType, TYPE_NAME, NOTE_CSS } from './notes.js';
 import { createAmbience } from './ambience.js';
 import { createSoundTool } from './soundtool.js';
-import { createTrailerTool } from './trailertool.js';   // the trailer's timeline (trailer mode, T)   // the map editor's Sound tool (World > sound, N)   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
+import { createTrailerTool } from './trailertool.js';   // the trailer's timeline (trailer mode, T)
+import { ghPanel, ghReady, commitFiles } from './github.js';   // commits straight to GitHub with Joe's token (Debug > GitHub)   // the map editor's Sound tool (World > sound, N)   // the sheet's soundscape layers, mixed by where he is (AUDIO.md)   // the notes drawn as what they are: printouts, text threads, news pages... (Joe, 4 Dec)
 { const st = document.createElement('style'); st.textContent = NOTE_CSS; document.head.appendChild(st); }   // the clubs' and stations' painted signs, with their neon
 
 // The Kiss, built in Blender (assets/kiss.glb, 20 m from the foot of the plinth to the top of his head).
@@ -579,7 +581,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.199.1';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.200.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4313,7 +4315,7 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   if (!SHOWN.res) { OPT.auto = true; Object.assign(QUAL, { lvl: 0, off: false, offT: 0, fps0: 0, good: 0, cool: 0, acc: 0, n: 0 }); persist(); }   // pressing AUTO is always a fresh 'go on then', even if auto was already on   // AUTO means auto: this button used to depend on a second switch in Settings being on, and said nothing when it wasn't
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
-hold($('dtrail'), () => startTrailer(0)); for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = await trlLoad(), sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
+hold($('dtrail'), () => startTrailer(0)); hold($('dgh'), () => ghPanel(() => { $('dgh').textContent = ghReady() ? 'connected' : 'connect'; })); $('dgh').textContent = ghReady() ? 'connected' : 'connect';   /* Debug > GitHub: Joe's token, for committing from the game */ for (const u of document.querySelectorAll('[data-tshot]')) hold(u, async () => { const T = await trlLoad(), sh = T.shots[+u.dataset.tshot - 1]; if (sh) startTrailer(sh.from); });   /* Debug > Trailer: the whole trailer, or from the start of one shot */
 /* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
 { let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
     SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
@@ -5193,12 +5195,23 @@ hold($('skip'), skipCine); $('skip').textContent = TOUCH ? 'skip ▸' : 'enter t
 const TRL = { set: null, slates: !Q.has('noslate'), dish: null, bed: null, fenceHid: [], voice: [], fly: null, flyKeys: new Set(), edited: false, base: '' };
 const TRL_EDIT = 'beacon.trailer.edit';
 /* the script: trailer.json, unless the timeline has unsaved edits made from this same file (kept in the browser until saved) */
+const trlHash = txt => { let h = 2166136261; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + '.' + txt.length; };
 async function trlLoad() {
-  const txt = await (await fetch('trailer.json?v=' + Date.now(), { cache: 'no-store' })).text(), T = JSON.parse(txt); TRL.base = String(txt.length) + ':' + txt.slice(-200); TRL.edited = false;
-  try { const e = JSON.parse(localStorage.getItem(TRL_EDIT) || 'null'); if (e && e.base === TRL.base && e.T && e.T.shots) { TRL.edited = true; return trlPrep(e.T); } if (e) { localStorage.setItem(TRL_EDIT + '.old', JSON.stringify(e)); localStorage.removeItem(TRL_EDIT); } } catch (err) {}
+  const txt = await (await fetch('trailer.json?v=' + Date.now(), { cache: 'no-store' })).text(), T = JSON.parse(txt), h = trlHash(txt); TRL.base = h; TRL.edited = false; TRL.committed = null;
+  try { const e = JSON.parse(localStorage.getItem(TRL_EDIT) || 'null');
+    if (e && e.T && e.T.shots) {
+      // the edits were made on this same file: carry on with them
+      if (e.base === h) { TRL.edited = !!e.dirty || !e.committed; TRL.committed = e.committed || null; return trlPrep(e.T); }
+      // the commit they made is now live: the file has them. Anything changed since rides on top of it
+      if (e.committed === h) { if (e.dirty) { e.base = h; e.committed = null; localStorage.setItem(TRL_EDIT, JSON.stringify(e)); TRL.edited = true; return trlPrep(e.T); } localStorage.removeItem(TRL_EDIT); return trlPrep(T); }
+      // the file changed some other way (Claude pushed, or another machine): the edits are set aside, not lost
+      localStorage.setItem(TRL_EDIT + '.old', JSON.stringify(e)); localStorage.removeItem(TRL_EDIT); setTimeout(() => toast('Trailer', 'trailer.json changed since your last edits, so they were set aside (beacon.trailer.edit.old in this browser).', 9000), 600); }
+  } catch (err) {}
   return trlPrep(T); }
 function trlPrep(T) { T.music.bar = 240 / (T.music.bpm || 120); for (const sh of T.shots) for (const k of ['cam', 'muse', 'beats']) (sh[k] = sh[k] || []).sort((a, b) => a.t - b.t); return T; }
-function trlKeep() { const c = S.cine; if (!c || c.kind !== 'trailer') return; TRL.edited = true; try { localStorage.setItem(TRL_EDIT, JSON.stringify({ base: TRL.base, T: c.T, at: Date.now() })); } catch (e) {} }
+function trlKeep() { const c = S.cine; if (!c || c.kind !== 'trailer') return; TRL.edited = true; try { localStorage.setItem(TRL_EDIT, JSON.stringify({ base: TRL.base, T: c.T, at: Date.now(), committed: TRL.committed, dirty: true })); } catch (e) {} }
+/* the timeline committed the script to GitHub: the edits stay in this browser until the site has caught up with them */
+function trlCommitted(txt) { const c = S.cine; TRL.committed = trlHash(txt); TRL.edited = false; try { localStorage.setItem(TRL_EDIT, JSON.stringify({ base: TRL.base, T: c ? c.T : null, at: Date.now(), committed: TRL.committed, dirty: false })); } catch (e) {} if (c && c.shot) trlSlate(c.shot, c.beat); }
 function trlForget() { try { localStorage.removeItem(TRL_EDIT); } catch (e) {} TRL.edited = false; }
 const trlEase = u => u * u * (3 - 2 * u);
 function trlGround(x, z) { return Math.max(groundAt(x, z), 0); }
@@ -5452,6 +5465,7 @@ addEventListener('keydown', e => { const c = S.cine; if (!c || c.kind !== 'trail
   else { const sh = c.T.shots[+e.code.slice(5) - 1]; if (sh) trlSeek(sh.from); } }, true);
 /* the timeline (T): trailertool.js, handed what it needs from here */
 const TRTOOL = createTrailerTool({ cine: () => S.cine && S.cine.kind === 'trailer' ? S.cine : null, seek: trlSeek, hold: trlHold, fly: () => TRL.fly, flyOn: trlFlyOn, face: trlFace, keep: trlKeep, forget: trlForget, edited: () => TRL.edited,
+  github: { ready: ghReady, commit: commitFiles, connect: () => ghPanel(() => TRTOOL.refresh()), done: trlCommitted },
   slates: () => TRL.slates, setSlates: v => { TRL.slates = v; $('trslate').classList.toggle('off', !v); }, reload: async () => { const t = S.cine ? S.cine.t : 0, open = TRTOOL.open(); endTrailer(); await startTrailer(t, true); if (open) TRTOOL.toggle(true); },
   camera, drone, ground: trlGround, sfx: b => { const c = S.cine; if (c) trlDo(b, c, c.t); }, shotAt: trlShotAt, V3 });
 

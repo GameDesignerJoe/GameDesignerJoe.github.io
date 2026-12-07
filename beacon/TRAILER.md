@@ -35,9 +35,21 @@ MUSE-8's moves (blue dots) and his sounds and beats (amber squares; hollow ones 
   ping, hop, spin, look left/right/up/ahead, dish up, tune, the owl), its line, and the screen text. "▶ try it" plays it now.
   Drag it to retime it. "+ sound or beat here" adds one at the playhead.
 - **Snap** keeps dragged keys on the song's beats or bars (or off).
-- **Saving:** every change is kept in this browser straight away (the slate says "edited"). **Save** writes `trailer.json`
-  when the game is opened from the sound tool (`python tools\make_sounds.py`, then http://localhost:8790/). On the live site
-  it's **Download** instead: put the file in the beacon folder in place of `trailer.json`. "undo edits" goes back to the file.
+- **Saving:** every change is kept in this browser straight away (the slate says "edited"). **Commit** writes `trailer.json`
+  straight to the repo on GitHub; the live site has it a minute or two later. It needs your token once, in **Debug > GitHub**
+  (see below). Without a token the button is **Save** when the game is opened from the sound tool
+  (`python tools\make_sounds.py`, then http://localhost:8790/), or **Download** anywhere else. "undo edits" goes back to the file.
+- If `trailer.json` changes some other way while you have edits in the browser (Claude pushes a new version, say), your edits
+  are set aside, not lost: they are kept in this browser as `beacon.trailer.edit.old`, and a message says so.
+
+## GitHub (Debug > GitHub)
+
+`github.js` commits from the game straight to the repo, with your own token. Make a **fine-grained token** on GitHub
+(Settings > Developer settings > Fine-grained tokens): repository access **only GameDesignerJoe.github.io**, permission
+**Contents: read and write**, and an expiry. Paste it into Debug > GitHub on your laptop. It is checked (who it belongs to, that it
+can write to the repo) and kept in that browser only; it is only ever sent to api.github.com. **Forget the token** removes it.
+If it is ever exposed, revoke it on GitHub and make a new one. Each commit lands on main on top of whatever else has been pushed,
+so nothing anyone else pushed is overwritten. The map editor and the sound tool will use the same thing.
 - The set (ground, trees, props) is built once a visit, so a change to `set` in the file needs a reload.
 
 ## The set

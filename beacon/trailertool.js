@@ -1,9 +1,10 @@
 /* The trailer's timeline (trailer mode, T). Shows the whole trailer as tracks under a ruler, and lets Joe change it while
    it plays: scrub, play and hold, fly a free camera to see what is going on, move camera keys (drag them along the
    timeline, or put one where the free camera is), change how long each shot runs, and place, time and swap MUSE-8's
-   sounds and lines. Changes are kept in this browser at once (the slate says "edited") and written to trailer.json by
-   Save when the game runs from the sound tool (python tools\make_sounds.py, then http://localhost:8790/), or by Download
-   anywhere else (put the file in the beacon folder in place of the old one).
+   sounds and lines. Changes are kept in this browser at once (the slate says "edited"). Commit writes trailer.json
+   straight to the repo on GitHub, with the token from Debug > GitHub (github.js); the site has it a minute or two later.
+   Without a token it is Save when the game runs from the sound tool (python tools\make_sounds.py, then
+   http://localhost:8790/), or Download anywhere else.
 
    Look: the game's (LOOK.md): near-black panel, cream text, gold for headings, amber for what is on, small square-cornered
    letter-spaced buttons, no rounded cards, nothing to resize, no scrollbars. */
@@ -73,11 +74,11 @@ export function createTrailerTool(o) {
   const shotOf = t => o.shotAt(T(), t);
   // what is drawn
   function render() { if (!isOpen()) return; const tt = T(); if (!tt) { el.innerHTML = '<div class="hint">Start the trailer (Debug > Trailer) to use the timeline.</div>'; return; }
-    const c = cine(), fly = !!o.fly(), L = tt.length;
+    const c = cine(), fly = !!o.fly(), L = tt.length, gh = o.github && o.github.ready();
     let h = `<div class="tthead"><b>Trailer timeline</b><u data-a="play" class="${c.hold ? '' : 'on'}">${c.hold ? '▶ play' : '❚❚ hold'}</u><span class="tttime"></span>
       <u data-a="cam" class="${fly ? 'on' : ''}">${fly ? 'free camera' : 'shot camera'}</u><u data-a="slates" class="${o.slates() ? 'on' : ''}">slates</u>
       <label>snap <select data-a="snap">${['off', 'beat', 'bar'].map(s => `<option ${s === snap ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      ${local ? '<u data-a="save">save</u>' : '<u data-a="download">download</u>'}<u data-a="undo" class="${o.edited() ? '' : 'off'}">undo edits</u><u data-a="close">close</u><span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (local ? 'save' : 'download') : ''))}</span></div>`;
+      ${gh ? '<u data-a="commit" class="' + (o.edited() ? 'on' : '') + '">commit</u>' : '<u data-a="connect">connect GitHub</u>' + (local ? '<u data-a="save">save</u>' : '<u data-a="download">download</u>')}<u data-a="undo" class="${o.edited() ? '' : 'off'}">undo edits</u><u data-a="close">close</u><span class="ttnote">${esc(note || (o.edited() ? 'edited: kept in this browser until you ' + (gh ? 'commit' : local ? 'save' : 'download') : ''))}</span></div>`;
     // ruler: seconds, and the bam
     let ticks = ''; for (let s = 0; s <= L; s += 5) ticks += `<div class="tick" style="left:${pc(s)}">${s}</div>`; ticks += `<div class="tick bam" style="left:${pc(tt.music.at)}">bam</div>`;
     h += `<div class="ttrow"><div class="ttlab">time</div><div class="tttrack ttruler" data-a="scrub">${ticks}<div class="head"></div></div></div>`;
@@ -140,6 +141,11 @@ export function createTrailerTool(o) {
     else if (act === 'undo') { o.forget(); note = 'back to trailer.json'; sel = null; o.reload(); }
     else if (act === 'download') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([trailerText(clean(tt))], { type: 'application/json' })); a.download = 'trailer.json'; a.click(); note = 'downloaded: put it in the beacon folder in place of trailer.json'; render(); }
     else if (act === 'save') { note = 'saving...'; render(); fetch('/api/trailer', { method: 'POST', body: JSON.stringify({ trailer: clean(tt) }) }).then(r => r.json()).then(d => { if (d.error) { note = 'not saved: ' + d.error; render(); } else { o.forget(); note = 'saved to trailer.json'; o.reload(); } }).catch(err => { note = 'not saved: ' + err.message; render(); }); }
+    else if (act === 'connect') o.github.connect();
+    else if (act === 'commit') { const txt = trailerText(clean(tt)); note = 'committing...'; render();
+      o.github.commit([{ path: 'beacon/trailer.json', text: txt }], 'Beacon trailer: timeline edits\n\nCommitted from the trailer timeline in the game.')
+        .then(r => { o.github.done(txt); note = r.same ? 'nothing new to commit' : `committed ${r.sha}: on the site in a minute or two`; render(); })
+        .catch(err => { note = 'not committed: ' + err.message; render(); }); }
     else if (act === 'go' && k) o.seek(k.from);
     else if (act === 'lookfrom' && k) { if (o.fly()) o.flyOn(false); o.seek(k.t + .01); if (c.hold) o.hold(true); }
     else if (act === 'view' && k && o.fly()) { putCam(k); changed('camera key moved to the free camera'); }

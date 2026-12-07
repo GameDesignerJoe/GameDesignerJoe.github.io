@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.199.0 (6 Dec): the trailer's second pass is in (darker, thicker wood, his lines in the clearing, the ping, the sea, a closer gate ending) with a timeline to edit it yourself (T in trailer mode, saved through the sound tool); next is the orchestral bed and your pass on the cameras, with montage stills in beacon/docs/trailer-montage/ to record against.",
+      "left": "0.200.0 (6 Dec): the game can commit to GitHub with your token (Debug > GitHub), and the trailer timeline's Commit uses it; next is wiring the map editor and the sound tool to it, the orchestral bed, and your pass on the trailer's cameras.",
       "love": "",
       "star": false,
       "hidden": false,
