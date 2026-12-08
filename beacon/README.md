@@ -2064,3 +2064,21 @@ map back over the new one. Now the editor compares who the draft began from agai
 differ the note under File turns amber: which version the draft is from, which the file is now, and the way out -
 "discard changes" to load the fresh file, or save first only if the draft holds work you mean to keep. A draft begun on
 the current file shows nothing new.
+
+**0.208.0: pick a single tree, plant anywhere dry, and an unfinished path is never thrown away.** Three answers to the
+same session of trailer dressing:
+- **Click a tree (or a rock) in Select mode and it is yours.** The click ray now tests the instanced trees too, and the
+  nearer of thing-or-tree wins. A picked tree gets the marker, a Details card (kind, size, ground, biome) and the usual
+  handles: W moves it, E turns it, R resizes it, Del deletes it, Ctrl+D plants a twin beside it. Each change is one undo
+  step, and a long drag re-homes the tree into the right draw bucket on release.
+- **A named kind plants wherever the hand says.** The tree brush used to obey the same footing mask nature used, which
+  refused the ground on and beside every path. Now only water and club floors refuse: paths, steep ground and dooryards
+  all take a deliberately planted tree. The biome mix still follows nature's rules - it is the "grow it wild" option. The
+  load cull was loosened to match (only drowned or built-over trees are dropped), so a tree placed on a trail survives the
+  reload; the price is that drawing a new road through a wood now leaves the wood standing in the road - the eraser, or
+  single Del, is the remedy, and it is a deliberate one.
+- **An unfinished path survives every exit but Esc.** Clicking "+ trail" mid-drawing used to silently replace the line in
+  progress; switching tools threw it away. Now both finish and keep it (a line under two points still quietly dissolves),
+  and only Esc discards. The drawing hint says so. To remove any existing trail or road: click its line in Select or
+  Paths mode and press Del (or its delete button in Details) - no save needed first; save is only what writes the map
+  files to disk.
