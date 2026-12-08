@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.208.0 (7 Dec): single trees and rocks are now click-selectable in the editor (move/turn/size/Del/Ctrl+D, all undoable), a named tree kind plants anywhere dry including on paths and survives reload, and an unfinished trail is kept when clicking + trail again or switching tools (Esc alone discards) - Joe was losing trails to that and couldn't dress the trailer path.",
+      "left": "0.209.0 (7 Dec): bushes and shrubs (three shapes each, lit as one soft shape like the tree crowns, darker than the meadow with a hue of their own) can be planted with the editor's tree brush and stop MUSE-8; Joe to plant them for real and say if the shade or triangle count needs trimming.",
       "love": "",
       "star": true,
       "hidden": false,

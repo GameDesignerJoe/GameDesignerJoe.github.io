@@ -587,13 +587,13 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
       if (!geo.attributes.normal) geo.computeVertexNormals(); } }); return geo; };   // a GLB without normals gets flat ones, so any pipeline's file merges in
   try { KISS_GEO = grab((await L.loadAsync(new URLSearchParams(location.search).has('oldkiss') ? 'tools/blender/src/kiss_source.glb' : 'assets/kiss.glb')).scene); } catch (err) { console.warn('The Kiss model failed to load; using the block statue', err); }   // ?oldkiss: the first one (its baked-shade colours read as plain grey now)
   try { GATE_GEO = grab((await L.loadAsync('assets/second_spring_gate.glb')).scene); } catch (err) { console.warn('The gate model failed to load; using the built-in gate', err); }
-  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'broadleaf_far', 'conifer_far', 'birch_far', 'aspen_far', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling', 'turbine_tower', 'turbine_rotor', 'data', 'kiosk'].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
+  await Promise.all(['broadleaf', 'broadleaf_low', 'conifer', 'conifer_low', 'boulder', 'birch', 'birch_low', 'aspen', 'aspen_low', 'broadleaf_far', 'conifer_far', 'birch_far', 'aspen_far', 'notice_post', 'nest', 'mast', 'club', 'pod', 'hide', 'finger_post', 'finger_arm', 'board', 'snack', 'yard', 'house', 'stop', 'wheel', 'hall', 'bandstand', 'garden', 'village_shop', 'village_pizza', 'village_pad', 'village_car', 'village_house', 'village_counter', 'food_truck', 'dish', 'cooling', 'turbine_tower', 'turbine_rotor', 'data', 'kiosk', ...['shrub', 'shrub2', 'shrub3', 'bush', 'bush2', 'bush3'].flatMap(k => [k, k + '_low'])].map(async n => { try { TREE_GLB[n] = grab((await L.loadAsync(`assets/${n}.glb`)).scene); } catch (err) { console.warn(`${n}.glb failed to load; using the built-in tree`, err); } }));
 } catch (err) { console.warn('GLB loading unavailable', err); }
 
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.208.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.209.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -926,7 +926,17 @@ const MAPSRC = (() => { let v = Q.get('map'); try { v = v || localStorage.getIte
 /* trees and rocks as data: 18 bytes a tree, 19 a rock, in two sections of the one file. Positions are full floats;
    turn, size and colour are packed to steps far below what the eye can see. A file with no rock section (or none at all)
    simply means those are still grown from the seed. tsPack reads the live TREES and ROCKS lists. */
-const TKIND = ['broadleaf', 'conifer', 'birch', 'aspen'];
+const TKIND = ['broadleaf', 'conifer', 'birch', 'aspen', 'shrub', 'bush', 'shrub2', 'shrub3', 'bush2', 'bush3'];   /* the number saved for each kind: only ever add to the end */
+/* undergrowth (ASSETS.md #36, tools/blender/shrub.py): planted by hand in the editor round the feet of trees, to close a wood so you can't see or roll through it.
+   Two kinds, three shapes of each (bush, bush2, bush3: round puffs; shrub, shrub2, shrub3: ragged leaf tufts); the brush picks a shape at random.
+   They live in TREES and are saved with them, but the rules that thin, repaint and copy trees leave them alone, like rocks. They are lit exactly as a tree's crown is:
+   one soft round shape in one blended colour (Joe, 7 Dec: "we blend a lot of the lines together"), so nothing here lights a clump on its own.
+   SHRUB_DIM is each shape's width, depth and height in metres, from shrub.py; from it come the sway, the row of circles that stops MUSE-8 and the shadow.
+   A new shape is one line here, its name on the end of TKIND and in the loading list, and its line in shrub.py */
+const SHRUB_DIM = { bush: [7, 4.6, 4.6], bush2: [4.8, 4.2, 5], bush3: [8.4, 5, 3.7], shrub: [6.6, 4.2, 3.7], shrub2: [4.4, 3.8, 3.9], shrub3: [7.8, 4.6, 3] }, SHRUBS = {};
+for (const k in SHRUB_DIM) { const [w, d, h] = SHRUB_DIM[k], r = d * .42, l = Math.max(0, w / 2 - r * 1.05);
+  SHRUBS[k] = { sway: [h * .2, h, .2], col: l > .4 ? [[-l, r], [0, r * 1.1], [l, r]] : [[0, w * .45]], sh: [h * .42, w * .42] }; }
+const shrubShapes = k => [k, k + '2', k + '3'].filter(q => SHRUBS[q] && TSYS.kinds[q]);   /* the shapes of one kind that loaded */
 const tsA16 = a => clamp(Math.round((((a % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 65535), 0, 65535);
 function tsPack() { const n = TREES.length, m = ROCKS.length, rOff = (8 + 18 * n + 3) & ~3, out = new Uint8Array(rOff + 8 + 19 * m), dv = new DataView(out.buffer);
   dv.setUint32(0, 0x42545231); dv.setUint32(4, n, true);
@@ -1945,7 +1955,7 @@ function tsSeat(x0, z0, x1, z1) { for (const L of [TREES, ROCKS]) for (const t o
 function tsNear(x, z, R, out) { out.length = 0; const r2 = R * R; for (const L of [TREES, ROCKS]) for (const t of L) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) out.push(t); } return out; }
 function tsClear(x, z, r) { const S = TSYS, ck = tsCellOf(x, z), r2 = r * r;   /* room to plant? Only this cell is checked: a near-miss across a cell edge is rare and harmless */
   for (const kd in S.kinds) { const bk = S.b.get(kd + ':' + ck); if (!bk) continue; for (const t of bk.list) { const dx = t.x - x, dz = t.z - z; if (dx * dx + dz * dz < r2) return false; } } return true; }
-function tsShade() { const sh = new Float32Array(N1 * N1); for (const t of TREES) { const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
+function tsShade() { const sh = new Float32Array(N1 * N1); for (const t of TREES) { if (SHRUBS[t.k]) continue; const ci = Math.round((t.x + W / 2) / CELL), cj = Math.round((t.z + W / 2) / CELL), R = Math.max(1, Math.ceil(3.2 * t.sx / CELL)), s2 = (2.1 * t.sx) ** 2;
     for (let j = Math.max(0, cj - R); j <= Math.min(SEG, cj + R); j++) for (let i = Math.max(0, ci - R); i <= Math.min(SEG, ci + R); i++) { const d2 = (-W / 2 + i * CELL - t.x) ** 2 + (-W / 2 + j * CELL - t.z) ** 2; sh[j * N1 + i] += .8 * Math.exp(-d2 / (2 * s2)); } }
   let tx = U.uShade.value; if (!tx || !tx.userData.ts) { tx = new THREE.DataTexture(new Uint8Array(N1 * N1), N1, N1, THREE.RedFormat, THREE.UnsignedByteType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.userData.ts = 1; U.uShade.value = tx; }
   const d = tx.image.data; for (let k = 0; k < d.length; k++) d[k] = Math.min(255, sh[k] * 255); tx.needsUpdate = true; }
@@ -1994,6 +2004,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
   /* the Blender boulder is a flat-topped slab (key art), so it only tilts a little; the old blob tumbled any way up. The rx/rz draws stay (the map must not move) */
   const boulder = glbTree('boulder', null, [0, 1, 0]); if (boulder) for (const r of rocks) { r.rx = (r.rx - 1.5) * .06; r.rz = (r.rz - 1.5) * .06; }
   TSYS.kinds.rock = { geo: boulder || rockGeo, low: null, ud: 'rocks', boulder: !!boulder };   /* boulder: hand-planted rocks get the same gentle tilt the rules gave */
+  for (const k in SHRUBS) { const g = glbTree(k, null, SHRUBS[k].sway, false); if (g) TSYS.kinds[k] = { geo: g, low: glbTree(k + '_low', null, SHRUBS[k].sway, false) || g }; }
   for (const r of rocks) r.k = 'rock';
   /* the Blender club (ASSETS.md #8) is a whole building, deeper than the old wall's 8 m clearing. Widening the clearing would change
      which trees draw rnd(), so trees and rocks standing in its footprint are taken out here instead, after everything was drawn */
@@ -2011,12 +2022,12 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
      load — everything else stands exactly where it was saved, down to the centimetre */
   TREES = BAKED && BAKED.trees ? BAKED.trees.filter(t => !isWet(t.x, t.z) && !TSYS.inClub(t)) : leaf.concat(pine);   /* only drowned or built-over trees are culled on load: a tree placed on a path or a cliff by hand was meant. A road drawn through a wood is cleared with the eraser now, not by a reload */
   ROCKS = BAKED && BAKED.rocks ? BAKED.rocks.filter(r => groundAt(r.x, r.z) >= .3 && sample(PATH, r.x, r.z) <= .3 && !TSYS.inClub(r)) : rocks;
-  if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => h2(i, 9) < r); }
+  if (!EDIT) { const want = TOUCH ? CONFIG.treeCountMobile : CONFIG.treeCount; if (TREES.length > want * 1.02) { const r = want / TREES.length; TREES = TREES.filter((t, i) => SHRUBS[t.k] || h2(i, 9) < r); }
     if (ROCKS.length > CONFIG.rockCount * 1.1) { const r = CONFIG.rockCount / ROCKS.length; ROCKS = ROCKS.filter((t, i) => h2(i, 11) < r); }   /* a phone draws the same forest, thinned the same way every time */
     /* the outskirts: out in the ring of mountains (past 80% of the way to the edge) a growing share of trees is left out, down to
        outskirtKeep at the rim. Hashed on where each tree stands, so it is the same forest every load */
-    const k0 = CONFIG.outskirtKeep ?? 1; if (k0 < 1) TREES = TREES.filter(t => { const r = Math.hypot(t.x, t.z) / (W / 2); return r < .8 || h2(Math.round(t.x * 3), Math.round(t.z * 3) + 77) < lerp(1, k0, smooth(.8, 1, r)); }); }
-  if (!EDIT) for (const hs of HOUSES) { const RW = CONFIG.houseWood, gap = CONFIG.houseWoodGap, near = TREES.filter(t => Math.abs(t.x - hs.x) < 250 && Math.abs(t.z - hs.z) < 250 && t.k !== 'aspen'), tpl = near.length ? near : TREES, L = hs.line || [];
+    const k0 = CONFIG.outskirtKeep ?? 1; if (k0 < 1) TREES = TREES.filter(t => { const r = Math.hypot(t.x, t.z) / (W / 2); return r < .8 || SHRUBS[t.k] || h2(Math.round(t.x * 3), Math.round(t.z * 3) + 77) < lerp(1, k0, smooth(.8, 1, r)); }); }
+  if (!EDIT) for (const hs of HOUSES) { const RW = CONFIG.houseWood, gap = CONFIG.houseWoodGap, near = TREES.filter(t => Math.abs(t.x - hs.x) < 250 && Math.abs(t.z - hs.z) < 250 && t.k !== 'aspen' && !SHRUBS[t.k]), tpl = near.length ? near : TREES, L = hs.line || [];
     let n = 0; for (let gx = -RW - 8; gx <= RW + 8; gx += gap) for (let gz = -RW - 8; gz <= RW + 8; gz += gap) { const h = h2(Math.round(hs.x + gx), Math.round(hs.z + gz) + 31), x = hs.x + gx + (h - .5) * gap * .9, z = hs.z + gz + (h2(Math.round(hs.x + gx) + 7, Math.round(hs.z + gz)) - .5) * gap * .9, d = Math.hypot(x - hs.x, z - hs.z);
       if (d < 15 || d > RW + 8 || groundAt(x, z) < .5 || sample(PATH, x, z) > .12 || L.some(q => Math.abs(q.x - x) < 7 && Math.abs(q.z - z) < 7 && Math.hypot(q.x - x, q.z - z) < 7)) continue;
       const src = tpl[(n++ * 7919 + Math.round(h * 1e4)) % tpl.length]; TREES.push({ ...src, x, z, ry: h * 6.2832, sx: src.sx * (.85 + h * .3), sy: src.sy * (.85 + h * .35) }); } }   /* the houses' woods, thick enough that the house can't be seen from outside (Joe, 5 Dec); only the S-shaped footpath gets you in */
@@ -2029,7 +2040,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
     const blob = (x, z, h, r, k = 235) => { const cx = (x + ux * h * cot + W / 2) * px, cz = (z + uz * h * cot + W / 2) * px, ra = r * str * px, rb = r * px, R = Math.ceil(ra) + 1;
       for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(N - 1, Math.ceil(cz + R)); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(N - 1, Math.ceil(cx + R)); i++) { const dx = i - cx, dz = j - cz, a = (dx * ux + dz * uz) / ra, b = (-dx * uz + dz * ux) / rb, e = a * a + b * b; if (e < 1.25) { const v = k * Math.min(1, (1.25 - e) * 2.4), q = j * N + i; if (v > d[q]) d[q] = v; } } };
     const stem = (x, z, h, r) => { const n = Math.max(2, Math.ceil(h * cot * px / .7)); for (let i = 1; i <= n; i++) blob(x, z, h * i / n, r, 200); };
-    for (const t of TREES) { const hc = 7.2 * t.sy, rc = 3.5 * t.sx; blob(t.x, t.z, hc, rc); blob(t.x, t.z, hc * .72, rc * .8); stem(t.x, t.z, hc * .8, 1.05); }   /* the trunk's line is as wide as one dot of the texture, so the crown's shadow is joined to its tree */
+    for (const t of TREES) { const u = SHRUBS[t.k]; if (u) { blob(t.x, t.z, u.sh[0] * t.sy, u.sh[1] * t.sx); blob(t.x, t.z, u.sh[0] * t.sy * .5, u.sh[1] * t.sx * .9); continue; } const hc = 7.2 * t.sy, rc = 3.5 * t.sx; blob(t.x, t.z, hc, rc); blob(t.x, t.z, hc * .72, rc * .8); stem(t.x, t.z, hc * .8, 1.05); }   /* the trunk's line is as wide as one dot of the texture, so the crown's shadow is joined to its tree */
     for (const w of POSTERS) { const c = Math.cos(w.rot), s = Math.sin(w.rot), k = w.sc || 1; for (const [lx, lz] of [[-2.7, -2.5], [2.7, -2.5], [-2.7, -7.3], [2.7, -7.3]]) for (const h of [1.2, 2.6, 4.2]) blob(w.x + (lx * c + lz * s) * k, w.z + (-lx * s + lz * c) * k, h * k, 3.4 * k); }
     for (const m of sites) stem(m.x, m.z, 24, 1.1);
     for (const r of ROCKS) if (r.sx > 1.5) blob(r.x, r.z, .45 * r.sy, .9 * r.sx, 200);   /* a rock smaller than the texture's dots throws nothing: the old least size of 1.7 m put a wide smudge round every pebble */                                   /* rocks: a soft smudge, about as fine as the texture can draw */
@@ -2052,7 +2063,7 @@ const treeOK = (x, z) => !(sample(TMASK, x, z) < .55 || LANDMARKS.some(l => l.cl
           vA=uShaft*smoothstep(.3,.6,sh)*step(.35,hsh.y+hsh.x*.5)*smoothstep(2.,9.,d)*(1.-smoothstep(42.,62.,d))*(.5+.5*sin(uTime*(.2+hsh.x*.4)+hsh.y*40.))*cloudShade(xz); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
       fragmentShader: ATMOS + `varying vec2 vUv; varying float vA; void main(){ float a=pow(1.-abs(vUv.x*2.-1.),1.6)*smoothstep(0.,.2,vUv.y)*smoothstep(1.,.45,vUv.y)*vA; if(a<.004) discard; gl_FragColor=vec4(uSunCol*.75+uFogSun*.3,a); }` }));
     m.frustumCulled = false; m.renderOrder = 5; m.userData.sys = 'light shafts'; scene.add(m); SHAFTS = m; }
-  for (const t of TREES) addCol(t.x, t.z, .45 * t.sx);
+  for (const t of TREES) { const u = SHRUBS[t.k]; if (!u) { addCol(t.x, t.z, .45 * t.sx); continue; } const c = Math.cos(t.ry), s = Math.sin(t.ry); for (const [l, r] of u.col) addCol(t.x + l * c * t.sx, t.z - l * s * t.sx, r * t.sx); }   /* undergrowth is wider than it is deep: a row of circles along it, turned with it */
   for (const r of ROCKS) { if (r.sx > 2.6) addCol(r.x, r.z, r.sx * .75); else if (r.sx > .7) addBump(r.x, r.z, r.sx * .95, r.y + r.sy * .62); }
 }
 
@@ -5971,7 +5982,7 @@ function tsGrow(x, z, B, bkey, hr, strict) { if (strict ? !treeOK(x, z) : sample
   tsAdd(t); return t; }
 function tsPlantCell(i, j, ST) { const g = CELL * BG, cx = -W / 2 + i * g, cz = -W / 2 + j * g, x0 = cx - g / 2, z0 = cz - g / 2;   /* one repainted square of country: out with the old trees... */
   const seen = new Set(); for (const [ox, oz] of [[x0 + .01, z0 + .01], [x0 + g, z0 + .01], [x0 + .01, z0 + g], [x0 + g, z0 + g]]) { const ck = tsCellOf(ox, oz);
-    for (const kd in TSYS.kinds) { if (kd === 'rock') continue; const bk = TSYS.b.get(kd + ':' + ck); if (!bk || seen.has(bk)) continue; seen.add(bk);
+    for (const kd in TSYS.kinds) { if (kd === 'rock' || SHRUBS[kd]) continue; const bk = TSYS.b.get(kd + ':' + ck); if (!bk || seen.has(bk)) continue; seen.add(bk);
       for (let q = bk.list.length; q--;) { const t = bk.list[q]; if (t.x < x0 || t.x >= x0 + g || t.z < z0 || t.z >= z0 + g) continue;
         tsRemove(t); const ai = ST.tAdd.indexOf(t); if (ai >= 0) ST.tAdd.splice(ai, 1); else ST.tDel.push(t); } } }
   const bkey = BIOK[j * BM + i], B = PLAN.BIO[bkey]; if (!B || !B.trees) return;   /* ...and in with the new country's, from a hash of the square itself, so the same paint always grows the same wood */
@@ -5990,8 +6001,13 @@ function tsBrushApply(x, z, dt, flip) { const ST = LAND.stroke, R = ED.bsize, er
     if (ED.treeKind === 'rock') { if (club || groundAt(px, pz) < .3 || sample(PATH, px, pz) > .3 || !tsClear(px, pz, 1.2)) continue;   /* a rock asks only for dry ground off the paths - steep is fine */
       const sr = .4 + hr() * hr() * 4.5, v = .8 + hr() * .4, K = TSYS.kinds.rock, rx = hr() * 3, rz = hr() * 3;
       t = { k: 'rock', x: px, z: pz, rx: K.boulder ? (rx - 1.5) * .06 : rx, ry: hr() * 6.28, rz: K.boulder ? (rz - 1.5) * .06 : rz, sx: sr, sy: sr * (.6 + hr() * .5), c: [v, v, v] }; tsAdd(t); }
-    else if (!tsClear(px, pz, 2.2)) continue;
+    else if (!tsClear(px, pz, SHRUBS[ED.treeKind] ? 1.4 : 2.2)) continue;
     else if (mix) t = tsGrow(px, pz, B, bkey, hr, false);
+    else if (SHRUBS[ED.treeKind] && TSYS.kinds[ED.treeKind]) { if (club || isWet(px, pz)) continue;   /* undergrowth: one of the kind's shapes at random, its own size whatever the country, the country's tint (drifting a little greener or more gold) so it belongs, and close enough together to make a wall */
+      /* colour: darker than the meadow and its own hue, so it never melts into the grass (Joe, 7 Dec). Only half the country's tint (the meadow's would pull it back to grass gold),
+         and each one drifts along a line from cool sage through deep green to warm olive */
+      const sh = shrubShapes(ED.treeKind), v = .78 + hr() * .27, s = .8 + hr() * .55, hu = hr(), bc = B.col.map(q => .5 + q * .5);
+      t = { k: sh[(hr() * sh.length) | 0], x: px, z: pz, ry: hr() * 6.28, sx: s, sy: s * (.8 + hr() * .4), c: [v * (.68 + hu * .5) * bc[0], v * bc[1], v * (1.45 - hu * .7) * bc[2]] }; tsAdd(t); }
     else if (!club && !isWet(px, pz)) { const v = .82 + hr() * .22, s = (.7 + hr() * .8) * B.size, sp = TSYS.kinds[ED.treeKind] ? ED.treeKind : 'broadleaf', ba = sp === 'birch' || sp === 'aspen';   /* a named kind goes where the hand says: paths, steep ground and dooryards included - only water and club floors refuse */
       t = { k: sp, x: px, z: pz, ry: hr() * 6.28, sx: s, sy: s * (.9 + hr() * .4) * (ba ? 1 : B.tall), c: ba ? [v * (.9 + hr() * .2), v, v * (.8 + hr() * .3)] : [v * (.9 + hr() * .2) * B.col[0], v * B.col[1], v * (.8 + hr() * .3) * B.col[2]] }; tsAdd(t); }
     if (t) ST.tAdd.push(t); } }
@@ -6241,7 +6257,7 @@ function edStart() { document.body.classList.add('edit'); S.started = true;
     const mv = m => { W(innerWidth - m.clientX); resize(); }, up = () => { g.classList.remove('on'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
       try { localStorage.setItem('beacon.edit.width', parseInt(getComputedStyle(document.documentElement).getPropertyValue('--edw'))); } catch (e) {} };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
-go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; edDraw(); edNote(); edMenu($('edtrk'), [['the biome’s own tree mix', 'mix']].concat(Object.keys(TSYS.kinds).map(k => [k, k])), ED.treeKind, v => { ED.treeKind = v; edDraw(); edNote(); }); });
+go('edtrk', () => { ED.adding = false; $('edq').value = ''; ED.mode = 'tree'; ED.treeOp = 'plant'; edDraw(); edNote(); edMenu($('edtrk'), [['the biome’s own tree mix', 'mix']].concat(Object.keys(TSYS.kinds).filter(k => !/\d$/.test(k)).map(k => [k, k])), ED.treeKind, v => { ED.treeKind = v; edDraw(); edNote(); }); });
   go('edblock', () => { U.uBlock.value = U.uBlock.value > .5 ? 0 : 1; edNote(); });
   $('edbs').addEventListener('input', () => { ED.bsize = +$('edbs').value; edNote(); }); $('edbk').addEventListener('input', () => { ED.bstr = $('edbk').value / 10; edNote(); });
   { const bar = $('edsplit'), det = $('eddet'), set = h => { h = clamp(h, 70, Math.max(70, $('ed').clientHeight - $('edtop').offsetHeight - 170)); det.style.flexBasis = h + 'px'; return h; }; let h0 = 0, y0 = 0, h = 0; try { h = +localStorage.getItem('beacon.edsplit') || 0; } catch (e) {} set(h || innerHeight * .34);   /* the bar between the list and the details drags up and down, and is remembered */

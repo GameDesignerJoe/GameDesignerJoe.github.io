@@ -2082,3 +2082,11 @@ same session of trailer dressing:
   and only Esc discards. The drawing hint says so. To remove any existing trail or road: click its line in Select or
   Paths mode and press Del (or its delete button in Details) - no save needed first; save is only what writes the map
   files to disk.
+
+**0.209.0: undergrowth (7 Dec).** Two new kinds for the editor's tree brush, from Joe's drawings: `bush` (soft round puffs heaped into a mound) and `shrub` (the same heap, ragged, with pointed leaf tips). Three shapes of each. ASSETS.md #36.
+- **Planting:** Trees > plant > pick bush or shrub. The brush picks one of the kind's three shapes at random and drifts its size, squash and tint, so a stroke never repeats. They may stand closer together than trees (1.4 m), so a stroke makes a wall, and they go on any dry ground off the paths, not only where a tree could grow.
+- **The look:** lit exactly as a tree's crown is, one soft round shape in one blended colour. The first go lit every clump on its own, with dark undersides and bare branches, and Joe threw it out: "we blend a lot of the lines together". So the models are leaf greens only, and the outline is all that tells a bush from a shrub.
+- **In the game:** each stops MUSE-8 with a row of circles along its length, throws a low shadow, and sways a little. They are saved with the trees (kinds 4 to 9 in the tree file).
+- **Left alone by the rules:** the phone and outskirts thinning, the country repaint and the house woods never remove or copy undergrowth.
+- **More shapes:** a line in `KINDS` in `tools/blender/shrub.py`, then the name and size in `SHRUB_DIM`, the name on the end of `TKIND` and in the loading list.
+- **Colour and holes (third go, same day):** the second go matched the grass and had gaps you could see through. The greens are now a step darker than the meadow, the brush gives each one half the country's tint and its own hue (cool sage through deep green to warm olive), and `python tools/holes.py <name>` checks a model is closed: it looks from a few thousand directions and counts sight lines that meet the inside of a face first.
