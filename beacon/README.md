@@ -2090,3 +2090,19 @@ same session of trailer dressing:
 - **Left alone by the rules:** the phone and outskirts thinning, the country repaint and the house woods never remove or copy undergrowth.
 - **More shapes:** a line in `KINDS` in `tools/blender/shrub.py`, then the name and size in `SHRUB_DIM`, the name on the end of `TKIND` and in the loading list.
 - **Colour and holes (third go, same day):** the second go matched the grass and had gaps you could see through. The greens are now a step darker than the meadow, the brush gives each one half the country's tint and its own hue (cool sage through deep green to warm olive), and `python tools/holes.py <name>` checks a model is closed: it looks from a few thousand directions and counts sight lines that meet the inside of a face first.
+
+## 0.210.0: the editor panel (8 Dec)
+
+- **Top row:** five icon buttons under the title, in this order: Save, Play, Quit, Rebuild, Choose folder. The icons are drawn inline in `#edfile`; the words are in each button's tooltip.
+- **Saved or not:** `ED.dirty` (kept in the browser as `beacon.mapdirty`) is true from the first change until Save writes the files. The note under the tools and the lit Save icon follow it. `ED.n`, `ED.land` and `ED.trees` still mean "the draft differs from the file this page loaded" and are not used for this.
+- **Play and Quit** ask Save / Discard / Cancel when dirty (`edAsk`). Save keeps the undo history. Leaving the page keeps undo for things placed and moved; brush strokes on ground, biome and trees are kept but can't be undone after a reload.
+- **Trees, bushes, rocks:** three World tools on one brush (`ED.plant`). Each remembers its kind and erases only its own (`tsCat`). Undergrowth only keeps clear of other undergrowth, so it plants against the trunks.
+- **Tooltips:** any element in the panel with `data-tip` gets one. Add the attribute to new buttons.
+- **Biome, biome colours, districts:** a biome is what the ground is (colour, grass, trees) and is painted with the Biome tool. Biome colours is a view of those same biomes in flat colour. A district is a named outline; the game shows its name top left and it changes nothing about the ground.
+- **The rules map** has no button any more. `?edit&map=rules` still shows it, with a "back to the saved map" button.
+
+**0.211.0: the phone's grass brought back down (8 Dec).** Joe's phone fell to about 20 frames a second; his survey on 0.209 put fine grass at 24 ms and far grass at 12 ms of a 46 ms frame.
+- **Cause:** 0.193 made Joe's laptop grass values the defaults for every machine, and `Blade density` went from .82 to 5.5. A phone's blade count is its own budget times that density, so it went from about 40,000 near blades and 42,000 far ones to 270,000 and 264,000. With hidden grass on, most of those are shrunk to nothing, but the phone still works each one out.
+- **Fix:** on a phone `Fine grass amount` ships at .2 (was .7) and `Far grass amount` at .16 (was 1): about 77,000 near blades and 45,000 far ones. Computers are unchanged.
+- **Measured headless at phone size, at the start:** 1.53 million triangles before, 0.84 million after. Not yet measured on the phone itself.
+- **If Joe moved either slider on his phone, his own value still wins:** `reset tab` on the perf tab picks up the new ones.
