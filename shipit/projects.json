@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.206.0 (7 Dec): the radio keeps a song saved on the phone for every station you've found (and fetches a mast's song as you near it), so tuning in starts at once, and a slow song is retried instead of skipped; next is your go on the phone, then your pass on the trailer set and cameras.",
+      "left": "0.207.0 (7 Dec): the editor now warns in amber when its browser draft began on an older save than the current map files (which was why the editor was missing the gate mast the game had) - discard changes loads the fresh file; Joe to open ?edit and press discard changes once to catch his editor up.",
       "love": "",
       "star": true,
       "hidden": false,

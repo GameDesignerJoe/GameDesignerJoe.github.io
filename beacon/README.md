@@ -2055,3 +2055,12 @@ names these buttons while the pad is in use. Tested headless: up, down, the thre
 - **Where can name a district** drawn in the editor: `in pinewood`, `in the welcome & under trees`.
 - **Writing to the sheet** goes through a small Apps Script attached to it (`tools/sheet_writeback.gs`). The Sound tab walks through setting it up once (copy the script, paste, deploy as a web app, paste its address back). Until then edits are kept on the computer (`audio/takes/sheet_pending.json`), laid over every pull, and sent when they can be.
 - Tested headless against the real sheet's rows with stand-ins for ElevenLabs, the library and the sheet script: listen, change a layer's volume and Where (written back), make a take, try it in place, keep it, place a sound (written back).
+
+**0.207.0: the editor warns when its draft is older than the saved file.** The editor has always preferred the draft kept
+in this browser over the saved map files - that is what makes closing the tab safe. But when the saved file moves on
+underneath (a bake pushed from another session or another machine), the editor kept showing the old draft without a word:
+things added since - a mast, a place, moved ground - simply weren't there, and pressing Save would have written the old
+map back over the new one. Now the editor compares who the draft began from against who the saved file is, and when they
+differ the note under File turns amber: which version the draft is from, which the file is now, and the way out -
+"discard changes" to load the fresh file, or save first only if the draft holds work you mean to keep. A draft begun on
+the current file shows nothing new.
