@@ -601,7 +601,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.211.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.212.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3317,7 +3317,7 @@ gl.addEventListener('click', () => { if ($('pinbig').style.display === 'flex' &&
 // on PC, Esc drops the mouse lock before the page hears the key: losing the lock mid-play means "menu"
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && S.started && !S.paused && !S.cine && !S.over && !S.mg && !EDIT) pause(true); });   /* a mini-game lets go of the mouse on purpose; that is not a pause */
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.started && !S.over && !EDIT) pause(true);   // switched away: pause
-  if (A.el) { if (document.hidden) { if (!A.el.paused) { A.hidHeld = true; A.el.pause(); } } else if (A.hidHeld) { A.hidHeld = false; if (!A.vidHeld) A.el.play().catch(() => {}); } } });   /* and the music stops while the page is out of sight, then carries on when you come back, even though the game stays paused */
+  if (A.el) { if (document.hidden) { if (!A.el.paused) { A.hidHeld = true; A.el.pause(); } } else if (A.hidHeld) { A.hidHeld = false; if (!A.vidHeld) A.el.play().catch(() => {}); } } if (!document.hidden) audioWake(); });   /* and the music stops while the page is out of sight, then carries on when you come back, even though the game stays paused */
 // dual virtual sticks: left half moves, right half looks
 const sticks = { l: null, r: null }; let PINCH = null;   // a second finger on the look side: the two pinch the camera in on MUSE-8 and back out
 // Buttons first. If a touch lands on (or just beside) an on-screen button but the picture underneath receives it, the button still gets it:
@@ -3369,7 +3369,11 @@ function initAudio() {
   try { A.scape = createAmbience({ ctx, out, version: VERSION, tuning: CONFIG }); } catch (e) { A.scape = null; }   /* ambience.js: beds, scatter and point layers from audio/sounds.json */
   A.osc = [88, 132.5, 177].map((f, i) => { const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = i ? .5 : .25; o.connect(g).connect(A.hum); o.start(); return o; });
   // one player for the songs. It starts (silently) on the launch tap so phones let us fade songs in later.
-  const el = A.el = new Audio(); el.preload = 'auto'; el.loop = true;
+  const el = A.el = new Audio(); el.preload = 'auto';
+  /* the tap that starts the game has to start this player there and then, or a phone will not let it make a sound later. A song saved on the phone takes a moment
+     to fetch from its store, which is after the tap: so a returning player, whose songs are all saved, got silence and "tuning in…" for good, while a new
+     player (nothing saved, so the song starts on the tap) was fine (Joe's phone, 9 Dec). So first, on the tap itself, a fifth of a second of silence */
+  el.loop = false; el.src = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'; el.play().catch(() => {}); el.loop = true;
   try { const src = ctx.createMediaElementSource(el); A.dry = ctx.createGain(); A.dry.gain.value = 0; A.radio = ctx.createGain(); A.radio.gain.value = 0;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 3.5;
     src.connect(A.dry).connect(A.music); src.connect(bp).connect(A.radio).connect(A.music);
@@ -3384,7 +3388,7 @@ function initAudio() {
   el.addEventListener('error', () => { if (!S.playing || !A.song) return; const song = A.song, now = performance.now(); A.miss = (A.miss || 0) + 1; A.errAt = A.errAt || now; fbLog('song error ' + (el.error ? el.error.code : '?') + ' (try ' + A.miss + '): ' + song.t);
     if (A.blob) { A.blob = false; scDrop(song.f); }
     if (now - A.errAt > (CONFIG.tuneGiveUp ?? 30) * 1000) { A.miss = 0; A.errAt = 0; return radioFail(); }
-    setTimeout(() => { if (A.song !== song || !S.playing) return; songSrc(song, () => { el.loop = false; el.play().catch(() => {}); }); }, 1000 * 2 ** Math.min(A.miss - 1, 3)); });
+    setTimeout(() => { if (A.song !== song || !S.playing) return; songSrc(song, () => { el.loop = false; songPlay(); }); }, 1000 * 2 ** Math.min(A.miss - 1, 3)); });
   const t = target(); if (t) setSong(t.s.song);
 }
 // the first minute on the ground: a slow warm pad and a few bell notes, made here and not from a file. It sets the place, then gets out of the way
@@ -3523,13 +3527,26 @@ function scTick() { if (!SC.ok || SC.busy || !S.started || (S.cine && S.cine.kin
   if (!song) { const keep = CONFIG.songKeep ?? 16; if (SC.have.size > keep) for (const f of [...SC.have]) if (SC.have.size > keep && !W.some(s => s.f === f) && !(A.song && A.song.f === f)) scDrop(f); return; }
   SC.busy = song.f; (async () => { try { const r = await fetch(songUrl(song)); if (!r.ok) throw new Error(r.status); await (await caches.open(SC.name)).put(scKey(song), r); SC.have.add(song.f); fbLog('song saved: ' + song.t); }
     catch (e) { SC.miss[song.f] = performance.now() + 60000; } SC.busy = null; })(); }
-function setSong(song) { if (!A.el || A.song === song) return; A.song = song; songSrc(song, () => { A.el.loop = true; A.el.play().catch(() => {}); }); }
+/* ---- three guards against a silent radio (Joe's phone, 9 Dec: no sound on coming back to the game saved to his home screen) ----
+   songPlay: starts the player, and if the phone refuses because it was not a tap, remembers that, so the next tap starts it.
+   audioWake: on every tap, key press and return to the page: a phone can put all the sound to sleep while the game is in the background and
+     only a tap wakes it, so each tap makes sure it is awake, and starts a song that was refused.
+   songWatch: a saved song that has not started within 5 seconds is streamed instead, as a new player's would be */
+function songPlay() { const el = A.el; if (!el) return; const p = el.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && !A.needTap) { A.needTap = true; fbLog('song refused until a tap'); } }); }
+function audioWake() { const c = A.ctx; if (!c) return; if (c.state !== 'running') { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  if (A.needTap && A.el && !document.hidden && !A.vidHeld) { A.needTap = false; if (A.el.paused) songPlay(); } }
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, audioWake, true);
+function songWatch() { const el = A.el, song = A.song; if (!el || !song || !S.playing || !A.wait || document.hidden || A.vidHeld) return; const dt = performance.now() - (A.waitAt || 0);
+  if (A.blob && dt > 5000) { A.blob = false; A.waitAt = performance.now(); fbLog('saved song would not start, streaming it: ' + song.t); el.src = songUrl(song); el.loop = false; songPlay(); }
+  else if (el.paused && dt > 2000 && !A.needTap && !A.miss) songPlay(); }
+setInterval(songWatch, 1000);
+function setSong(song) { if (!A.el || A.song === song) return; A.song = song; songSrc(song, () => { A.el.loop = true; songPlay(); }); }
 function startPlay(site, mid) { if (pipEl.style.display && pipEl.style.display !== 'none') { A.vidHeld = null; closePip(); }   /* choosing a song while a video is up closes the video */
   S.playing = site; S.playT = S.time; if (!A.el) return; const el = A.el, song = site.song, fresh = A.song !== song;
   const go = () => { if (A.song !== song) return; el.loop = false; if (mid) { const frac = .12 + Math.random() * .5, seek = () => { if (A.song !== song) return; const d = el.duration; if (d > 40) try { el.currentTime = d * frac; } catch (e) {} };   /* tuned in part way through: somewhere between an eighth and five eighths of the way in, as a real station would be. It has to wait until the song's length is known */
       if (fresh || el.readyState < 1) el.addEventListener('loadedmetadata', seek, { once: true }); else seek(); } else try { el.currentTime = 0; } catch (e) {}
-    el.play().catch(() => {}); };
-  if (fresh) { A.song = song; A.wait = true; A.errAt = 0; A.miss = 0; songSrc(song, go); } else go();
+    songPlay(); };
+  if (fresh) { A.song = song; A.wait = true; A.waitAt = performance.now(); A.errAt = 0; A.miss = 0; songSrc(song, go); } else go();
   if (A.dry) { ramp(A.dry.gain, 1, .8); ramp(A.radio.gain, 0, .3); } else el.volume = 1; }
 const playCol = i => { startPlay({ song: SONGS[i], light: null }); renderMedia(); };   // play something out of the collection
 /* ---------- the radio ----------

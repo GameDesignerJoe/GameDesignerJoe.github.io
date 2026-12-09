@@ -2106,3 +2106,10 @@ same session of trailer dressing:
 - **Fix:** on a phone `Fine grass amount` ships at .2 (was .7) and `Far grass amount` at .16 (was 1): about 77,000 near blades and 45,000 far ones. Computers are unchanged.
 - **Measured headless at phone size, at the start:** 1.53 million triangles before, 0.84 million after. Not yet measured on the phone itself.
 - **If Joe moved either slider on his phone, his own value still wins:** `reset tab` on the perf tab picks up the new ones.
+
+**0.212.0: the radio no longer goes silent for a returning player (9 Dec).** Joe's phone, with the game saved to his home screen: no sound, the radio stuck on "tuning in…". A brand new game in a new browser window was fine.
+- **Cause, as far as it can be told without his phone:** a phone only lets a page start sound from a tap. A new player has no songs saved, so the first song starts on the launch tap. A returning player's songs are all saved on the phone (0.18x), and a saved song is fetched from its store a moment after the tap, so the phone refused it, and then every song after it.
+- **Fix 1:** the launch tap now plays a fifth of a second of silence on the song player before anything else, so the player is always started by the tap itself.
+- **Fix 2:** if the phone still refuses a song, the next tap anywhere starts it. Every tap, key press and return to the page also wakes the sound if the phone put it to sleep in the background.
+- **Fix 3:** a saved song that has not started within 5 seconds is streamed instead, as a new player's would be.
+- **Checked on the laptop only:** the silence plays, then the song, with no errors. Not yet checked on the phone.
