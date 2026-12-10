@@ -1315,16 +1315,16 @@ good, and it can be tuned in from anywhere.
 
 | Station | Songs | What is on it |
 |---|---|---|
-| 92.1 KHLR | 6 | Stomp |
+| 92.1 KHLR | 8 | Stomp |
 | 93.7 KHRT | 5 | Softer ballads |
-| 94.7 KWRK | 4 | Teen (Cabbi Ibbac) |
+| 94.7 KWRK | 5 | Teen (Cabbi Ibbac) |
 | 98.6 KSOB | 6 | Ballads |
-| 101.1 KNRD | 5 | Alternative |
-| 105.5 KPMP | 5 | Anthem |
-| 106.9 KFNK | 0 | Funk (no songs yet; not on the dial until it has one) |
-| 107.9 KLUP | 6 | Techno (KUNZ merged in, 0.216.0) |
-| 96.5 KDAN | 3 | Pop (Wrong Way Right) |
-| 99.9 KPOP | 4 | Pop |
+| 101.1 KNRD | 6 | Alternative |
+| 105.5 KPMP | 6 | Anthem |
+| 106.9 KFNK | 5 | Funk (Dial Tone, Night Bus Choir; on the dial since 0.217.0) |
+| 107.9 KLUP | 7 | Techno (KUNZ merged in, 0.216.0) |
+| 96.5 KDAN | 4 | Pop and Dance Pop (Wrong Way Right, Billy Boi) |
+| 99.9 KPOP | 5 | Pop |
 
 Stations and which song is on which come from Joe's sheet (the Station column). In the code: `st` on each song in `SONGS`,
 and the `STATIONS` table beside it (frequency, call sign, tag line; the tag lines are Claude's first drafts).

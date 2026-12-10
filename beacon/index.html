@@ -601,7 +601,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.216.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.217.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -667,7 +667,20 @@ const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coult
   {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
-  {"f":"Beacon - Ballad - Lighthouse Union - I Broke Mine Too.mp3","t":"I Broke Mine Too","a":"Lighthouse Union","style":"ballad","st":"KHRT"}];
+  {"f":"Beacon - Ballad - Lighthouse Union - I Broke Mine Too.mp3","t":"I Broke Mine Too","a":"Lighthouse Union","style":"ballad","st":"KHRT"},
+  {"f":"Beacon - Alternative - Complicit Hypocrite - Checking the Door.mp3","t":"Checking the Door","a":"Complicit Hypocrite","style":"alternative","st":"KNRD"},
+  {"f":"Beacon - Anthem - Wrong Way Right - We Can Take It From Here.mp3","t":"We Can Take It From Here","a":"Wrong Way Right","style":"anthem","st":"KPMP"},
+  {"f":"Beacon - Dance Pop - Billy Boi - Vacant Places Wake.mp3","t":"Vacant Places Wake","a":"Billy Boi","style":"dance pop","st":"KDAN"},
+  {"f":"Beacon - Funk - Dial Tone - Funk Me Sideways.mp3","t":"Funk Me Sideways","a":"Dial Tone","style":"funk","st":"KFNK"},
+  {"f":"Beacon - Funk - Dial Tone - I Know What I Want.mp3","t":"I Know What I Want","a":"Dial Tone","style":"funk","st":"KFNK"},
+  {"f":"Beacon - Funk - Dial Tone - The Hunt Is Funk.mp3","t":"The Hunt Is Funk","a":"Dial Tone","style":"funk","st":"KFNK"},
+  {"f":"Beacon - Funk - Night Bus Choir - Do What Needs Doing.mp3","t":"Do What Needs Doing","a":"Night Bus Choir","style":"funk","st":"KFNK"},
+  {"f":"Beacon - Funk - Night Bus Choir - Jealous is Alive.mp3","t":"Jealous is Alive","a":"Night Bus Choir","style":"funk","st":"KFNK"},
+  {"f":"Beacon - Pop - Billy Boi - Skin in the Game.mp3","t":"Skin in the Game","a":"Billy Boi","style":"pop","st":"KPOP"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - The Door Ajar.mp3","t":"The Door Ajar","a":"The Whiskey Daughters","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Stomp - The Whiskey Daughters - The Neighbors, Loud and Proud.mp3","t":"The Neighbors, Loud and Proud","a":"The Whiskey Daughters","style":"stomp","st":"KHLR"},
+  {"f":"Beacon - Techno - CE-K - Saturn Canopy Glide.mp3","t":"Saturn Canopy Glide","a":"C-EK","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Teen - Cabbi Ibbac - Ugly Cry Club.mp3","t":"Ugly Cry Club","a":"Cabbi Ibbac","style":"teen","st":"KWRK"}];
 // the ten stations. Each mast broadcasts one; finding the mast unlocks the station for good. "st" on a song above says which station plays it.
 const STATIONS_ALL = [
   { id: 'KHLR', col: '#ef6a4c', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
@@ -5601,7 +5614,7 @@ const STYLES = {
   stomp:  { pal: [[1, .62, .18], [.95, .25, .12], [1, .93, .75]], every: 1, snap: .8, spots: 1, spotSpeed: .9, lasers: 3, spin: .8, tilt: .5, ring: 2, soft: .15, flash: 1.1, decay: 5, bounce: 1.4, sway: 1.3, flood: 1 },
   ballad: { pal: [[.25, .4, 1], [.55, .35, .9], [1, .68, .38]], every: 8, snap: 0, spots: 0, spotSpeed: .2, lasers: 2, spin: .07, tilt: .12, ring: 4, soft: 1, flash: .25, decay: 1.6, bounce: 0, sway: .35, flood: .6 },
 };
-STYLES.alternative = STYLES.rock; STYLES.teen = STYLES.pop;   /* styles that share a light show */
+STYLES.alternative = STYLES.rock; STYLES.teen = STYLES.pop; STYLES.funk = STYLES.groove; STYLES['dance pop'] = STYLES.pop;   /* styles that share a light show */
 // where every beat of every song falls, worked out ahead of time by tools/analyze_songs.py
 let BEATS = {}; fetch('songs/beats.json').then(r => r.json()).then(j => BEATS = j).catch(() => {});
 const hueCol = new THREE.Color(), blue = new THREE.Color(.2, .62, 1.25), warm = V3(1, .86, .62), colA = V3(1, 1, 1), colB = V3(1, 1, 1), tgtA = V3(), tgtB = V3();
