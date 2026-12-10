@@ -1389,10 +1389,10 @@ sits under Settings, and the now-playing line no longer sits on the position rea
 Still as they were: the other eight masts sit on the outer ring. Spreading those inward is a drag-and-drop job in the editor.
 
 **0.88.0: MUSE-8 talks about the songs, and every band has a club.**
-- `SONG_SAYS` holds two lines for each of the 44 songs, written from the song's style and title only (lines tied to lyrics
-  and time stamps come later). The first is said about nine seconds in, the second a little past half way. He waits if he
-  is already saying something, and stays quiet in menus, mini-games and the opening and ending. A new song needs a row in
-  `SONG_SAYS` under its title, or he says nothing about it.
+- (Replaced in 0.215.0: `SONG_SAYS` is gone. `songs/singalong.json` now holds MUSE-8's replies to each song, timed to the lyrics
+  from the transcription (`tools/transcribe_lyrics.py`, `LYRICS.md`), and the hook line he joins in on. See `SINGALONG.md`.
+  A song with no entry in that file just plays. Techno songs use clock-timed lines. He still waits if he is already saying
+  something, and stays quiet in menus, mini-games and the opening and ending.)
 - Six more clubs, fifteen in all, which is exactly the number of bands with a song on the air, so each game's deal now puts
   every playing band's poster on a wall. New ones: east of the Hall on the north path, on the east path before the town
   turn, its mirror on the west path, half way along the west arm, and two on the north stem. They were placed by the same

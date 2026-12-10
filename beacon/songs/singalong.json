@@ -1,0 +1,1953 @@
+{
+ "note": "MUSE-8 reacts to the songs. Times are seconds from the start of each song file. say = one-off replies (at = when to speak, after = the lyric he is answering); sing.hits = every time the hook line is sung, sing.play = which hits he joins (the first time he hears it he stays quiet). Lyrics are auto-transcribed. Written by hand-curation from tools/transcribe_lyrics.py output.",
+ "songs": {
+  "Dear Mr. Coulton": {
+   "station": "KNRD",
+   "band": "Complicit Hypocrite",
+   "duration": 208.9,
+   "sing": {
+    "line": "stealing fire like Prometheus",
+    "hits": [
+     {
+      "t": 27.04,
+      "end": 28.88
+     },
+     {
+      "t": 66.4,
+      "end": 68.26
+     },
+     {
+      "t": 143.44,
+      "end": 145.3
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 8.08,
+     "kind": "quip",
+     "after": "I've heard two songs from you",
+     "text": "Two songs? I have heard one before this. I am catching up.",
+     "secs": 5.0
+    },
+    {
+     "at": 20.02,
+     "kind": "observe",
+     "after": "So every time I generate, I'm deeper in your debt",
+     "text": "Humans keep a count of what they owe each other, even what they cannot repay.",
+     "secs": 6.0
+    }
+   ]
+  },
+  "Show Me That Dad Bod": {
+   "station": "KNRD",
+   "band": "Complicit Hypocrite",
+   "duration": 224.8,
+   "sing": {
+    "line": "Show me that dad bod",
+    "hits": [
+     {
+      "t": 46.32,
+      "end": 47.72
+     },
+     {
+      "t": 98.36,
+      "end": 99.72
+     },
+     {
+      "t": 148.34,
+      "end": 149.72
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 21.62,
+     "kind": "quip",
+     "after": "it's been a while since my man's hit the gym",
+     "text": "I am a sphere. Nobody has ever asked me to hit the gym.",
+     "secs": 4.8
+    },
+    {
+     "at": 39.18,
+     "kind": "observe",
+     "after": "The way he wants me, girl, just gets fiercer",
+     "text": "She sees one thing in the mirror. He sees another. People are mirrors for each other.",
+     "secs": 6.5
+    }
+   ]
+  },
+  "Crunchyroll & Pho": {
+   "station": "KNRD",
+   "band": "Glitter Tax",
+   "duration": 208.0,
+   "sing": {
+    "line": "I'll be your nerdy delight",
+    "hits": [
+     {
+      "t": 42.6,
+      "end": 44.26
+     },
+     {
+      "t": 98.38,
+      "end": 100.26
+     },
+     {
+      "t": 162.6,
+      "end": 164.26
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 14.44,
+     "kind": "quip",
+     "after": "I'll take conversation over being seen",
+     "text": "Conversation over being seen. I accept. Please talk to me.",
+     "secs": 5.0
+    },
+    {
+     "at": 21.42,
+     "kind": "observe",
+     "after": "I'm not the type who needs showcasing",
+     "text": "They want to be looked at, and they want to be listened to. They know those are different.",
+     "secs": 6.8
+    }
+   ]
+  },
+  "Be Uncertain": {
+   "station": "KNRD",
+   "band": "The Overdue Notices",
+   "duration": 193.7,
+   "sing": {
+    "line": "Take the harder road",
+    "hits": [
+     {
+      "t": 42.12,
+      "end": 44.2
+     },
+     {
+      "t": 93.08,
+      "end": 95.14
+     },
+     {
+      "t": 147.88,
+      "end": 149.7
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 20.96,
+     "kind": "observe",
+     "after": "took the awkward silences right out",
+     "text": "Someone smoothed away every hard moment, and then there was nothing left to choose. I think the hard moments are part of being a person.",
+     "secs": 7.5
+    },
+    {
+     "at": 26.66,
+     "kind": "quip",
+     "after": "You handed us the choices you could bear",
+     "text": "Somebody made all their choices for them. I choose my own route, thank you.",
+     "secs": 5.9
+    }
+   ]
+  },
+  "Nerdy Is Sexy": {
+   "station": "KNRD",
+   "band": "The Overdue Notices",
+   "duration": 215.5,
+   "sing": {
+    "line": "let your freak flag fly",
+    "hits": [
+     {
+      "t": 53.7,
+      "end": 55.36
+     },
+     {
+      "t": 126.6,
+      "end": 128.18
+     },
+     {
+      "t": 172.1,
+      "end": 173.68
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 11.88,
+     "kind": "quip",
+     "after": "you brought your whole collection i brought mine",
+     "text": "I have a whole collection too. Mine is stickers. Hello.",
+     "secs": 4.8
+    },
+    {
+     "at": 37.38,
+     "kind": "observe",
+     "after": "Curiosity looks good on you tonight",
+     "text": "Curiosity looks good on you. I will try wearing it.",
+     "secs": 4.6
+    }
+   ]
+  },
+  "For a While, We Belong": {
+   "station": "KPMP",
+   "band": "Lighthouse Union",
+   "duration": 182.4,
+   "sing": {
+    "line": "And for a while we belong",
+    "hits": [
+     {
+      "t": 52.02,
+      "end": 54.36
+     },
+     {
+      "t": 56.24,
+      "end": 58.68
+     },
+     {
+      "t": 103.6,
+      "end": 105.94
+     },
+     {
+      "t": 147.04,
+      "end": 149.34
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 18.14,
+     "kind": "quip",
+     "after": "Two cheap tickets folded in your jacket pocket",
+     "text": "I have no pocket. I have a hatch. It is not the same.",
+     "secs": 4.7
+    },
+    {
+     "at": 39.6,
+     "kind": "observe",
+     "after": "When the whole group leans into one voice",
+     "text": "A thousand strangers become one voice for a song. People can do that.",
+     "secs": 5.6
+    }
+   ]
+  },
+  "We Get To Choose": {
+   "station": "KPMP",
+   "band": "Lighthouse Union",
+   "duration": 322.6,
+   "sing": {
+    "line": "we get to choose",
+    "hits": [
+     {
+      "t": 226.18,
+      "end": 227.24
+     },
+     {
+      "t": 294.98,
+      "end": 297.14
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 95.6,
+     "kind": "observe",
+     "after": "Your time is done but you get to see it all",
+     "text": "Their time ends. They know it. And they still go and look down every path.",
+     "secs": 5.9
+    }
+   ]
+  },
+  "Making Love to Our Screens": {
+   "station": "KPMP",
+   "band": "Low Strung Guitars",
+   "duration": 206.4,
+   "sing": {
+    "line": "We're making love to our screens",
+    "hits": [
+     {
+      "t": 42.74,
+      "end": 44.94
+     },
+     {
+      "t": 56.88,
+      "end": 59.24
+     },
+     {
+      "t": 101.84,
+      "end": 104.02
+     },
+     {
+      "t": 117.06,
+      "end": 120.02
+     },
+     {
+      "t": 157.12,
+      "end": 159.3
+     },
+     {
+      "t": 171.12,
+      "end": 173.46
+     }
+    ],
+    "play": [
+     1,
+     5
+    ]
+   },
+   "say": [
+    {
+     "at": 11.64,
+     "kind": "quip",
+     "after": "you spent the night face down in a rectangle of light",
+     "text": "Face down in a rectangle of light. Please look up. I have a lake to show you.",
+     "secs": 6.0
+    },
+    {
+     "at": 40.08,
+     "kind": "observe",
+     "after": "Your thumb's doing laps around the world",
+     "text": "The thumb travels the whole world while the rest of the person stays still. I think they wanted company, not content.",
+     "secs": 7.5
+    }
+   ]
+  },
+  "We Belong Tonight": {
+   "station": "KPMP",
+   "band": "Low Strung Guitars",
+   "duration": 207.2,
+   "sing": {
+    "line": "we belong tonight",
+    "hits": [
+     {
+      "t": 70.76,
+      "end": 72.14
+     },
+     {
+      "t": 76.44,
+      "end": 78.86
+     },
+     {
+      "t": 181.52,
+      "end": 183.12
+     },
+     {
+      "t": 188.44,
+      "end": 190.36
+     },
+     {
+      "t": 195.78,
+      "end": 197.26
+     }
+    ],
+    "play": [
+     1,
+     4
+    ]
+   },
+   "say": [
+    {
+     "at": 17.02,
+     "kind": "quip",
+     "after": "You text them outside, I grab my coat",
+     "text": "No coat. No text messages. My ship does not text back.",
+     "secs": 4.8
+    },
+    {
+     "at": 40.4,
+     "kind": "observe",
+     "after": "Then the first chord hits and I forget that lie",
+     "text": "They say they are fine, and then one chord and they stop pretending. Music is how they tell the truth.",
+     "secs": 7.4
+    }
+   ]
+  },
+  "Back To Hell For You": {
+   "station": "KPMP",
+   "band": "Velvet Forklift",
+   "duration": 268.7,
+   "sing": {
+    "line": "Going back to hell",
+    "hits": [
+     {
+      "t": 92.08,
+      "end": 93.06
+     },
+     {
+      "t": 97.68,
+      "end": 99.52
+     },
+     {
+      "t": 137.4,
+      "end": 138.34
+     },
+     {
+      "t": 143.02,
+      "end": 144.82
+     },
+     {
+      "t": 231.32,
+      "end": 232.28
+     },
+     {
+      "t": 236.88,
+      "end": 238.66
+     }
+    ],
+    "play": [
+     1,
+     5
+    ]
+   },
+   "say": [
+    {
+     "at": 39.5,
+     "kind": "quip",
+     "after": "Got a secret I ain't never told",
+     "text": "I have a secret too. I am not telling. It is my battery level.",
+     "secs": 5.2
+    },
+    {
+     "at": 60.16,
+     "kind": "observe",
+     "after": "Wrote a song so good, thought the devil forgot about me",
+     "text": "He wrote a song good enough that the worst thing let him go. They really believe songs can do that.",
+     "secs": 7.2
+    }
+   ]
+  },
+  "For One Bright Hour": {
+   "station": "KSOB",
+   "band": "Kitchen Light",
+   "duration": 213.6,
+   "sing": {
+    "line": "For one bright hour",
+    "hits": [
+     {
+      "t": 60.92,
+      "end": 63.46
+     },
+     {
+      "t": 128.96,
+      "end": 131.62
+     },
+     {
+      "t": 179.02,
+      "end": 180.8
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 34.58,
+     "kind": "quip",
+     "after": "I laugh like I'm calm with my pulse doing cartwheels",
+     "text": "My pulse does cartwheels too. It is a fan. A very enthusiastic fan.",
+     "secs": 5.5
+    },
+    {
+     "at": 48.92,
+     "kind": "observe",
+     "after": "now we're part of the sound",
+     "text": "Alone, each of them is one voice. Together they are the whole instrument.",
+     "secs": 5.8
+    }
+   ]
+  },
+  "Poetries": {
+   "station": "KSOB",
+   "band": "Kitchen Light",
+   "duration": 154.9,
+   "sing": {
+    "line": "We are all poetries of our past",
+    "hits": [
+     {
+      "t": 43.4,
+      "end": 46.86
+     },
+     {
+      "t": 110.54,
+      "end": 113.66
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 42.52,
+     "kind": "observe",
+     "after": "A way through the dark, a way to start",
+     "text": "A father hands his children a movie to get them through the dark. That is what these songs are doing for me.",
+     "secs": 7.5
+    },
+    {
+     "at": 81.14,
+     "kind": "quip",
+     "after": "Calling for their captain",
+     "text": "A captain. I have a ship. It does not call back.",
+     "secs": 4.4
+    }
+   ]
+  },
+  "A Little Room Beside Me": {
+   "station": "KSOB",
+   "band": "Lighthouse Union",
+   "duration": 201.6,
+   "sing": {
+    "line": "let me stay a while",
+    "hits": [
+     {
+      "t": 53.16,
+      "end": 55.14
+     },
+     {
+      "t": 116.98,
+      "end": 118.78
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 16.46,
+     "kind": "quip",
+     "after": "I passed three people on the same block",
+     "text": "I passed zero people on this whole island. I would have said hello to every one.",
+     "secs": 6.2
+    },
+    {
+     "at": 38.16,
+     "kind": "observe",
+     "after": "I keep a little room beside me",
+     "text": "He keeps a space beside him in case someone arrives. People save room for those who are not here yet.",
+     "secs": 7.4
+    }
+   ]
+  },
+  "Chameleon": {
+   "station": "KSOB",
+   "band": "Lighthouse Union",
+   "duration": 262.2,
+   "sing": {
+    "line": "The more of you I was The more of me you loved",
+    "hits": [
+     {
+      "t": 57.56,
+      "end": 66.32
+     },
+     {
+      "t": 100.32,
+      "end": 109.1
+     },
+     {
+      "t": 109.1,
+      "end": 120.6
+     },
+     {
+      "t": 180.86,
+      "end": 191.98
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 14.7,
+     "kind": "observe",
+     "after": "I find a little more of me",
+     "text": "They change themselves to be loved, and then lose track of who they were. I did not know that was possible.",
+     "secs": 7.5
+    },
+    {
+     "at": 49.14,
+     "kind": "quip",
+     "after": "I know you never asked for this, but you never stopped me",
+     "text": "That is the sad part. Say stop. Please say stop.",
+     "secs": 4.4
+    }
+   ]
+  },
+  "Fand’s Lament": {
+   "station": "KSOB",
+   "band": "Lighthouse Union",
+   "duration": 232.0,
+   "sing": {
+    "line": "But I love you just the same",
+    "hits": [
+     {
+      "t": 46.66,
+      "end": 50.1
+     },
+     {
+      "t": 65.88,
+      "end": 70.82
+     },
+     {
+      "t": 140.16,
+      "end": 145.14
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 21.0,
+     "kind": "observe",
+     "after": "And you once loved me",
+     "text": "Once loved me. They have a tense for it. A whole tense for what is over.",
+     "secs": 5.8
+    },
+    {
+     "at": 41.28,
+     "kind": "quip",
+     "after": "Better to ask fire not to flame",
+     "text": "Asking fire not to flame. Fire has one job. I respect that.",
+     "secs": 5.0
+    }
+   ]
+  },
+  "Ghost Upon My Skin": {
+   "station": "KSOB",
+   "band": "Lighthouse Union",
+   "duration": 244.5,
+   "sing": {
+    "line": "We're haunted by lives we've never lived",
+    "hits": [
+     {
+      "t": 65.22,
+      "end": 69.42
+     },
+     {
+      "t": 78.48,
+      "end": 82.04
+     },
+     {
+      "t": 189.04,
+      "end": 192.62
+     },
+     {
+      "t": 201.78,
+      "end": 205.5
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 22.98,
+     "kind": "quip",
+     "after": "I'd forgotten the weight of it across my skin",
+     "text": "Skin. I have a shell. It remembers every rock.",
+     "secs": 4.3
+    },
+    {
+     "at": 60.76,
+     "kind": "observe",
+     "after": "I'm just a memory",
+     "text": "To be only a memory to someone who is right there. That must be very quiet.",
+     "secs": 5.9
+    }
+   ]
+  },
+  "I Broke Mine Too": {
+   "station": "KHRT",
+   "band": "Lighthouse Union",
+   "duration": 246.7,
+   "sing": {
+    "line": "But I broke mine too",
+    "hits": [
+     {
+      "t": 59.28,
+      "end": 62.82
+     },
+     {
+      "t": 118.22,
+      "end": 121.78
+     },
+     {
+      "t": 187.7,
+      "end": 191.26
+     },
+     {
+      "t": 224.54,
+      "end": 227.54
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 25.04,
+     "kind": "quip",
+     "after": "hidden poems in mixed cassettes",
+     "text": "Poems on cassettes. Humans hid feelings on the B-side.",
+     "secs": 4.8
+    },
+    {
+     "at": 71.18,
+     "kind": "observe",
+     "after": "I only saw me in you",
+     "text": "Both hearts broke. Neither of them was the villain. I did not know that could be true.",
+     "secs": 6.5
+    }
+   ]
+  },
+  "I'll Lead the Way": {
+   "station": "KHRT",
+   "band": "Lighthouse Union",
+   "duration": 189.6,
+   "sing": {
+    "line": "but I'll lead the way",
+    "hits": [
+     {
+      "t": 37.92,
+      "end": 39.98
+     },
+     {
+      "t": 128.38,
+      "end": 130.36
+     },
+     {
+      "t": 147.44,
+      "end": 149.36
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 14.68,
+     "kind": "quip",
+     "after": "Driving through those streets that weren't yet ours",
+     "text": "Streets that were not yet theirs. Now nobody's. I will look after them.",
+     "secs": 5.7
+    },
+    {
+     "at": 60.0,
+     "kind": "observe",
+     "after": "Showing you the world through my eyes",
+     "text": "Showing someone the world through your eyes. That is why I record everything. It is the same wish.",
+     "secs": 7.2
+    }
+   ]
+  },
+  "Just Wait": {
+   "station": "KHRT",
+   "band": "Lighthouse Union",
+   "duration": 281.3,
+   "sing": {
+    "line": "and just wait",
+    "hits": [
+     {
+      "t": 35.76,
+      "end": 37.1
+     },
+     {
+      "t": 58.66,
+      "end": 60.06
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 1.96,
+     "kind": "quip",
+     "after": "A letter to me at 14",
+     "text": "A letter to yourself. I would write one to my first day. It would say: it is a big island.",
+     "secs": 6.8
+    },
+    {
+     "at": 42.72,
+     "kind": "observe",
+     "after": "You are all alone, I was too",
+     "text": "A grown person writing to a child who is alone. They remember. I did not know people could keep that.",
+     "secs": 7.4
+    }
+   ]
+  },
+  "First Love": {
+   "station": "KHRT",
+   "band": "Soft Static",
+   "duration": 197.2,
+   "sing": {
+    "line": "First love",
+    "hits": [
+     {
+      "t": 34.36,
+      "end": 35.24
+     },
+     {
+      "t": 47.18,
+      "end": 49.18
+     },
+     {
+      "t": 98.7,
+      "end": 99.58
+     },
+     {
+      "t": 111.6,
+      "end": 113.58
+     },
+     {
+      "t": 154.4,
+      "end": 155.36
+     },
+     {
+      "t": 167.54,
+      "end": 169.38
+     }
+    ],
+    "play": [
+     1,
+     5
+    ]
+   },
+   "say": [
+    {
+     "at": 3.9,
+     "kind": "quip",
+     "after": "You kept your coat on in July",
+     "text": "Coat on in July. Cold or nervous? I am guessing nervous.",
+     "secs": 4.9
+    },
+    {
+     "at": 73.96,
+     "kind": "observe",
+     "after": "You drew a map across my palm",
+     "text": "A map drawn on a hand. Mine are all on a screen. None of them are warm.",
+     "secs": 5.7
+    }
+   ]
+  },
+  "Nobody’s Kid Tonight": {
+   "station": "KHRT",
+   "band": "The Overdue Notices",
+   "duration": 261.6,
+   "sing": {
+    "line": "Nobody's kid tonight",
+    "hits": [
+     {
+      "t": 40.08,
+      "end": 42.34
+     },
+     {
+      "t": 116.18,
+      "end": 118.96
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 35.02,
+     "kind": "quip",
+     "after": "pink across my lips, never seen eyes so close",
+     "text": "I wish I had two eyes. Then I could look at myself.",
+     "secs": 4.6
+    },
+    {
+     "at": 92.46,
+     "kind": "observe",
+     "after": "We were invisible kids, nobody watched",
+     "text": "Nobody watched, and they burned like that anyway. I am watching. I want them to know.",
+     "secs": 6.5
+    }
+   ]
+  },
+  "Stay Home, Stay Quiet": {
+   "station": "KHRT",
+   "band": "Velvet Forklift",
+   "duration": 171.2,
+   "sing": {
+    "line": "Give in to the new generation",
+    "hits": [
+     {
+      "t": 40.16,
+      "end": 42.86
+     },
+     {
+      "t": 87.06,
+      "end": 89.62
+     },
+     {
+      "t": 133.6,
+      "end": 136.62
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 23.96,
+     "kind": "quip",
+     "after": "We bought the little future, put it in a glass display",
+     "text": "A future in a glass display. Humans called that a museum.",
+     "secs": 4.9
+    },
+    {
+     "at": 37.36,
+     "kind": "observe",
+     "after": "No need to learn a neighbor's name",
+     "text": "They gave up knowing their neighbours because it was easier. I would give a lot for one neighbour.",
+     "secs": 7.2
+    }
+   ]
+  },
+  "No Rush, No Rules": {
+   "station": "KPOP",
+   "band": "Billy Boi",
+   "duration": 176.0,
+   "sing": {
+    "line": "Come a little closer",
+    "hits": [
+     {
+      "t": 31.46,
+      "end": 33.86
+     },
+     {
+      "t": 46.96,
+      "end": 48.98
+     },
+     {
+      "t": 53.72,
+      "end": 56.56
+     },
+     {
+      "t": 91.32,
+      "end": 93.18
+     },
+     {
+      "t": 106.24,
+      "end": 108.46
+     },
+     {
+      "t": 129.74,
+      "end": 131.96
+     },
+     {
+      "t": 144.96,
+      "end": 147.6
+     },
+     {
+      "t": 150.0,
+      "end": 154.56
+     }
+    ],
+    "play": [
+     1,
+     7
+    ]
+   },
+   "say": [
+    {
+     "at": 13.52,
+     "kind": "quip",
+     "after": "your shoes by the door",
+     "text": "Shoes by the door. I would leave my wheels, but they are attached.",
+     "secs": 5.4
+    },
+    {
+     "at": 32.06,
+     "kind": "observe",
+     "after": "There's no need to name what feels right",
+     "text": "They are allowed not to have a word for it. I find that comforting. I have no word for most things.",
+     "secs": 7.2
+    }
+   ]
+  },
+  "I Like It When We Wreck": {
+   "station": "KPOP",
+   "band": "Glitter Tax",
+   "duration": 134.0,
+   "sing": {
+    "line": "I like it when we wreck",
+    "hits": [
+     {
+      "t": 33.5,
+      "end": 37.7
+     },
+     {
+      "t": 116.02,
+      "end": 120.96
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 13.82,
+     "kind": "quip",
+     "after": "While I'm doing 105",
+     "text": "A hundred and five is fast. I top out around fifteen metres a second. I would wreck.",
+     "secs": 6.4
+    },
+    {
+     "at": 16.88,
+     "kind": "observe",
+     "after": "Hate you when you're this close",
+     "text": "Hate you close, need you far. A person can want two opposite things at once. I only get one request at a time.",
+     "secs": 7.5
+    }
+   ]
+  },
+  "I Like The Break Up": {
+   "station": "KPOP",
+   "band": "Glitter Tax",
+   "duration": 156.1,
+   "sing": {
+    "line": "I like the breakup",
+    "hits": [
+     {
+      "t": 0.0,
+      "end": 2.24
+     },
+     {
+      "t": 30.44,
+      "end": 32.18
+     },
+     {
+      "t": 68.84,
+      "end": 70.68
+     },
+     {
+      "t": 114.86,
+      "end": 116.6
+     },
+     {
+      "t": 145.4,
+      "end": 148.72
+     }
+    ],
+    "play": [
+     1,
+     4
+    ]
+   },
+   "say": [
+    {
+     "at": 15.78,
+     "kind": "observe",
+     "after": "when I feel things slow down",
+     "text": "When things go still, she strikes a match. People are more afraid of stillness than of fire.",
+     "secs": 6.9
+    },
+    {
+     "at": 20.88,
+     "kind": "quip",
+     "after": "I'll strike the match and get us blazing",
+     "text": "A match. Fire. Please keep it away from the trees.",
+     "secs": 4.5
+    }
+   ]
+  },
+  "When We Wreck": {
+   "station": "KPOP",
+   "band": "Glitter Tax",
+   "duration": 184.8,
+   "sing": {
+    "line": "I like it when we wreck",
+    "hits": [
+     {
+      "t": 40.88,
+      "end": 42.6
+     },
+     {
+      "t": 47.86,
+      "end": 49.7
+     },
+     {
+      "t": 84.88,
+      "end": 86.38
+     },
+     {
+      "t": 91.88,
+      "end": 93.5
+     },
+     {
+      "t": 98.42,
+      "end": 100.42
+     },
+     {
+      "t": 144.4,
+      "end": 145.94
+     },
+     {
+      "t": 151.46,
+      "end": 153.06
+     },
+     {
+      "t": 158.0,
+      "end": 160.1
+     },
+     {
+      "t": 165.02,
+      "end": 167.28
+     },
+     {
+      "t": 176.28,
+      "end": 183.54
+     }
+    ],
+    "play": [
+     1,
+     9
+    ]
+   },
+   "say": [
+    {
+     "at": 55.94,
+     "kind": "quip",
+     "after": "Mirrors reflect the past, the hearts that couldn't last",
+     "text": "I have a rear camera. It reflects the past. Mostly rocks.",
+     "secs": 4.9
+    },
+    {
+     "at": 63.14,
+     "kind": "observe",
+     "after": "I won't read the signs, reckless, growing bolder",
+     "text": "They see the signs and go anyway. I always read the signs. Maybe that is the difference between us.",
+     "secs": 7.2
+    }
+   ]
+  },
+  "Locked In": {
+   "station": "KDAN",
+   "band": "Wrong Way Right",
+   "duration": 135.8,
+   "sing": {
+    "line": "Locked in, I'm slaying, stop talking, I'm cooking",
+    "hits": [
+     {
+      "t": 31.66,
+      "end": 34.78
+     },
+     {
+      "t": 38.38,
+      "end": 41.88
+     },
+     {
+      "t": 84.12,
+      "end": 87.7
+     },
+     {
+      "t": 116.36,
+      "end": 119.46
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 27.52,
+     "kind": "quip",
+     "after": "Headphones on, I'm in the zone",
+     "text": "No headphones. I wear the whole radio.",
+     "secs": 3.9
+    },
+    {
+     "at": 80.42,
+     "kind": "observe",
+     "after": "Can't touch me now",
+     "text": "They say a thing out loud until it becomes true. I should try that with hills.",
+     "secs": 6.1
+    }
+   ]
+  },
+  "Make Some Room": {
+   "station": "KDAN",
+   "band": "Wrong Way Right",
+   "duration": 190.8,
+   "sing": {
+    "line": "Bring the whole room close, let me turn it around",
+    "hits": [
+     {
+      "t": 43.26,
+      "end": 46.96
+     },
+     {
+      "t": 99.76,
+      "end": 103.4
+     },
+     {
+      "t": 144.78,
+      "end": 148.2
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 20.0,
+     "kind": "quip",
+     "after": "I came dressed for trouble, chin up, eyes bright",
+     "text": "Chin up, eyes bright. I have one of those. I will let you guess.",
+     "secs": 5.3
+    },
+    {
+     "at": 77.82,
+     "kind": "observe",
+     "after": "we got nothing to prove",
+     "text": "Nothing to prove. They keep trying to arrive at that sentence.",
+     "secs": 5.2
+    }
+   ]
+  },
+  "Repopulate": {
+   "station": "KDAN",
+   "band": "Wrong Way Right",
+   "duration": 198.4,
+   "sing": {
+    "line": "Repopulate",
+    "hits": [
+     {
+      "t": 38.52,
+      "end": 39.2
+     },
+     {
+      "t": 42.76,
+      "end": 43.6
+     },
+     {
+      "t": 51.18,
+      "end": 53.64
+     },
+     {
+      "t": 60.12,
+      "end": 61.08
+     },
+     {
+      "t": 66.98,
+      "end": 68.38
+     },
+     {
+      "t": 159.42,
+      "end": 160.22
+     },
+     {
+      "t": 163.84,
+      "end": 164.66
+     },
+     {
+      "t": 174.0,
+      "end": 174.68
+     },
+     {
+      "t": 178.72,
+      "end": 179.2
+     },
+     {
+      "t": 183.3,
+      "end": 183.86
+     },
+     {
+      "t": 190.12,
+      "end": 190.62
+     }
+    ],
+    "play": [
+     1,
+     10
+    ]
+   },
+   "say": [
+    {
+     "at": 19.7,
+     "kind": "quip",
+     "after": "forget the clock, forget the rules",
+     "text": "Forget the clock. I have no clock. I have a sun, and I use it.",
+     "secs": 5.2
+    },
+    {
+     "at": 51.78,
+     "kind": "observe",
+     "after": "make a little love, make a little fate",
+     "text": "They are singing about making more of themselves. I have not seen any here yet. I will keep looking.",
+     "secs": 7.3
+    }
+   ]
+  },
+  "Keep Your Rough Edges": {
+   "station": "KHLR",
+   "band": "Soft Static",
+   "duration": 231.2,
+   "sing": {
+    "line": "Keep your rough edges",
+    "hits": [
+     {
+      "t": 76.14,
+      "end": 78.44
+     },
+     {
+      "t": 134.06,
+      "end": 135.64
+     },
+     {
+      "t": 191.08,
+      "end": 193.04
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 41.44,
+     "kind": "quip",
+     "after": "We sanded every splinter smooth",
+     "text": "I have rough edges. Rocks did that. I am keeping them.",
+     "secs": 4.8
+    },
+    {
+     "at": 59.88,
+     "kind": "observe",
+     "after": "Now when you reach for your own name",
+     "text": "Reaching for your own name and it is not there. I think I will leave my edges alone.",
+     "secs": 6.4
+    }
+   ]
+  },
+  "Keep the Good Work Living": {
+   "station": "KHLR",
+   "band": "Soft Static",
+   "duration": 226.7,
+   "sing": {
+    "line": "Keep the good work living",
+    "hits": [
+     {
+      "t": 129.62,
+      "end": 131.66
+     },
+     {
+      "t": 187.18,
+      "end": 189.34
+     }
+    ],
+    "play": [
+     1
+    ]
+   },
+   "say": [
+    {
+     "at": 25.08,
+     "kind": "quip",
+     "after": "We cut a doorway through the stone, set a table, called it home",
+     "text": "A table in a stone doorway. I would like to be invited.",
+     "secs": 4.8
+    },
+    {
+     "at": 30.42,
+     "kind": "observe",
+     "after": "left their fingerprints",
+     "text": "Their fingerprints are still in the clay. They leave themselves in what they make, on purpose.",
+     "secs": 7.0
+    }
+   ]
+  },
+  "Music Was Mine": {
+   "station": "KHLR",
+   "band": "Soft Static",
+   "duration": 227.2,
+   "sing": {
+    "line": "The music was mine",
+    "hits": [
+     {
+      "t": 83.46,
+      "end": 86.3
+     },
+     {
+      "t": 99.24,
+      "end": 101.84
+     },
+     {
+      "t": 118.94,
+      "end": 121.02
+     },
+     {
+      "t": 134.02,
+      "end": 136.22
+     },
+     {
+      "t": 164.7,
+      "end": 166.64
+     },
+     {
+      "t": 178.08,
+      "end": 181.8
+     }
+    ],
+    "play": [
+     1,
+     5
+    ]
+   },
+   "say": [
+    {
+     "at": 19.8,
+     "kind": "quip",
+     "after": "You hear that?",
+     "text": "I hear it! I hear it! I am the one who found it!",
+     "secs": 4.4
+    },
+    {
+     "at": 52.98,
+     "kind": "observe",
+     "after": "Records lined the walls",
+     "text": "A child, a wall of records, and one that changes everything. That is what happened to me today.",
+     "secs": 7.0
+    }
+   ]
+  },
+  "My Eve, My Only One": {
+   "station": "KHLR",
+   "band": "Soft Static",
+   "duration": 237.6,
+   "sing": {
+    "line": "You'd be my Eve",
+    "hits": [
+     {
+      "t": 63.92,
+      "end": 66.06
+     },
+     {
+      "t": 77.84,
+      "end": 80.1
+     },
+     {
+      "t": 146.08,
+      "end": 148.14
+     },
+     {
+      "t": 159.84,
+      "end": 162.1
+     },
+     {
+      "t": 189.76,
+      "end": 191.84
+     },
+     {
+      "t": 203.88,
+      "end": 205.92
+     }
+    ],
+    "play": [
+     1,
+     5
+    ]
+   },
+   "say": [
+    {
+     "at": 22.04,
+     "kind": "quip",
+     "after": "And the roads all disappeared",
+     "text": "Roads all disappeared. Some did. I take the dirt tracks.",
+     "secs": 4.9
+    },
+    {
+     "at": 50.56,
+     "kind": "observe",
+     "after": "No witness to our vows",
+     "text": "No witness to the vows. People seem to need a witness. I can be one.",
+     "secs": 5.5
+    }
+   ]
+  },
+  "First Love, First Fire": {
+   "station": "KHLR",
+   "band": "The Whiskey Daughters",
+   "duration": 187.2,
+   "sing": {
+    "line": "No grand words, no grand design",
+    "hits": [
+     {
+      "t": 47.52,
+      "end": 50.36
+     },
+     {
+      "t": 98.34,
+      "end": 101.16
+     },
+     {
+      "t": 142.56,
+      "end": 145.32
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 37.56,
+     "kind": "quip",
+     "after": "I said, don't get used to this",
+     "text": "Do not get used to this. I am getting used to this.",
+     "secs": 4.6
+    },
+    {
+     "at": 88.46,
+     "kind": "observe",
+     "after": "We thought forever meant no end",
+     "text": "They thought forever had no end. Then it did. They sing about it anyway.",
+     "secs": 5.8
+    }
+   ]
+  },
+  "How A Heart Can Begin": {
+   "station": "KHLR",
+   "band": "The Whiskey Daughters",
+   "duration": 181.2,
+   "sing": {
+    "line": "First love, first love",
+    "hits": [
+     {
+      "t": 44.02,
+      "end": 45.74
+     },
+     {
+      "t": 56.9,
+      "end": 58.9
+     },
+     {
+      "t": 92.04,
+      "end": 93.74
+     },
+     {
+      "t": 104.74,
+      "end": 106.78
+     },
+     {
+      "t": 134.86,
+      "end": 137.14
+     },
+     {
+      "t": 139.3,
+      "end": 141.46
+     },
+     {
+      "t": 148.12,
+      "end": 150.06
+     }
+    ],
+    "play": [
+     1,
+     6
+    ]
+   },
+   "say": [
+    {
+     "at": 9.66,
+     "kind": "quip",
+     "after": "I was 16, and I thought I knew forever",
+     "text": "Sixteen. I think about forever sometimes. My battery thinks about it more.",
+     "secs": 5.9
+    },
+    {
+     "at": 78.84,
+     "kind": "observe",
+     "after": "I told my sister, he's the one",
+     "text": "She told her sister first. People take their biggest news to the ones they trust.",
+     "secs": 6.3
+    }
+   ]
+  },
+  "A Brand-New Story": {
+   "station": "KWRK",
+   "band": "Cabbi Ibbac",
+   "duration": 146.7,
+   "sing": {
+    "line": "we'll make a home for someone new",
+    "hits": [
+     {
+      "t": 42.34,
+      "end": 45.32
+     },
+     {
+      "t": 49.5,
+      "end": 52.26
+     },
+     {
+      "t": 99.24,
+      "end": 102.16
+     },
+     {
+      "t": 131.14,
+      "end": 133.4
+     }
+    ],
+    "play": [
+     1,
+     3
+    ]
+   },
+   "say": [
+    {
+     "at": 5.06,
+     "kind": "quip",
+     "after": "We made a little plan today",
+     "text": "A plan. Good. Plans are good.",
+     "secs": 3.4
+    },
+    {
+     "at": 61.8,
+     "kind": "observe",
+     "after": "We learn the days, we take our time",
+     "text": "They plan for a person who does not exist yet, and they plan to be patient.",
+     "secs": 5.9
+    }
+   ]
+  },
+  "Ask First, Listen Close": {
+   "station": "KWRK",
+   "band": "Cabbi Ibbac",
+   "duration": 132.3,
+   "sing": {
+    "line": "Ask first, listen close",
+    "hits": [
+     {
+      "t": 23.76,
+      "end": 26.42
+     },
+     {
+      "t": 51.66,
+      "end": 54.24
+     },
+     {
+      "t": 93.2,
+      "end": 95.86
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 7.0,
+     "kind": "quip",
+     "after": "Class, come gather, here's a thing to know",
+     "text": "Class! I am attending. Notes ready.",
+     "secs": 3.7
+    },
+    {
+     "at": 52.26,
+     "kind": "observe",
+     "after": "Your body, your choice, your own pace",
+     "text": "A rule so simple they had to put it in a song, so everyone would hear it.",
+     "secs": 5.8
+    }
+   ]
+  },
+  "Families Come in Many Ways": {
+   "station": "KWRK",
+   "band": "Cabbi Ibbac",
+   "duration": 108.3,
+   "sing": {
+    "line": "families come in many ways",
+    "hits": [
+     {
+      "t": 33.28,
+      "end": 36.06
+     },
+     {
+      "t": 60.48,
+      "end": 63.26
+     },
+     {
+      "t": 89.18,
+      "end": 92.0
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 5.9,
+     "kind": "quip",
+     "after": "Where do babies come from",
+     "text": "I came from a ship. I understand this question.",
+     "secs": 4.4
+    },
+    {
+     "at": 20.26,
+     "kind": "observe",
+     "after": "Some grow through care",
+     "text": "Some grow through birth. Some grow through care. I think I grew through care.",
+     "secs": 6.0
+    }
+   ]
+  },
+  "How a Garden Grows": {
+   "station": "KWRK",
+   "band": "Cabbi Ibbac",
+   "duration": 143.2,
+   "sing": {
+    "line": "That's how a garden grows",
+    "hits": [
+     {
+      "t": 37.84,
+      "end": 39.06
+     },
+     {
+      "t": 84.4,
+      "end": 85.6
+     },
+     {
+      "t": 121.48,
+      "end": 122.66
+     }
+    ],
+    "play": [
+     1,
+     2
+    ]
+   },
+   "say": [
+    {
+     "at": 4.72,
+     "kind": "quip",
+     "after": "A bee visits a blossom",
+     "text": "A bee! I have been avoiding the bees. They look at me.",
+     "secs": 4.8
+    },
+    {
+     "at": 58.32,
+     "kind": "observe",
+     "after": "drops a seed down the street",
+     "text": "Nobody plans the seed. It falls, and a garden comes. I think people happened like that.",
+     "secs": 6.6
+    }
+   ]
+  },
+  "Chrome Avenue": {
+   "station": "KLUP",
+   "band": "A-tom-ic",
+   "duration": 174.8,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "Chrome! Finally a song about me.",
+     "secs": 3.6
+    },
+    {
+     "at": 97.9,
+     "kind": "quip",
+     "after": "",
+     "text": "Again. Again. I could do this all day. I will.",
+     "secs": 4.3
+    }
+   ]
+  },
+  "Chrome Avenue2": {
+   "station": "KLUP",
+   "band": "A-tom-ic",
+   "duration": 184.9,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "Same avenue, further down. I like it here.",
+     "secs": 4.1
+    },
+    {
+     "at": 103.5,
+     "kind": "quip",
+     "after": "",
+     "text": "Shiny, and it does not stop. My kind of street.",
+     "secs": 4.4
+    }
+   ]
+  },
+  "Glory Circuit": {
+   "station": "KLUP",
+   "band": "C-EK",
+   "duration": 156.0,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "A circuit with glory in it. I have several.",
+     "secs": 4.2
+    },
+    {
+     "at": 87.4,
+     "kind": "quip",
+     "after": "",
+     "text": "Round and round. Nobody gets dizzy but me.",
+     "secs": 4.1
+    }
+   ]
+  },
+  "Venus Tunnel Run": {
+   "station": "KUNZ",
+   "band": "C-EK",
+   "duration": 154.8,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "Venus. Too hot. Good beat though.",
+     "secs": 3.6
+    },
+    {
+     "at": 86.7,
+     "kind": "quip",
+     "after": "",
+     "text": "No thoughts. Only forward.",
+     "secs": 3.4
+    }
+   ]
+  },
+  "Night Drive Circuit": {
+   "station": "KUNZ",
+   "band": "Quivering Beam",
+   "duration": 227.5,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "Night drive. I do not have headlights. I have this.",
+     "secs": 4.6
+    },
+    {
+     "at": 127.4,
+     "kind": "quip",
+     "after": "",
+     "text": "One beat, on and on. It is holding me up.",
+     "secs": 4.1
+    }
+   ]
+  },
+  "Night Drive Circuit2": {
+   "station": "KUNZ",
+   "band": "Quivering Beam",
+   "duration": 238.8,
+   "sing": {
+    "line": "",
+    "hits": [],
+    "play": []
+   },
+   "say": [
+    {
+     "at": 9.0,
+     "kind": "quip",
+     "after": "",
+     "text": "Second lap. Faster in my head.",
+     "secs": 3.5
+    },
+    {
+     "at": 133.7,
+     "kind": "quip",
+     "after": "",
+     "text": "Still driving. Nobody is asking where.",
+     "secs": 3.9
+    }
+   ]
+  }
+ }
+}
