@@ -2113,3 +2113,9 @@ same session of trailer dressing:
 - **Fix 2:** if the phone still refuses a song, the next tap anywhere starts it. Every tap, key press and return to the page also wakes the sound if the phone put it to sleep in the background.
 - **Fix 3:** a saved song that has not started within 5 seconds is streamed instead, as a new player's would be.
 - **Checked on the laptop only:** the silence plays, then the song, with no errors. Not yet checked on the phone.
+
+**0.213.0: the phone's near grass square pulled in (9 Dec).** Joe's phone survey on 0.212: a typical 39 frames a second (25.5 ms), fine grass the dearest thing at 8 ms, buildings 5.8 ms, half the pixels only 1.5 ms.
+- **Why it was wasteful:** with hidden grass on, blades stand only within 25 m of the camera and round MUSE-8, but the near grass square was 91 m across and every blade in it was worked out before being shrunk to nothing.
+- **New perf slider, `Fine grass reach`:** the near square's size as a share of what `Blade reach` sets, at the same thickness. A phone ships at .62 (a 56 m square, about 30,000 blades where it had 77,000); computers stay at 1. The far grass fills in beyond it.
+- **Measured headless at phone size, at the start:** 0.84 million triangles before, 0.71 million after. Not yet measured on the phone; the estimate is 3 to 4 ms.
+- **What may look different:** edge tufts from about 30 to 42 m out now come from the far layer.

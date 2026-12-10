@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.212.0 (9 Dec): the radio was silent for a returning player on Joe's phone (home screen copy), so the launch tap now starts the song player itself and a saved song that will not start is streamed; Joe to say whether sound is back on the phone, and to run a phone frame survey (32 to 36 now) before any more grass comes down.",
+      "left": "0.213.0 (9 Dec): the phone's near grass square was pulled in to where blades actually stand (new perf slider Fine grass reach, .62 on a phone), after his survey put fine grass at 8 ms of a 25.5 ms frame; Joe to say what the phone gets now, how the grass looks 30 to 40 m out, and whether sound is back on the home-screen copy; buildings (5.8 ms, 500 to 770 draws) are next.",
       "love": "",
       "star": true,
       "hidden": false,
