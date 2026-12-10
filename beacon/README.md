@@ -2119,3 +2119,11 @@ same session of trailer dressing:
 - **New perf slider, `Fine grass reach`:** the near square's size as a share of what `Blade reach` sets, at the same thickness. A phone ships at .62 (a 56 m square, about 30,000 blades where it had 77,000); computers stay at 1. The far grass fills in beyond it.
 - **Measured headless at phone size, at the start:** 0.84 million triangles before, 0.71 million after. Not yet measured on the phone; the estimate is 3 to 4 ms.
 - **What may look different:** edge tufts from about 30 to 42 m out now come from the far layer.
+
+**0.214.0: built things no longer drawn behind the camera or beyond the forests (9 Dec).** Joe's phone survey put buildings and props at 5.8 ms of a 25.5 ms frame, with 500 to 770 draws a view. A count at phone size in his slow places showed most built-thing draws were more than 700 m away, many 2 to 3 km, and many were not on screen at all.
+- **The main cause:** about 70 kinds of built thing (props, notice boards, kiosks, landmarks) have their main piece marked "always draw", because the prop shader can move its corners. That mark also kept the whole thing out of the small-far-things rule, so each was drawn every frame, behind the camera and 3 km away alike. They now follow the rules, and are skipped when their measured ball (half as big again, plus 8 m) is wholly off screen.
+- **A distance rule:** a built thing is skipped past the distance its forest would be (`Draw distance`, or where the haze has covered 98% of it). Things over 25 m across their ball (masts, the wheel, turbines) are exempt and stay on the skyline.
+- **Things with a glow on them** (houses, masts, lamps) were never skipped; now their bodies are, and their glows are left alone so lamps and beacons still show from far off. A glow whose brightness is nothing (a house's night lights by day) is not drawn.
+- **Counted at phone size (draws in view, by a count outside the game, not its own meter):** 436 to 278, 819 to 650 and 297 to 213 in three of the survey's slow views. Not yet timed on the phone or the laptop. Applies to every machine.
+- **Checked by eye:** the gate, a house with its sign, posters, power lines and a notice board all still draw. Not checked: every landmark kind, and night.
+- `window.__beacon.PCULL` added for testing.
