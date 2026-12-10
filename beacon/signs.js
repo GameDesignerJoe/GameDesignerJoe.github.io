@@ -214,11 +214,13 @@ const STN = {
     for (let i = 0; i < 7; i++) P.tube([[40, 96 + i * 24], [200 - i * 14, 96 + i * 24]], '#ff9a3a', 7, '#ff7a1a');
     P.text(st.id, 600, 172, { font: WIDE, px: 200, max: 700, col: '#ffffff', skew: -.25, sp: 6, glow: '#ffd0a0', line: '#ff6a1a', lw: 6 });
     P.text(st.freq + ' FM', 160, 25, { font: WIDE, px: 34, col: '#111', sp: 6 }); P.text(st.tag.toUpperCase(), W / 2, H - 25, { font: WIDE, px: 30, max: W - 80, col: '#111', sp: 4 }); },
-  // KUNZ, techno: black, an equaliser of magenta and teal bars, wide-spaced letters
-  KUNZ(P, st) { const { W, H } = P; P.box(0, 0, W, H, '#07060c');
-    for (let i = 0; i < 32; i++) { const h = 14 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * .6)) * 62, c = i % 2 ? '#ff2fb0' : '#22e0d0'; P.box(i * 32 + 4, H - h, 24, h, c + '66', c); }
-    P.text(st.id, W / 2, 104, { font: WIDE, px: 170, max: W - 120, col: '#ffffff', sp: 40, glow: '#ff7ae0' });
-    fm(P, st, W / 2, 196, '#22e0d0', '#22e0d0'); P.text(st.tag.toUpperCase(), W / 2, 240, { font: MONO, px: 26, max: W - 100, col: '#f0f0ff', style: 'bold', sp: 6 }); },
+  // KFNK, funk: an aubergine board, a gold-and-orange sunburst, a slap-bass line rippling through fat 70s letters
+  KFNK(P, st) { const { W, H } = P; P.box(0, 0, W, H, '#3a1450');
+    for (let i = 0; i < 15; i++) { const a = -Math.PI + (i + .5) * Math.PI / 15; P.poly([[W / 2, H + 40], [W / 2 + Math.cos(a - .09) * 900, H + 40 + Math.sin(a - .09) * 900], [W / 2 + Math.cos(a + .09) * 900, H + 40 + Math.sin(a + .09) * 900]], i % 2 ? '#4d1c66' : '#431759'); }
+    P.stripes(H - 52, 12, ['#e2582c', '#f08a24', '#f5b833']);
+    const wave = []; for (let x = 20; x <= W - 20; x += 12) wave.push([x, 292 + Math.sin(x * .035) * 16]); P.tube(wave, '#ffb347', 7, '#ff8a2a');
+    P.text(st.id, W / 2, 120, { font: BLOCK, px: 210, max: W - 200, col: '#ffd23a', shadow: '#e2582c', line: '#2a0a38', lw: 8, sp: 14, glow: '#ff9a3a' });
+    fm(P, st, W / 2, 218, '#ffe7a8', '#ff9a3a'); P.text(st.tag, W / 2, 262, { font: SERIF, px: 32, max: W - 120, col: '#ffe7a8', style: 'italic' }); },
   // KLUP, techno on a loop: a cassette tape in warm retro orange
   KLUP(P, st) { const { W, H } = P; P.box(0, 0, W, H, '#f2e2c4'); P.stripes(0, 40, ['#e8572a', '#f08c2c', '#f5b52e']);
     P.box(60, 70, 300, 210, '#2a2a2a'); P.box(80, 90, 260, 70, '#f5ead2'); P.text('SIDE A', 210, 125, { font: TYPE, px: 30, col: '#2a2a2a', style: 'bold' });

@@ -3122,7 +3122,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.214.0 (9 Dec): built things are no longer drawn behind the camera or beyond the forests' draw distance (about 70 kinds were marked always-draw), cutting counted draws by a fifth to a third in the phone's slow views; Joe to run a frame survey on phone and laptop, watch for any building or prop that pops or goes missing, and say whether sound is back on the home-screen copy.",
+      "left": "0.216.0 (10 Dec): the two techno stations are one (KUNZ folded into KLUP, six songs) and 106.9 is KFNK, the funk station, with its sign, colour and sticker drawn; it joins the dial when its first song is added. Next: Suno prompts for the new songs (24 pitched, file names and bands chosen), then the sheet.",
       "love": "",
       "star": true,
       "hidden": false,

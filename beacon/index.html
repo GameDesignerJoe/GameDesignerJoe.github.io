@@ -601,7 +601,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.215.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.216.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -660,16 +660,16 @@ const SONGS = [{"f":"Beacon - Alternative - Complicit Hypocrite - Dear Mr. Coult
   {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue.mp3","t":"Chrome Avenue","a":"A-tom-ic","style":"techno","st":"KLUP"},
   {"f":"Beacon - Techno - A-tom-ic - Chrome Avenue2.mp3","t":"Chrome Avenue2","a":"A-tom-ic","style":"techno","st":"KLUP"},
   {"f":"Beacon - Techno - C-EK - Glory Circuit.mp3","t":"Glory Circuit","a":"C-EK","style":"techno","st":"KLUP"},
-  {"f":"Beacon - Techno - C-EK - Venus Tunnel Run.mp3","t":"Venus Tunnel Run","a":"C-EK","style":"techno","st":"KUNZ"},
-  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit.mp3","t":"Night Drive Circuit","a":"Quivering Beam","style":"techno","st":"KUNZ"},
-  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit2.mp3","t":"Night Drive Circuit2","a":"Quivering Beam","style":"techno","st":"KUNZ"},
+  {"f":"Beacon - Techno - C-EK - Venus Tunnel Run.mp3","t":"Venus Tunnel Run","a":"C-EK","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit.mp3","t":"Night Drive Circuit","a":"Quivering Beam","style":"techno","st":"KLUP"},
+  {"f":"Beacon - Techno - Quivering Beam - Night Drive Circuit2.mp3","t":"Night Drive Circuit2","a":"Quivering Beam","style":"techno","st":"KLUP"},
   {"f":"Beacon - Teen - Cabbi Ibbac - A Brand-New Story.mp3","t":"A Brand-New Story","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - Ask First, Listen Close.mp3","t":"Ask First, Listen Close","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - Families Come in Many Ways.mp3","t":"Families Come in Many Ways","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Teen - Cabbi Ibbac - How a Garden Grows.mp3","t":"How a Garden Grows","a":"Cabbi Ibbac","style":"teen","st":"KWRK"},
   {"f":"Beacon - Ballad - Lighthouse Union - I Broke Mine Too.mp3","t":"I Broke Mine Too","a":"Lighthouse Union","style":"ballad","st":"KHRT"}];
 // the ten stations. Each mast broadcasts one; finding the mast unlocks the station for good. "st" on a song above says which station plays it.
-const STATIONS = [
+const STATIONS_ALL = [
   { id: 'KHLR', col: '#ef6a4c', freq: '92.1',  tag: 'Mind the floor. Mind each other.' },
   { id: 'KHRT', col: '#ff5c8a', freq: '93.7',  tag: 'Songs to sit closer to.' },
   { id: 'KWRK', col: '#6a9bff', freq: '94.7',  tag: 'Brand-new stories. Home by ten.' },
@@ -678,9 +678,11 @@ const STATIONS = [
   { id: 'KPOP', col: '#ff7ab8', freq: '99.9',  tag: 'Three minutes. No rules.' },
   { id: 'KNRD', col: '#4dff7a', freq: '101.1', tag: 'Glasses stay on.' },
   { id: 'KPMP', col: '#ff7a2a', freq: '105.5', tag: 'Stand up. No, together.' },
-  { id: 'KUNZ', col: '#2ee6d6', freq: '106.9', tag: 'No thoughts. Two bodies. One beat.' },
+  { id: 'KFNK', col: '#ffb347', freq: '106.9', tag: 'Bring a dish. Bring a friend. Get down.' },
   { id: 'KLUP', col: '#f5b52e', freq: '107.9', tag: 'Again. Again. Again.' }], STN = {};
-for (const st of STATIONS) { st.songs = SONGS.filter(q => q.st === st.id && !q.off); STN[st.id] = st; }
+for (const st of STATIONS_ALL) st.songs = SONGS.filter(q => q.st === st.id && !q.off);
+const STATIONS = STATIONS_ALL.filter(st => st.songs.length);   /* a station with no song yet (KFNK, until its first one is added) is not on the dial, in the deal or in the stickers */
+for (const st of STATIONS) STN[st.id] = st;
 
 // video dramas found on tablets in little houses. For now one test video, in a house beside the landing spot.
 // (It's The Maze's trailer, borrowed from the maze folder next door rather than copied: 32 MB.)
@@ -3226,6 +3228,7 @@ const sites = [];
       for (const [x, z, r] of [[3.5, .9, 1.5], [5.35, .6, .6], [-3.3, 1.4, .9]]) { const p = V3(x, 0, z).applyMatrix4(m.matrix); addCol(p.x, p.z, r * 1.25); } }
     addCol(s.x, s.z, .7); s.light = mkSprite(0xff3b2a, 1.8); s.light.position.set(s.x, s.y + 21, s.z); scene.add(s.light); s.parts = [m, s.light]; });   // one small lamp at the masthead: a blink, not a beacon
 }
+if (SAVE.stn) SAVE.stn = SAVE.stn.map(id => id === 'KUNZ' ? 'KLUP' : id);   /* 0.216.0: the two techno stations became one, so a game saved with KUNZ keeps its masts and what was found */
 // deal the stations: each mast broadcasts one, a different way round each new game. SAVE.stn[i] is mast i's station; SAVE.songs[i] is the song it is in the middle of when found
 if (!SAVE.stn || SAVE.stn.length !== sites.length || SAVE.stn.some(id => !STN[id]) || !SAVE.songs || SAVE.songs.length !== sites.length || SAVE.songs.some((si, i) => !SONGS[si] || SONGS[si].st !== SAVE.stn[i])) {
   const ids = STATIONS.map(q => q.id); for (let i = ids.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
@@ -4648,7 +4651,7 @@ const PROG_STICKERS = ['GOOD HUMAN', 'I WALKED TODAY', 'HELLO HOUR REGULAR', 'AS
 const BAND_LOGO = { pop: ['#ff5fa2', '#fff3b0', 'spark'], rock: ['#c8281e', '#fbf8ee', 'bang'], groove: ['#5b2a6e', '#f2c14e', 'fork'], anthem: ['#1d3557', '#f4e2aa', 'tower'], dream: ['#2a8c8c', '#e8f6f3', 'wave'], synth: ['#16181d', '#7cf5c0', 'dial'],
   folk: ['#e07a2f', '#fff1c9', 'lantern'], punk: ['#f2d024', '#16181d', 'moon'], ballad: ['#f0e6c8', '#b5651d', 'bulb'], lowstrung: ['#5a3a22', '#f0d9a8', 'strings'], billyboi: ['#3aa0e8', '#ffffff', 'bolt'], wrongway: ['#2a7d4f', '#ffffff', 'uturn'],
   whiskey: ['#7a2e1d', '#f2c14e', 'flame'], atomic: ['#101418', '#88aaff', 'atom'], cek: ['#e8e8e8', '#111111', 'circuit'], beam: ['#2b1d4e', '#ffd166', 'beam'], cabbi: ['#ffd84d', '#2a5234', 'star'], complicit: ['#333a45', '#ff7b54', 'eye'] };
-const STN_COL = { KHLR: '#c8752a', KHRT: '#d2577a', KWRK: '#e3b23c', KDAN: '#3aa0e8', KSOB: '#6b5a8c', KPOP: '#ff5fa2', KNRD: '#2a8c8c', KPMP: '#c8281e', KUNZ: '#7cf5c0', KLUP: '#88aaff' };
+const STN_COL = { KHLR: '#c8752a', KHRT: '#d2577a', KWRK: '#e3b23c', KDAN: '#3aa0e8', KSOB: '#6b5a8c', KPOP: '#ff5fa2', KNRD: '#2a8c8c', KPMP: '#c8281e', KFNK: '#e8892a', KLUP: '#88aaff' };
 const HOME_ICON = { Lakeside: 'wave', Snowline: 'flake', Pinewood: 'pine' };
 const STICKERS = [...BAND_KEYS.flatMap(k => [{ id: 'b:' + k + ':n', band: k, kind: 'name', name: BANDS[k].name }, { id: 'b:' + k + ':l', band: k, kind: 'logo', name: BANDS[k].name + ' logo' }]),
   ...STATIONS.map(st => ({ id: 's:' + st.id, stn: st.id, kind: 'stn', name: st.freq + ' ' + st.id })),

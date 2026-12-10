@@ -1321,8 +1321,8 @@ good, and it can be tuned in from anywhere.
 | 98.6 KSOB | 6 | Ballads |
 | 101.1 KNRD | 5 | Alternative |
 | 105.5 KPMP | 5 | Anthem |
-| 106.9 KUNZ | 3 | Techno |
-| 107.9 KLUP | 3 | Techno |
+| 106.9 KFNK | 0 | Funk (no songs yet; not on the dial until it has one) |
+| 107.9 KLUP | 6 | Techno (KUNZ merged in, 0.216.0) |
 | 96.5 KDAN | 3 | Pop (Wrong Way Right) |
 | 99.9 KPOP | 4 | Pop |
 
