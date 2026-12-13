@@ -2204,6 +2204,9 @@ function preferNewerOn() {
 }
 
 function recencyTier(item) {
+  // Airing/trending right now counts as new even when the show premiered
+  // years ago (a returning series lists its first-season year).
+  if (item && item.fresh) return 0;
   const y = parseInt(item && item.year, 10);
   if (isNaN(y)) return 2;
   const now = new Date().getFullYear();
