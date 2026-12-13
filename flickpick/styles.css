@@ -42,6 +42,15 @@
     font-size: 28px;
     letter-spacing: 3px;
     color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    height: 1.25em;
+    width: auto;
+    flex-shrink: 0;
+    display: block;
   }
 
   .nav-links {
@@ -1917,7 +1926,8 @@
 
   @media (max-width: 480px) {
     nav { padding: 0 10px; }
-    .logo { font-size: 22px; letter-spacing: 2px; }
+    .logo { font-size: 22px; letter-spacing: 2px; gap: 7px; }
+    .logo-mark { height: 1.6em; }
     .nav-links { gap: 2px; }
     .nav-btn { padding: 8px 8px; font-size: 11px; letter-spacing: 0; }
     .nav-gear { padding: 8px 6px; font-size: 16px; }

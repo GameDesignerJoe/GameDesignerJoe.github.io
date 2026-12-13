@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 66 288 394">
+  <defs>
+    <clipPath id="tub"><path d="M146 262 L366 262 L338 436 Q336 448 324 448 L188 448 Q176 448 174 436 Z"/></clipPath>
+  </defs>
+  <!-- popcorn -->
+  <g fill="#fff6dc">
+    <circle cx="176" cy="226" r="42"/><circle cx="256" cy="212" r="46"/><circle cx="336" cy="226" r="42"/>
+    <circle cx="214" cy="168" r="44"/><circle cx="298" cy="168" r="44"/><circle cx="256" cy="120" r="42"/>
+    <circle cx="150" cy="180" r="26"/><circle cx="362" cy="180" r="26"/>
+  </g>
+  <g fill="#f3d88a">
+    <circle cx="238" cy="196" r="13"/><circle cx="312" cy="214" r="11"/><circle cx="190" cy="222" r="10"/>
+    <circle cx="270" cy="140" r="11"/><circle cx="212" cy="156" r="9"/>
+  </g>
+  <!-- tub -->
+  <g clip-path="url(#tub)">
+    <rect x="130" y="250" width="252" height="210" fill="#e8c547"/>
+    <g fill="#13131a">
+      <path d="M190 250 L222 250 L226 460 L204 460 Z"/>
+      <path d="M290 250 L322 250 L308 460 L286 460 Z"/>
+    </g>
+    <rect x="130" y="250" width="252" height="26" fill="#000" opacity=".18"/>
+  </g>
+  <rect x="132" y="240" width="248" height="34" rx="14" fill="#f5d968"/>
+</svg>
