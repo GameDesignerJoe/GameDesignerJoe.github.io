@@ -125,7 +125,8 @@ function normalizeItems(items) {
 
 // Strip transient blurb field — only description gets persisted
 function itemForState(item) {
-  const { blurb, ...rest } = item;
+  // blurb is transient; rec* fields describe a recommendation, not the show.
+  const { blurb, recFrom, recNote, recId, fresh, popularity, ...rest } = item;
   return rest;
 }
 
@@ -153,6 +154,14 @@ const State = {
   // it to schedule a quiet background cloud sync so other devices — and a
   // partner's "We Both Wanna Watch" row — see the change without waiting
   // for the next app launch.
+  // Tell the rest of the app which list a show just went into (used to
+  // answer a recommendation the moment its show is tagged).
+  _tagged(id, list) {
+    if (typeof onLibraryTagged === 'function') {
+      try { onLibraryTagged(id, list); } catch {}
+    }
+  },
+
   _added() {
     if (typeof onLibraryAdded === 'function') {
       try { onLibraryAdded(); } catch {}
@@ -193,6 +202,7 @@ const State = {
     state.seen[nid] = { ...clean, id: nid, rating: null, addedAt: Date.now() };
     this._persist();
     this._added();
+    this._tagged(nid, 'seen');
     return nid;
   },
 
@@ -212,6 +222,7 @@ const State = {
     state.want[nid] = { ...clean, id: nid, addedAt: Date.now() };
     this._persist();
     this._added();
+    this._tagged(nid, 'want');
     return nid;
   },
 
@@ -240,6 +251,7 @@ const State = {
     state.nope[nid] = { ...clean, id: nid, addedAt: Date.now() };
     this._persist();
     this._added();
+    this._tagged(nid, 'nope');
     return nid;
   },
 

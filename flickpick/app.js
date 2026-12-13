@@ -89,6 +89,8 @@ const viewHistory = []; // stack of { featured, suggestionPool, suggestionPageId
 let suggestionPool = [];     // flat array of suggestion items (grows as user pages)
 let suggestionPageIdx = 0;
 let poolFetching = false;
+const SIMILAR_TMDB_STEPS = [['recommendations', 1], ['similar', 1], ['recommendations', 2], ['similar', 2], ['recommendations', 3], ['similar', 3]];
+let poolTmdbStep = 0;        // how far through SIMILAR_TMDB_STEPS the current show's grid has walked
 let poolAiFetches = 0;       // AI top-ups used for the current show (capped so filters can't cause a runaway)
 const POOL_MAX_AI_FETCHES = 3;
 let poolExhausted = false;   // true once a fill cycle adds zero new items — stops the recursive setTimeout
@@ -100,6 +102,7 @@ function resetSuggestionPool() {
   poolFetching = false;
   poolExhausted = false;
   poolAiFetches = 0;
+  poolTmdbStep = 0;
 }
 
 // ─── CHOOSER STATE (search disambiguation, bucketed by user state) ──────────
@@ -1532,11 +1535,28 @@ function loadFeaturedExtras(title, year) {
   });
 }
 
+// A SHORT "don't suggest these" list for AI prompts. It used to be the whole
+// library — with 1,000+ tagged shows that made every AI call enormous and
+// slow (30 seconds or more). Duplicates are filtered in the app anyway, so
+// the AI only needs a sample: the most recently tagged titles.
+const AI_EXCLUDE_MAX = 60;
 function getExclusionList() {
-  const titles = State.getAllExcludedTitles();
-  if (titles.size === 0) return '';
-  const list = [...titles].map(t => `- ${t}`).join('\n');
-  return `\n\nDo NOT include any of these titles (the user has already seen, rejected, or saved them):\n${list}`;
+  const recent = [...Object.values(state.seen), ...Object.values(state.want), ...Object.values(state.nope)]
+    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
+    .slice(0, AI_EXCLUDE_MAX)
+    .map(i => i.title);
+  if (recent.length === 0) return '';
+  const list = recent.map(t => `- ${t}`).join('\n');
+  return `\n\nThe user has already watched or saved a LOT, including most obvious picks — favour strong, less obvious titles. Do NOT include any of these:\n${list}`;
+}
+
+// Give up on a slow AI answer rather than leave loading cards spinning.
+const AI_SIMILAR_TIMEOUT_MS = 12000;
+function callAIWithTimeout(opts, ms = AI_SIMILAR_TIMEOUT_MS) {
+  return Promise.race([
+    callAI(opts),
+    new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('AI took too long'), { code: 'AI_TIMEOUT' })), ms)),
+  ]);
 }
 
 function getShownExclusion() {
@@ -1865,6 +1885,7 @@ const carouselState = {
   watchlist: { page: 0 },
   loved: { page: 0, items: [] },
   together: { page: 0 },
+  inbox: { page: 0 },
 };
 
 // Recommendation-carousel constants — shared across all instances.
@@ -2882,6 +2903,7 @@ function carouselPrev(type) {
   carouselState[type].page = Math.max(0, carouselState[type].page - 1);
   if (type === 'watchlist') renderWatchlistCarousel();
   else if (type === 'together') displayTogetherCarousel();
+  else if (type === 'inbox') displayInboxCarousel();
   else if (recsCarousels[type]) displayRecsCarousel(type);
 }
 
@@ -2889,6 +2911,7 @@ function carouselNext(type) {
   carouselState[type].page++;
   if (type === 'watchlist') renderWatchlistCarousel();
   else if (type === 'together') displayTogetherCarousel();
+  else if (type === 'inbox') displayInboxCarousel();
   else if (recsCarousels[type]) {
     displayRecsCarousel(type);
     // Paging forward is the cue to go find more; give it a fresh run at it.
@@ -2901,6 +2924,7 @@ function carouselNext(type) {
 }
 
 function initDiscoverCarousels() {
+  renderInboxCarousel();
   renderWatchlistCarousel();
   renderTogetherCarousel();
   for (const key of Object.keys(recsCarousels)) {
@@ -3627,6 +3651,12 @@ document.addEventListener('click', (e) => {
       if (fEl) fEl.type = fEl.type === 'password' ? 'text' : 'password';
       break;
     }
+    case 'rec-open':
+      handleRecOpen(id);
+      break;
+    case 'rec-send':
+      handleRecSend(id, el);
+      break;
     case 'save-partner':
       handleSavePartner();
       break;
@@ -4005,13 +4035,13 @@ function tmdbResultToItem(tmdbItem) {
   };
 }
 
-async function fetchTmdbRecommendations(item, count = 4, kind = 'recommendations') {
+async function fetchTmdbRecommendations(item, count = 4, kind = 'recommendations', page = 1) {
   await fetchPoster(item.title, item.year);
   const info = getTmdbInfo(item.title, item.year);
   if (!info) return null;
 
   try {
-    const res = await fetch(`/api/tmdb-recommendations?id=${info.tmdbId}&type=${info.mediaType}&kind=${kind}`);
+    const res = await fetch(`/api/tmdb-recommendations?id=${info.tmdbId}&type=${info.mediaType}&kind=${kind}&page=${page}`);
     if (!res.ok) return null;
     const data = await res.json();
     if (!data.results || data.results.length === 0) return null;
@@ -4059,15 +4089,15 @@ IMPORTANT: "description" must be a factual synopsis — NOT a recommendation.
 Put the recommendation reason in "blurb".` + getExclusionList();
 
   try {
-    const data = await callAI({
-      tier: 'smart',
+    const data = await callAIWithTimeout({
+      tier: 'fast',
       max_tokens: count <= 4 ? 1000 : 2500,
       messages: [{ role: "user", content: prompt }],
     });
     const result = parseClaudeJSON(data.content[0].text);
     return filterResults(normalizeItems(result.similar));
   } catch (e) {
-    if (e.code === 'NO_AI_KEY') return null;
+    if (e.code === 'NO_AI_KEY' || e.code === 'AI_TIMEOUT') return null;
     throw e;
   }
 }
@@ -4104,7 +4134,7 @@ Return exactly ${count} titles. Real, well-known titles only. Lowercase hyphenat
   // titles." If no key, propagate NoAiKeyError so the search caller can show
   // the CTA empty state.
   const data = await callAI({
-    tier: 'smart',
+    tier: 'fast',
     max_tokens: count <= 4 ? 1500 : 2800,
     messages: [{ role: "user", content: prompt }],
   });
@@ -4228,7 +4258,7 @@ async function doSearch() {
 
         let similar = await fetchTmdbRecommendations(item, GRID_SIZE);
         if (!similar) {
-          similar = await fetchClaudeSimilar(item.title, item.type, item.year, GRID_SIZE);
+          similar = []; // the grid's filler digs deeper (database first, AI last)
         }
         renderSimilar(similar || []);
         document.getElementById('search-btn').disabled = false;
@@ -4321,7 +4351,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
 
       let similar = await fetchTmdbRecommendations(candidates[0], GRID_SIZE);
       if (!similar) {
-        similar = await fetchClaudeSimilar(candidates[0].title, candidates[0].type, candidates[0].year, GRID_SIZE);
+        similar = []; // the grid's filler digs deeper (database first, AI last)
       }
       renderSimilar(similar || []);
     } else {
@@ -4811,7 +4841,10 @@ function renderFeatured(item) {
         <button class="btn-nope ${nopeActive}" data-action="toggle-nope" data-id="${item.id}">
           ${state.nope[item.id] ? '✕ Noped' : 'Nope'}
         </button>
+        ${renderSendControls(item)}
       </div>
+      ${item.recNote ? `<div class="rec-note rec-note--featured">${escapeHtml(partnerLabel())} says: “${escapeHtml(item.recNote)}”</div>` : ''}
+      ${renderSendRow(item)}
     </div>
   `;
   loadPosterFor(item.id, item.title, item.year);
@@ -4869,7 +4902,8 @@ function renderSingleCard(item) {
 }
 
 function renderPlaceholderCard() {
-  return `<div class="similar-card loading-placeholder"><div class="loading-spinner"></div></div>`;
+  const text = poolAiFetches > 0 && poolFetching ? 'Sorting through movies…' : 'Finding more like this…';
+  return `<div class="similar-card loading-placeholder"><div class="loading-spinner"></div><div class="loading-placeholder-text">${text}</div></div>`;
 }
 
 function renderSimilar(items) {
@@ -5012,13 +5046,29 @@ async function fillSuggestionPool() {
     } else {
       // Single-title: TMDB first — "recommended with this", then, once that
       // list is used up, "similar to this" (a different list of up to 20).
-      newItems = await fetchTmdbRecommendations(currentFeatured, needed, 'recommendations');
-      if (!newItems || newItems.length === 0) {
-        newItems = await fetchTmdbRecommendations(currentFeatured, needed, 'similar');
+      // then deeper pages of each. With a big library most of page one is
+      // already tagged, so we keep walking until something new turns up —
+      // all quick database lookups, no AI.
+      newItems = [];
+      let tries = 0;
+      while (newItems.length < needed && poolTmdbStep < SIMILAR_TMDB_STEPS.length && tries < SIMILAR_TMDB_STEPS.length) {
+        const [kind, page] = SIMILAR_TMDB_STEPS[poolTmdbStep];
+        const got = await fetchTmdbRecommendations(currentFeatured, needed - newItems.length, kind, page);
+        if (got && got.length) {
+          const have = new Set(newItems.map(i => i.id));
+          newItems.push(...got.filter(i => !have.has(i.id)));
+          // Stay on this page if it may hold more than we took this time.
+          if (got.length < needed) poolTmdbStep++;
+        } else {
+          poolTmdbStep++;
+        }
+        tries++;
       }
     }
 
-    if (currentFeatured && (!newItems || newItems.length === 0) && hasAiKey() && poolAiFetches < POOL_MAX_AI_FETCHES) {
+    // AI only once the database has nothing more to offer for this show.
+    if (currentFeatured && (!newItems || newItems.length === 0) && poolTmdbStep >= SIMILAR_TMDB_STEPS.length
+        && hasAiKey() && poolAiFetches < POOL_MAX_AI_FETCHES) {
       poolAiFetches++;
       // Fallback: Claude batch (single-title path only). Skip when no key —
       // pagination just stops with whatever TMDB delivered.
@@ -5049,15 +5099,15 @@ Return ONLY a JSON object with exactly this structure, no markdown:
 Return exactly ${batchSize} similar titles. Real, well-known titles only. Lowercase hyphenated ids. Dig deep — suggest lesser-known gems, not just the obvious picks. IMPORTANT: "description" must be a factual synopsis — NOT a recommendation. Put the recommendation reason in "blurb".`;
 
       try {
-        const data = await callAI({
-          tier: 'smart',
+        const data = await callAIWithTimeout({
+          tier: 'fast',
           max_tokens: batchSize <= 4 ? 1200 : 2500,
           messages: [{ role: "user", content: prompt }],
         });
         const result = parseClaudeJSON(data.content[0].text);
-        newItems = filterResults(normalizeItems(result.similar));
+        newItems = filterResults(normalizeItems(Array.isArray(result.similar) ? result.similar : []));
       } catch (e) {
-        if (e.code !== 'NO_AI_KEY') throw e;
+        if (e.code !== 'NO_AI_KEY' && e.code !== 'AI_TIMEOUT') throw e;
         newItems = [];
       }
     }
@@ -5085,7 +5135,7 @@ Return exactly ${batchSize} similar titles. Real, well-known titles only. Lowerc
     // pool exhausted so the setTimeout recursion below stops. Without this,
     // a finite TMDB rec set + no Claude fallback (no-key state) loops
     // forever hammering the same endpoint.
-    if (addedCount === 0) poolExhausted = true;
+    if (addedCount === 0) poolExhausted = true; // (the database steps above are all used up by now)
 
     // Filter-starved guard: if the pool is full BUT no items pass user
     // filters, fetching more won't help — the user's filters are too tight.
@@ -5216,7 +5266,7 @@ async function loadItemDirect(item) {
   try {
     let similar = await fetchTmdbRecommendations(item, GRID_SIZE);
     if (!similar) {
-      similar = await fetchClaudeSimilar(item.title, item.type, item.year, GRID_SIZE);
+      similar = []; // the grid's filler digs deeper (database first, AI last)
     }
 
     resetSuggestionPool();
@@ -5259,7 +5309,7 @@ async function loadItem(itemId) {
   try {
     let similar = await fetchTmdbRecommendations(foundItem, GRID_SIZE);
     if (!similar) {
-      similar = await fetchClaudeSimilar(foundItem.title, foundItem.type, foundItem.year, GRID_SIZE);
+      similar = []; // the grid's filler digs deeper (database first, AI last)
     }
 
     resetSuggestionPool();

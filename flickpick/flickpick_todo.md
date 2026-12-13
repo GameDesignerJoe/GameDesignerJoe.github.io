@@ -4,6 +4,7 @@ In priority order. Tick a box when it's done. This file can be edited from Ship 
 (open Wanna Watch there and tap Notes): tick, reword, add or delete lines and save.
 
 - [ ] Check the family passcode works end to end with the Grok key, then change the passcode before sharing it
+- [ ] Try "Send to Rebecca" for real, both directions
 - [ ] Hand it to family and watch them use it on their own phones without help
 - [ ] Pick a sync code that isn't easy to guess ("joe" is)
 - [ ] Stop showing the same shows I keep ignoring
@@ -32,7 +33,6 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Ideas
 
-- Recommend a show to someone you're linked with: a button on the show page, and a "Recommended to you" row on their side
 
 - A weekly "what people are buzzing about" list: one web-searching AI call a week, shared by everyone
 - Back Soon: new seasons of shows you already love
@@ -58,3 +58,5 @@ The path from "family app" to a real product: a real website first, then Android
 - [x] Streaming services match again after TMDB renamed them (2026-12-13)
 - [x] Popcorn Home Screen icon; Groq, fal.ai and current Grok models (2026-12-13)
 - [x] Watchlist jump lands on the tapped show (2026-12-13)
+- [x] Send a show to the person you're linked with; it lands in their "Recommended To You" row (2026-12-13)
+- [x] Show page no longer hangs: database first, small fast AI calls last (2026-12-13)

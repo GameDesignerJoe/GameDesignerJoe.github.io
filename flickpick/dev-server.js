@@ -29,6 +29,23 @@ const server = createServer(async (req, res) => {
   }
 
   // Title dictionary for "did you mean" — reuse the real Vercel handler.
+  if (req.url.startsWith('/api/inbox')) {
+    const { default: handler } = await import('./api/inbox.js');
+    req.query = Object.fromEntries(new URL(req.url, `http://localhost:${PORT}`).searchParams);
+    if (req.method === 'POST') {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      try { req.body = JSON.parse(raw); } catch { req.body = {}; }
+    }
+    const shim = {
+      setHeader: (k, v) => res.setHeader(k, v),
+      status(code) { res.statusCode = code; return this; },
+      json(obj) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); },
+    };
+    await handler(req, shim);
+    return;
+  }
+
   const shimmed = ['tmdb-titles', 'tmdb-fresh', 'tmdb-on-my-services'].find(n => req.url.startsWith(`/api/${n}`));
   if (req.method === 'GET' && shimmed) {
     const { default: handler } = await import(`./api/${shimmed}.js`);

@@ -2194,8 +2194,8 @@
       "commits": 66,
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
-      "status": "Live at v1.2. Typo-proof search, one Picked For You row that leads with new releases and your streaming services, a shared row with a partner, and a family passcode so relatives need no API key.",
-      "left": "Big day of upgrades shipped. Next: confirm the family passcode works with the Grok key, then hand it to family.",
+      "status": "Live at v1.2. Typo-proof search, Picked For You, a shared row and sending shows to a linked partner, and a family passcode so relatives need no API key.",
+      "left": "Recommend-a-show, spend tally and a faster show page are live. Next: try Send to Rebecca for real, and confirm the family passcode with the Grok key.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2226,6 +2226,14 @@
         },
         {
           "t": "Popcorn app icon for the iPhone Home Screen; Groq, fal.ai and current Grok models supported",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Send a show to your linked partner (Recommended To You row, with a note and their answer back)",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "AI spend shown in Settings; show page loads fast with a big library",
           "on": "2026-12-13"
         }
       ],
@@ -2306,8 +2314,7 @@
       "backlog": [
         "A weekly 'what people are buzzing about' list made by one web-searching AI call, shared by everyone",
         "Back Soon: new seasons of shows you already love",
-        "Making it real: its own repo, a real domain, sign-in and server limits, then a real website, then Android, then Apple (the list is in the to-do file)",
-        "Recommend a show to someone you're linked with, landing in a 'Recommended to you' row on their side"
+        "Making it real: its own repo, a real domain, sign-in and server limits, then a real website, then Android, then Apple (the list is in the to-do file)"
       ],
       "nfp": false
     },

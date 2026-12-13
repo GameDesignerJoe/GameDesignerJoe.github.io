@@ -47,6 +47,16 @@
   </div>
 
   <div class="discover-carousels" id="discover-carousels">
+    <div class="carousel-section" id="inbox-carousel" style="display:none">
+      <div class="carousel-header">
+        <div class="carousel-label" id="inbox-car-label">Recommended To You</div>
+        <div class="carousel-nav">
+          <button class="carousel-arrow" id="inbox-car-prev" data-action="carousel-prev" data-type="inbox" disabled>&lsaquo;</button>
+          <button class="carousel-arrow" id="inbox-car-next" data-action="carousel-next" data-type="inbox">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="carousel-track" id="inbox-car-track"></div>
+    </div>
     <div class="carousel-section" id="together-carousel" style="display:none">
       <div class="carousel-header">
         <div class="carousel-label" id="together-car-label">We Both Wanna Watch</div>
@@ -284,7 +294,7 @@
 
     <div class="settings-section-card">
       <div class="settings-section-title">Watch Together</div>
-      <div class="settings-hint">Link one other person and get a shared <strong>We Both Wanna Watch</strong> row on the main page: shows on both your watchlists, plus picks based on what you both loved. That row is the only thing you'll see — never their lists.</div>
+      <div class="settings-hint">Link one other person and get a shared <strong>We Both Wanna Watch</strong> row on the main page: shows on both your watchlists, plus picks based on what you both loved. That row is the only thing you'll see — never their lists. You can also send each other shows: open any show and tap <strong>Send to…</strong>, and it lands in a Recommended To You row on their side.</div>
       <input type="text" id="partner-code-input" class="settings-input" placeholder="Their sync code" autocomplete="off" autocapitalize="none" spellcheck="false">
       <input type="text" id="partner-name-input" class="settings-input" placeholder="Their name (optional)" autocomplete="off" maxlength="30">
       <div class="settings-row">
@@ -431,6 +441,7 @@
 <script src="state.js"></script>
 <script src="fuzzy.js"></script>
 <script src="together.js"></script>
+<script src="recommend.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

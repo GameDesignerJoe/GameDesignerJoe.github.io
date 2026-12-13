@@ -9,9 +9,10 @@ export default async function handler(req, res) {
   }
 
   const kind = req.query.kind === 'similar' ? 'similar' : 'recommendations';
+  const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 5);
 
   try {
-    const tmdbUrl = `https://api.themoviedb.org/3/${type}/${id}/${kind}?api_key=${process.env.TMDB_API_KEY}&language=en-US&page=1`;
+    const tmdbUrl = `https://api.themoviedb.org/3/${type}/${id}/${kind}?api_key=${process.env.TMDB_API_KEY}&language=en-US&page=${page}`;
     const tmdbRes = await fetch(tmdbUrl);
     const data = await tmdbRes.json();
     return res.status(200).json(data);
