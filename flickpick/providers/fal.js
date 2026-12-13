@@ -26,6 +26,10 @@ export const fal = {
     const data = await res.json();
     const text = data.choices?.[0]?.message?.content || '';
     if (!text) throw new Error('fal.ai returned an empty response');
-    return { content: [{ text }] };
+    // fal's router passes through OpenRouter's usage, which can include the
+    // request's cost in US dollars.
+    const out = { content: [{ text }] };
+    if (typeof data.usage?.cost === 'number' && data.usage.cost >= 0) out.cost_usd = data.usage.cost;
+    return out;
   },
 };

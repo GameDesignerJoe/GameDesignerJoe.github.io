@@ -1,11 +1,11 @@
 # Never Played - TODO List
 
 
-- Still don't see it auto update the friends list.
-- You had a faulty check on mobile for friends lists. 
-- Get the export to be readable by displaying the name of the game.
-- A better way to tell if a friend has a good grasp or love of the game beyond 50+ hours.
-- More stat info: Steam achievements (Only if it helps you get people to play more games)
+- [ ] Still don't see it auto update the friends list.
+- [ ] You had a faulty check on mobile for friends lists. 
+- [ ] Get the export to be readable by displaying the name of the game.
+- [ ] A better way to tell if a friend has a good grasp or love of the game beyond 50+ hours.
+- [ ] More stat info: Steam achievements (Only if it helps you get people to play more games)
 
 ## 🚀 Long-term / Research
 - Hidding Games:

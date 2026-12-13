@@ -29,7 +29,11 @@ export const xai = {
         working[t] = model;
         const data = await res.json();
         const text = data.choices?.[0]?.message?.content || '';
-        return { content: [{ text }] };
+        // xAI reports what each request was billed, in "ticks": 10^10 per US dollar.
+        const ticks = data.usage?.cost_in_usd_ticks;
+        const out = { content: [{ text }] };
+        if (typeof ticks === 'number' && ticks >= 0) out.cost_usd = ticks / 1e10;
+        return out;
       }
       const body = await res.text();
       lastErr = new Error(`Grok ${res.status}: ${body}`);

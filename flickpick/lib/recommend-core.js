@@ -84,7 +84,7 @@ function today(tz) {
 // Blob so the count survives cold starts. It's a soft cap: two instances
 // running at once can each allow a few extra calls. Good enough to stop a
 // runaway loop or a leaked passcode from burning through the key.
-const usage = { day: '', count: 0 };
+const usage = { day: '', count: 0, cost: 0, costKnown: false };
 let blobApi = null;
 
 async function getBlobApi() {
@@ -100,6 +100,8 @@ async function loadUsage(day) {
   if (usage.day === day) return;
   usage.day = day;
   usage.count = 0;
+  usage.cost = 0;
+  usage.costKnown = false;
   const api = await getBlobApi();
   if (!api) return;
   try {
@@ -109,6 +111,7 @@ async function loadUsage(day) {
     if (!r.ok) return;
     const data = await r.json();
     if (typeof data.count === 'number' && data.count > usage.count) usage.count = data.count;
+    if (typeof data.cost === 'number' && data.cost > usage.cost) { usage.cost = data.cost; usage.costKnown = true; }
   } catch (err) {
     console.warn('Family usage read failed:', err.message);
   }
@@ -118,7 +121,7 @@ async function saveUsage() {
   const api = await getBlobApi();
   if (!api) return;
   try {
-    await api.put(usageBlobKey(usage.day), JSON.stringify({ count: usage.count }), {
+    await api.put(usageBlobKey(usage.day), JSON.stringify({ count: usage.count, cost: usage.costKnown ? usage.cost : undefined }), {
       access: 'public',
       contentType: 'application/json',
       addRandomSuffix: false,
@@ -128,6 +131,16 @@ async function saveUsage() {
   } catch (err) {
     console.warn('Family usage write failed:', err.message);
   }
+}
+
+// Today's shared usage, safe to show anyone holding the passcode.
+function familyTally(cfg) {
+  return {
+    day: usage.day,
+    used: usage.count,
+    limit: cfg.dailyLimit,
+    cost_usd: usage.costKnown ? Math.round(usage.cost * 10000) / 10000 : null,
+  };
 }
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -187,19 +200,19 @@ export async function runRecommend(body) {
 
     await loadUsage(today(cfg.tz));
     if (usage.count >= cfg.dailyLimit) {
-      return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features have hit today\'s limit. They\'ll be back tomorrow.' } };
+      return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features have hit today\'s limit. They\'ll be back tomorrow.', family: familyTally(cfg) } };
     }
     usage.count++;
 
     try {
       // Save the new count while the AI call runs so it adds no wait.
-      const [response] = await Promise.all([
-        adapter.call(cfg.apiKey, {
-          messages, tier: tier || 'fast', max_tokens: maxTokens, custom: cfg.custom,
-        }),
-        saveUsage(),
-      ]);
-      return { status: 200, json: response };
+      const response = await adapter.call(cfg.apiKey, {
+        messages, tier: tier || 'fast', max_tokens: maxTokens, custom: cfg.custom,
+      });
+      // Add what this call cost (when the provider says) to today's tally.
+      if (typeof response.cost_usd === 'number') { usage.cost += response.cost_usd; usage.costKnown = true; }
+      await saveUsage();
+      return { status: 200, json: { ...response, family: familyTally(cfg) } };
     } catch (err) {
       const msg = err.message || '';
       console.error('Family AI error:', msg.slice(0, 300));

@@ -211,6 +211,26 @@ project:
     or done. Mark finished items done in the file the way it already does.
 11. Update the entry: `left`, `status`, `last`, `done`, `docOpen`, `docSeen`.
 
+## Every project's to-do list
+
+Each project page has a **To-do** section: the open items in that project's to-do file,
+with **+ Add a to-do** and **Tick and edit**. Edits are saved from the page straight to
+that file on `main` (it needs the token, see the end of this file).
+
+- **Which file.** A repo file in `notes` whose name has "todo" in it (for example
+  `flickpick/flickpick_todo.md`). If there isn't one, it is `<folder>/TODO.md`.
+- **It may not exist yet.** The page makes `<folder>/TODO.md` the first time Joe adds a
+  to-do. A session that needs a to-do file for a project does the same: create
+  `TODO.md` in the project's folder, don't invent another name.
+- **Format.** Tick-box lines, most important first: `- [ ] thing` and `- [x] done thing`.
+  Section names can be `## Heading`, `Heading:` or `== Heading ==`. Indented lines under
+  an item are its notes and are left alone. Keep Joe's wording; ticking, adding and
+  moving lines is fine, rewriting his notes is not.
+- **Ideas and done.** Lines under a heading with ideas, long-term, research or done in
+  its name are not open to-dos (plain bullets there stay plain).
+- This is Joe's own list. The gate `checklist` in `projects.json` is separate: it says
+  what the gate needs, the to-do file says what he wants to do next.
+
 ## Applying a "Ship It sync" prompt
 
 The prompt carries a JSON list of changes per project. `set` replaces those fields,

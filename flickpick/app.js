@@ -89,6 +89,8 @@ const viewHistory = []; // stack of { featured, suggestionPool, suggestionPageId
 let suggestionPool = [];     // flat array of suggestion items (grows as user pages)
 let suggestionPageIdx = 0;
 let poolFetching = false;
+let poolAiFetches = 0;       // AI top-ups used for the current show (capped so filters can't cause a runaway)
+const POOL_MAX_AI_FETCHES = 3;
 let poolExhausted = false;   // true once a fill cycle adds zero new items — stops the recursive setTimeout
 
 function resetSuggestionPool() {
@@ -97,6 +99,7 @@ function resetSuggestionPool() {
   suggestionPageIdx = 0;
   poolFetching = false;
   poolExhausted = false;
+  poolAiFetches = 0;
 }
 
 // ─── CHOOSER STATE (search disambiguation, bucketed by user state) ──────────
@@ -245,7 +248,61 @@ async function callAI({ messages, tier, max_tokens }) {
     }
     throw new Error(`AI call failed (${res.status}): ${text || res.statusText}`);
   }
-  return res.json();
+  const data = await res.json();
+  recordAiSpend(usingFamily, data);
+  return data;
+}
+
+// ─── AI SPEND ───────────────────────────────────────────────────────────────
+// A running tally for Settings → Smart Features. Only some providers say
+// what a request cost (xAI does, exactly; fal sometimes); for the rest we
+// can only count calls. Kept per device, per calendar month.
+const AI_SPEND_LS_KEY = 'flickpick_ai_spend_v1';
+
+function readAiSpend() {
+  const month = new Date().toISOString().slice(0, 7);
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(AI_SPEND_LS_KEY) || 'null'); } catch {}
+  if (!d || d.month !== month) d = { month, own: { calls: 0, cost: 0, priced: 0 }, mine: { calls: 0, cost: 0, priced: 0 }, family: null };
+  return d;
+}
+
+function recordAiSpend(usingFamily, data) {
+  try {
+    const d = readAiSpend();
+    const bucket = usingFamily ? d.mine : d.own; // "mine" = this device's share of the family key
+    bucket.calls++;
+    if (data && typeof data.cost_usd === 'number') { bucket.cost += data.cost_usd; bucket.priced++; }
+    if (data && data.family) d.family = data.family; // everyone's usage today, from the server
+    localStorage.setItem(AI_SPEND_LS_KEY, JSON.stringify(d));
+    renderAiSpend();
+  } catch {}
+}
+
+function _money(n) {
+  if (n > 0 && n < 0.01) return 'less than 1¢';
+  return `$${n.toFixed(2)}`;
+}
+
+function renderAiSpend() {
+  const el = document.getElementById('ai-spend');
+  if (!el) return;
+  const d = readAiSpend();
+  const monthName = new Date().toLocaleString('en-US', { month: 'long' });
+  const line = (b, label) => {
+    if (!b || !b.calls) return '';
+    let cost;
+    if (b.priced === 0) cost = 'cost not reported by this provider (check its billing page)';
+    else if (b.priced < b.calls) cost = `at least ${_money(b.cost)} (some calls didn't report a cost)`;
+    else cost = _money(b.cost);
+    return `<div><strong>${label}:</strong> ${b.calls} smart call${b.calls === 1 ? '' : 's'} in ${monthName} · ${cost}</div>`;
+  };
+  let html = line(d.own, 'Your own key, this device') + line(d.mine, 'Family key, this device');
+  if (d.family && d.family.limit) {
+    const c = typeof d.family.cost_usd === 'number' ? ` · ${_money(d.family.cost_usd)}` : '';
+    html += `<div><strong>Family key, everyone, ${escapeHtml(d.family.day || 'today')}:</strong> ${d.family.used} of ${d.family.limit} calls${c}</div>`;
+  }
+  el.innerHTML = html || 'No smart calls from this device yet this month.';
 }
 
 // ─── TMDB CACHE ─────────────────────────────────────────────────────────────
@@ -3239,6 +3296,7 @@ function renderSettingsPage() {
 
   renderFamilySettings();
   renderTogetherSettings();
+  renderAiSpend();
 }
 
 // ─── FAMILY PASSCODE HANDLERS ──────────────────────────────────────────────
@@ -3291,6 +3349,7 @@ async function handleTestFamilyCode() {
     });
     if (res.ok) {
       resumeFamilyAi();
+      try { recordAiSpend(true, await res.json()); } catch {}
       statusEl.textContent = '✓ You\'re in. Smart search and picks are on.';
       statusEl.classList.add('success');
       if (typeof initDiscoverCarousels === 'function') initDiscoverCarousels();
@@ -4836,6 +4895,12 @@ function displaySuggestionPage(idx) {
   }
   passing.slice(filtered.length, filtered.length + GRID_SIZE * 3)
     .forEach(item => ensureFilterVerdict(item, debouncedDisplaySuggestionPage));
+  // Checks came back and left this page short → go get more (or find out
+  // there is no more, which is what turns the loading cards off).
+  if (!checking && filtered.length < (idx + 1) * GRID_SIZE && !poolFetching && !poolExhausted
+      && (currentFeatured || currentMultiSearch)) {
+    setTimeout(() => fillSuggestionPool(), 0);
+  }
   const start = idx * GRID_SIZE;
   const items = filtered.slice(start, start + GRID_SIZE);
   const grid = document.getElementById('similar-grid');
@@ -4919,7 +4984,10 @@ function similarPrev() {
 }
 
 async function fillSuggestionPool() {
-  const buffer = suggestionPool.length - (suggestionPageIdx * GRID_SIZE);
+  // Count only what can actually be shown. Counting everything fetched made
+  // this stop early when filters had hidden most of it — the grid then sat
+  // on loading cards forever, neither fetching more nor giving up.
+  const buffer = suggestionPool.filter(passesFilters).length - (suggestionPageIdx * GRID_SIZE);
   if (buffer >= POOL_BUFFER || poolFetching) return;
   if (poolExhausted) return; // earlier cycle added nothing new — don't loop
   if (!currentFeatured && !currentMultiSearch) return;
@@ -4935,17 +5003,23 @@ async function fillSuggestionPool() {
       // No TMDB fallback exists for "common DNA across multiple titles" so
       // a NoAiKeyError here means we're out of new items.
       try {
+        if (poolAiFetches++ >= POOL_MAX_AI_FETCHES + 2) throw new NoAiKeyError(); // enough for one search
         newItems = await fetchClaudeMultiSimilar(currentMultiSearch, Math.min(needed, 8));
       } catch (e) {
         if (e.code === 'NO_AI_KEY') { newItems = []; }
         else throw e;
       }
     } else {
-      // Single-title: try TMDB first — returns up to 20 items in one call
-      newItems = await fetchTmdbRecommendations(currentFeatured, needed);
+      // Single-title: TMDB first — "recommended with this", then, once that
+      // list is used up, "similar to this" (a different list of up to 20).
+      newItems = await fetchTmdbRecommendations(currentFeatured, needed, 'recommendations');
+      if (!newItems || newItems.length === 0) {
+        newItems = await fetchTmdbRecommendations(currentFeatured, needed, 'similar');
+      }
     }
 
-    if (currentFeatured && (!newItems || newItems.length === 0) && hasAiKey()) {
+    if (currentFeatured && (!newItems || newItems.length === 0) && hasAiKey() && poolAiFetches < POOL_MAX_AI_FETCHES) {
+      poolAiFetches++;
       // Fallback: Claude batch (single-title path only). Skip when no key —
       // pagination just stops with whatever TMDB delivered.
       const batchSize = Math.min(needed, 8);
@@ -5034,7 +5108,7 @@ Return exactly ${batchSize} similar titles. Real, well-known titles only. Lowerc
 
   // Keep filling if still below buffer target — use setTimeout to avoid
   // synchronous recursion which can cause double-fetches
-  const remainingBuffer = suggestionPool.length - (suggestionPageIdx * GRID_SIZE);
+  const remainingBuffer = suggestionPool.filter(passesFilters).length - (suggestionPageIdx * GRID_SIZE);
   if (!poolExhausted && remainingBuffer < POOL_BUFFER && (currentFeatured || currentMultiSearch)) {
     setTimeout(() => fillSuggestionPool(), 0);
   }

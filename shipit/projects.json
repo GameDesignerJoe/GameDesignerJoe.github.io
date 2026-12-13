@@ -2195,7 +2195,7 @@
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
       "status": "Live at v1.2. Typo-proof search, one Picked For You row that leads with new releases and your streaming services, a shared row with a partner, and a family passcode so relatives need no API key.",
-      "left": "Big day of upgrades shipped and deployed. Next: check the family passcode works with the Grok key, then hand it to family.",
+      "left": "Big day of upgrades shipped. Next: confirm the family passcode works with the Grok key, then hand it to family.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2306,7 +2306,8 @@
       "backlog": [
         "A weekly 'what people are buzzing about' list made by one web-searching AI call, shared by everyone",
         "Back Soon: new seasons of shows you already love",
-        "Real sign-in in place of sync codes, if this ever goes beyond family"
+        "Making it real: its own repo, a real domain, sign-in and server limits, then a real website, then Android, then Apple (the list is in the to-do file)",
+        "Recommend a show to someone you're linked with, landing in a 'Recommended to you' row on their side"
       ],
       "nfp": false
     },

@@ -74,6 +74,14 @@ function loveOf(p){ return S.love[p.id]!=null ? S.love[p.id] : (p.love||""); }
 function fileNotes(p){ return Array.isArray(p.notes) ? p.notes.slice() : (p.notes ? [p.notes] : []); }
 function notesOf(p){ return Array.isArray(S.notes[p.id]) ? S.notes[p.id] : fileNotes(p); }
 function docHref(n){ return /^https?:/.test(n) ? n : "https://github.com/"+REPO+"/blob/main/"+n.split("/").map(encodeURIComponent).join("/"); }
+// A project's to-do file: a notes file already called todo-something, else TODO.md in its
+// folder. The file doesn't have to exist yet; the editor creates it on the first save.
+function todoPath(p){
+  var files=notesOf(p).filter(function(n){ return !/^https?:/.test(n); });
+  var named=files.filter(function(n){ return /to.?do/i.test(n.split("/").pop()); })[0];
+  if(named) return named;
+  return p.folder ? p.folder.replace(/\/+$/,"")+"/TODO.md" : "";
+}
 function notesHref(p){ var n=notesOf(p)[0]; return n ? docHref(n) : ""; }
 function visible(){ return PROJECTS.filter(function(p){ return !isHidden(p.id); }); }
 function gate(p){ return STAGES[stg(p)-1]; }
@@ -322,6 +330,35 @@ function paintDoc(p){
     return '<div class="docrow">'+(/^https?:/.test(n)?'<a class="doclink" href="'+esc(docHref(n))+'" target="_blank" rel="noopener">'+inner+'</a>':'<button class="doclink" data-act="mdopen" data-path="'+esc(n)+'">'+inner+'</button>')+(i>0?'<button class="x" data-act="firstdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Make this the running notes" title="Make this the running notes">↑</button>':'')+'<button class="x" data-act="rmdoc" data-id="'+p.id+'" data-i="'+i+'" aria-label="Remove this doc">×</button></div>'+
       (i===0&&d.state==="ok"&&d.items.length?'<details class="how"><summary>Read the '+d.items.length+' open</summary><ul>'+d.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>':''); }).join("");
 }
+// ---- to-do: the open items in the project's to-do file, shown on its page
+var TODO={};
+function todoItems(text){
+  var lines=String(text).replace(/\r/g,"").split("\n");
+  if(lines.some(function(l){ return TASK.test(l); })){
+    var out=[]; lines.forEach(function(l){ var t=TASK.exec(l); if(t&&t[3]===" "&&t[1].length<2&&t[4].trim()) out.push(t[4].trim()); }); return out;
+  }
+  return parseFile(text);
+}
+function loadTodo(p){
+  var path=todoPath(p); if(!path){ return; }
+  if(TODO[path]){ paintTodo(p); return; }
+  TODO[path]={state:"loading"}; paintTodo(p);
+  fetch("../"+path+"?t="+Date.now()).then(function(r){ if(r.status===404) return null; if(!r.ok) throw 0; return r.text(); })
+    .then(function(t){ TODO[path]= t===null||/<html/i.test(String(t).slice(0,300)) ? {state:"none", items:[]} : {state:"ok", items:todoItems(t)}; paintTodo(p); })
+    .catch(function(){ TODO[path]={state:"blocked", items:[]}; paintTodo(p); });
+}
+function paintTodo(p){
+  var el=document.getElementById("todobody"); if(!el||el.dataset.id!==p.id) return;
+  var path=todoPath(p), d=TODO[path]||{}, items=d.items||[], n=items.length, show=UI.allTodo?items:items.slice(0,6);
+  var lab=document.getElementById("todolabel"); if(lab) lab.textContent="To-do"+(d.state==="ok"&&n?" · "+n+" open":"");
+  el.innerHTML=
+    (d.state==="loading"?'<p class="hint">Checking…</p>':
+     d.state==="blocked"?'<p class="hint">Couldn\'t read the list just now. You can still open it.</p>':
+     n?'<ul class="list">'+show.map(function(t){ return '<li><span class="dot"></span><span class="tx">'+esc(t)+'</span></li>'; }).join("")+'</ul>'+(n>show.length?'<button class="btn line" data-act="alltodo">Show the other '+(n-show.length)+'</button>':''):
+     '<p class="hint">'+(d.state==="none"?"No to-do list yet. Add the first one and Ship It! makes the file in this project's folder.":"Nothing open.")+'</p>')+
+    '<div class="chatacts"><button class="btn solid" data-act="todoadd" data-path="'+esc(path)+'" data-name="'+esc(p.name)+'">+ Add a to-do</button>'+(d.state==="none"?'':'<button class="btn line" data-act="mdopen" data-path="'+esc(path)+'" data-name="'+esc(p.name)+'">Tick and edit</button>')+'</div>'+
+    '<p class="src">'+esc(path)+'</p>';
+}
 function linkForm(p, label){ return '<form class="add" data-form="link" data-id="'+p.id+'"><input id="notelink" placeholder="'+label+'" autocomplete="off" inputmode="url" aria-label="'+label+'"><button aria-label="Save">+</button></form>'; }
 
 // ---- gallery: whatever is in the game's media folder, listed through GitHub so adding or deleting a file just works
@@ -401,6 +438,7 @@ function renderSheet(){
      (p.left?'<p class="hint">Last time, '+ago(n)+': '+esc(brief(p.left))+'</p>':'')+
      (nx?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(goPrompt(p,nx.t)))+'" target="_blank" rel="noopener" data-act="go" data-id="'+p.id+'">'+I.arrow+'Let\'s do it!</a></div>'
         :(canAdvance?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(gatePrompt(p)))+'" target="_blank" rel="noopener" data-act="gate" data-id="'+p.id+'">'+I.arrow+'Move it to '+esc(nxt.name)+'</a></div>':''))+'</div>')+
+   (todoPath(p)?'<div class="block"><span class="label" id="todolabel">To-do</span><div id="todobody" data-id="'+p.id+'"></div></div>':'')+
    '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file":"Paste a Google Doc link or repo file")+'</div>'+
    (proto?'':'<div class="block"><span class="label">To get through '+esc(g.name)+'</span><p class="hint">'+esc(g.desc)+'</p>'+
      '<div class="bar big"><i style="width:'+(pr.of?Math.round(pr.done/pr.of*100):0)+'%"></i></div>'+
@@ -416,7 +454,7 @@ function renderSheet(){
      '<p class="src">'+p.commits+" commits · started "+p.first+" · last commit "+lastOf(p)+" · "+esc(p.folder)+'/</p>'+
    '</details>'+
   '</div>';
-  fitAll(); loadDoc(p); loadMedia(p);
+  fitAll(); loadDoc(p); loadTodo(p); loadMedia(p);
 }
 function applySkin(){ var r=document.documentElement; if(S.skin!=='classic') r.setAttribute('data-skin','pixel'); else r.removeAttribute('data-skin'); var m=document.getElementById('mark'); if(m && !m.firstChild && ICONS.shipit) m.innerHTML='<img src="'+ICONS.shipit+'" alt="">'; }
 function menuHtml(){
@@ -446,7 +484,7 @@ document.addEventListener("click", function(e){
   var t=e.target.closest("[data-act]");
   if(!t){ if(e.target.id==="scrim"){ if(UI.md&&!UI.menu&&!UI.review) return; UI.open=null; UI.menu=false; UI.review=false; UI.more=false; renderSheet(); } return; }
   var a=t.dataset.act, id=t.dataset.id, p=BY[id];
-  if(a==="open"){ UI.open=id; UI.more=false; UI.allItems=false; renderSheet(); document.querySelector(".sheet").scrollTop=0; }
+  if(a==="open"){ UI.open=id; UI.more=false; UI.allItems=false; UI.allTodo=false; renderSheet(); document.querySelector(".sheet").scrollTop=0; }
   else if(a==="close"){ UI.open=null; UI.menu=false; UI.review=false; UI.more=false; renderAll(); }
   else if(a==="menu"){ UI.menu=true; renderSheet(); }
   else if(a==="more2"){ UI.more=!UI.more; keepScroll(renderSheet); }
@@ -481,7 +519,10 @@ document.addEventListener("click", function(e){
   else if(a==="discard"){ var ch=changes().filter(function(c){ return c.k===t.dataset.k; })[0]; if(ch){ ch.undo(); save(); renderAll(); if(!changes().length) UI.review=false; renderSheet(); } }
   else if(a==="discardall"){ if(!confirm("Throw away everything waiting on this device?")) return; S.love={}; S.notes={}; S.nfp={}; S.proto={}; S.checks={}; S.ignore=[]; S.starSet=false; S.hidSet=false; reconcile(); save(); UI.review=false; renderAll(); toast("Discarded."); }
   else if(a==="pushall"){ pushAll(); }
-  else if(a==="mdopen"){ mdOpen(t.dataset.path); }
+  else if(a==="mdopen"){ mdOpen(t.dataset.path, {name:t.dataset.name}); }
+  else if(a==="todoadd"){ mdOpen(t.dataset.path, {add:true, name:t.dataset.name}); }
+  else if(a==="alltodo"){ UI.allTodo=true; var tp=BY[UI.open]; if(tp) paintTodo(tp); }
+  else if(a==="mdaddtop"){ var ia=mdAddTop(UI.md); keepScroll(renderSheet); mdFocus(ia); }
   else if(a==="mdclose"){ if(UI.md&&UI.md.lines&&mdChanged(UI.md)&&!confirm("Close without saving your edits?")) return; UI.md=null; renderAll(); }
   else if(a==="mdview"){ var mm=UI.md; if(mm.view==="raw"){ var ta=document.querySelector("textarea.raw"); if(ta) mm.lines=ta.value.split("\n"); } mm.view=t.dataset.v; renderSheet(); }
   else if(a==="mdshowdone"){ UI.md.showDone=!UI.md.showDone; renderSheet(); }
@@ -643,16 +684,47 @@ function pushAll(){
 
 // ---- Editing a notes file in the repo (TODO.md, FEATURES.md ...) ---------------------
 var TASK=/^(\s*)([-*])\s+\[( |x|X)\]\s?(.*)$/;
-function mdOpen(path){
+// opts.add: start a new to-do at the top. opts.name: the project's name, for a new file's title.
+function mdOpen(path, opts){
+  opts=opts||{};
   UI.md={path:path, loading:true, view:"tasks", showDone:false};
   renderSheet();
-  GH.get(path).then(function(f){
+  GH.get(path).catch(function(e){
+    // No such file yet: start one. Nothing is written until Save.
+    if(e&&e.status===404&&!GH.token()) return {text:null, sha:null};
+    if(e&&e.status===404) return GH.canWrite().then(function(ok){ if(ok===false) throw e; return {text:null, sha:null}; }, function(){ throw e; });
+    throw e;
+  }).then(function(f){
+    if(f.text===null){
+      var m0=UI.md; if(!m0||m0.path!==path) return;
+      m0.loading=false; m0.sha=null; m0.eol="\n"; m0.isNew=true;
+      m0.lines=["# "+(opts.name||path.split("/").slice(-2,-1)[0]||"Project")+" to-do","","In priority order. Tick a box when it's done.","","- [ ] ",""];
+      m0.orig=m0.lines.slice(); // closing an untouched new list shouldn't ask about unsaved edits
+      m0.view="tasks"; renderSheet(); mdFocus(4); return;
+    }
     var eol=/\r\n/.test(f.text)?"\r\n":"\n", lines=f.text.replace(/\r\n/g,"\n").split("\n");
     var m=UI.md; if(!m||m.path!==path) return;
     m.loading=false; m.sha=f.sha; m.eol=eol; m.orig=lines.slice(); m.lines=lines;
     m.view=mdHasTasks(lines)?"tasks":mdUndecided(lines).table?"decide":"raw";
+    if(opts.add){ var at=mdAddTop(m); m.view="tasks"; renderSheet(); mdFocus(at); return; }
     renderSheet();
   }).catch(function(e){ if(UI.md&&UI.md.path===path){ UI.md.loading=false; UI.md.err="Couldn't open "+path+": "+e.message; renderSheet(); } });
+}
+// Put an empty to-do above the first one (or, with none yet, after the title block). Returns its line.
+function mdAddTop(m){
+  var i=-1, k;
+  for(k=0;k<m.lines.length;k++){ if(TASK.test(m.lines[k])){ i=k; break; } }
+  if(i<0){ i=m.lines.length; while(i>0&&!m.lines[i-1].trim()) i--; if(i>0){ m.lines.splice(i,0,""); i++; } }
+  m.lines.splice(i,0,"- [ ] ");
+  return i;
+}
+function mdFocus(i){ var nt=document.querySelector('textarea[data-md="'+i+'"]'); if(nt) nt.focus(); }
+// A line that names a section: "## Now", "Bugs:", "== High priority =="
+function mdHeading(l){
+  var t=l.trim(), h=/^#{1,6}\s+(.*)$/.exec(t); if(h) return h[1];
+  var e=/^=+\s*(.+?)\s*=+$/.exec(t); if(e) return e[1].replace(/:$/,"");
+  if(!/^[-*•\d\[]/.test(t)){ var c=/^(.{2,48}):$/.exec(t); if(c) return c[1]; }
+  return "";
 }
 function mdHasTasks(lines){ return lines.some(function(l){ return TASK.test(l); }); }
 function mdChanged(m){ return m.lines.join("\n")!==m.orig.join("\n"); }
@@ -690,7 +762,7 @@ function mdHtml(){
   if(m.err&&!m.lines) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="redflag">'+esc(m.err)+'</p></div>';
   var banner=(!tok?'<div class="block"><p class="redflag">You can look and edit, but saving needs a GitHub token.</p><button class="btn line" data-act="menu">Add one in the menu</button></div>':'')+
              (m.err?'<div class="block"><p class="redflag">'+esc(m.err)+'</p>'+(m.conflict?'<div class="chatacts"><button class="btn solid" data-act="mdreload">Reload the newest</button><button class="btn line" data-act="mdcopy">Copy my version</button></div>':'')+'</div>':'');
-  var und=mdUndecided(m.lines), tabs=[["tasks","Tasks",mdHasTasks(m.lines)],["decide","Decide ("+und.rows.length+")",und.table],["raw","Whole file",true]]
+  var und=mdUndecided(m.lines), tabs=[["tasks","Tasks",mdHasTasks(m.lines)||m.isNew],["decide","Decide ("+und.rows.length+")",und.table],["raw","Whole file",true]]
     .filter(function(t){ return t[2]; }).map(function(t){ return '<button class="btn '+(m.view===t[0]?"solid":"line")+' sm" data-act="mdview" data-v="'+t[0]+'">'+esc(t[1])+'</button>'; }).join("");
   var body="";
   if(m.view==="review"){
@@ -707,10 +779,10 @@ function mdHtml(){
       if(t){ var isDone=t[3]!==" "; if(isDone) done++; else open++; if(isDone&&!m.showDone) return;
         rows2+='<div class="mdrow'+(isDone?" isdone":"")+'" style="margin-left:'+Math.min(t[1].length,6)*6+'px"><button class="tick'+(isDone?" on":"")+'" data-act="mdtick" data-i="'+i+'" aria-label="'+(isDone?"Mark not done":"Mark done")+'">'+(isDone?I.check:"")+'</button><textarea class="fit" rows="1" data-md="'+i+'" aria-label="Item">'+esc(t[4])+'</textarea><button class="x" data-act="mddel" data-i="'+i+'" aria-label="Delete this item">×</button></div>';
         return; }
-      var h=/^(#{1,6})\s+(.*)$/.exec(l);
-      if(h) rows2+='<div class="mdh"><b>'+esc(h[2])+'</b><button class="btn line sm" data-act="mdadd" data-i="'+i+'">+ Add</button></div>';
+      var h=mdHeading(l);
+      if(h) rows2+='<div class="mdh"><b>'+esc(h)+'</b><button class="btn line sm" data-act="mdadd" data-i="'+i+'">+ Add</button></div>';
     });
-    body='<div class="block"><span class="label">'+open+' open'+(done?' · '+done+' done '+'<button class="linkish" data-act="mdshowdone">'+(m.showDone?"hide":"show")+'</button>':'')+'</span>'+rows2+'<p class="hint">Only the checklist lines are shown here. Tables and paragraphs are in Whole file.</p></div>';
+    body='<div class="block"><div class="chatacts"><button class="btn solid" data-act="mdaddtop">+ Add a to-do</button></div><span class="label">'+open+' open'+(done?' · '+done+' done '+'<button class="linkish" data-act="mdshowdone">'+(m.showDone?"hide":"show")+'</button>':'')+'</span>'+rows2+'<p class="hint">Only the checklist lines are shown here. Tables and paragraphs are in Whole file.</p></div>';
   } else if(m.view==="decide"){
     body='<div class="block"><span class="label">Not decided yet</span>'+(und.rows.length?und.rows.map(function(r){
       return '<div class="dec"><b>'+esc(r.name.replace(/\*\*/g,""))+'</b>'+(r.note?'<span class="hint">'+esc(r.note)+'</span>':'')+'<div class="chatacts">'+["itch","later","cut"].map(function(v){ return '<button class="btn line sm" data-act="mddecide" data-i="'+r.i+'" data-c="'+r.col+'" data-v="'+v+'">'+v+'</button>'; }).join("")+'</div></div>'; }).join(""):'<p class="hint">Every row has a release.</p>')+
@@ -722,9 +794,14 @@ function mdHtml(){
 }
 function mdSave(){
   var m=UI.md; if(!m||m.busy) return; m.busy=true; m.err=""; renderSheet();
+  // an added line left blank isn't a to-do
+  m.lines=m.lines.filter(function(l){ var t=TASK.exec(l); return !(t&&!t[4].trim()); });
   var text=m.lines.join("\n").replace(/\n/g,m.eol);
-  GH.put(m.path, text, m.sha, "Ship It: edit "+m.path.split("/").pop()).then(function(r){
-    m.busy=false; m.sha=r.sha; m.orig=m.lines.slice(); m.view=mdHasTasks(m.lines)?"tasks":"raw"; renderSheet(); toast("Saved to main.");
+  GH.put(m.path, text, m.sha||undefined, "Ship It: "+(m.isNew?"start ":"edit ")+m.path.split("/").slice(-2).join("/")).then(function(r){
+    m.busy=false; m.sha=r.sha; m.isNew=false; m.orig=m.lines.slice(); m.view=mdHasTasks(m.lines)?"tasks":"raw";
+    // the published site lags a minute behind a push, so show what was just saved
+    TODO[m.path]={state:"ok", items:todoItems(m.lines.join("\n"))};
+    renderSheet(); toast("Saved to main.");
   }).catch(function(e){
     m.busy=false;
     if(e.status===409||e.status===422){ m.conflict=true; m.err="This file changed in the repo after you opened it (a Claude session or another device). Nothing was overwritten."; }

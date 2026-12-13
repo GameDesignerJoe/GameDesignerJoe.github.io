@@ -16,11 +16,26 @@ In priority order. Tick a box when it's done. This file can be edited from Ship 
 - [ ] Link preview image and title for when the link is shared
 - [ ] TMDB logo beside the credit line in Settings (TMDB asks for their approved logo)
 
+## Making it real
+
+The path from "family app" to a real product: a real website first, then Android, then Apple.
+
+- [ ] Move Wanna Watch out of the public portfolio repo into its own repo (the steps are in going-private-plan.md)
+- [ ] Buy a real domain name and point it at the app
+- [ ] Real sign-in in place of sync codes (codes are guessable)
+- [ ] Limits on the server so strangers can't spend the TMDB and AI allowance
+- [ ] A privacy note and a first-run welcome
+- [ ] TMDB: free with credit is fine while this is free; ask TMDB about a commercial license before charging or running ads
+- [ ] Launch it as a real website
+- [ ] Android app on Google Play
+- [ ] Apple App Store, some day
+
 ## Ideas
+
+- Recommend a show to someone you're linked with: a button on the show page, and a "Recommended to you" row on their side
 
 - A weekly "what people are buzzing about" list: one web-searching AI call a week, shared by everyone
 - Back Soon: new seasons of shows you already love
-- Real sign-in in place of sync codes, if this ever goes beyond family
 
 ## Done
 
