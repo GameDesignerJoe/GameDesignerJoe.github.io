@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-13",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -2190,21 +2190,63 @@
       "folder": "flickpick",
       "url": "https://myflickpick.vercel.app/",
       "first": "2026-03-07",
-      "last": "2026-05-16",
-      "commits": 49,
+      "last": "2026-12-13",
+      "commits": 66,
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
-      "status": "Live. Trailer mode and the new name and logo are in.",
-      "left": "Fixing search, and a watch-list toggle in trailer mode.",
+      "status": "Live at v1.2. Typo-proof search, one Picked For You row that leads with new releases and your streaming services, a shared row with a partner, and a family passcode so relatives need no API key.",
+      "left": "Big day of upgrades shipped and deployed. Next: check the family passcode works with the Grok key, then hand it to family.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
-      "done": [],
-      "docs": "flickpick/flickpick_todo.md (written before the last few commits, so it may be out of date)",
+      "done": [
+        {
+          "t": "Search forgives typos (did-you-mean, no AI needed)",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "We Both Wanna Watch: a shared row with a linked partner, with rewatches",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Family passcode: smart features without everyone needing an API key",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "One Picked For You row that leads with new releases and what's on your services, and keeps going as you page",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Rows decide before they display, so cards no longer swap; swipe to page",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Streaming services match again after TMDB renamed them",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Popcorn app icon for the iPhone Home Screen; Groq, fal.ai and current Grok models supported",
+          "on": "2026-12-13"
+        }
+      ],
+      "docs": "flickpick/flickpick_todo.md (the running to-do list, tick boxes, editable from Ship It) and flickpick/family-access.md (how the family passcode is set up in Vercel)",
       "notes": [
-        "flickpick/flickpick_todo.md"
+        "flickpick/flickpick_todo.md",
+        "flickpick/family-access.md"
       ],
       "checklist": [
+        {
+          "t": "Confirm the family passcode works end to end, then change it before sharing",
+          "done": false
+        },
+        {
+          "t": "Family members try it on their own phones without help",
+          "done": false
+        },
+        {
+          "t": "Pick a sync code that isn't guessable (or add real sign-in)",
+          "done": false
+        },
         {
           "t": "Run trailer mode to pick one thing to watch tonight",
           "done": false
@@ -2227,7 +2269,7 @@
         },
         {
           "t": "Real app icon at 192 and 512",
-          "done": false,
+          "done": true,
           "k": "icon"
         },
         {
@@ -2261,7 +2303,11 @@
           "k": "gallery"
         }
       ],
-      "backlog": [],
+      "backlog": [
+        "A weekly 'what people are buzzing about' list made by one web-searching AI call, shared by everyone",
+        "Back Soon: new seasons of shows you already love",
+        "Real sign-in in place of sync codes, if this ever goes beyond family"
+      ],
       "nfp": false
     },
     {
