@@ -1448,6 +1448,20 @@
   /* Rows page on a sideways swipe (see initSwipePaging); pan-y keeps normal
      up/down page scrolling while leaving horizontal gestures to the app. */
   .carousel-track, .similar-grid { touch-action: pan-y; }
+  .theaters-badge {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    color: #13131a;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 3px 6px;
+    z-index: 2;
+    pointer-events: none;
+  }
   /* "Both ★" marker on shared-row cards that are on both watchlists. */
   .together-badge {
     position: absolute;

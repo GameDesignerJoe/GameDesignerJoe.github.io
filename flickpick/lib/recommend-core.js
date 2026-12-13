@@ -193,8 +193,18 @@ export async function runRecommend(body) {
       if (/\b429\b/.test(msg)) {
         return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features are busy right now. Try again in a bit.' } };
       }
-      // Don't pass upstream error text through — it can describe the server's key.
-      return { status: 502, json: { code: 'FAMILY_UPSTREAM', error: 'The AI service had a problem. Try again.' } };
+      // Don't pass upstream error text through — but do say what KIND of
+      // failure it was, so whoever runs the server knows what to fix.
+      const upstream = (msg.match(/\b([45]\d\d)\b/) || [])[1] || '';
+      let hint = 'The AI service had a problem. Try again.';
+      if (upstream === '401' || upstream === '403' || /invalid api key|incorrect api key|unauthorized/i.test(msg)) {
+        hint = 'Passcode accepted, but the AI provider rejected the server\'s key. Check FAMILY_AI_KEY in Vercel (right provider? pasted completely?).';
+      } else if (upstream === '404' || /model/i.test(msg) && (upstream === '400')) {
+        hint = 'Passcode accepted, but the AI provider didn\'t recognise the model. Check FAMILY_AI_MODEL / FAMILY_AI_PROVIDER in Vercel.';
+      } else if (upstream) {
+        hint = `Passcode accepted, but the AI provider returned an error (${upstream}). Try again shortly.`;
+      }
+      return { status: 502, json: { code: 'FAMILY_UPSTREAM', upstream, error: hint } };
     }
   }
 

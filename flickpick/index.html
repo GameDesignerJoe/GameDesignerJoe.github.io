@@ -47,16 +47,6 @@
   </div>
 
   <div class="discover-carousels" id="discover-carousels">
-    <div class="carousel-section" id="watchlist-carousel" style="display:none">
-      <div class="carousel-header">
-        <div class="carousel-label">From Your Watchlist</div>
-        <div class="carousel-nav">
-          <button class="carousel-arrow" id="wl-car-prev" data-action="carousel-prev" data-type="watchlist" disabled>&lsaquo;</button>
-          <button class="carousel-arrow" id="wl-car-next" data-action="carousel-next" data-type="watchlist">&rsaquo;</button>
-        </div>
-      </div>
-      <div class="carousel-track" id="wl-car-track"></div>
-    </div>
     <div class="carousel-section" id="together-carousel" style="display:none">
       <div class="carousel-header">
         <div class="carousel-label" id="together-car-label">We Both Wanna Watch</div>
@@ -66,6 +56,16 @@
         </div>
       </div>
       <div class="carousel-track" id="together-car-track"></div>
+    </div>
+    <div class="carousel-section" id="watchlist-carousel" style="display:none">
+      <div class="carousel-header">
+        <div class="carousel-label">From Your Watchlist</div>
+        <div class="carousel-nav">
+          <button class="carousel-arrow" id="wl-car-prev" data-action="carousel-prev" data-type="watchlist" disabled>&lsaquo;</button>
+          <button class="carousel-arrow" id="wl-car-next" data-action="carousel-next" data-type="watchlist">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="carousel-track" id="wl-car-track"></div>
     </div>
     <div class="carousel-section" id="loved-carousel" style="display:none">
       <div class="carousel-header">
@@ -363,6 +363,12 @@
     <div class="settings-section-card">
       <div class="settings-section-title">Filters</div>
       <div class="settings-hint">Filters apply to discover-page recommendations and the Search "New Finds" bucket. They never hide items already in your Watchlist, Seen, or Nope lists.</div>
+
+      <label class="settings-row settings-toggle">
+        <span>Prefer newer shows</span>
+        <input type="checkbox" data-action="toggle-setting" data-key="preferNewer">
+      </label>
+      <div class="settings-hint">On: recommendation rows lead with recent releases, including what's trending, airing now and in theaters, matched to your taste. Older picks still follow after them.</div>
 
       <label class="settings-row settings-toggle">
         <span>Age of shows</span>

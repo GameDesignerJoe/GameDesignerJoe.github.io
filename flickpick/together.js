@@ -40,7 +40,9 @@ function togetherPartnerCode() {
 
 function togetherLabel() {
   const name = ((state.settings && state.settings.partnerName) || '').trim();
-  return name ? `You & ${name} Both Wanna Watch` : 'We Both Wanna Watch';
+  // Always say who the row is shared with: their name if one was entered,
+  // otherwise their sync code.
+  return `We Both Wanna Watch (${name || togetherPartnerCode()})`;
 }
 
 // ─── PARTNER DATA ───────────────────────────────────────────────────────────
@@ -350,7 +352,7 @@ function rebuildTogetherOrder() {
     .filter(item => !findItemInState(item))
     .sort(recent);
 
-  const picks = together.recs.filter(item => !_knownToEither(item));
+  const picks = preferNewerOrder(together.recs.filter(item => !_knownToEither(item)));
 
   const order = both.map(item => ({ item, tier: 'both' }));
   for (const item of rewatch) order.push({ item, tier: 'rewatch' });

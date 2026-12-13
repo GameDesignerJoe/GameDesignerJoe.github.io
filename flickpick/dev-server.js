@@ -29,8 +29,8 @@ const server = createServer(async (req, res) => {
   }
 
   // Title dictionary for "did you mean" — reuse the real Vercel handler.
-  if (req.method === 'GET' && req.url.startsWith('/api/tmdb-titles')) {
-    const { default: handler } = await import('./api/tmdb-titles.js');
+  if (req.method === 'GET' && (req.url.startsWith('/api/tmdb-titles') || req.url.startsWith('/api/tmdb-fresh'))) {
+    const { default: handler } = await import(req.url.startsWith('/api/tmdb-fresh') ? './api/tmdb-fresh.js' : './api/tmdb-titles.js');
     const shim = {
       setHeader: (k, v) => res.setHeader(k, v),
       status(code) { res.statusCode = code; return this; },

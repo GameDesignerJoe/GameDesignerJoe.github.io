@@ -1830,7 +1830,9 @@ function renderCarouselItem(item, showActions) {
     : `<span class="rating rating--titled" data-rating-id="${item.id}"></span>`;
 
   const isWatching = !!(state.want[item.id] && state.want[item.id].watching);
-  const watchingBadge = isWatching ? `<div class="watching-badge" data-watching-badge="${item.id}">🍿</div>` : '';
+  const watchingBadge = isWatching
+    ? `<div class="watching-badge" data-watching-badge="${item.id}">🍿</div>`
+    : (item.inTheaters ? '<div class="theaters-badge" title="In theaters now">In theaters</div>' : '');
 
   return `
     <div class="carousel-item" data-action="load-item-direct" data-id="${item.id}">
@@ -2189,7 +2191,130 @@ function cleanRecsPlaceholders(key) {
 }
 
 function getAvailableRecsItems(key) {
-  return _recs(key).state.pool.filter(i => !State.isKnown(i.id) && passesFilters(i));
+  return preferNewerOrder(_recs(key).state.pool.filter(i => !State.isKnown(i.id) && passesFilters(i)));
+}
+
+// ─── PREFER NEWER ───────────────────────────────────────────────────────────
+// With Settings → "Prefer newer shows" on (the default), rows lead with
+// recent releases. It's a priority, not a filter: items are grouped into
+// "this year or last", "last five years", "older" — in that order — and the
+// original relevance order is kept inside each group.
+function preferNewerOn() {
+  return !(state.settings && state.settings.preferNewer === false);
+}
+
+function recencyTier(item) {
+  const y = parseInt(item && item.year, 10);
+  if (isNaN(y)) return 2;
+  const now = new Date().getFullYear();
+  if (y >= now - 1) return 0;
+  if (y >= now - 4) return 1;
+  return 2;
+}
+
+function preferNewerOrder(items) {
+  if (!preferNewerOn()) return items;
+  const tiers = [[], [], []];
+  for (const item of items) tiers[recencyTier(item)].push(item);
+  return [...tiers[0], ...tiers[1], ...tiers[2]];
+}
+
+// What's out right now (trending, airing, in theaters) from /api/tmdb-fresh.
+const FRESH_LS_KEY = 'flickpick_fresh_v1';
+const FRESH_TTL = 6 * 60 * 60 * 1000;
+const FRESH_PER_ROW = 14;
+let _freshPromise = null;
+
+function loadFreshItems() {
+  if (_freshPromise) return _freshPromise;
+  _freshPromise = (async () => {
+    // Yield first: this can be called while the script is still loading,
+    // before constants further down the file (TMDB_GENRES) exist.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    let rows = null;
+    try {
+      const stored = JSON.parse(localStorage.getItem(FRESH_LS_KEY) || 'null');
+      if (stored && Array.isArray(stored.items) && Date.now() - stored.ts < FRESH_TTL) rows = stored.items;
+    } catch {}
+    if (!rows) {
+      try {
+        const res = await fetch('/api/tmdb-fresh');
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const data = await res.json();
+        rows = Array.isArray(data.items) ? data.items : [];
+        if (rows.length) {
+          try { localStorage.setItem(FRESH_LS_KEY, JSON.stringify({ items: rows, ts: Date.now() })); } catch {}
+        }
+      } catch (err) {
+        console.warn('Fresh titles unavailable:', err.message);
+        _freshPromise = null; // retry next time
+        return [];
+      }
+    }
+    return rows.map(r => {
+      const item = tmdbResultToItem(r);
+      if (r._theaters) item.inTheaters = true;
+      item.popularity = r.popularity || 0;
+      return item;
+    }).filter(i => i.title && i.year);
+  })();
+  return _freshPromise;
+}
+
+// How well a title's genres match a set of the user's titles. 0 = nothing in
+// common; higher = more of what they tend to pick.
+function genreAffinity(item, weights) {
+  const genres = (item.genres || '').split(',').map(g => g.trim()).filter(Boolean);
+  if (genres.length === 0) return 0;
+  let sum = 0;
+  for (const g of genres) sum += weights[g] || 0;
+  return sum / genres.length;
+}
+
+function genreWeights(seedItems) {
+  const counts = {};
+  let total = 0;
+  for (const s of seedItems) {
+    for (const g of (s.genres || '').split(',').map(x => x.trim()).filter(Boolean)) {
+      counts[g] = (counts[g] || 0) + 1;
+      total++;
+    }
+  }
+  for (const g in counts) counts[g] /= (total || 1);
+  return counts;
+}
+
+// Blend what's out now into a recs row, picked by taste. Runs once per row
+// per session; a no-op when the setting is off.
+async function addFreshToRecs(key) {
+  const cfg = _recs(key);
+  if (!preferNewerOn() || cfg.state.freshAdded) return;
+  cfg.state.freshAdded = true;
+  const token = cfg.state.seedToken;
+  const fresh = await loadFreshItems();
+  if (token !== cfg.state.seedToken || fresh.length === 0) return;
+
+  const weights = genreWeights(cfg.getSeedItems());
+  // Don't show the same new release in two rows.
+  const elsewhere = new Set();
+  for (const [otherKey, other] of Object.entries(recsCarousels)) {
+    if (otherKey !== key) other.state.pool.forEach(i => { if (i.fresh) elsewhere.add(i.id); });
+  }
+  const picks = fresh
+    .filter(i => !State.isKnown(i.id) && !findItemInState(i) && !cfg.state.allFetchedIds.has(i.id) && !elsewhere.has(i.id))
+    .map(i => ({ item: i, score: genreAffinity(i, weights) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.item.popularity - a.item.popularity)
+    .slice(0, FRESH_PER_ROW)
+    .map(x => ({ ...x.item, fresh: true }));
+  if (picks.length === 0) return;
+
+  for (const item of picks) cfg.state.allFetchedIds.add(item.id);
+  // Front of the pool, so within the "recent" group they lead.
+  cfg.state.pool.unshift(...picks);
+  saveRecsCache();
+  if (carouselState[key].page === 0) displayRecsCarousel(key);
+  updateRecsNav(key);
 }
 
 async function renderRecsCarousel(key) {
@@ -2219,6 +2344,7 @@ async function renderRecsCarousel(key) {
     cfg.state.allFetchedIds = new Set();
     cfg.state.queriedSeeds = new Set();
     cfg.state.rejectedTitles = [];
+    cfg.state.freshAdded = false;
     cfg.state.inFlight = 0;
     cfg.state.consecutiveFails = 0;
     cfg.state.totalFetches = 0;
@@ -2235,6 +2361,7 @@ async function renderRecsCarousel(key) {
 
   // Paint what we have right away (restored pool, or loading cards).
   displayRecsCarousel(key);
+  addFreshToRecs(key);
 
   if (newSeeds.length === 0) {
     recsPump(key);
@@ -2657,7 +2784,7 @@ function renderSettingsPage() {
   const ageEl = document.getElementById('setting-age-limit');
   if (ageEl) ageEl.value = s.ageLimit == null ? '' : String(s.ageLimit);
 
-  for (const key of ['englishOnly', 'hideNoProviders', 'hideNoTrailer', 'onlyMyProviders', 'togetherKeepSeen']) {
+  for (const key of ['englishOnly', 'hideNoProviders', 'hideNoTrailer', 'onlyMyProviders', 'togetherKeepSeen', 'preferNewer']) {
     const el = document.querySelector(`[data-action="toggle-setting"][data-key="${key}"]`);
     if (el) el.checked = !!s[key];
   }
@@ -2834,7 +2961,8 @@ const AI_PROVIDER_META = {
 
 function handleToggleSetting(key, checked) {
   State.updateSettings({ [key]: !!checked });
-  if (key === 'togetherKeepSeen') rebuildTogetherOrder();
+  if (key === 'togetherKeepSeen' || key === 'preferNewer') rebuildTogetherOrder();
+  if (key === 'preferNewer' && checked && typeof initDiscoverCarousels === 'function') initDiscoverCarousels();
   refreshDiscoverFilters();
 }
 
