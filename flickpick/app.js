@@ -2752,6 +2752,7 @@ setTimeout(() => { loadTitleDictionary(); }, 2500);
 // ─── NAV ──────────────────────────────────────────────────────────────────────
 function showPage(page) {
   if (page !== 'discover' && trailerMode.active) closeTrailerMode();
+  clearWatchlistFocus();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   if (page === 'watchlist') renderWatchlist();
@@ -3438,8 +3439,8 @@ document.getElementById('search-input').addEventListener('keydown', (e) => {
 document.getElementById('import-file').addEventListener('change', importData);
 document.getElementById('seen-search').addEventListener('input', filterSeenList);
 document.getElementById('seen-sort').addEventListener('change', filterSeenList);
-document.getElementById('watchlist-search').addEventListener('input', filterWatchlist);
-document.getElementById('watchlist-sort').addEventListener('change', filterWatchlist);
+document.getElementById('watchlist-search').addEventListener('input', () => { clearWatchlistFocus(); filterWatchlist(); });
+document.getElementById('watchlist-sort').addEventListener('change', () => { clearWatchlistFocus(); filterWatchlist(); });
 document.getElementById('nope-search').addEventListener('input', filterNopeList);
 document.getElementById('nope-sort').addEventListener('change', filterNopeList);
 
@@ -5048,6 +5049,11 @@ function loadWatchlistExtras(item) {
 // this item's card present in the DOM. Used by the watchlist carousel's
 // click handler so the post-render scrollIntoView actually finds the card.
 let pendingScrollToWatchlistId = null;
+// The show the user jumped to from Discover. Outlives the initial scroll so
+// late repaints keep it in view; cleared as soon as they scroll, search,
+// sort or leave the page.
+let watchlistFocusId = null;
+function clearWatchlistFocus() { watchlistFocusId = null; }
 
 function renderWatchlist() {
   const items = Object.values(state.want).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
@@ -5118,13 +5124,16 @@ function renderWatchlist() {
 // the position stabilizes (or 2.4s, whichever first).
 function navigateToWatchlistItem(id) {
   pendingScrollToWatchlistId = id;
-  showPage('watchlist');
+  showPage('watchlist'); // (clears any previous focus)
+  watchlistFocusId = id;
+  window.addEventListener('wheel', clearWatchlistFocus, { passive: true, once: true });
+  window.addEventListener('touchmove', clearWatchlistFocus, { passive: true, once: true });
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   const navBtn = document.getElementById('watchlist-nav-btn');
   if (navBtn) navBtn.classList.add('active');
 
   setTimeout(() => {
-    const card = document.getElementById('wl-' + id);
+    let card = document.getElementById('wl-' + id);
     if (!card) { pendingScrollToWatchlistId = null; return; }
 
     // Initial smooth scroll for the user-perceived "we got there" feel.
@@ -5146,6 +5155,13 @@ function navigateToWatchlistItem(id) {
     const interval = setInterval(() => {
       ticks++;
       if (aborted) { cleanup(); return; }
+      if (!card.isConnected) {
+        // The list was repainted under us; pick up the new card.
+        const fresh = document.getElementById('wl-' + id);
+        if (!fresh) { cleanup(); return; }
+        card = fresh;
+        lastTop = -1;
+      }
       const currentTop = card.offsetTop;
       if (currentTop === lastTop) {
         stable++;
@@ -5323,8 +5339,16 @@ function filterWatchlist() {
     return;
   }
 
-  watchlistShown = 0;
-  const batch = items.slice(0, WATCHLIST_PAGE_SIZE);
+  // Keep at least as many rows as were already showing. This re-render also
+  // fires on its own a moment after the page opens (when a provider filter
+  // drops a show); collapsing back to the first page then would make a show
+  // the user just jumped to disappear from under them.
+  let count = Math.max(WATCHLIST_PAGE_SIZE, watchlistShown);
+  if (watchlistFocusId) {
+    const idx = items.findIndex(i => i.id === watchlistFocusId);
+    if (idx >= 0) count = Math.max(count, Math.ceil((idx + 1) / WATCHLIST_PAGE_SIZE) * WATCHLIST_PAGE_SIZE);
+  }
+  const batch = items.slice(0, count);
   watchlistShown = batch.length;
 
   let html = `<div class="watchlist-grid" id="watchlist-grid">`;
@@ -5337,6 +5361,17 @@ function filterWatchlist() {
 
   container.innerHTML = html;
   batch.forEach(item => loadWatchlistExtras(item));
+
+  // Still pointing the user at a show they tapped on Discover? Put it back
+  // in the middle of the screen after the repaint.
+  if (watchlistFocusId) {
+    const card = document.getElementById('wl-' + watchlistFocusId);
+    if (card) {
+      card.scrollIntoView({ behavior: 'auto', block: 'center' });
+      card.classList.add('highlight-flash');
+      setTimeout(() => card.classList.remove('highlight-flash'), 1500);
+    }
+  }
 }
 
 function loadMoreFilteredWatchlist() {

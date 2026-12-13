@@ -419,10 +419,12 @@
 
     <div class="settings-section-card">
       <div class="settings-section-title">Data</div>
+      <div class="settings-hint">A backup file of your Seen, Watchlist and Noped lists plus your settings. <strong>If you use Cloud Sync you don't need this</strong>: sync already keeps the same things backed up and matched across your devices. Use it if you don't sync, want a copy that's yours to keep, or are moving to a different sync code.</div>
       <div class="settings-row">
         <button class="settings-btn" data-action="export-data">Export JSON</button>
         <button class="settings-btn" data-action="import-click">Import JSON</button>
       </div>
+      <div class="settings-hint">Import adds the file's shows to what's already here; it never wipes your lists. If a show is in both, the more recent version wins. API keys and the family passcode are never in the file.</div>
     </div>
 
     <div class="settings-version" id="settings-version">Wanna Watch</div>
