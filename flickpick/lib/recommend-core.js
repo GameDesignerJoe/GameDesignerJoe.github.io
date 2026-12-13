@@ -198,7 +198,12 @@ export async function runRecommend(body) {
       const upstream = (msg.match(/\b([45]\d\d)\b/) || [])[1] || '';
       let hint = 'The AI service had a problem. Try again.';
       if (upstream === '401' || upstream === '403' || /invalid api key|incorrect api key|unauthorized/i.test(msg)) {
-        hint = 'Passcode accepted, but the AI provider rejected the server\'s key. Check FAMILY_AI_KEY in Vercel (right provider? pasted completely?).';
+        // Name the provider the server is set to, since "right key, wrong
+        // provider" is the usual cause (e.g. a Grok key while set to Groq).
+        const using = cfg.provider === 'custom'
+          ? `a custom endpoint (${cfg.custom.baseUrl.replace(/^https?:\/\//, '').split('/')[0]})`
+          : (adapter.label || cfg.provider);
+        hint = `Passcode accepted, but the server's key was rejected. The server is set to use ${using}. If the key is for a different provider, set FAMILY_AI_PROVIDER in Vercel (for example "xai" for Grok) and redeploy.`;
       } else if (upstream === '404' || /model/i.test(msg) && (upstream === '400')) {
         hint = 'Passcode accepted, but the AI provider didn\'t recognise the model. Check FAMILY_AI_MODEL / FAMILY_AI_PROVIDER in Vercel.';
       } else if (upstream) {
