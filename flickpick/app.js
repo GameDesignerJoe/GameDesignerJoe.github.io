@@ -2813,6 +2813,7 @@ const AI_PROVIDER_LABELS = {
   openai: 'ChatGPT (OpenAI)',
   google: 'Gemini (Google)',
   xai: 'Grok (xAI)',
+  groq: 'Groq (Llama)',
   fal: 'fal.ai (Claude)',
   custom: 'Custom (OpenAI-compatible)',
 };
@@ -2826,6 +2827,7 @@ const AI_PROVIDER_META = {
   openai:    { placeholder: 'sk-...',     consoleUrl: 'https://platform.openai.com/api-keys', consoleLabel: 'platform.openai.com' },
   google:    { placeholder: 'AIza...',    consoleUrl: 'https://aistudio.google.com/app/apikey', consoleLabel: 'aistudio.google.com' },
   xai:       { placeholder: 'xai-...',    consoleUrl: 'https://console.x.ai/', consoleLabel: 'console.x.ai' },
+  groq:      { placeholder: 'gsk_...',    consoleUrl: 'https://console.groq.com/keys', consoleLabel: 'console.groq.com' },
   fal:       { placeholder: 'fal key (id:secret)', consoleUrl: 'https://fal.ai/dashboard/keys', consoleLabel: 'fal.ai/dashboard/keys' },
   custom:    { placeholder: 'API key for your custom endpoint' },
 };
@@ -2870,7 +2872,16 @@ function handleSetAiProvider(value) {
 }
 
 function handleSetAiKey(value) {
-  const provider = state.settings?.aiProvider || 'anthropic';
+  let provider = state.settings?.aiProvider || 'anthropic';
+  // Groq and Grok are easy to mix up. A Groq key (gsk_…) pasted while Grok
+  // is selected gets filed under Groq, and the picker switches to match.
+  if (provider === 'xai' && /^gsk_/.test((value || '').trim())) {
+    provider = 'groq';
+    State.updateSettings({ aiProvider: 'groq' });
+    ApiKeys.set(provider, value);
+    renderSettingsPage();
+    showToast('That\'s a Groq key — switched the provider to Groq');
+  }
   ApiKeys.set(provider, value);
   refreshAiProviderDropdownLabels();
   // Re-render visible discover surfaces so adding/removing a key re-evaluates
