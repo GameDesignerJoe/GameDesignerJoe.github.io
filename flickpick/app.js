@@ -1696,11 +1696,53 @@ function kickAsyncFilterCheck(item, surfaceCallback) {
   });
 }
 
+// ─── DECIDE, THEN DISPLAY ───────────────────────────────────────────────────
+// With a streaming/trailer/rating filter on, whether a show may be displayed
+// isn't known until its details come back. Showing it first and yanking it
+// a second later makes rows flicker. Instead a show is only displayed once
+// its "verdict" is in; until then its slot is a loading card.
+const _verdictTried = new Set();   // cacheKeys whose lookups finished (even if they failed)
+const _verdictPending = new Map(); // cacheKey → Promise
+
+function filterVerdictReady(item) {
+  if (!anyAsyncFilterActive()) return true;
+  const cacheKey = `${item.title}::${item.year || ''}`;
+  if (_verdictTried.has(cacheKey)) return true; // looked it up; go with what we have
+  const s = _settings();
+  const needsExtras = s.hideNoProviders || s.hideNoTrailer || (s.onlyMyProviders && s.myProviders && s.myProviders.length);
+  if (needsExtras && (getItemProviders(item) === null || getItemHasTrailer(item) === null)) return false;
+  if (s.minRating > 0 && getItemTmdbRating(item) < 0 && ratingCache[cacheKey] === undefined) return false;
+  return true;
+}
+
+// Fetch whatever a show's verdict needs. Resolves when the answer is in.
+function ensureFilterVerdict(item, onDecided) {
+  if (filterVerdictReady(item)) return Promise.resolve();
+  const cacheKey = `${item.title}::${item.year || ''}`;
+  let pending = _verdictPending.get(cacheKey);
+  if (!pending) {
+    const s = _settings();
+    const tasks = [fetchPoster(item.title, item.year)];
+    if (s.hideNoProviders || s.hideNoTrailer || (s.onlyMyProviders && s.myProviders && s.myProviders.length)) {
+      tasks.push(fetchTmdbExtras(item.title, item.year));
+    }
+    pending = Promise.all(tasks).catch(() => {}).then(() => {
+      _verdictTried.add(cacheKey);
+      _verdictPending.delete(cacheKey);
+    });
+    _verdictPending.set(cacheKey, pending);
+  }
+  if (typeof onDecided === 'function') pending.then(onDecided);
+  return pending;
+}
+
 // Re-render visible discovery surfaces in place — used when filters change so
 // pools get re-evaluated against the new settings without re-fetching.
 function refreshDiscoverFilters() {
-  // Recs carousels (discover page)
+  // Recs carousels (discover page). Filters changed, so what's shown and in
+  // what order is decided afresh.
   for (const key of Object.keys(recsCarousels)) {
+    _recs(key).state.frozen = [];
     if (document.getElementById(_recs(key).sectionId)?.style.display !== 'none') {
       displayRecsCarousel(key);
     }
@@ -1750,6 +1792,7 @@ const RECS_CACHE_MAX_ITEMS = 80;
 const RECS_TMDB_LOVED_SEEDS = 8;        // most-recent ❤️ shows we ask TMDB about
 const RECS_TMDB_WANT_SEEDS = 6;         // most-recent watchlist shows we ask TMDB about
 const RECS_SEED_TIMEOUT_MS = 15000;     // stop waiting on the movie database after this long
+const RECS_PRIME_TIMEOUT_MS = 3000;     // longest the first paint waits for new releases / my-services picks
 const RECS_SLOW_MS = 6000;              // after this long, loading cards say it's running slow
 const RECS_TMDB_RECS_PER_ITEM = 20;     // TMDB returns up to this many recs per seed item
 
@@ -2092,21 +2135,12 @@ async function seedRecsFromTmdb(seedItems) {
 // when the pool drops below RECS_TARGET_POOL after tagging.
 function drainRecsQueueIntoPool(key) {
   const cfg = _recs(key);
-  const track = document.getElementById(cfg.trackId);
   while (cfg.state.tmdbQueue.length > 0) {
     const next = cfg.state.tmdbQueue.shift();
     if (!next || !next.id) continue;
     if (State.isKnown(next.id) || cfg.state.allFetchedIds.has(next.id)) continue;
     cfg.state.allFetchedIds.add(next.id);
     cfg.state.pool.push(next);
-    const ph = track && track.querySelector('.carousel-item-loading');
-    if (ph) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = renderCarouselItem(next, true);
-      ph.replaceWith(tmp.firstElementChild);
-      loadCarouselPoster(next);
-      loadTrailerBtnFor(next.id, next.title, next.year);
-    }
   }
   saveRecsCache();
 }
@@ -2153,6 +2187,7 @@ function recsPump(key) {
   }
   if (cfg.state.inFlight > 0) return; // a batch is already on its way
   if (cfg.state.seeding > 0) return;  // still hearing back from the movie database
+  if (cfg.state.priming) return;      // first paint hasn't happened yet
 
   // No AI → can't backfill. If TMDB seeds drained and we didn't reach the
   // visible threshold, hide the section.
@@ -2187,10 +2222,7 @@ function recsPump(key) {
     else cfg.state.consecutiveFails++;
     saveRecsCache();
 
-    // Repaint only if the visible page is still showing loading cards.
-    const track = document.getElementById(cfg.trackId);
-    if (track && track.querySelector('.carousel-item-loading')) displayRecsCarousel(key);
-    updateRecsNav(key);
+    displayRecsCarousel(key);
     recsPump(key);
   });
 }
@@ -2198,12 +2230,8 @@ function recsPump(key) {
 function cleanRecsPlaceholders(key) {
   const cfg = _recs(key);
   if (!recsBusy(key)) cfg.state.busySince = 0;
-  const track = document.getElementById(cfg.trackId);
-  if (!track) return;
-  track.querySelectorAll('.carousel-item-loading').forEach(ph => ph.remove());
-  if (track.children.length === 0) {
-    track.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:13px">${cfg.exhaustedMessage}</div>`;
-  }
+  // The display function decides which loading cards are still honest.
+  displayRecsCarousel(key);
 }
 
 function getAvailableRecsItems(key) {
@@ -2332,8 +2360,85 @@ async function addFreshToRecs(key) {
   // Front of the pool, so within the "recent" group they lead.
   cfg.state.pool.unshift(...picks);
   saveRecsCache();
-  if (carouselState[key].page === 0) displayRecsCarousel(key);
-  updateRecsNav(key);
+  if (!cfg.state.priming) displayRecsCarousel(key);
+}
+
+// ─── ON MY SERVICES ─────────────────────────────────────────────────────────
+// Popular + recent titles on the streaming services picked in Settings →
+// My Streaming Providers, matched to the user's taste and blended into the
+// row. Without this, picking a service only FILTERED the row; it never went
+// looking for what that service has.
+const SERVICES_LS_KEY = 'flickpick_my_services_v1';
+const SERVICES_TTL = 6 * 60 * 60 * 1000;
+const SERVICES_PER_ROW = 30;
+const _servicesPromises = {};
+
+function myProvidersKey() {
+  return ((state.settings && state.settings.myProviders) || []).slice().sort().join('|');
+}
+
+function loadMyServicesItems() {
+  const pkey = myProvidersKey();
+  if (!pkey) return Promise.resolve([]);
+  if (_servicesPromises[pkey]) return _servicesPromises[pkey];
+  _servicesPromises[pkey] = (async () => {
+    await new Promise(resolve => setTimeout(resolve, 0)); // see loadFreshItems
+    let rows = null;
+    try {
+      const stored = JSON.parse(localStorage.getItem(SERVICES_LS_KEY) || 'null');
+      if (stored && stored.key === pkey && Array.isArray(stored.items) && Date.now() - stored.ts < SERVICES_TTL) rows = stored.items;
+    } catch {}
+    if (!rows) {
+      try {
+        const res = await fetch(`/api/tmdb-on-my-services?providers=${encodeURIComponent(pkey)}`);
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const data = await res.json();
+        rows = Array.isArray(data.items) ? data.items : [];
+        if (rows.length) {
+          try { localStorage.setItem(SERVICES_LS_KEY, JSON.stringify({ key: pkey, items: rows, ts: Date.now() })); } catch {}
+        }
+      } catch (err) {
+        console.warn('My-services titles unavailable:', err.message);
+        delete _servicesPromises[pkey];
+        return [];
+      }
+    }
+    return rows.map(r => {
+      const item = tmdbResultToItem(r);
+      // We know it streams on these, so the "my providers" filter can pass it
+      // without another lookup.
+      item.providers = Array.isArray(r._providers) ? r._providers.slice() : [];
+      item.popularity = r.popularity || 0;
+      return item;
+    }).filter(i => i.title && i.year && i.providers.length);
+  })();
+  return _servicesPromises[pkey];
+}
+
+async function addProviderPicks(key) {
+  const cfg = _recs(key);
+  const pkey = myProvidersKey();
+  if (!pkey || cfg.state.servicesKey === pkey) return;
+  cfg.state.servicesKey = pkey;
+  const items = await loadMyServicesItems();
+  if (myProvidersKey() !== pkey || items.length === 0) return;
+
+  const weights = genreWeights(cfg.getSeedItems());
+  const picks = items
+    .filter(i => !State.isKnown(i.id) && !findItemInState(i) && !cfg.state.allFetchedIds.has(i.id))
+    .map(i => ({ item: i, score: genreAffinity(i, weights) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.item.popularity - a.item.popularity)
+    .slice(0, SERVICES_PER_ROW)
+    .map(x => x.item);
+  if (picks.length === 0) return;
+
+  for (const item of picks) cfg.state.allFetchedIds.add(item.id);
+  // Ahead of the generic "similar to X" picks, behind what's brand new.
+  const firstNotFresh = cfg.state.pool.findIndex(i => !i.fresh);
+  cfg.state.pool.splice(firstNotFresh < 0 ? cfg.state.pool.length : firstNotFresh, 0, ...picks);
+  saveRecsCache();
+  if (!cfg.state.priming) displayRecsCarousel(key);
 }
 
 async function renderRecsCarousel(key) {
@@ -2344,6 +2449,7 @@ async function renderRecsCarousel(key) {
 
   if (seedItems.length === 0) {
     section.style.display = '';
+    delete document.getElementById(cfg.trackId).dataset.sig;
     document.getElementById(cfg.trackId).innerHTML = cfg.emptyHTML;
     updateRecsNav(key);
     return;
@@ -2364,9 +2470,29 @@ async function renderRecsCarousel(key) {
   // new show costs two quick TMDB calls instead of rebuilding the whole row.
   const newSeeds = cfg.getTmdbSeeds().filter(i => !cfg.state.queriedSeeds.has(i.id));
 
-  // Paint what we have right away (restored pool, or loading cards).
+  // Fresh start for the display order each time the row is (re)opened.
+  cfg.state.frozen = [];
+  const track0 = document.getElementById(cfg.trackId);
+  if (track0) delete track0.dataset.sig;
+
+  // New releases and "on my services" picks should LEAD the row, so hold the
+  // first paint briefly until they're in (instant when cached; capped so a
+  // slow network can't stall the row).
+  const extras = [addFreshToRecs(key), addProviderPicks(key)];
+  if (!cfg.state.primedOnce) {
+    cfg.state.primedOnce = true;
+    cfg.state.priming = true;
+    markRecsBusy(key);
+    Promise.race([
+      Promise.all(extras).catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, RECS_PRIME_TIMEOUT_MS)),
+    ]).then(() => {
+      cfg.state.priming = false;
+      displayRecsCarousel(key);
+      recsPump(key);
+    });
+  }
   displayRecsCarousel(key);
-  addFreshToRecs(key);
 
   if (newSeeds.length === 0) {
     recsPump(key);
@@ -2396,13 +2522,7 @@ async function renderRecsCarousel(key) {
     }
     cfg.state.tmdbQueue.push(...seeded);
     drainRecsQueueIntoPool(key);
-    // Repaint so the page reflects the final order (newer first) and the
-    // loading cards update or go away. Leave later pages alone so cards
-    // don't shuffle under someone who has already paged ahead.
-    const track = document.getElementById(cfg.trackId);
-    if (carouselState[key].page === 0 || (track && track.querySelector('.carousel-item-loading'))) {
-      displayRecsCarousel(key);
-    }
+    displayRecsCarousel(key);
     // Pump last: it tops up via AI if needed, or clears leftover loading cards.
     recsPump(key);
   }).catch(err => {
@@ -2419,7 +2539,7 @@ async function renderRecsCarousel(key) {
 // cards. "Busy" means a request is genuinely outstanding.
 function recsBusy(key) {
   const st = _recs(key).state;
-  return st.seeding > 0 || st.inFlight > 0;
+  return st.priming || st.seeding > 0 || st.inFlight > 0;
 }
 
 function markRecsBusy(key) {
@@ -2438,6 +2558,7 @@ function recsStatusText(key) {
   const st = _recs(key).state;
   if (!recsBusy(key)) { st.busySince = 0; return ''; }
   const slow = st.busySince && Date.now() - st.busySince > RECS_SLOW_MS;
+  if (st.priming) return 'Checking what\'s new…';
   if (st.seeding > 0) return slow ? 'Movie site is busy, still trying…' : 'Checking the movie database…';
   return slow ? 'Smart picks are taking a while…' : 'Sorting through movies…';
 }
@@ -2446,54 +2567,109 @@ function recsLoadingCard(text) {
   return `<div class="carousel-item carousel-item-loading"><div class="carousel-item-placeholder"><div class="loading-spinner" style="width:24px;height:24px;margin:0 auto"></div></div><div class="carousel-item-title carousel-item-status">${text || 'Loading…'}</div></div>`;
 }
 
+// The row's cards, in display order, plus whether more are still being
+// checked. Two rules keep it from flickering:
+//   1. A show appears only once its filter verdict is in. We stop at the
+//      first undecided show, so cards fill in left to right, never mid-row.
+//   2. Shows already on screen keep their place ("frozen"); anything that
+//      arrives later lines up after them instead of pushing in front.
+function recsDisplayList(key) {
+  const cfg = _recs(key);
+  const st = cfg.state;
+  const ideal = getAvailableRecsItems(key);
+  const byId = new Map(ideal.map(i => [i.id, i]));
+  const frozen = (st.frozen || []).filter(id => byId.has(id));
+  const frozenSet = new Set(frozen);
+  const ordered = [...frozen.map(id => byId.get(id)), ...ideal.filter(i => !frozenSet.has(i.id))];
+
+  const shown = [];
+  let checking = false;
+  for (const item of ordered) {
+    if (!filterVerdictReady(item)) { checking = true; break; }
+    shown.push(item);
+  }
+  return { shown, ordered, checking };
+}
+
 function displayRecsCarousel(key) {
   const cfg = _recs(key);
-  const available = getAvailableRecsItems(key);
   const cols = getCarouselPageSize();
   const track = document.getElementById(cfg.trackId);
   if (!track) return;
   track.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-
   const s = carouselState[key];
+
+  // First paint waits a beat for "what's new" so new releases lead the row
+  // instead of popping in ahead of cards that are already showing.
+  if (cfg.state.priming) {
+    track.innerHTML = Array(cols).fill(recsLoadingCard(recsStatusText(key))).join('');
+    updateRecsNav(key);
+    return;
+  }
+
+  const { shown, ordered, checking } = recsDisplayList(key);
+
+  // Look up verdicts a few pages ahead so paging forward is ready too.
+  const ahead = ordered.slice(shown.length, shown.length + cols * 3);
+  ahead.forEach(item => ensureFilterVerdict(item, () => debouncedDisplayRecsCarousel(key)));
+
+  // Nothing left to check and the page is past the end → step back.
+  if (!checking && !recsBusy(key)) {
+    const lastPage = Math.max(0, Math.ceil(shown.length / cols) - 1);
+    if (s.page > lastPage) s.page = lastPage;
+  }
   const start = s.page * cols;
-  const batch = available.slice(start, start + cols);
+  const batch = shown.slice(start, start + cols);
+  cfg.state.frozen = shown.slice(0, start + cols).map(i => i.id);
 
   // Loading cards appear ONLY while something is actually in progress, and
   // they say what. An idle row with a part-filled page just shows its cards.
   const busy = recsBusy(key);
-  const placeholder = busy ? recsLoadingCard(recsStatusText(key)) : '';
+  const placeholder = checking
+    ? recsLoadingCard('Checking where it\'s streaming…')
+    : (busy ? recsLoadingCard(recsStatusText(key)) : '');
 
   let html = '';
   for (let i = 0; i < cols; i++) {
     if (batch[i]) html += renderCarouselItem(batch[i], true);
     else html += placeholder;
   }
-  if (batch.length === 0 && !busy) {
+  if (batch.length === 0 && !busy && !checking) {
     const why = cfg.state.lastHiccup
-      || (cfg.state.pool.length > 0 && available.length === 0
+      || (cfg.state.pool.length > 0 && ordered.length === 0
         ? 'Everything we found is hidden by your filters. Loosen them in Settings to see more.'
         : cfg.exhaustedMessage);
     html = `<div style="grid-column:1/-1;text-align:center;padding:24px 16px;color:var(--muted);font-size:13px">${why}</div>`;
   }
 
+  // Don't rebuild the row if nothing visible changed — rebuilding re-creates
+  // the poster images, which is its own kind of flicker.
+  const signature = `${cols}|${batch.map(i => `${i.id}:${State.isKnown(i.id) ? 1 : 0}`).join(',')}|${html.length}`;
+  if (track.dataset.sig === signature && track.children.length > 0) {
+    updateRecsNav(key);
+    return;
+  }
+  track.dataset.sig = signature;
+
   track.innerHTML = html;
   batch.forEach(item => {
     loadCarouselPoster(item);
     loadTrailerBtnFor(item.id, item.title, item.year);
-    kickAsyncFilterCheck(item, () => debouncedDisplayRecsCarousel(key));
   });
   updateRecsNav(key);
 }
 
 function updateRecsNav(key) {
   const cfg = _recs(key);
-  const available = getAvailableRecsItems(key);
   const cols = getCarouselPageSize();
   const s = carouselState[key];
   const prevBtn = document.getElementById(cfg.prevId);
   const nextBtn = document.getElementById(cfg.nextId);
+  // Count everything that could still be shown (decided or not), so the
+  // arrow doesn't flicker off while later shows are being checked.
+  const total = cfg.state.priming ? 0 : getAvailableRecsItems(key).length;
   if (prevBtn) prevBtn.disabled = s.page === 0;
-  if (nextBtn) nextBtn.disabled = (s.page + 1) * cols >= available.length;
+  if (nextBtn) nextBtn.disabled = (s.page + 1) * cols >= total;
 }
 
 // Triggered when the user toggles Seen/Want/Nope on a recs-carousel card.
@@ -3055,6 +3231,8 @@ function handleToggleProvider(name) {
   // page repaint.
   renderSettingsPage();
   refreshDiscoverFilters();
+  // Go find what the newly picked services have (no-op if nothing changed).
+  for (const key of Object.keys(recsCarousels)) addProviderPicks(key);
 }
 
 // ─── AI PROVIDER HANDLERS ──────────────────────────────────────────────────
@@ -4510,7 +4688,17 @@ function renderSimilar(items) {
 function displaySuggestionPage(idx) {
   // Apply user filters before paginating so each page is up to GRID_SIZE
   // PASSING items, not gaps.
-  const filtered = suggestionPool.filter(passesFilters);
+  // Decide-then-display: stop at the first show whose filter verdict isn't in
+  // yet, so cards fill in order and never get swapped out after appearing.
+  const passing = suggestionPool.filter(passesFilters);
+  const filtered = [];
+  let checking = false;
+  for (const item of passing) {
+    if (!filterVerdictReady(item)) { checking = true; break; }
+    filtered.push(item);
+  }
+  passing.slice(filtered.length, filtered.length + GRID_SIZE * 3)
+    .forEach(item => ensureFilterVerdict(item, debouncedDisplaySuggestionPage));
   const start = idx * GRID_SIZE;
   const items = filtered.slice(start, start + GRID_SIZE);
   const grid = document.getElementById('similar-grid');
@@ -4518,7 +4706,7 @@ function displaySuggestionPage(idx) {
   // Spinning placeholders are only honest while we expect more items to land
   // (pool is mid-fetch or hasn't been declared exhausted yet). Once the pool
   // is settled and short, leave the gap empty rather than spin forever.
-  const expectingMore = poolFetching || !poolExhausted;
+  const expectingMore = checking || poolFetching || !poolExhausted;
   const gap = Math.max(0, GRID_SIZE - items.length);
 
   // Filter-starved state: pool has items but the user's filters dropped them
@@ -4541,7 +4729,6 @@ function displaySuggestionPage(idx) {
   items.forEach(item => {
     loadPosterFor(item.id, item.title, item.year);
     loadTrailerBtnFor(item.id, item.title, item.year);
-    kickAsyncFilterCheck(item, debouncedDisplaySuggestionPage);
   });
   updateSimilarArrows();
 }

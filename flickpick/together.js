@@ -370,7 +370,19 @@ function rebuildTogetherOrder() {
 // What's showable right now. Re-evaluated on every paint so tagging a card
 // Seen/Nope drops it immediately without reshuffling the rest.
 function getVisibleTogetherItems() {
-  return together.order.filter(e => {
+  together.checking = false;
+  const out = [];
+  for (const e of together.order) {
+    const verdict = _togetherVerdict(e);
+    if (verdict === 'wait') { together.checking = true; break; } // fill in order, never mid-row
+    if (verdict) out.push(e);
+  }
+  return out;
+}
+
+// true = show, false = hide, 'wait' = a shared pick whose filter check isn't in yet.
+function _togetherVerdict(e) {
+  return (() => {
     const mine = findItemInState(e.item);
     const theirs = partnerStatus(e.item);
     if (mine === 'nope' || theirs === 'nope') return false;
@@ -380,8 +392,15 @@ function getVisibleTogetherItems() {
     } else if (theirs === 'seen') {
       if (mine !== 'want' || !_rewatchOk(null, _partnerSeenItem(e.item))) return false;
     }
-    return e.tier === 'pick' ? passesFilters(e.item) : passesWatchlistFilters(e.item);
-  });
+    if (e.tier !== 'pick') return passesWatchlistFilters(e.item);
+    // Shared picks are discovery: only show one once its filter verdict is in
+    // (no showing a card and then pulling it a second later).
+    if (!filterVerdictReady(e.item)) {
+      ensureFilterVerdict(e.item, debouncedDisplayTogether);
+      return 'wait';
+    }
+    return passesFilters(e.item);
+  })();
 }
 
 let _togetherRepaintTimer = null;
@@ -426,7 +445,9 @@ function displayTogetherCarousel() {
 
   const visible = getVisibleTogetherItems();
   if (visible.length === 0) {
-    track.innerHTML = _togetherMessage(together.recsLoading
+    track.innerHTML = _togetherMessage(together.checking
+      ? 'Checking where it\'s streaming…'
+      : together.recsLoading
       ? 'Finding shows you\'ll both like…'
       : 'Nothing overlaps yet. As you both add to your watchlists and rate what you\'ve seen with ❤️, shared picks show up here.');
     setNav(0);
@@ -437,6 +458,9 @@ function displayTogetherCarousel() {
   if (s.page > lastPage) s.page = lastPage;
   const batch = visible.slice(s.page * cols, s.page * cols + cols);
 
+  const waitCard = together.checking
+    ? '<div class="carousel-item carousel-item-loading"><div class="carousel-item-placeholder"><div class="loading-spinner" style="width:24px;height:24px;margin:0 auto"></div></div><div class="carousel-item-title carousel-item-status">Checking where it\'s streaming…</div></div>'
+    : '';
   track.innerHTML = batch.map(e => {
     let html = renderCarouselItem(e.item, true);
     const mine = findItemInState(e.item);
@@ -448,11 +472,10 @@ function displayTogetherCarousel() {
       html = html.replace('<div class="carousel-item-placeholder"', `${badge}<div class="carousel-item-placeholder"`);
     }
     return html;
-  }).join('');
+  }).join('') + Array(Math.max(0, cols - batch.length)).fill(waitCard).join('');
   batch.forEach(e => {
     loadCarouselPoster(e.item);
     loadTrailerBtnFor(e.item.id, e.item.title, e.item.year);
-    if (e.tier === 'pick') kickAsyncFilterCheck(e.item, debouncedDisplayTogether);
   });
   setNav(visible.length);
 }
