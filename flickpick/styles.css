@@ -1448,6 +1448,14 @@
   /* Rows page on a sideways swipe (see initSwipePaging); pan-y keeps normal
      up/down page scrolling while leaving horizontal gestures to the app. */
   .carousel-track, .similar-grid { touch-action: pan-y; }
+  /* Loading cards say what they're waiting on; let that wrap onto two lines. */
+  .carousel-item-status {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: center;
+  }
   .theaters-badge {
     position: absolute;
     top: 3px;

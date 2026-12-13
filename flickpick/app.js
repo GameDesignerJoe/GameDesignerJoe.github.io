@@ -1083,8 +1083,7 @@ function buildTrailerQueue(targetSize = TM_QUEUE_TARGET) {
     ? [Object.values(state.want)]
     : [
         Object.values(state.want),
-        (recsCarousels.loved && recsCarousels.loved.state.pool) || [],
-        (recsCarousels['wl-recs'] && recsCarousels['wl-recs'].state.pool) || []
+        (recsCarousels.loved && recsCarousels.loved.state.pool) || []
       ];
   const inUse = new Set();
   for (const it of trailerMode.queue) inUse.add(it.id);
@@ -1143,8 +1142,7 @@ function resolveTrailerKeys(items) {
 
 function tmHasAnyCandidates() {
   return Object.keys(state.want).length > 0
-    || ((recsCarousels.loved && recsCarousels.loved.state.pool && recsCarousels.loved.state.pool.length) > 0)
-    || ((recsCarousels['wl-recs'] && recsCarousels['wl-recs'].state.pool && recsCarousels['wl-recs'].state.pool.length) > 0);
+    || ((recsCarousels.loved && recsCarousels.loved.state.pool && recsCarousels.loved.state.pool.length) > 0);
 }
 
 // Show or hide the whole trailer-mode-section based on whether there's
@@ -1736,7 +1734,6 @@ const CAROUSEL_PAGE_MOBILE = 3;
 const carouselState = {
   watchlist: { page: 0 },
   loved: { page: 0, items: [] },
-  'wl-recs': { page: 0, items: [] },
   together: { page: 0 },
 };
 
@@ -1750,42 +1747,59 @@ const RECS_AI_EXCLUDE_MAX = 60;         // cap on the "don't suggest" list sent 
 const RECS_CACHE_LS_KEY = 'flickpick_recs_cache_v2';
 const RECS_CACHE_TTL = 3 * 24 * 60 * 60 * 1000;
 const RECS_CACHE_MAX_ITEMS = 80;
-const RECS_TMDB_QUERY_COUNT = 12;       // max seed items to query TMDB recs for
+const RECS_TMDB_LOVED_SEEDS = 8;        // most-recent ❤️ shows we ask TMDB about
+const RECS_TMDB_WANT_SEEDS = 6;         // most-recent watchlist shows we ask TMDB about
+const RECS_SEED_TIMEOUT_MS = 15000;     // stop waiting on the movie database after this long
+const RECS_SLOW_MS = 6000;              // after this long, loading cards say it's running slow
 const RECS_TMDB_RECS_PER_ITEM = 20;     // TMDB returns up to this many recs per seed item
 
 // Each entry drives one TMDB-seeded / Claude-fallback recommendation row on
 // the discover page. Add a new key here + a matching <div class="carousel-section">
 // in index.html and you've got a new "Based On Your X" row.
 const recsCarousels = {
+  // ONE "Picked For You" row, seeded by both what the user loved (❤️ in Seen)
+  // and what's on their watchlist. (These used to be two separate rows; the
+  // internal key stays 'loved' so saved row caches keep working.)
   loved: {
-    label: 'Based On What You Love',
+    label: 'Picked For You',
     sectionId: 'loved-carousel',
     trackId: 'loved-car-track',
     prevId: 'loved-car-prev',
     nextId: 'loved-car-next',
-    getSeedItems: () => Object.values(state.seen).filter(i => i.rating === 'loved'),
-    claudeContextLabel: 'loved',
-    emptyHTML: `<div style="grid-column:1/-1;text-align:center;padding:32px 16px;color:var(--text-muted)">
+    getSeedItems: () => [
+      ...Object.values(state.seen).filter(i => i.rating === 'loved'),
+      ...Object.values(state.want),
+    ],
+    // Which seeds to ask TMDB about: the most recent of each kind, so neither
+    // a long watchlist nor a long loved list crowds the other out.
+    getTmdbSeeds: () => {
+      const recent = (a, b) => (b.addedAt || 0) - (a.addedAt || 0);
+      const loved = Object.values(state.seen).filter(i => i.rating === 'loved').sort(recent).slice(0, RECS_TMDB_LOVED_SEEDS);
+      const want = Object.values(state.want).sort(recent).slice(0, RECS_TMDB_WANT_SEEDS);
+      return [...loved, ...want];
+    },
+    // How the user's taste is described to the AI.
+    tasteText: () => {
+      const recent = (a, b) => (b.addedAt || 0) - (a.addedAt || 0);
+      const fmt = (i) => `"${i.title}" (${i.type}, ${i.year})`;
+      const sample = (items, n) => {
+        const sorted = items.slice().sort(recent);
+        const half = Math.ceil(n / 2);
+        return [...sorted.slice(0, half), ...shuffleArray(sorted.slice(half)).slice(0, n - half)].map(fmt).join(', ');
+      };
+      const loved = sample(Object.values(state.seen).filter(i => i.rating === 'loved'), 14);
+      const want = sample(Object.values(state.want), 8);
+      return [
+        loved ? `The user LOVED: ${loved}` : '',
+        want ? `On their watchlist (wants to watch): ${want}` : '',
+      ].filter(Boolean).join('\n');
+    },
+    emptyHTML: `<div style="grid-column:1/-1;text-align:center;padding:32px 16px;color:var(--muted)">
       <div style="font-size:1.5rem;margin-bottom:8px">❤️</div>
-      <div>Rate shows in your <strong>Seen</strong> list with ❤️ to get personalized recommendations here.</div>
+      <div>Rate shows in your <strong>Seen</strong> list with ❤️, or add some to your <strong>Watchlist</strong>, to get picks here.</div>
     </div>`,
-    exhaustedMessage: 'No more fresh recommendations — rate more shows in your Seen list to get new picks here.',
-    state: { restored: false, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), queriedSeeds: new Set(), rejectedTitles: [], seedToken: 0, consecutiveFails: 0, totalFetches: 0 },
-  },
-  'wl-recs': {
-    label: 'Based On Your Watchlist',
-    sectionId: 'wl-recs-carousel',
-    trackId: 'wl-recs-car-track',
-    prevId: 'wl-recs-car-prev',
-    nextId: 'wl-recs-car-next',
-    getSeedItems: () => Object.values(state.want),
-    claudeContextLabel: 'wants to watch',
-    emptyHTML: `<div style="grid-column:1/-1;text-align:center;padding:32px 16px;color:var(--text-muted)">
-      <div style="font-size:1.5rem;margin-bottom:8px">★</div>
-      <div>Add shows to your <strong>Watchlist</strong> to get recommendations here.</div>
-    </div>`,
-    exhaustedMessage: 'No more fresh recommendations — add more shows to your Watchlist for new picks here.',
-    state: { restored: false, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), queriedSeeds: new Set(), rejectedTitles: [], seedToken: 0, consecutiveFails: 0, totalFetches: 0 },
+    exhaustedMessage: 'No more fresh picks right now — rate more shows ❤️ or add to your Watchlist for new ones.',
+    state: { restored: false, pool: [], tmdbQueue: [], inFlight: 0, seeding: 0, busySince: 0, allFetchedIds: new Set(), queriedSeeds: new Set(), rejectedTitles: [], seedToken: 0, consecutiveFails: 0, totalFetches: 0 },
   },
 };
 
@@ -1987,13 +2001,7 @@ async function fetchRecBatch(key) {
   const seedItems = cfg.getSeedItems();
   if (seedItems.length === 0) return [];
 
-  const byRecent = seedItems.slice().sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-  const half = Math.ceil(RECS_AI_SEED_SAMPLE / 2);
-  const sample = [
-    ...byRecent.slice(0, half),
-    ...shuffleArray(byRecent.slice(half)).slice(0, RECS_AI_SEED_SAMPLE - half),
-  ];
-  const titles = sample.map(i => `"${i.title}" (${i.type}, ${i.year})`).join(', ');
+  const taste = cfg.tasteText();
 
   const exclude = [];
   const pushTitle = (t) => { if (t && exclude.length < RECS_AI_EXCLUDE_MAX && !exclude.includes(t)) exclude.push(t); };
@@ -2006,7 +2014,8 @@ async function fetchRecBatch(key) {
     ? `\nThey already know these, so do NOT include them:\n${exclude.map(t => `- ${t}`).join('\n')}`
     : '';
 
-  const prompt = `You are a film and TV expert. The user ${cfg.claudeContextLabel}: ${titles}
+  const prompt = `You are a film and TV expert.
+${taste}
 They have already watched a LOT, including most of the obvious picks — favour strong but less obvious titles.
 Recommend ${RECS_AI_BATCH_SIZE} different shows or movies they'd enjoy. Return ONLY valid JSON, no markdown:
 {"recs":[{"title":"Title","type":"TV Show or Movie","year":"2022","genres":"Comedy, Drama","emoji":"🎭","description":"Factual one-sentence synopsis.","blurb":"Short reason they'd enjoy it."}]}
@@ -2137,8 +2146,13 @@ function recsPump(key) {
   if (!isDiscoverActive()) return;
 
   const available = getAvailableRecsItems(key);
-  if (available.length >= RECS_TARGET_POOL) return;
+  if (available.length >= RECS_TARGET_POOL) {
+    // Plenty to show. A part-filled last page shouldn't spin forever.
+    if (!recsBusy(key)) cleanRecsPlaceholders(key);
+    return;
+  }
   if (cfg.state.inFlight > 0) return; // a batch is already on its way
+  if (cfg.state.seeding > 0) return;  // still hearing back from the movie database
 
   // No AI → can't backfill. If TMDB seeds drained and we didn't reach the
   // visible threshold, hide the section.
@@ -2160,6 +2174,7 @@ function recsPump(key) {
 
   cfg.state.inFlight = 1;
   cfg.state.totalFetches++;
+  markRecsBusy(key);
   const token = cfg.state.seedToken;
   fetchRecBatch(key).then(items => {
     cfg.state.inFlight = 0;
@@ -2182,6 +2197,7 @@ function recsPump(key) {
 
 function cleanRecsPlaceholders(key) {
   const cfg = _recs(key);
+  if (!recsBusy(key)) cfg.state.busySince = 0;
   const track = document.getElementById(cfg.trackId);
   if (!track) return;
   track.querySelectorAll('.carousel-item-loading').forEach(ph => ph.remove());
@@ -2336,31 +2352,17 @@ async function renderRecsCarousel(key) {
 
   restoreRecsCache(key);
 
-  // A seed we previously queried is gone (un-loved / removed from the
-  // watchlist) → its recommendations no longer belong. Start the row over.
+  // Seeds that are no longer seeds (un-loved, or moved off the watchlist) are
+  // simply forgotten. Their recommendations stay — still good picks — and the
+  // row doesn't have to rebuild every time a watchlist show gets marked Seen.
   const seedIds = new Set(seedItems.map(i => i.id));
-  const seedRemoved = [...cfg.state.queriedSeeds].some(id => !seedIds.has(id));
-  if (seedRemoved) {
-    cfg.state.seedToken++;
-    cfg.state.pool = [];
-    cfg.state.tmdbQueue = [];
-    cfg.state.allFetchedIds = new Set();
-    cfg.state.queriedSeeds = new Set();
-    cfg.state.rejectedTitles = [];
-    cfg.state.freshAdded = false;
-    cfg.state.inFlight = 0;
-    cfg.state.consecutiveFails = 0;
-    cfg.state.totalFetches = 0;
-    carouselState[key].page = 0;
+  for (const id of [...cfg.state.queriedSeeds]) {
+    if (!seedIds.has(id)) cfg.state.queriedSeeds.delete(id);
   }
 
   // Only seeds we haven't asked TMDB about yet need fetching. Tagging one
   // new show costs two quick TMDB calls instead of rebuilding the whole row.
-  const newSeeds = seedItems
-    .slice() // don't mutate caller's array
-    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
-    .slice(0, RECS_TMDB_QUERY_COUNT)
-    .filter(i => !cfg.state.queriedSeeds.has(i.id));
+  const newSeeds = cfg.getTmdbSeeds().filter(i => !cfg.state.queriedSeeds.has(i.id));
 
   // Paint what we have right away (restored pool, or loading cards).
   displayRecsCarousel(key);
@@ -2373,19 +2375,75 @@ async function renderRecsCarousel(key) {
 
   newSeeds.forEach(i => cfg.state.queriedSeeds.add(i.id));
   const token = cfg.state.seedToken;
-  seedRecsFromTmdb(newSeeds).then(seeded => {
+  cfg.state.seeding++;
+  markRecsBusy(key);
+  displayRecsCarousel(key); // loading cards now say what we're waiting on
+  // Don't wait forever on a slow or unreachable movie database.
+  const seedOrTimeout = Promise.race([
+    seedRecsFromTmdb(newSeeds),
+    new Promise(resolve => setTimeout(() => resolve(null), RECS_SEED_TIMEOUT_MS)),
+  ]);
+  seedOrTimeout.then(seeded => {
+    cfg.state.seeding = Math.max(0, cfg.state.seeding - 1);
     if (token !== cfg.state.seedToken) return; // row was reset while we fetched
+    if (seeded === null) {
+      // Timed out: let these seeds be retried on the next visit.
+      newSeeds.forEach(i => cfg.state.queriedSeeds.delete(i.id));
+      cfg.state.lastHiccup = 'The movie database isn\'t answering right now. Showing what we have.';
+      seeded = [];
+    } else {
+      cfg.state.lastHiccup = '';
+    }
     cfg.state.tmdbQueue.push(...seeded);
     drainRecsQueueIntoPool(key);
+    // Repaint so the page reflects the final order (newer first) and the
+    // loading cards update or go away. Leave later pages alone so cards
+    // don't shuffle under someone who has already paged ahead.
     const track = document.getElementById(cfg.trackId);
-    if (track && track.querySelector('.carousel-item-loading')) displayRecsCarousel(key);
+    if (carouselState[key].page === 0 || (track && track.querySelector('.carousel-item-loading'))) {
+      displayRecsCarousel(key);
+    }
     // Pump last: it tops up via AI if needed, or clears leftover loading cards.
     recsPump(key);
   }).catch(err => {
+    cfg.state.seeding = Math.max(0, cfg.state.seeding - 1);
     if (token !== cfg.state.seedToken) return;
     console.warn(`TMDB ${key} seed failed:`, err && err.message);
+    cfg.state.lastHiccup = 'Couldn\'t reach the movie database. Showing what we have.';
     recsPump(key);
   });
+}
+
+// ─── ROW STATUS ─────────────────────────────────────────────────────────────
+// What a recs row is waiting on right now, in plain words for the loading
+// cards. "Busy" means a request is genuinely outstanding.
+function recsBusy(key) {
+  const st = _recs(key).state;
+  return st.seeding > 0 || st.inFlight > 0;
+}
+
+function markRecsBusy(key) {
+  const st = _recs(key).state;
+  if (!st.busySince) st.busySince = Date.now();
+  // If we're still waiting after a while, repaint so the cards admit it.
+  setTimeout(() => {
+    if (recsBusy(key) && isDiscoverActive()) {
+      const track = document.getElementById(_recs(key).trackId);
+      if (track && track.querySelector('.carousel-item-loading')) displayRecsCarousel(key);
+    }
+  }, RECS_SLOW_MS + 200);
+}
+
+function recsStatusText(key) {
+  const st = _recs(key).state;
+  if (!recsBusy(key)) { st.busySince = 0; return ''; }
+  const slow = st.busySince && Date.now() - st.busySince > RECS_SLOW_MS;
+  if (st.seeding > 0) return slow ? 'Movie site is busy, still trying…' : 'Checking the movie database…';
+  return slow ? 'Smart picks are taking a while…' : 'Sorting through movies…';
+}
+
+function recsLoadingCard(text) {
+  return `<div class="carousel-item carousel-item-loading"><div class="carousel-item-placeholder"><div class="loading-spinner" style="width:24px;height:24px;margin:0 auto"></div></div><div class="carousel-item-title carousel-item-status">${text || 'Loading…'}</div></div>`;
 }
 
 function displayRecsCarousel(key) {
@@ -2400,19 +2458,22 @@ function displayRecsCarousel(key) {
   const start = s.page * cols;
   const batch = available.slice(start, start + cols);
 
-  const placeholder = `<div class="carousel-item carousel-item-loading"><div class="carousel-item-placeholder"><div class="loading-spinner" style="width:24px;height:24px;margin:0 auto"></div></div><div class="carousel-item-title" style="color:var(--text-muted)">Loading...</div></div>`;
+  // Loading cards appear ONLY while something is actually in progress, and
+  // they say what. An idle row with a part-filled page just shows its cards.
+  const busy = recsBusy(key);
+  const placeholder = busy ? recsLoadingCard(recsStatusText(key)) : '';
 
-  const hasSeed = cfg.getSeedItems().length > 0;
   let html = '';
   for (let i = 0; i < cols; i++) {
-    if (batch[i]) {
-      html += renderCarouselItem(batch[i], true);
-    } else if (cfg.state.inFlight > 0 || hasSeed) {
-      html += placeholder;
-    }
+    if (batch[i]) html += renderCarouselItem(batch[i], true);
+    else html += placeholder;
   }
-  if (!html && available.length === 0 && cfg.state.inFlight === 0 && !hasSeed && cfg.state.pool.length > 0) {
-    html = `<div style="grid-column:1/-1;text-align:center;padding:24px 16px;color:var(--text-muted)">No more recommendations available.</div>`;
+  if (batch.length === 0 && !busy) {
+    const why = cfg.state.lastHiccup
+      || (cfg.state.pool.length > 0 && available.length === 0
+        ? 'Everything we found is hidden by your filters. Loosen them in Settings to see more.'
+        : cfg.exhaustedMessage);
+    html = `<div style="grid-column:1/-1;text-align:center;padding:24px 16px;color:var(--muted);font-size:13px">${why}</div>`;
   }
 
   track.innerHTML = html;
