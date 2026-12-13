@@ -34,6 +34,29 @@ push, and adds what the work turns up.
 - [ ] Play the map start to finish on the phone and report how it feels
 - [ ] Check each song's light-show style and fix the wrong ones
 
+## From the feedback sheet (10 to 13 Dec)
+
+Joe's notes on 0.211 to 0.217, read from the sheet on 13 Dec. Row numbers are the sheet's. Built in 0.218.0 by Claude overnight; **every one still needs Joe's phone**, the test browser can't stand in for it.
+
+- [x] (42) Phone reboots the game when a sticker is put on MUSE-8: sticker fitting spread over frames, the Stickers picture redrawn only on change. Likeliest cause fixed, not proven: try it on the phone
+- [x] (51) Dead stations after the phone sleeps: the sound checks itself, wakes on a tap, and rebuilds itself if waking fails. Needs a real sleep-and-wake on the phone; the log (feedback form) now says what it did
+- [x] (43) Stuck on the Hall's steps: he rides up the steps onto the porch
+- [x] (40) Opening scene, upright phone: MUSE-8's line sits just under the ship's
+- [x] (39) MUSE-8's remark on a note comes after the note is closed, with a sad little sound
+- [x] (44) "Add sticker" button when one is picked up
+- [x] (45) "Perfect peel!" for a poster taken without a tear
+- [x] (46) "Oh! A video!" at the first video
+- [x] (49) Ping: the station can be anywhere in the cone, not near its middle (`pingSpread` in tuning.js; 0 puts it back dead centre)
+- [ ] (41) Notes short enough not to scroll. On Joe's phone held upright (440 x 894) 15 of the 35 scroll; on a small phone 28; held sideways, all of them. A note of about 80 words or fewer fits upright. Longest first, with how many times the card's height each is: The Hall: this week (1.6), Doors, and parcels (1.5), Before you go in (1.4), Line colours (1.3), Me and Biscuit (1.3), Re: the numbers, How a garden works, The ball (1.2 each), Re: the humans, Delegated Choices, This station gives two, Dancing nightly, The night before, Did you sign up, Two on one bench (1.1 each). Left for the rewrite in Joe's voice (below), with 80 words as the limit; say if Claude should trim the placeholders now instead
+- [ ] Older rows the notes don't settle, to look at in play: (2) the flashing lights half as bright (which lights?), (6) grass pushing through props (fixed for floors in 0.91; props not checked)
+
+### Big ideas, Joe to cook on (not started, on purpose)
+
+- **Getting to a station should take something** (13, 38, 47). Eight of the ten masts are still on the outer ring, 1.5 to 2.5 km from the Hall, and a ping walks you straight to each one inside a song. Joe's read: less a distance problem than nothing to deal with on the way. Ideas so far: stations in places that need solving (on the big wheel, which needs its power back; out on the lake, by a raft whose key is locked away). Goes with the new map layout
+- **An upgrade tree** (50, and 22's sticker finder). Finds earn points, points buy upgrades with tiers: speed, ping accuracy, the sticker reader. Wants a couple more. Replaces "a reward the drone gains for each find" in the backlog. `pingSpread` is the number a ping-accuracy upgrade would turn down
+- **The one that got away** (48). One resident who stayed human: six or so notes in a dotted-grid notebook, hidden, not left out. Scathing about the Companions' music and socials, and about nobody noticing. He finds a way underground, hints at it, and is gone. Ties to "notes unlock new places"
+- **Pictures in place of words on the action button** (35): take, tune, watch, peel, unlock. The mini-games read those words, so they change first
+
 ## From the feedback sheet (5 Dec)
 
 Joe's playtest on 0.152 to 0.159. Ticked as each one ships.
@@ -66,5 +89,5 @@ Joe's playtest on 0.152 to 0.159. Ticked as each one ships.
 ## Backlog
 
 - Real object shadows
-- A reward the drone gains for each find
+- A reward the drone gains for each find (now the upgrade tree, under Big ideas)
 - Voices for the ship and MUSE-8 in the opening

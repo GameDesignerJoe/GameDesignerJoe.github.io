@@ -10,7 +10,7 @@ history in `README.md`.
 **Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
 phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
 
-Last updated: 6 Dec 2026, v0.177.0.
+Last updated: 13 Dec 2026, v0.218.0. (Rows between 0.177 and 0.217 have not all been brought up to date: the stations, songs and editor rows are older than the game.)
 
 ---
 
@@ -42,7 +42,12 @@ Last updated: 6 Dec 2026, v0.177.0.
 | Joe's new map layout | ⬜ | itch | Waiting on Joe's file or drawing |
 | Fence round the whole map | ✅ | itch | 0.157.0 (`CONFIG.fence`); the model is still to make (ASSETS.md) |
 | Time of day that moves | 🔨 | itch | The clock is frozen at the moment; try other times and decide |
-| A reward the drone gains for each find | 💭 | later | From the backlog |
+| An upgrade tree: finds earn points, points buy tiered upgrades (speed, ping accuracy, sticker reader, more) | 💭 | ? | Joe, 13 Dec. Takes over from "a reward for each find" |
+| Stations that take something to reach (on the wheel, out on the lake; things in the way between masts) | 💭 | ? | Joe, 9 to 10 Dec. Goes with the new map layout |
+| "The one that got away": a hidden run of notebook notes from the one resident who stayed human, ending underground | 💭 | ? | Joe, 13 Dec |
+| Ping: the station is anywhere across the cone, not near its middle | ✅ | itch | 0.218.0, `pingSpread` |
+| "Perfect peel!" for a poster taken without a tear | ✅ | itch | 0.218.0 |
+| The Hall's porch: he rides up the steps and onto it | ✅ | itch | 0.218.0. `PADS`: raised floors, usable for other buildings |
 | Notes unlock new places: collect N notes, piece together a key code, get in (inside the Hall, down the lift, more) | 💭 | later | Joe, 5 Dec. Needs the places themselves designed and built |
 | MUSE's Ultimate Playlist | 💭 | later | See `docs/Ideas.md` |
 
@@ -64,6 +69,7 @@ Last updated: 6 Dec 2026, v0.177.0.
 | Hosting: where the build and the music live | ⬜ | itch | The Git history is about 766 MB, the songs about 194 MB. Pick an option before adding songs |
 | Debug page (go to, grant all, scenes, look panel) | ✅ | cut | Comes out for Beta |
 | Feedback button to the Google Form | ✅ | itch | |
+| Sound that mends itself after the phone sleeps (wake on a tap, rebuild if that fails) | 🔨 | itch | 0.218.0. Built and tried in a test browser; needs a real phone |
 | Works offline, installs to the home screen | ⬜ | later | Beta gate |
 
 ## Art
@@ -126,6 +132,7 @@ The full list, with what's made and what isn't, is `ASSETS.md`; `python tools/as
 | Settings, including "Radio always shown" | ✅ | itch | |
 | Title screen with the "X of 100 found" count | ✅ | itch | |
 | Read and take prompts | ✅ | itch | |
+| "Add sticker" button for ten seconds after picking one up | ✅ | itch | 0.218.0. Its own button, so the ping is never held up |
 | Action button words (take, tune, watch, peel, unlock) as pictures | ⬜ | itch | From the feedback sheet; the mini-games read those words, so they need reworking first |
 
 ## Polish and finish

@@ -171,6 +171,7 @@
     border:1px solid rgba(241,234,216,.5);background:rgba(10,16,20,.3);font-size:10px;letter-spacing:.16em;
     text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #pingBtn{right:max(26px,env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:62px;height:62px}
+  #stkoffer{right:max(18px,env(safe-area-inset-right));bottom:calc(226px + env(safe-area-inset-bottom));display:none;pointer-events:auto;font-size:10px;padding:9px 12px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.55);color:#f4e2aa;text-shadow:none;text-transform:uppercase;z-index:5} #stkoffer.on{display:block}
   #pingBtn.read{border-color:#b4ffcc;color:#b4ffcc;box-shadow:0 0 14px rgba(180,255,204,.45);animation:ghost 1.2s ease-in-out 3}
   #scanBtn{right:max(104px,calc(env(safe-area-inset-right) + 78px));bottom:calc(118px + env(safe-area-inset-bottom));width:78px;height:78px;
     border-color:#ffb454;color:#ffb454;opacity:0;transition:opacity .3s}
@@ -301,7 +302,7 @@
   /* phone held upright (body.tall) */
   body.tall #gl2{left:50%!important;bottom:16%} body.tall #gr2{left:50%!important;bottom:auto;top:22%}   /* the hint rings stack the way the touch zones do: move below, look above */
   body.tall #pos{left:12px;right:12px;white-space:normal;text-align:center;line-height:1.6;bottom:max(8px,env(safe-area-inset-bottom))}
-  body.cine #subM{bottom:6%} body.tall.cine #subM{top:auto;bottom:8%}   /* in a scene his lines sit right at the foot of the picture, so they are never over him */
+  body.cine #subM{bottom:6%} body.tall.cine #subM{top:28%;bottom:auto}   /* in a scene his lines sit right at the foot of the picture, so they are never over him. On an upright phone that put the two speakers a whole screen apart (feedback, 10 Dec): there his line sits just under the ship's plate, above him */
   body.tall #subM{bottom:auto;top:43%} body.tall #subS{top:15%;max-width:86vw} body.tall #toast{top:32%} body.tall #play{bottom:calc(92px + env(safe-area-inset-bottom))}
   body.tall .mrow{flex-wrap:wrap;justify-content:center;width:94vw} body.tall .mrow span{width:100%;text-align:center;margin:4px 0 0}
   body.tall #mcard{max-width:94vw;max-height:94vh} body.tall #mhead,body.tall #mtabs{flex-wrap:wrap;gap:8px}
@@ -434,7 +435,7 @@
 <div id="afade"></div><div id="trcard"><b id="trctitle"></b><span id="trctext"></span></div><div id="trrec"></div><div id="trmont"><img alt=""><video muted playsinline loop></video></div><div id="trslate"><b id="trshot"></b><span id="trbeat"></span><i id="trwhat"></i><i id="trsound"></i><em id="trtc"></em></div><div class="hud sub" id="subS"></div><div class="hud sub" id="subM"></div><div class="hud" id="skip"></div>
 <div class="ghost" id="gl2" style="left:17%">move</div><div class="ghost" id="gr2" style="left:83%">look</div>
 <div class="stick" id="sl"><i></i></div><div class="stick" id="sr"><i></i></div>
-<div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
+<div class="hud" id="stkoffer">add sticker</div><div class="btn" id="pingBtn">ping</div><div class="btn" id="scanBtn">scan</div>
 
 <div id="ed"><div id="edgrip" title="Drag to make this panel wider or narrower"></div><h3>Map editor <small id="edver"></small></h3>
   <div id="edfile"><u id="edsave" aria-label="Save" data-tip="Save — writes the map files into your beacon folder. It keeps your undo history. Ctrl+S"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h9l2 2v9h-11z"/><path d="M5 2.5v3.5h5v-3.5"/><path d="M4.5 13.5v-5h7v5"/></svg></u><u id="edplay" aria-label="Play" data-tip="Play — try the map in the game, from where the camera is. Asks to save first if there are changes. F2 (and F2 in the game comes back here)"><svg viewBox="0 0 16 16"><path d="M4.5 4.5h7a3 3 0 0 1 3 3v2a2 2 0 0 1-3.6 1.2l-.9-1.2h-4l-.9 1.2a2 2 0 0 1-3.6-1.2v-2a3 3 0 0 1 3-3z"/><path d="M4.1 7.4h2.2M5.2 6.3v2.2"/><path d="M10.3 7.9h.01M11.9 6.7h.01"/></svg></u><u id="edquit" aria-label="Quit" data-tip="Quit — close the editor and go back to the game. Asks to save first if there are changes"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></u><u id="edrebuild" aria-label="Rebuild" data-tip="Rebuild — loads the editor again on your work, so grass, notes, lamps and collision catch up with what you changed. Nothing is lost, and nothing is saved"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 9-3"/><path d="M13 8a5 5 0 0 1-9 3"/><path d="M12.5 2v3h-3"/><path d="M3.5 14v-3h3"/></svg></u><u id="edfolder" aria-label="Choose folder" data-tip="Choose folder — pick the folder Save writes into (it should be the beacon folder), then save there"><svg viewBox="0 0 16 16"><path d="M1.5 3.5h4.5l1.5 1.5h7v8h-13z"/></svg></u></div>
@@ -601,7 +602,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.217.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.218.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -1302,8 +1303,11 @@ const BUMP = new Map();
 const addBump = (x, z, r, top) => { const k = Math.floor(x / CG) + ',' + Math.floor(z / CG); (BUMP.get(k) || BUMP.set(k, []).get(k)).push(x, z, r, top); };
 // the Companions' blinds: a floor up in the air, and a lift pad that carries him up to it. Both only hold him up if he is already at their height: from below they are just overhead
 const DECKS = [];
+/* built floors that stand above the ground and are reached by a ramp or steps (the Hall's porch): each gives a height at a spot, or nothing */
+const PADS = [];
 function floorAt(x, z) { let h = Math.max(groundAt(x, z), 0); const cx = Math.floor(x / CG), cz = Math.floor(z / CG);
   for (const D of DECKS) { if (Math.abs(x - D.x) > 16 || Math.abs(z - D.z) > 16) continue; const py = S.pos.y, ly = lerp(D.y0, D.y1, D.t); if (D.onLift(x, z)) { if (py > ly - 1.7) h = Math.max(h, ly); } else if (D.onDeck(x, z) && py > D.y1 - 1.7) h = Math.max(h, D.y1); }
+  for (const P of PADS) { if (Math.abs(x - P.x) > P.r || Math.abs(z - P.z) > P.r) continue; const y = P.at(x, z); if (y > h) h = y; }
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = BUMP.get((cx + a) + ',' + (cz + b)); if (!L) continue;
     for (let i = 0; i < L.length; i += 4) { const d2 = ((x - L[i]) ** 2 + (z - L[i + 1]) ** 2) / (L[i + 2] * L[i + 2]); if (d2 < 1) h = Math.max(h, groundAt(L[i], L[i + 1]) + (L[i + 3] - groundAt(L[i], L[i + 1])) * Math.sqrt(1 - d2)); } }
   return h; }
@@ -2759,7 +2763,7 @@ const landLights = [], rotors = [];
     b.add(cyl(r, r, L, 6), new THREE.Matrix4().compose(a.clone().addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(yv, d.clone().normalize()), V3(1, 1, 1)), flat(c)); };
   const BUILD = {
     hall() { const b = new GB(), col = [], cream = [.9, .87, .78], roof = [.2, .33, .25], glass = [.5, .68, .74]; // the Hall: the one building made for everybody at once. Doors wide enough for a crowd, and nobody in it
-      const HG = !Q.has('oldtrees') && TREE_GLB.hall; if (HG) { glbInto(b, HG, M4(0, 0, 0)); for (let i = 0; i < 7; i++) col.push([-26 + i * 26 / 3, 13.6]); }   // the Blender hall (ASSETS.md #17): cream walls, salmon roofs, the tower and its clock, a porch on seven columns
+      const HG = !Q.has('oldtrees') && TREE_GLB.hall; if (HG) { glbInto(b, HG, M4(0, 0, 0)); for (let i = 0; i < 7; i++) col.push([-26 + i * 26 / 3, 13.6, 1.3]); }   /* each column is its own width now: at the landmark's 5 m they ran together into a wall across the foot of the steps, and he stuck there (feedback, 10 Dec) */   // the Blender hall (ASSETS.md #17): cream walls, salmon roofs, the tower and its clock, a porch on seven columns
       else {
       b.add(box(86, .6, 64), M4(0, .1, 6), flat(C.concrete));                                                    // the forecourt
       b.add(box(52, 13, 24), M4(0, 6.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(-33, 4.5, -6), flat(cream)); b.add(box(18, 9, 16), M4(33, 4.5, -6), flat(cream));
@@ -2780,7 +2784,10 @@ const landLights = [], rotors = [];
       for (const [x, z] of [[-14, 30], [0, 33], [14, 30], [-28, 20], [28, 20]]) { b.add(cyl(1.5, 1.5, .14, 12), M4(x, 1.5, z), flat(C.white)); b.add(cyl(.12, .16, 1.5, 6), M4(x, .8, z), flat(C.dark)); for (const a of [0, 3.14]) b.add(box(.9, .1, .9), M4(x + Math.cos(a) * 2, .9, z + Math.sin(a) * 2), flat(C.rust)); }   // tables for two
       for (const sx of [-1, 1]) for (const z of [-2, 36]) { b.add(cyl(.14, .18, 9, 6), M4(sx * 44, 4.5, z), flat(C.dark)); col.push([sx * 44, z]); }
       for (let i = 0; i < 22; i++) { const t = i / 21, x = lerp(-44, 44, t); b.add(box(.7, .9, .05), M4(x, 8.6 - Math.sin(t * Math.PI) * 2.2, 36), flat(paint[i % 6])); }                                           // bunting
-      return { geo: b.build(), top: 38, lightAt: [-33, 40, -6], col, cr: 5 }; },
+      /* the porch is a floor he can go up onto: the steps as one ramp from the forecourt (.4) to the deck (1.6), then the deck back to the glass. Numbers are tools/blender/hall.py's */
+      if (HG) for (let x = -28.6; x <= 28.7; x += 2.6) col.push([x, 4.7, 1.6]);   /* the glass front, as a close row: the big circles behind leave gaps he could nose into */
+      const pad = HG ? (lx, lz) => lz >= 2 && lz <= 15.5 && Math.abs(lx) <= 29 ? 1.6 : lz > 15.5 && lz <= 19.1 && Math.abs(lx) <= 18 + (lz - 15.5) / 1.2 ? 1.6 - (lz - 15.5) / 3.6 * 1.2 : -1 : null;
+      return { geo: b.build(), top: 38, lightAt: [-33, 40, -6], col, cr: 5, pad, padR: 34 }; },
     garden() { const b = new GB(), col = [], pet = [[.93, .42, .58], [.9, .2, .22], [.97, .78, .2], [.62, .4, .82], [.96, .94, .9], [.98, .56, .24]]; // the garden: everything in it is about one thing, said as politely as a flower says it
       b.add(new THREE.RingGeometry(31, 34.5, 48).rotateX(-Math.PI / 2), M4(0, .12, 0), flat([.74, .7, .6])); b.add(new THREE.RingGeometry(4.5, 7.5, 28).rotateX(-Math.PI / 2), M4(0, .12, 0), flat([.74, .7, .6]));
       for (let a = 0; a < 4; a++) b.add(box(3, .1, 25), M4(Math.sin(a * 1.571) * 19.5, .1, Math.cos(a * 1.571) * 19.5, 1, 1, 1, 0, a * 1.571, 0), flat([.74, .7, .6]));
@@ -2864,7 +2871,8 @@ const landLights = [], rotors = [];
   };
   for (const lm of LANDMARKS) { const d = BUILD[lm.type](lm.span), g = new THREE.Group(); g.position.set(lm.x, lm.y, lm.z); g.rotation.y = lm.rot; scene.add(g); lm.grp = g; if (lm.sc) g.scale.multiplyScalar(lm.sc);
     const m = new THREE.Mesh(d.geo, mat); m.frustumCulled = false; g.add(m); g.updateMatrixWorld(true);
-    for (const [lx, lz] of d.col || []) { const w = V3(lx, 0, lz).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, d.cr || 4); }
+    for (const [lx, lz, r] of d.col || []) { const w = V3(lx, 0, lz).applyMatrix4(g.matrixWorld); addCol(w.x, w.z, r || d.cr || 4); }
+    if (d.pad) { const inv = g.matrixWorld.clone().invert(), q = V3(), sc = lm.sc || 1; PADS.push({ x: lm.x, z: lm.z, r: d.padR * sc, at: (x, z) => { q.set(x, 0, z).applyMatrix4(inv); const y = d.pad(q.x, q.z); return y < 0 ? -1e9 : lm.y + y * sc; } }); }
     for (const [x, y, z] of d.spin || []) { const r = new THREE.Mesh(d.rotor, mat); r.position.set(x, y, z); r.rotation.z = rnd() * 6; r.frustumCulled = false; g.add(r); rotors.push(r); }
     const sp = mkSprite(0xfff0cf, 6), lp = V3(...(d.lightAt || [0, d.top + 2, 0])).applyMatrix4(g.matrixWorld); sp.position.copy(lp); scene.add(sp); landLights.push(sp); lm.top = lp.y; }
   for (const HOUSE of HOUSES) { // three walls, a roof, and a table with a tablet still glowing on it
@@ -3327,7 +3335,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
     toast('Speed ×' + S.speedK.toFixed(2).replace(/0$/, '').replace(/\.0$/, ''), '+ faster · - slower · = normal', 1800); return; }
   if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }
   if (e.code === 'KeyH' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { hudToggle(); return; }   /* the HUD off and on, anywhere, fly camera included */   /* everywhere (Joe, 5 Dec), not only the fly camera */
-  if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else openOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
+  if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else if (offerOn()) openOffer(); else openStkOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
   if (e.code === 'Escape' && !S.cine) {   // Esc goes UP one level: media → pause menu, submenu → main, main → game. (With the mouse locked the browser eats Esc for the lock itself, and the lock handler below opens the menu)
     if ($('media').style.display === 'flex') { toggleMedia(false); if (S.mediaDirect) { S.mediaDirect = false; pause(false); } }
     else if ($('lookpanel').style.display === 'flex' && !S.paused) lookPanel(false);
@@ -3376,7 +3384,7 @@ const tap = (el, fn) => { el.dataset.pad = ''; let t0 = null; el.addEventListene
   el.addEventListener('touchend', e => { const g = t0; t0 = null; if (!g || g.moved || performance.now() - g.t > 600) return; e.preventDefault(); fn(); }, { passive: false });
   el.addEventListener('touchcancel', () => { t0 = null; }); el.addEventListener('click', e => { if (e.pointerType === 'touch' || e.sourceCapabilities?.firesTouchEvents) return; fn(); }); };
 const hold = (el, down, up) => { el.dataset.pad = ''; BTNS.push({ el, down, up }); el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false }); if (up) for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, up); el.addEventListener('mousedown', down); if (up) el.addEventListener('mouseup', up); };
-hold($('pingBtn'), () => { if (offerOn()) S.readHold = performance.now(); else ping(); }, () => { S.readHold = 0; }); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
+hold($('stkoffer'), () => openStkOffer()); hold($('pingBtn'), () => { if (offerOn()) S.readHold = performance.now(); else ping(); }, () => { S.readHold = 0; }); hold($('scanBtn'), () => inp.scan = true, () => inp.scan = false);
 hold($('pstop'), () => userStop());
 
 /* =====================================================================
@@ -3406,14 +3414,14 @@ function initAudio() {
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 3.5;
     src.connect(A.dry).connect(A.music); src.connect(bp).connect(A.radio).connect(A.music);
     A.an = ctx.createAnalyser(); A.an.fftSize = 256; A.an.smoothingTimeConstant = .55; A.buf = new Uint8Array(256); src.connect(A.an); } catch (e) { el.volume = 0; }
-  el.addEventListener('ended', () => { if (!(el.duration > 0) || el.currentTime < el.duration - 2) { if (S.playing) el.play().catch(() => {}); return; }   /* phones can say "ended" for a song that has not even loaded; only a song that reached its end moves the station on */
+  el.addEventListener('ended', () => { if (A.el !== el) return;   /* a player left behind by audioRebuild */ if (!(el.duration > 0) || el.currentTime < el.duration - 2) { if (S.playing) el.play().catch(() => {}); return; }   /* phones can say "ended" for a song that has not even loaded; only a song that reached its end moves the station on */
     if (RADIO.st && A.song && performance.now() - (A.playAt || 0) < 8000) { fbLog('song ended at once: ' + A.song.t); return radioFail(); }   /* "ended" seconds after it began is not a song that played: count it as a failure, so a station can never race through its list */
     stopPlay(); if (RADIO.st) radioNext(); else if (A.queue.length) playCol(A.queue.shift()); });
-  el.addEventListener('playing', () => { if (A.wait) { A.playAt = performance.now(); if ($('media').style.display === 'flex' && mediaTab === 'songs') setTimeout(renderMedia, 0); } A.wait = false; A.miss = 0; A.errAt = 0; A.failRun = 0; });   /* the next song is saved to the phone by scTick once this one is going, so the change-over is not a silence */
+  el.addEventListener('playing', () => { if (A.el !== el) return; if (A.wait) { A.playAt = performance.now(); if ($('media').style.display === 'flex' && mediaTab === 'songs') setTimeout(renderMedia, 0); } A.wait = false; A.miss = 0; A.errAt = 0; A.failRun = 0; });   /* the next song is saved to the phone by scTick once this one is going, so the change-over is not a silence */
   /* a song that errors is tried again, the same song, with longer gaps (1, 2, 4, 8 s): a slow or dropped connection is not a bad song, and moving on would only
      start another download from nothing (Joe's phone, 7 Dec: it sat on "tuning in…" cycling through the station). Only after tuneGiveUp seconds of errors
      does the station move on. A saved copy that will not play is thrown away, so the next try streams it */
-  el.addEventListener('error', () => { if (!S.playing || !A.song) return; const song = A.song, now = performance.now(); A.miss = (A.miss || 0) + 1; A.errAt = A.errAt || now; fbLog('song error ' + (el.error ? el.error.code : '?') + ' (try ' + A.miss + '): ' + song.t);
+  el.addEventListener('error', () => { if (A.el !== el || !S.playing || !A.song) return; const song = A.song, now = performance.now(); A.miss = (A.miss || 0) + 1; A.errAt = A.errAt || now; fbLog('song error ' + (el.error ? el.error.code : '?') + ' (try ' + A.miss + '): ' + song.t);
     if (A.blob) { A.blob = false; scDrop(song.f); }
     if (now - A.errAt > (CONFIG.tuneGiveUp ?? 30) * 1000) { A.miss = 0; A.errAt = 0; return radioFail(); }
     setTimeout(() => { if (A.song !== song || !S.playing) return; songSrc(song, () => { el.loop = false; songPlay(); }); }, 1000 * 2 ** Math.min(A.miss - 1, 3)); });
@@ -3446,6 +3454,9 @@ function chirp(n = 3 + ((Math.random() * 5) | 0), mood = 1) { if (!A.ctx) return
     o.connect(g).connect(A.out); o.start(t); o.stop(t + d + .02); t += d + (Math.random() < .25 ? .07 : .012); }
   S.chirpUntil = S.time + (t - c.currentTime); }
 // "I can't go up there": two little falling notes
+/* a small let-down sigh: two soft notes, each sliding down, the second lower. For a note that turned out not to be a song */
+function sigh() { if (!A.ctx) return; const c = A.ctx; let t = c.currentTime + .05; for (const [f0, f1, d] of [[520, 400, .22], [410, 250, .42]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .03); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(A.out); o.start(t); o.stop(t + d + .02); t += d + .05; } }
 function whimper() { if (!A.ctx) return; const c = A.ctx; let t = c.currentTime + .01;
   for (const [f0, f1, d] of [[780, 540, .15], [610, 300, .38]]) { const o = c.createOscillator(), g = c.createGain(), v = c.createOscillator(), vg = c.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); v.frequency.value = 9; vg.gain.value = 14; v.connect(vg).connect(o.frequency);
@@ -3562,7 +3573,35 @@ function scTick() { if (!SC.ok || SC.busy || !S.started || (S.cine && S.cine.kin
    songWatch: a saved song that has not started within 5 seconds is streamed instead, as a new player's would be */
 function songPlay() { const el = A.el; if (!el) return; const p = el.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && !A.needTap) { A.needTap = true; fbLog('song refused until a tap'); } }); }
 function audioWake() { const c = A.ctx; if (!c) return; if (c.state !== 'running') { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-  if (A.needTap && A.el && !document.hidden && !A.vidHeld) { A.needTap = false; if (A.el.paused) songPlay(); } }
+  if (A.needTap && A.el && !document.hidden && !A.vidHeld) { A.needTap = false; if (A.el.paused) songPlay(); }
+  if (AH.dead && !document.hidden) audioRevive(); }
+/* Sound that died while the phone slept (feedback, 13 Dec: "dead stations after my phone has gone dormant... I have to fully close the game and reopen").
+   Three things can be wrong when a phone comes back, and none of them reports an error: the sound clock says it is running but has stopped counting; it is stuck
+   asleep and waking it does nothing; or the song player sits at one spot and never moves on. audioPulse looks once a second while the page is in view.
+   A song that is not moving is started again, and after 8 seconds loaded afresh at the same spot. A stopped clock is put to sleep and woken on the next tap (what Safari
+   needs); if two goes at that do not start it counting, all the sound is built again from nothing on the tap after, which is what closing and reopening the game was doing. */
+/* carry on from where the song was, once the player has really loaded that song (it can report an older one first) */
+function songAt(el, song, pos) { if (!(pos > 1)) return; const evs = ['loadedmetadata', 'canplay', 'playing']; let n = 0; const off = () => { for (const t of evs) el.removeEventListener(t, f); };
+  const f = () => { if (A.el !== el || A.song !== song || n > 3) return off(); if (!(el.duration > pos + 1)) return; if (el.currentTime >= pos - 1) return off(); n++; try { el.currentTime = pos; } catch (e) {} };   /* asked again if it did not take: a seek made as the song loads can be dropped */
+  for (const t of evs) el.addEventListener(t, f); }
+const AH = { ct: -1, ctN: 0, st: -1, stN: 0, dead: false, tries: 0, at: 0 };
+function audioPulse() { const c = A.ctx, el = A.el; if (!c || document.hidden || EDIT) { AH.ctN = AH.stN = 0; AH.ct = AH.st = -1; return; }
+  const frozen = c.state !== 'running' || c.currentTime === AH.ct; AH.ct = c.currentTime; AH.ctN = frozen ? AH.ctN + 1 : 0; if (!frozen) { AH.dead = false; AH.tries = 0; }
+  if (AH.ctN >= 3 && !AH.dead) { AH.dead = true; fbLog('sound clock stopped (' + c.state + ')'); }
+  if (!(S.playing && A.song && el && !A.wait && !A.vidHeld && !A.needTap && !A.hidHeld && !AH.dead) || el.seeking) { AH.stN = 0; AH.st = -1; return; }
+  const stuck = el.currentTime === AH.st; AH.st = el.currentTime; AH.stN = stuck ? AH.stN + 1 : 0;
+  if (AH.stN === 3) songPlay();
+  else if (AH.stN >= 8) { const song = A.song, pos = el.currentTime; AH.stN = 0; AH.st = -1; fbLog('song stuck, loading it again: ' + song.t); A.wait = true; A.waitAt = performance.now();
+    songSrc(song, () => { el.loop = false; songAt(el, song, pos); songPlay(); }); } }
+setInterval(audioPulse, 1000);
+function audioRevive() { const c = A.ctx, now = performance.now(); if (!c || now - AH.at < 1500) return; AH.at = now; AH.tries++; AH.ctN = 0; AH.dead = false;   /* audioPulse says within three seconds whether it took */
+  if (AH.tries > 2) return audioRebuild(); fbLog('waking the sound (go ' + AH.tries + ')'); try { c.suspend().then(() => c.resume()).catch(() => {}); } catch (e) {} }
+function audioRebuild() { const old = A.ctx, oel = A.el, song = A.song, site = S.playing, pos = oel ? oel.currentTime : 0; fbLog('sound built again from nothing');
+  try { oel.pause(); oel.removeAttribute('src'); oel.load(); } catch (e) {} try { const q = old.close(); if (q && q.catch) q.catch(() => {}); } catch (e) {}
+  for (const k of ['ctx', 'el', 'master', 'fx', 'out', 'music', 'wind', 'wind2', 'rain', 'hiss', 'static', 'hum', 'osc', 'scape', 'dry', 'radio', 'an', 'buf', 'amb']) A[k] = null;
+  A.song = null; A.wait = false; A.needTap = false; A.hidHeld = false; A.blob = false; TR.out = null; TR.on = false; AH.ctN = 0; AH.ct = -1; AH.dead = false; AH.tries = 0;
+  initAudio(); if (A.amb === null) A.amb = 1;   /* the arrival music is not played a second time */ A.scape?.hold(S.paused);
+  if (site && song && A.el) { const el = A.el; S.playing = null; startPlay(site); songAt(el, song, pos); } }
 for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, audioWake, true);
 function songWatch() { const el = A.el, song = A.song; if (!el || !song || !S.playing || !A.wait || document.hidden || A.vidHeld) return; const dt = performance.now() - (A.waitAt || 0);
   if (A.blob && dt > 5000) { A.blob = false; A.waitAt = performance.now(); fbLog('saved song would not start, streaming it: ' + song.t); el.src = songUrl(song); el.loop = false; songPlay(); }
@@ -3714,7 +3753,7 @@ const wrap180 = a => ((a + 540) % 360) - 180;
 let mediaTab = 'songs', junkOpen = null, posterBig = null, posterFlip = false;
 function renderMedia() { if (SAVE.blinker) addRfidNote(); if (SAVE.townmap) addMapNote();   /* the reader's note is filed with the junk once the reader is taken (it has no post of its own) */ $('mbtn').textContent = 'Media'; if ($('media').style.display !== 'flex') return;
   for (const u of $('mtabs').querySelectorAll('u')) u.classList.toggle('on', u.dataset.t === mediaTab);
-  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('tstick').style.display = mediaTab === 'stickers' ? 'flex' : 'none'; if (mediaTab === 'stickers') return renderStickers(); $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
+  $('tsongs').style.display = mediaTab === 'songs' ? '' : 'none'; $('tposters').style.display = mediaTab === 'posters' ? 'flex' : 'none'; $('tjunk').style.display = mediaTab === 'junk' ? 'flex' : 'none'; $('tvideos').style.display = mediaTab === 'videos' ? '' : 'none'; $('tstick').style.display = mediaTab === 'stickers' ? 'flex' : 'none'; if (mediaTab === 'stickers') { $('mall').style.display = $('mstop').style.display = 'none';   /* the songs tab's Play all and Stop were left showing here if that tab had been open first */ return renderStickers(); } $('mall').style.display = 'none'; $('mstop').style.display = mediaTab === 'songs' ? '' : 'none';
   if (mediaTab === 'posters') { const P = $('tposters'); P.textContent = ''; P.classList.toggle('big', !!posterBig); const shown = BAND_KEYS.filter(k => SAVE.posters.includes(k) || POSTERS.some(w => w.band === k)); $('mcount').textContent = SAVE.posters.length + ' of ' + shown.length + ' posters';
     for (const k of shown) { const f = document.createElement('figure'), big = posterBig === k; if (big) f.className = 'bigf';
       if (SAVE.posters.includes(k)) { const im = document.createElement('img'); im.src = (big && posterFlip ? posterBack(k) : posterCanvas(k)).toDataURL('image/jpeg', .88); im.alt = BANDS[k].name; if (big) im.className = 'big';
@@ -3753,7 +3792,7 @@ const duck = on => { if (A.out) ramp(A.out.gain, on ? .3 : .9, .4); };   // ever
 /* and the song stops for it: a video and a song never play over each other. The song is held where it was and carries on when the video is closed */
 const songHold = on => { const el = A.el; if (!el) return; if (on) { if (S.playing && !el.paused) { A.vidHeld = S.playing; el.pause(); } } else if (A.vidHeld) { const h = A.vidHeld; A.vidHeld = null; if (S.playing === h) el.play().catch(() => {}); } };
 let pipNow = null;   /* the video on screen, if any */
-function openPip(v) { pipNow = v; if (!SAVE.vids.includes(v.id)) { SAVE.vids.push(v.id); persist(); say('Ooh. Moving pictures.', 3); }
+function openPip(v) { pipNow = v; if (!SAVE.vids.includes(v.id)) { const first = !SAVE.vids.length; SAVE.vids.push(v.id); persist(); first ? say('Oh! A video!', 3.6, 1.5) : say('Ooh. Moving pictures.', 3); }   /* the very first one gets its own line (feedback, 10 Dec) */
   $('pcap').textContent = v.t + (v.a ? ' · ' + v.a : ''); pipEl.style.display = 'block'; document.body.classList.add('vidon'); $('pin').style.display = 'none'; songHold(true);
   if (pv.dataset.id !== v.id) { pv.src = v.src; pv.dataset.id = v.id; } pv.muted = false; try { pv.currentTime = 0; } catch (e) {}
   pv.play().then(() => { $('ptap').style.display = 'none'; duck(true); }).catch(() => { $('ptap').style.display = 'flex'; }); }   // if the phone refuses to start it unasked, show a play button
@@ -3773,7 +3812,8 @@ pv.addEventListener('ended', () => setTimeout(closePip, 1200));
 /* ---------- the note card: a note just taken, drawn as what it is ---------- */
 const NC = { open: false, x: 0, z: 0 };
 function showNote(j) { if (!j) return; $('ncbody').replaceChildren(noteArt(j)); $('ncbody').scrollTop = 0; NC.open = true; NC.x = S.pos.x; NC.z = S.pos.z; NC.t = S.time; $('notecard').classList.add('on'); ncHint();   /* 5 Dec, Joe: a long note always opens at its top. Set again once the card is showing, and on the next frame: a scroll set while it was hidden did not stick */ const nb = $('ncbody'); nb.scrollTop = 0; requestAnimationFrame(() => { nb.scrollTop = 0; }); }
-function closeNote() { if (!NC.open) return; NC.open = false; $('notecard').classList.remove('on'); }
+function closeNote() { if (!NC.open) return; NC.open = false; $('notecard').classList.remove('on');
+  if (NC.after) { const line = NC.after; NC.after = null; say(line, 3.4, .8); sigh(); } }   /* what he makes of a note he has just taken is said once the note is put away: on a phone the open note covers his line (feedback, 9 Dec) */
 function ncHint() { const b = $('ncbody'), more = b.scrollHeight > b.clientHeight + 4; $('nchint').textContent = more ? (TOUCH ? 'drag to read on' : 'wheel to read on') : ''; $('ncx').innerHTML = TOUCH ? 'close' : '<em>[R]</em> close'; }
 hold($('ncx'), closeNote);
 { const b = $('ncbody'); for (const ev of ['touchstart', 'touchmove', 'pointerdown']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true }); b.style.pointerEvents = 'auto'; b.style.touchAction = 'pan-y'; }   // on a phone a finger scrolls the note, not the camera
@@ -3784,6 +3824,10 @@ function openOffer() { if (!offerOn()) return; const o = S.offer; S.offer = null
   if (o.kind === 'sign') { signZoom(o.r); return; }
   if (o.kind === 'poster') { mediaTab = 'posters'; posterBig = o.key; posterFlip = false; } else { mediaTab = 'junk'; junkOpen = JUNK.find(j => j.id === o.key) || null; }
   openMediaNow(); renderMedia(); }
+/* just picked up a sticker (feedback, 10 Dec): for a few seconds there is an "add sticker" button (R on a keyboard) that opens Media > Stickers with that sticker already in hand.
+   It is its own button, not the ping button, so a ping is never held up by it: road stickers come one after another */
+const stkOfferOn = () => !!S.stkOffer && S.time < S.stkOffer.until && S.started && !S.paused && !S.fly && !S.cine && !S.over && !S.mg;
+function openStkOffer() { if (!stkOfferOn()) return; const o = S.stkOffer; S.stkOffer = null; S.stkOfferShown = false; $('stkoffer').classList.remove('on'); mediaTab = 'stickers'; STKV.mode = 'add'; STKV.sel = SAVE.stk.includes(o.key) ? o.key : null; openMediaNow(); renderMedia(); }
 function openMediaNow() { if (!S.started || S.over || S.cine) return; if (!S.paused) { pause(true); S.mediaDirect = true; } toggleMedia(true); }
 hold($('mnow'), openMediaNow);
 
@@ -4529,6 +4573,7 @@ const POSTER_LINES = ['For my wall.', 'I don’t have a wall. I’ll get a wall.
 /* peeling the Companions' promo sticker off a band's poster: he is offended on the band's behalf */
 const PROMO_LINES = ['Who would put such a stupid sticker on such a nice poster?', 'Two for one? It’s a poster, not a coupon.', 'Somebody stickered over the drummer. Unforgivable.', 'Advertising. On art.', 'Off you come. Nobody asked you.', 'The band did not approve this. I can tell.', 'Glue. On a collectible. Barbarians.', 'Partners provided? I just want the poster.'];
 const PROMO_TORN = ['Great. Now it’s in bits.', 'That’s going to leave a mark.', 'Stuck on with love. And industrial glue.'];
+const PERFECT_LINES = ['Not one tear. Professional.', 'Perfect. I should do this for a living.', 'Clean off the wall. Flawless.', 'Did you see that? Not a rip.'];
 const JUNK_LINES = ['Not a song.', 'Junk.', 'Paper. No beat.', 'Is it lyrics? …No.', 'Filed. Under don’t care.', 'Somebody’s homework.', 'Words, words. No chorus.'];
 /* ---------- mini-games: the collecting itself takes a little skill ----------
    A song has to be tuned in, a video's tablet has to be unlocked, a poster has to be peeled off its wall without tearing it.
@@ -4539,7 +4584,7 @@ function mgGate(kind, obj) { if (!CONFIG.minigames) return true; if (S.mgDone ==
   S.scan = 0; if (kind === 'hack' && (obj.lockT || 0) > S.time) { if (!S.lockToastT || S.time - S.lockToastT > 3) { S.lockToastT = S.time; toast('Locked out', `try again in ${Math.ceil(obj.lockT - S.time)} seconds`, 2500); } return false; }
   if (!mg) mgOpen(kind, obj); return false; }
 function mgOpen(kind, obj) { fbLog('mini-game opened: ' + kind); const G = MGS[kind]; mg = { kind, obj, G, st: {}, t: 0 }; S.mg = mg; mgC.style.aspectRatio = MGW + '/' + G.h; G.open(mg.st, obj); mgEl.style.display = 'block'; mgEl.className = kind; document.body.classList.toggle('mgpeel', kind === 'peel'); mg.K = clamp(Math.ceil((mgC.clientWidth || MGW) * Math.min(devicePixelRatio || 1, 2) / MGW), 2, 6); mgC.width = MGW * mg.K; mgC.height = G.h * mg.K;   /* drawn at the size it is shown, so a big one is not a small one blown up */ if (document.pointerLockElement) document.exitPointerLock(); beep(520, .08, .2); }
-function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; document.body.classList.remove('mgpeel'); if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; } }
+function mgClose(win) { if (mg) fbLog('mini-game ' + mg.kind + (win ? ' won' : ' left')); const m = mg; mg = null; S.mg = null; mgEl.style.display = 'none'; document.body.classList.remove('mgpeel'); if (!m) return; if (S.started && !S.paused && !S.over) lockMouse(); if (win) { S.mgDone = m.obj; S.scan = 2; S.peelClean = m.kind === 'peel' && !m.st.rips; } }   /* peelClean: every strip came off without one tear */
 function mgTick(dt) { if (!mg) return; if (S.cine || S.over || S.fly) return mgClose(false); mg.t += dt; S.vel.x = S.vel.z = 0;
   const x = mgC.getContext('2d'); x.setTransform(mg.K, 0, 0, mg.K, 0, 0); x.clearRect(0, 0, MGW, mg.G.h); padMg(dt); const r = mg.G.draw(mg.st, x, dt, mg.t); padMgDraw(x); $('mgt').textContent = padMgMsg(mg.st.msg || '');
   if (r === 'win') { rumble(160, .5, .5); beep(880, .1, .25); setTimeout(() => beep(1320, .16, .25), 110); mgClose(true); } else if (r === 'fail') mgClose(false); }
@@ -4636,7 +4681,7 @@ function ping() { if (S.fly) return spawnHere(); if (S.noPing) return; if (!S.st
   S.pingT = S.time; S.pingN++; S.pingLife = pingShow(); if (!SAVE.pinged) { SAVE.pinged = true; persist(); }
   beep(980, .1, .5); setTimeout(() => chirp(3, 1.2), 260);
   // which station, and how far off-centre this ping's cone sits. The cone itself is redrawn every frame around the drone.
-  S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * .55 : 0; U.uPing.value.w = 1;
+  S.pingSite = t ? t.s : null; S.pingOff = t ? (h2(S.pingN * 31 + SAVE.seed, t.s.i * 7 + 3) - .5) * (CONFIG.pingSpread ?? .95) : 0; U.uPing.value.w = 1;
   const pc = t && t.s.poster ? [1, .36, .78] : t && t.s.pickup ? [.95, .98, 1] : [.2, .55, 1]; U.uPingCol.value.set(...pc); }   // MUSE blue: a song (it was amber, which vanished into the golden ground). pink: a poster. white: the way home
 function unlockShow(st, sub) { const el = $('unlock'); $('unlf').textContent = st.freq + ' ' + st.id; $('unlt').textContent = st.tag; $('unls').textContent = sub; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 5200); }
 function toast(msg, sub = '', ms = 6000) { const el = $('toast'); el.textContent = msg; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
@@ -4761,37 +4806,49 @@ function wornDirs(w) { const P = new THREE.Vector3(...w.p), r0 = P.length(), n =
   const ca = Math.cos(w.a || 0), sa = Math.sin(w.a || 0), A = a.clone().multiplyScalar(ca).addScaledVector(b, sa), Bv = b.clone().multiplyScalar(ca).addScaledVector(a, -sa), S2 = CONFIG.stickerSize;
   return { r0, dirAt: (u, v) => n.clone().multiplyScalar(r0).addScaledVector(A, (u - .5) * S2).addScaledVector(Bv, (v - .5) * S2).normalize() }; }
 const wornKey = w => { const model = [droneMuse, droneClassic, dronePoster].find(m => m && m.visible); return model ? [w.id, w.p, w.a, model.uuid, CONFIG.stickerSize].join('|') : null; };
-function wornMeasure(w) { const key = wornKey(w); if (!key) return null; let F = wornFit.get(key); if (F) return F; const { r0, dirAt } = wornDirs(w), N = WN, R = new Float32Array(N * N); drone.updateMatrixWorld(true);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) R[j * N + i] = wornSurf(dirAt(i / (N - 1), j / (N - 1))) ?? -1;
+/* Measured a few rays at a time (`until` is when this go has to stop): all 169 at once against his 42,000 triangles is half a second on a computer and far longer on a phone,
+   and doing that inside the tap that placed the sticker is the likeliest cause of the phone throwing the page away (feedback, 10 Dec). A half-measured sticker is kept in wornPart and carried on next go. */
+const wornPart = new Map();
+function wornMeasure(w, until) { const key = wornKey(w); if (!key) return null; let F = wornFit.get(key); if (F) return F; const { r0, dirAt } = wornDirs(w), N = WN, P = wornPart.get(key) || { R: new Float32Array(N * N), k: 0 }, R = P.R; drone.updateMatrixWorld(true);
+  for (; P.k < N * N; P.k++) { if (until && performance.now() > until) { wornPart.set(key, P); return null; } R[P.k] = wornSurf(dirAt((P.k % N) / (N - 1), (P.k / N | 0) / (N - 1))) ?? -1; }
+  wornPart.delete(key);
   const nb = (src, i, j, f) => { let m = f(src[j * N + i]); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const x = i + di, y = j + dj; if (x >= 0 && y >= 0 && x < N && y < N) m = Math.max(m, f(src[y * N + x])); } return m; };
   const D = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const m = nb(R, i, j, v => v); D[j * N + i] = m > 0 ? m : r0; }
   F = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let sum = 0, c = 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const x = i + di, y = j + dj; if (x >= 0 && y >= 0 && x < N && y < N) { sum += D[y * N + x]; c++; } }
     F[j * N + i] = Math.max(D[j * N + i] - .004, sum / c) + .006; }   /* eased a touch so it is not stepped like a staircase, but never back below what it has to clear */
   wornFit.set(key, F); return F; }
-const wornTodo = []; let wornTimer = 0;
+const wornTodo = []; let wornTimer = 0, wornVer = 0;
 function wornPatch(w) { const { r0, dirAt } = wornDirs(w), N = WN, key = wornKey(w), F = key && wornFit.get(key), pos = [], uv = [], idx = [];
   if (!F && key && !wornTodo.includes(w)) wornTodo.push(w);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / (N - 1), v = j / (N - 1), q = dirAt(u, v).multiplyScalar(F ? F[j * N + i] : r0 + .007); pos.push(q.x, q.y, q.z); uv.push(u, v); }
   for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const k = j * N + i; idx.push(k, k + 1, k + N, k + 1, k + N + 1, k + N); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, stickerMat(w.id)); m.userData.worn = w; return m; }
 function wornBuild() { for (const m of [...wornGrp.children]) { wornGrp.remove(m); m.geometry.dispose(); } for (const w of SAVE.worn) if (STK_BY[w.id]) wornGrp.add(wornPatch(w));
-  if (wornTodo.length && !wornTimer) wornTimer = setTimeout(function step() { wornTimer = 0; const t0 = performance.now(); let did = false; while (wornTodo.length && performance.now() - t0 < 14) { const w = wornTodo.shift(); if (SAVE.worn.includes(w) && wornMeasure(w)) did = true; }
-    if (did || wornTodo.length) wornBuild(); }, 120); }
+  wornVer++; if (wornTodo.length && !wornTimer) wornTimer = setTimeout(wornStep, 120); }
+function wornStep() { wornTimer = 0; const until = performance.now() + 8; let did = false;
+  while (wornTodo.length && performance.now() < until) { const w = wornTodo[0]; if (!SAVE.worn.includes(w)) { wornTodo.shift(); continue; } if (!wornMeasure(w, until)) { if (!wornKey(w)) wornTodo.shift(); break; } wornTodo.shift(); did = true; }
+  if (did) wornBuild(); else if (wornTodo.length) wornTimer = setTimeout(wornStep, 24); }
 wornBuild();
 /* the turntable: the real MUSE-8, drawn by the game itself from a camera that goes round him, and copied into the little picture in the Media window */
 const STKV = { yaw: 3.6, pitch: .15, dist: 2.5, zoom: 1, mode: 'add', sel: null, cam: new THREE.PerspectiveCamera(30, 1, .5, 6), ray: new THREE.Raycaster(), drag: null };
 const stkViewOn = () => $('media').style.display === 'flex' && mediaTab === 'stickers';
 function stkCam() { const c = STKV.cam, asp = gl.width / gl.height, half = Math.atan(.6 / STKV.dist / STKV.zoom); c.aspect = asp; c.fov = THREE.MathUtils.radToDeg(2 * (asp >= 1 ? half : Math.atan(Math.tan(half) / asp))); c.near = STKV.dist - 1.3; c.far = STKV.dist + 1.3; c.updateProjectionMatrix();
   drone.rotation.set(0, 0, 0); drone.position.set(S.pos.x, S.pos.y + 600, S.pos.z); drone.updateMatrixWorld(true); const cp = Math.cos(STKV.pitch);   /* held far up in clear air for his picture, so no ground, grass or wall is ever in the way; he is put back the moment the tab closes */ c.position.set(drone.position.x + Math.sin(STKV.yaw) * cp * STKV.dist, drone.position.y + Math.sin(STKV.pitch) * STKV.dist, drone.position.z + Math.cos(STKV.yaw) * cp * STKV.dist); c.lookAt(drone.position); c.updateMatrixWorld(true); return asp; }
-function stkRender() { const cv = $('stkview'), px = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320; if (cv.width !== px) cv.width = cv.height = px; stkCam();
+/* His picture has its own small square target and is only drawn again when something about it has changed (he was turned, zoomed, or his stickers changed), with a look twice a second in case
+   a model finished loading. It used to draw the whole screen and copy that into the little picture on every frame: on a phone that is a full-screen copy at three times the pixels, sixty times
+   a second, for as long as the tab is open. */
+function stkRender() { const cv = $('stkview'), px = Math.min(640, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)) || 320); if (cv.width !== px) cv.width = cv.height = px;
+  const now = performance.now(), sig = [px, STKV.yaw.toFixed(4), STKV.pitch.toFixed(4), STKV.zoom.toFixed(3), wornVer, [droneMuse, droneClassic, dronePoster].map(m => m && m.visible ? 1 : 0).join('')].join('|');
+  if (sig === STKV.sig && now - (STKV.at || 0) < 500) return; STKV.sig = sig; STKV.at = now; stkCam(); STKV.cam.aspect = 1; STKV.cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(.6 / STKV.dist / STKV.zoom)); STKV.cam.updateProjectionMatrix();
+  if (!STKV.rt || STKV.rt.width !== px) { if (STKV.rt) STKV.rt.dispose(); STKV.rt = new THREE.WebGLRenderTarget(px, px, { samples: 4, depthBuffer: true }); STKV.rt.texture.colorSpace = THREE.SRGBColorSpace; STKV.buf = new Uint8ClampedArray(px * px * 4); STKV.tmp = document.createElement('canvas'); STKV.tmp.width = STKV.tmp.height = px; }
   const hid = []; drone.traverse(o => { if (o.isSprite && o.visible) { o.visible = false; hid.push(o); } });   /* his glows (the eye's blue halo, the reader's flash) are for the world, not for a portrait: they drew as a speckled blue smudge by the lens */
-  const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setClearColor(0x14181d, 1); renderer.render(scene, STKV.cam); renderer.setClearColor(oc, oa); for (const o of hid) o.visible = true;
-  const s = Math.min(gl.width, gl.height); cv.getContext('2d').drawImage(gl, (gl.width - s) / 2, (gl.height - s) / 2, s, s, 0, 0, px, px); }
+  const oc = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(); renderer.setRenderTarget(STKV.rt); renderer.setClearColor(0x14181d, 1); renderer.clear(); renderer.render(scene, STKV.cam); renderer.readRenderTargetPixels(STKV.rt, 0, 0, px, px, STKV.buf); renderer.setRenderTarget(null); renderer.setClearColor(oc, oa); for (const o of hid) o.visible = true;
+  STKV.tmp.getContext('2d').putImageData(new ImageData(STKV.buf, px, px), 0, 0); const x = cv.getContext('2d'); x.setTransform(1, 0, 0, -1, 0, px); x.drawImage(STKV.tmp, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); }   /* the pixels come back bottom row first */
 function stkPick(e, list) { const cv = $('stkview'), r = cv.getBoundingClientRect(), asp = stkCam(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = -((e.clientY - r.top) / r.height * 2 - 1);
   STKV.ray.setFromCamera(new THREE.Vector2(asp >= 1 ? nx / asp : nx, asp >= 1 ? ny : ny * asp), STKV.cam); return STKV.ray.intersectObjects(list, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return true; }); }
 function stkTap(e) { if (STKV.mode === 'remove') { const h = stkPick(e, wornGrp.children); if (!h) return; SAVE.worn = SAVE.worn.filter(w => w !== h.object.userData.worn); persist(); wornBuild(); beep(420, .05, .12); return renderMedia(); }
   if (!STKV.sel) return; const h = stkPick(e, [dronePoster, droneClassic, droneMuse].filter(Boolean)); if (!h) return; const p = drone.worldToLocal(h.point.clone());
-  SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornMeasure(SAVE.worn[SAVE.worn.length - 1]); wornBuild();   /* the one just placed is fitted at once */ beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
+  SAVE.worn = SAVE.worn.filter(w => w.id !== STKV.sel); SAVE.worn.push({ id: STKV.sel, p: [p.x, p.y, p.z].map(v => Math.round(v * 1000) / 1000), a: Math.round((Math.random() - .5) * 50) / 100 }); STKV.sel = null; persist(); wornBuild();   /* it sits on a plain round patch for a moment and is fitted to the shell over the next few frames (wornStep) */ beep(880, .06, .16); setTimeout(() => beep(1320, .08, .16), 70); renderMedia(); }
 { const cv = $('stkview'), pts = new Map(); let pinch = null;   /* wheel, or two fingers, brings the picture in up to four times so a sticker can be looked at properly; turn him to bring another one to the middle */
   const gap = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   cv.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); STKV.zoom = clamp(STKV.zoom * Math.exp(-e.deltaY * .0015), 1, 4); }, { passive: false });
@@ -4812,7 +4869,7 @@ function updateStickers(dt = .016) { const dim = lerp(1, .5, smooth(.2, .8, S.ni
   for (const k of STICKS) { if (k.done || Math.abs(k.x - S.pos.x) > 300 || Math.abs(k.z - S.pos.z) > 300) continue; k.spin.rotation.y = S.time * (k.road ? 1.6 : .9) + k.k; k.spin.position.y = k.sy + Math.sin(S.time * 1.6 + k.k) * (k.road ? .25 : .12); if (!k.road || S.cine || S.over || !S.started) continue;
     const dx = S.pos.x - k.x, dz = S.pos.z - k.z, d = Math.hypot(dx, dz); if (d > CONFIG.signalPull) continue;
     if (d > 2.6) { const v = Math.min(d, (10 + (CONFIG.signalPull - d) * 9 + Math.hypot(S.vel.x, S.vel.z)) * dt); k.x += dx / d * v; k.z += dz / d * v; k.grp.position.set(k.x, k.grp.position.y + (S.pos.y - 1.7 - k.grp.position.y) * Math.min(1, dt * 6), k.z); continue; }   /* it comes to him, the way the signals did: easy to clip at speed */
-    k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers'); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; S.pingT = -99;
+    k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id); persist(); renderMedia(); showPip('stickers'); S.stkOffer = { key: k.id, until: S.time + (CONFIG.stkOffer ?? 10) }; S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; S.pingT = -99;
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · ping recharged · a little faster for good`, 3600); for (let q = 0; q < 4; q++) setTimeout(() => beep(523.2 * Math.pow(2, [0, 4, 7, 12][q] / 12), .06, .5), q * 55);
     say(SWAG_LINES[(S.swagN = ((S.swagN ?? -1) + 1) % SWAG_LINES.length)], 2.2, 1.7); } }
 const NEST_LINES = ['A slow one. Nice.', 'Two glasses. Nobody home.', 'Ooh, a swayer.', 'This one’s for dancing close.', 'Mood music! Saving it.', 'They tried so hard here.', 'Smooth.'];
@@ -4880,7 +4937,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
   let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
   if (atMast && S.scan >= 1) { S.scan = 0; radioTune(atMast.stn.id); atMast = null; }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
-  if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; persist(); renderMedia(); showPip('stickers');   /* a peeled sticker gives the same short burst as one off the road */
+  if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); S.stkOffer = { key: k.id, until: S.time + (CONFIG.stkOffer ?? 10) }; S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; persist(); renderMedia(); showPip('stickers');   /* a peeled sticker gives the same short burst as one off the road */
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
   if (atTablet && S.scan >= 1 && (atTablet.done || mgGate('hack', atTablet))) { S.scan = 0; const hs = atTablet, isNew = !SAVE.vids.includes(hs.video.id); if (/^(block|flex)$/.test(pipEl.style.display)) closePip(); openPip(hs.video); if (!hs.done) { hs.done = true; SAVE.here.vids.push(hs.k); persist(); }   // watched: this house's lights go out
     toast('Video · ' + hs.video.t, hs.video.a + (isNew ? ` · ${SAVE.vids.length} of ${VIDEOS.length} videos` : ' · seen it'), 5000); showPip('videos'); }
@@ -4888,12 +4945,14 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
   if (live) for (const m of MINORS) if (!SAVE.here.seen.includes(m.k) && !SERVICE.has(m.type) && !NOTES.some(n => n.k === m.k && !n.done) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < 28 * (m.sc || 1)) { SAVE.here.seen.push(m.k); persist(); mapTouched(); }   /* 5 Dec, Joe: the small places too. Three residents' quarters have no note, so before this nothing could ever cross them off the boards */
   if (atWall && S.scan >= 1 && mgGate('peel', atWall)) { S.scan = 0; const unpin = SAVE.pin && SAVE.pin !== 'townmap' && posterBack(SAVE.pin).nextW === atWall;   /* 5 Dec, Joe: the pinned map led here, so with this poster taken it has done its job and comes off the screen */ atWall.done = true; atWall.mesh.visible = atWall.glow.visible = false; if (atWall.promoMesh) atWall.promoMesh.visible = false; SAVE.here.posters.push(atWall.k); if (unpin) { SAVE.pin = null; refreshPin(); } const isNew = !SAVE.posters.includes(atWall.band); if (isNew) SAVE.posters.push(atWall.band); persist(); renderMedia(); mapTouched(); showPip('posters');
     S.offer = { kind: 'poster', key: atWall.band, until: S.time + CONFIG.readOffer };
-    toast('Poster · ' + BANDS[atWall.band].name, (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back', 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100);
-    S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); atWall = null; }
+    { const clean = !!S.peelClean && CONFIG.minigames; S.peelClean = false; const sub = (isNew ? `${POSTERS.filter(w => w.done).length} of ${POSTERS.length} posters` : 'already have this one') + ' · there’s a map on the back';   /* a peel with no tear at all is called out (feedback, 10 Dec) */
+      if (clean) { toast('Perfect peel!', 'not one tear · ' + BANDS[atWall.band].name + ' · ' + sub, 7000); fbLog('perfect peel'); for (const [i, f] of [784, 988, 1175, 1568].entries()) setTimeout(() => beep(f, .1, .22), i * 90); S.hops = [S.time, S.time + .4, S.time + .8]; say(PERFECT_LINES[(Math.random() * PERFECT_LINES.length) | 0], 3.6, 1.5); }
+      else { toast('Poster · ' + BANDS[atWall.band].name, sub, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(POSTER_LINES[(Math.random() * POSTER_LINES.length) | 0], 3.4, 1.4); } }
+    atWall = null; }
   if (atNote && S.scan >= 1) { const n = atNote, doc = JUNK.find(j => j.id === NOTE_PLAN.get(n.k) && !SAVE.junk.includes(j.id)) || JUNK.find(j => !SAVE.junk.includes(j.id)); S.scan = 0; atNote = null; n.done = true; n.paper.visible = n.glow.visible = n.halo.visible = false; if (doc) {   // story order: whichever post this is, it holds the next piece
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     showNote(doc);   // the note itself, drawn as what it is, beside the play; R puts it away
-    toast('Filed under junk', '“' + doc.t + '”', 5000); say(JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0], 3, .8); beep(420, .07, .18); } }
+    toast('Filed under junk', '“' + doc.t + '”', 5000); NC.after = JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0]; beep(420, .07, .18); } }
   if ((inRange || atTablet || atWall || atNote || atStick || atMast || atKit) && wants && !mg) { S.scan += dt / (atMast || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
@@ -4947,12 +5006,13 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
     S.offer = br ? { kind: 'sign', r: br, until: S.time + 1 } : null; if (!br) S.readHold = 0; }
   if (offerOn() && S.readHold && performance.now() - S.readHold > CONFIG.readHold * 1000) openOffer();
   const offer = offerOn();
-  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up &nbsp; <em>[V]</em> ' + (S.clearView ? 'normal view' : 'clear view') : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : '') + '<em>[Q]</em> ' + RINGS(15); if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; }
+  { const pl = S.fly ? '<em>[R]</em> spawn here &nbsp; <em>[Q]</em> <em>[E]</em> down / up &nbsp; <em>[V]</em> ' + (S.clearView ? 'normal view' : 'clear view') : (offer ? '<em>[R]</em> ' + (S.offer.kind === 'lift' ? S.offer.word : S.offer.kind === 'poster' ? 'look at it' : S.offer.kind === 'sign' ? 'read the sign' : 'read it') + ' &nbsp; ' : stkOfferOn() ? '<em>[R]</em> add sticker &nbsp; ' : '') + '<em>[Q]</em> ' + RINGS(15); if (pl !== S.pingLbl) $('pinglbl').innerHTML = S.pingLbl = pl; }
   { const l = S.fly ? 'spawn' : offer ? (S.offer.kind === 'lift' ? (S.offer.word === 'call the lift' ? 'call' : S.offer.word) : S.offer.kind === 'poster' ? 'look' : 'read') : 'ping'; if (l !== S.pingBtnL) { S.pingBtnL = l; const b = $('pingBtn'); if (l === 'ping') b.innerHTML = RINGS(30); else b.textContent = l; b.setAttribute('aria-label', l); } }   /* 5 Dec, Joe: the ping button shows the rings of a ping, not the word */ $('pingBtn').classList.toggle('read', offer);
   { const tip = $('pingtip'), on = !TOUCH && !EDIT && !SAVE.pinged && S.started && !S.paused && !S.over && !S.cine && !S.mg && !S.fly && S.drop <= 0 && ready >= 1 && $('prompt').style.opacity !== '1';   /* "Press Q to ping" (it steps aside while there is something to press E for), up and to the left of him, until he has pinged once */
     if (on) { tmp.a.copy(S.pos); tmp.a.y += .5; tmp.a.project(camera); const tx = (tmp.a.x + 1) / 2 * innerWidth - 40, ty = (1 - tmp.a.y) / 2 * innerHeight - 14, T = tip._p || (tip._p = { x: tx, y: ty, t: performance.now() }), now = performance.now(), k = 1 - Math.exp(-Math.min(.1, (now - T.t) / 1000) * 7); T.t = now;
       T.x += (tx - T.x) * k; T.y += (ty - T.y) * k; tip.style.transform = `translate3d(${T.x.toFixed(2)}px,${T.y.toFixed(2)}px,0) translate(-100%,-100%)`; } else tip._p = null; tip.style.display = on ? 'block' : 'none'; }   /* it glides after him: placed on whole pixels every frame it shook */
   $('pingfill').style.width = (S.fly ? 1 : ready) * 100 + '%'; $('pingfill').classList.toggle('full', ready >= 1 || !!S.fly); $('pinglbl').style.opacity = ready >= 1 || S.fly ? 1 : .5;  $('pingbar').classList.toggle('ready', ready >= 1 || !!S.fly); if (S.fly) ready = 1;
+  { const so = TOUCH && stkOfferOn(); if (so !== S.stkOfferShown) { S.stkOfferShown = so; $('stkoffer').classList.toggle('on', so); } }
   if (TOUCH) $('pingBtn').style.display = offer || !S.noPing ? '' : 'none';   /* every station found (5 Dec, Joe): the ping button goes, and comes back once everything is in and it can point you home. It still comes up as the read button when there is something to read */
   if (TOUCH && offer) { const b = $('pingBtn'), h = S.readHold ? clamp((performance.now() - S.readHold) / (CONFIG.readHold * 1000), 0, 1) : 0; b.style.opacity = 1; b.style.background = `conic-gradient(rgba(180,255,204,.6) ${h * 360}deg, rgba(180,255,204,.2) 0)`; }
   else if (TOUCH) { const b = $('pingBtn'); b.style.opacity = ready >= 1 ? 1 : .55; b.style.background = ready >= 1 ? 'rgba(255,215,106,.34)' : `conic-gradient(rgba(255,138,60,.5) ${ready * 360}deg, rgba(150,156,160,.28) 0)`; }   /* the same three colours on the phone button: grey, orange filling, gold when ready */

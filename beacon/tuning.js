@@ -269,6 +269,7 @@ export default {
   blinkAimHold: .35,         //   ...for this many seconds gives a quick double blink in the band's colour...
   blinkAimGap: 10,           //   ...at most once every this many seconds in a band (a new band can give one straight away)
   blinkerAfter: 0,          // the sticker reader's kits appear once this many stickers have been found the hard way (0: from the start, Joe 4 Dec)
+  stkOffer: 10,   // after picking up a sticker, the "add sticker" button stays this many seconds
   readOffer: 12, readHold: .25,   // after taking a poster or a note, the ping button says Read for this many seconds; holding it this long opens it
   songFetchNear: 1000,   // a mast's song is saved to the phone once he is this many metres off it (it starts to bleed through at twice hearRange)
   songKeep: 16,          // most songs kept saved on the phone at once: one ready per found station, the next song, and masts he is nearing
@@ -296,4 +297,5 @@ export default {
   pickupRange: 9,                         // metres from where he was dropped off that counts as back at the pickup spot
   upgradeDelay: 5, playShow: 10,          // seconds after a find before the upgrade is announced; seconds the now-playing line stays up
   pingCone: [24, 150],                    // cone width in degrees: right beside a station, and 2.8 km away
+  pingSpread: .95,                        // where in the cone the station really is. 0: always dead centre. 1: anywhere across the whole cone, edge to edge. It was .55 (the middle half), which gave the direction away (feedback, 13 Dec)
 };
