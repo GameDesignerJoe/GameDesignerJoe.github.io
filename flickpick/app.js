@@ -2657,7 +2657,7 @@ function renderSettingsPage() {
   const ageEl = document.getElementById('setting-age-limit');
   if (ageEl) ageEl.value = s.ageLimit == null ? '' : String(s.ageLimit);
 
-  for (const key of ['englishOnly', 'hideNoProviders', 'hideNoTrailer', 'onlyMyProviders']) {
+  for (const key of ['englishOnly', 'hideNoProviders', 'hideNoTrailer', 'onlyMyProviders', 'togetherKeepSeen']) {
     const el = document.querySelector(`[data-action="toggle-setting"][data-key="${key}"]`);
     if (el) el.checked = !!s[key];
   }
@@ -2834,6 +2834,7 @@ const AI_PROVIDER_META = {
 
 function handleToggleSetting(key, checked) {
   State.updateSettings({ [key]: !!checked });
+  if (key === 'togetherKeepSeen') rebuildTogetherOrder();
   refreshDiscoverFilters();
 }
 
@@ -3225,6 +3226,82 @@ document.addEventListener('click', (e) => {
       break;
   }
 });
+
+// ─── SWIPE TO PAGE ───────────────────────────────────────────────────────────
+// Swipe left/right on any row of cards to page it, same as tapping the row's
+// arrows. Works for every carousel (Discover rows, search buckets) and the
+// "You might also like" grid, because it simply presses that row's own
+// prev/next button.
+(function initSwipePaging() {
+  const SWIPE_MIN_PX = 45;       // shorter than this is a tap or a wobble
+  const SWIPE_MAX_MS = 700;      // slower than this is a drag, not a swipe
+  let start = null;
+  let suppressClickUntil = 0;
+
+  function rowFor(target) {
+    const track = target.closest && target.closest('.carousel-track, .similar-grid');
+    if (!track) return null;
+    const section = track.classList.contains('similar-grid')
+      ? track.closest('.featured-section')
+      : track.closest('.carousel-section');
+    if (!section) return null;
+    const find = (suffix) => [...section.querySelectorAll('.carousel-arrow')]
+      .find(b => (b.dataset.action || '').endsWith(suffix));
+    return { track, prev: find('-prev'), next: find('-next') };
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { start = null; return; }
+    const row = rowFor(e.target);
+    if (!row) { start = null; return; }
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY, at: Date.now(), row };
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!start) return;
+    const s = start;
+    start = null;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Date.now() - s.at > SWIPE_MAX_MS) return;
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    // A swipe must never also count as a tap on the card under the thumb.
+    suppressClickUntil = Date.now() + 300;
+
+    const btn = dx < 0 ? s.row.next : s.row.prev;
+    if (!btn || btn.disabled) {
+      // Nothing further that way — a small nudge so the swipe isn't ignored silently.
+      if (s.row.track.animate) {
+        s.row.track.animate(
+          [{ transform: 'translateX(0)' }, { transform: `translateX(${dx < 0 ? -14 : 14}px)` }, { transform: 'translateX(0)' }],
+          { duration: 220, easing: 'ease-out' });
+      }
+      return;
+    }
+    btn.click();
+    // The row re-renders in place; slide the new cards in from the swipe side.
+    const track = s.row.track.isConnected ? s.row.track : null;
+    if (track && track.animate) {
+      track.animate(
+        [{ transform: `translateX(${dx < 0 ? 28 : -28}px)`, opacity: 0.35 }, { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 200, easing: 'ease-out' });
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+
+  // Capture phase: swallow the click a browser may synthesize after a swipe,
+  // but let our own btn.click() (untrusted event) through.
+  document.addEventListener('click', (e) => {
+    if (e.isTrusted && Date.now() < suppressClickUntil) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+})();
 
 // ─── INPUT / CHANGE EVENT DELEGATION ─────────────────────────────────────────
 document.getElementById('search-input').addEventListener('keydown', (e) => {

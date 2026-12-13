@@ -1445,6 +1445,9 @@
     pointer-events: none;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   }
+  /* Rows page on a sideways swipe (see initSwipePaging); pan-y keeps normal
+     up/down page scrolling while leaving horizontal gestures to the app. */
+  .carousel-track, .similar-grid { touch-action: pan-y; }
   /* "Both ★" marker on shared-row cards that are on both watchlists. */
   .together-badge {
     position: absolute;

@@ -48,7 +48,8 @@ function togetherLabel() {
 function _slimPartnerLists(remote) {
   const keep = ['title', 'year', 'type', 'genres', 'description', 'emoji', 'rating', 'language',
     'tmdbId', 'mediaType', 'posterPath', 'tmdbRating', 'tmdbVoteCount', 'addedAt'];
-  const out = { seen: {}, want: {}, nope: {} };
+  // keepSeen = the partner's own "I'd rewatch" setting (on unless they turned it off).
+  const out = { seen: {}, want: {}, nope: {}, keepSeen: !(remote && remote.settings && remote.settings.togetherKeepSeen === false) };
   for (const list of ['seen', 'want', 'nope']) {
     for (const raw of Object.values((remote && remote[list]) || {})) {
       if (!raw || !raw.title) continue;
@@ -95,6 +96,34 @@ function partnerStatus(item) {
     if (isNaN(y) || isNaN(ey) || Math.abs(y - ey) <= 1) found = e.list;
   }
   return found;
+}
+
+// "I've seen it, but I'd watch it again with you." Each person has their own
+// switch (Settings → Watch Together), on by default.
+function myKeepSeen() {
+  return !(state.settings && state.settings.togetherKeepSeen === false);
+}
+function partnerKeepSeen() {
+  return !(together.lists && together.lists.keepSeen === false);
+}
+
+// The partner's saved copy of a show they've SEEN (to read their rating).
+function _partnerSeenItem(item) {
+  if (!together.lists) return null;
+  const seen = together.lists.seen;
+  if (seen[item.id]) return seen[item.id];
+  const t = fuzzyNormalize(item.title);
+  return Object.values(seen).find(p => fuzzyNormalize(p.title) === t) || null;
+}
+
+// A seen show is offered for a rewatch unless the person who saw it disliked it.
+function _rewatchOk(mineSeen, theirsSeen) {
+  if (mineSeen) {
+    const mine = state.seen[mineSeen.id] || mineSeen;
+    return myKeepSeen() && mine.rating !== 'disliked';
+  }
+  if (!partnerKeepSeen()) return false;
+  return !(theirsSeen && theirsSeen.rating === 'disliked');
 }
 
 function _saveTogetherCache() {
@@ -303,6 +332,20 @@ function rebuildTogetherOrder() {
   both.sort(recent);
   mineOnly.sort(recent);
 
+  // Rewatches: one of you has seen it, the other still wants to.
+  const rewatch = [];
+  if (myKeepSeen()) {
+    for (const item of Object.values(state.seen)) {
+      if (partnerStatus(item) === 'want' && _rewatchOk(item, null)) rewatch.push(item);
+    }
+  }
+  if (partnerKeepSeen()) {
+    for (const item of Object.values(state.want)) {
+      if (partnerStatus(item) === 'seen' && _rewatchOk(null, _partnerSeenItem(item))) rewatch.push(item);
+    }
+  }
+  rewatch.sort(recent);
+
   const theirsOnly = Object.values(together.lists.want)
     .filter(item => !findItemInState(item))
     .sort(recent);
@@ -310,6 +353,7 @@ function rebuildTogetherOrder() {
   const picks = together.recs.filter(item => !_knownToEither(item));
 
   const order = both.map(item => ({ item, tier: 'both' }));
+  for (const item of rewatch) order.push({ item, tier: 'rewatch' });
   // Alternate shared picks with their-watchlist finds so neither buries the other.
   for (let i = 0; i < Math.max(picks.length, theirsOnly.length); i++) {
     if (picks[i]) order.push({ item: picks[i], tier: 'pick' });
@@ -326,9 +370,14 @@ function rebuildTogetherOrder() {
 function getVisibleTogetherItems() {
   return together.order.filter(e => {
     const mine = findItemInState(e.item);
-    if (mine === 'seen' || mine === 'nope') return false;
     const theirs = partnerStatus(e.item);
-    if (theirs === 'seen' || theirs === 'nope') return false;
+    if (mine === 'nope' || theirs === 'nope') return false;
+    // Seen by one of you: stays only as a rewatch the other still wants.
+    if (mine === 'seen') {
+      if (theirs !== 'want' || !_rewatchOk(e.item, null)) return false;
+    } else if (theirs === 'seen') {
+      if (mine !== 'want' || !_rewatchOk(null, _partnerSeenItem(e.item))) return false;
+    }
     return e.tier === 'pick' ? passesFilters(e.item) : passesWatchlistFilters(e.item);
   });
 }
@@ -388,10 +437,13 @@ function displayTogetherCarousel() {
 
   track.innerHTML = batch.map(e => {
     let html = renderCarouselItem(e.item, true);
-    const bothWant = !!state.want[e.item.id] && partnerStatus(e.item) === 'want';
-    if (bothWant) {
-      html = html.replace('<div class="carousel-item-placeholder"',
-        '<div class="together-badge" title="On both watchlists">Both ★</div><div class="carousel-item-placeholder"');
+    const mine = findItemInState(e.item);
+    const theirs = partnerStatus(e.item);
+    let badge = '';
+    if (mine === 'want' && theirs === 'want') badge = '<div class="together-badge" title="On both watchlists">Both ★</div>';
+    else if (mine === 'seen' || theirs === 'seen') badge = '<div class="together-badge" title="One of you has seen it and would watch again">Rewatch ↻</div>';
+    if (badge) {
+      html = html.replace('<div class="carousel-item-placeholder"', `${badge}<div class="carousel-item-placeholder"`);
     }
     return html;
   }).join('');

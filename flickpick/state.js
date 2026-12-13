@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
   customAi: { baseUrl: '', model: '' }, // OpenAI-compatible endpoint config when aiProvider==='custom'; not secret, syncs
   partnerCode: '',           // someone else's sync code — powers the "We Both Wanna Watch" row
   partnerName: '',           // optional label for that row ("You & Sam")
+  togetherKeepSeen: true,    // shared row keeps shows I've already seen if they still want to watch ("I'd rewatch")
   updatedAt: 0,              // ms timestamp for cloud-sync merge (newest wins)
 };
 

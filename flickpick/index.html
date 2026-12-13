@@ -302,6 +302,11 @@
         <button class="settings-btn" id="partner-remove-btn" data-action="remove-partner" style="display:none">Unlink</button>
       </div>
       <div class="settings-status" id="partner-status"></div>
+      <label class="settings-row settings-toggle">
+        <span>Keep shows I've seen (I'd watch again)</span>
+        <input type="checkbox" data-action="toggle-setting" data-key="togetherKeepSeen">
+      </label>
+      <div class="settings-hint">On: a show you've already seen stays in the shared row if they still want to watch it. Shows you rated 👎 are left out.</div>
       <div class="settings-hint">They need their own sync code (set above, on their device). To see the row on their side too, they enter <em>your</em> code here.</div>
     </div>
 
