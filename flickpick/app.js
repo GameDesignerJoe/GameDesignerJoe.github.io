@@ -2813,6 +2813,7 @@ const AI_PROVIDER_LABELS = {
   openai: 'ChatGPT (OpenAI)',
   google: 'Gemini (Google)',
   xai: 'Grok (xAI)',
+  fal: 'fal.ai (Claude)',
   custom: 'Custom (OpenAI-compatible)',
 };
 
@@ -2825,6 +2826,7 @@ const AI_PROVIDER_META = {
   openai:    { placeholder: 'sk-...',     consoleUrl: 'https://platform.openai.com/api-keys', consoleLabel: 'platform.openai.com' },
   google:    { placeholder: 'AIza...',    consoleUrl: 'https://aistudio.google.com/app/apikey', consoleLabel: 'aistudio.google.com' },
   xai:       { placeholder: 'xai-...',    consoleUrl: 'https://console.x.ai/', consoleLabel: 'console.x.ai' },
+  fal:       { placeholder: 'fal key (id:secret)', consoleUrl: 'https://fal.ai/dashboard/keys', consoleLabel: 'fal.ai/dashboard/keys' },
   custom:    { placeholder: 'API key for your custom endpoint' },
 };
 

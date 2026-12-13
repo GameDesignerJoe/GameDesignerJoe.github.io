@@ -14,7 +14,7 @@ Project → Settings → Environment Variables, then redeploy:
 | `FAMILY_DAILY_LIMIT` | no | Max smart calls per day, everyone combined. Default 400. |
 | `FAMILY_AI_BASE_URL` | no | Any OpenAI-compatible endpoint. Default `https://api.groq.com/openai/v1`. |
 | `FAMILY_AI_MODEL` | no | Default `llama-3.3-70b-versatile`. |
-| `FAMILY_AI_PROVIDER` | no | `custom` (default), or `anthropic` / `openai` / `google` / `xai` to use that provider's key instead. |
+| `FAMILY_AI_PROVIDER` | no | `custom` (default), or `anthropic` / `openai` / `google` / `xai` / `fal` to use that provider's key instead. |
 | `FAMILY_TZ` | no | Timezone the daily limit resets in. Default `America/Los_Angeles`. |
 
 ## How it behaves

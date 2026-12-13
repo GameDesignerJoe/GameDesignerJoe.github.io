@@ -4,10 +4,11 @@ import { anthropic } from './anthropic.js';
 import { openai } from './openai.js';
 import { google } from './google.js';
 import { xai } from './xai.js';
+import { fal } from './fal.js';
 import { custom } from './custom.js';
 
-export const PROVIDERS = { anthropic, openai, google, xai, custom };
+export const PROVIDERS = { anthropic, openai, google, xai, fal, custom };
 
 // Custom is last so the named providers stay together at the top of the
 // dropdown.
-export const PROVIDER_ORDER = ['anthropic', 'openai', 'google', 'xai', 'custom'];
+export const PROVIDER_ORDER = ['anthropic', 'openai', 'google', 'xai', 'fal', 'custom'];

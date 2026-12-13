@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS = {
   onlyMyProviders: false,    // ignored unless myProviders.length > 0
   myProviders: [],           // TMDB provider names: ['Netflix', 'Disney Plus', ...]
   minRating: 0,              // 0-100; hide discovery items below this %, 0 = no filter
-  aiProvider: 'anthropic',   // 'anthropic' | 'openai' | 'google' | 'xai' | 'custom'
+  aiProvider: 'anthropic',   // 'anthropic' | 'openai' | 'google' | 'xai' | 'fal' | 'custom'
   customAi: { baseUrl: '', model: '' }, // OpenAI-compatible endpoint config when aiProvider==='custom'; not secret, syncs
   partnerCode: '',           // someone else's sync code — powers the "We Both Wanna Watch" row
   partnerName: '',           // optional label for that row ("You & Sam")
