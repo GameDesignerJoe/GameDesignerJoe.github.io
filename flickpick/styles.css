@@ -1436,6 +1436,30 @@
     pointer-events: none;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   }
+  /* "Both ★" marker on shared-row cards that are on both watchlists. */
+  .together-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 999px;
+    padding: 3px 6px;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+  .settings-subtitle {
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .settings-section-card .settings-input + .settings-input { margin-top: 8px; }
   /* Smaller badge on the compact carousel cards (already small posters); */
   .carousel-item .watching-badge {
     font-size: 12px;

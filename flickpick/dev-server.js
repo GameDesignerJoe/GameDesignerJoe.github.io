@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { put, list } from '@vercel/blob';
-import { PROVIDERS } from './providers/registry.js';
+import { runRecommend } from './lib/recommend-core.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = 3000;
@@ -20,40 +20,23 @@ const server = createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
 
-    try {
-      const { provider, apiKey, messages, tier, max_tokens, custom } = JSON.parse(body);
+    let parsed = null;
+    try { parsed = JSON.parse(body); } catch {}
+    const { status, json } = await runRecommend(parsed);
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(json));
+    return;
+  }
 
-      if (!apiKey || typeof apiKey !== 'string') {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Missing API key. Add one in Settings → AI Provider.' }));
-        return;
-      }
-      const adapter = provider && PROVIDERS[provider];
-      if (!adapter) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: `Unknown provider: ${provider || '(none)'}` }));
-        return;
-      }
-      if (!messages || !Array.isArray(messages)) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid request' }));
-        return;
-      }
-
-      const response = await adapter.call(apiKey, {
-        messages,
-        tier: tier || 'fast',
-        max_tokens,
-        custom, // only consumed by the 'custom' adapter
-      });
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(response));
-    } catch (err) {
-      console.error(`API error:`, err.message);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
-    }
+  // Title dictionary for "did you mean" — reuse the real Vercel handler.
+  if (req.method === 'GET' && req.url.startsWith('/api/tmdb-titles')) {
+    const { default: handler } = await import('./api/tmdb-titles.js');
+    const shim = {
+      setHeader: (k, v) => res.setHeader(k, v),
+      status(code) { res.statusCode = code; return this; },
+      json(obj) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); },
+    };
+    await handler(req, shim);
     return;
   }
 

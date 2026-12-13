@@ -132,9 +132,40 @@ class NoAiKeyError extends Error {
   constructor() { super('NO_AI_KEY'); this.code = 'NO_AI_KEY'; }
 }
 
-function hasAiKey() {
+// True when the user has their OWN key for the selected provider.
+function hasOwnAiKey() {
   const provider = state.settings?.aiProvider || 'anthropic';
   return !!ApiKeys.get(provider);
+}
+
+// Family mode: a shared passcode unlocks the server's key. When the server
+// says "not today" (daily cap, provider rate limit, bad passcode) we pause
+// family AI for a while and the app quietly runs in its no-AI mode.
+const AI_PAUSE_LS_KEY = 'flickpick_ai_paused_until';
+const AI_PAUSE_MS = 30 * 60 * 1000;
+let _familyRejected = false; // bad passcode — stays off until the user changes it
+
+function familyAiPaused() {
+  try { return Date.now() < (parseInt(localStorage.getItem(AI_PAUSE_LS_KEY), 10) || 0); }
+  catch { return false; }
+}
+function pauseFamilyAi() {
+  const wasPaused = familyAiPaused();
+  try { localStorage.setItem(AI_PAUSE_LS_KEY, String(Date.now() + AI_PAUSE_MS)); } catch {}
+  if (!wasPaused) showToast('Smart picks are resting for a bit — everything else still works');
+}
+function resumeFamilyAi() {
+  _familyRejected = false;
+  try { localStorage.removeItem(AI_PAUSE_LS_KEY); } catch {}
+}
+function hasFamilyAi() {
+  return !!FamilyCode.get() && !_familyRejected && !familyAiPaused();
+}
+
+// True when ANY AI path is usable right now. Every soft-AI surface gates on
+// this, so a paused family code behaves exactly like having no key.
+function hasAiKey() {
+  return hasOwnAiKey() || hasFamilyAi();
 }
 
 // Show the "you need an API key" empty state. Hides loading/error/featured
@@ -146,7 +177,27 @@ function showAiKeyCta() {
     if (el) el.style.display = 'none';
   }
   const cta = document.getElementById('ai-cta-state');
-  if (cta) cta.style.display = 'block';
+  if (!cta) return;
+  // Three flavours: family code is resting, family code was rejected, or
+  // there's simply no key/passcode on this device yet.
+  const titleEl = cta.querySelector('.ai-cta-title');
+  const bodyEl = cta.querySelector('.ai-cta-body');
+  const btnEl = cta.querySelector('.ai-cta-btn');
+  const hasFamily = !!FamilyCode.get() && !hasOwnAiKey();
+  if (hasFamily && !_familyRejected) {
+    if (titleEl) titleEl.textContent = 'No exact match';
+    if (bodyEl) bodyEl.innerHTML = 'Smart search is taking a short break, so only show and movie titles work right now. Check the spelling, or try again later for searches like <em>"spy shows"</em>.';
+    if (btnEl) btnEl.style.display = 'none';
+  } else if (hasFamily) {
+    if (titleEl) titleEl.textContent = 'Check your family passcode';
+    if (bodyEl) bodyEl.textContent = 'The passcode saved on this device wasn\'t accepted. Re-enter it in Settings to turn smart search back on.';
+    if (btnEl) btnEl.style.display = '';
+  } else {
+    if (titleEl) titleEl.textContent = 'No exact match';
+    if (bodyEl) bodyEl.innerHTML = 'Check the spelling of the title. To search by description, like <em>"spy shows"</em>, add a family passcode or an AI key in Settings.';
+    if (btnEl) btnEl.style.display = '';
+  }
+  cta.style.display = 'block';
 }
 
 function hideAiKeyCta() {
@@ -157,11 +208,19 @@ function hideAiKeyCta() {
 async function callAI({ messages, tier, max_tokens }) {
   const provider = state.settings?.aiProvider || 'anthropic';
   const apiKey = ApiKeys.get(provider);
-  if (!apiKey) throw new NoAiKeyError();
-  const body = { provider, apiKey, messages, tier: tier || 'fast', max_tokens };
-  // Custom provider needs the user-supplied base URL + model. These aren't
-  // secrets; they live in state.settings (synced via cloud sync).
-  if (provider === 'custom') body.custom = state.settings?.customAi || {};
+  let body;
+  let usingFamily = false;
+  if (apiKey) {
+    body = { provider, apiKey, messages, tier: tier || 'fast', max_tokens };
+    // Custom provider needs the user-supplied base URL + model. These aren't
+    // secrets; they live in state.settings (synced via cloud sync).
+    if (provider === 'custom') body.custom = state.settings?.customAi || {};
+  } else if (hasFamilyAi()) {
+    usingFamily = true;
+    body = { familyCode: FamilyCode.get(), messages, tier: tier || 'fast', max_tokens };
+  } else {
+    throw new NoAiKeyError();
+  }
   const res = await fetch('/api/recommend', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -169,6 +228,21 @@ async function callAI({ messages, tier, max_tokens }) {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
+    if (usingFamily) {
+      let code = '';
+      try { code = JSON.parse(text).code || ''; } catch {}
+      // Family failures degrade to no-AI mode instead of surfacing errors:
+      // callers already know how to carry on when NoAiKeyError is thrown.
+      if (code === 'FAMILY_BAD_PASSCODE') {
+        _familyRejected = true;
+        showToast('Family passcode wasn\'t accepted — check it in Settings');
+        throw new NoAiKeyError();
+      }
+      if (code === 'FAMILY_LIMIT' || code === 'FAMILY_NOT_CONFIGURED') {
+        pauseFamilyAi();
+        throw new NoAiKeyError();
+      }
+    }
     throw new Error(`AI call failed (${res.status}): ${text || res.statusText}`);
   }
   return res.json();
@@ -200,6 +274,7 @@ async function fetchPoster(title, year) {
       // Cache TMDB ID + media type for trailer/provider lookups
       if (match.id && match.media_type) {
         tmdbIdCache[cacheKey] = { tmdbId: match.id, mediaType: match.media_type };
+        persistTmdbRefToState(title, year, match.id, match.media_type, match.poster_path);
       }
 
       // Cache rating (0–100 int) + vote_count, alongside the poster.
@@ -229,6 +304,62 @@ async function fetchPoster(title, year) {
     // Don't cache failures — allow retries on network errors
     return null;
   }
+}
+
+// Remember each saved item's TMDB id, type and poster path on the item
+// itself. With these stored, reopening the app doesn't have to re-search
+// TMDB for every show just to find out which show it is — the single biggest
+// source of "lots of little checks" as a library grows.
+function persistTmdbRefToState(title, year, tmdbId, mediaType, posterPath) {
+  const id = normalizeId(title, year);
+  let dirty = false;
+  for (const list of ['seen', 'want', 'nope']) {
+    const item = state[list][id];
+    if (!item) continue;
+    if (item.tmdbId !== tmdbId || item.mediaType !== mediaType) {
+      item.tmdbId = tmdbId;
+      item.mediaType = mediaType;
+      dirty = true;
+    }
+    if (posterPath && item.posterPath !== posterPath) {
+      item.posterPath = posterPath;
+      dirty = true;
+    }
+  }
+  if (dirty) State._persist();
+}
+
+// Warm the in-memory TMDB caches from what's stored on saved items. Runs at
+// startup and after a cloud sync. The poster is only primed when the rating
+// is stored too — otherwise we'd skip the one fetch that fills the rating in.
+function primeTmdbCachesFromItem(item) {
+  if (!item || !item.title) return;
+  const cacheKey = `${item.title}::${item.year || ''}`;
+  if (item.tmdbId && item.mediaType && !tmdbIdCache[cacheKey]) {
+    tmdbIdCache[cacheKey] = { tmdbId: item.tmdbId, mediaType: item.mediaType };
+  }
+  if (typeof item.tmdbRating === 'number' && ratingCache[cacheKey] === undefined) {
+    ratingCache[cacheKey] = { rating: item.tmdbRating, voteCount: item.tmdbVoteCount || 0 };
+  }
+  if (item.posterPath && item.tmdbId && ratingCache[cacheKey] !== undefined
+      && posterCache[cacheKey] === undefined) {
+    posterCache[cacheKey] = `https://image.tmdb.org/t/p/w342${item.posterPath}`;
+  }
+}
+
+function primeTmdbCachesFromState() {
+  for (const list of ['seen', 'want', 'nope']) {
+    for (const item of Object.values(state[list] || {})) primeTmdbCachesFromItem(item);
+  }
+}
+
+// Copy the rating we already fetched onto an item before it's written to a
+// local cache, so primeTmdbCachesFromItem can restore it without a lookup.
+function stampRatingOnItem(item) {
+  if (!item || typeof item.tmdbRating === 'number') return item;
+  const entry = ratingCache[`${item.title}::${item.year || ''}`];
+  if (entry) { item.tmdbRating = entry.rating; item.tmdbVoteCount = entry.voteCount; }
+  return item;
 }
 
 // ─── RATING ──────────────────────────────────────────────────────────────────
@@ -410,6 +541,129 @@ async function fetchTmdbExactHits(query) {
     console.warn('TMDB exact search failed:', err.message);
     return [];
   }
+}
+
+// ─── "DID YOU MEAN" (typo-tolerant search) ──────────────────────────────────
+// TMDB returns nothing for "severence" or "stranger thigns". When the literal
+// search comes up empty we work out the intended title by comparing the
+// query to (1) the user's own lists and (2) a dictionary of well-known
+// titles from /api/tmdb-titles, then search TMDB for the corrected title.
+// No AI needed. See fuzzy.js for the matching rules.
+const TITLE_DICT_LS_KEY = 'flickpick_title_dict_v1';
+const TITLE_DICT_TTL = 7 * 24 * 60 * 60 * 1000;
+let _titleDict = null;        // [{ title, norm, weight }]
+let _titleDictPromise = null;
+
+function _buildTitleDict(rows) {
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const title = rows[i] && rows[i][0];
+    if (!title) continue;
+    const norm = fuzzyNormalize(title);
+    if (norm) out.push({ title, norm, weight: i + 1 });
+  }
+  return out;
+}
+
+function loadTitleDictionary() {
+  if (_titleDict) return Promise.resolve(_titleDict);
+  if (_titleDictPromise) return _titleDictPromise;
+  _titleDictPromise = (async () => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(TITLE_DICT_LS_KEY) || 'null');
+      if (stored && Array.isArray(stored.titles) && stored.titles.length
+          && Date.now() - stored.ts < TITLE_DICT_TTL) {
+        _titleDict = _buildTitleDict(stored.titles);
+        return _titleDict;
+      }
+    } catch {}
+    try {
+      const res = await fetch('/api/tmdb-titles');
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const data = await res.json();
+      const rows = Array.isArray(data.titles) ? data.titles : [];
+      if (rows.length) {
+        _titleDict = _buildTitleDict(rows);
+        try { localStorage.setItem(TITLE_DICT_LS_KEY, JSON.stringify({ titles: rows, ts: Date.now() })); } catch {}
+        return _titleDict;
+      }
+    } catch (err) {
+      console.warn('Title dictionary unavailable:', err.message);
+    }
+    _titleDictPromise = null; // allow a retry on the next search
+    return [];
+  })();
+  return _titleDictPromise;
+}
+
+function _libraryTitleEntries() {
+  const out = [];
+  for (const list of ['want', 'seen', 'nope']) {
+    for (const item of Object.values(state[list] || {})) {
+      if (item && item.title) out.push({ title: item.title, weight: 0 });
+    }
+  }
+  return out;
+}
+
+// Search TMDB for each corrected title and merge the results. If TMDB can't
+// find a title that IS in the user's lists, fall back to the saved item.
+async function _hitsForTitles(titles) {
+  const perTitle = await Promise.all(titles.map(t => fetchTmdbExactHits(t)));
+  const seenIds = new Set();
+  const hits = [];
+  perTitle.forEach((list, i) => {
+    let found = list;
+    if (found.length === 0) {
+      const want = fuzzyNormalize(titles[i]);
+      found = ['want', 'seen', 'nope']
+        .flatMap(l => Object.values(state[l] || {}))
+        .filter(item => fuzzyNormalize(item.title) === want);
+    }
+    for (const item of found) {
+      if (!item || seenIds.has(item.id)) continue;
+      seenIds.add(item.id);
+      hits.push(item);
+    }
+  });
+  return hits.slice(0, CHOOSER_INITIAL_COUNT);
+}
+
+// Last resort when the dictionary doesn't know the title: ask the AI what
+// the user meant. One tiny call. Skipped for queries that read like a
+// description ("spy shows") — those go to the thematic search instead.
+async function aiCorrectTitle(query) {
+  if (!hasAiKey() || looksLikeDescription(query)) return [];
+  const prompt = `A user typed this into a movie/TV title search box: "${query}"
+If it looks like a misspelled or half-remembered TITLE of a real movie or TV show, return the correct title(s).
+If it is a description, genre or theme rather than a title, return an empty list.
+Return ONLY JSON, no markdown: {"titles":["Exact Official Title"]}
+At most 3 titles, most likely first.`;
+  try {
+    const data = await callAI({ tier: 'fast', max_tokens: 120, messages: [{ role: 'user', content: prompt }] });
+    const parsed = parseClaudeJSON(data.content[0].text);
+    const titles = Array.isArray(parsed?.titles) ? parsed.titles : [];
+    return titles.filter(t => typeof t === 'string' && t.trim()).slice(0, 3);
+  } catch (e) {
+    return [];
+  }
+}
+
+// Returns { hits, corrected } or null when the query doesn't look like a
+// misspelled title.
+async function findTypoHits(query) {
+  if (typeof suggestTitles !== 'function') return null;
+  // Don't hold a search hostage to a slow dictionary download.
+  const dict = await Promise.race([
+    loadTitleDictionary(),
+    new Promise(resolve => setTimeout(() => resolve(_titleDict || []), 2500)),
+  ]);
+  let titles = suggestTitles(query, [..._libraryTitleEntries(), ...dict], 3);
+  if (titles.length === 0) titles = await aiCorrectTitle(query);
+  if (titles.length === 0) return null;
+  const hits = await _hitsForTitles(titles);
+  if (hits.length === 0) return null;
+  return { hits, corrected: titles[0] };
 }
 
 function loadPosterFor(itemId, title, year) {
@@ -1453,6 +1707,10 @@ function refreshDiscoverFilters() {
       displayRecsCarousel(key);
     }
   }
+  // Shared "We Both Wanna Watch" row.
+  if (document.getElementById('together-carousel')?.style.display !== 'none') {
+    displayTogetherCarousel();
+  }
   // Watchlist carousel (discover page) — provider filters apply here too.
   const wlSection = document.getElementById('watchlist-carousel');
   if (wlSection && wlSection.style.display !== 'none') {
@@ -1479,13 +1737,19 @@ const carouselState = {
   watchlist: { page: 0 },
   loved: { page: 0, items: [] },
   'wl-recs': { page: 0, items: [] },
+  together: { page: 0 },
 };
 
 // Recommendation-carousel constants — shared across all instances.
-const RECS_MAX_CONCURRENT = 3;          // max simultaneous Claude calls
 const RECS_TARGET_POOL = 20;            // keep this many available items in the pool
-const RECS_MAX_CONSECUTIVE_FAILS = 5;   // give up the Claude pump after this many null returns in a row
-const RECS_MAX_TOTAL_FETCHES = 30;      // hard cap on Claude calls per seed cycle — defense against passesFilters-induced runaways
+const RECS_AI_BATCH_SIZE = 12;          // shows requested per AI call (one call, many picks)
+const RECS_MAX_CONSECUTIVE_FAILS = 2;   // give up the AI pump after this many batches in a row add nothing
+const RECS_MAX_TOTAL_FETCHES = 4;       // hard cap on AI batches per session per row
+const RECS_AI_SEED_SAMPLE = 20;         // how many of the user's titles we describe their taste with
+const RECS_AI_EXCLUDE_MAX = 60;         // cap on the "don't suggest" list sent to the AI
+const RECS_CACHE_LS_KEY = 'flickpick_recs_cache_v2';
+const RECS_CACHE_TTL = 3 * 24 * 60 * 60 * 1000;
+const RECS_CACHE_MAX_ITEMS = 80;
 const RECS_TMDB_QUERY_COUNT = 12;       // max seed items to query TMDB recs for
 const RECS_TMDB_RECS_PER_ITEM = 20;     // TMDB returns up to this many recs per seed item
 
@@ -1506,7 +1770,7 @@ const recsCarousels = {
       <div>Rate shows in your <strong>Seen</strong> list with ❤️ to get personalized recommendations here.</div>
     </div>`,
     exhaustedMessage: 'No more fresh recommendations — rate more shows in your Seen list to get new picks here.',
-    state: { cache: null, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), consecutiveFails: 0, totalFetches: 0 },
+    state: { restored: false, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), queriedSeeds: new Set(), rejectedTitles: [], seedToken: 0, consecutiveFails: 0, totalFetches: 0 },
   },
   'wl-recs': {
     label: 'Based On Your Watchlist',
@@ -1521,7 +1785,7 @@ const recsCarousels = {
       <div>Add shows to your <strong>Watchlist</strong> to get recommendations here.</div>
     </div>`,
     exhaustedMessage: 'No more fresh recommendations — add more shows to your Watchlist for new picks here.',
-    state: { cache: null, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), consecutiveFails: 0, totalFetches: 0 },
+    state: { restored: false, pool: [], tmdbQueue: [], inFlight: 0, allFetchedIds: new Set(), queriedSeeds: new Set(), rejectedTitles: [], seedToken: 0, consecutiveFails: 0, totalFetches: 0 },
   },
 };
 
@@ -1668,55 +1932,110 @@ function renderWatchlistCarousel() {
   document.getElementById('wl-car-next').disabled = start + pageSize >= visible.length;
 }
 
-// Fetch a single recommendation — fast (~1s) since Claude only generates one item
-// One Claude call asking for ONE recommendation given the carousel's seed
-// items. Excludes everything in the user's library + already-fetched items so
-// we don't loop forever proposing the same titles.
-async function fetchOneRec(key) {
-  // Early-out: with no key, every call would throw NoAiKeyError. Skip the
-  // wasted prompt-build and let callers handle the null naturally.
-  if (!hasAiKey()) return null;
+// ─── RECS CACHE (localStorage) ──────────────────────────────────────────────
+// Each recs row remembers its pool between visits so the Discover page fills
+// instantly on reopen instead of rebuilding from scratch.
+function _readRecsCache() {
+  try { return JSON.parse(localStorage.getItem(RECS_CACHE_LS_KEY) || '{}') || {}; }
+  catch { return {}; }
+}
+
+function restoreRecsCache(key) {
+  const cfg = _recs(key);
+  if (cfg.state.restored) return;
+  cfg.state.restored = true;
+  const entry = _readRecsCache()[key];
+  if (!entry || !Array.isArray(entry.pool) || Date.now() - (entry.ts || 0) > RECS_CACHE_TTL) return;
+  for (const item of entry.pool) {
+    if (!item || !item.id || !item.title) continue;
+    if (State.isKnown(item.id) || cfg.state.allFetchedIds.has(item.id)) continue;
+    cfg.state.allFetchedIds.add(item.id);
+    cfg.state.pool.push(item);
+    // Posters/ids/ratings ride along on TMDB-sourced items — warm the caches
+    // so the restored cards paint without a network round-trip.
+    primeTmdbCachesFromItem(item);
+  }
+  for (const id of (entry.queried || [])) cfg.state.queriedSeeds.add(id);
+}
+
+const saveRecsCache = _debounce(() => {
+  try {
+    const out = {};
+    for (const [key, cfg] of Object.entries(recsCarousels)) {
+      const pool = cfg.state.pool.filter(i => !State.isKnown(i.id)).slice(0, RECS_CACHE_MAX_ITEMS).map(stampRatingOnItem);
+      if (pool.length === 0) continue;
+      out[key] = { pool, queried: [...cfg.state.queriedSeeds], ts: Date.now() };
+    }
+    localStorage.setItem(RECS_CACHE_LS_KEY, JSON.stringify(out));
+  } catch (e) {}
+}, 800);
+
+// One AI call that returns a BATCH of recommendations. This replaced a
+// one-show-per-call loop that also sent the user's entire library as a
+// "don't suggest" list — so every call got bigger and slower as the library
+// grew, and most answers were thrown away as duplicates. Now:
+//   - taste is described with a SAMPLE of seed titles (recent + random)
+//   - the exclusion list is capped (pool + earlier misses + recent tags)
+//   - duplicates are filtered here in the app, which is instant
+// Returns an array of new items (possibly empty).
+async function fetchRecBatch(key) {
+  if (!hasAiKey()) return [];
 
   const cfg = _recs(key);
   const seedItems = cfg.getSeedItems();
-  if (seedItems.length === 0) return null;
+  if (seedItems.length === 0) return [];
 
-  const titles = seedItems.map(i => `"${i.title}" (${i.type}, ${i.year})`).join(', ');
+  const byRecent = seedItems.slice().sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  const half = Math.ceil(RECS_AI_SEED_SAMPLE / 2);
+  const sample = [
+    ...byRecent.slice(0, half),
+    ...shuffleArray(byRecent.slice(half)).slice(0, RECS_AI_SEED_SAMPLE - half),
+  ];
+  const titles = sample.map(i => `"${i.title}" (${i.type}, ${i.year})`).join(', ');
 
-  const excludeTitles = new Set();
-  for (const item of Object.values(state.seen)) excludeTitles.add(item.title);
-  for (const item of Object.values(state.want)) excludeTitles.add(item.title);
-  for (const item of Object.values(state.nope)) excludeTitles.add(item.title);
-  for (const item of cfg.state.pool) excludeTitles.add(item.title);
-
-  const excludeStr = excludeTitles.size > 0
-    ? `\nDo NOT include any of these titles:\n${[...excludeTitles].map(t => `- ${t}`).join('\n')}`
+  const exclude = [];
+  const pushTitle = (t) => { if (t && exclude.length < RECS_AI_EXCLUDE_MAX && !exclude.includes(t)) exclude.push(t); };
+  cfg.state.rejectedTitles.slice(-20).forEach(pushTitle);
+  cfg.state.pool.slice(-20).forEach(i => pushTitle(i.title));
+  [...Object.values(state.seen), ...Object.values(state.want), ...Object.values(state.nope)]
+    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
+    .forEach(i => pushTitle(i.title));
+  const excludeStr = exclude.length
+    ? `\nThey already know these, so do NOT include them:\n${exclude.map(t => `- ${t}`).join('\n')}`
     : '';
 
   const prompt = `You are a film and TV expert. The user ${cfg.claudeContextLabel}: ${titles}
-Recommend ONE show they'd enjoy. Return ONLY valid JSON, no markdown:
-{"title":"Title","type":"TV Show or Movie","year":"2022","genres":"Comedy, Drama","emoji":"🎭","description":"Factual one-sentence synopsis.","blurb":"Why they'd enjoy this."}
+They have already watched a LOT, including most of the obvious picks — favour strong but less obvious titles.
+Recommend ${RECS_AI_BATCH_SIZE} different shows or movies they'd enjoy. Return ONLY valid JSON, no markdown:
+{"recs":[{"title":"Title","type":"TV Show or Movie","year":"2022","genres":"Comedy, Drama","emoji":"🎭","description":"Factual one-sentence synopsis.","blurb":"Short reason they'd enjoy it."}]}
 Real titles only. Description must be factual, not a recommendation.${excludeStr}`;
 
   try {
     const data = await callAI({
       tier: 'fast',
-      max_tokens: 250,
+      max_tokens: 1800,
       messages: [{ role: "user", content: prompt }],
     });
     if (!data.content || !data.content[0]) throw new Error('Bad response');
-    const item = normalizeItem(parseClaudeJSON(data.content[0].text));
-
-    // Dedupe — discard if we already have it
-    if (cfg.state.allFetchedIds.has(item.id) || State.isKnown(item.id)) {
-      return null;
+    const parsed = parseClaudeJSON(data.content[0].text);
+    const raw = Array.isArray(parsed?.recs) ? parsed.recs : [];
+    const fresh = [];
+    for (const r of raw) {
+      if (!r || !r.title) continue;
+      const item = normalizeItem(r);
+      // Dedupe locally — discard what we already have or the user already tagged.
+      if (cfg.state.allFetchedIds.has(item.id) || State.isKnown(item.id) || findItemInState(item)) {
+        cfg.state.rejectedTitles.push(item.title);
+        continue;
+      }
+      cfg.state.allFetchedIds.add(item.id);
+      fresh.push(item);
     }
-    cfg.state.allFetchedIds.add(item.id);
-    return item;
+    return fresh;
   } catch(e) {
-    if (e.code === 'NO_AI_KEY') return null;
-    console.error(`${key} rec fetch error:`, e);
-    return null;
+    if (e.code === 'NO_AI_KEY') return [];
+    console.error(`${key} rec batch error:`, e);
+    return [];
   }
 }
 
@@ -1743,13 +2062,8 @@ function _roundRobinMergeRecs(perItemRecs) {
 // Seed the carousel pool from BOTH TMDB /recommendations (collaborative-filtered)
 // and TMDB /similar (genre/keyword-based). Different signals → broader pool.
 // Fast (~1-2s), no Claude tokens.
-async function seedRecsFromTmdb(key) {
-  const cfg = _recs(key);
-  const seedItems = cfg.getSeedItems()
-    .slice() // don't mutate caller's array
-    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
-    .slice(0, RECS_TMDB_QUERY_COUNT);
-  if (seedItems.length === 0) return [];
+async function seedRecsFromTmdb(seedItems) {
+  if (!seedItems || seedItems.length === 0) return [];
 
   const recCalls = seedItems.map(item =>
     fetchTmdbRecommendations(item, RECS_TMDB_RECS_PER_ITEM, 'recommendations').catch(() => null)
@@ -1783,6 +2097,7 @@ function drainRecsQueueIntoPool(key) {
       loadTrailerBtnFor(next.id, next.title, next.year);
     }
   }
+  saveRecsCache();
 }
 
 // Pump: drains TMDB queue first (instant), then falls back to Claude calls (slow)
@@ -1820,68 +2135,47 @@ function recsPump(key) {
   if (!isDiscoverActive()) return;
 
   const available = getAvailableRecsItems(key);
-  const needed = RECS_TARGET_POOL - available.length - cfg.state.inFlight;
-  if (needed <= 0) return;
+  if (available.length >= RECS_TARGET_POOL) return;
+  if (cfg.state.inFlight > 0) return; // a batch is already on its way
 
-  // No AI key → can't backfill via Claude. If TMDB seeds drained and we
-  // didn't reach the visible threshold, hide the section.
+  // No AI → can't backfill. If TMDB seeds drained and we didn't reach the
+  // visible threshold, hide the section.
   if (!hasAiKey()) {
     cleanRecsPlaceholders(key);
     maybeHideStuntedRecsSection(key);
     return;
   }
 
-  // KILL SWITCH 2: hit the per-seed total-fetch cap. Distinct from the
-  // consecutive-fails cap below because items that pass dedupe but fail
-  // user filters reset consecutiveFails to 0, which can let the loop
-  // run indefinitely if filters reject most candidates.
-  if (cfg.state.totalFetches >= RECS_MAX_TOTAL_FETCHES) {
+  // KILL SWITCHES: a hard cap on AI batches per session, and a stop after
+  // back-to-back batches that added nothing usable (the AI keeps proposing
+  // things already in the library, or filters reject everything).
+  if (cfg.state.totalFetches >= RECS_MAX_TOTAL_FETCHES
+      || cfg.state.consecutiveFails >= RECS_MAX_CONSECUTIVE_FAILS) {
     cleanRecsPlaceholders(key);
     maybeHideStuntedRecsSection(key);
     return;
   }
 
-  if (cfg.state.consecutiveFails >= RECS_MAX_CONSECUTIVE_FAILS) {
-    // Claude keeps proposing items already in the user's library — stop pumping
-    // and clean up any remaining placeholder cards so the carousel doesn't spin forever.
-    cleanRecsPlaceholders(key);
-    maybeHideStuntedRecsSection(key);
-    return;
-  }
+  cfg.state.inFlight = 1;
+  cfg.state.totalFetches++;
+  const token = cfg.state.seedToken;
+  fetchRecBatch(key).then(items => {
+    cfg.state.inFlight = 0;
+    if (token !== cfg.state.seedToken) return; // row was reset mid-flight
+    // Filter-rejected items still join the pool so they're never re-proposed;
+    // getAvailableRecsItems hides them from view.
+    const accepted = items.filter(passesFilters);
+    cfg.state.pool.push(...items);
+    if (accepted.length > 0) cfg.state.consecutiveFails = 0;
+    else cfg.state.consecutiveFails++;
+    saveRecsCache();
 
-  const toFire = Math.min(needed, RECS_MAX_CONCURRENT - cfg.state.inFlight);
-  for (let i = 0; i < toFire; i++) {
-    cfg.state.inFlight++;
-    cfg.state.totalFetches++;
-    fetchOneRec(key).then(item => {
-      cfg.state.inFlight--;
-      // Treat "fetched but filter-rejected" as a fail so consecutiveFails
-      // can reach the cap. Otherwise restrictive filter settings (e.g.
-      // hideNoProviders, minRating) would let the loop run indefinitely.
-      const accepted = item && passesFilters(item);
-      if (accepted) {
-        cfg.state.consecutiveFails = 0;
-        cfg.state.pool.push(item);
-        const track = document.getElementById(cfg.trackId);
-        const ph = track && track.querySelector('.carousel-item-loading');
-        if (ph) {
-          const tmp = document.createElement('div');
-          tmp.innerHTML = renderCarouselItem(item, true);
-          ph.replaceWith(tmp.firstElementChild);
-          loadCarouselPoster(item);
-          loadTrailerBtnFor(item.id, item.title, item.year);
-        }
-      } else {
-        // Still push filter-rejected items into the pool so future fetches
-        // exclude them via the prompt's exclusion list — but don't reset
-        // the failure counter.
-        if (item) cfg.state.pool.push(item);
-        cfg.state.consecutiveFails++;
-      }
-      updateRecsNav(key);
-      recsPump(key);
-    });
-  }
+    // Repaint only if the visible page is still showing loading cards.
+    const track = document.getElementById(cfg.trackId);
+    if (track && track.querySelector('.carousel-item-loading')) displayRecsCarousel(key);
+    updateRecsNav(key);
+    recsPump(key);
+  });
 }
 
 function cleanRecsPlaceholders(key) {
@@ -1912,41 +2206,53 @@ async function renderRecsCarousel(key) {
   }
   section.style.display = '';
 
-  // If seed list unchanged and we already have pool items, just re-render
-  const seedKey = seedItems.map(i => i.id).sort().join(',');
-  if (cfg.state.cache && cfg.state.cache.key === seedKey && cfg.state.pool.length > 0) {
-    displayRecsCarousel(key);
+  restoreRecsCache(key);
+
+  // A seed we previously queried is gone (un-loved / removed from the
+  // watchlist) → its recommendations no longer belong. Start the row over.
+  const seedIds = new Set(seedItems.map(i => i.id));
+  const seedRemoved = [...cfg.state.queriedSeeds].some(id => !seedIds.has(id));
+  if (seedRemoved) {
+    cfg.state.seedToken++;
+    cfg.state.pool = [];
+    cfg.state.tmdbQueue = [];
+    cfg.state.allFetchedIds = new Set();
+    cfg.state.queriedSeeds = new Set();
+    cfg.state.rejectedTitles = [];
+    cfg.state.inFlight = 0;
+    cfg.state.consecutiveFails = 0;
+    cfg.state.totalFetches = 0;
+    carouselState[key].page = 0;
+  }
+
+  // Only seeds we haven't asked TMDB about yet need fetching. Tagging one
+  // new show costs two quick TMDB calls instead of rebuilding the whole row.
+  const newSeeds = seedItems
+    .slice() // don't mutate caller's array
+    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
+    .slice(0, RECS_TMDB_QUERY_COUNT)
+    .filter(i => !cfg.state.queriedSeeds.has(i.id));
+
+  // Paint what we have right away (restored pool, or loading cards).
+  displayRecsCarousel(key);
+
+  if (newSeeds.length === 0) {
     recsPump(key);
     return;
   }
 
-  // Reset for new seed list
-  cfg.state.cache = { key: seedKey };
-  cfg.state.pool = [];
-  cfg.state.tmdbQueue = [];
-  cfg.state.allFetchedIds = new Set();
-  cfg.state.inFlight = 0;
-  cfg.state.consecutiveFails = 0;
-  cfg.state.totalFetches = 0;
-  carouselState[key].page = 0;
-
-  // Show loading placeholders while we seed
-  const track = document.getElementById(cfg.trackId);
-  const cols = getCarouselPageSize();
-  track.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-  const placeholder = `<div class="carousel-item carousel-item-loading"><div class="carousel-item-placeholder"><div class="loading-spinner" style="width:24px;height:24px;margin:0 auto"></div></div><div class="carousel-item-title" style="color:var(--text-muted)">Loading...</div></div>`;
-  track.innerHTML = Array(cols).fill(placeholder).join('');
-  updateRecsNav(key);
-
-  // Seed from TMDB first (fast, no Claude tokens). Stale-result guard: if the
-  // user toggles a seed item while we're seeding, abandon this seed.
-  const startKey = seedKey;
-  seedRecsFromTmdb(key).then(seeded => {
-    if (!cfg.state.cache || cfg.state.cache.key !== startKey) return;
-    cfg.state.tmdbQueue = seeded;
+  newSeeds.forEach(i => cfg.state.queriedSeeds.add(i.id));
+  const token = cfg.state.seedToken;
+  seedRecsFromTmdb(newSeeds).then(seeded => {
+    if (token !== cfg.state.seedToken) return; // row was reset while we fetched
+    cfg.state.tmdbQueue.push(...seeded);
+    drainRecsQueueIntoPool(key);
+    const track = document.getElementById(cfg.trackId);
+    if (track && track.querySelector('.carousel-item-loading')) displayRecsCarousel(key);
+    // Pump last: it tops up via AI if needed, or clears leftover loading cards.
     recsPump(key);
   }).catch(err => {
-    if (!cfg.state.cache || cfg.state.cache.key !== startKey) return;
+    if (token !== cfg.state.seedToken) return;
     console.warn(`TMDB ${key} seed failed:`, err && err.message);
     recsPump(key);
   });
@@ -2019,12 +2325,14 @@ function findRecsKeyForCard(cardEl) {
 function carouselPrev(type) {
   carouselState[type].page = Math.max(0, carouselState[type].page - 1);
   if (type === 'watchlist') renderWatchlistCarousel();
+  else if (type === 'together') displayTogetherCarousel();
   else if (recsCarousels[type]) displayRecsCarousel(type);
 }
 
 function carouselNext(type) {
   carouselState[type].page++;
   if (type === 'watchlist') renderWatchlistCarousel();
+  else if (type === 'together') displayTogetherCarousel();
   else if (recsCarousels[type]) {
     displayRecsCarousel(type);
     recsPump(type); // top up pool as user pages forward
@@ -2033,6 +2341,7 @@ function carouselNext(type) {
 
 function initDiscoverCarousels() {
   renderWatchlistCarousel();
+  renderTogetherCarousel();
   for (const key of Object.keys(recsCarousels)) {
     renderRecsCarousel(key);
   }
@@ -2133,9 +2442,15 @@ async function readErrorMessage(res, fallback) {
 // Two-way sync: pull cloud state, smart-merge into local, push merged result
 // back up. Works the same regardless of which device clicks first — the cloud
 // always ends up with the union of all devices' data.
-async function cloudSync() {
-  const code = readSyncCode();
+// `quiet` = background sync after the user tags something: uses the saved
+// code, doesn't touch the status line, and doesn't repaint the page.
+let _syncInFlight = false;
+async function cloudSync({ quiet = false } = {}) {
+  const code = quiet ? (localStorage.getItem(SYNC_CODE_KEY) || '') : readSyncCode();
   if (!code) return;
+  if (_syncInFlight) return;
+  _syncInFlight = true;
+  const setSyncStatus = quiet ? () => {} : window.setSyncStatus;
   setSyncStatus('Syncing…');
   try {
     // 1. Pull remote and merge into local
@@ -2149,7 +2464,8 @@ async function cloudSync() {
     const data = await getRes.json();
     if (data.state) {
       State.importData(data.state);
-      refreshCurrentPage();
+      primeTmdbCachesFromState();
+      if (!quiet) refreshCurrentPage();
     }
 
     // 2. Push merged local state back up
@@ -2172,7 +2488,24 @@ async function cloudSync() {
   } catch (err) {
     console.error('Sync network error:', err);
     setSyncStatus('Sync failed (network)', 'error');
+  } finally {
+    _syncInFlight = false;
   }
+}
+
+// Background sync shortly after the user tags or rates something (state.js
+// calls this). Keeps other devices — and a linked partner's shared row —
+// current without waiting for the next app launch. Waits for a quiet moment
+// so a burst of tagging becomes one sync.
+const AUTO_SYNC_DELAY_MS = 20000;
+let _autoSyncTimer = null;
+function onLibraryAdded() {
+  if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+  if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
+  _autoSyncTimer = setTimeout(() => {
+    _autoSyncTimer = null;
+    cloudSync({ quiet: true });
+  }, AUTO_SYNC_DELAY_MS);
 }
 
 async function initVersionFooter() {
@@ -2276,6 +2609,7 @@ function initLoadingPhraseCycler() {
 }
 
 State.load();
+primeTmdbCachesFromState();
 updateWantCount();
 updateSeenCount();
 initDiscoverCarousels();
@@ -2284,6 +2618,9 @@ initVersionFooter();
 initLoadingPhraseCycler();
 initTrailerSourceToggle();
 updateTrailerModeVisibility();
+// Fetch the "did you mean" title dictionary in the background so the first
+// misspelled search doesn't have to wait for it.
+setTimeout(() => { loadTitleDictionary(); }, 2500);
 
 // ─── NAV ──────────────────────────────────────────────────────────────────────
 function showPage(page) {
@@ -2393,6 +2730,79 @@ function renderSettingsPage() {
   if (aiStatusEl) {
     aiStatusEl.textContent = '';
     aiStatusEl.classList.remove('success', 'error');
+  }
+
+  renderFamilySettings();
+  renderTogetherSettings();
+}
+
+// ─── FAMILY PASSCODE HANDLERS ──────────────────────────────────────────────
+function renderFamilySettings() {
+  const el = document.getElementById('setting-family-code');
+  if (el) { el.value = FamilyCode.get(); el.type = 'password'; }
+  const statusEl = document.getElementById('family-code-status');
+  if (statusEl) { statusEl.textContent = ''; statusEl.classList.remove('success', 'error'); }
+}
+
+function handleSetFamilyCode(value) {
+  FamilyCode.set(value);
+  resumeFamilyAi(); // a new passcode deserves a fresh try
+  refreshDiscoverFilters();
+  if (typeof initDiscoverCarousels === 'function') initDiscoverCarousels();
+}
+
+function handleClearFamilyCode() {
+  FamilyCode.set('');
+  resumeFamilyAi();
+  renderFamilySettings();
+  const statusEl = document.getElementById('family-code-status');
+  if (statusEl) statusEl.textContent = 'Passcode removed.';
+  refreshDiscoverFilters();
+}
+
+// Talks to the proxy directly (not via callAI) so it can say exactly what's
+// wrong instead of silently dropping to no-AI mode.
+async function handleTestFamilyCode() {
+  const statusEl = document.getElementById('family-code-status');
+  const inputEl = document.getElementById('setting-family-code');
+  if (!statusEl) return;
+  statusEl.classList.remove('success', 'error');
+  if (inputEl && inputEl.value.trim() !== FamilyCode.get()) handleSetFamilyCode(inputEl.value);
+  const code = FamilyCode.get();
+  if (!code) {
+    statusEl.textContent = 'Enter the passcode first.';
+    statusEl.classList.add('error');
+    return;
+  }
+  statusEl.textContent = 'Checking…';
+  try {
+    const res = await fetch('/api/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        familyCode: code, tier: 'fast', max_tokens: 10,
+        messages: [{ role: 'user', content: 'Reply with just OK.' }],
+      }),
+    });
+    if (res.ok) {
+      resumeFamilyAi();
+      statusEl.textContent = '✓ You\'re in. Smart search and picks are on.';
+      statusEl.classList.add('success');
+      if (typeof initDiscoverCarousels === 'function') initDiscoverCarousels();
+      return;
+    }
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (data.code === 'FAMILY_LIMIT') {
+      statusEl.textContent = '✓ Passcode accepted. Smart features are resting right now and will come back on their own.';
+      statusEl.classList.add('success');
+    } else {
+      statusEl.textContent = `✗ ${data.error || 'That didn\'t work. Try again.'}`;
+      statusEl.classList.add('error');
+    }
+  } catch (e) {
+    statusEl.textContent = '✗ Couldn\'t reach the server.';
+    statusEl.classList.add('error');
   }
 }
 
@@ -2625,6 +3035,23 @@ document.addEventListener('click', (e) => {
     case 'clear-ai-key':
       handleClearAiKey();
       break;
+    case 'test-family-code':
+      handleTestFamilyCode();
+      break;
+    case 'clear-family-code':
+      handleClearFamilyCode();
+      break;
+    case 'toggle-family-visibility': {
+      const fEl = document.getElementById('setting-family-code');
+      if (fEl) fEl.type = fEl.type === 'password' ? 'text' : 'password';
+      break;
+    }
+    case 'save-partner':
+      handleSavePartner();
+      break;
+    case 'remove-partner':
+      handleRemovePartner();
+      break;
 
     // ─── SEARCH ──────────────────────────────────────────────────────
     case 'do-search':
@@ -2816,6 +3243,8 @@ document.addEventListener('change', (e) => {
     // Listening to `change` (commit on blur / Enter), not `input`, so we
     // don't write to localStorage on every keystroke.
     handleSetAiKey(el.value);
+  } else if (action === 'set-family-code') {
+    handleSetFamilyCode(el.value);
   } else if (action === 'set-custom-baseurl') {
     handleSetCustomBaseUrl(el.value);
   } else if (action === 'set-custom-model') {
@@ -2912,6 +3341,10 @@ function tmdbResultToItem(tmdbItem) {
     genres,
     description,
     language: tmdbItem.original_language || null,
+    // Carried onto the item so it's still known after the user saves it.
+    tmdbId: tmdbItem.id || undefined,
+    mediaType,
+    posterPath: tmdbItem.poster_path || undefined,
   };
 }
 
@@ -3109,7 +3542,19 @@ async function doSearch() {
     // TMDB returns the literal matches instantly. Skip Claude entirely when
     // we have a clear TMDB hit — Claude (especially Haiku) tends to drift
     // toward thematic recs even when the user typed a literal title.
-    const tmdbHits = await fetchTmdbExactHits(query);
+    let tmdbHits = await fetchTmdbExactHits(query);
+
+    // Nothing literal — maybe it's just misspelled. Work out the intended
+    // title and search for that instead.
+    if (tmdbHits.length === 0) {
+      const fix = await findTypoHits(query);
+      if (fix) {
+        tmdbHits = fix.hits;
+        if (fuzzyNormalize(fix.corrected) !== fuzzyNormalize(query)) {
+          showToast(`Showing results for "${fix.corrected}"`);
+        }
+      }
+    }
 
     if (tmdbHits.length > 0) {
       document.getElementById('loading').style.display = 'none';
@@ -3161,6 +3606,7 @@ async function doSearch() {
     const prompt = `You are a film and TV expert assistant for a streaming recommendation app called Flickpick.
 
 The user searched for: "${query}"
+The search may contain spelling mistakes — work out what they meant.
 ${librarySection}
 Return ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
@@ -4172,6 +4618,7 @@ function toggleSeen(id, btn) {
     if (carCard) {
       const recsKey = findRecsKeyForCard(carCard);
       if (recsKey) replaceRecsCard(recsKey);
+      else if (carCard.closest('#together-car-track')) displayTogetherCarousel();
       return;
     }
   }
@@ -4206,6 +4653,7 @@ function toggleNope(id, btn) {
     if (carCard) {
       const recsKey = findRecsKeyForCard(carCard);
       if (recsKey) replaceRecsCard(recsKey);
+      else if (carCard.closest('#together-car-track')) displayTogetherCarousel();
       return;
     }
   }
@@ -4240,6 +4688,7 @@ function toggleWant(id, btn) {
     if (carCard) {
       const recsKey = findRecsKeyForCard(carCard);
       if (recsKey) replaceRecsCard(recsKey);
+      else if (carCard.closest('#together-car-track')) displayTogetherCarousel();
       return;
     }
   }

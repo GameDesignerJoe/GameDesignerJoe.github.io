@@ -14,6 +14,8 @@ const DEFAULT_SETTINGS = {
   minRating: 0,              // 0-100; hide discovery items below this %, 0 = no filter
   aiProvider: 'anthropic',   // 'anthropic' | 'openai' | 'google' | 'xai' | 'custom'
   customAi: { baseUrl: '', model: '' }, // OpenAI-compatible endpoint config when aiProvider==='custom'; not secret, syncs
+  partnerCode: '',           // someone else's sync code — powers the "We Both Wanna Watch" row
+  partnerName: '',           // optional label for that row ("You & Sam")
   updatedAt: 0,              // ms timestamp for cloud-sync merge (newest wins)
 };
 
@@ -41,12 +43,34 @@ const ApiKeys = {
   clear(provider) { this.set(provider, ''); },
 };
 
+// Family passcode — unlocks the server-side AI key (see lib/recommend-core.js)
+// for people who don't have an API key of their own. Like API keys, it lives
+// in its own localStorage slot so cloud sync never carries it.
+const FAMILY_CODE_LS_KEY = 'flickpick_family_code_v1';
+
+const FamilyCode = {
+  get() {
+    try { return (localStorage.getItem(FAMILY_CODE_LS_KEY) || '').trim(); } catch { return ''; }
+  },
+  set(code) {
+    const trimmed = (code || '').trim();
+    try {
+      if (trimmed) localStorage.setItem(FAMILY_CODE_LS_KEY, trimmed);
+      else localStorage.removeItem(FAMILY_CODE_LS_KEY);
+    } catch {}
+  },
+};
+
 let state = {
   seen: {},   // id -> item (with rating, addedAt)
   want: {},   // id -> item (with addedAt)
   nope: {},   // id -> item
+  removed: {},// id -> ms timestamp the user last REMOVED this item (see importData)
   settings: { ...DEFAULT_SETTINGS },
 };
+
+// How long a "removed" marker is kept. Long enough for every device to sync.
+const REMOVED_TTL = 120 * 24 * 60 * 60 * 1000;
 
 // ─── ITEM STORE ─────────────────────────────────────────────────────────────
 // Registry of all items seen during this session, keyed by ID.
@@ -123,6 +147,16 @@ const State = {
     updateSeenCount();
   },
 
+  // Called after the user ADDS something (a tag or a rating). app.js uses
+  // it to schedule a quiet background cloud sync so other devices — and a
+  // partner's "We Both Wanna Watch" row — see the change without waiting
+  // for the next app launch.
+  _added() {
+    if (typeof onLibraryAdded === 'function') {
+      try { onLibraryAdded(); } catch {}
+    }
+  },
+
   load() {
     try {
       const s = localStorage.getItem('flickpick_state');
@@ -131,6 +165,7 @@ const State = {
         state.seen = _deduplicateCollection(parsed.seen || {});
         state.want = _deduplicateCollection(parsed.want || {});
         state.nope = _deduplicateCollection(parsed.nope || {});
+        state.removed = (parsed.removed && typeof parsed.removed === 'object') ? parsed.removed : {};
         state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
         for (const id in state.seen) {
           if (state.seen[id].rating === undefined) state.seen[id].rating = null;
@@ -142,12 +177,20 @@ const State = {
     }
   },
 
+  // Remember that the user deliberately removed this item, so a later sync
+  // doesn't bring the cloud's older copy of it back.
+  _markRemoved(id) {
+    if (!state.removed) state.removed = {};
+    state.removed[id] = Date.now();
+  },
+
   // ─── SEEN ───────────────────────────────────────────────────────────────
   addSeen(item) {
     const clean = itemForState(item);
     const nid = normalizeId(clean.title, clean.year);
     state.seen[nid] = { ...clean, id: nid, rating: null, addedAt: Date.now() };
     this._persist();
+    this._added();
     return nid;
   },
 
@@ -155,6 +198,7 @@ const State = {
     const item = state.seen[id];
     if (!item) return null;
     delete state.seen[id];
+    this._markRemoved(id);
     this._persist();
     return item;
   },
@@ -165,6 +209,7 @@ const State = {
     const nid = normalizeId(clean.title, clean.year);
     state.want[nid] = { ...clean, id: nid, addedAt: Date.now() };
     this._persist();
+    this._added();
     return nid;
   },
 
@@ -172,6 +217,7 @@ const State = {
     const item = state.want[id];
     if (!item) return null;
     delete state.want[id];
+    this._markRemoved(id);
     this._persist();
     return item;
   },
@@ -189,8 +235,9 @@ const State = {
   addNope(item) {
     const clean = itemForState(item);
     const nid = normalizeId(clean.title, clean.year);
-    state.nope[nid] = { ...clean, id: nid };
+    state.nope[nid] = { ...clean, id: nid, addedAt: Date.now() };
     this._persist();
+    this._added();
     return nid;
   },
 
@@ -198,6 +245,7 @@ const State = {
     const item = state.nope[id];
     if (!item) return null;
     delete state.nope[id];
+    this._markRemoved(id);
     this._persist();
     return item;
   },
@@ -207,6 +255,7 @@ const State = {
     if (!state.seen[id]) return null;
     state.seen[id].rating = (state.seen[id].rating === rating) ? null : rating;
     this._persist();
+    if (state.seen[id].rating) this._added();
     return state.seen[id].rating;
   },
 
@@ -227,6 +276,18 @@ const State = {
       for (const id in (imported[list] || {})) allIds.add(id);
     }
 
+    // Removal markers: newest wins per id, on both sides. An item copy that
+    // was saved BEFORE its removal marker is stale and gets dropped — that's
+    // what stops un-tagged shows from reappearing after a sync. A copy saved
+    // AFTER the marker (the user re-added it) survives.
+    const removed = {};
+    const cutoff = Date.now() - REMOVED_TTL;
+    for (const src of [state.removed, imported.removed]) {
+      for (const [id, ts] of Object.entries(src || {})) {
+        if (typeof ts === 'number' && ts > cutoff && ts > (removed[id] || 0)) removed[id] = ts;
+      }
+    }
+
     const merged = { seen: {}, want: {}, nope: {} };
     for (const id of allIds) {
       const candidates = [];
@@ -236,8 +297,10 @@ const State = {
       }
       candidates.sort((a, b) => (b.item.addedAt || 0) - (a.item.addedAt || 0));
       const winner = candidates[0];
+      if (removed[id] && (winner.item.addedAt || 0) < removed[id]) continue;
       merged[winner.list][id] = { ...winner.item, id };
     }
+    state.removed = removed;
 
     state.seen = _deduplicateCollection(merged.seen);
     state.want = _deduplicateCollection(merged.want);

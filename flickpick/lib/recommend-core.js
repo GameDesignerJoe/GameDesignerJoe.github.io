@@ -1,0 +1,202 @@
+// Shared core for /api/recommend — used by the Vercel function and by
+// dev-server.js so the two can't drift apart.
+//
+// Two ways to pay for an AI call:
+//   1. BYOK   — the caller sends their own `apiKey` + `provider`.
+//   2. Family — the caller sends a `familyCode` (a shared passcode). If it
+//               matches FAMILY_PASSCODE, the server uses ITS key
+//               (FAMILY_AI_KEY), subject to a shared daily cap.
+//
+// SECURITY: the request body can contain a user's API key or the family
+// passcode. NEVER log the body, the key, or the passcode. Log counts and
+// status codes only.
+import crypto from 'node:crypto';
+import { PROVIDERS } from '../providers/registry.js';
+
+const MAX_TOKENS_CEILING = 4000;
+const MAX_PROMPT_CHARS = 60000;
+
+// ─── FAMILY CONFIG (all from env) ───────────────────────────────────────────
+// FAMILY_PASSCODE     required to enable family mode; comma-separate several
+// FAMILY_AI_KEY       the server-side key family calls are billed to
+// FAMILY_AI_PROVIDER  optional: anthropic | openai | google | xai | custom
+//                     (default: custom → any OpenAI-compatible endpoint)
+// FAMILY_AI_BASE_URL  optional, custom only (default: Groq)
+// FAMILY_AI_MODEL     optional, custom only (default: llama-3.3-70b-versatile)
+// FAMILY_DAILY_LIMIT  optional: max family AI calls per day, all users
+//                     combined (default 400)
+// FAMILY_TZ           optional: timezone the daily cap resets in
+function familyConfig() {
+  const passcodes = (process.env.FAMILY_PASSCODE || '')
+    .split(',').map(s => s.trim().toLowerCase()).filter(s => s.length >= 6);
+  const limit = parseInt(process.env.FAMILY_DAILY_LIMIT || '', 10);
+  return {
+    passcodes,
+    apiKey: (process.env.FAMILY_AI_KEY || '').trim(),
+    provider: (process.env.FAMILY_AI_PROVIDER || 'custom').trim().toLowerCase(),
+    custom: {
+      baseUrl: (process.env.FAMILY_AI_BASE_URL || 'https://api.groq.com/openai/v1').trim(),
+      model: (process.env.FAMILY_AI_MODEL || 'llama-3.3-70b-versatile').trim(),
+    },
+    dailyLimit: Number.isFinite(limit) && limit > 0 ? limit : 400,
+    tz: process.env.FAMILY_TZ || 'America/Los_Angeles',
+  };
+}
+
+function sha(s) { return crypto.createHash('sha256').update(s).digest(); }
+
+function passcodeMatches(given, passcodes) {
+  const g = sha(String(given || '').trim().toLowerCase());
+  let ok = false;
+  for (const p of passcodes) {
+    // Compare hashes in constant time; check every entry so timing doesn't
+    // reveal which (or whether any) passcode matched.
+    if (crypto.timingSafeEqual(g, sha(p))) ok = true;
+  }
+  return ok;
+}
+
+function today(tz) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+// ─── DAILY USAGE COUNTER ────────────────────────────────────────────────────
+// Kept in memory while this function instance is warm and mirrored to Vercel
+// Blob so the count survives cold starts. It's a soft cap: two instances
+// running at once can each allow a few extra calls. Good enough to stop a
+// runaway loop or a leaked passcode from burning through the key.
+const usage = { day: '', count: 0 };
+let blobApi = null;
+
+async function getBlobApi() {
+  if (blobApi !== null) return blobApi;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) { blobApi = false; return blobApi; }
+  try { blobApi = await import('@vercel/blob'); } catch { blobApi = false; }
+  return blobApi;
+}
+
+const usageBlobKey = (day) => `flickpick-family/usage-${day}.json`;
+
+async function loadUsage(day) {
+  if (usage.day === day) return;
+  usage.day = day;
+  usage.count = 0;
+  const api = await getBlobApi();
+  if (!api) return;
+  try {
+    const { blobs } = await api.list({ prefix: usageBlobKey(day) });
+    if (!blobs.length) return;
+    const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    if (typeof data.count === 'number' && data.count > usage.count) usage.count = data.count;
+  } catch (err) {
+    console.warn('Family usage read failed:', err.message);
+  }
+}
+
+async function saveUsage() {
+  const api = await getBlobApi();
+  if (!api) return;
+  try {
+    await api.put(usageBlobKey(usage.day), JSON.stringify({ count: usage.count }), {
+      access: 'public',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 0,
+    });
+  } catch (err) {
+    console.warn('Family usage write failed:', err.message);
+  }
+}
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function validMessages(messages) {
+  if (!Array.isArray(messages) || messages.length === 0) return false;
+  let total = 0;
+  for (const m of messages) {
+    if (!m || typeof m.content !== 'string' || typeof m.role !== 'string') return false;
+    total += m.content.length;
+  }
+  return total <= MAX_PROMPT_CHARS;
+}
+
+// Returns { status, json }. Never throws.
+export async function runRecommend(body) {
+  const { provider, apiKey, familyCode, messages, tier, max_tokens, custom } = body || {};
+
+  if (!validMessages(messages)) {
+    return { status: 400, json: { error: 'Missing or invalid "messages" field' } };
+  }
+  const maxTokens = Math.min(parseInt(max_tokens, 10) || 1024, MAX_TOKENS_CEILING);
+
+  // ─── BYOK ───────────────────────────────────────────────────────────────
+  if (apiKey && typeof apiKey === 'string') {
+    const adapter = provider && PROVIDERS[provider];
+    if (!adapter) {
+      return { status: 400, json: { error: `Unknown provider: ${provider || '(none)'}` } };
+    }
+    try {
+      const response = await adapter.call(apiKey, {
+        messages, tier: tier || 'fast', max_tokens: maxTokens,
+        custom, // only consumed by the 'custom' adapter; ignored by others
+      });
+      return { status: 200, json: response };
+    } catch (err) {
+      // Log status and message only — never the full error object.
+      console.error(`${provider} API error:`, err.message);
+      return { status: 500, json: { error: err.message || 'Internal server error' } };
+    }
+  }
+
+  // ─── FAMILY ─────────────────────────────────────────────────────────────
+  if (familyCode && typeof familyCode === 'string') {
+    const cfg = familyConfig();
+    if (cfg.passcodes.length === 0 || !cfg.apiKey) {
+      return { status: 503, json: { code: 'FAMILY_NOT_CONFIGURED', error: 'Family access isn\'t set up on this server yet.' } };
+    }
+    if (!passcodeMatches(familyCode, cfg.passcodes)) {
+      await sleep(600); // slow down guessing
+      return { status: 401, json: { code: 'FAMILY_BAD_PASSCODE', error: 'That family passcode isn\'t right.' } };
+    }
+    const adapter = PROVIDERS[cfg.provider];
+    if (!adapter) {
+      return { status: 503, json: { code: 'FAMILY_NOT_CONFIGURED', error: `Family access: unknown provider "${cfg.provider}".` } };
+    }
+
+    await loadUsage(today(cfg.tz));
+    if (usage.count >= cfg.dailyLimit) {
+      return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features have hit today\'s limit. They\'ll be back tomorrow.' } };
+    }
+    usage.count++;
+
+    try {
+      // Save the new count while the AI call runs so it adds no wait.
+      const [response] = await Promise.all([
+        adapter.call(cfg.apiKey, {
+          messages, tier: tier || 'fast', max_tokens: maxTokens, custom: cfg.custom,
+        }),
+        saveUsage(),
+      ]);
+      return { status: 200, json: response };
+    } catch (err) {
+      const msg = err.message || '';
+      console.error('Family AI error:', msg.slice(0, 300));
+      // The provider's own rate limit (free tiers hit this) looks the same
+      // to the app as our daily cap: smart features pause, the rest works.
+      if (/\b429\b/.test(msg)) {
+        return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features are busy right now. Try again in a bit.' } };
+      }
+      // Don't pass upstream error text through — it can describe the server's key.
+      return { status: 502, json: { code: 'FAMILY_UPSTREAM', error: 'The AI service had a problem. Try again.' } };
+    }
+  }
+
+  return { status: 400, json: { code: 'NO_AI_KEY', error: 'Missing API key. Add one in Settings → AI Provider.' } };
+}

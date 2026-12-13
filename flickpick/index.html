@@ -51,6 +51,16 @@
       </div>
       <div class="carousel-track" id="wl-car-track"></div>
     </div>
+    <div class="carousel-section" id="together-carousel" style="display:none">
+      <div class="carousel-header">
+        <div class="carousel-label" id="together-car-label">We Both Wanna Watch</div>
+        <div class="carousel-nav">
+          <button class="carousel-arrow" id="together-car-prev" data-action="carousel-prev" data-type="together" disabled>&lsaquo;</button>
+          <button class="carousel-arrow" id="together-car-next" data-action="carousel-next" data-type="together">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="carousel-track" id="together-car-track"></div>
+    </div>
     <div class="carousel-section" id="loved-carousel" style="display:none">
       <div class="carousel-header">
         <div class="carousel-label">Based On What You Love</div>
@@ -277,8 +287,35 @@
     </div>
 
     <div class="settings-section-card">
-      <div class="settings-section-title">AI Provider</div>
-      <div class="settings-hint">Powers smart search ("spy shows"), multi-title matches, and "Based On What You Love / Watchlist" carousels. Without a key, the app falls back to TMDB-only data — exact-title search and similar-shows still work.</div>
+      <div class="settings-section-title">Watch Together</div>
+      <div class="settings-hint">Link one other person and get a shared <strong>We Both Wanna Watch</strong> row on the main page: shows on both your watchlists, plus picks based on what you both loved. That row is the only thing you'll see — never their lists.</div>
+      <input type="text" id="partner-code-input" class="settings-input" placeholder="Their sync code" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input type="text" id="partner-name-input" class="settings-input" placeholder="Their name (optional)" autocomplete="off" maxlength="30">
+      <div class="settings-row">
+        <button class="settings-btn settings-btn-primary" data-action="save-partner">Link</button>
+        <button class="settings-btn" id="partner-remove-btn" data-action="remove-partner" style="display:none">Unlink</button>
+      </div>
+      <div class="settings-status" id="partner-status"></div>
+      <div class="settings-hint">They need their own sync code (set above, on their device). To see the row on their side too, they enter <em>your</em> code here.</div>
+    </div>
+
+    <div class="settings-section-card">
+      <div class="settings-section-title">Smart Features</div>
+      <div class="settings-hint">Powers searching by description ("spy shows"), multi-title matches, and deeper picks in the recommendation rows. Without it the app still works: title search (typos included), similar shows and the basic rows don't need it.</div>
+
+      <div class="settings-subtitle">Family passcode</div>
+      <div class="settings-hint">Got a passcode from whoever shared this app with you? Enter it once and you're set — no account or key needed.</div>
+      <div class="settings-row settings-key-row">
+        <input type="password" id="setting-family-code" class="settings-input" placeholder="Family passcode" data-action="set-family-code" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="settings-btn" data-action="toggle-family-visibility" title="Show/hide passcode">&#128065;</button>
+        <button class="settings-btn settings-btn-primary" data-action="test-family-code">Check</button>
+        <button class="settings-btn" data-action="clear-family-code" title="Remove passcode">&times;</button>
+      </div>
+      <div class="settings-status" id="family-code-status"></div>
+      <div class="settings-hint">Stays on this device only. Shared smart features have a daily limit; if it's reached they pause until the next day and everything else keeps working.</div>
+
+      <div class="settings-subtitle">Or use your own AI key</div>
+      <div class="settings-hint">If you add a key here it's used instead of the family passcode, with no daily limit.</div>
 
       <label class="settings-row settings-toggle">
         <span>Provider</span>
@@ -307,7 +344,7 @@
       <div class="settings-status" id="ai-key-status"></div>
       <div class="settings-hint" id="ai-provider-help-hint">Get a key from <span id="ai-provider-help-link"><a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a></span>. The key stays only on this device — it is <strong>not</strong> included in cloud sync. You'll need to enter it on each device. If you suspect a key was exposed, revoke it at that provider's console.</div>
       <div class="settings-hint" id="ai-provider-custom-hint" style="display:none">Plug in any <strong>OpenAI-compatible</strong> <code>/chat/completions</code> endpoint — DeepSeek, Mistral, Together, OpenRouter, Groq, or a local model server (Ollama / LM Studio / vLLM). Base URL + Model ID sync across your devices; the API key stays local-only. Both fast and smart tiers use the model you specify.</div>
-      <div class="settings-hint settings-hint-security">🔒 <strong>How your key is handled.</strong> It's stored only in this browser's localStorage — never in our cloud sync, never persisted on the server. On each AI call it's forwarded once through <code>/api/recommend</code> to the provider you picked, used for that single upstream request, then discarded. The proxy has no logging of request bodies and no env-var fallback, so a leaked key can only come from this device.</div>
+      <div class="settings-hint settings-hint-security">🔒 <strong>How your key is handled.</strong> It's stored only in this browser's localStorage — never in our cloud sync, never persisted on the server. On each AI call it's forwarded once through <code>/api/recommend</code> to the provider you picked, used for that single upstream request, then discarded. The proxy never logs request bodies, so a leaked key can only come from this device. (The family passcode works differently: it unlocks a separate key that lives on the server and is never sent to your browser.)</div>
     </div>
 
     <div class="settings-section-card">
@@ -376,6 +413,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="state.js"></script>
+<script src="fuzzy.js"></script>
+<script src="together.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
