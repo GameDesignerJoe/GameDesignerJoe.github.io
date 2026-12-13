@@ -10,7 +10,7 @@ Project → Settings → Environment Variables, then redeploy:
 | Variable | Required | What it is |
 | --- | --- | --- |
 | `FAMILY_PASSCODE` | yes | The passcode you hand out. 6+ characters, not case-sensitive. Comma-separate several to give different people different ones. |
-| `FAMILY_AI_KEY` | yes | The API key family calls use. Defaults assume a Groq key (console.groq.com). |
+| `FAMILY_AI_KEY` | yes | The API key family calls use. Grok (`xai-…`), Groq (`gsk_…`), Claude (`sk-ant-…`) and Gemini (`AIza…`) keys are recognised automatically. For anything else, set `FAMILY_AI_PROVIDER`. |
 | `FAMILY_DAILY_LIMIT` | no | Max smart calls per day, everyone combined. Default 400. |
 | `FAMILY_AI_BASE_URL` | no | Any OpenAI-compatible endpoint. Default `https://api.groq.com/openai/v1`. |
 | `FAMILY_AI_MODEL` | no | Default `llama-3.3-70b-versatile`. |

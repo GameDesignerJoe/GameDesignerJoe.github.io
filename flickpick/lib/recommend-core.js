@@ -19,13 +19,28 @@ const MAX_PROMPT_CHARS = 60000;
 // ─── FAMILY CONFIG (all from env) ───────────────────────────────────────────
 // FAMILY_PASSCODE     required to enable family mode; comma-separate several
 // FAMILY_AI_KEY       the server-side key family calls are billed to
-// FAMILY_AI_PROVIDER  optional: anthropic | openai | google | xai | custom
-//                     (default: custom → any OpenAI-compatible endpoint)
+// FAMILY_AI_PROVIDER  optional: anthropic | openai | google | xai | groq | fal | custom
+//                     (default: worked out from the key's prefix when it's a
+//                     Grok, Groq, Claude or Gemini key; otherwise custom → any
+//                     OpenAI-compatible endpoint)
 // FAMILY_AI_BASE_URL  optional, custom only (default: Groq)
 // FAMILY_AI_MODEL     optional, custom only (default: llama-3.3-70b-versatile)
 // FAMILY_DAILY_LIMIT  optional: max family AI calls per day, all users
 //                     combined (default 400)
 // FAMILY_TZ           optional: timezone the daily cap resets in
+// When FAMILY_AI_PROVIDER isn't set, work the provider out from the shape of
+// the key, so pasting a Grok key "just works" instead of being sent to Groq.
+// Only the public prefix is looked at. Unrecognised keys fall back to the
+// custom endpoint (Groq by default).
+function guessProvider(key) {
+  const k = (key || '').trim();
+  if (/^xai-/.test(k)) return 'xai';
+  if (/^gsk_/.test(k)) return 'groq';
+  if (/^sk-ant-/.test(k)) return 'anthropic';
+  if (/^AIza/.test(k)) return 'google';
+  return '';
+}
+
 function familyConfig() {
   const passcodes = (process.env.FAMILY_PASSCODE || '')
     .split(',').map(s => s.trim().toLowerCase()).filter(s => s.length >= 6);
@@ -33,7 +48,7 @@ function familyConfig() {
   return {
     passcodes,
     apiKey: (process.env.FAMILY_AI_KEY || '').trim(),
-    provider: (process.env.FAMILY_AI_PROVIDER || 'custom').trim().toLowerCase(),
+    provider: (process.env.FAMILY_AI_PROVIDER || guessProvider(process.env.FAMILY_AI_KEY) || 'custom').trim().toLowerCase(),
     custom: {
       baseUrl: (process.env.FAMILY_AI_BASE_URL || 'https://api.groq.com/openai/v1').trim(),
       model: (process.env.FAMILY_AI_MODEL || 'llama-3.3-70b-versatile').trim(),
