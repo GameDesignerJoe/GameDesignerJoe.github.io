@@ -1521,6 +1521,39 @@ const CURATED_PROVIDERS = [
 
 function _settings() { return state.settings || {}; }
 
+// TMDB keeps renaming services ("Paramount Plus" became "Paramount Plus
+// Premium" / "Paramount Plus Essential", "Apple TV Plus" became "Apple TV",
+// "Max" went back to "HBO Max", "Peacock" is "Peacock Premium"…). Comparing
+// names exactly meant a picked service silently matched nothing. Each chip
+// in Settings now matches a FAMILY of TMDB names instead.
+// (Keep in sync with PROVIDER_FAMILIES in api/tmdb-on-my-services.js.)
+const PROVIDER_FAMILIES = {
+  'Netflix': /^netflix/i,
+  'Hulu': /^hulu/i,
+  'Disney Plus': /^disney\s?(plus|\+)/i,
+  'HBO Max': /^(hbo\s)?max\b/i,
+  'Max': /^(hbo\s)?max\b/i,
+  'Amazon Prime Video': /^amazon prime video/i,
+  'Apple TV Plus': /^apple tv(\s?(plus|\+))?$/i,
+  'Paramount Plus': /^paramount\s?(plus|\+)/i,
+  'Peacock': /^peacock/i,
+  'Showtime': /showtime|^paramount\s?(plus|\+) premium/i,
+  'Starz': /^starz/i,
+  'Crunchyroll': /^crunchyroll/i,
+};
+
+function providerMatchesChip(chipName, tmdbName) {
+  if (!chipName || !tmdbName) return false;
+  if (chipName === tmdbName) return true;
+  const re = PROVIDER_FAMILIES[chipName];
+  return re ? re.test(tmdbName) : false;
+}
+
+// True if any of a show's providers belongs to any service the user picked.
+function onAnyOfMyProviders(providerNames, myProviders) {
+  return myProviders.some(chip => providerNames.some(p => providerMatchesChip(chip, p)));
+}
+
 // Synchronous filter checks (year, language) — data already on the item, no
 // network needed.
 function passesSyncFilters(item) {
@@ -1572,8 +1605,7 @@ function passesAsyncFilters(item) {
   if (s.hideNoTrailer && !hasTrailer) return false;
   if (s.hideNoProviders && providers.length === 0) return false;
   if (s.onlyMyProviders && s.myProviders && s.myProviders.length > 0) {
-    const have = new Set(providers);
-    if (!s.myProviders.some(name => have.has(name))) return false;
+    if (!onAnyOfMyProviders(providers, s.myProviders)) return false;
   }
   return true;
 }
@@ -1601,8 +1633,7 @@ function passesWatchlistFilters(item) {
   if (providers === null) return true; // unknown — innocent until proven guilty
   if (s.hideNoProviders && providers.length === 0) return false;
   if (s.onlyMyProviders && s.myProviders && s.myProviders.length > 0) {
-    const have = new Set(providers);
-    if (!s.myProviders.some(name => have.has(name))) return false;
+    if (!onAnyOfMyProviders(providers, s.myProviders)) return false;
   }
   return true;
 }

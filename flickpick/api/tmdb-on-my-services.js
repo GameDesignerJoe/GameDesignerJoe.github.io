@@ -13,6 +13,34 @@ const KEEP = ['id', 'title', 'name', 'release_date', 'first_air_date', 'overview
   'genre_ids', 'vote_average', 'vote_count', 'original_language', 'popularity'];
 const MAX_PROVIDERS = 8;
 
+// A picked service matches a FAMILY of TMDB provider names, because TMDB
+// renames them ("Paramount Plus Premium", "Apple TV", "Peacock Premium"…).
+// (Keep in sync with PROVIDER_FAMILIES in app.js.)
+const PROVIDER_FAMILIES = {
+  'Netflix': /^netflix/i,
+  'Hulu': /^hulu/i,
+  'Disney Plus': /^disney\s?(plus|\+)/i,
+  'HBO Max': /^(hbo\s)?max\b/i,
+  'Max': /^(hbo\s)?max\b/i,
+  'Amazon Prime Video': /^amazon prime video/i,
+  'Apple TV Plus': /^apple tv(\s?(plus|\+))?$/i,
+  'Paramount Plus': /^paramount\s?(plus|\+)/i,
+  'Peacock': /^peacock/i,
+  'Showtime': /showtime|^paramount\s?(plus|\+) premium/i,
+  'Starz': /^starz/i,
+  'Crunchyroll': /^crunchyroll/i,
+};
+const MAX_IDS_PER_SERVICE = 6;
+
+function idsFor(name, map) {
+  const re = PROVIDER_FAMILIES[name];
+  const ids = [];
+  for (const [tmdbName, id] of map) {
+    if (tmdbName === name.toLowerCase() || (re && re.test(tmdbName))) ids.push(id);
+  }
+  return ids.slice(0, MAX_IDS_PER_SERVICE);
+}
+
 let providerIds = null; // { at, tv: Map(nameLower → id), movie: Map }
 const IDS_TTL = 24 * 60 * 60 * 1000;
 
@@ -57,8 +85,9 @@ export default async function handler(req, res) {
 
     const jobs = [];
     for (const name of names) {
-      const tvId = ids.tv.get(name.toLowerCase());
-      const movieId = ids.movie.get(name.toLowerCase());
+      // Several ids joined with | means "on any of these".
+      const tvId = idsFor(name, ids.tv).join('|');
+      const movieId = idsFor(name, ids.movie).join('|');
       // Recent first (last two years), then the service's all-time popular shows.
       if (tvId) {
         jobs.push({ name, type: 'tv', path: `discover/tv?with_watch_providers=${tvId}&${common}&first_air_date.gte=${since}` });
@@ -89,7 +118,7 @@ export default async function handler(req, res) {
       if (!item._providers.includes(job.name)) item._providers.push(job.name);
     }
 
-    const unknown = names.filter(n => !ids.tv.has(n.toLowerCase()) && !ids.movie.has(n.toLowerCase()));
+    const unknown = names.filter(n => idsFor(n, ids.tv).length === 0 && idsFor(n, ids.movie).length === 0);
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     return res.status(200).json({ items: [...byKey.values()], unknownProviders: unknown, builtAt: new Date().toISOString() });
   } catch (err) {
