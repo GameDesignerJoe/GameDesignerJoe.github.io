@@ -1814,12 +1814,16 @@ const carouselState = {
 const RECS_TARGET_POOL = 20;            // keep this many available items in the pool
 const RECS_AI_BATCH_SIZE = 12;          // shows requested per AI call (one call, many picks)
 const RECS_MAX_CONSECUTIVE_FAILS = 2;   // give up the AI pump after this many batches in a row add nothing
-const RECS_MAX_TOTAL_FETCHES = 4;       // hard cap on AI batches per session per row
+const RECS_MAX_TOTAL_FETCHES = 8;       // hard cap on AI batches per session per row
+const RECS_PAGES_AHEAD = 3;             // keep this many pages ready beyond the one on screen
+const RECS_MORE_SEEDS = 6;              // seeds asked about per "get more" round
+const RECS_MAX_DRY_ROUNDS = 3;          // stop digging after this many rounds in a row find nothing new
+const SERVICES_MAX_PAGES = 5;           // how deep to page each streaming service's catalogue
 const RECS_AI_SEED_SAMPLE = 20;         // how many of the user's titles we describe their taste with
 const RECS_AI_EXCLUDE_MAX = 60;         // cap on the "don't suggest" list sent to the AI
 const RECS_CACHE_LS_KEY = 'flickpick_recs_cache_v2';
 const RECS_CACHE_TTL = 3 * 24 * 60 * 60 * 1000;
-const RECS_CACHE_MAX_ITEMS = 80;
+const RECS_CACHE_MAX_ITEMS = 160;
 const RECS_TMDB_LOVED_SEEDS = 8;        // most-recent ❤️ shows we ask TMDB about
 const RECS_TMDB_WANT_SEEDS = 6;         // most-recent watchlist shows we ask TMDB about
 const RECS_SEED_TIMEOUT_MS = 15000;     // stop waiting on the movie database after this long
@@ -2210,9 +2214,15 @@ function recsPump(key) {
   // back to Discover and the seed list re-evaluates).
   if (!isDiscoverActive()) return;
 
+  // Keep a few pages ready beyond the one on screen. The row only goes
+  // looking for more as the user pages toward the end — so it can keep going
+  // for a long time without firing a burst of requests up front.
+  const cols = getCarouselPageSize();
+  const target = Math.max(RECS_TARGET_POOL, (carouselState[key].page + RECS_PAGES_AHEAD) * cols);
   const available = getAvailableRecsItems(key);
-  if (available.length >= RECS_TARGET_POOL) {
+  if (available.length >= target) {
     // Plenty to show. A part-filled last page shouldn't spin forever.
+    cfg.state.dryRounds = 0;
     if (!recsBusy(key)) cleanRecsPlaceholders(key);
     return;
   }
@@ -2220,8 +2230,43 @@ function recsPump(key) {
   if (cfg.state.seeding > 0) return;  // still hearing back from the movie database
   if (cfg.state.priming) return;      // first paint hasn't happened yet
 
-  // No AI → can't backfill. If TMDB seeds drained and we didn't reach the
-  // visible threshold, hide the section.
+  // Each round below that adds nothing usable counts as "dry". A few dry
+  // rounds in a row means we've hit bottom for now; paging again retries.
+  if (cfg.state.lastAvailable !== undefined && available.length <= cfg.state.lastAvailable) {
+    cfg.state.dryRounds = (cfg.state.dryRounds || 0) + 1;
+  } else {
+    cfg.state.dryRounds = 0;
+  }
+  cfg.state.lastAvailable = available.length;
+  if ((cfg.state.dryRounds || 0) >= RECS_MAX_DRY_ROUNDS) {
+    cleanRecsPlaceholders(key);
+    maybeHideStuntedRecsSection(key);
+    return;
+  }
+
+  // 1) Ask the movie database about more of the user's shows. The first
+  //    paint only used their most recent few; a big library has plenty more
+  //    to draw recommendations from.
+  const moreSeeds = nextRecsSeeds(key);
+  if (moreSeeds.length > 0) {
+    seedRecsBatch(key, moreSeeds);
+    return;
+  }
+
+  // 2) Page deeper into what's on their streaming services.
+  if (canLoadMoreServices(key)) {
+    cfg.state.seeding++;
+    markRecsBusy(key);
+    displayRecsCarousel(key);
+    addProviderPicks(key, (cfg.state.servicesPage || 1) + 1).catch(() => {}).then(() => {
+      cfg.state.seeding = Math.max(0, cfg.state.seeding - 1);
+      displayRecsCarousel(key);
+      recsPump(key);
+    });
+    return;
+  }
+
+  // 3) AI picks, when available.
   if (!hasAiKey()) {
     cleanRecsPlaceholders(key);
     maybeHideStuntedRecsSection(key);
@@ -2408,29 +2453,30 @@ function myProvidersKey() {
   return ((state.settings && state.settings.myProviders) || []).slice().sort().join('|');
 }
 
-function loadMyServicesItems() {
+function loadMyServicesItems(page = 1) {
   const pkey = myProvidersKey();
   if (!pkey) return Promise.resolve([]);
-  if (_servicesPromises[pkey]) return _servicesPromises[pkey];
-  _servicesPromises[pkey] = (async () => {
+  const ckey = `${pkey}#${page}`;
+  if (_servicesPromises[ckey]) return _servicesPromises[ckey];
+  _servicesPromises[ckey] = (async () => {
     await new Promise(resolve => setTimeout(resolve, 0)); // see loadFreshItems
     let rows = null;
     try {
       const stored = JSON.parse(localStorage.getItem(SERVICES_LS_KEY) || 'null');
-      if (stored && stored.key === pkey && Array.isArray(stored.items) && Date.now() - stored.ts < SERVICES_TTL) rows = stored.items;
+      if (page === 1 && stored && stored.key === pkey && Array.isArray(stored.items) && Date.now() - stored.ts < SERVICES_TTL) rows = stored.items;
     } catch {}
     if (!rows) {
       try {
-        const res = await fetch(`/api/tmdb-on-my-services?providers=${encodeURIComponent(pkey)}`);
+        const res = await fetch(`/api/tmdb-on-my-services?providers=${encodeURIComponent(pkey)}&page=${page}`);
         if (!res.ok) throw new Error(`status ${res.status}`);
         const data = await res.json();
         rows = Array.isArray(data.items) ? data.items : [];
-        if (rows.length) {
+        if (rows.length && page === 1) {
           try { localStorage.setItem(SERVICES_LS_KEY, JSON.stringify({ key: pkey, items: rows, ts: Date.now() })); } catch {}
         }
       } catch (err) {
         console.warn('My-services titles unavailable:', err.message);
-        delete _servicesPromises[pkey];
+        delete _servicesPromises[ckey];
         return [];
       }
     }
@@ -2443,16 +2489,32 @@ function loadMyServicesItems() {
       return item;
     }).filter(i => i.title && i.year && i.providers.length);
   })();
-  return _servicesPromises[pkey];
+  return _servicesPromises[ckey];
 }
 
-async function addProviderPicks(key) {
+function canLoadMoreServices(key) {
+  const st = _recs(key).state;
+  return !!myProvidersKey() && st.servicesKey === myProvidersKey()
+    && !st.servicesDone && (st.servicesPage || 1) < SERVICES_MAX_PAGES;
+}
+
+// page 1 runs when the row opens (or the picked services change); later
+// pages are pulled in by the pump as the user pages toward the end.
+async function addProviderPicks(key, page = 1) {
   const cfg = _recs(key);
   const pkey = myProvidersKey();
-  if (!pkey || cfg.state.servicesKey === pkey) return;
-  cfg.state.servicesKey = pkey;
-  const items = await loadMyServicesItems();
-  if (myProvidersKey() !== pkey || items.length === 0) return;
+  if (!pkey) return;
+  if (page === 1) {
+    if (cfg.state.servicesKey === pkey) return;
+    cfg.state.servicesKey = pkey;
+    cfg.state.servicesPage = 1;
+    cfg.state.servicesDone = false;
+  } else {
+    cfg.state.servicesPage = page;
+  }
+  const items = await loadMyServicesItems(page);
+  if (myProvidersKey() !== pkey) return;
+  if (items.length === 0) { cfg.state.servicesDone = true; return; }
 
   const weights = genreWeights(cfg.getSeedItems());
   const picks = items
@@ -2465,9 +2527,13 @@ async function addProviderPicks(key) {
   if (picks.length === 0) return;
 
   for (const item of picks) cfg.state.allFetchedIds.add(item.id);
-  // Ahead of the generic "similar to X" picks, behind what's brand new.
-  const firstNotFresh = cfg.state.pool.findIndex(i => !i.fresh);
-  cfg.state.pool.splice(firstNotFresh < 0 ? cfg.state.pool.length : firstNotFresh, 0, ...picks);
+  if (page === 1) {
+    // Ahead of the generic "similar to X" picks, behind what's brand new.
+    const firstNotFresh = cfg.state.pool.findIndex(i => !i.fresh);
+    cfg.state.pool.splice(firstNotFresh < 0 ? cfg.state.pool.length : firstNotFresh, 0, ...picks);
+  } else {
+    cfg.state.pool.push(...picks);
+  }
   saveRecsCache();
   if (!cfg.state.priming) displayRecsCarousel(key);
 }
@@ -2530,6 +2596,14 @@ async function renderRecsCarousel(key) {
     return;
   }
 
+  seedRecsBatch(key, newSeeds);
+}
+
+// Ask TMDB for recommendations based on a batch of the user's shows and
+// feed the results into the row. Used for the first paint and again each
+// time the row needs to dig deeper.
+function seedRecsBatch(key, newSeeds) {
+  const cfg = _recs(key);
   newSeeds.forEach(i => cfg.state.queriedSeeds.add(i.id));
   const token = cfg.state.seedToken;
   cfg.state.seeding++;
@@ -2563,6 +2637,33 @@ async function renderRecsCarousel(key) {
     cfg.state.lastHiccup = 'Couldn\'t reach the movie database. Showing what we have.';
     recsPump(key);
   });
+}
+
+// The next few of the user's shows we haven't asked TMDB about yet:
+// loved first (most recent first), then watchlist.
+function nextRecsSeeds(key) {
+  const cfg = _recs(key);
+  const recent = (a, b) => (b.addedAt || 0) - (a.addedAt || 0);
+  const loved = Object.values(state.seen).filter(i => i.rating === 'loved').sort(recent);
+  const want = Object.values(state.want).sort(recent);
+  const out = [];
+  // Two loved for every watchlist show: what they loved says more about taste.
+  let li = 0, wi = 0;
+  const take = (list, idx) => {
+    while (idx < list.length && cfg.state.queriedSeeds.has(list[idx].id)) idx++;
+    return idx;
+  };
+  while (out.length < RECS_MORE_SEEDS) {
+    const before = out.length;
+    for (let n = 0; n < 2 && out.length < RECS_MORE_SEEDS; n++) {
+      li = take(loved, li);
+      if (li < loved.length) out.push(loved[li++]);
+    }
+    wi = take(want, wi);
+    if (wi < want.length && out.length < RECS_MORE_SEEDS) out.push(want[wi++]);
+    if (out.length === before) break; // nothing left to ask about
+  }
+  return out;
 }
 
 // ─── ROW STATUS ─────────────────────────────────────────────────────────────
@@ -2733,7 +2834,12 @@ function carouselNext(type) {
   else if (type === 'together') displayTogetherCarousel();
   else if (recsCarousels[type]) {
     displayRecsCarousel(type);
-    recsPump(type); // top up pool as user pages forward
+    // Paging forward is the cue to go find more; give it a fresh run at it.
+    const st = recsCarousels[type].state;
+    st.dryRounds = 0;
+    st.consecutiveFails = 0;
+    st.lastAvailable = undefined;
+    recsPump(type);
   }
 }
 

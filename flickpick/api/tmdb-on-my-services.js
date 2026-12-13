@@ -81,7 +81,8 @@ export default async function handler(req, res) {
   try {
     const ids = await loadProviderIds(key);
     const since = new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const common = 'watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&include_adult=false&page=1';
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 10);
+    const common = `watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&include_adult=false&page=${page}`;
 
     const jobs = [];
     for (const name of names) {
