@@ -13,7 +13,7 @@
 // freely use app.js / state.js globals.
 
 const TOGETHER_LS_KEY = 'flickpick_together_cache_v1';
-const TOGETHER_REFRESH_MS = 10 * 60 * 1000;      // re-read partner's lists this often
+const TOGETHER_REFRESH_MS = 2 * 60 * 1000;       // re-read partner's lists this often
 const TOGETHER_RECS_TTL = 24 * 60 * 60 * 1000;   // shared picks are rebuilt daily
 const TOGETHER_REC_SEEDS = 8;                    // shared-love titles we ask TMDB about
 const TOGETHER_MINE_ONLY_MAX = 12;               // cap on tier 4 so it can't flood the row
@@ -49,7 +49,7 @@ function togetherLabel() {
 // Keep only what the shared row needs from the partner's saved items.
 function _slimPartnerLists(remote) {
   const keep = ['title', 'year', 'type', 'genres', 'description', 'emoji', 'rating', 'language',
-    'tmdbId', 'mediaType', 'posterPath', 'tmdbRating', 'tmdbVoteCount', 'addedAt'];
+    'tmdbId', 'mediaType', 'posterPath', 'tmdbRating', 'tmdbVoteCount', 'addedAt', 'noRewatch'];
   // keepSeen = the partner's own "I'd rewatch" setting (on unless they turned it off).
   const out = { seen: {}, want: {}, nope: {}, keepSeen: !(remote && remote.settings && remote.settings.togetherKeepSeen === false) };
   for (const list of ['seen', 'want', 'nope']) {
@@ -380,12 +380,28 @@ function getVisibleTogetherItems() {
   return out;
 }
 
+// Noped outright, or "seen it and wouldn't watch it again".
+function _iNoped(item) {
+  const id = state.nope[item.id] || state.seen[item.id] ? item.id : normalizeId(item.title, item.year);
+  if (state.nope[id]) return true;
+  return !!(state.seen[id] && state.seen[id].noRewatch);
+}
+function _theyNoped(item) {
+  if (!together.lists) return false;
+  if (together.lists.nope[item.id]) return true;
+  const t = fuzzyNormalize(item.title);
+  if (Object.values(together.lists.nope).some(p => fuzzyNormalize(p.title) === t && (!p.year || !item.year || Math.abs(parseInt(p.year, 10) - parseInt(item.year, 10)) <= 1))) return true;
+  const seen = _partnerSeenItem(item);
+  return !!(seen && seen.noRewatch);
+}
+
 // true = show, false = hide, 'wait' = a shared pick whose filter check isn't in yet.
 function _togetherVerdict(e) {
   return (() => {
+    // A Nope from EITHER person takes the show off the shared row for both.
+    if (_iNoped(e.item) || _theyNoped(e.item)) return false;
     const mine = findItemInState(e.item);
     const theirs = partnerStatus(e.item);
-    if (mine === 'nope' || theirs === 'nope') return false;
     // Seen by one of you: stays only as a rewatch the other still wants.
     if (mine === 'seen') {
       if (theirs !== 'want' || !_rewatchOk(e.item, null)) return false;
@@ -521,6 +537,23 @@ function renderTogetherCarousel() {
     });
     if (!hadLists) displayTogetherCarousel(); // show loading cards
   }
+}
+
+// Background check (app reopened, or every couple of minutes while it's
+// open): re-read the partner's lists and repaint ONLY if something changed,
+// so the row doesn't flicker for no reason.
+function refreshTogetherQuietly() {
+  const code = togetherPartnerCode();
+  if (!code || together.loading || !together.lists || together.code !== code) return;
+  if (Date.now() - together.fetchedAt < TOGETHER_REFRESH_MS) return;
+  const before = JSON.stringify(together.lists);
+  fetchPartnerLists(code).then(ok => {
+    if (!ok) { together.error = ''; return; }
+    if (JSON.stringify(together.lists) === before) return;
+    rebuildTogetherOrder();
+    displayTogetherCarousel();
+    loadTogetherRecs();
+  });
 }
 
 // ─── SETTINGS CARD ──────────────────────────────────────────────────────────

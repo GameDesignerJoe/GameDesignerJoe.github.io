@@ -60,3 +60,5 @@ The path from "family app" to a real product: a real website first, then Android
 - [x] Watchlist jump lands on the tapped show (2026-12-13)
 - [x] Send a show to the person you're linked with; it lands in their "Recommended To You" row (2026-12-13)
 - [x] Show page no longer hangs: database first, small fast AI calls last (2026-12-13)
+- [x] A Nope clears a show from the shared row for both people (2026-12-13)
+- [x] Page fits the phone and no longer zooms in on text boxes; Back button always there (2026-12-13)

@@ -2229,3 +2229,32 @@
     .trailer-mode-section { padding: 0 16px; }
     .tm-actions .mini-btn { min-width: 0; padding: 8px 6px; font-size: 11px; }
   }
+
+  /* ── FIT THE PHONE ─────────────────────────────────────────────────────────
+     Nothing may make the page wider than the screen, and nothing may make an
+     iPhone zoom in and stay zoomed (it does that when you tap into any text
+     box whose font is under 16px). Keep this block last so it wins. */
+  html, body { max-width: 100%; overflow-x: clip; }
+  nav { min-width: 0; }
+  .logo { min-width: 0; flex-shrink: 1; }
+  .nav-links { flex-shrink: 0; }
+  .search-input, .watchlist-search, .settings-input { min-width: 0; }
+  .search-btn { flex-shrink: 0; }
+  .watchlist-sort { min-width: 0; flex: 0 1 auto; max-width: 46%; text-overflow: ellipsis; }
+  .settings-select { min-width: 0; max-width: 62%; text-overflow: ellipsis; }
+  @media (max-width: 768px) {
+    input[type="text"], input[type="password"], input[type="search"], input:not([type]),
+    select, textarea { font-size: 16px !important; }
+  }
+  @media (max-width: 420px) {
+    nav { padding: 0 10px; }
+    .logo { font-size: 19px; letter-spacing: 1px; gap: 6px; line-height: 1; }
+    .logo-mark { height: 1.7em; }
+    .nav-btn { padding: 8px 6px; font-size: 10.5px; }
+    .nav-gear { padding: 8px 5px; font-size: 16px; }
+    .search-wrapper { gap: 8px; }
+    .search-btn { padding: 16px 16px; }
+  }
+  @media (max-width: 350px) {
+    .logo span { display: none; } /* popcorn mark only on the narrowest phones */
+  }

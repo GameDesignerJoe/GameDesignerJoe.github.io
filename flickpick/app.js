@@ -3203,6 +3203,17 @@ initVersionFooter();
 initLoadingPhraseCycler();
 initTrailerSourceToggle();
 updateTrailerModeVisibility();
+// Keep the shared rows current without a reload: check for new
+// recommendations and for changes to a linked partner's lists whenever the
+// app comes back into view, and every couple of minutes while it sits open.
+function refreshSharedQuietly() {
+  if (document.visibilityState !== 'visible') return;
+  if (typeof renderInboxCarousel === 'function') renderInboxCarousel(true);
+  if (typeof refreshTogetherQuietly === 'function') refreshTogetherQuietly();
+}
+document.addEventListener('visibilitychange', refreshSharedQuietly);
+setInterval(refreshSharedQuietly, 60 * 1000);
+
 // Fetch the "did you mean" title dictionary in the background so the first
 // misspelled search doesn't have to wait for it.
 setTimeout(() => { loadTitleDictionary(); }, 2500);
@@ -4849,6 +4860,7 @@ function renderFeatured(item) {
   `;
   loadPosterFor(item.id, item.title, item.year);
   loadFeaturedExtras(item.title, item.year);
+  updateBackButton();
 }
 
 // ─── RENDER SIMILAR ──────────────────────────────────────────────────────────
@@ -5181,11 +5193,18 @@ function replaceCard(card) {
 // ─── NAVIGATION HISTORY ─────────────────────────────────────────────────────
 function updateBackButton() {
   const btn = document.getElementById('back-btn');
-  if (btn) btn.style.display = viewHistory.length > 0 ? '' : 'none';
+  // Always offer a way back from a show's page. With nothing earlier to
+  // return to (the show was opened straight from the main page), Back goes
+  // to the main page — on a phone there is no other way out.
+  if (btn) btn.style.display = (viewHistory.length > 0 || currentFeatured) ? '' : 'none';
 }
 
 function goBack() {
-  if (viewHistory.length === 0) return;
+  if (viewHistory.length === 0) {
+    resetDiscover();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const prev = viewHistory.pop();
 
   if (prev.chooser) {
@@ -5363,6 +5382,16 @@ function toggleNope(id, btn) {
   const nid = normalizeId(item.title, item.year);
   const wasSet = !!state.nope[nid];
 
+  // In the shared row, Nope on something you've already SEEN means "I
+  // wouldn't watch it again": it leaves the shared row for both of you, and
+  // your Seen record and rating stay as they are.
+  if (!wasSet && state.seen[nid] && btn.closest('#together-car-track')) {
+    State.setNoRewatch(nid, true);
+    showToast(`Took "${item.title}" off your shared list`);
+    displayTogetherCarousel();
+    return;
+  }
+
   if (wasSet) {
     State.removeNope(nid);
     btn.classList.remove('active');
@@ -5373,6 +5402,13 @@ function toggleNope(id, btn) {
     btn.classList.add('active');
     btn.textContent = isMini ? '✕' : '✕ Noped';
     showToast(`"${item.title}" noped`);
+    // Nope takes it off the watchlist, so the Want button beside it resets too.
+    const wantBtn = btn.parentElement && btn.parentElement.querySelector('[data-action="toggle-want"]');
+    if (wantBtn) {
+      wantBtn.classList.remove('active');
+      wantBtn.textContent = wantBtn.classList.contains('mini-btn') ? 'Want' : '+ Watchlist';
+    }
+    if (typeof debouncedRenderWatchlistCarousel === 'function') debouncedRenderWatchlistCarousel();
   }
 
   if (!isMini) return;
@@ -5404,6 +5440,12 @@ function toggleWant(id, btn) {
     btn.textContent = isMini ? 'Want' : '+ Watchlist';
     showToast(`Removed "${item.title}" from watchlist`);
   } else {
+    if (state.nope[nid]) {
+      State.removeNope(nid);
+      const nopeBtn = btn.parentElement && btn.parentElement.querySelector('[data-action="toggle-nope"]');
+      if (nopeBtn) { nopeBtn.classList.remove('active'); nopeBtn.textContent = 'Nope'; }
+    }
+    if (state.seen[nid] && state.seen[nid].noRewatch) State.setNoRewatch(nid, false);
     State.addWant(item);
     btn.classList.add('active');
     btn.textContent = isMini ? '★' : '★ Saved';

@@ -2195,7 +2195,7 @@
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
       "status": "Live at v1.2. Typo-proof search, Picked For You, a shared row and sending shows to a linked partner, and a family passcode so relatives need no API key.",
-      "left": "Recommend-a-show, spend tally and a faster show page are live. Next: try Send to Rebecca for real, and confirm the family passcode with the Grok key.",
+      "left": "A Nope now clears a show from the shared row for both people, the page fits any phone, and Back always works. Next: try Send to Rebecca for real and confirm the family passcode.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2234,6 +2234,10 @@
         },
         {
           "t": "AI spend shown in Settings; show page loads fast with a big library",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Nope removes a show from the shared row for both; fits the phone without zooming; Back button on every show page",
           "on": "2026-12-13"
         }
       ],

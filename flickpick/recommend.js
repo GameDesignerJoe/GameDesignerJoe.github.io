@@ -12,7 +12,7 @@
 
 const INBOX_LS_KEY = 'flickpick_inbox_v1';
 const SENT_LS_KEY = 'flickpick_sent_v1';
-const INBOX_REFRESH_MS = 3 * 60 * 1000;
+const INBOX_REFRESH_MS = 2 * 60 * 1000;
 
 const recs = {
   inbox: [],        // raw items sent to me
@@ -136,9 +136,11 @@ function displayInboxCarousel() {
   if (next) next.disabled = (s.page + 1) * cols >= open.length;
 }
 
-// Entry point — called whenever Discover's rows are (re)initialised.
-function renderInboxCarousel() {
-  displayInboxCarousel();
+// Entry point — called whenever Discover's rows are (re)initialised, and
+// quietly (no repaint unless something new arrived) when the app is reopened
+// or has been sitting open for a couple of minutes.
+function renderInboxCarousel(quiet) {
+  if (!quiet) displayInboxCarousel();
   const me = myOwnCode();
   if (!me || !togetherPartnerCode()) return;
   if (!recs.inboxLoading && Date.now() - recs.inboxAt > INBOX_REFRESH_MS) {
@@ -154,8 +156,9 @@ function renderInboxCarousel() {
             return (!r.status && mine && (mine.answeredAt || 0) >= (r.at || 0)) ? { ...r, status: mine.status, answeredAt: mine.answeredAt } : r;
           });
           recs.inboxAt = Date.now();
+          const before = localStorage.getItem(INBOX_LS_KEY);
           _saveRecs();
-          displayInboxCarousel();
+          if (!quiet || localStorage.getItem(INBOX_LS_KEY) !== before) displayInboxCarousel();
         }
       })
       .catch(() => {})

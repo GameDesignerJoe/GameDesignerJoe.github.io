@@ -249,6 +249,9 @@ const State = {
     const clean = itemForState(item);
     const nid = normalizeId(clean.title, clean.year);
     state.nope[nid] = { ...clean, id: nid, addedAt: Date.now() };
+    // "Nope" and "want to watch" can't both be true: take it off the watchlist.
+    // (A Seen record is kept — you can have watched something and still nope it.)
+    delete state.want[nid];
     this._persist();
     this._added();
     this._tagged(nid, 'nope');
@@ -264,10 +267,22 @@ const State = {
     return item;
   },
 
+  // "I've seen it and I don't want to watch it again": takes a show off the
+  // shared row for both people without touching the Seen record or rating.
+  setNoRewatch(id, on = true) {
+    if (!state.seen[id]) return false;
+    state.seen[id].noRewatch = !!on;
+    state.seen[id].updatedAt = Date.now();
+    this._persist();
+    this._added();
+    return true;
+  },
+
   // ─── RATING ─────────────────────────────────────────────────────────────
   setRating(id, rating) {
     if (!state.seen[id]) return null;
     state.seen[id].rating = (state.seen[id].rating === rating) ? null : rating;
+    state.seen[id].updatedAt = Date.now(); // so this edit wins when devices sync
     this._persist();
     if (state.seen[id].rating) this._added();
     return state.seen[id].rating;
@@ -309,9 +324,10 @@ const State = {
         if (state[list] && state[list][id]) candidates.push({ list, item: state[list][id] });
         if (imported[list] && imported[list][id]) candidates.push({ list, item: imported[list][id] });
       }
-      candidates.sort((a, b) => (b.item.addedAt || 0) - (a.item.addedAt || 0));
+      const stamp = (x) => Math.max(x.item.addedAt || 0, x.item.updatedAt || 0);
+      candidates.sort((a, b) => stamp(b) - stamp(a));
       const winner = candidates[0];
-      if (removed[id] && (winner.item.addedAt || 0) < removed[id]) continue;
+      if (removed[id] && stamp(winner) < removed[id]) continue;
       merged[winner.list][id] = { ...winner.item, id };
     }
     state.removed = removed;
