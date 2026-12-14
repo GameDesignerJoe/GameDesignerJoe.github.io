@@ -61,11 +61,32 @@ export default async function handler(req, res) {
     }
     const items = [...byKey.values()];
 
+    // All-time favourites, for the starter set a brand-new user sees: the
+    // most-voted movies and shows ever (a decent stand-in for "everyone
+    // knows these").
+    const classicPages = await Promise.all([['movie', 'discover/movie?sort_by=vote_count.desc&page=1'], ['tv', 'discover/tv?sort_by=vote_count.desc&page=1']]
+      .map(async ([type, path]) => {
+        try {
+          const r = await fetch(`https://api.themoviedb.org/3/${path}&api_key=${key}&language=en-US&include_adult=false`);
+          if (!r.ok) return [];
+          const data = await r.json();
+          return (data.results || []).filter(row => row.id && (row.title || row.name) && row.overview).map(row => {
+            const item = { media_type: type };
+            for (const f of KEEP) if (row[f] !== undefined && row[f] !== null) item[f] = row[f];
+            return item;
+          });
+        } catch { return []; }
+      }));
+    const classics = [];
+    for (let i = 0; i < 20; i++) {
+      for (const list of classicPages) if (list[i]) classics.push(list[i]);
+    }
+
     if (items.length === 0) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(502).json({ error: 'TMDB returned nothing' });
     }
-    const payload = { items, builtAt: new Date().toISOString() };
+    const payload = { items, classics, builtAt: new Date().toISOString() };
     memo = { at: Date.now(), payload };
     res.setHeader('Cache-Control', cacheHeader);
     return res.status(200).json(payload);

@@ -1751,10 +1751,9 @@ const debouncedFilterWatchlist = _debounce(() => {
   }
 }, 300);
 const debouncedRenderWatchlistCarousel = _debounce(() => {
-  const section = document.getElementById('watchlist-carousel');
-  if (section && section.style.display !== 'none') {
-    renderWatchlistCarousel();
-  }
+  // Always re-check: the row hides itself when the watchlist is empty, and
+  // has to come back when the first show is added.
+  renderWatchlistCarousel();
 }, 300);
 
 // Per-recs-carousel debouncer (each key keeps its own timer).
@@ -1886,6 +1885,7 @@ const carouselState = {
   loved: { page: 0, items: [] },
   together: { page: 0 },
   inbox: { page: 0 },
+  watching: { page: 0 },
 };
 
 // Recommendation-carousel constants — shared across all instances.
@@ -2058,6 +2058,29 @@ function shuffleArray(arr) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+// Everything flagged 🍿 "watching" on the watchlist, most recently added
+// first. Hidden when nothing is flagged. Tapping a card jumps to it on the
+// Watchlist page, same as the From Your Watchlist row.
+function renderWatchingCarousel() {
+  const section = document.getElementById('watching-carousel');
+  const track = document.getElementById('watching-car-track');
+  if (!section || !track) return;
+  const items = Object.values(state.want).filter(i => i.watching)
+    .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  if (items.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = '';
+  const cols = getCarouselPageSize();
+  const s = carouselState.watching;
+  const lastPage = Math.max(0, Math.ceil(items.length / cols) - 1);
+  if (s.page > lastPage) s.page = lastPage;
+  const batch = items.slice(s.page * cols, s.page * cols + cols);
+  track.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  track.innerHTML = batch.map(item => renderCarouselItem(item)).join('');
+  batch.forEach(item => loadCarouselPoster(item));
+  document.getElementById('watching-car-prev').disabled = s.page === 0;
+  document.getElementById('watching-car-next').disabled = (s.page + 1) * cols >= items.length;
 }
 
 function renderWatchlistCarousel() {
@@ -2462,6 +2485,34 @@ function loadFreshItems() {
   return _freshPromise;
 }
 
+// The starter set: alternate "out right now" with "all-time favourites".
+// Everything is marked fresh so the newer-first ordering leaves the mix alone.
+async function loadStarterItems() {
+  await new Promise(resolve => setTimeout(resolve, 0)); // see loadFreshItems
+  let data = null;
+  try {
+    const res = await fetch('/api/tmdb-fresh');
+    if (res.ok) data = await res.json();
+  } catch {}
+  if (!data) return [];
+  const conv = (rows) => (Array.isArray(rows) ? rows : []).map(r => {
+    const item = tmdbResultToItem(r);
+    if (r._theaters) item.inTheaters = true;
+    item.fresh = true;
+    return item;
+  }).filter(i => i.title && i.year);
+  const fresh = conv((data.items || []).slice().sort((a, b) => (b.popularity || 0) - (a.popularity || 0)));
+  const classics = conv(data.classics);
+  const out = [];
+  const have = new Set();
+  for (let i = 0; i < 30; i++) {
+    for (const item of [fresh[i], classics[i]]) {
+      if (item && !have.has(item.id)) { have.add(item.id); out.push(item); }
+    }
+  }
+  return out;
+}
+
 // How well a title's genres match a set of the user's titles. 0 = nothing in
 // common; higher = more of what they tend to pick.
 function genreAffinity(item, weights) {
@@ -2622,13 +2673,34 @@ async function renderRecsCarousel(key) {
   const section = document.getElementById(cfg.sectionId);
   if (!section) return;
 
+  const labelEl = document.getElementById('loved-car-label');
   if (seedItems.length === 0) {
+    // Brand-new (nothing loved, nothing on the watchlist): there's no taste
+    // to go on yet, so offer a starter set to react to — what's new right
+    // now mixed with all-time favourites. A few taps and real picks begin.
     section.style.display = '';
-    delete document.getElementById(cfg.trackId).dataset.sig;
-    document.getElementById(cfg.trackId).innerHTML = cfg.emptyHTML;
-    updateRecsNav(key);
+    if (labelEl) labelEl.textContent = 'Start Here: tap Seen, Want or Nope on a few';
+    cfg.state.frozen = cfg.state.frozen || [];
+    if (!cfg.state.starterLoaded) {
+      cfg.state.starterLoaded = true;
+      cfg.state.priming = true;
+      displayRecsCarousel(key);
+      loadStarterItems().then(items => {
+        for (const item of items) {
+          if (State.isKnown(item.id) || findItemInState(item) || cfg.state.allFetchedIds.has(item.id)) continue;
+          cfg.state.allFetchedIds.add(item.id);
+          cfg.state.pool.push(item);
+        }
+      }).catch(() => {}).then(() => {
+        cfg.state.priming = false;
+        displayRecsCarousel(key);
+      });
+    } else {
+      displayRecsCarousel(key);
+    }
     return;
   }
+  if (labelEl) labelEl.textContent = cfg.label;
   section.style.display = '';
 
   restoreRecsCache(key);
@@ -2809,6 +2881,14 @@ function displayRecsCarousel(key) {
   track.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   const s = carouselState[key];
 
+  // The starter set was showing and the user has now loved or wanted
+  // something: there's taste to go on, so switch to real picks.
+  if (cfg.state.starterLoaded && !cfg.state.priming && cfg.getSeedItems().length > 0) {
+    cfg.state.starterLoaded = false;
+    renderRecsCarousel(key);
+    return;
+  }
+
   // First paint waits a beat for "what's new" so new releases lead the row
   // instead of popping in ahead of cards that are already showing.
   if (cfg.state.priming) {
@@ -2904,6 +2984,7 @@ function carouselPrev(type) {
   if (type === 'watchlist') renderWatchlistCarousel();
   else if (type === 'together') displayTogetherCarousel();
   else if (type === 'inbox') displayInboxCarousel();
+  else if (type === 'watching') renderWatchingCarousel();
   else if (recsCarousels[type]) displayRecsCarousel(type);
 }
 
@@ -2912,6 +2993,7 @@ function carouselNext(type) {
   if (type === 'watchlist') renderWatchlistCarousel();
   else if (type === 'together') displayTogetherCarousel();
   else if (type === 'inbox') displayInboxCarousel();
+  else if (type === 'watching') renderWatchingCarousel();
   else if (recsCarousels[type]) {
     displayRecsCarousel(type);
     // Paging forward is the cue to go find more; give it a fresh run at it.
@@ -2925,6 +3007,7 @@ function carouselNext(type) {
 
 function initDiscoverCarousels() {
   renderInboxCarousel();
+  renderWatchingCarousel();
   renderWatchlistCarousel();
   renderTogetherCarousel();
   for (const key of Object.keys(recsCarousels)) {
@@ -3668,6 +3751,9 @@ document.addEventListener('click', (e) => {
     case 'rec-send':
       handleRecSend(id, el);
       break;
+    case 'search-results-more':
+      searchResultsMore();
+      break;
     case 'save-partner':
       handleSavePartner();
       break;
@@ -3714,7 +3800,7 @@ document.addEventListener('click', (e) => {
       if (item) {
         // Watchlist carousel → land on that item in the watchlist list.
         // Other carousels → load the featured detail page.
-        if (el.closest('#wl-car-track')) {
+        if (el.closest('#wl-car-track') || el.closest('#watching-car-track')) {
           navigateToWatchlistItem(item.id);
         } else {
           loadItemDirect(item);
@@ -4282,6 +4368,8 @@ async function doSearch() {
       tmdbHits.forEach(registerItem);
       chooserState.query = query;
       chooserState.pool = tmdbHits;
+      chooserState.mode = 'title';
+      chooserState.limit = 0;
       chooserState.pages = { new: 0, want: 0, seen: 0, nope: 0 };
       chooserState.fetching = false;
       chooserState.exhausted = false;
@@ -4370,6 +4458,8 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       candidates.forEach(registerItem);
       chooserState.query = query;
       chooserState.pool = candidates;
+      chooserState.mode = 'ai';
+      chooserState.limit = 0;
       chooserState.pages = { new: 0, want: 0, seen: 0, nope: 0 };
       chooserState.fetching = false;
       chooserState.exhausted = false;
@@ -4378,7 +4468,6 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       viewHistory.push(snapshotChooserState());
       updateBackButton();
       renderChooser();
-      maybeLoadMoreChooserCandidates();
     }
 
   } catch(e) {
@@ -4568,21 +4657,112 @@ function updateChooserArrows(name, totalItems) {
   }
 }
 
+// ─── SEARCH RESULTS ─────────────────────────────────────────────────────────
+// A search is a search: show EVERY match for what was typed, whether or not
+// the user has seen it, and whatever their discovery filters say. Each card's
+// Seen / Want / Nope buttons show where that title already stands. (This
+// replaced a bucketed "New Finds / Already Seen…" view that ran matches
+// through the discovery filters — so searching for an older film you hadn't
+// tagged could show nothing at all.)
+const SEARCH_RESULTS_STEP = 12;
+
 function renderChooser() {
   document.getElementById('search-chooser-query').textContent = chooserState.query;
-  const buckets = bucketizeChooserPool(chooserState.pool);
-  clampChooserPages(buckets);
-  for (const name of CHOOSER_BUCKETS) {
-    renderChooserBucket(name, buckets[name]);
+  const section = document.getElementById('search-chooser-section');
+  const grid = document.getElementById('search-results-grid');
+  const empty = document.getElementById('search-results-empty');
+  const moreBtn = document.getElementById('search-results-more');
+
+  const seenIds = new Set();
+  const all = chooserState.pool.filter(i => i && i.id && !seenIds.has(i.id) && seenIds.add(i.id));
+  if (!chooserState.limit) chooserState.limit = SEARCH_RESULTS_STEP;
+  const shown = all.slice(0, chooserState.limit);
+
+  const cols = getCarouselPageSize();
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  // Skip the rebuild when the same cards are already up (keeps posters steady).
+  const sig = `${cols}|${shown.map(i => i.id).join(',')}|${chooserState.fetching ? 1 : 0}`;
+  if (grid.dataset.sig !== sig) {
+    grid.dataset.sig = sig;
+    grid.innerHTML = shown.map(item => renderCarouselItem(item, true)).join('')
+      + (chooserState.fetching ? Array(cols).fill(CHOOSER_LOADING_CARD).join('') : '');
+    shown.forEach(item => {
+      loadCarouselPoster(item);
+      loadTrailerBtnFor(item.id, item.title, item.year);
+    });
   }
-  document.getElementById('search-chooser-section').style.display = 'block';
+  grid.style.display = shown.length || chooserState.fetching ? '' : 'none';
+  if (empty) {
+    empty.style.display = shown.length || chooserState.fetching ? 'none' : '';
+    empty.textContent = 'Nothing matched. Check the spelling, or try fewer words.';
+  }
+  if (moreBtn) {
+    const hidden = all.length - shown.length;
+    // Description searches ("spy shows") can ask the AI for more; title
+    // searches just reveal the rest of the matches.
+    const canFetch = chooserState.mode === 'ai' && !chooserState.exhausted && !chooserState.fetching && hasAiKey();
+    moreBtn.style.display = hidden > 0 || canFetch ? '' : 'none';
+    moreBtn.textContent = hidden > 0 ? `Show ${Math.min(hidden, SEARCH_RESULTS_STEP)} more` : 'Find more like these';
+  }
+  section.style.display = 'block';
   document.getElementById('featured-section').style.display = 'none';
+  renderSearchSimilar(all[0]);
 }
 
-// Re-render chooser after a Seen/Want/Nope toggle changes which bucket an item belongs in.
+function searchResultsMore() {
+  const total = new Set(chooserState.pool.map(i => i.id)).size;
+  if (total > (chooserState.limit || SEARCH_RESULTS_STEP)) {
+    chooserState.limit = (chooserState.limit || SEARCH_RESULTS_STEP) + SEARCH_RESULTS_STEP;
+    renderChooser();
+    return;
+  }
+  chooserState.limit = (chooserState.limit || SEARCH_RESULTS_STEP) + SEARCH_RESULTS_STEP;
+  loadMoreChooserCandidates().then(renderChooser);
+}
+
+// "More like <top match>" under the results — database lookups only, so it
+// works with no smart features set up. These ARE discovery, so they respect
+// the filters and leave out what's already tagged; each is shown only once
+// its filter check is in.
+let _searchSimilarFor = '';
+async function renderSearchSimilar(top) {
+  const section = document.getElementById('search-similar');
+  const grid = document.getElementById('search-similar-grid');
+  if (!section || !grid) return;
+  if (!top) { section.style.display = 'none'; _searchSimilarFor = ''; return; }
+  const key = `${chooserState.query}|${top.id}`;
+  if (_searchSimilarFor === key) return;
+  _searchSimilarFor = key;
+  section.style.display = 'none';
+  try {
+    const inResults = new Set(chooserState.pool.map(i => i.id));
+    let found = [];
+    for (const kind of ['recommendations', 'similar']) {
+      const got = await fetchTmdbRecommendations(top, 20, kind);
+      if (got) found.push(...got.filter(i => !inResults.has(i.id) && !found.some(f => f.id === i.id)));
+      if (found.length >= 8) break;
+    }
+    if (_searchSimilarFor !== key) return;
+    found = found.filter(passesFilters).slice(0, 12);
+    await Promise.race([
+      Promise.all(found.map(i => ensureFilterVerdict(i))),
+      new Promise(resolve => setTimeout(resolve, 4000)),
+    ]);
+    if (_searchSimilarFor !== key) return;
+    const cols = getCarouselPageSize();
+    const picks = found.filter(i => filterVerdictReady(i) && passesFilters(i)).slice(0, cols * 2);
+    if (picks.length === 0) return;
+    picks.forEach(registerItem);
+    document.getElementById('search-similar-label').textContent = `More like ${top.title}`;
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    grid.innerHTML = picks.map(item => renderCarouselItem(item, true)).join('');
+    picks.forEach(item => { loadCarouselPoster(item); loadTrailerBtnFor(item.id, item.title, item.year); });
+    section.style.display = '';
+  } catch (e) { /* the results themselves are what matter */ }
+}
+
 function rebucketChooser() {
   renderChooser();
-  maybeLoadMoreChooserCandidates();
 }
 
 function chooserPrev(name) {
@@ -4781,6 +4961,8 @@ function snapshotChooserState() {
   return {
     chooser: true,
     query: chooserState.query,
+    mode: chooserState.mode,
+    limit: chooserState.limit,
     pool: [...chooserState.pool],
     pages: { ...chooserState.pages },
     exhausted: chooserState.exhausted,
@@ -4796,6 +4978,8 @@ function snapshotChooserState() {
 
 function restoreChooserState(snap) {
   chooserState.query = snap.query;
+  chooserState.mode = snap.mode || 'title';
+  chooserState.limit = snap.limit || 0;
   chooserState.pool = [...snap.pool];
   chooserState.pages = { ...snap.pages };
   chooserState.fetching = false;
@@ -5452,6 +5636,11 @@ function toggleWant(id, btn) {
     showToast(`Added "${item.title}" to watchlist`);
   }
 
+  // First show on the watchlist: bring the (hidden) watchlist row back.
+  const wlSection = document.getElementById('watchlist-carousel');
+  if (wlSection && wlSection.style.display === 'none') debouncedRenderWatchlistCarousel();
+  renderWatchingCarousel();
+
   if (!isMini) return;
   if (btn.closest('.chooser-bucket')) { rebucketChooser(); return; }
   if (!wasSet) {
@@ -5476,6 +5665,7 @@ function toggleWatching(id, btn) {
   if (isOn === null) return;
   if (btn) btn.classList.toggle('active', isOn);
   syncWatchingBadge(id, isOn);
+  renderWatchingCarousel();
   if (typeof debouncedRenderWatchlistCarousel === 'function') {
     debouncedRenderWatchlistCarousel();
   }

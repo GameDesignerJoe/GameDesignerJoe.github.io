@@ -2191,11 +2191,11 @@
       "url": "https://myflickpick.vercel.app/",
       "first": "2026-03-07",
       "last": "2026-12-13",
-      "commits": 66,
+      "commits": 67,
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
       "status": "Live at v1.2. Typo-proof search, Picked For You, a shared row and sending shows to a linked partner, and a family passcode so relatives need no API key.",
-      "left": "A Nope now clears a show from the shared row for both people, the page fits any phone, and Back always works. Next: try Send to Rebecca for real and confirm the family passcode.",
+      "left": "Search now shows every match (New Finds is gone) with similar shows underneath, new people get a Start Here set, and there is a Currently Watching row. Next: decide how 'caught up, more coming' should work for series.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2238,6 +2238,18 @@
         },
         {
           "t": "Nope removes a show from the shared row for both; fits the phone without zooming; Back button on every show page",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Search shows every match, with Seen / Want / Nope already lit",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Start Here starter set for brand-new people",
+          "on": "2026-12-13"
+        },
+        {
+          "t": "Currently Watching row below the shared row",
           "on": "2026-12-13"
         }
       ],
@@ -2313,6 +2325,10 @@
           "t": "Gallery shots taken",
           "done": false,
           "k": "gallery"
+        },
+        {
+          "t": "'Caught up, more coming' state for series, with a New Season badge when it returns",
+          "done": false
         }
       ],
       "backlog": [

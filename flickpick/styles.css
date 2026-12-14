@@ -1527,6 +1527,17 @@
     color: var(--muted);
   }
   .settings-credit a { color: var(--accent); }
+  /* Search results: every match, in a grid that wraps (no paging). */
+  .search-results-grid { row-gap: 18px; }
+  .search-results-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  #search-similar { margin-top: 36px; }
   .theaters-badge {
     position: absolute;
     top: 3px;

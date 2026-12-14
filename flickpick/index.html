@@ -67,6 +67,16 @@
       </div>
       <div class="carousel-track" id="together-car-track"></div>
     </div>
+    <div class="carousel-section" id="watching-carousel" style="display:none">
+      <div class="carousel-header">
+        <div class="carousel-label">Currently Watching</div>
+        <div class="carousel-nav">
+          <button class="carousel-arrow" id="watching-car-prev" data-action="carousel-prev" data-type="watching" disabled>&lsaquo;</button>
+          <button class="carousel-arrow" id="watching-car-next" data-action="carousel-next" data-type="watching">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="carousel-track" id="watching-car-track"></div>
+    </div>
     <div class="carousel-section" id="watchlist-carousel" style="display:none">
       <div class="carousel-header">
         <div class="carousel-label">From Your Watchlist</div>
@@ -79,7 +89,7 @@
     </div>
     <div class="carousel-section" id="loved-carousel" style="display:none">
       <div class="carousel-header">
-        <div class="carousel-label">Picked For You</div>
+        <div class="carousel-label" id="loved-car-label">Picked For You</div>
         <div class="carousel-nav">
           <button class="carousel-arrow" id="loved-car-prev" data-action="carousel-prev" data-type="loved" disabled>&lsaquo;</button>
           <button class="carousel-arrow" id="loved-car-next" data-action="carousel-next" data-type="loved">&rsaquo;</button>
@@ -135,51 +145,16 @@
   </div>
 
   <div class="search-chooser-section" id="search-chooser-section" style="display:none">
-    <div class="search-chooser-heading">Matches for &ldquo;<span id="search-chooser-query"></span>&rdquo;</div>
+    <div class="search-chooser-heading">Results for &ldquo;<span id="search-chooser-query"></span>&rdquo;</div>
+    <div class="carousel-track search-results-grid" id="search-results-grid"></div>
+    <div class="search-results-empty" id="search-results-empty" style="display:none"></div>
+    <button class="btn-load-more" id="search-results-more" data-action="search-results-more" style="display:none">Show more</button>
 
-    <div class="carousel-section chooser-bucket" id="chooser-bucket-new" style="display:none">
+    <div class="carousel-section" id="search-similar" style="display:none">
       <div class="carousel-header">
-        <div class="carousel-label">New Finds</div>
-        <div class="carousel-nav">
-          <button class="carousel-arrow" data-action="chooser-prev" data-bucket="new" disabled>&lsaquo;</button>
-          <button class="carousel-arrow" data-action="chooser-next" data-bucket="new" disabled>&rsaquo;</button>
-        </div>
+        <div class="carousel-label" id="search-similar-label">More like this</div>
       </div>
-      <div class="carousel-track" id="chooser-grid-new"></div>
-      <div class="chooser-bucket-empty" id="chooser-empty-new" style="display:none">No new picks &mdash; try a more specific search.</div>
-    </div>
-
-    <div class="carousel-section chooser-bucket" id="chooser-bucket-want" style="display:none">
-      <div class="carousel-header">
-        <div class="carousel-label">From Your Watchlist</div>
-        <div class="carousel-nav">
-          <button class="carousel-arrow" data-action="chooser-prev" data-bucket="want" disabled>&lsaquo;</button>
-          <button class="carousel-arrow" data-action="chooser-next" data-bucket="want" disabled>&rsaquo;</button>
-        </div>
-      </div>
-      <div class="carousel-track" id="chooser-grid-want"></div>
-    </div>
-
-    <div class="carousel-section chooser-bucket" id="chooser-bucket-seen" style="display:none">
-      <div class="carousel-header">
-        <div class="carousel-label">Already Seen</div>
-        <div class="carousel-nav">
-          <button class="carousel-arrow" data-action="chooser-prev" data-bucket="seen" disabled>&lsaquo;</button>
-          <button class="carousel-arrow" data-action="chooser-next" data-bucket="seen" disabled>&rsaquo;</button>
-        </div>
-      </div>
-      <div class="carousel-track" id="chooser-grid-seen"></div>
-    </div>
-
-    <div class="carousel-section chooser-bucket" id="chooser-bucket-nope" style="display:none">
-      <div class="carousel-header">
-        <div class="carousel-label">Not For You</div>
-        <div class="carousel-nav">
-          <button class="carousel-arrow" data-action="chooser-prev" data-bucket="nope" disabled>&lsaquo;</button>
-          <button class="carousel-arrow" data-action="chooser-next" data-bucket="nope" disabled>&rsaquo;</button>
-        </div>
-      </div>
-      <div class="carousel-track" id="chooser-grid-nope"></div>
+      <div class="carousel-track search-results-grid" id="search-similar-grid"></div>
     </div>
   </div>
 
