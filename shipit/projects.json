@@ -2195,7 +2195,7 @@
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
       "status": "Live at v1.2. Typo-proof search, Picked For You, a shared row and sending shows to a linked partner, and a family passcode so relatives need no API key.",
-      "left": "Search now shows every match (New Finds is gone) with similar shows underneath, new people get a Start Here set, and there is a Currently Watching row. Next: decide how 'caught up, more coming' should work for series.",
+      "left": "Search now shows every match (New Finds is gone) with similar shows underneath, new people get a Start Here set, and there is a Currently Watching row. Next: try Send to Rebecca for real and confirm the family passcode.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2325,16 +2325,13 @@
           "t": "Gallery shots taken",
           "done": false,
           "k": "gallery"
-        },
-        {
-          "t": "'Caught up, more coming' state for series, with a New Season badge when it returns",
-          "done": false
         }
       ],
       "backlog": [
         "A weekly 'what people are buzzing about' list made by one web-searching AI call, shared by everyone",
         "Back Soon: new seasons of shows you already love",
-        "Making it real: its own repo, a real domain, sign-in and server limits, then a real website, then Android, then Apple (the list is in the to-do file)"
+        "Making it real: its own repo, a real domain, sign-in and server limits, then a real website, then Android, then Apple (the list is in the to-do file)",
+        "Maybe: 'Caught up' for series still running, with a New Season badge when the show returns"
       ],
       "nfp": false
     },

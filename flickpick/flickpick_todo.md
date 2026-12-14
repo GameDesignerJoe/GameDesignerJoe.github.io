@@ -11,7 +11,6 @@ In priority order. Tick a box when it's done. This file can be edited from Ship 
   > I'm also getting really tired of seeing the same four shows show up over and over again in the 'Based on what you love' because I haven't picked if I want to Watch or Nope them. I wish there was some where the app could realized, "hey, this dude has not selected Persons of Interest even though it's been the first hit for the last 5 times we've given him suggestions. Maybe he's just not that interested in it right now. Let's put it in the back of the list for a bit and get some fresh choices in here."
 - [ ] Code cleanup pass (app.js is now about 5,900 lines)
   > Need to have it evaluate its own code and look for ways to clean it up, speed things up, refactor it in a way that makes it more effiecent.
-- [ ] "Caught up, more coming" for series: a third state beside Seen, and bring the show back with a New Season badge when it returns
 - [ ] Seasons and episodes: a percent-complete slider for series
   > Want to think about seasons and episodes in a series. Right now, TV is treated the same as movies. Feels like we might want to do what ReelGood does and have you flag which episode you are on for better tracking. Now, assuming we could get the information, I'd put it right below the main show title card. First pass would literally be a list of Season 1: Ep1, Ep2, Ep3, etc. Then Season 2: Ep1, Ep2, etc. I wouldn't give anymore information about it. I'd look at what ReelGood does again. Not likely worth the effort though. Maybe another option would be to do the Good Read percentage complete. We tell you how many seasons/episodes or give you a slider that as you move it it shows the seasons and episodes going by with an end result of like 56% complete. I think I like that last design best.
 - [ ] Installs properly to the Home Screen (web app manifest) and opens offline
@@ -37,6 +36,10 @@ The path from "family app" to a real product: a real website first, then Android
 
 - A weekly "what people are buzzing about" list: one web-searching AI call a week, shared by everyone
 - Back Soon: new seasons of shows you already love
+- [ ] Maybe: "Caught up" for series, a third answer beside Seen for shows with more to come
+  > Tapping Seen on a series that's still running asks "Finished, or caught up?". Ended shows and movies skip the question.
+  > It remembers how many seasons existed. When a new season shows up, the show comes back to Currently Watching with a "New season" badge.
+  > Caught-up shows still count as loved or liked for picks. Seasons only, not episodes.
 
 ## Done
 - [x] Search is a normal search: every match shows, with Seen / Want / Nope already lit (New Finds is gone)
