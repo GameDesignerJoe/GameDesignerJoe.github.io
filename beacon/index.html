@@ -603,7 +603,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.219.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.219.1';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3331,9 +3331,10 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
   keys[e.code] = true; if (e.code === 'KeyW') WARM.w = 0;   // his own W takes over from the start-up push
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
-  if ((e.key === '+' || e.key === '-' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + / - speed him up or slow him down by a quarter of his normal speed, = puts it back (Joe, 5 Dec) */
-    const up = e.key === '+' || e.code === 'NumpadAdd', dn = e.key === '-' || e.code === 'NumpadSubtract'; S.speedK = up ? Math.min(5, (S.speedK || 1) + .25) : dn ? Math.max(.25, (S.speedK || 1) - .25) : 1;
-    toast('Speed ×' + S.speedK.toFixed(2).replace(/0$/, '').replace(/\.0$/, ''), '+ faster · - slower · = normal', 1800); return; }
+  if ((e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_' || (e.code === 'Backspace' && !EDIT) || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + (or = on the same key, no Shift needed) speeds him up and - slows him down, half again each press; Backspace puts it back (Joe, 5 Dec; stepping fixed 14 Dec) */
+    const up = e.key === '+' || e.key === '=' || e.code === 'NumpadAdd', dn = e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract', k = S.speedK || 1;
+    S.speedK = up ? Math.min(20, k * 1.5) : dn ? Math.max(.05, k / 1.5) : 1; if (Math.abs(S.speedK - 1) < .01) S.speedK = 1;
+    toast('Speed ×' + (S.speedK >= 10 ? Math.round(S.speedK) : S.speedK >= 1 ? S.speedK.toFixed(1) : S.speedK.toFixed(2)).replace(/\.0+$/, ''), '+ faster · - slower · Backspace normal', 1800); return; }
   if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }
   if (e.code === 'KeyH' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { hudToggle(); return; }   /* the HUD off and on, anywhere, fly camera included */   /* everywhere (Joe, 5 Dec), not only the fly camera */
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else if (offerOn()) openOffer(); else openStkOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
