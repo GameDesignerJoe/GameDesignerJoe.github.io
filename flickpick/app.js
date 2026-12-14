@@ -594,6 +594,14 @@ async function fetchTmdbExactHits(query) {
 
     if (exact.length === 0) return [];
 
+    // The database is full of obscure entries that share a famous title
+    // (foreign TV specials, fan documentaries, unreleased rumours). They read
+    // as duplicates, so keep only titles people have actually rated or that
+    // are getting real attention. If nothing clears that bar the search was
+    // for something obscure, so show everything.
+    const known = exact.filter(r => (r.vote_count || 0) >= 10 || (r.popularity || 0) >= 5);
+    if (known.length > 0) { exact.length = 0; exact.push(...known); }
+
     // Highest popularity first; cap so we never overwhelm the chooser.
     exact.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     return exact.slice(0, CHOOSER_INITIAL_COUNT).map(tmdbResultToItem);
