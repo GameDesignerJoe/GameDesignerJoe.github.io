@@ -548,7 +548,8 @@
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>GitHub</span><u id="dgh">connect</u></div>
     <div class="mrow"><span>Trailer</span><u id="dtrail" title="Play the trailer from the top">play</u><u id="dtredit" title="Open the trailer held at the start, with its timeline editor">editor</u></div>
-    <div class="mrow"><span>Collect</span><u id="dgrant">grant all collectibles</u><u id="dline">Substation 1</u></div>
+    <div class="mrow" id="grantrow"><span>Grant all</span><u data-grant="stations">stations</u><u data-grant="posters">posters</u><u data-grant="videos">videos</u><u data-grant="stickers">stickers</u><u data-grant="notes">notes</u><u data-grant="all" class="on">everything</u></div>
+    <div class="mrow"><span>Collect</span><u id="dline">Substation 1</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
@@ -602,7 +603,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.218.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.219.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4486,15 +4487,19 @@ for (const u of $('resrow').querySelectorAll('u')) hold(u, () => { SHOWN.res = +
   applyQuality(); refreshMenu(); });
 hold($('dintro'), () => { location.href = location.pathname + '?intro'; });
 hold($('dtrail'), () => startTrailer(0)); hold($('dgh'), () => ghPanel(() => { $('dgh').textContent = ghReady() ? 'connected' : 'connect'; })); $('dgh').textContent = ghReady() ? 'connected' : 'connect';   /* Debug > GitHub: Joe's token, for committing from the game */ hold($('dtredit'), async () => { await startTrailer(0, true); if (TRTOOL && S.cine && S.cine.kind === 'trailer') TRTOOL.toggle(true); });   /* Debug > Trailer > editor */
-/* Debug > Collect (Joe, 5 Dec): grant every collectible on this map, for testing. A second tap within 4 s confirms; the game then reloads with the save filled in */
-{ let armed = 0; hold($('dgrant'), () => { const el = $('dgrant'); if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again to grant all'; setTimeout(() => { el.textContent = 'grant all collectibles'; }, 4000); return; }
-    SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); }
-    SAVE.here.posters = POSTERS.map(w => w.k); for (const w of POSTERS) if (!SAVE.posters.includes(w.band)) SAVE.posters.push(w.band);
-    SAVE.here.vids = HOUSES.map(h => h.k); for (const h of HOUSES) if (h.video && !SAVE.vids.includes(h.video.id)) SAVE.vids.push(h.video.id);
-    SAVE.here.stk = STICKS.map(k => k.k); for (const k of STICKS) if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id);
-    SAVE.here.junk = NOTES.map(n => n.k); for (const id of [...JUNK.map(j => j.id), 'rfid']) if (!SAVE.junk.includes(id)) SAVE.junk.push(id);
-    SAVE.here.sig = SIGNALS.map(g => g.id); SAVE.here.seen = [...LANDMARKS.keys(), ...MINORS.map(m => m.k)]; SAVE.here.nests = NESTS.map(n => n.id); SAVE.blinker = true; SAVE.townmap = true; if (!SAVE.junk.includes('townmap')) SAVE.junk.push('townmap');
-    fbLog('debug: granted all collectibles'); persist(); location.href = location.pathname; }); }
+/* Debug > Grant all (Joe, 5 Dec; split by kind 14 Dec): hand over every station, poster, video, sticker or note on this map, or
+   everything at once, for testing and for reading. A second tap within 4 s confirms; the game then reloads with the save filled in */
+const GRANT = {
+  stations() { SAVE.done = sites.map(q => q.i); for (const q of sites) { const g = SAVE.songs[q.i]; if (!SAVE.heard.includes(g)) SAVE.heard.push(g); if (!SAVE.col.includes(g)) SAVE.col.push(g); } },
+  posters() { SAVE.here.posters = POSTERS.map(w => w.k); for (const w of POSTERS) if (!SAVE.posters.includes(w.band)) SAVE.posters.push(w.band); },
+  videos() { SAVE.here.vids = HOUSES.map(h => h.k); for (const h of HOUSES) if (h.video && !SAVE.vids.includes(h.video.id)) SAVE.vids.push(h.video.id); },
+  stickers() { SAVE.here.stk = STICKS.map(k => k.k); for (const k of STICKS) if (!SAVE.stk.includes(k.id)) SAVE.stk.push(k.id); SAVE.blinker = true; },   // the sticker reader comes with them
+  notes() { SAVE.here.junk = NOTES.map(n => n.k); SAVE.townmap = true; for (const id of [...JUNK.map(j => j.id), 'rfid', 'townmap']) if (!SAVE.junk.includes(id)) SAVE.junk.push(id); },   // every note, the reader's and the town map's included
+  all() { for (const k of ['stations', 'posters', 'videos', 'stickers', 'notes']) GRANT[k](); SAVE.here.sig = SIGNALS.map(g => g.id); SAVE.here.seen = [...LANDMARKS.keys(), ...MINORS.map(m => m.k)]; SAVE.here.nests = NESTS.map(n => n.id); },
+};
+for (const el of document.querySelectorAll('#grantrow u')) { const kind = el.dataset.grant, label = el.textContent; let armed = 0;
+  hold(el, () => { if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again'; setTimeout(() => { el.textContent = label; }, 4000); return; }
+    GRANT[kind](); fbLog('debug: granted all ' + kind); persist(); location.href = location.pathname; }); }
 hold($('dline'), () => { const n = POWER.note; if (n) goTo(n.x, n.z, POWER.sub.x, POWER.sub.z); });
 hold($('doutro'), () => { pause(false); stopPlay(); S.dbgEnd = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch }; startOutro(); if (S.cine) $('dbgquit').style.display = 'block'; else S.dbgEnd = null; });
 /* the ending played from Debug can be left: Esc, or the button top right, at any point in the scene or the credits, puts him back where he was with nothing changed. The real ending still only offers New game */
