@@ -2092,14 +2092,15 @@ function renderWatchingCarousel() {
 }
 
 function renderWatchlistCarousel() {
-  const allItems = Object.values(state.want);
+  // Shows flagged "watching" have their own Currently Watching row.
+  const allItems = Object.values(state.want).filter(i => !i.watching);
   const section = document.getElementById('watchlist-carousel');
   if (allItems.length === 0) { section.style.display = 'none'; return; }
   section.style.display = '';
 
   // Re-shuffle when the watchlist changes. The shuffle stays stable across
   // re-renders so paging back and forth doesn't reorder cards under the user.
-  const wantKey = Object.keys(state.want).sort().join(',');
+  const wantKey = allItems.map(i => i.id).sort().join(',');
   if (!carouselState.watchlist.shuffled || carouselState.watchlist.wantKey !== wantKey) {
     carouselState.watchlist.shuffled = shuffleArray(allItems);
     carouselState.watchlist.wantKey = wantKey;
