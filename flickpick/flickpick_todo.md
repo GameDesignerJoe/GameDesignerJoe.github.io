@@ -42,11 +42,13 @@ The path from "family app" to a real product: a real website first, then Android
   > Caught-up shows still count as loved or liked for picks. Seasons only, not episodes.
 
 ## Done
+
+- [x] Settings tidy-up: Filters under Library, provider checkbox in with the providers, Smart Features and Data tucked into Advanced settings
+- [x] Make-a-profile nudge: gold dot on the gear and a gold Cloud Sync card until a sync code is set
 - [x] Search is a normal search: every match shows, with Seen / Want / Nope already lit (New Finds is gone)
 - [x] "More like this" under search results, no smart features needed
 - [x] Start Here: a starter set of new releases and all-time favourites for brand-new people
 - [x] Currently Watching row, right below the shared row
-
 - [x] Trailer mode
   > Have an idea of somehow doing a 'trailer mode'
   > - Seamlessly stitches trailers from your lists into a single viewing stream. You click play and it just starts playing one trailer after the next from YouTube, without you having to do anything. We do this a lot for family movie night. I'll pick trailers and we'll watch them and then pick which show we want to see.

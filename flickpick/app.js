@@ -3166,6 +3166,7 @@ async function cloudSync({ quiet = false } = {}) {
     setSyncStatus('Sync failed (network)', 'error');
   } finally {
     _syncInFlight = false;
+    updateProfileNudge();
   }
 }
 
@@ -3175,7 +3176,33 @@ async function cloudSync({ quiet = false } = {}) {
 // so a burst of tagging becomes one sync.
 const AUTO_SYNC_DELAY_MS = 20000;
 let _autoSyncTimer = null;
+// ─── "MAKE A PROFILE" NUDGE ─────────────────────────────────────────────────
+// Until a sync code is saved, everything lives only in this browser. Once the
+// user has tagged anything, point them at Cloud Sync: a gold dot on the gear,
+// a gold border on the Cloud Sync card. The pitch text under Cloud Sync is
+// always there; it's gold until they've made a profile.
+function updateProfileNudge() {
+  const hasProfile = !!localStorage.getItem(SYNC_CODE_KEY);
+  const hasTagged = ['seen', 'want', 'nope'].some(k => state[k] && Object.keys(state[k]).length > 0);
+  const nudge = !hasProfile && hasTagged;
+  const dot = document.getElementById('gear-dot');
+  if (dot) dot.style.display = nudge ? '' : 'none';
+  const card = document.getElementById('sync-card');
+  if (card) card.classList.toggle('sync-nudge', nudge);
+  const pitch = document.getElementById('sync-pitch');
+  if (pitch) pitch.classList.toggle('sync-nudge-text', !hasProfile);
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(updateProfileNudge, 0));
+if (document.readyState !== 'loading') setTimeout(updateProfileNudge, 0);
+// A "set up smart features" button lands on Settings: open Advanced for it.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('.ai-cta-btn')) return;
+  const adv = document.getElementById('settings-advanced');
+  if (adv) { adv.open = true; setTimeout(() => adv.scrollIntoView({ block: 'start' }), 50); }
+});
+
 function onLibraryAdded() {
+  updateProfileNudge();
   if (!localStorage.getItem(SYNC_CODE_KEY)) return;
   if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
   _autoSyncTimer = setTimeout(() => {

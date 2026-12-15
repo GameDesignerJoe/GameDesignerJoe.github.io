@@ -2190,12 +2190,12 @@
       "folder": "flickpick",
       "url": "https://myflickpick.vercel.app/",
       "first": "2026-03-07",
-      "last": "2026-12-13",
-      "commits": 67,
+      "last": "2026-12-15",
+      "commits": 69,
       "stage": 6,
       "tag": "Pick the shows you wanna watch",
       "status": "Live at v1.2. Typo-proof search, Picked For You, a shared row and sending shows to a linked partner, and a family passcode so relatives need no API key.",
-      "left": "Search now shows every match (New Finds is gone) with similar shows underneath, new people get a Start Here set, and there is a Currently Watching row. Next: try Send to Rebecca for real and confirm the family passcode.",
+      "left": "Settings are reordered with Smart Features and Data under Advanced, and new people get a gold nudge to set up Cloud Sync. Next: try Send to Rebecca for real and confirm the family passcode.",
       "love": "Family movie night: trailers play back to back and you sort them with Seen, Want, Nope.",
       "star": false,
       "hidden": false,
@@ -2251,6 +2251,10 @@
         {
           "t": "Currently Watching row below the shared row",
           "on": "2026-12-13"
+        },
+        {
+          "t": "Settings tidy-up with an Advanced section, and a gold nudge to set up Cloud Sync",
+          "on": "2026-12-15"
         }
       ],
       "docs": "flickpick/flickpick_todo.md (the running to-do list, tick boxes, editable from Ship It) and flickpick/family-access.md (how the family passcode is set up in Vercel)",

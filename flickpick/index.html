@@ -26,7 +26,7 @@
     <button class="nav-btn" data-action="show-page" data-page="watchlist" id="watchlist-nav-btn">
       Watchlist <span class="want-count" id="want-count"></span>
     </button>
-    <button class="nav-btn nav-gear" data-action="show-page" data-page="settings" id="settings-btn" title="Settings">&#9881;</button>
+    <button class="nav-btn nav-gear" data-action="show-page" data-page="settings" id="settings-btn" title="Settings">&#9881;<span class="nav-gear-dot" id="gear-dot" style="display:none"></span></button>
   </div>
 </nav>
 <input type="file" id="import-file" accept=".json" style="display:none">
@@ -258,90 +258,8 @@
     </div>
 
     <div class="settings-section-card">
-      <div class="settings-section-title">Cloud Sync</div>
-      <input type="text" id="sync-code-input" class="settings-input" placeholder="Enter sync code (e.g. joe)" autocomplete="off" spellcheck="false">
-      <div class="settings-row">
-        <button class="settings-btn settings-btn-primary" data-action="cloud-sync">Sync</button>
-      </div>
-      <div class="settings-status" id="sync-status"></div>
-      <div class="settings-hint">Anyone who knows your code can read your lists. Pick something hard to guess if that matters.</div>
-    </div>
-
-    <div class="settings-section-card">
-      <div class="settings-section-title">Watch Together</div>
-      <div class="settings-hint">Link one other person and get a shared <strong>We Both Wanna Watch</strong> row on the main page: shows on both your watchlists, plus picks based on what you both loved. That row is the only thing you'll see — never their lists. You can also send each other shows: open any show and tap <strong>Send to…</strong>, and it lands in a Recommended To You row on their side.</div>
-      <input type="text" id="partner-code-input" class="settings-input" placeholder="Their sync code" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <input type="text" id="partner-name-input" class="settings-input" placeholder="Their name (optional)" autocomplete="off" maxlength="30">
-      <div class="settings-row">
-        <button class="settings-btn settings-btn-primary" data-action="save-partner">Link</button>
-        <button class="settings-btn" id="partner-remove-btn" data-action="remove-partner" style="display:none">Unlink</button>
-      </div>
-      <div class="settings-status" id="partner-status"></div>
-      <label class="settings-row settings-toggle">
-        <span>Keep shows I've seen (I'd watch again)</span>
-        <input type="checkbox" data-action="toggle-setting" data-key="togetherKeepSeen">
-      </label>
-      <div class="settings-hint">On: a show you've already seen stays in the shared row if they still want to watch it. Shows you rated 👎 are left out.</div>
-      <div class="settings-hint">They need their own sync code (set above, on their device). To see the row on their side too, they enter <em>your</em> code here.</div>
-    </div>
-
-    <div class="settings-section-card">
-      <div class="settings-section-title">Smart Features</div>
-      <div class="settings-hint">Powers searching by description ("spy shows"), multi-title matches, and deeper picks in the Picked For You row. Without it the app still works: title search (typos included), similar shows and the basic rows don't need it.</div>
-
-      <div class="settings-subtitle">Family passcode</div>
-      <div class="settings-hint">Got a passcode from whoever shared this app with you? Enter it once and you're set — no account or key needed.</div>
-      <div class="settings-row settings-key-row">
-        <input type="password" id="setting-family-code" class="settings-input" placeholder="Family passcode" data-action="set-family-code" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button class="settings-btn" data-action="toggle-family-visibility" title="Show/hide passcode">&#128065;</button>
-        <button class="settings-btn settings-btn-primary" data-action="test-family-code">Check</button>
-        <button class="settings-btn" data-action="clear-family-code" title="Remove passcode">&times;</button>
-      </div>
-      <div class="settings-status" id="family-code-status"></div>
-      <div class="settings-hint">Stays on this device only. Shared smart features have a daily limit; if it's reached they pause until the next day and everything else keeps working.</div>
-
-      <div class="settings-subtitle">What it's cost</div>
-      <div class="settings-spend" id="ai-spend"></div>
-      <div class="settings-hint">Counted on this device since the start of the month. Dollar amounts appear only for providers that report them (Grok does, exactly). The provider's own billing page is the final word.</div>
-
-      <div class="settings-subtitle">Or use your own AI key</div>
-      <div class="settings-hint">If you add a key here it's used instead of the family passcode, with no daily limit.</div>
-
-      <label class="settings-row settings-toggle">
-        <span>Provider</span>
-        <select class="settings-select" id="setting-ai-provider" data-action="set-ai-provider">
-          <option value="anthropic">Claude (Anthropic)</option>
-          <option value="openai">ChatGPT (OpenAI)</option>
-          <option value="google">Gemini (Google)</option>
-          <option value="xai">Grok (xAI)</option>
-          <option value="groq">Groq (Llama)</option>
-          <option value="fal">fal.ai (Claude)</option>
-          <option value="custom">Custom (OpenAI-compatible)</option>
-        </select>
-      </label>
-
-      <div class="settings-row settings-custom-row" id="setting-custom-baseurl-row" style="display:none">
-        <input type="text" id="setting-custom-baseurl" class="settings-input" placeholder="https://api.example.com/v1" data-action="set-custom-baseurl" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="settings-row settings-custom-row" id="setting-custom-model-row" style="display:none">
-        <input type="text" id="setting-custom-model" class="settings-input" placeholder="model-id (e.g. deepseek-chat)" data-action="set-custom-model" autocomplete="off" spellcheck="false">
-      </div>
-
-      <div class="settings-row settings-key-row">
-        <input type="password" id="setting-ai-key" class="settings-input" placeholder="sk-ant-..." data-action="set-ai-key" autocomplete="off" spellcheck="false">
-        <button class="settings-btn" data-action="toggle-key-visibility" title="Show/hide key">&#128065;</button>
-        <button class="settings-btn settings-btn-primary" data-action="test-ai-key">Test</button>
-        <button class="settings-btn" data-action="clear-ai-key" title="Remove key">&times;</button>
-      </div>
-      <div class="settings-status" id="ai-key-status"></div>
-      <div class="settings-hint" id="ai-provider-help-hint">Get a key from <span id="ai-provider-help-link"><a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a></span>. The key stays only on this device — it is <strong>not</strong> included in cloud sync. You'll need to enter it on each device. If you suspect a key was exposed, revoke it at that provider's console.</div>
-      <div class="settings-hint" id="ai-provider-custom-hint" style="display:none">Plug in any <strong>OpenAI-compatible</strong> <code>/chat/completions</code> endpoint — DeepSeek, Mistral, Together, OpenRouter, Groq, or a local model server (Ollama / LM Studio / vLLM). Base URL + Model ID sync across your devices; the API key stays local-only. Both fast and smart tiers use the model you specify.</div>
-      <div class="settings-hint settings-hint-security">🔒 <strong>How your key is handled.</strong> It's stored only in this browser's localStorage — never in our cloud sync, never persisted on the server. On each AI call it's forwarded once through <code>/api/recommend</code> to the provider you picked, used for that single upstream request, then discarded. The proxy never logs request bodies, so a leaked key can only come from this device. (The family passcode works differently: it unlocks a separate key that lives on the server and is never sent to your browser.)</div>
-    </div>
-
-    <div class="settings-section-card">
       <div class="settings-section-title">Filters</div>
-      <div class="settings-hint">Filters apply to discover-page recommendations and the Search "New Finds" bucket. They never hide items already in your Watchlist, Seen, or Nope lists.</div>
+      <div class="settings-hint">Filters shape what gets recommended to you. They never hide search results or anything already on your Watchlist, Seen or Nope lists.</div>
 
       <label class="settings-row settings-toggle">
         <span>Prefer newer shows</span>
@@ -383,17 +301,106 @@
         <span>Hide shows without a trailer</span>
         <input type="checkbox" id="setting-hide-no-trailer" data-action="toggle-setting" data-key="hideNoTrailer">
       </label>
-
-      <label class="settings-row settings-toggle">
-        <span>Only show recs that match my providers</span>
-        <input type="checkbox" id="setting-only-my-providers" data-action="toggle-setting" data-key="onlyMyProviders">
-      </label>
     </div>
 
     <div class="settings-section-card">
       <div class="settings-section-title">My Streaming Providers</div>
-      <div class="settings-hint">Pick the services you subscribe to. Used by the "Only show recs that match my providers" filter above.</div>
+      <div class="settings-hint">Pick the services you subscribe to.</div>
+      <label class="settings-row settings-toggle">
+        <span>Only show recs that match my providers</span>
+        <input type="checkbox" id="setting-only-my-providers" data-action="toggle-setting" data-key="onlyMyProviders">
+      </label>
       <div class="provider-grid" id="provider-grid"></div>
+    </div>
+
+    <div class="settings-section-card" id="sync-card">
+      <div class="settings-section-title">Cloud Sync</div>
+      <div class="settings-hint sync-pitch" id="sync-pitch">Save your choices to the cloud so you don't lose them and can link up with another user.</div>
+      <input type="text" id="sync-code-input" class="settings-input" placeholder="Enter sync code (e.g. joe)" autocomplete="off" spellcheck="false">
+      <div class="settings-row">
+        <button class="settings-btn settings-btn-primary" data-action="cloud-sync">Sync</button>
+      </div>
+      <div class="settings-status" id="sync-status"></div>
+      <div class="settings-hint">Anyone who knows your code can read your lists. Pick something hard to guess if that matters.</div>
+    </div>
+
+    <div class="settings-section-card">
+      <div class="settings-section-title">Watch Together</div>
+      <div class="settings-hint">Link one other person and get a shared <strong>We Both Wanna Watch</strong> row on the main page: shows on both your watchlists, plus picks based on what you both loved. That row is the only thing you'll see — never their lists. You can also send each other shows: open any show and tap <strong>Send to…</strong>, and it lands in a Recommended To You row on their side.</div>
+      <input type="text" id="partner-code-input" class="settings-input" placeholder="Their sync code" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input type="text" id="partner-name-input" class="settings-input" placeholder="Their name (optional)" autocomplete="off" maxlength="30">
+      <div class="settings-row">
+        <button class="settings-btn settings-btn-primary" data-action="save-partner">Link</button>
+        <button class="settings-btn" id="partner-remove-btn" data-action="remove-partner" style="display:none">Unlink</button>
+      </div>
+      <div class="settings-status" id="partner-status"></div>
+      <label class="settings-row settings-toggle">
+        <span>Keep shows I've seen (I'd watch again)</span>
+        <input type="checkbox" data-action="toggle-setting" data-key="togetherKeepSeen">
+      </label>
+      <div class="settings-hint">On: a show you've already seen stays in the shared row if they still want to watch it. Shows you rated 👎 are left out.</div>
+      <div class="settings-hint">They need their own sync code (set above, on their device). To see the row on their side too, they enter <em>your</em> code here.</div>
+    </div>
+
+    <details class="settings-advanced" id="settings-advanced">
+      <summary class="settings-advanced-summary">Advanced settings</summary>
+
+    <div class="settings-section-card">
+      <div class="settings-section-title">Smart Features</div>
+      <div class="settings-hint">Powers searching by description ("spy shows"), multi-title matches, and deeper picks in the Picked For You row. Without it the app still works: title search (typos included), similar shows and the basic rows don't need it.</div>
+
+      <div class="settings-subtitle">Family passcode</div>
+      <div class="settings-hint">Got a passcode from whoever shared this app with you? Enter it once and you're set — no account or key needed.</div>
+      <div class="settings-row settings-key-row">
+        <input type="password" id="setting-family-code" class="settings-input" placeholder="Family passcode" data-action="set-family-code" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="settings-btn" data-action="toggle-family-visibility" title="Show/hide passcode">&#128065;</button>
+        <button class="settings-btn settings-btn-primary" data-action="test-family-code">Check</button>
+        <button class="settings-btn" data-action="clear-family-code" title="Remove passcode">&times;</button>
+      </div>
+      <div class="settings-status" id="family-code-status"></div>
+      <div class="settings-hint">Stays on this device only. Shared smart features have a daily limit; if it's reached they pause until the next day and everything else keeps working.</div>
+
+      <div class="settings-divider settings-divider-wide"></div>
+
+      <div class="settings-subtitle">Or use your own AI key</div>
+      <div class="settings-hint">If you add a key here it's used instead of the family passcode, with no daily limit.</div>
+
+      <label class="settings-row settings-toggle">
+        <span>Provider</span>
+        <select class="settings-select" id="setting-ai-provider" data-action="set-ai-provider">
+          <option value="anthropic">Claude (Anthropic)</option>
+          <option value="openai">ChatGPT (OpenAI)</option>
+          <option value="google">Gemini (Google)</option>
+          <option value="xai">Grok (xAI)</option>
+          <option value="groq">Groq (Llama)</option>
+          <option value="fal">fal.ai (Claude)</option>
+          <option value="custom">Custom (OpenAI-compatible)</option>
+        </select>
+      </label>
+
+      <div class="settings-row settings-custom-row" id="setting-custom-baseurl-row" style="display:none">
+        <input type="text" id="setting-custom-baseurl" class="settings-input" placeholder="https://api.example.com/v1" data-action="set-custom-baseurl" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="settings-row settings-custom-row" id="setting-custom-model-row" style="display:none">
+        <input type="text" id="setting-custom-model" class="settings-input" placeholder="model-id (e.g. deepseek-chat)" data-action="set-custom-model" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="settings-row settings-key-row">
+        <input type="password" id="setting-ai-key" class="settings-input" placeholder="sk-ant-..." data-action="set-ai-key" autocomplete="off" spellcheck="false">
+        <button class="settings-btn" data-action="toggle-key-visibility" title="Show/hide key">&#128065;</button>
+        <button class="settings-btn settings-btn-primary" data-action="test-ai-key">Test</button>
+        <button class="settings-btn" data-action="clear-ai-key" title="Remove key">&times;</button>
+      </div>
+      <div class="settings-status" id="ai-key-status"></div>
+      <div class="settings-hint" id="ai-provider-help-hint">Get a key from <span id="ai-provider-help-link"><a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a></span>. The key stays only on this device — it is <strong>not</strong> included in cloud sync. You'll need to enter it on each device. If you suspect a key was exposed, revoke it at that provider's console.</div>
+      <div class="settings-hint" id="ai-provider-custom-hint" style="display:none">Plug in any <strong>OpenAI-compatible</strong> <code>/chat/completions</code> endpoint — DeepSeek, Mistral, Together, OpenRouter, Groq, or a local model server (Ollama / LM Studio / vLLM). Base URL + Model ID sync across your devices; the API key stays local-only. Both fast and smart tiers use the model you specify.</div>
+      <div class="settings-hint settings-hint-security">🔒 <strong>How your key is handled.</strong> It's stored only in this browser's localStorage — never in our cloud sync, never persisted on the server. On each AI call it's forwarded once through <code>/api/recommend</code> to the provider you picked, used for that single upstream request, then discarded. The proxy never logs request bodies, so a leaked key can only come from this device. (The family passcode works differently: it unlocks a separate key that lives on the server and is never sent to your browser.)</div>
+
+      <div class="settings-divider settings-divider-wide"></div>
+
+      <div class="settings-subtitle">What it's cost</div>
+      <div class="settings-spend" id="ai-spend"></div>
+      <div class="settings-hint">Counted on this device since the start of the month. Dollar amounts appear only for providers that report them (Grok does, exactly). The provider's own billing page is the final word.</div>
     </div>
 
     <div class="settings-section-card">
@@ -405,6 +412,7 @@
       </div>
       <div class="settings-hint">Import adds the file's shows to what's already here; it never wipes your lists. If a show is in both, the more recent version wins. API keys and the family passcode are never in the file.</div>
     </div>
+    </details>
 
     <div class="settings-credit">Movie and TV information and images come from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
     <div class="settings-version" id="settings-version">Wanna Watch</div>
