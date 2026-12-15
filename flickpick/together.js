@@ -483,7 +483,10 @@ function displayTogetherCarousel() {
     const theirs = partnerStatus(e.item);
     let badge = '';
     if (mine === 'want' && theirs === 'want') badge = '<div class="together-badge" title="On both watchlists">Both ★</div>';
-    else if (mine === 'seen' || theirs === 'seen') badge = '<div class="together-badge" title="One of you has seen it and would watch again">Rewatch ↻</div>';
+    // "Rewatch" only for the one who has seen it. For the one who hasn't,
+    // it's simply a show you both want to watch.
+    else if (mine === 'seen') badge = '<div class="together-badge" title="You\'ve seen it and would watch again">Rewatch ↻</div>';
+    else if (theirs === 'seen') badge = '<div class="together-badge" title="You both want to watch this">Both ★</div>';
     if (badge) {
       html = html.replace('<div class="carousel-item-placeholder"', `${badge}<div class="carousel-item-placeholder"`);
     }
