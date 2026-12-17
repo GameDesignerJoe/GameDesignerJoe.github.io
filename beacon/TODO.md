@@ -50,6 +50,9 @@ Joe's notes on 0.211 to 0.217, read from the sheet on 13 Dec. Row numbers are th
 - [ ] (41) Notes short enough not to scroll. On Joe's phone held upright (440 x 894) 15 of the 35 scroll; on a small phone 28; held sideways, all of them. A note of about 80 words or fewer fits upright. Longest first, with how many times the card's height each is: The Hall: this week (1.6), Doors, and parcels (1.5), Before you go in (1.4), Line colours (1.3), Me and Biscuit (1.3), Re: the numbers, How a garden works, The ball (1.2 each), Re: the humans, Delegated Choices, This station gives two, Dancing nightly, The night before, Did you sign up, Two on one bench (1.1 each). Left for the rewrite in Joe's voice (below), with 80 words as the limit; say if Claude should trim the placeholders now instead
 - [ ] Older rows the notes don't settle, to look at in play: (2) the flashing lights half as bright (which lights?), (6) grass pushing through props (fixed for floors in 0.91; props not checked)
 
+- [x] (52) Peel celebration never seen: the result now shows in the peel window before it closes (0.219.2). Joe's four logged peels all counted a tear; if a peel he thinks was clean says "1 tear", the tear test is too strict (`peelSpeed` in tuning.js)
+- [x] (53) Readout gone from the phone: Debug > Camera says "position readout: on / off" in words (0.219.2). Not a confirmed bug; reopen if it is on and still not showing
+
 ### Big ideas, Joe to cook on (not started, on purpose)
 
 - **Getting to a station should take something** (13, 38, 47). Eight of the ten masts are still on the outer ring, 1.5 to 2.5 km from the Hall, and a ping walks you straight to each one inside a song. Joe's read: less a distance problem than nothing to deal with on the way. Ideas so far: stations in places that need solving (on the big wheel, which needs its power back; out on the lake, by a raft whose key is locked away). Goes with the new map layout
