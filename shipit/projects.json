@@ -68,8 +68,8 @@
       "commits": 4,
       "stage": 1,
       "tag": "Play your dialogue CSV as scenes",
-      "status": "Just an idea so far. The write-up is in the folder, with a first CSV sketch, more feature ideas and a plan for charging. Nothing is built.",
-      "left": "Wrote the razor. Next is the toy: load one CSV in the browser and watch a conversation play.",
+      "status": "Just an idea so far. The write-up is in the folder, with a first CSV sketch, more feature ideas, a plan for charging and a first free and paid feature list. Nothing is built.",
+      "left": "Drafted the free and paid feature list; read it and move anything across the line in features.csv. Next is the toy: load one CSV in the browser and watch a conversation play.",
       "love": "Build, see, and test your game narrative instantly from your CSV file.",
       "star": false,
       "hidden": false,
@@ -85,6 +85,10 @@
         },
         {
           "t": "Razor written: the one line you'd say in an elevator",
+          "on": "2026-12-17"
+        },
+        {
+          "t": "First free and paid feature list (narrative-player/features.csv)",
           "on": "2026-12-17"
         }
       ],
