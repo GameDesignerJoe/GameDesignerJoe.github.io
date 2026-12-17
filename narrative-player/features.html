@@ -20,7 +20,8 @@
 </head>
 <body>
 <h1>Narrative Player: free and paid</h1>
-<p class="how">Everything here is read from <code>features.csv</code>. To move a feature across the line, change its <code>tier</code> cell to <code>free</code> or <code>paid</code> and reload.</p>
+<p class="how">Everything here is read from <code>features.csv</code>. To move a feature across the free/paid line, change its <code>tier</code> cell to <code>free</code> or <code>paid</code>. To change when it's built, change its <code>stage</code> cell to <code>mvp</code>, <code>release</code> or <code>future</code>. Then reload.</p>
+<p class="how"><b>MVP</b>: the smallest thing worth putting in front of a writer. <b>Release</b>: what has to be in for a public launch. <b>Future</b>: wanted, but not needed to launch.</p>
 <div id="out">Loading…</div>
 <script>
 fetch('features.csv').then(r => r.text()).then(text => {
@@ -43,14 +44,20 @@ function section(out, label, list) {
   const h = document.createElement('h2');
   h.innerHTML = label + ' <span>(' + list.length + ')</span>';
   out.appendChild(h);
-  const areas = [...new Set(list.map(i => i.area))];
-  areas.forEach(a => {
-    const h3 = document.createElement('h3'); h3.textContent = a; out.appendChild(h3);
+  const stages = [['mvp', 'MVP'], ['release', 'Release'], ['future', 'Future']];
+  const sk = stages.map(x => x[0]);
+  const groups = stages.map(([k, l]) => [l, list.filter(i => i.stage.toLowerCase() === k)]);
+  groups.push(['Stage not set', list.filter(i => !sk.includes(i.stage.toLowerCase()))]);
+  groups.forEach(([l, g]) => {
+    if (!g.length) return;
+    const h3 = document.createElement('h3'); h3.textContent = l + ' (' + g.length + ')'; out.appendChild(h3);
     const ul = document.createElement('ul');
-    list.filter(i => i.area === a).forEach(i => {
+    g.forEach(i => {
       const li = document.createElement('li');
       li.textContent = i.feature;
-      if (i.note) { const s = document.createElement('small'); s.textContent = i.note; li.appendChild(s); }
+      const s = document.createElement('small');
+      s.textContent = i.area + (i.note ? ' · ' + i.note : '');
+      li.appendChild(s);
       ul.appendChild(li);
     });
     out.appendChild(ul);

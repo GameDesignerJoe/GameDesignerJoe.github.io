@@ -302,4 +302,5 @@ several seats, shared styles) is where a studio would pay.
   them in, or links).
 - Which free voice option, if any, beats the built-in one.
 - Free versus paid: where the line sits. A first pass is in `features.csv` (open
-  `features.html` to see it laid out). Change a feature's `tier` cell to move it.
+  `features.html` to see it laid out). Change a feature's `tier` cell to move it, or its `stage` cell
+  (mvp, release, future) to change when it's built.
