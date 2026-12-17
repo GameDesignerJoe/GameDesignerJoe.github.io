@@ -2513,7 +2513,7 @@ async function loadStarterItems() {
   await new Promise(resolve => setTimeout(resolve, 0)); // see loadFreshItems
   let data = null;
   try {
-    const res = await fetch('/api/tmdb-fresh');
+    const res = await fetch('/api/tmdb-fresh?starter=2');
     if (res.ok) data = await res.json();
   } catch {}
   if (!data) return [];
@@ -2523,7 +2523,15 @@ async function loadStarterItems() {
     item.fresh = true;
     return item;
   }).filter(i => i.title && i.year);
-  const fresh = conv((data.items || []).slice().sort((a, b) => (b.popularity || 0) - (a.popularity || 0)));
+  // Only titles a newcomer has a fair chance of recognising: recent hits
+  // (most-voted of the last two years) and all-time favourites. If the
+  // recent-hits list is missing, fall back to what's out now, keeping only
+  // widely rated English-language titles and no talk shows, news or soaps.
+  const NOT_STARTER_GENRES = new Set([10767, 10763, 10766, 10764]);
+  const knownFresh = (data.items || []).filter(r => (r.vote_count || 0) >= 500 && r.original_language === 'en'
+    && !(r.genre_ids || []).some(g => NOT_STARTER_GENRES.has(g)))
+    .sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+  const fresh = conv(Array.isArray(data.recentHits) && data.recentHits.length >= 6 ? data.recentHits : knownFresh);
   const classics = conv(data.classics);
   const out = [];
   const have = new Set();

@@ -86,7 +86,32 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(502).json({ error: 'TMDB returned nothing' });
     }
-    const payload = { items, classics, builtAt: new Date().toISOString() };
+    // Recent hits: the most-voted movies and shows of the last two years.
+    // "New" in the sense people mean it (things everyone's been talking
+    // about), unlike the raw trending lists, which are full of daily soaps
+    // and talk shows from around the world.
+    const since = new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const recentPages = await Promise.all([
+      ['movie', `discover/movie?sort_by=vote_count.desc&primary_release_date.gte=${since}&page=1`],
+      ['tv', `discover/tv?sort_by=vote_count.desc&first_air_date.gte=${since}&without_genres=10767,10763,10766,10764&page=1`],
+    ].map(async ([type, path]) => {
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/${path}&api_key=${key}&language=en-US&include_adult=false`);
+        if (!r.ok) return [];
+        const data = await r.json();
+        return (data.results || []).filter(row => row.id && (row.title || row.name) && row.overview).map(row => {
+          const item = { media_type: type };
+          for (const f of KEEP) if (row[f] !== undefined && row[f] !== null) item[f] = row[f];
+          return item;
+        });
+      } catch { return []; }
+    }));
+    const recentHits = [];
+    for (let i = 0; i < 20; i++) {
+      for (const list of recentPages) if (list[i]) recentHits.push(list[i]);
+    }
+
+    const payload = { items, classics, recentHits, builtAt: new Date().toISOString() };
     memo = { at: Date.now(), payload };
     res.setHeader('Cache-Control', cacheHeader);
     return res.status(200).json(payload);
