@@ -69,7 +69,7 @@
       "stage": 1,
       "tag": "Play your dialogue CSV as scenes",
       "status": "Just an idea so far. The write-up is in the folder, with a first CSV sketch, more feature ideas, a plan for charging and a feature list split into free and paid and into MVP, release and future. Nothing is built.",
-      "left": "Marked each feature free or paid, and MVP, release or future, in features.csv; branching is paid and waits until you've decided how it works. Next is the toy: load one CSV in the browser and watch a conversation play.",
+      "left": "Marked each feature free or paid, and MVP, release or future, in FEATURES.md; branching is paid and waits until you've decided how it works. Next is the toy: load one CSV in the browser and watch a conversation play.",
       "love": "Build, see, and test your game narrative instantly from your CSV file.",
       "star": false,
       "hidden": false,
@@ -88,7 +88,7 @@
           "on": "2026-12-17"
         },
         {
-          "t": "First free/paid feature list, with MVP, release and future stages (narrative-player/features.csv)",
+          "t": "First free/paid feature list, with MVP, release and future stages (narrative-player/FEATURES.md)",
           "on": "2026-12-17"
         }
       ],
