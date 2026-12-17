@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -64,13 +64,13 @@
       "folder": "narrative-player",
       "url": "",
       "first": "2026-11-30",
-      "last": "2026-11-30",
+      "last": "2026-12-17",
       "commits": 4,
       "stage": 1,
       "tag": "Play your dialogue CSV as scenes",
       "status": "Just an idea so far. The write-up is in the folder, with a first CSV sketch, more feature ideas and a plan for charging. Nothing is built.",
-      "left": "Wrote out the whole pipeline, from writing to handing it on, in the write-up. Next is a toy: one CSV playing as a scene.",
-      "love": "",
+      "left": "Wrote the razor. Next is the toy: load one CSV in the browser and watch a conversation play.",
+      "love": "Build, see, and test your game narrative instantly from your CSV file.",
       "star": false,
       "hidden": false,
       "nfp": false,
@@ -82,6 +82,10 @@
         {
           "t": "Paid-access plan, CSV sketch and feature ideas written up",
           "on": "2026-11-30"
+        },
+        {
+          "t": "Razor written: the one line you'd say in an elevator",
+          "on": "2026-12-17"
         }
       ],
       "docs": "narrative-player/README.md",
@@ -89,7 +93,7 @@
       "checklist": [
         {
           "t": "Write the razor: the one line you'd say in an elevator",
-          "done": false,
+          "done": true,
           "k": "razor"
         },
         {
