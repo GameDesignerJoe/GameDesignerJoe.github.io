@@ -4547,6 +4547,7 @@ Return ONLY a JSON object (no markdown, no explanation) with this exact structur
 {
   "kind": "title" or "list" or "open",
   "complete": true or false,
+  "roster": [],
   "candidates": [
     {
       "id": "unique-slug-no-spaces",
@@ -4574,6 +4575,7 @@ Each candidate must be a DISTINCT WORK (different productions — not different 
 - "list": the query names a definite, factual set with a right answer (e.g. "Best Picture Academy Award winners", "Pixar movies", "James Bond films", "movies directed by Christopher Nolan", "Emmy winners for best drama"). For a "list", return ONLY true members of that set. Be exact: "Best Picture winners" means films that WON Best Picture, not nominees, not winners of other Oscars, not acclaimed dramas. Never pad with titles that are merely similar or also good. Order them the way a person would expect (award winners newest first; a series in release order).
 - "open": a taste or theme with no fixed membership (e.g. "great sci-fi", "cozy mysteries"). Return the strongest matches first.
 "complete" is true only if these candidates are everything there is (a "list" with nothing left to add).
+"roster" is for a "list" search ONLY. Put EVERY member of the set in it, up to 150, in order, each as {"t":"Exact Title","y":"2016","k":"movie"} ("k" is "movie" or "tv"), and leave "candidates" as an empty array. Roster rules: only official members of exactly the set named. For an award, that means winners of that exact award only: no nominees, no other categories, no one-off or alternate awards from the same ceremony. Include the most recent members you know of. If you are not sure a title belongs, leave it out. For "title" and "open" searches leave "roster" empty.
 
 ${searchFilterHint()}
 ${_settings().searchHideTagged ? "For a descriptive or thematic query, the user only wants titles that are NOT already on their lists: do not return anything from their lists, only fresh suggestions." : ''}
@@ -4587,7 +4589,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       // Fast tier: speed > polish for the bucketed chooser UX. Each provider
       // maps 'fast' to its cheap/quick model (Haiku, gpt-4o-mini, etc.).
       tier: 'fast',
-      max_tokens: 3500,
+      max_tokens: 4500,
       messages: [{ role: "user", content: prompt }],
     });
 
@@ -4596,10 +4598,23 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
     const candidates = rawCandidates.slice(0, CHOOSER_INITIAL_COUNT).map(normalizeItem);
     const searchKind = parsed?.kind === 'list' ? 'list' : 'open';
     const searchComplete = parsed?.complete === true;
+    const searchRoster = searchKind === 'list' ? cleanRoster(parsed?.roster) : [];
 
     document.getElementById('loading').style.display = 'none';
 
-    if (candidates.length === 0 && anySearchFilterActive()) {
+    if (searchRoster.length >= 2) {
+      // A factual list: the roster IS the result, in its order. Each title
+      // is filled in from the movie database as the user scrolls.
+      resetChooserState();
+      chooserState.query = query;
+      chooserState.mode = 'ai';
+      chooserState.kind = 'list';
+      chooserState.roster = searchRoster;
+      viewHistory.push(snapshotChooserState());
+      updateBackButton();
+      renderChooser();
+      loadMoreChooserCandidates();
+    } else if (candidates.length === 0 && anySearchFilterActive()) {
       // Nothing came back, and filters were narrowing the search: say so and
       // offer the same search with the filters off, rather than a dead end.
       resetChooserState();
@@ -5182,22 +5197,25 @@ function buildLibraryContextForSearch() {
 // of thing it knows cold. Everything else about each title (poster, rating,
 // description, which "Moonlight" it is) then comes from the movie database,
 // a dozen at a time as the user scrolls. No further AI calls, no drift.
+function cleanRoster(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(e => e && typeof e.t === 'string' && e.t.trim())
+    .map(e => ({ t: e.t.trim(), y: String(e.y || '').slice(0, 4), k: e.k === 'tv' ? 'tv' : 'movie' }));
+}
+
 async function fetchListRoster(query) {
   chooserState.roster = null;
   chooserState.rosterPending = true;
   const prompt = `A user of a movie/TV app searched for: "${query}"
 This names a definite, factual set. List EVERY member of exactly that set, up to 150, in the order a person would expect (award winners newest first; a series in release order).
-Be exact about membership: winners are not nominees, and one award category is not another. Do not add titles that are merely similar or also good.
+Only official members of exactly the set named. For an award, that means winners of that exact award only: no nominees, no other categories, no one-off or alternate awards from the same ceremony. Include the most recent members you know of. If you are not sure a title belongs, leave it out. Do not add titles that are merely similar or also good.
 Return ONLY JSON, no markdown: {"titles":[{"t":"Exact Title","y":"2016","k":"movie"}]}
 "k" is "movie" or "tv". Nothing else per entry.`;
   let roster = null;
   try {
     const data = await callAIWithTimeout({ tier: 'fast', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }, 30000);
     const parsed = parseClaudeJSON(data.content[0].text);
-    if (Array.isArray(parsed?.titles)) {
-      roster = parsed.titles.filter(e => e && typeof e.t === 'string' && e.t.trim())
-        .map(e => ({ t: e.t.trim(), y: String(e.y || '').slice(0, 4), k: e.k === 'tv' ? 'tv' : 'movie' }));
-    }
+    roster = cleanRoster(parsed?.titles);
   } catch (err) {
     console.warn('List roster failed:', err.message);
   }
