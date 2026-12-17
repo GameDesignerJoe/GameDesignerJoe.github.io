@@ -43,6 +43,7 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Done
 
+- [x] "Only show what's new to me" checkbox on browse searches, hides Seen, Watchlist and Nope
 - [x] Browse searches ("great sci-fi") keep loading as you scroll, respect your filters, and offer "Search beyond your filter settings" at the end
 - [x] "More like this" only shows under title searches
 - [x] Opening a show always lands at the top of its page; Back returns to the same spot in the results

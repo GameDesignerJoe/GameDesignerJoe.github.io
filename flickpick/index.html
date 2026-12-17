@@ -146,6 +146,10 @@
 
   <div class="search-chooser-section" id="search-chooser-section" style="display:none">
     <div class="search-chooser-heading">Results for &ldquo;<span id="search-chooser-query"></span>&rdquo;</div>
+    <label class="search-new-only" id="search-new-only" style="display:none">
+      <input type="checkbox" id="search-hide-tagged" data-action="toggle-setting" data-key="searchHideTagged">
+      <span>Only show what's new to me (hide Seen, Watchlist and Nope)</span>
+    </label>
     <div class="carousel-track search-results-grid" id="search-results-grid"></div>
     <div class="search-results-empty" id="search-results-empty" style="display:none"></div>
     <button class="btn-load-more" id="search-results-more" data-action="search-results-more" style="display:none">Show more</button>

@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   hideNoTrailer: false,
   onlyMyProviders: false,    // ignored unless myProviders.length > 0
   myProviders: [],           // TMDB provider names: ['Netflix', 'Disney Plus', ...]
+  searchHideTagged: false,   // browse searches ("great sci-fi") leave out what's already on my lists
   preferNewer: true,         // recommendation rows put recent releases first and blend in what's out now
   minRating: 0,              // 0-100; hide discovery items below this %, 0 = no filter
   aiProvider: 'anthropic',   // 'anthropic' | 'openai' | 'google' | 'xai' | 'groq' | 'fal' | 'custom'

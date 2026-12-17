@@ -3555,6 +3555,10 @@ function handleToggleSetting(key, checked) {
   if (key === 'togetherKeepSeen' || key === 'preferNewer') rebuildTogetherOrder();
   if (key === 'preferNewer' && checked && typeof initDiscoverCarousels === 'function') initDiscoverCarousels();
   refreshDiscoverFilters();
+  if (key === 'searchHideTagged') {
+    const section = document.getElementById('search-chooser-section');
+    if (section && section.style.display !== 'none') renderChooser();
+  }
 }
 
 function handleSetAgeLimit(value) {
@@ -4460,6 +4464,7 @@ Each candidate must be a DISTINCT WORK (different productions — not different 
 - If the query is fuzzy/descriptive or thematic (e.g. "Spy Movies", "that show with the bear chef", "shows like the Diplomat"), surface every relevant item from the user's lists you can find AND fresh suggestions, up to ${CHOOSER_INITIAL_COUNT} total.
 
 ${searchFilterHint()}
+${_settings().searchHideTagged ? "For a descriptive or thematic query, the user only wants titles that are NOT already on their lists: do not return anything from their lists, only fresh suggestions." : ''}
 
 Use real, well-known titles. The "id" must be lowercase with hyphens only. The "blurb" should be ≤6 words and help the user pick the right version.`;
 
@@ -4502,6 +4507,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.query = query;
       chooserState.pool = candidates;
       chooserState.mode = 'ai';
+      chooserState.keepIds = new Set();
       chooserState.beyond = false;
       chooserState.dryRounds = 0;
       chooserState.limit = 0;
@@ -4738,10 +4744,19 @@ function searchFilterHint() {
 function chooserVisibleItems() {
   const seenIds = new Set();
   const all = chooserState.pool.filter(i => i && i.id && !seenIds.has(i.id) && seenIds.add(i.id));
-  if (chooserState.mode !== 'ai' || chooserState.beyond) return { all, visible: all, waiting: 0 };
+  if (chooserState.mode !== 'ai') return { all, visible: all, waiting: 0 };
+  // "New to me only": leave out what was already on the user's lists when it
+  // turned up. Anything they tag from these results stays put (kept by id),
+  // so cards don't vanish under their thumb.
+  const hideTagged = !!_settings().searchHideTagged;
+  if (!chooserState.keepIds) chooserState.keepIds = new Set();
   let waiting = 0;
   const visible = all.filter(item => {
-    if (findItemInState(item)) return true;
+    if (findItemInState(item)) {
+      return !hideTagged || chooserState.keepIds.has(item.id);
+    }
+    chooserState.keepIds.add(item.id);
+    if (chooserState.beyond) return true;
     if (!passesFilters(item)) return false;
     if (!filterVerdictReady(item)) {
       waiting++;
@@ -4804,6 +4819,11 @@ function renderChooser() {
       ? (shown.length ? "That's everything that fits your filter settings." : 'Nothing fits your filter settings.')
       : "That's everything we could find for this search.";
     document.getElementById('search-beyond-btn').style.display = filtered ? '' : 'none';
+  }
+  const newOnly = document.getElementById('search-new-only');
+  if (newOnly) {
+    newOnly.style.display = browse ? '' : 'none';
+    document.getElementById('search-hide-tagged').checked = !!_settings().searchHideTagged;
   }
   section.style.display = 'block';
   document.getElementById('featured-section').style.display = 'none';
@@ -5093,6 +5113,7 @@ function resetChooserState() {
   chooserState.exhausted = false;
   chooserState.fetchCount = 0;
   chooserState.bucketSnapshot = null;
+  chooserState.keepIds = new Set();
 }
 
 // Capture the current bucket layout (which item IDs are in which bucket) so
@@ -5107,6 +5128,7 @@ function snapshotChooserState() {
     query: chooserState.query,
     mode: chooserState.mode,
     beyond: chooserState.beyond,
+    keepIds: new Set(chooserState.keepIds || []),
     limit: chooserState.limit,
     pool: [...chooserState.pool],
     pages: { ...chooserState.pages },
@@ -5125,6 +5147,7 @@ function restoreChooserState(snap) {
   chooserState.query = snap.query;
   chooserState.mode = snap.mode || 'title';
   chooserState.beyond = !!snap.beyond;
+  chooserState.keepIds = new Set(snap.keepIds || []);
   chooserState.limit = snap.limit || 0;
   chooserState.pool = [...snap.pool];
   chooserState.pages = { ...snap.pages };
