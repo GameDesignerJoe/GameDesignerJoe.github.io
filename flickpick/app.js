@@ -3225,23 +3225,80 @@ function onLibraryAdded() {
   }, AUTO_SYNC_DELAY_MS);
 }
 
+// The build this page was loaded as, so Settings can tell when a newer one
+// is out.
+let _loadedBuild = null;
+function _versionText(data) {
+  const parts = [];
+  if (data.version) parts.push(`Version ${data.version}`);
+  if (data.sha) parts.push(parts.length ? `(${data.sha})` : `Build ${data.sha}`);
+  return parts.join(' ') || 'Version unknown';
+}
+
 async function initVersionFooter() {
   const el = document.getElementById('settings-version');
-  if (!el) return;
+  const label = document.getElementById('app-version-label');
   try {
-    const res = await fetch('/api/version');
+    const res = await fetch('/api/version', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
-    const parts = ['Wanna Watch'];
-    if (data.version) parts.push(`v${data.version}`);
-    if (data.sha) parts.push(`· ${data.sha}`);
-    let text = parts.join(' ');
-    if (data.env && data.env !== 'production') text += ` (${data.env})`;
-    el.textContent = text;
+    if (!_loadedBuild) _loadedBuild = data;
+    if (label) {
+      const stale = !!(data.sha && _loadedBuild.sha && data.sha !== _loadedBuild.sha);
+      label.textContent = stale ? `${_versionText(_loadedBuild)} · a newer version is ready` : _versionText(_loadedBuild);
+      label.classList.toggle('is-stale', stale);
+    }
+    if (el) {
+      let text = `Wanna Watch ${data.version ? 'v' + data.version : ''}${data.sha ? ' · ' + data.sha : ''}`;
+      if (data.env && data.env !== 'production') text += ` (${data.env})`;
+      el.textContent = text;
+    }
   } catch {
-    // Offline / dev server without endpoint — leave "Wanna Watch" alone.
+    // Offline / dev server without endpoint — leave the labels alone.
   }
 }
+
+// Hard refresh: pull fresh copies of the page and every script and
+// stylesheet past the browser's cache, then reload. Lists and settings live
+// in storage, which this never touches.
+async function refreshApp() {
+  const btn = document.getElementById('refresh-app-btn');
+  const status = document.getElementById('refresh-app-status');
+  if (btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
+  if (status) status.textContent = '';
+  try {
+    const urls = new Set([location.pathname]);
+    document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach(n => {
+      const u = new URL(n.src || n.href, location.href);
+      if (u.origin === location.origin) urls.add(u.pathname + u.search);
+    });
+    await Promise.all([...urls].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+    if (window.caches && caches.keys) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => null)));
+    }
+  } catch {}
+  sessionStorage.setItem('flickpick_just_refreshed', '1');
+  location.reload();
+}
+
+// After a refresh, land back on Settings and say which version is running.
+document.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('flickpick_just_refreshed') !== '1') return;
+  sessionStorage.removeItem('flickpick_just_refreshed');
+  setTimeout(() => {
+    const gear = document.getElementById('settings-btn');
+    if (gear) gear.click();
+    const status = document.getElementById('refresh-app-status');
+    if (status) status.textContent = '✓ You have the newest version.';
+    const card = document.getElementById('refresh-app-btn');
+    if (card) card.scrollIntoView({ block: 'center' });
+  }, 600);
+});
 
 function initSyncCodeInput() {
   const input = document.getElementById('sync-code-input');
@@ -3366,6 +3423,7 @@ function showPage(page) {
 // ─── SETTINGS PAGE ─────────────────────────────────────────────────────────
 function renderSettingsPage() {
   const s = state.settings || {};
+  initVersionFooter(); // re-check, so a newer version shows up here
 
   // Library stats — counts for Seen / Watchlist / Nope plus a combined
   // total next to the section heading. All three tiles are clickable and
@@ -3774,6 +3832,9 @@ document.addEventListener('click', (e) => {
       break;
     case 'cloud-sync':
       cloudSync();
+      break;
+    case 'refresh-app':
+      refreshApp();
       break;
     case 'toggle-provider':
       handleToggleProvider(el.dataset.provider);

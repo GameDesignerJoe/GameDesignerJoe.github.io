@@ -43,6 +43,7 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Done
 
+- [x] Refresh app button in Settings with the version number beside it
 - [x] List searches ("Best Picture winners") return only true members of the list, then stop
 - [x] A blank search with filters on offers "Search beyond your filter settings"
 - [x] "What it's cost" is one line per month

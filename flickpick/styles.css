@@ -1538,6 +1538,10 @@
     border-radius: 12px;
   }
   #search-similar { margin-top: 36px; }
+  .refresh-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .refresh-row .settings-btn-primary { flex: none; width: auto; margin: 0; padding-left: 22px; padding-right: 22px; }
+  .refresh-version { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .refresh-version.is-stale { color: var(--accent); }
   .spend-row {
     display: flex;
     justify-content: space-between;
