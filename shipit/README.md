@@ -272,3 +272,9 @@ Describe the project the way Joe would to a friend.
 - **Token.** Menu > Saving to your repo. A fine-grained GitHub token for this repository only, Contents:
   Read and write. It lives in that browser's localStorage (`shipit.token`) and is sent only to
   `api.github.com`. `repo.js` is the only code that talks to GitHub's write API.
+
+- **Every notes file in a project's folder is listed** under Docs ("More files in …/"): `.md`, `.csv` and
+  `.txt`, most useful first (TODO, features, README, look, design…), four shown and a **More** button for
+  the rest. Tap one to open it in the editor; the **+** beside it adds it to the project's Docs. The list
+  comes from one GitHub call for the whole repo's file names, kept for two minutes. A `.csv` opens as a
+  **Table** (one card per row, one field per column) as well as Whole file.

@@ -359,6 +359,36 @@ function paintTodo(p){
     '<div class="chatacts"><button class="btn solid" data-act="todoadd" data-path="'+esc(path)+'" data-name="'+esc(p.name)+'">+ Add a to-do</button>'+(d.state==="none"?'':'<button class="btn line" data-act="mdopen" data-path="'+esc(path)+'" data-name="'+esc(p.name)+'">Tick and edit</button>')+'</div>'+
     '<p class="src">'+esc(path)+'</p>';
 }
+// ---- Every notes file in the project's folder, most useful first ----------------------
+var FILES={}, FILESMORE={};
+function fileRank(path){
+  var parts=path.split("/"), base=parts[parts.length-1].toLowerCase(), r=50;
+  if(/^todo/.test(base)) r=1; else if(/^features?/.test(base)) r=2; else if(/^readme/.test(base)) r=3; else if(/^look/.test(base)) r=4;
+  else if(/design|brief|vision|plan|roadmap|spec/.test(base)) r=10; else if(/^(claude|agents)\.md$/.test(base)) r=90;
+  return r*100 + parts.length*10;
+}
+function folderFiles(p, paths){
+  var pre=p.folder.replace(/\/$/,"")+"/", have=notesOf(p);
+  return paths.filter(function(x){ return x.indexOf(pre)===0 && /\.(md|markdown|csv|txt)$/i.test(x) && !/(^|\/)(node_modules|\.git|\.claude)\//.test(x) && have.indexOf(x)<0 && x!==todoPath(p); })
+    .sort(function(a,b){ return fileRank(a)-fileRank(b) || (a<b?-1:1); });
+}
+function loadFiles(p){
+  if(FILES[p.folder]===undefined){ FILES[p.folder]=null;
+    GH.tree().then(function(paths){ FILES[p.folder]=paths; paintFiles(p); }).catch(function(e){ FILES[p.folder]=false; paintFiles(p); }); }
+  paintFiles(p);
+}
+function paintFiles(p){
+  var el=document.getElementById("filebody"); if(!el||el.dataset.id!==p.id) return;
+  var paths=FILES[p.folder];
+  if(paths===null){ el.innerHTML='<p class="hint">Looking for notes files in the folder…</p>'; return; }
+  if(paths===false){ el.innerHTML='<p class="hint">Couldn\'t list the folder\'s files just now.</p>'; return; }
+  var all=folderFiles(p, paths); if(!all.length){ el.innerHTML=""; return; }
+  var more=!!FILESMORE[p.id], shown=more?all:all.slice(0,4), pre=p.folder.replace(/\/$/,"")+"/";
+  el.innerHTML='<span class="label sub">More files in '+esc(p.folder)+'/</span>'+shown.map(function(x){
+    var rel=x.slice(pre.length), name=rel.split("/").pop(), dir=rel.indexOf("/")>=0?rel.slice(0,rel.lastIndexOf("/")+1):"";
+    return '<div class="docrow"><button class="doclink" data-act="mdopen" data-path="'+esc(x)+'"><i>'+I.doc+'</i><span><b>'+esc(name)+'</b>'+(dir?'<em>'+esc(dir)+'</em>':'')+'</span></button><button class="x" data-act="adddoc" data-id="'+p.id+'" data-path="'+esc(x)+'" aria-label="Add to Docs" title="Add to Docs">+</button></div>'; }).join("")+
+    (all.length>4?'<button class="btn line sm" data-act="morefiles" data-id="'+p.id+'">'+(more?"Show fewer":"More ("+(all.length-4)+")")+'</button>':'');
+}
 function linkForm(p, label){ return '<form class="add" data-form="link" data-id="'+p.id+'"><input id="notelink" placeholder="'+label+'" autocomplete="off" inputmode="url" aria-label="'+label+'"><button aria-label="Save">+</button></form>'; }
 
 // ---- gallery: whatever is in the game's media folder, listed through GitHub so adding or deleting a file just works
@@ -439,7 +469,7 @@ function renderSheet(){
      (nx?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(goPrompt(p,nx.t)))+'" target="_blank" rel="noopener" data-act="go" data-id="'+p.id+'">'+I.arrow+'Let\'s do it!</a></div>'
         :(canAdvance?'<div class="chatacts"><a class="btn solid" href="'+esc(codeLink(gatePrompt(p)))+'" target="_blank" rel="noopener" data-act="gate" data-id="'+p.id+'">'+I.arrow+'Move it to '+esc(nxt.name)+'</a></div>':''))+'</div>')+
    (todoPath(p)?'<div class="block"><span class="label" id="todolabel">To-do</span><div id="todobody" data-id="'+p.id+'"></div></div>':'')+
-   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file":"Paste a Google Doc link or repo file")+'</div>'+
+   '<div class="block docs"><span class="label">Docs</span><div id="docbody" data-id="'+p.id+'"></div><div id="filebody" class="filebody" data-id="'+p.id+'"></div>'+linkForm(p, notesOf(p).length?"Add a link or repo file":"Paste a Google Doc link or repo file")+'</div>'+
    (proto?'':'<div class="block"><span class="label">To get through '+esc(g.name)+'</span><p class="hint">'+esc(g.desc)+'</p>'+
      '<div class="bar big"><i style="width:'+(pr.of?Math.round(pr.done/pr.of*100):0)+'%"></i></div>'+
      (open.length?'<ul class="list">'+(UI.allItems?open:open.slice(0,10)).map(row).join("")+'</ul>':'')+
@@ -454,7 +484,7 @@ function renderSheet(){
      '<p class="src">'+p.commits+" commits · started "+p.first+" · last commit "+lastOf(p)+" · "+esc(p.folder)+'/</p>'+
    '</details>'+
   '</div>';
-  fitAll(); loadDoc(p); loadTodo(p); loadMedia(p);
+  fitAll(); loadDoc(p); loadFiles(p); loadTodo(p); loadMedia(p);
 }
 function applySkin(){ var r=document.documentElement; if(S.skin!=='classic') r.setAttribute('data-skin','pixel'); else r.removeAttribute('data-skin'); var m=document.getElementById('mark'); if(m && !m.firstChild && ICONS.shipit) m.innerHTML='<img src="'+ICONS.shipit+'" alt="">'; }
 function menuHtml(){
@@ -515,6 +545,10 @@ document.addEventListener("click", function(e){
     try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
     Promise.all(jobs).then(go, go);
   }
+  else if(a==="morefiles"){ FILESMORE[id]=!FILESMORE[id]; keepScroll(function(){ paintFiles(p); }); }
+  else if(a==="adddoc"){ var cur2=notesOf(p).slice(); if(cur2.indexOf(t.dataset.path)<0) cur2.push(t.dataset.path); S.notes[id]=cur2; if(cur2.join("|")===fileNotes(p).join("|")) delete S.notes[id]; save(); keepScroll(renderAll); toast("Added to Docs. Review & push to keep it on every device."); }
+  else if(a==="csvadd"){ var hc=csvSplit(UI.md.lines[0]||"").length, last=UI.md.lines.length; while(last>1&&!UI.md.lines[last-1].trim()) last--; UI.md.lines.splice(last,0,new Array(hc).join(",")); keepScroll(renderSheet); var nt2=document.querySelector('textarea[data-csv="'+last+':0"]'); if(nt2) nt2.focus(); }
+  else if(a==="csvdel"){ UI.md.lines.splice(+t.dataset.i,1); keepScroll(renderSheet); }
   else if(a==="review"){ UI.review=true; renderSheet(); }
   else if(a==="discard"){ var ch=changes().filter(function(c){ return c.k===t.dataset.k; })[0]; if(ch){ ch.undo(); save(); renderAll(); if(!changes().length) UI.review=false; renderSheet(); } }
   else if(a==="discardall"){ if(!confirm("Throw away everything waiting on this device?")) return; S.love={}; S.notes={}; S.nfp={}; S.proto={}; S.checks={}; S.ignore=[]; S.starSet=false; S.hidSet=false; reconcile(); save(); UI.review=false; renderAll(); toast("Discarded."); }
@@ -531,7 +565,7 @@ document.addEventListener("click", function(e){
   else if(a==="mdadd"){ var i2=+t.dataset.i+1; UI.md.lines.splice(i2,0,"- [ ] "); keepScroll(renderSheet); var nt=document.querySelector('textarea[data-md="'+i2+'"]'); if(nt) nt.focus(); }
   else if(a==="mddecide"){ var i3=+t.dataset.i, cells=UI.md.lines[i3].split("|"); cells[+t.dataset.c+1]=" "+t.dataset.v+" "; UI.md.lines[i3]=cells.join("|"); keepScroll(renderSheet); }
   else if(a==="mdreview"){ UI.md.view="review"; UI.md.err=""; renderSheet(); }
-  else if(a==="mdundo"){ UI.md.lines=UI.md.orig.slice(); UI.md.view=mdHasTasks(UI.md.lines)?"tasks":"raw"; renderSheet(); }
+  else if(a==="mdundo"){ UI.md.lines=UI.md.orig.slice(); UI.md.view=mdDefaultView(UI.md); renderSheet(); }
   else if(a==="mdsave"){ mdSave(); }
   else if(a==="mdreload"){ var pth=UI.md.path; UI.md=null; mdOpen(pth); }
   else if(a==="mdcopy"){ copy(UI.md.lines.join("\n"), "Copied your version."); }
@@ -581,6 +615,9 @@ document.addEventListener("submit", function(e){
 });
 document.addEventListener("input", function(e){
   if(e.target.classList&&e.target.classList.contains("fit")) fit(e.target);
+  var cv=e.target.dataset&&e.target.dataset.csv;
+  if(cv&&UI.md){ var pr=cv.split(":"), ci=+pr[0], cj=+pr[1], cells=csvSplit(UI.md.lines[ci]); while(cells.length<=cj) cells.push(""); cells[cj]=e.target.value.replace(/\n/g," "); UI.md.lines[ci]=csvJoin(cells);
+    var cb=document.getElementById("mdbar"); if(cb) cb.innerHTML=mdBar(UI.md); return; }
   var md=e.target.dataset&&e.target.dataset.md;
   if(md!=null&&md!==""&&UI.md){
     if(md==="raw"){ UI.md.lines=e.target.value.split("\n"); }
@@ -705,7 +742,7 @@ function mdOpen(path, opts){
     var eol=/\r\n/.test(f.text)?"\r\n":"\n", lines=f.text.replace(/\r\n/g,"\n").split("\n");
     var m=UI.md; if(!m||m.path!==path) return;
     m.loading=false; m.sha=f.sha; m.eol=eol; m.orig=lines.slice(); m.lines=lines;
-    m.view=mdHasTasks(lines)?"tasks":mdUndecided(lines).table?"decide":"raw";
+    m.view=mdDefaultView(m);
     if(opts.add){ var at=mdAddTop(m); m.view="tasks"; renderSheet(); mdFocus(at); return; }
     renderSheet();
   }).catch(function(e){ if(UI.md&&UI.md.path===path){ UI.md.loading=false; UI.md.err="Couldn't open "+path+": "+e.message; renderSheet(); } });
@@ -726,6 +763,17 @@ function mdHeading(l){
   if(!/^[-*•\d\[]/.test(t)){ var c=/^(.{2,48}):$/.exec(t); if(c) return c[1]; }
   return "";
 }
+// ---- CSV files (a feature list kept as a table) ----
+function isCsv(m){ return /\.csv$/i.test(m.path) && m.lines.every(function(l){ return (l.split('"').length-1)%2===0; }); }
+function csvSplit(line){
+  var out=[], cur="", q=false, i, c;
+  for(i=0;i<line.length;i++){ c=line[i];
+    if(q){ if(c==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true; else if(c===","){ out.push(cur); cur=""; } else cur+=c; }
+  out.push(cur); return out;
+}
+function csvJoin(cells){ return cells.map(function(c){ return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(","); }
+function mdDefaultView(m){ var L=m.lines; return isCsv(m)?"table":mdHasTasks(L)?"tasks":mdUndecided(L).table?"decide":"raw"; }
 function mdHasTasks(lines){ return lines.some(function(l){ return TASK.test(l); }); }
 function mdChanged(m){ return m.lines.join("\n")!==m.orig.join("\n"); }
 // Release-column rows still set to "?" in a feature table
@@ -762,14 +810,14 @@ function mdHtml(){
   if(m.err&&!m.lines) return '<div class="sheet" role="dialog" aria-modal="true">'+head+'<p class="redflag">'+esc(m.err)+'</p></div>';
   var banner=(!tok?'<div class="block"><p class="redflag">You can look and edit, but saving needs a GitHub token.</p><button class="btn line" data-act="menu">Add one in the menu</button></div>':'')+
              (m.err?'<div class="block"><p class="redflag">'+esc(m.err)+'</p>'+(m.conflict?'<div class="chatacts"><button class="btn solid" data-act="mdreload">Reload the newest</button><button class="btn line" data-act="mdcopy">Copy my version</button></div>':'')+'</div>':'');
-  var und=mdUndecided(m.lines), tabs=[["tasks","Tasks",mdHasTasks(m.lines)||m.isNew],["decide","Decide ("+und.rows.length+")",und.table],["raw","Whole file",true]]
+  var und=mdUndecided(m.lines), tabs=[["table","Table",isCsv(m)],["tasks","Tasks",mdHasTasks(m.lines)||m.isNew],["decide","Decide ("+und.rows.length+")",und.table],["raw","Whole file",true]]
     .filter(function(t){ return t[2]; }).map(function(t){ return '<button class="btn '+(m.view===t[0]?"solid":"line")+' sm" data-act="mdview" data-v="'+t[0]+'">'+esc(t[1])+'</button>'; }).join("");
   var body="";
   if(m.view==="review"){
     var df=lineDiff(m.orig,m.lines), keep=df.map(function(x,i){ return x.o!==" "; }), show=df.map(function(x,i){ return keep[i]||keep[i-1]||keep[i+1]; }), rows="", gap=false;
     df.forEach(function(x,i){ if(show[i]){ gap=false; rows+='<div class="df '+(x.o==="+"?"add":x.o==="-"?"del":"")+'"><b>'+(x.o===" "?"":x.o)+'</b><span>'+esc(x.s||" ")+'</span></div>'; } else if(!gap){ gap=true; rows+='<div class="df gap">…</div>'; } });
     body='<div class="block"><span class="label">What will change in '+esc(name)+'</span><div class="diff">'+rows+'</div></div>'+
-      '<div class="block"><div class="chatacts"><button class="btn solid" data-act="mdsave"'+(tok&&!m.busy?"":" disabled")+'>'+I.arrow+(m.busy?"Saving…":"Save to repo")+'</button><button class="btn line" data-act="mdview" data-v="'+(mdHasTasks(m.lines)?"tasks":"raw")+'">Keep editing</button><button class="btn line" data-act="mdundo">Undo all edits</button></div></div>';
+      '<div class="block"><div class="chatacts"><button class="btn solid" data-act="mdsave"'+(tok&&!m.busy?"":" disabled")+'>'+I.arrow+(m.busy?"Saving…":"Save to repo")+'</button><button class="btn line" data-act="mdview" data-v="'+mdDefaultView(m)+'">Keep editing</button><button class="btn line" data-act="mdundo">Undo all edits</button></div></div>';
     return '<div class="sheet" role="dialog" aria-modal="true">'+head+banner+body+'</div>';
   }
   if(m.view==="tasks"){
@@ -783,6 +831,11 @@ function mdHtml(){
       if(h) rows2+='<div class="mdh"><b>'+esc(h)+'</b><button class="btn line sm" data-act="mdadd" data-i="'+i+'">+ Add</button></div>';
     });
     body='<div class="block"><div class="chatacts"><button class="btn solid" data-act="mdaddtop">+ Add a to-do</button></div><span class="label">'+open+' open'+(done?' · '+done+' done '+'<button class="linkish" data-act="mdshowdone">'+(m.showDone?"hide":"show")+'</button>':'')+'</span>'+rows2+'<p class="hint">Only the checklist lines are shown here. Tables and paragraphs are in Whole file.</p></div>';
+  } else if(m.view==="table"){
+    var head0=csvSplit(m.lines[0]||""), cards="";
+    m.lines.forEach(function(l,i){ if(i===0||!l.trim()) return; var cells=csvSplit(l);
+      cards+='<div class="csvrow">'+head0.map(function(h,j){ return '<label><span>'+esc(h)+'</span><textarea class="fit" rows="1" data-csv="'+i+':'+j+'">'+esc(cells[j]||"")+'</textarea></label>'; }).join("")+'<button class="btn line sm" data-act="csvdel" data-i="'+i+'">Delete this row</button></div>'; });
+    body='<div class="block"><div class="chatacts"><button class="btn solid" data-act="csvadd">+ Add a row</button></div><span class="label">'+(m.lines.filter(function(l,i){ return i&&l.trim(); }).length)+' rows</span>'+cards+'</div>';
   } else if(m.view==="decide"){
     body='<div class="block"><span class="label">Not decided yet</span>'+(und.rows.length?und.rows.map(function(r){
       return '<div class="dec"><b>'+esc(r.name.replace(/\*\*/g,""))+'</b>'+(r.note?'<span class="hint">'+esc(r.note)+'</span>':'')+'<div class="chatacts">'+["itch","later","cut"].map(function(v){ return '<button class="btn line sm" data-act="mddecide" data-i="'+r.i+'" data-c="'+r.col+'" data-v="'+v+'">'+v+'</button>'; }).join("")+'</div></div>'; }).join(""):'<p class="hint">Every row has a release.</p>')+
@@ -798,7 +851,7 @@ function mdSave(){
   m.lines=m.lines.filter(function(l){ var t=TASK.exec(l); return !(t&&!t[4].trim()); });
   var text=m.lines.join("\n").replace(/\n/g,m.eol);
   GH.put(m.path, text, m.sha||undefined, "Ship It: "+(m.isNew?"start ":"edit ")+m.path.split("/").slice(-2).join("/")).then(function(r){
-    m.busy=false; m.sha=r.sha; m.isNew=false; m.orig=m.lines.slice(); m.view=mdHasTasks(m.lines)?"tasks":"raw";
+    m.busy=false; m.sha=r.sha; m.isNew=false; m.orig=m.lines.slice(); m.view=mdDefaultView(m);
     // the published site lags a minute behind a push, so show what was just saved
     TODO[m.path]={state:"ok", items:todoItems(m.lines.join("\n"))};
     renderSheet(); toast("Saved to main.");
@@ -807,7 +860,7 @@ function mdSave(){
     if(e.status===409||e.status===422){ m.conflict=true; m.err="This file changed in the repo after you opened it (a Claude session or another device). Nothing was overwritten."; }
     else if(e.status===401||e.status===403||e.status===404) m.err="GitHub refused that token. It needs Contents: read and write on this repo.";
     else m.err="That didn't save: "+e.message;
-    m.view=mdHasTasks(m.lines)?"tasks":"raw"; renderSheet();
+    m.view=mdDefaultView(m); renderSheet();
   });
 }
 

@@ -48,5 +48,13 @@ var GH=(function(){
       .then(function(){ return fetch(url,{headers:{"Authorization":"Bearer "+token()}}).then(function(r){ out.push("With the token: GitHub answered "+r.status+(r.status===200?" (good).":r.status===401?" (the token is wrong or expired).":" (the token can't see this repository).")); }, function(e){ out.push("With the token: blocked ("+e.message+"). Sending the token is what fails, which usually means the browser's privacy protection."); }); })
       .then(function(){ return out.join(" "); });
   }
-  return {token:token, setToken:setToken, diagnose:diagnose, get:get, put:put, canWrite:canWrite};
+  // Every file path in the repo, kept for two minutes so opening several projects asks once.
+  var treeAt=0, treeMem=null;
+  function tree(){
+    if(treeMem && Date.now()-treeAt<120e3) return Promise.resolve(treeMem);
+    return api("git/trees/main?recursive=1").then(function(j){
+      treeMem=(j.tree||[]).filter(function(x){ return x.type==="blob"; }).map(function(x){ return x.path; }); treeAt=Date.now(); return treeMem;
+    });
+  }
+  return {tree:tree, token:token, setToken:setToken, diagnose:diagnose, get:get, put:put, canWrite:canWrite};
 })();

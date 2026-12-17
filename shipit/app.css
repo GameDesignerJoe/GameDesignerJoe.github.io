@@ -385,3 +385,9 @@ li.done .tx{color:var(--muted); text-decoration:line-through}
 .df.add{background:rgba(60,160,90,.22)} .df.del{background:rgba(220,70,70,.22); text-decoration:line-through}
 .df.gap{color:var(--muted)}
 button.doclink{text-align:left; background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer}
+.filebody{margin-top:10px} .filebody .label.sub{display:block; margin:6px 0 2px} .filebody .btn{margin-top:8px}
+.csvrow{display:flex; flex-direction:column; gap:6px; padding:12px 0; border-top:1.5px solid var(--sunk)}
+.csvrow label{display:flex; flex-direction:column; gap:2px}
+.csvrow label span{font:600 11.5px var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.csvrow textarea{border:0; border-bottom:1.5px solid var(--sunk); background:transparent; font:inherit; font-size:15px; line-height:1.4; resize:none; padding:4px 0; color:var(--ink)}
+.csvrow .btn{align-self:flex-start; margin-top:4px}
