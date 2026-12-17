@@ -4583,6 +4583,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       resetChooserState();
       chooserState.query = query;
       chooserState.mode = 'ai';
+      chooserState.loadError = false;
       chooserState.kind = searchKind;
       chooserState.exhausted = true;
       viewHistory.push(snapshotChooserState());
@@ -4609,6 +4610,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.query = query;
       chooserState.pool = candidates;
       chooserState.mode = 'ai';
+      chooserState.loadError = false;
       chooserState.kind = searchKind;
       chooserState.keepIds = new Set();
       chooserState.beyond = false;
@@ -4821,6 +4823,19 @@ function updateChooserArrows(name, totalItems) {
 // tagged could show nothing at all.)
 const SEARCH_RESULTS_STEP = 12;
 
+// The filters currently narrowing a search, in the user's words.
+function activeFilterNames() {
+  const s = _settings();
+  const out = [];
+  if (s.ageLimit) out.push(`last ${s.ageLimit} year${s.ageLimit === 1 ? '' : 's'}`);
+  if (s.minRating > 0) out.push(`rated ${s.minRating}% or better`);
+  if (s.englishOnly) out.push('English only');
+  if (s.onlyMyProviders && s.myProviders && s.myProviders.length > 0) out.push('on my providers');
+  if (s.hideNoProviders) out.push('streaming somewhere');
+  if (s.hideNoTrailer) out.push('has a trailer');
+  return out;
+}
+
 function anySearchFilterActive() {
   const s = _settings();
   return !!(s.ageLimit || s.englishOnly || anyAsyncFilterActive());
@@ -4902,27 +4917,37 @@ function renderChooser() {
   grid.style.display = shown.length || busy ? '' : 'none';
 
   const canFetch = browse && !chooserState.exhausted && !chooserState.fetching && hasAiKey();
+  const failed = browse && !!chooserState.loadError && canFetch;
   const hidden = visible.length - shown.length;
   const atEnd = !busy && !canFetch && hidden === 0;
   const filtered = browse && !chooserState.beyond && anySearchFilterActive();
+  const hideTagged = browse && !!_settings().searchHideTagged;
+  const taggedHidden = hideTagged ? all.filter(i => findItemInState(i) && !chooserState.keepIds.has(i.id)).length : 0;
 
   if (empty) {
-    const nothing = shown.length === 0 && !busy && !(atEnd && filtered) && !canFetch;
+    const nothing = !browse && shown.length === 0 && !busy;
     empty.style.display = nothing ? '' : 'none';
     empty.textContent = 'Nothing matched. Check the spelling, or try fewer words.';
   }
   if (moreBtn) {
     moreBtn.style.display = hidden > 0 || canFetch ? '' : 'none';
-    moreBtn.textContent = hidden > 0 ? `Show ${Math.min(hidden, SEARCH_RESULTS_STEP)} more` : 'Load more';
+    moreBtn.textContent = hidden > 0 ? `Show ${Math.min(hidden, SEARCH_RESULTS_STEP)} more` : (failed ? 'Try again' : 'Load more');
   }
   if (endBox) {
     // End of a browse: say so, and if filters were narrowing it, offer to
     // run the same search with the filters off.
-    endBox.style.display = browse && atEnd ? '' : 'none';
-    document.getElementById('search-results-end-text').textContent = filtered
-      ? (shown.length ? "That's everything that fits your filter settings." : 'Nothing fits your filter settings.')
-      : "That's everything we could find for this search.";
-    document.getElementById('search-beyond-btn').style.display = filtered ? '' : 'none';
+    endBox.style.display = browse && (atEnd || (failed && !busy)) ? '' : 'none';
+    let endText;
+    if (failed) {
+      endText = "Couldn't load more just now.";
+    } else if (filtered) {
+      endText = `${shown.length ? "That's everything that fits" : 'Nothing fits'} your filters (${activeFilterNames().join(', ')}).`;
+    } else {
+      endText = shown.length ? "That's everything we could find for this search." : 'Nothing new turned up for this search.';
+    }
+    if (!failed && taggedHidden > 0) endText += ` ${taggedHidden} more ${taggedHidden === 1 ? 'is' : 'are'} already on your lists; untick the box above to see ${taggedHidden === 1 ? 'it' : 'them'}.`;
+    document.getElementById('search-results-end-text').textContent = endText;
+    document.getElementById('search-beyond-btn').style.display = filtered && !failed ? '' : 'none';
   }
   const newOnly = document.getElementById('search-new-only');
   if (newOnly) {
@@ -4948,6 +4973,7 @@ function searchResultsMore() {
     renderChooser();
     return;
   }
+  chooserState.loadError = false;
   loadMoreChooserCandidates().then(renderChooser);
 }
 
@@ -4955,6 +4981,7 @@ function searchResultsMore() {
 // loading without telling the AI about them.
 function searchBeyondFilters() {
   chooserState.beyond = true;
+  chooserState.loadError = false;
   chooserState.exhausted = false;
   chooserState.fetchCount = 0;
   chooserState.dryRounds = 0;
@@ -4969,7 +4996,7 @@ function maybeAutoLoadSearch() {
   if (_autoLoadTimer) return;
   _autoLoadTimer = setTimeout(() => {
     _autoLoadTimer = null;
-    if (chooserState.mode !== 'ai' || chooserState.exhausted || chooserState.fetching || !hasAiKey()) return;
+    if (chooserState.mode !== 'ai' || chooserState.exhausted || chooserState.fetching || chooserState.loadError || !hasAiKey()) return;
     const section = document.getElementById('search-chooser-section');
     const btn = document.getElementById('search-results-more');
     if (!section || section.style.display === 'none' || !btn || btn.offsetParent === null) return;
@@ -5069,8 +5096,14 @@ function buildChooserExclusion() {
   // skipped when they've asked for "new to me"; otherwise a search shows
   // everything that matches, with their Seen / Want / Nope lit.
   const items = [...chooserState.pool];
-  if (_settings().searchHideTagged) {
-    items.push(...Object.values(state.seen), ...Object.values(state.want), ...Object.values(state.nope));
+  // (For "new to me", name the most recent 150 so the AI steers away from
+  // them; the full library would make every request huge and slow. Anything
+  // that slips through is hidden on this side anyway. A factual list skips
+  // this: its members are what they are.)
+  if (_settings().searchHideTagged && chooserState.kind !== 'list') {
+    const mine = [...Object.values(state.seen), ...Object.values(state.want), ...Object.values(state.nope)]
+      .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).slice(0, 150);
+    items.push(...mine);
   }
   const seen = new Set();
   const out = [];
@@ -5136,10 +5169,10 @@ async function loadMoreChooserCandidates() {
 
   try {
     const exclude = buildChooserExclusion();
-    // A factual list ("Best Picture winners") wants accuracy over speed, and
-    // bigger batches so the whole set arrives in a few rounds.
+    // A factual list ("Best Picture winners") comes in bigger batches so the
+    // whole set arrives in a few rounds.
     const isList = chooserState.kind === 'list';
-    const moreCount = isList ? 25 : CHOOSER_LOAD_MORE_COUNT;
+    const moreCount = isList ? 20 : CHOOSER_LOAD_MORE_COUNT;
     const excludeText = exclude.map(i => `- ${i.title}${i.year ? ` (${i.year})` : ''}`).join('\n');
 
     const prompt = `You are a film and TV expert assistant for a streaming recommendation app called Flickpick.
@@ -5158,7 +5191,7 @@ Return ONLY a JSON object (no markdown, no explanation) with this exact structur
       "type": "TV Show" or "Movie",
       "year": "2015",
       "genres": "Action, Drama",
-      "description": "2-3 sentence description.",
+      "description": "One sentence on what it is.",
       "blurb": "One short distinguishing phrase (≤6 words).",
       "emoji": "single relevant emoji"
     }
@@ -5174,15 +5207,19 @@ The "id" must be lowercase with hyphens only.`;
 
     // Haiku for chooser lazy-load — same trade-off as the initial call.
     // No key → mark exhausted so pagination naturally stops.
-    const data = await callAI({
-      tier: isList ? 'smart' : 'fast',
-      max_tokens: isList ? 5000 : 2500,
+    // Fast model, with a time limit: a slow or stuck call must end in a
+    // "try again", never in spinners that go on forever.
+    const data = await callAIWithTimeout({
+      tier: 'fast',
+      max_tokens: isList ? 3500 : 2500,
       messages: [{ role: 'user', content: prompt }],
-    });
+    }, 30000);
     const parsed = parseClaudeJSON(data.content[0].text);
     const fresh = (Array.isArray(parsed?.candidates) ? parsed.candidates : []).map(normalizeItem);
     const existingIds = new Set(chooserState.pool.map(i => i.id));
-    const additions = fresh.filter(i => !existingIds.has(i.id));
+    const tkey = (i) => `${fuzzyNormalize(i.title || '')}|${i.year || ''}`;
+    const existingTitles = new Set(chooserState.pool.map(tkey));
+    const additions = fresh.filter(i => i.title && !existingIds.has(i.id) && !existingTitles.has(tkey(i)) && existingTitles.add(tkey(i)));
     additions.forEach(registerItem);
     chooserState.pool = chooserState.pool.concat(additions);
     // If we're on a restored chooser (bucketSnapshot active), append new items
@@ -5192,16 +5229,22 @@ The "id" must be lowercase with hyphens only.`;
       for (const item of additions) chooserState.bucketSnapshot.new.push(item.id);
     }
     if (additions.length === 0) chooserState.exhausted = true;
-    // Two rounds in a row where nothing new fits the filters: the well has
-    // run dry for these settings, so stop and offer to look beyond them.
-    if (!chooserState.beyond && anySearchFilterActive()) {
-      const fits = additions.filter(i => passesSyncFilters(i)).length;
+    // Two rounds in a row with nothing new the user would actually see
+    // (filtered out, or already on their lists with "new to me" on): the
+    // well has run dry, so stop. A factual list is left to finish itself,
+    // since its remaining members may simply all be ones they've seen.
+    if (!isList) {
+      const hideTagged = !!_settings().searchHideTagged;
+      const fits = additions.filter(i => (chooserState.beyond || passesSyncFilters(i)) && !(hideTagged && findItemInState(i))).length;
       chooserState.dryRounds = fits === 0 ? (chooserState.dryRounds || 0) + 1 : 0;
       if (chooserState.dryRounds >= 2) chooserState.exhausted = true;
     }
   } catch (err) {
     console.warn('Chooser load-more failed:', err.message);
-    chooserState.exhausted = true;
+    // A failed or timed-out call isn't the end of the list. Stop loading on
+    // our own and offer "Try again".
+    if (err && err.code === 'NO_AI_KEY') chooserState.exhausted = true;
+    else chooserState.loadError = true;
   } finally {
     chooserState.fetching = false;
   }
@@ -5222,6 +5265,7 @@ function resetChooserState() {
   chooserState.bucketSnapshot = null;
   chooserState.keepIds = new Set();
   chooserState.kind = 'open';
+  chooserState.loadError = false;
   chooserState.mode = 'title';
   chooserState.beyond = false;
   chooserState.dryRounds = 0;
