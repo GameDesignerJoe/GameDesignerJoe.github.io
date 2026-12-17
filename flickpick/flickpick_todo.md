@@ -43,6 +43,9 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Done
 
+- [x] Browse searches ("great sci-fi") keep loading as you scroll, respect your filters, and offer "Search beyond your filter settings" at the end
+- [x] "More like this" only shows under title searches
+- [x] Opening a show always lands at the top of its page; Back returns to the same spot in the results
 - [x] Settings tidy-up: Filters under Library, provider checkbox in with the providers, Smart Features and Data tucked into Advanced settings
 - [x] Make-a-profile nudge: gold dot on the gear and a gold Cloud Sync card until a sync code is set
 - [x] Search is a normal search: every match shows, with Seen / Want / Nope already lit (New Finds is gone)

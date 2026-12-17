@@ -1538,6 +1538,8 @@
     border-radius: 12px;
   }
   #search-similar { margin-top: 36px; }
+  .search-results-end { margin-top: 26px; text-align: center; }
+  .search-results-end-text { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
   /* Settings: Advanced section (closed until opened) */
   .settings-advanced { margin-top: 4px; }
   .settings-advanced-summary {

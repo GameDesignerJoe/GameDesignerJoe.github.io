@@ -110,7 +110,7 @@ const CHOOSER_PAGE_SIZE = 4;
 const CHOOSER_INITIAL_COUNT = 18;     // wider so library matches + new finds both fit
 const CHOOSER_LOAD_MORE_COUNT = 12;
 const CHOOSER_NEW_TARGET = 8;     // keep filling NEW FINDS until it has this many
-const CHOOSER_MAX_FETCHES = 4;    // cap on lazy-load Claude calls per search
+const CHOOSER_MAX_FETCHES = 15;   // cap on lazy-load Claude calls per search
 // Order matters — buckets render top-to-bottom in this order. NEW first so the
 // user sees fresh discovery before their pre-saved watchlist.
 const CHOOSER_BUCKETS = ['new', 'want', 'seen', 'nope'];
@@ -3787,6 +3787,9 @@ document.addEventListener('click', (e) => {
     case 'rec-send':
       handleRecSend(id, el);
       break;
+    case 'search-beyond-filters':
+      searchBeyondFilters();
+      break;
     case 'search-results-more':
       searchResultsMore();
       break;
@@ -4405,6 +4408,8 @@ async function doSearch() {
       chooserState.query = query;
       chooserState.pool = tmdbHits;
       chooserState.mode = 'title';
+      chooserState.beyond = false;
+      chooserState.dryRounds = 0;
       chooserState.limit = 0;
       chooserState.pages = { new: 0, want: 0, seen: 0, nope: 0 };
       chooserState.fetching = false;
@@ -4454,6 +4459,8 @@ Each candidate must be a DISTINCT WORK (different productions — not different 
 - If multiple distinct works share the title (e.g. "Daredevil" → 2003 movie, 2015 Netflix series, 2025 Born Again, 1989 TV movie), return all major versions.
 - If the query is fuzzy/descriptive or thematic (e.g. "Spy Movies", "that show with the bear chef", "shows like the Diplomat"), surface every relevant item from the user's lists you can find AND fresh suggestions, up to ${CHOOSER_INITIAL_COUNT} total.
 
+${searchFilterHint()}
+
 Use real, well-known titles. The "id" must be lowercase with hyphens only. The "blurb" should be ≤6 words and help the user pick the right version.`;
 
     // Hard-AI fallback: TMDB-first already handled exact matches above. If
@@ -4495,6 +4502,8 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.query = query;
       chooserState.pool = candidates;
       chooserState.mode = 'ai';
+      chooserState.beyond = false;
+      chooserState.dryRounds = 0;
       chooserState.limit = 0;
       chooserState.pages = { new: 0, want: 0, seen: 0, nope: 0 };
       chooserState.fetching = false;
@@ -4702,59 +4711,149 @@ function updateChooserArrows(name, totalItems) {
 // tagged could show nothing at all.)
 const SEARCH_RESULTS_STEP = 12;
 
+function anySearchFilterActive() {
+  const s = _settings();
+  return !!(s.ageLimit || s.englishOnly || anyAsyncFilterActive());
+}
+
+// A plain-English line telling the AI what the user's filters allow, so a
+// "great sci-fi" search with "last 5 years" set doesn't come back with a list
+// of classics that then all get hidden.
+function searchFilterHint() {
+  const s = _settings();
+  const parts = [];
+  if (s.ageLimit) parts.push(`released in ${new Date().getFullYear() - s.ageLimit + 1} or later`);
+  if (s.englishOnly) parts.push('English-language');
+  if (s.minRating > 0) parts.push(`well reviewed (around ${s.minRating}% or better)`);
+  if (s.onlyMyProviders && s.myProviders && s.myProviders.length > 0) parts.push(`streaming on ${s.myProviders.join(', ')}`);
+  if (parts.length === 0) return '';
+  return `The user's filters only allow titles that are: ${parts.join('; ')}. Apart from titles already on the user's lists, only return titles that fit. If you are running out of good matches that fit, return fewer (or none) rather than weaker ones.`;
+}
+
+// Two kinds of search share this view:
+//  - 'title'  ("top gun"): every match, filters ignored.
+//  - 'ai'     ("great sci-fi"): a browse. Respects the discovery filters
+//    (things already on the user's lists always show), keeps loading as you
+//    scroll, and at the end offers to search beyond the filters.
+function chooserVisibleItems() {
+  const seenIds = new Set();
+  const all = chooserState.pool.filter(i => i && i.id && !seenIds.has(i.id) && seenIds.add(i.id));
+  if (chooserState.mode !== 'ai' || chooserState.beyond) return { all, visible: all, waiting: 0 };
+  let waiting = 0;
+  const visible = all.filter(item => {
+    if (findItemInState(item)) return true;
+    if (!passesFilters(item)) return false;
+    if (!filterVerdictReady(item)) {
+      waiting++;
+      ensureFilterVerdict(item, debouncedRenderChooser);
+      return false;
+    }
+    return true;
+  });
+  return { all, visible, waiting };
+}
+
 function renderChooser() {
   document.getElementById('search-chooser-query').textContent = chooserState.query;
   const section = document.getElementById('search-chooser-section');
   const grid = document.getElementById('search-results-grid');
   const empty = document.getElementById('search-results-empty');
   const moreBtn = document.getElementById('search-results-more');
+  const endBox = document.getElementById('search-results-end');
+  const browse = chooserState.mode === 'ai';
 
-  const seenIds = new Set();
-  const all = chooserState.pool.filter(i => i && i.id && !seenIds.has(i.id) && seenIds.add(i.id));
+  const { all, visible, waiting } = chooserVisibleItems();
   if (!chooserState.limit) chooserState.limit = SEARCH_RESULTS_STEP;
-  const shown = all.slice(0, chooserState.limit);
+  const shown = browse ? visible : visible.slice(0, chooserState.limit);
+  const busy = chooserState.fetching || waiting > 0;
 
   const cols = getCarouselPageSize();
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   // Skip the rebuild when the same cards are already up (keeps posters steady).
-  const sig = `${cols}|${shown.map(i => i.id).join(',')}|${chooserState.fetching ? 1 : 0}`;
+  const sig = `${cols}|${shown.map(i => i.id).join(',')}|${busy ? 1 : 0}`;
   if (grid.dataset.sig !== sig) {
     grid.dataset.sig = sig;
     grid.innerHTML = shown.map(item => renderCarouselItem(item, true)).join('')
-      + (chooserState.fetching ? Array(cols).fill(CHOOSER_LOADING_CARD).join('') : '');
+      + (busy ? Array(cols).fill(CHOOSER_LOADING_CARD).join('') : '');
     shown.forEach(item => {
       loadCarouselPoster(item);
       loadTrailerBtnFor(item.id, item.title, item.year);
     });
   }
-  grid.style.display = shown.length || chooserState.fetching ? '' : 'none';
+  grid.style.display = shown.length || busy ? '' : 'none';
+
+  const canFetch = browse && !chooserState.exhausted && !chooserState.fetching && hasAiKey();
+  const hidden = visible.length - shown.length;
+  const atEnd = !busy && !canFetch && hidden === 0;
+  const filtered = browse && !chooserState.beyond && anySearchFilterActive();
+
   if (empty) {
-    empty.style.display = shown.length || chooserState.fetching ? 'none' : '';
+    const nothing = shown.length === 0 && !busy && !(atEnd && filtered) && !canFetch;
+    empty.style.display = nothing ? '' : 'none';
     empty.textContent = 'Nothing matched. Check the spelling, or try fewer words.';
   }
   if (moreBtn) {
-    const hidden = all.length - shown.length;
-    // Description searches ("spy shows") can ask the AI for more; title
-    // searches just reveal the rest of the matches.
-    const canFetch = chooserState.mode === 'ai' && !chooserState.exhausted && !chooserState.fetching && hasAiKey();
     moreBtn.style.display = hidden > 0 || canFetch ? '' : 'none';
-    moreBtn.textContent = hidden > 0 ? `Show ${Math.min(hidden, SEARCH_RESULTS_STEP)} more` : 'Find more like these';
+    moreBtn.textContent = hidden > 0 ? `Show ${Math.min(hidden, SEARCH_RESULTS_STEP)} more` : 'Load more';
+  }
+  if (endBox) {
+    // End of a browse: say so, and if filters were narrowing it, offer to
+    // run the same search with the filters off.
+    endBox.style.display = browse && atEnd ? '' : 'none';
+    document.getElementById('search-results-end-text').textContent = filtered
+      ? (shown.length ? "That's everything that fits your filter settings." : 'Nothing fits your filter settings.')
+      : "That's everything we could find for this search.";
+    document.getElementById('search-beyond-btn').style.display = filtered ? '' : 'none';
   }
   section.style.display = 'block';
   document.getElementById('featured-section').style.display = 'none';
-  renderSearchSimilar(all[0]);
+  // "More like <top hit>" only makes sense when the search was for a title.
+  if (browse) {
+    _searchSimilarFor = '';
+    const sim = document.getElementById('search-similar');
+    if (sim) sim.style.display = 'none';
+  } else {
+    renderSearchSimilar(all[0]);
+  }
+  maybeAutoLoadSearch();
 }
 
 function searchResultsMore() {
-  const total = new Set(chooserState.pool.map(i => i.id)).size;
-  if (total > (chooserState.limit || SEARCH_RESULTS_STEP)) {
+  if (chooserState.mode !== 'ai') {
     chooserState.limit = (chooserState.limit || SEARCH_RESULTS_STEP) + SEARCH_RESULTS_STEP;
     renderChooser();
     return;
   }
-  chooserState.limit = (chooserState.limit || SEARCH_RESULTS_STEP) + SEARCH_RESULTS_STEP;
   loadMoreChooserCandidates().then(renderChooser);
 }
+
+// Same search, filters off: reveal what the filters were hiding and carry on
+// loading without telling the AI about them.
+function searchBeyondFilters() {
+  chooserState.beyond = true;
+  chooserState.exhausted = false;
+  chooserState.fetchCount = 0;
+  chooserState.dryRounds = 0;
+  renderChooser();
+}
+
+// Keep a browse going: when the bottom of the results is on (or near) the
+// screen and there's more to fetch, fetch it. Checked after each render and
+// as the page scrolls.
+let _autoLoadTimer = null;
+function maybeAutoLoadSearch() {
+  if (_autoLoadTimer) return;
+  _autoLoadTimer = setTimeout(() => {
+    _autoLoadTimer = null;
+    if (chooserState.mode !== 'ai' || chooserState.exhausted || chooserState.fetching || !hasAiKey()) return;
+    const section = document.getElementById('search-chooser-section');
+    const btn = document.getElementById('search-results-more');
+    if (!section || section.style.display === 'none' || !btn || btn.offsetParent === null) return;
+    if (btn.getBoundingClientRect().top > window.innerHeight + 700) return;
+    loadMoreChooserCandidates().then(renderChooser);
+  }, 250);
+}
+window.addEventListener('scroll', maybeAutoLoadSearch, { passive: true });
 
 // "More like <top match>" under the results — database lookups only, so it
 // works with no smart features set up. These ARE discovery, so they respect
@@ -4937,6 +5036,8 @@ Return ONLY a JSON object (no markdown, no explanation) with this exact structur
   ]
 }
 
+${chooserState.beyond ? '' : searchFilterHint()}
+
 Return up to ${CHOOSER_LOAD_MORE_COUNT} ADDITIONAL candidates that match the search but are NOT in the excluded list above. Real, well-known titles only. Ordered by relevance/popularity. Dig deeper — include lesser-known but still legitimate matches. The "id" must be lowercase with hyphens only. If you genuinely cannot think of further matches, return an empty candidates array.`;
 
     // Haiku for chooser lazy-load — same trade-off as the initial call.
@@ -4959,6 +5060,13 @@ Return up to ${CHOOSER_LOAD_MORE_COUNT} ADDITIONAL candidates that match the sea
       for (const item of additions) chooserState.bucketSnapshot.new.push(item.id);
     }
     if (additions.length === 0) chooserState.exhausted = true;
+    // Two rounds in a row where nothing new fits the filters: the well has
+    // run dry for these settings, so stop and offer to look beyond them.
+    if (!chooserState.beyond && anySearchFilterActive()) {
+      const fits = additions.filter(i => passesSyncFilters(i)).length;
+      chooserState.dryRounds = fits === 0 ? (chooserState.dryRounds || 0) + 1 : 0;
+      if (chooserState.dryRounds >= 2) chooserState.exhausted = true;
+    }
   } catch (err) {
     console.warn('Chooser load-more failed:', err.message);
     chooserState.exhausted = true;
@@ -4998,6 +5106,7 @@ function snapshotChooserState() {
     chooser: true,
     query: chooserState.query,
     mode: chooserState.mode,
+    beyond: chooserState.beyond,
     limit: chooserState.limit,
     pool: [...chooserState.pool],
     pages: { ...chooserState.pages },
@@ -5015,6 +5124,7 @@ function snapshotChooserState() {
 function restoreChooserState(snap) {
   chooserState.query = snap.query;
   chooserState.mode = snap.mode || 'title';
+  chooserState.beyond = !!snap.beyond;
   chooserState.limit = snap.limit || 0;
   chooserState.pool = [...snap.pool];
   chooserState.pages = { ...snap.pages };
@@ -5434,7 +5544,10 @@ function goBack() {
     document.getElementById('featured-section').style.display = 'none';
     renderChooser();
     updateBackButton();
-    window.scrollTo({ top: 60, behavior: 'smooth' });
+    // Back to the results where you left them, not the top of the list.
+    const y = prev.scrollY || 0;
+    window.scrollTo(0, y);
+    requestAnimationFrame(() => window.scrollTo(0, y));
     return;
   }
 
@@ -5468,12 +5581,35 @@ function goBack() {
   }
 
   updateBackButton();
-  window.scrollTo({ top: 60, behavior: 'smooth' });
+  scrollPageTop();
+}
+
+// Jump to the top of the page, now and again once the new view has laid out.
+// (A smooth scroll started before the page's content is swapped gets cut off
+// part-way on phones, leaving a show's page open half-way down.)
+function scrollPageTop() {
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+  setTimeout(() => window.scrollTo(0, 0), 150);
+}
+
+// Opening a show from the search results: remember the results as they are
+// right now (everything loaded so far, and how far down the user was) so
+// Back returns to the same spot.
+function refreshChooserSnapshot() {
+  const section = document.getElementById('search-chooser-section');
+  if (!section || section.style.display === 'none') return;
+  const last = viewHistory[viewHistory.length - 1];
+  if (!last || !last.chooser) return;
+  const snap = snapshotChooserState();
+  snap.scrollY = window.scrollY;
+  viewHistory[viewHistory.length - 1] = snap;
 }
 
 // ─── LOAD ITEM DIRECTLY (from carousel / external) ──────────────────────────
 async function loadItemDirect(item) {
   item = normalizeItem(item);
+  refreshChooserSnapshot();
   // Switch to discover page and show featured section
   showPage('discover');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -5491,7 +5627,7 @@ async function loadItemDirect(item) {
     });
   }
 
-  window.scrollTo({ top: 60, behavior: 'smooth' });
+  scrollPageTop();
 
   renderFeatured(item);
   updateBackButton();
@@ -5520,6 +5656,7 @@ async function loadItemDirect(item) {
 async function loadItem(itemId) {
   const foundItem = getStoredItem(itemId);
   if (!foundItem) return;
+  refreshChooserSnapshot();
 
   // Save current state to history before navigating
   if (currentFeatured) {
@@ -5532,7 +5669,7 @@ async function loadItem(itemId) {
   }
 
   // Scroll to top
-  window.scrollTo({ top: 60, behavior: 'smooth' });
+  scrollPageTop();
 
   // Show featured card immediately
   renderFeatured(foundItem);
