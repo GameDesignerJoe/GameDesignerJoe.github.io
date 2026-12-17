@@ -133,6 +133,56 @@ async function saveUsage() {
   }
 }
 
+// ─── MONTHLY SPEND ──────────────────────────────────────────────────────────
+// Running total for the calendar month, everyone on the passcode combined,
+// so Settings can answer "what has this cost me this month?". Same
+// memory-plus-Blob approach as the daily counter.
+const monthUsage = { month: '', count: 0, cost: 0, costKnown: false };
+const monthBlobKey = (month) => `flickpick-family/month-${month}.json`;
+
+async function loadMonth(month) {
+  if (monthUsage.month === month) return;
+  monthUsage.month = month;
+  monthUsage.count = 0;
+  monthUsage.cost = 0;
+  monthUsage.costKnown = false;
+  const api = await getBlobApi();
+  if (!api) return;
+  try {
+    const { blobs } = await api.list({ prefix: monthBlobKey(month) });
+    if (!blobs.length) {
+      // First call since monthly totals began: start from today's tally
+      // (minus the call being counted right now) so today isn't lost.
+      monthUsage.count = Math.max(0, usage.count - 1);
+      if (usage.costKnown) { monthUsage.cost = usage.cost; monthUsage.costKnown = true; }
+      return;
+    }
+    const r = await fetch(`${blobs[0].url}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    if (typeof data.count === 'number') monthUsage.count = data.count;
+    if (typeof data.cost === 'number') { monthUsage.cost = data.cost; monthUsage.costKnown = true; }
+  } catch (err) {
+    console.warn('Family month read failed:', err.message);
+  }
+}
+
+async function saveMonth() {
+  const api = await getBlobApi();
+  if (!api) return;
+  try {
+    await api.put(monthBlobKey(monthUsage.month), JSON.stringify({ count: monthUsage.count, cost: monthUsage.costKnown ? monthUsage.cost : undefined }), {
+      access: 'public',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 0,
+    });
+  } catch (err) {
+    console.warn('Family month write failed:', err.message);
+  }
+}
+
 // Today's shared usage, safe to show anyone holding the passcode.
 function familyTally(cfg) {
   return {
@@ -140,6 +190,9 @@ function familyTally(cfg) {
     used: usage.count,
     limit: cfg.dailyLimit,
     cost_usd: usage.costKnown ? Math.round(usage.cost * 10000) / 10000 : null,
+    month: monthUsage.month || null,
+    month_calls: monthUsage.count,
+    month_cost_usd: monthUsage.costKnown ? Math.round(monthUsage.cost * 10000) / 10000 : null,
   };
 }
 
@@ -203,6 +256,8 @@ export async function runRecommend(body) {
       return { status: 429, json: { code: 'FAMILY_LIMIT', error: 'Smart features have hit today\'s limit. They\'ll be back tomorrow.', family: familyTally(cfg) } };
     }
     usage.count++;
+    await loadMonth(usage.day.slice(0, 7));
+    monthUsage.count++;
 
     try {
       // Save the new count while the AI call runs so it adds no wait.
@@ -210,8 +265,11 @@ export async function runRecommend(body) {
         messages, tier: tier || 'fast', max_tokens: maxTokens, custom: cfg.custom,
       });
       // Add what this call cost (when the provider says) to today's tally.
-      if (typeof response.cost_usd === 'number') { usage.cost += response.cost_usd; usage.costKnown = true; }
-      await saveUsage();
+      if (typeof response.cost_usd === 'number') {
+        usage.cost += response.cost_usd; usage.costKnown = true;
+        monthUsage.cost += response.cost_usd; monthUsage.costKnown = true;
+      }
+      await Promise.all([saveUsage(), saveMonth()]);
       return { status: 200, json: { ...response, family: familyTally(cfg) } };
     } catch (err) {
       const msg = err.message || '';

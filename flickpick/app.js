@@ -262,11 +262,29 @@ async function callAI({ messages, tier, max_tokens }) {
 // can only count calls. Kept per device, per calendar month.
 const AI_SPEND_LS_KEY = 'flickpick_ai_spend_v1';
 
+function _spendMonthTotal(d) {
+  // The family key's month total comes from the server (everyone combined);
+  // fall back to this device's own count if that's higher or all we have.
+  const fam = d.family && d.family.month === d.month && typeof d.family.month_cost_usd === 'number' ? d.family.month_cost_usd : 0;
+  const calls = d.own.calls + Math.max(d.mine.calls, (d.family && d.family.month === d.month && d.family.month_calls) || 0);
+  const priced = d.own.priced + d.mine.priced + (fam > 0 ? 1 : 0);
+  return { cost: d.own.cost + Math.max(fam, d.mine.cost), calls, priced };
+}
+
 function readAiSpend() {
   const month = new Date().toISOString().slice(0, 7);
   let d = null;
   try { d = JSON.parse(localStorage.getItem(AI_SPEND_LS_KEY) || 'null'); } catch {}
-  if (!d || d.month !== month) d = { month, own: { calls: 0, cost: 0, priced: 0 }, mine: { calls: 0, cost: 0, priced: 0 }, family: null };
+  if (!d || d.month !== month) {
+    // New month: file last month's total under history, then start fresh.
+    const history = (d && d.history) || {};
+    if (d && d.month && d.own && d.mine) {
+      const t = _spendMonthTotal(d);
+      if (t.calls > 0) history[d.month] = { cost: t.cost, priced: t.priced > 0 };
+    }
+    d = { month, own: { calls: 0, cost: 0, priced: 0 }, mine: { calls: 0, cost: 0, priced: 0 }, family: null, history };
+  }
+  if (!d.history) d.history = {};
   return d;
 }
 
@@ -276,36 +294,31 @@ function recordAiSpend(usingFamily, data) {
     const bucket = usingFamily ? d.mine : d.own; // "mine" = this device's share of the family key
     bucket.calls++;
     if (data && typeof data.cost_usd === 'number') { bucket.cost += data.cost_usd; bucket.priced++; }
-    if (data && data.family) d.family = data.family; // everyone's usage today, from the server
+    if (data && data.family) d.family = data.family; // everyone's usage, from the server
     localStorage.setItem(AI_SPEND_LS_KEY, JSON.stringify(d));
     renderAiSpend();
   } catch {}
 }
 
 function _money(n) {
-  if (n > 0 && n < 0.01) return 'less than 1¢';
+  if (n > 0 && n < 0.01) return 'under 1¢';
   return `$${n.toFixed(2)}`;
 }
 
+// One line per month: "December  $0.45". Nothing else.
 function renderAiSpend() {
   const el = document.getElementById('ai-spend');
   if (!el) return;
   const d = readAiSpend();
-  const monthName = new Date().toLocaleString('en-US', { month: 'long' });
-  const line = (b, label) => {
-    if (!b || !b.calls) return '';
-    let cost;
-    if (b.priced === 0) cost = 'cost not reported by this provider (check its billing page)';
-    else if (b.priced < b.calls) cost = `at least ${_money(b.cost)} (some calls didn't report a cost)`;
-    else cost = _money(b.cost);
-    return `<div><strong>${label}:</strong> ${b.calls} smart call${b.calls === 1 ? '' : 's'} in ${monthName} · ${cost}</div>`;
-  };
-  let html = line(d.own, 'Your own key, this device') + line(d.mine, 'Family key, this device');
-  if (d.family && d.family.limit) {
-    const c = typeof d.family.cost_usd === 'number' ? ` · ${_money(d.family.cost_usd)}` : '';
-    html += `<div><strong>Family key, everyone, ${escapeHtml(d.family.day || 'today')}:</strong> ${d.family.used} of ${d.family.limit} calls${c}</div>`;
-  }
-  el.innerHTML = html || 'No smart calls from this device yet this month.';
+  const name = (m) => new Date(`${m}-15T12:00:00`).toLocaleString('en-US', { month: 'long', year: m.slice(0, 4) === d.month.slice(0, 4) ? undefined : 'numeric' });
+  const row = (m, amount) => `<div class="spend-row"><span>${escapeHtml(name(m))}</span><strong>${amount}</strong></div>`;
+  const now = _spendMonthTotal(d);
+  let html = row(d.month, now.calls === 0 ? '$0.00' : (now.priced > 0 ? _money(now.cost) : 'not reported'));
+  Object.keys(d.history).sort().reverse().slice(0, 11).forEach(m => {
+    const h = d.history[m];
+    html += row(m, h.priced ? _money(h.cost) : 'not reported');
+  });
+  el.innerHTML = html;
 }
 
 // ─── TMDB CACHE ─────────────────────────────────────────────────────────────
@@ -4441,6 +4454,8 @@ The search may contain spelling mistakes — work out what they meant.
 ${librarySection}
 Return ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
+  "kind": "title" or "list" or "open",
+  "complete": true or false,
   "candidates": [
     {
       "id": "unique-slug-no-spaces",
@@ -4463,6 +4478,12 @@ Each candidate must be a DISTINCT WORK (different productions — not different 
 - If multiple distinct works share the title (e.g. "Daredevil" → 2003 movie, 2015 Netflix series, 2025 Born Again, 1989 TV movie), return all major versions.
 - If the query is fuzzy/descriptive or thematic (e.g. "Spy Movies", "that show with the bear chef", "shows like the Diplomat"), surface every relevant item from the user's lists you can find AND fresh suggestions, up to ${CHOOSER_INITIAL_COUNT} total.
 
+"kind" says what sort of search this is:
+- "title": they are looking for a particular work.
+- "list": the query names a definite, factual set with a right answer (e.g. "Best Picture Academy Award winners", "Pixar movies", "James Bond films", "movies directed by Christopher Nolan", "Emmy winners for best drama"). For a "list", return ONLY true members of that set. Be exact: "Best Picture winners" means films that WON Best Picture, not nominees, not winners of other Oscars, not acclaimed dramas. Never pad with titles that are merely similar or also good. Order them the way a person would expect (award winners newest first; a series in release order).
+- "open": a taste or theme with no fixed membership (e.g. "great sci-fi", "cozy mysteries"). Return the strongest matches first.
+"complete" is true only if these candidates are everything there is (a "list" with nothing left to add).
+
 ${searchFilterHint()}
 ${_settings().searchHideTagged ? "For a descriptive or thematic query, the user only wants titles that are NOT already on their lists: do not return anything from their lists, only fresh suggestions." : ''}
 
@@ -4482,10 +4503,22 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
     const parsed = parseClaudeJSON(data.content[0].text);
     const rawCandidates = Array.isArray(parsed?.candidates) ? parsed.candidates : [];
     const candidates = rawCandidates.slice(0, CHOOSER_INITIAL_COUNT).map(normalizeItem);
+    const searchKind = parsed?.kind === 'list' ? 'list' : 'open';
+    const searchComplete = parsed?.complete === true;
 
     document.getElementById('loading').style.display = 'none';
 
-    if (candidates.length === 0) {
+    if (candidates.length === 0 && anySearchFilterActive()) {
+      // Nothing came back, and filters were narrowing the search: say so and
+      // offer the same search with the filters off, rather than a dead end.
+      resetChooserState();
+      chooserState.query = query;
+      chooserState.mode = 'ai';
+      chooserState.kind = searchKind;
+      chooserState.exhausted = true;
+      viewHistory.push(snapshotChooserState());
+      renderChooser();
+    } else if (candidates.length === 0) {
       document.getElementById('error-state').style.display = 'block';
     } else if (candidates.length === 1) {
       // Unambiguous match — render featured directly (today's UX).
@@ -4507,6 +4540,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.query = query;
       chooserState.pool = candidates;
       chooserState.mode = 'ai';
+      chooserState.kind = searchKind;
       chooserState.keepIds = new Set();
       chooserState.beyond = false;
       chooserState.dryRounds = 0;
@@ -4515,6 +4549,7 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.fetching = false;
       chooserState.exhausted = false;
       chooserState.fetchCount = 0;
+      if (searchComplete && searchKind === 'list') chooserState.exhausted = true;
       // Push a chooser entry so the back button returns here from any picked item.
       viewHistory.push(snapshotChooserState());
       updateBackButton();
@@ -4961,12 +4996,13 @@ function maybeLoadMoreChooserCandidates() {
 // (seen/want/nope). This makes lazy-load results land in NEW FINDS rather than
 // re-surfacing items the user has already processed.
 function buildChooserExclusion() {
-  const items = [
-    ...chooserState.pool,
-    ...Object.values(state.seen),
-    ...Object.values(state.want),
-    ...Object.values(state.nope),
-  ];
+  // Always skip what's already in the results. The user's own lists are only
+  // skipped when they've asked for "new to me"; otherwise a search shows
+  // everything that matches, with their Seen / Want / Nope lit.
+  const items = [...chooserState.pool];
+  if (_settings().searchHideTagged) {
+    items.push(...Object.values(state.seen), ...Object.values(state.want), ...Object.values(state.nope));
+  }
   const seen = new Set();
   const out = [];
   for (const i of items) {
@@ -5031,13 +5067,17 @@ async function loadMoreChooserCandidates() {
 
   try {
     const exclude = buildChooserExclusion();
+    // A factual list ("Best Picture winners") wants accuracy over speed, and
+    // bigger batches so the whole set arrives in a few rounds.
+    const isList = chooserState.kind === 'list';
+    const moreCount = isList ? 25 : CHOOSER_LOAD_MORE_COUNT;
     const excludeText = exclude.map(i => `- ${i.title}${i.year ? ` (${i.year})` : ''}`).join('\n');
 
     const prompt = `You are a film and TV expert assistant for a streaming recommendation app called Flickpick.
 
 The user searched for: "${chooserState.query}"
 
-Already-shown OR already-classified by the user (do NOT return any of these — they're already in the result set or the user has already marked them seen / watchlisted / noped):
+Already shown (do NOT return any of these again):
 ${excludeText}
 
 Return ONLY a JSON object (no markdown, no explanation) with this exact structure:
@@ -5058,13 +5098,16 @@ Return ONLY a JSON object (no markdown, no explanation) with this exact structur
 
 ${chooserState.beyond ? '' : searchFilterHint()}
 
-Return up to ${CHOOSER_LOAD_MORE_COUNT} ADDITIONAL candidates that match the search but are NOT in the excluded list above. Real, well-known titles only. Ordered by relevance/popularity. Dig deeper — include lesser-known but still legitimate matches. The "id" must be lowercase with hyphens only. If you genuinely cannot think of further matches, return an empty candidates array.`;
+${isList
+  ? `This search names a definite, factual set. Return up to ${moreCount} ADDITIONAL titles that are TRUE members of exactly that set and are NOT in the list above, continuing in the same order. Be exact about membership (winners are not nominees; one award category is not another). Do NOT pad with titles that are merely similar, related or also good. When every member has been listed, return an empty candidates array: stopping is the right answer.`
+  : `Return up to ${moreCount} ADDITIONAL candidates that match the search just as well as the ones above and are NOT in the list above. Real titles only, strongest matches first. Stay on what was asked: do not drift into a broader or neighbouring category to fill the list. If the remaining matches would be weak, return fewer, or an empty candidates array.`}
+The "id" must be lowercase with hyphens only.`;
 
     // Haiku for chooser lazy-load — same trade-off as the initial call.
     // No key → mark exhausted so pagination naturally stops.
     const data = await callAI({
-      tier: 'fast',
-      max_tokens: 2500,
+      tier: isList ? 'smart' : 'fast',
+      max_tokens: isList ? 5000 : 2500,
       messages: [{ role: 'user', content: prompt }],
     });
     const parsed = parseClaudeJSON(data.content[0].text);
@@ -5094,15 +5137,10 @@ Return up to ${CHOOSER_LOAD_MORE_COUNT} ADDITIONAL candidates that match the sea
     chooserState.fetching = false;
   }
 
+  // The next round is asked for by maybeAutoLoadSearch, only when the bottom
+  // of the list is near the screen, so a search never fetches (and spends)
+  // further ahead than the user has scrolled.
   renderChooser();
-
-  // Recurse: keep fetching until NEW FINDS reaches target or we're capped/exhausted.
-  if (!chooserState.exhausted && chooserState.fetchCount < CHOOSER_MAX_FETCHES) {
-    const buckets = bucketizeChooserPool(chooserState.pool);
-    if (buckets.new.length < CHOOSER_NEW_TARGET) {
-      loadMoreChooserCandidates();
-    }
-  }
 }
 
 function resetChooserState() {
@@ -5114,6 +5152,10 @@ function resetChooserState() {
   chooserState.fetchCount = 0;
   chooserState.bucketSnapshot = null;
   chooserState.keepIds = new Set();
+  chooserState.kind = 'open';
+  chooserState.mode = 'title';
+  chooserState.beyond = false;
+  chooserState.dryRounds = 0;
 }
 
 // Capture the current bucket layout (which item IDs are in which bucket) so
@@ -5128,6 +5170,7 @@ function snapshotChooserState() {
     query: chooserState.query,
     mode: chooserState.mode,
     beyond: chooserState.beyond,
+    kind: chooserState.kind,
     keepIds: new Set(chooserState.keepIds || []),
     limit: chooserState.limit,
     pool: [...chooserState.pool],
@@ -5147,6 +5190,7 @@ function restoreChooserState(snap) {
   chooserState.query = snap.query;
   chooserState.mode = snap.mode || 'title';
   chooserState.beyond = !!snap.beyond;
+  chooserState.kind = snap.kind || 'open';
   chooserState.keepIds = new Set(snap.keepIds || []);
   chooserState.limit = snap.limit || 0;
   chooserState.pool = [...snap.pool];

@@ -1538,6 +1538,17 @@
     border-radius: 12px;
   }
   #search-similar { margin-top: 36px; }
+  .spend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .spend-row:last-child { border-bottom: none; }
+  .spend-row strong { font-variant-numeric: tabular-nums; }
   .search-new-only {
     display: flex;
     align-items: center;

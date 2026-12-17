@@ -43,6 +43,9 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Done
 
+- [x] List searches ("Best Picture winners") return only true members of the list, then stop
+- [x] A blank search with filters on offers "Search beyond your filter settings"
+- [x] "What it's cost" is one line per month
 - [x] "Only show what's new to me" checkbox on browse searches, hides Seen, Watchlist and Nope
 - [x] Browse searches ("great sci-fi") keep loading as you scroll, respect your filters, and offer "Search beyond your filter settings" at the end
 - [x] "More like this" only shows under title searches
