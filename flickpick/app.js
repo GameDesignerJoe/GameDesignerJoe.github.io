@@ -329,6 +329,29 @@ const ratingCache = {}; // cacheKey -> { rating: 0-100 int, voteCount: int } | n
 // Vote-count threshold below which we hide the rating (low confidence).
 const RATING_MIN_VOTES = 10;
 
+// Several works often share a title ("Moonlight" is a Best Picture winner
+// and also a TV series about a vampire). Pick the search result that matches
+// on title AND, where we know them, year and movie-vs-show; the database's
+// own order (roughly popularity) only breaks ties.
+function pickTmdbMatch(results, title, year, type) {
+  if (!Array.isArray(results) || results.length === 0) return null;
+  const want = fuzzyNormalize(title || '');
+  const wantYear = parseInt(year, 10);
+  const wantType = /movie|film/i.test(type || '') ? 'movie' : (/tv|show|series/i.test(type || '') ? 'tv' : null);
+  let best = null;
+  let bestScore = -Infinity;
+  results.forEach((r, idx) => {
+    if (r.media_type && r.media_type !== 'movie' && r.media_type !== 'tv') return;
+    let score = -idx * 0.01;
+    if (fuzzyNormalize(r.title || r.name || '') === want) score += 4;
+    const y = parseInt((r.release_date || r.first_air_date || '').slice(0, 4), 10);
+    if (wantYear && y) score += y === wantYear ? 3 : (Math.abs(y - wantYear) === 1 ? 2 : -2);
+    if (wantType && r.media_type) score += r.media_type === wantType ? 2 : -1;
+    if (score > bestScore) { bestScore = score; best = r; }
+  });
+  return best || results[0];
+}
+
 async function fetchPoster(title, year) {
   const cacheKey = `${title}::${year || ''}`;
   if (posterCache[cacheKey] !== undefined) return posterCache[cacheKey];
@@ -340,9 +363,8 @@ async function fetchPoster(title, year) {
     const data = await res.json();
 
     if (data.results && data.results.length > 0) {
-      const match = data.results.find(r =>
-        (r.title || r.name || '').toLowerCase() === title.toLowerCase()
-      ) || data.results[0];
+      const known = getStoredItem(normalizeId(title, year));
+      const match = pickTmdbMatch(data.results, title, year, known && (known.mediaType || known.type));
 
       // Cache TMDB ID + media type for trailer/provider lookups
       if (match.id && match.media_type) {
@@ -4583,6 +4605,8 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       resetChooserState();
       chooserState.query = query;
       chooserState.mode = 'ai';
+      chooserState.roster = null;
+      chooserState.rosterPending = false;
       chooserState.loadError = false;
       chooserState.kind = searchKind;
       chooserState.exhausted = true;
@@ -4610,6 +4634,8 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.query = query;
       chooserState.pool = candidates;
       chooserState.mode = 'ai';
+      chooserState.roster = null;
+      chooserState.rosterPending = false;
       chooserState.loadError = false;
       chooserState.kind = searchKind;
       chooserState.keepIds = new Set();
@@ -4620,7 +4646,10 @@ Use real, well-known titles. The "id" must be lowercase with hyphens only. The "
       chooserState.fetching = false;
       chooserState.exhausted = false;
       chooserState.fetchCount = 0;
-      if (searchComplete && searchKind === 'list') chooserState.exhausted = true;
+      // Only believe "that's all of them" when it came back short of a full
+      // batch; a full batch saying it's complete is the model being lazy.
+      if (searchComplete && searchKind === 'list' && candidates.length < CHOOSER_INITIAL_COUNT) chooserState.exhausted = true;
+      if (searchKind === 'list' && !chooserState.exhausted) fetchListRoster(query);
       // Push a chooser entry so the back button returns here from any picked item.
       viewHistory.push(snapshotChooserState());
       updateBackButton();
@@ -4899,7 +4928,7 @@ function renderChooser() {
   const { all, visible, waiting } = chooserVisibleItems();
   if (!chooserState.limit) chooserState.limit = SEARCH_RESULTS_STEP;
   const shown = browse ? visible : visible.slice(0, chooserState.limit);
-  const busy = chooserState.fetching || waiting > 0;
+  const busy = chooserState.fetching || waiting > 0 || (browse && !!chooserState.rosterPending);
 
   const cols = getCarouselPageSize();
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -5147,7 +5176,89 @@ function buildLibraryContextForSearch() {
   return sections.join('\n\n');
 }
 
+// ─── LIST SEARCHES: THE ROSTER ──────────────────────────────────────────────
+// For a factual list ("Best Picture winners") the AI is asked ONE more thing:
+// the whole list as bare titles and years. That's quick to write and the kind
+// of thing it knows cold. Everything else about each title (poster, rating,
+// description, which "Moonlight" it is) then comes from the movie database,
+// a dozen at a time as the user scrolls. No further AI calls, no drift.
+async function fetchListRoster(query) {
+  chooserState.roster = null;
+  chooserState.rosterPending = true;
+  const prompt = `A user of a movie/TV app searched for: "${query}"
+This names a definite, factual set. List EVERY member of exactly that set, up to 150, in the order a person would expect (award winners newest first; a series in release order).
+Be exact about membership: winners are not nominees, and one award category is not another. Do not add titles that are merely similar or also good.
+Return ONLY JSON, no markdown: {"titles":[{"t":"Exact Title","y":"2016","k":"movie"}]}
+"k" is "movie" or "tv". Nothing else per entry.`;
+  let roster = null;
+  try {
+    const data = await callAIWithTimeout({ tier: 'fast', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }, 30000);
+    const parsed = parseClaudeJSON(data.content[0].text);
+    if (Array.isArray(parsed?.titles)) {
+      roster = parsed.titles.filter(e => e && typeof e.t === 'string' && e.t.trim())
+        .map(e => ({ t: e.t.trim(), y: String(e.y || '').slice(0, 4), k: e.k === 'tv' ? 'tv' : 'movie' }));
+    }
+  } catch (err) {
+    console.warn('List roster failed:', err.message);
+  }
+  if (chooserState.query !== query) return; // they've searched for something else since
+  chooserState.rosterPending = false;
+  if (roster && roster.length > 0) {
+    chooserState.roster = roster;
+    chooserState.exhausted = false;
+    chooserState.loadError = false;
+  }
+  renderChooser();
+}
+
+// Look one roster entry up in the movie database.
+async function resolveRosterEntry(entry) {
+  try {
+    const res = await fetch(`/api/tmdb?query=${encodeURIComponent(entry.t)}${entry.y ? `&year=${entry.y}` : ''}`);
+    const data = await res.json();
+    const match = pickTmdbMatch(data.results, entry.t, entry.y, entry.k);
+    if (match && fuzzyNormalize(match.title || match.name || '') === fuzzyNormalize(entry.t)) return tmdbResultToItem(match);
+  } catch {}
+  // Not found there: still show it, with what the AI gave us.
+  return normalizeItem({ title: entry.t, year: entry.y, type: entry.k === 'tv' ? 'TV Show' : 'Movie', genres: '', description: '' });
+}
+
+async function loadMoreFromRoster() {
+  chooserState.fetching = true;
+  renderChooser();
+  try {
+    const tkey = (title, year) => fuzzyNormalize(title || '');
+    const have = new Set(chooserState.pool.map(i => tkey(i.title)));
+    const batch = [];
+    while (batch.length < CHOOSER_LOAD_MORE_COUNT && chooserState.roster.length > 0) {
+      const entry = chooserState.roster.shift();
+      if (have.has(tkey(entry.t))) continue;
+      have.add(tkey(entry.t));
+      batch.push(entry);
+    }
+    const items = (await Promise.all(batch.map(resolveRosterEntry))).filter(i => i && i.title);
+    const ids = new Set(chooserState.pool.map(i => i.id));
+    const additions = items.filter(i => !ids.has(i.id) && ids.add(i.id));
+    additions.forEach(registerItem);
+    chooserState.pool = chooserState.pool.concat(additions);
+    if (chooserState.roster.length === 0) chooserState.exhausted = true;
+  } catch (err) {
+    console.warn('Roster load failed:', err.message);
+    chooserState.loadError = true;
+  } finally {
+    chooserState.fetching = false;
+  }
+  renderChooser();
+}
+
 async function loadMoreChooserCandidates() {
+  if (chooserState.kind === 'list' && chooserState.mode === 'ai' && !chooserState.fetching) {
+    if (chooserState.rosterPending) return;              // the full list is on its way
+    if (Array.isArray(chooserState.roster)) {
+      if (chooserState.roster.length === 0) { chooserState.exhausted = true; renderChooser(); return; }
+      return loadMoreFromRoster();
+    }
+  }
   if (chooserState.exhausted || chooserState.fetching || !chooserState.query) return;
   // Without an AI key we have no way to load more candidates beyond what
   // TMDB-first surfaced. Mark exhausted so pagination affordances disable.
@@ -5265,6 +5376,8 @@ function resetChooserState() {
   chooserState.bucketSnapshot = null;
   chooserState.keepIds = new Set();
   chooserState.kind = 'open';
+  chooserState.roster = null;
+  chooserState.rosterPending = false;
   chooserState.loadError = false;
   chooserState.mode = 'title';
   chooserState.beyond = false;
@@ -5284,6 +5397,7 @@ function snapshotChooserState() {
     mode: chooserState.mode,
     beyond: chooserState.beyond,
     kind: chooserState.kind,
+    roster: chooserState.roster ? [...chooserState.roster] : null,
     keepIds: new Set(chooserState.keepIds || []),
     limit: chooserState.limit,
     pool: [...chooserState.pool],
@@ -5304,6 +5418,8 @@ function restoreChooserState(snap) {
   chooserState.mode = snap.mode || 'title';
   chooserState.beyond = !!snap.beyond;
   chooserState.kind = snap.kind || 'open';
+  chooserState.roster = snap.roster ? [...snap.roster] : null;
+  chooserState.rosterPending = false;
   chooserState.keepIds = new Set(snap.keepIds || []);
   chooserState.limit = snap.limit || 0;
   chooserState.pool = [...snap.pool];

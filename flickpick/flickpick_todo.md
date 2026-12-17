@@ -43,6 +43,8 @@ The path from "family app" to a real product: a real website first, then Android
 
 ## Done
 
+- [x] List searches get the whole list from the AI as bare titles, then fill in each one from the movie database
+- [x] Same-name mix-ups fixed: titles are matched on year and movie-vs-show, not just the name
 - [x] Refresh app button in Settings with the version number beside it
 - [x] List searches ("Best Picture winners") return only true members of the list, then stop
 - [x] A blank search with filters on offers "Search beyond your filter settings"
