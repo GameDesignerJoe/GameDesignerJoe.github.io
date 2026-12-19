@@ -130,6 +130,7 @@
   #compass{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);opacity:1}
   /* phone held upright: the top middle is taken by the info column, so the compass sits under the two buttons on the right */
   body.tall #compass{left:auto;right:max(18px,env(safe-area-inset-right));transform:none;top:calc(64px + env(safe-area-inset-top));width:150px!important;height:28px!important;max-width:none!important} body.tall.touch #compass{top:calc(72px + env(safe-area-inset-top))} body.tall #tl{max-width:calc(100vw - 150px - 54px - env(safe-area-inset-left) - env(safe-area-inset-right))}   /* and the column stops short of it */
+  #spdbtn{left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto;cursor:pointer;padding:3px 9px;font-size:10px;background:rgba(10,12,16,.72);border:1px solid rgba(241,234,216,.35);border-radius:2px;white-space:nowrap} #spdbtn b{font-weight:normal} #spdbtn em{font-style:normal;opacity:.55;margin-left:2px} #spdbtn.fast{border-color:#ffb454;color:#ffb454} body.touch #spdbtn em{display:none} body.touch #spdbtn{padding:8px 14px;font-size:12px} body.tall #spdbtn{bottom:calc(46px + env(safe-area-inset-bottom))} body.cine #spdbtn,body.edit #spdbtn{display:none!important}   /* Debug > Speed: the x1 / x2 / x5 / x10 button (Joe, 18 Dec) */
   #pingbar{left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-size:11px;letter-spacing:.14em;padding:6px 10px 5px;color:#fff;background:rgba(10,16,20,.25);border:1px solid rgba(241,234,216,.35);border-radius:2px} #pingbar em{font-style:normal;color:#ffb454}   /* the same quiet plate as Feedback and Media: white on a faint ground, only the key in gold */
   #pingtip{display:none;left:0;top:0;will-change:transform;white-space:nowrap;padding:9px 13px 9px 14px;background:rgba(10,12,16,.84);border:1px solid rgba(244,226,170,.45);border-radius:2px;color:#f4e2aa;font-size:14px;letter-spacing:.1em;text-transform:none}   /* the trainer beside MUSE-8 until the first ping */
   #pingtip b{display:inline-block;margin:0 4px;padding:1px 8px 2px;border:1px solid #f4e2aa;border-bottom-width:3px;border-radius:3px;font-weight:normal;color:#fff}
@@ -374,7 +375,7 @@
   body.nohud .hud,body.nohud .btn,body.nohud .stick,body.nohud .ghost,body.nohud #pin,body.nohud #pip,body.nohud #pinme{opacity:0!important;visibility:hidden!important}
   body.nohud.medon #tl,body.nohud.medon #pip{visibility:visible!important;opacity:1!important}   /* a video watched from the Media window still shows */
   /* Settings › HUD off (5 Dec, Joe): the standing HUD goes; what turns up when it is needed stays. A tap in the top right (#hudtap) brings it back for a few seconds (.hudpeek) */
-  body.hudoff:not(.hudpeek) :is(#topbar,#compass,#tr,#pin,#pingbar,#pingtip,#keys,#pos){opacity:0!important;visibility:hidden!important}
+  body.hudoff:not(.hudpeek) :is(#topbar,#compass,#tr,#spdbtn,#pin,#pingbar,#pingtip,#keys,#pos){opacity:0!important;visibility:hidden!important}
   body.hudoff:not(.hudpeek) #tl>:not(#pip){opacity:0!important;visibility:hidden!important}
   #hudtap{position:fixed;top:0;right:0;width:34vw;height:calc(56px + env(safe-area-inset-top));display:none;z-index:4}
   body.hudoff.touch:not(.hudpeek):not(.cine):not(.over) #hudtap{display:block}
@@ -417,6 +418,7 @@
 <div class="hud" id="topbar"></div><div id="hudtap"></div>
 <div class="hud" id="tl"><div id="tlbox"><b id="tln">Second Spring</b></div><div id="ver"></div><div id="stn"><div><b id="stnf"></b><span id="stnt"></span><span id="stna"></span></div><em id="stnp"></em></div><div id="pip"><video id="pv" playsinline webkit-playsinline preload="metadata"></video><div id="pcap"></div><u id="pplay" data-k="&#8595;">&#10074;&#10074;</u><u id="pfull" data-k="&#8593;">&#x2922;</u><u id="pclose" data-k="B">&times;</u><div id="ptap">&#9654;</div></div><div id="pips"></div></div>
 <canvas class="hud" id="compass" width="840" height="68" style="width:420px;height:34px;max-width:46vw"></canvas>
+<div class="hud" id="spdbtn" style="display:none" title="movement speed (debug)">speed <b>×1</b> <em>[G]</em></div>
 <div class="hud" id="tr"><span id="pstop" style="display:none">stop</span><span id="fbb" title="feedback"><i><em>[F]</em>eedback</i><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="14.5" rx="5" ry="6"/><circle cx="12" cy="6.6" r="2.6"/><path d="M12 9v11.3M7 12.5H3.5M7 16.5l-3 2M7.6 9.6 5 7.4M17 12.5h3.5M17 16.5l3 2M16.4 9.6 19 7.4M10.6 4.4 9.2 2.6M13.4 4.4l1.4-1.8"/></svg></b></span><span id="mnow"><em>[M]</em><s>edia</s> &#9834;</span><span id="pbtn" title="pause (Esc)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg></span></div>
 <div id="sv"><h3 id="svhead">Frame survey</h3><div id="svbody"></div></div>
 <div id="fb"><div class="fbc"><h3>Feedback</h3><textarea id="fbt" rows="3" placeholder="What happened? What felt wrong, or right?"></textarea><div class="fbr"><span id="fbn"></span><u id="fbx">cancel</u><u id="fbs">send</u></div></div></div>
@@ -550,6 +552,7 @@
     <div class="mrow"><span>Trailer</span><u id="dtrail" title="Play the trailer from the top">play</u><u id="dtredit" title="Open the trailer held at the start, with its timeline editor">editor</u></div>
     <div class="mrow" id="grantrow"><span>Grant all</span><u data-grant="stations">stations</u><u data-grant="posters">posters</u><u data-grant="videos">videos</u><u data-grant="stickers">stickers</u><u data-grant="notes">notes</u><u data-grant="all" class="on">everything</u></div>
     <div class="mrow"><span>Collect</span><u id="dline">Substation 1</u></div>
+    <div class="mrow"><span>Speed</span><u id="dspd">speed button: off</u></div>
     <div class="mrow"><span>Camera</span><u id="dfly">fly camera</u><u id="dpos">position readout</u><u id="dhud">hide HUD <em>[H]</em></u></div>
     <div class="mrow"><span>Map</span><u id="dmapb">saved file</u><u id="dmapr">rules</u><u id="dedit">map editor</u><u id="dedkey">editor in menu + F2</u></div>
     <div class="mrow" id="dronerow"><span>Drone</span><u data-drone="poster">poster</u><u data-drone="classic">classic</u><u data-drone="muse8">MUSE-8 (Blender)</u><b id="droneinfo" style="text-align:left;font-size:10px;opacity:.75"></b></div>
@@ -603,7 +606,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.220.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.221.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -3331,10 +3334,11 @@ addEventListener('keydown', e => { if (e.repeat) return; if (EDIT) { if (e.code 
   if (e.code === 'KeyM' && SAVE.townmap && S.started && !S.cine && !EDIT) { openTownMap(); return; }
   keys[e.code] = true; if (e.code === 'KeyW') WARM.w = 0;   // his own W takes over from the start-up push
   if (S.mg) return;   /* a mini-game is up: its password is made of these very letters (M opened the Media window over the tablet) */
+  if (e.code === 'KeyG' && OPT.spd && !EDIT && !S.mg && S.started && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { spdCycle(); return; }   /* G steps the debug speed button when it is on */
   if ((e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_' || (e.code === 'Backspace' && !EDIT) || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {   /* + (or = on the same key, no Shift needed) speeds him up and - slows him down, half again each press; Backspace puts it back (Joe, 5 Dec; stepping fixed 14 Dec) */
     const up = e.key === '+' || e.key === '=' || e.code === 'NumpadAdd', dn = e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract', k = S.speedK || 1;
     S.speedK = up ? Math.min(20, k * 1.5) : dn ? Math.max(.05, k / 1.5) : 1; if (Math.abs(S.speedK - 1) < .01) S.speedK = 1;
-    toast('Speed ×' + (S.speedK >= 10 ? Math.round(S.speedK) : S.speedK >= 1 ? S.speedK.toFixed(1) : S.speedK.toFixed(2)).replace(/\.0+$/, ''), '+ faster · - slower · Backspace normal', 1800); return; }
+    toast('Speed ×' + (S.speedK >= 10 ? Math.round(S.speedK) : S.speedK >= 1 ? S.speedK.toFixed(1) : S.speedK.toFixed(2)).replace(/\.0+$/, ''), '+ faster · - slower · Backspace normal', 1800); spdShow(); return; }
   if (e.code === 'KeyV' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { clearViewToggle(); return; }
   if (e.code === 'KeyH' && !S.mg && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { hudToggle(); return; }   /* the HUD off and on, anywhere, fly camera included */   /* everywhere (Joe, 5 Dec), not only the fly camera */
   if (e.code === 'KeyQ' && !S.fly) ping(); if (e.code === 'KeyR') { if (S.fly) spawnHere(); else if (NC.open) closeNote(); else if (offerOn()) openOffer(); else openStkOffer(); }   /* in the fly camera Q and E are down and up, and R drops him where the camera is */ if (e.code === 'KeyT') S.hourTo = (S.hourTo ?? S.hour) + 3; if (e.code === 'KeyX') userStop(); if (e.code === 'KeyM') openMediaNow(); if (e.code === 'KeyF') fbOpen(); if (e.code === 'KeyP') pause(!S.paused);
@@ -4479,6 +4483,16 @@ hold($('dhouse'), () => { const HOUSE = HOUSES.find(o => !o.done) || HOUSES[0]; 
 gl.addEventListener('wheel', e => { if (EDIT) return; if (!S.fly) { if (!S.started || S.paused || S.cine || S.mg) return; e.preventDefault(); if (NC.open) { const b = $('ncbody'); if (b.scrollHeight > b.clientHeight + 4) { b.scrollTop += e.deltaY; return; } }   /* a long note open: the wheel reads on instead of zooming */ S.zoom = clamp((S.zoom || 0) - e.deltaY * .0012, 0, 1); return; }   /* in play the wheel brings the camera in on MUSE-8 and back out */ e.preventDefault(); S.flyK = clamp((S.flyK || 1) * (e.deltaY < 0 ? 1.25 : .8), .05, 20); toast('fly speed x' + S.flyK.toFixed(S.flyK < 1 ? 2 : 1), '', 900); }, { passive: false });   /* the fly camera's speed is on the wheel: up is faster, down is slower, and it is remembered until the page is reloaded */
 hold($('dhud'), hudToggle);
 hold($('dfly'), () => { S.fly = { pos: camera.position.clone() }; S.vel.set(0, 0, 0); pause(false); });   // fly off from wherever the camera is
+/* Debug > Speed (Joe, 18 Dec): a small button at the bottom centre that steps his movement speed x1 > x2 > x5 > x10 > x1.
+   It sets the same multiplier as the + and - keys (S.speedK), so it shows whatever those have left it at, and steps to the next of
+   the four from there. G does the same on a keyboard, since a click can't reach it while the mouse is captured. Kept in the save. */
+const SPD_STEPS = [1, 2, 5, 10];
+function spdShow() { const el = $('spdbtn'), k = S.speedK || 1; el.style.display = OPT.spd ? '' : 'none'; el.querySelector('b').textContent = '×' + (Math.round(k * 100) / 100); el.classList.toggle('fast', k !== 1);
+  const d = $('dspd'); d.textContent = 'speed button: ' + (OPT.spd ? 'on' : 'off'); d.classList.toggle('on', !!OPT.spd); }
+function spdCycle() { const k = S.speedK || 1; S.speedK = SPD_STEPS.find(v => v > k + .001) || 1; fbLog('debug speed x' + S.speedK); spdShow(); }
+hold($('spdbtn'), e => { spdCycle(); });
+hold($('dspd'), () => { OPT.spd = !OPT.spd; if (!OPT.spd) S.speedK = 1; persist(); spdShow(); });
+spdShow();
 hold($('dpos'), () => { OPT.pos = !OPT.pos; persist(); refreshMenu(); fbLog('position readout ' + (OPT.pos ? 'on' : 'off')); });
 for (const u of $('dronerow').querySelectorAll('u')) hold(u, () => { OPT.drone = u.dataset.drone; if (OPT.drone === 'muse8' && museState === 'failed') museState = ''; persist(); refreshDrone(); });   // which model he is: built-in or the Blender test
 refreshDrone();

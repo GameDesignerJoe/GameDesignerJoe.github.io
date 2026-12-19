@@ -3213,7 +3213,7 @@
       "stage": 3,
       "tag": "MUSE-8 was sent to collect plants. He's collecting the last songs of a reserve built to save humanity instead",
       "status": "One fixed, hand-laid map: Second Spring as a flower turned into a T. Arrival gate, the Hall and its park, three homes in three biomes at three heights (Lakeside, Pinewood, Snowline), paved paths, eight loop walks, planned lakes, tree belts that hide each home from the others. Songs, posters, videos, notes, nests and signals to collect; three mini-games.",
-      "left": "0.220.0 (18 Dec): three map moves baked headless - mast 10 now on a raised island in the west lake (beach ramp east, old butte smoothed), the whole service quarter (cooling, turbines, data hall, kiosk) moved NW behind the tree belt so nothing stands behind the start (power lines and banded feeds re-derive), and the village mast now stands 76 m from the Ferris wheel; Joe to discard changes in his editor to pick up the new files.",
+      "left": "0.221.0 (18 Dec): Debug has a speed button option (x1, x2, x5, x10 at the bottom centre, G on a keyboard) for getting round the map fast while testing.",
       "love": "",
       "star": true,
       "hidden": false,
