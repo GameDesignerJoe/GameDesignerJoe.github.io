@@ -59,8 +59,6 @@ body.attack #brk,body.over #brk{visibility:hidden}
 #prev{left:max(8px,env(safe-area-inset-left))}
 #next{right:max(8px,env(safe-area-inset-right))}
 </style>
-<button class="side" id="prev" hidden aria-label="Previous cannon">‹</button>
-<button class="side" id="next" hidden aria-label="Next cannon">›</button>
 
 <style>
 #bot{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
@@ -174,6 +172,8 @@ const CONFIG={
   towerHits:2,
   cannonHits:5,
   rewardRate:.5,        // share of knocked-loose enemy bricks/towers you get back next round (rounded)         // direct hits that knock out a cannon
+  atkCam:[-24,9.5,0],   // where the battle camera starts (behind your fort)
+  atkLook:[22,1.5,0],   // and what it looks at (across the moat, the enemy fort)
   waterX:11.5,          // in battle your camera can't go past the near edge of the moat         // direct hits that crumble a tower
   towerLayers:3,       // tower height in bricks
   crushSpeed:1.5,      // a brick moving at least this fast that lands on a king kills him          // direct cannonball hits that kill a king
@@ -310,8 +310,14 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshLambe
 const flat=(w,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o}):mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m;};
 flat(NX*C+2,NZ*C+2,COL.dirt,0,.01,0).material=dirtMat;
 flat(9,800,COL.bank,15,.012,0); {const w=flat(7,800,COL.moat,15,.02,0); w.material=new THREE.MeshBasicMaterial({color:0x4a5aa6}); /* unlit: deep evening water */}
-{const v=[];for(let i=0;i<=NX;i++){const x=-HALF_X+i*C;v.push(x,.025,-HALF_Z,x,.025,HALF_Z);}for(let j=0;j<=NZ;j++){const z=-HALF_Z+j*C;v.push(-HALF_X,.025,z,HALF_X,.025,z);}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x8a7448,transparent:true,opacity:.35})));}
+// soft painted grid over your build space (shown while building)
+const buildGrid=(()=>{
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  g.strokeStyle='rgba(255,246,226,.5)'; g.lineWidth=4; g.shadowColor='rgba(255,246,226,.9)'; g.shadowBlur=5; /* soft edge; ctx.filter isn't supported on iPhone */ g.strokeRect(2,2,124,124);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(NX,NZ);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(NX*C,NZ*C),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.75}));
+  m.rotation.x=-Math.PI/2; m.position.y=.035; m.renderOrder=1; scene.add(m); return m;
+})();
 let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 for(let k=0;k<90;k++){
   const x=-34+rnd()*44, z=(rnd()*2-1)*44; if(x>9||(Math.abs(x)<HALF_X+3&&Math.abs(z)<HALF_Z+3)) continue;
@@ -989,8 +995,6 @@ try{if(localStorage.getItem('btw-muted')==='1')setMuted(true);}catch(_){}
 $('bAgain').addEventListener('click',playAgain); $('bAgain2').addEventListener('click',playAgain);
 $('bView').addEventListener('click',()=>{document.body.classList.add('viewing');S.aSlide=0;toast('Drag to look around and up or down · pinch to zoom · two fingers to move',2.2);});
 $('bResults').addEventListener('click',()=>document.body.classList.remove('viewing'));
-$('prev').addEventListener('click',()=>{S.camIdx--;S.aSlide=0;});
-$('next').addEventListener('click',()=>{S.camIdx++;S.aSlide=0;});
 for(const b of document.querySelectorAll('#tools button')) b.addEventListener('click',()=>setTool(S.tool===b.dataset.t&&['king','cannon','tower'].includes(b.dataset.t)?'add':b.dataset.t));
 function setTool(t){
   if(t==='cannon'&&S.tool!=='cannon'&&S.phase==='build') toast(S.cannons.length>=CONFIG.freeCannons?'Extra cannons cost '+CONFIG.cannonPrice+' bricks each':'Your first cannon is free',1.4);
@@ -1219,7 +1223,7 @@ function startBuild(){
   if(S.round===1||!S.reward){S.bricks=CONFIG.bricksPerRound;}
   else {S.bricks=S.reward.bricks; S.towerCap+=S.reward.towers;
     setTimeout(()=>toast('You knocked loose '+S.reward.knocked+' enemy brick'+(S.reward.knocked===1?'':'s')+(S.reward.crumbled?' and '+S.reward.crumbled+' tower'+(S.reward.crumbled>1?'s':''):'')+': +'+S.reward.bricks+' bricks'+(S.reward.towers?', +'+S.reward.towers+' tower'+(S.reward.towers>1?'s':''):''),2.6),1800);} document.body.classList.remove('attack');
-  $('prev').hidden=$('next').hidden=true; focusRing.visible=false; S.focusPt=null;
+  focusRing.visible=false; S.focusPt=null; buildGrid.visible=true;
   $('camName').textContent='Round '+S.round+' · Build';
   $('camCap').textContent='Wall in your cannons (blue ground under them means they can fire) and keep your king safe. You get '+CONFIG.bricksPerRound+' bricks a round. Tap to add; hold and drag to lay rows. Tap Done building when you’re finished.';
   Music.setMode('build'); if(!S.paused){SFX.buildStart();Music.start();}
@@ -1227,7 +1231,7 @@ function startBuild(){
 }
 function startAttack(){
   evaluate();
-  S.phase='attack'; S.time=CONFIG.attackTime; document.body.classList.add('attack'); S.ghost=null; tp=null;
+  S.phase='attack'; S.time=CONFIG.attackTime; buildGrid.visible=false; document.body.classList.add('attack'); S.ghost=null; tp=null;
   aiHide();
   phys=[]; kingsB={};
   for(let k=0;k<NN;k++){cellMeshes[k].forEach((m,L)=>addBrickBody(m,'P',k,L));cellMeshesE[k].forEach((m,L)=>addBrickBody(m,'E',k,L));}
@@ -1363,21 +1367,16 @@ function viewCam(){
   return {pos,look,fov:55};
 }
 function attackCam(){
-  const list=S.fireP||[], n=list.length;
-  $('prev').hidden=$('next').hidden=n<2;
-  let P,T;
-  if(!n){$('atkInfo').textContent='No cannons can fire';P=new V3(0,0,0);T=new V3(EX,0,0);}
-  else {const i=((S.camIdx%n)+n)%n, c=list[i]; P=c.g.position; T=c.aim||new V3(EX,0,0);
-    $('atkInfo').textContent='Cannon '+(i+1)+' of '+n+(S.focusPt?' · focus fire':' · auto');}
-  const d=new V3(T.x-P.x,0,T.z-P.z).normalize();
-  // up and behind the cannon, high enough to see over your own front wall, looking out toward its target
-  const look=P.clone().addScaledVector(d,14).lerp(new V3(T.x,0,T.z),.5); look.y=1;
-  const pos=P.clone().addScaledVector(d,-6).add(new V3(0,7.5,0)), side=new V3(-d.z,0,d.x).multiplyScalar(S.aSlide);
+  // one overview of the battle from behind your fort, looking across the moat at theirs (drag, pinch and slide still move it)
+  const n=(S.fireP||[]).length;
+  $('atkInfo').textContent=!n?'No cannons can fire':(n+' cannon'+(n>1?'s':'')+' firing'+(S.focusPt?' · focus fire':' · auto'));
+  const look=new V3(...CONFIG.atkLook), pos=new V3(...CONFIG.atkCam);
+  const fwd=look.clone().sub(pos).setY(0).normalize(), side=new V3(-fwd.z,0,fwd.x).multiplyScalar(S.aSlide);
   look.add(side); pos.add(side);
   const off=pos.sub(look).multiplyScalar(S.aZoom).applyAxisAngle(new V3(0,1,0),S.aYaw); // turn around the spot you're looking at
   const cp=look.clone().add(off);
   if(S.phase==='attack'&&cp.x>CONFIG.waterX) cp.x=CONFIG.waterX; // no peeking into the enemy fort mid-battle
-  return {pos:cp,look,fov:52};
+  return {pos:cp,look,fov:55};
 }
 
 // ---------- loop ----------
