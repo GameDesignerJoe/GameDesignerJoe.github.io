@@ -107,5 +107,9 @@ const SHOTS={
  "beacon": {
   "src": "shots/beacon.webp?v=2026-12-06",
   "on": "2026-11-28"
+ },
+ "balls": {
+  "src": "shots/balls.webp?v=2026-12-19",
+  "on": "2026-12-19"
  }
 };

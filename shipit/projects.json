@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -56,6 +56,68 @@
     }
   ],
   "projects": [
+    {
+      "id": "balls",
+      "name": "Balls to the Walls",
+      "emoji": "🏰",
+      "kind": "game",
+      "folder": "balls-to-the-walls",
+      "url": "balls-to-the-walls/",
+      "first": "2026-12-19",
+      "last": "2026-12-19",
+      "commits": 1,
+      "stage": 2,
+      "tag": "Rampart meets Angry Birds: build, then bombard",
+      "status": "3D physics castle siege on phone: 90s build phase on a 10×10 grid (bricks, king, cannons, two towers) with an orbit camera, then a 30s attack from behind your cannons. Cannons auto-fire at the nearest enemy wall, tap to focus fire. AI enemy fort hides its king behind towers. Kings die to two hits, a toppling or a falling brick; towers take 2 hits, cannons 5. Rewards: half the enemy bricks and towers you knock loose. Title screen, synthesized medieval music and sound effects.",
+      "left": "First build (19 Dec): full build → attack loop playable on phone, with health bars, rewards, buying cannons for 5 bricks, and a free camera to look over the wreckage after a match.",
+      "love": "Things will generally do what they should but you can step in and steer.",
+      "star": false,
+      "hidden": false,
+      "nfp": false,
+      "done": [
+        {
+          "t": "Camera tests: top-down, side, isometric, behind-the-cannon; cannon cam chosen for combat",
+          "on": "2026-12-18"
+        },
+        {
+          "t": "Build camera tests; orbit-the-fort camera with tap-to-place and drag-to-lay rows",
+          "on": "2026-12-19"
+        },
+        {
+          "t": "Build → attack loop with AI enemy, auto-fire with focus fire, king win/lose",
+          "on": "2026-12-19"
+        },
+        {
+          "t": "Towers, destructible cannons, health bars, brick rewards, title screen, music and sound",
+          "on": "2026-12-19"
+        }
+      ],
+      "docs": "",
+      "checklist": [
+        {
+          "t": "Play several full matches and write down what's fun and what isn't",
+          "done": false
+        },
+        {
+          "t": "Start a Google Doc for notes and add it to notes",
+          "done": false
+        },
+        {
+          "t": "Pick references for the look and write LOOK.md",
+          "done": false
+        },
+        {
+          "t": "Decide on soldiers: sending them through gaps in the enemy wall to take the king",
+          "done": false
+        },
+        {
+          "t": "Decide how multiplayer should work (same phone, online, or later)",
+          "done": false
+        }
+      ],
+      "backlog": [],
+      "notes": []
+    },
     {
       "id": "narrative",
       "name": "Narrative Player",

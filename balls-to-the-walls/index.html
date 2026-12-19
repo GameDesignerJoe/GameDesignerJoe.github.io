@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Balls to the Walls</title>
+<meta name="claude:search" content="A playable 3D castle siege prototype that mixes the arcade game Rampart with Angry Birds. Build brick walls around your king and cannons for a minute, then watch your cannons auto-fire across a moat at an AI enemy fort while you tap to focus fire. Physics bricks crumble, and toppling a king wins or loses the game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1e12;--parch:#f4e7c6;--parch2:#e3d1a2;--red:#c8372d;--blue:#2f6fd0;--gold:#f2b632;--green:#3f8a3a}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d8f2;color:var(--ink);font:16px/1.35 'Alegreya Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+*{box-sizing:border-box;min-width:0}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="menu">
+<style>
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+.bar{position:fixed;left:0;right:0;display:flex;flex-direction:column;gap:6px;pointer-events:none;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));max-width:760px;margin:0 auto}
+.bar>*{pointer-events:auto}
+#top{top:0;padding-top:max(8px,env(safe-area-inset-top))}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--parch);border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
+#hudRow{display:flex;justify-content:space-between;align-items:flex-start}
+#clock{display:flex;flex-direction:column;line-height:1}
+#tChip{font:800 46px/1 'Alegreya Sans',sans-serif;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+#tChip.low{color:#ff6a5a}
+#rnd{font-weight:800;font-size:14px;color:var(--ink);margin-top:4px}
+#brk{display:flex;align-items:center;gap:6px}
+#brk svg{width:46px;height:36px}
+#bCount{font:800 40px/1 'Alegreya Sans',sans-serif;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+body.attack #brk,body.over #brk{visibility:hidden}
+#bSnd{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 58px));right:max(10px,env(safe-area-inset-right));width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:rgba(244,231,198,.9);color:var(--ink);padding:7px;box-shadow:0 2px 0 var(--ink)}
+#bSnd svg{width:100%;height:100%}
+#status{flex:1 1 auto;text-align:center}
+#status.ok{background:var(--blue);color:#fff}
+#status.bad{background:var(--red);color:#fff}
+#camBox{background:rgba(244,231,198,.93);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:14px}
+#camBox b{font-weight:800;font-size:16px}
+#dots{float:right;letter-spacing:3px;font-weight:800}
+</style>
+<canvas id="c"></canvas>
+<header class="bar" id="top">
+  <div id="hudRow">
+    <div id="clock"><span id="tChip">1:30</span><small id="rnd">Round 1</small></div>
+    <div id="brk" aria-label="Bricks left to place"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M4 12 L16 4 H40 L28 12 Z" fill="#f1d9a4" stroke="#2b1e12" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 12 L40 4 V22 L28 30 Z" fill="#b8955c" stroke="#2b1e12" stroke-width="2.5" stroke-linejoin="round"/><rect x="4" y="12" width="24" height="18" fill="#dcbd84" stroke="#2b1e12" stroke-width="2.5" stroke-linejoin="round"/></svg><span id="bCount">25</span></div>
+    <button id="bSnd" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndWaves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndX" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:none"/></svg></button>
+  </div>
+  <div hidden><span id="gChip"></span><span id="status"></span><div id="camBox"><b id="camName"></b><span id="camCap"></span></div></div>
+</header>
+
+<style>
+.side{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--parch);font:800 30px/1 'Alegreya Sans',sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;padding:0 0 4px}
+.side[hidden]{display:none}
+#prev{left:max(8px,env(safe-area-inset-left))}
+#next{right:max(8px,env(safe-area-inset-right))}
+</style>
+<button class="side" id="prev" hidden aria-label="Previous cannon">‹</button>
+<button class="side" id="next" hidden aria-label="Next cannon">›</button>
+
+<style>
+#bot{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#tray{display:flex;gap:8px;align-items:stretch;flex-direction:column}
+#tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--parch);box-shadow:0 3px 0 var(--ink)}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;min-height:56px;border:0;border-left:2px solid var(--ink);background:none;font-weight:800;font-size:15px;color:var(--ink)}
+#tools button:first-child{border-left:0}
+#tools svg{width:26px;height:26px}
+#tools span{font-size:12px;line-height:1}
+#tools button[aria-pressed=true]{background:var(--ink);color:var(--parch)}
+#pieces[hidden]{display:none}
+#pieces{display:flex;gap:10px;align-items:center;background:var(--parch);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:0 3px 0 var(--ink)}
+.pv{display:grid;gap:2px}
+.pv i{width:16px;height:16px;border-radius:3px}
+.pv i.on{background:#d9bb80;border:2px solid var(--ink)}
+#pvNext i{width:10px;height:10px}
+#pvNext i.on{border-width:1px}
+.lbl{font-size:12px;font-weight:800;color:#6b5a40;text-align:center}
+#acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+#acts button{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--parch);font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+#acts button[hidden]{display:none}
+#acts button[aria-pressed=false]{background:var(--parch2);color:#7a6a52;text-decoration:line-through}
+#bRot{background:var(--gold)!important}
+#acts #bReady{background:var(--red);color:#fff;flex:1;font-size:17px;min-height:50px}
+body.attack #tray,body.over #tray{display:none}
+#atk{display:none;gap:6px;align-items:center}
+body.attack #atk{display:flex}
+#atk .chip{flex:1;text-align:center}
+#over{position:fixed;inset:0;display:none;place-items:center;background:rgba(43,30,18,.45);z-index:5;padding:20px}
+body.over #over{display:grid}
+#overCard{background:var(--parch);border:3px solid var(--ink);border-radius:16px;padding:22px 20px;text-align:center;max-width:340px;box-shadow:0 5px 0 var(--ink)}
+#overCard h2{margin:0 0 6px;font-size:34px;line-height:1.05}
+#overCard p{margin:0 0 16px}
+#overCard .ob{display:flex;flex-direction:column;gap:10px;align-items:center}
+#bView{background:var(--parch)!important}
+body.viewing #over{display:none}
+#viewBar{display:none;gap:8px}
+body.viewing #viewBar{display:flex}
+#viewBar button{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--parch);font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+#viewBar #bAgain2{background:var(--gold)}
+#overCard button{min-height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--ink)}
+#toast{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--ink);color:var(--parch);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw}
+#toast.on{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#a9d8f2;font:800 22px 'Alegreya Sans',sans-serif;z-index:9}
+</style>
+<footer class="bar" id="bot">
+  <div id="tray">
+    <div id="pieces" hidden>
+      <div><div class="pv" id="pvNow"></div><div class="lbl" id="costLbl">24g</div></div>
+      <div><div class="pv" id="pvNext"></div><div class="lbl">next</div></div>
+    </div>
+    <div id="tools" role="group" aria-label="Tool">
+      <button data-t="add" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span>Add</span></button><button data-t="remove" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span>Remove</span></button><button data-t="king" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 19h18l1.2-11-5.2 4-5-7-5 7-5.2-4z" fill="currentColor"/><rect x="3" y="20.5" width="18" height="2" rx="1" fill="currentColor"/></svg><span>King</span></button><button data-t="cannon" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3.5 13.5 18.5 6l2 4.2-15 7.5z" fill="currentColor"/><circle cx="9" cy="17.5" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Cannon</span></button><button data-t="tower" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 22V8h2V4h3v4h2V4h3v4h2v14z" fill="currentColor"/><path d="M10.2 22v-4a1.8 1.8 0 0 1 3.6 0v4" fill="#f4e7c6"/></svg><span>Tower</span></button>
+    </div>
+    <div id="acts">
+      <button id="bRot" hidden>Turn piece</button>
+      <button id="bAnchor" hidden>View</button>
+      <button id="bReady">Done building</button>
+      <button hidden id="bOne" aria-pressed="true">One tap</button>
+      <button hidden id="bFollow" aria-pressed="false">Follow mark</button>
+      <button hidden id="bUndo">Undo</button>
+      <button id="bCamL" aria-label="Rotate camera left">⟲</button>
+      <button id="bCamR" aria-label="Rotate camera right">⟳</button>
+      <button id="bTimer" hidden aria-pressed="true">Timer</button>
+      <button id="bGold" hidden aria-pressed="false">Gold limit</button>
+      <button hidden id="bNew">Clear walls</button>
+    </div>
+  </div>
+  <div id="atk"><span class="chip" id="atkInfo">Cannon 1 of 1</span></div>
+  <div id="viewBar"><button id="bResults">Results</button><button id="bAgain2">Play again</button></div>
+</footer>
+<div id="over"><div id="overCard"><h2 id="overTitle">Victory</h2><p id="overText"></p><div class="ob"><button id="bView">Look at the battlefield</button><button id="bAgain">Play again</button></div></div></div>
+<div id="toast" role="status"></div>
+<style>
+#menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#6a4aa8;overflow:hidden}
+#menu .blur{position:absolute;inset:-30px;background:url(title.jpg) center/cover;filter:blur(18px) saturate(1.2);opacity:.85}
+#menu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+@media (min-aspect-ratio:3/4){#menu img{object-fit:contain;object-position:center}}
+#play{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:200px;min-height:60px;padding:0 34px;border:3px solid var(--ink);border-radius:18px;background:var(--gold);color:var(--ink);font:800 30px/1 'Alegreya Sans',sans-serif;box-shadow:0 5px 0 var(--ink);letter-spacing:.02em}
+#play:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 var(--ink)}
+body.menu #top,body.menu #bot{visibility:hidden}
+</style>
+<div id="menu"><div class="blur"></div><img src="title.jpg" alt="Balls to the Walls: a startled king flies over a crumbling castle wall as knights charge"><button id="play">Play</button></div>
+<div id="load">Raising the walls…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script>
+{
+// ===================== CONFIG (tune everything here) =====================
+const CONFIG={
+  gridX:10, gridZ:10,  // territory size in cells
+  cell:2,              // world size of one cell (brick footprint)
+  // three castles in a row, joined by short hallways (cell index ranges, inclusive)
+  castles:[], halls:[], // blank field (layouts can be listed here later)
+  brickH:1.2,          // height of one brick layer
+  wallLayers:2,        // starting wall height
+  maxLayers:5,
+  // ---- the loop ----
+  attackTime:30,        // seconds of fighting
+  bricksPerRound:25,   // bricks you get to place each build phase (removing one gives it back)
+  atkZoomMin:.6, atkZoomMax:3.2, // attack camera: how close / how far you can pinch
+  atkSlideMax:22,      // attack camera: how far you can slide sideways
+  atkDrag:.035,        // attack camera: slide per pixel of sideways drag
+  maxCannons:6,        // most cannons you can have at once
+  freeCannons:1,       // cannons you get for free; every one after that is bought
+  cannonPrice:5,       // bricks per extra cannon (picking one back up refunds it)
+  kingHits:2,
+  musicVol:.5, sfxVol:.9, // loudness of music and sound effects (0-1)
+  maxTowers:2,         // towers (blinds) each side can place
+  towerHits:2,
+  cannonHits:5,
+  rewardRate:.5,        // share of knocked-loose enemy bricks/towers you get back next round (rounded)         // direct hits that knock out a cannon
+  waterX:11.5,          // in battle your camera can't go past the near edge of the moat         // direct hits that crumble a tower
+  towerLayers:3,       // tower height in bricks
+  crushSpeed:1.5,      // a brick moving at least this fast that lands on a king kills him          // direct cannonball hits that kill a king
+  atkTurn:.008,        // attack camera: turn per pixel of sideways drag
+  enemyX:32,           // how far away the enemy fort sits
+  fireEvery:3,         // seconds between shots, per cannon
+  enemyAimError:1.6,   // how sloppy the enemy's aim is
+  enemyRepair:.6,      // chance the enemy rebuilds each missing brick between rounds (ground layer is always likelier)
+  ballRadius:.45, ballMass:14, brickMass:2,
+  lobBase:.9, lobPerUnit:.04,         // tallest a stack can go
+  startGold:120, costPerBrick:15,
+  buildTime:90,        // seconds
+  damageGaps:5,        // full-height gaps punched in a new round
+  damageChips:4,       // partly damaged wall spots
+  // Hands-on camera
+  freeMinDist:6,       // closest zoom
+  freeMinElev:20, freeMaxElev:78, // tilt in degrees: zoomed in -> low, zoomed out -> top-down
+  twistSign:1,          // set to -1 if twisting turns the wrong way
+  dragPx:10,           // finger movement that counts as a drag, not a tap
+  holdMs:150,
+  holdNewMs:450,
+  repeatMs:450,        // while dragging, holding still on one spot this long adds (or removes) another brick there       // press-and-hold this long on an unmarked spot to drop a brick there          // press-and-hold on the mark this long to start laying bricks
+  paintSameLayer:false, // while dragging, only add to stacks the same height as where you started
+  orbitTurn:.008,      // Orbit center: radians per pixel of sideways drag
+  orbitElev:50,        // Orbit center: starting tilt (degrees); the camera always backs off to fit the whole fort
+  railClose:.95,       // Rail view: how close it starts (smaller = closer)
+  railPinch:.9,        // Rail view: how fast pinching zooms between close and whole fort
+  railEnd:6,           // Rail view: how near the fort's ends the camera can slide
+  pointZoom:.006,      // Point view: zoom per pixel of up/down drag
+  pointTilt:.1,        // Point view: tilt (degrees) per pixel of up/down drag
+  markPull:.6,         // Follow mark: how far the view slides toward a newly marked brick (0-1)
+  markTurn:.6,         // Follow mark: how far it turns to face that wall or corner square-on (0-1)
+  markEase:3,
+  markMaxTurn:45,      // Follow mark: never turns more than this many degrees for one mark
+  markZoom:.8,         // Follow mark: zooms in to at least this much (1 = no zoom) so the mark stays big
+  zoomMin:.3, zoomMax:1.6, // Whole fort: pinch zoom limits (1 = normal)          // Follow mark: how quickly it gets there
+  edgePush:.7,         // Whole fort: tapping near a screen edge shifts the view this much toward that spot (0 = off)
+  edgeStart:.3,        // Whole fort: taps closer to the middle of the screen than this don't shift anything (0-1)
+  orbitLowGap:7,
+  wallFace:.25,         // Whole fort: how much the camera turns to face the nearest wall as it tilts down (0 = always look at the middle)
+  wallFaceInset:3,     // Whole fort: aim this far past the wall's outer face, so you see over its top       // Whole fort: at the lowest tilt, how far the camera sits from the nearest wall (same on every side)
+  orbitTilt:.15,       // Orbit center: extra tilt (degrees) per pixel of up/down drag
+  minElev:10, maxElev:86, // tilt can never go past these (degrees)
+  camEase:5
+};
+const D=Math.PI/180;
+const CAMS=[
+  {name:'Hands-on',free:true,fov:45,turn:0,
+   cap:'Drag to spin around the whole fort, swipe up or down to tilt. Turn Orbit center off to pinch and slide freely. Tap a spot to mark it, tap again to drop a brick. Press and hold the mark, then drag to lay bricks as you go.'}
+];
+const PIECES={
+  one:[[0,0]], two:[[0,0],[1,0]], three:[[-1,0],[0,0],[1,0]],
+  ell:[[0,0],[1,0],[0,1]], bigL:[[-1,0],[0,0],[1,0],[1,1]], tee:[[-1,0],[0,0],[1,0],[0,1]]
+};
+const BAG=['one']; // single blocks only (other shapes stay in PIECES for later)
+const COL={eStone:[0xb07a6c,0xa06a5c,0xbe8a7a,0xc49482],grass:0x6c9d47,dirt:0xc2a571,moat:0x3a7fb8,bank:0x5c8a3c,stone:[0xe6cc96,0xd9bb80,0xeed8a8,0xdcc08a],
+  keep:0xcfb27c,iron:0x34343a,wood:0x7a5230,blue:0x2f6fd0,red:0xc8372d,gold:0xf2b632,skin:0xf0c9a0,leaf:[0x3f7d3a,0x4f8f3f,0x356b33]};
+// =========================================================================
+
+const V3=THREE.Vector3,$=id=>document.getElementById(id),NX=CONFIG.gridX,NZ=CONFIG.gridZ,C=CONFIG.cell,NN=NX*NZ;
+const idx=(i,j)=>j*NX+i, cellX=i=>(i-NX/2+.5)*C, cellZ=j=>(j-NZ/2+.5)*C;
+const H=new Int8Array(NN), BLK=new Uint8Array(NN), WALL=new Uint8Array(NN), INSIDE=new Uint8Array(NN);
+// lay out walls and insides from the castle and hallway lists
+for(const c of CONFIG.castles)for(let i=c.i0;i<=c.i1;i++)for(let j=c.j0;j<=c.j1;j++){const k=idx(i,j);if(i===c.i0||i===c.i1||j===c.j0||j===c.j1)WALL[k]=1;else INSIDE[k]=1;}
+for(const h of CONFIG.halls)for(let i=h.i0;i<=h.i1;i++)for(let j=h.j0-1;j<=h.j1+1;j++){
+  const k=idx(i,j),inHall=j>=h.j0&&j<=h.j1;
+  if(i===h.i0||i===h.i1){if(inHall)WALL[k]=1;}
+  else {WALL[k]=0;INSIDE[k]=1;} // hallway floor, and the doorway cut through each castle wall
+}
+const HALF_X=NX*C/2, HALF_Z=NZ*C/2;
+const F={target:new V3(0,.6,0),yaw:0,dist:20,max:30,mode:'whole',wOff:new V3(),wOffT:null,yawT:null,zoom:1,zoomT:null,follow:false,P:{anchor:new V3(0,.6,0),dist:30,yaw:0,elev:55*D},railZ:0,railZoom:0,tilt:0};
+const MODES={
+  point:{label:'View: Point',cap:'Press anywhere and drag: up zooms toward that spot, down backs away, sideways spins around it. Wherever you press next becomes the new center.'},
+  rail:{label:'View: Rail',cap:'One finger slides along the fort. Pinch to zoom out to the whole fort, twist to turn, slide two fingers up or down to tilt.'},
+  whole:{label:'View: Whole fort',cap:'Drag to spin around the whole fort, swipe up or down to tilt, pinch to zoom. With Follow mark on, the view slides toward each spot you mark and turns to face it.'},
+  free:{label:'View: Free',cap:'Drag to move anywhere, pinch to zoom, twist to turn.'}};
+const BUILD_HELP=' Add or Remove: tap to mark a spot, tap again to use it, or press and hold, then drag across spots; hold still on one to stack (or dig) more. King: tap a spot to place or move him, tap him to pick him up.';
+const CENTER=new V3(0,.6,0);
+const S={towerCap:2,reward:null,towers:[],paused:true,aYaw:0,bricks:25,aZoom:1,aSlide:0,phase:'build',round:1,cannons:[],camIdx:0,focusPt:null,oneTap:true,tool:'add',king:-1,cam:0,yaw:[0,0,0,0,0],yawS:0,gold:CONFIG.startGold,time:CONFIG.buildTime,timerOn:false,goldOn:false,over:false,
+  piece:'two',next:'three',rot:0,ghost:null,undo:[],focus:new V3(),sealed:false};
+
+// ---------- renderer / scene ----------
+const cv=$('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xa9d8f2);
+const camera=new THREE.PerspectiveCamera(40,1,.3,800);
+scene.add(new THREE.HemisphereLight(0xfff4dc,0x58733a,.6));
+const sun=new THREE.DirectionalLight(0xfff0cc,.7); sun.position.set(2,34,20); sun.target.position.set(16,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:5,far:140}); scene.add(sun);
+const mats={},mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat(COL.grass)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const flat=(w,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o}):mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m;};
+flat(NX*C+2,NZ*C+2,COL.dirt,0,.01,0);
+flat(9,400,COL.bank,15,.012,0); flat(7,400,COL.moat,15,.02,0);
+{const v=[];for(let i=0;i<=NX;i++){const x=-HALF_X+i*C;v.push(x,.025,-HALF_Z,x,.025,HALF_Z);}for(let j=0;j<=NZ;j++){const z=-HALF_Z+j*C;v.push(-HALF_X,.025,z,HALF_X,.025,z);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x8a7448,transparent:true,opacity:.35})));}
+let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let k=0;k<90;k++){
+  const x=-34+rnd()*44, z=(rnd()*2-1)*44; if(x>9||(Math.abs(x)<HALF_X+3&&Math.abs(z)<HALF_Z+3)) continue;
+  const g=new THREE.Group(),s=.8+rnd()*.7;
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,.8,6),mat(COL.wood)); t.position.y=.4;
+  const c=new THREE.Mesh(new THREE.ConeGeometry(.9,2.2,7),mat(COL.leaf[k%3])); c.position.y=1.8;
+  t.castShadow=c.castShadow=true; g.add(t,c); g.scale.setScalar(s); g.position.set(x,0,z); scene.add(g);
+}
+
+// the king: placed, moved and removed with the King tool
+const aimables=[ground];
+const kingMesh=new THREE.Group();
+{
+  const robe=new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,1.1,12),mat(COL.blue)); robe.position.y=.55;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(COL.skin)); head.position.y=1.35;
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.27,.23,.25,6),mat(COL.gold)); crown.position.y=1.7;
+  robe.castShadow=head.castShadow=crown.castShadow=true; kingMesh.add(robe,head,crown); kingMesh.visible=false; scene.add(kingMesh);
+}
+// cannons: a wooden carriage with an iron barrel on a pivot
+function makeCannon(color){
+  const g=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,1.3),mat(COL.wood)); base.position.y=.35;
+  for(const sz of[-.7,.7]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.16,14),mat(COL.wood));w.rotation.x=Math.PI/2;w.position.set(0,.45,sz);w.castShadow=true;g.add(w);}
+  const pivot=new THREE.Group(); pivot.rotation.order='YZX'; pivot.position.y=1.05;
+  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.26,.38,2,14),mat(COL.iron)); barrel.rotation.z=-Math.PI/2; barrel.position.x=.6; barrel.castShadow=true;
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.41,.41,.26,14),mat(color)); band.rotation.z=-Math.PI/2; band.position.x=-.25;
+  pivot.add(barrel,band); base.castShadow=true; g.add(base,pivot); scene.add(g);
+  return {g,pivot,cool:0,aim:null,recoil:0};
+}
+function makeTower(stone){
+  const g=new THREE.Group(), h=CONFIG.towerLayers*CONFIG.brickH;
+  const col=new THREE.Mesh(new THREE.BoxGeometry(C*.92,h,C*.92),mat(stone)); col.position.y=h/2; col.castShadow=col.receiveShadow=true;
+  for(const [dx,dz] of [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),mat(stone));m.position.set(dx,h+.25,dz);m.castShadow=true;g.add(m);}
+  for(const r of [0,Math.PI/2,Math.PI,-Math.PI/2]){const sl=new THREE.Mesh(new THREE.BoxGeometry(.18,.6,.05),mat(0x2b1e12));sl.position.set(Math.sin(r)*C*.465,h*.72,Math.cos(r)*C*.465);sl.rotation.y=r;g.add(sl);}
+  g.add(col); g.col=col; scene.add(g); return g;
+}
+const towerObjs=new Map(), towerObjsE=new Map();
+function syncTowerSet(list,map,stone,xf){
+  for(const [k,g] of map) if(!list.includes(k)){scene.remove(g);const a=aimables.indexOf(g.col);if(a>=0)aimables.splice(a,1);map.delete(k);}
+  for(const k of list){ if(!map.has(k)){const g=makeTower(stone);map.set(k,g);if(map===towerObjs)aimables.push(g.col);} map.get(k).position.set(xf(k%NX),0,cellZ(Math.floor(k/NX))); }
+}
+const cannonObjs=new Map(); // player: cell -> cannon
+const cannonCap=()=>CONFIG.maxCannons;
+const cannonCost=()=>S.cannons.length>=CONFIG.freeCannons?CONFIG.cannonPrice:0;
+function syncCannons(){
+  for(const [k,c] of cannonObjs) if(!S.cannons.includes(k)){scene.remove(c.g);cannonObjs.delete(k);}
+  for(const k of S.cannons){
+    if(!cannonObjs.has(k)){const c=makeCannon(COL.blue);c.pivot.rotation.z=.6;cannonObjs.set(k,c);}
+    const c=cannonObjs.get(k); c.g.position.set(cellX(k%NX),0,cellZ(Math.floor(k/NX)));
+  }
+}
+function syncKing(){
+  if(S.king<0){kingMesh.visible=false;return;}
+  const i=S.king%NX,j=Math.floor(S.king/NX); kingMesh.visible=true;
+  kingMesh.position.set(cellX(i),H[S.king]*CONFIG.brickH,cellZ(j));
+}
+
+// ---------- bricks ----------
+const brickGeo=new THREE.BoxGeometry(.97*C,CONFIG.brickH-.02,.97*C);
+const cellMeshes=Array.from({length:NN},()=>[]);
+const drops=[];
+function syncCell(k,animate){
+  const arr=cellMeshes[k],i=k%NX,j=Math.floor(k/NX);
+  while(arr.length>H[k]){const m=arr.pop();scene.remove(m);const a=aimables.indexOf(m);if(a>=0)aimables.splice(a,1);}
+  while(arr.length<H[k]){
+    const L=arr.length,m=new THREE.Mesh(brickGeo,mat(COL.stone[(i+j+L)%4]));
+    const y=CONFIG.brickH/2+L*CONFIG.brickH; m.position.set(cellX(i),animate?y+2.2:y,cellZ(j)); m.castShadow=m.receiveShadow=true;
+    scene.add(m); arr.push(m); aimables.push(m);
+    if(animate) drops.push({m,y,v:0});
+  }
+}
+const isRing=(i,j)=>!!WALL[idx(i,j)];
+const isInterior=(i,j)=>!!(WALL[idx(i,j)]||INSIDE[idx(i,j)]);
+
+// ---------- territory tiles (blue = sealed, red = soldiers can reach) ----------
+const tileGeo=new THREE.PlaneGeometry(.96*C,.96*C);
+const tileMat={ok:new THREE.MeshBasicMaterial({color:COL.blue,transparent:true,opacity:.42,depthWrite:false}),
+  bad:new THREE.MeshBasicMaterial({color:COL.red,transparent:true,opacity:.4,depthWrite:false})};
+const tiles=[];
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const t=new THREE.Mesh(tileGeo,tileMat.ok);t.rotation.x=-Math.PI/2;t.position.set(cellX(i),.03,cellZ(j));t.visible=false;scene.add(t);tiles.push(t);}
+function evaluate(){
+  // flood in from the field's edge over open ground; anything it can't reach is walled in
+  const seen=new Uint8Array(NN),q=[];
+  for(let i=0;i<NX;i++)for(const j of[0,NZ-1])q.push(idx(i,j));
+  for(let j=0;j<NZ;j++)for(const i of[0,NX-1])q.push(idx(i,j));
+  while(q.length){
+    const k=q.pop(); if(seen[k]||H[k]>0||S.towers.includes(k)) continue; seen[k]=1;
+    const i=k%NX,j=Math.floor(k/NX);
+    if(i>0)q.push(k-1); if(i<NX-1)q.push(k+1); if(j>0)q.push(k-NX); if(j<NZ-1)q.push(k+NX);
+  }
+  S.seen=seen; let reach=false;
+  if(S.king>=0){
+    const k=S.king,i=k%NX,j=Math.floor(k/NX);
+    reach=!!seen[k]||(i>0&&seen[k-1])||(i<NX-1&&seen[k+1])||(j>0&&seen[k-NX])||(j<NZ-1&&seen[k+NX]);
+  }
+  for(let k=0;k<NN;k++){
+    const t=tiles[k];
+    if(k===S.king&&reach){t.visible=true;t.material=tileMat.bad;continue;}
+    if(S.cannons.includes(k)){t.visible=true;t.material=seen[k]?tileMat.bad:tileMat.ok;continue;}
+    t.visible=H[k]===0&&!seen[k]&&!S.towers.includes(k); t.material=tileMat.ok; // blue = enclosed ground
+  }
+  S.sealed=S.king>=0&&!reach;
+  const armed=S.cannons.filter(k=>!seen[k]).length, n=S.cannons.length;
+  S.armed=S.cannons.filter(k=>!seen[k]);
+  const st=$('status');
+  if(S.phase==='build'){
+    st.className='chip'+(n&&armed===n?' ok':(n?' bad':''));
+    st.textContent=!n?'Place '+(cannonCap()>1?'up to '+cannonCap()+' cannons':'your cannon'):`${armed} of ${n} cannon${n>1?'s':''} walled in`+(armed<n?' — open ones won’t fire':'');
+  }
+  syncKing(); syncCannons(); syncTowerSet(S.towers,towerObjs,0xd8c29a,cellX);
+}
+
+// ---------- rounds ----------
+function newRound(){ // fresh game
+  H.fill(0); S.king=idx(3,Math.floor(NZ/2)); S.cannons=[]; S.towers=[]; S.round=1; S.towerCap=CONFIG.maxTowers; S.reward=null;
+  for(let k=0;k<NN;k++) syncCell(k,false);
+  S.gold=CONFIG.startGold; S.undo=[]; S.rot=0; S.piece='one'; S.next='one'; S.focus.set(0,0,0); S.ghost=null;
+  newEnemy(); startBuild(); snap();
+}
+function clearWalls(){
+  H.fill(0); for(let k=0;k<NN;k++) syncCell(k,false); S.undo=[]; evaluate(); snap();
+}
+
+// ---------- pieces ----------
+function cellsOf(name,rot){return PIECES[name].map(([x,y])=>{for(let r=0;r<rot;r++)[x,y]=[-y,x];return[x,y];});}
+const cost=()=>PIECES[S.piece].length*CONFIG.costPerBrick;
+function drawPv(el,name,rot){
+  const cs=cellsOf(name,rot),xs=cs.map(c=>c[0]),ys=cs.map(c=>c[1]);
+  const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,h=Math.max(...ys)-y0+1,on=new Set(cs.map(([x,y])=>(x-x0)+','+(y-y0)));
+  el.style.gridTemplateColumns=`repeat(${Math.max(w,1)},auto)`;
+  let s='';for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++)s+=`<i class="${on.has(x+','+y)?'on':''}"></i>`;
+  el.innerHTML=s;
+}
+function drawPieces(){drawPv($('pvNow'),S.piece,S.rot);drawPv($('pvNext'),S.next,0);$('costLbl').textContent=cost()+'g';}
+
+// ghost
+const ghostMat={paint:new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.8,depthWrite:false}),ok:new THREE.MeshBasicMaterial({color:0x7cf07a,transparent:true,opacity:.6,depthWrite:false}),
+  bad:new THREE.MeshBasicMaterial({color:0xff5040,transparent:true,opacity:.6,depthWrite:false}),
+  rem:new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.6,depthWrite:false})};
+const ghosts=[]; for(let k=0;k<4;k++){const g=new THREE.Mesh(brickGeo,ghostMat.ok);g.visible=false;g.renderOrder=3;scene.add(g);ghosts.push(g);}
+const ghostEdges=[]; for(let k=0;k<4;k++){const e=new THREE.LineSegments(new THREE.EdgesGeometry(brickGeo),new THREE.LineBasicMaterial({color:0xffffff}));e.visible=false;scene.add(e);ghostEdges.push(e);}
+function placement(){
+  if(!S.ghost) return null;
+  const [i,j]=S.ghost, inside=i>=0&&j>=0&&i<NX&&j<NZ, k=inside?idx(i,j):-1;
+  const c={i,j,k,inside}; if(!inside) return {cells:[c],ok:false,why:'Off your land'};
+  if(S.phase!=='build') return null;
+  const hasTower=S.towers.includes(k), hasCannon=S.cannons.includes(k);
+  if(S.tool==='remove'&&H[k]===0&&(hasTower||hasCannon)) return {cells:[c],ok:true,why:''};
+  if(S.tool==='king') return {cells:[c],ok:!hasCannon&&!hasTower,why:hasTower?'A tower is there':'A cannon is there'};
+  if(S.tool==='tower'){
+    if(hasTower) return {cells:[c],ok:true,why:''};
+    if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
+    if(hasCannon) return {cells:[c],ok:false,why:'A cannon is there'};
+    if(H[k]>0) return {cells:[c],ok:false,why:'Towers go on open ground'};
+    return {cells:[c],ok:S.towers.length<S.towerCap,why:'All '+S.towerCap+' of your towers are out — tap one to pick it up'};
+  }
+  if(hasTower&&S.tool!=='cannon') return {cells:[c],ok:false,why:'A tower is there'};
+  if(S.tool==='cannon'){
+    if(S.cannons.includes(k)) return {cells:[c],ok:true,why:''};
+    if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
+    if(H[k]>0) return {cells:[c],ok:false,why:'Cannons go on open ground'};
+    if(hasTower) return {cells:[c],ok:false,why:'A tower is there'};
+    if(S.cannons.length>=cannonCap()) return {cells:[c],ok:false,why:'That’s the most cannons you can have'};
+    return {cells:[c],ok:S.bricks>=cannonCost(),why:'An extra cannon costs '+CONFIG.cannonPrice+' bricks'};
+  }
+  if(S.cannons.includes(k)) return {cells:[c],ok:false,why:'A cannon is there'};
+  if(S.over) return {cells:[c],ok:false,why:'Build time is over'};
+  if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
+  if(S.tool==='remove') return {cells:[c],ok:H[k]>0,why:'Nothing to remove'};
+  if(S.bricks<=0) return {cells:[c],ok:false,why:'No bricks left this round'};
+  if(S.goldOn&&S.gold<CONFIG.costPerBrick) return {cells:[c],ok:false,why:'Not enough gold'};
+  return {cells:[c],ok:H[k]<CONFIG.maxLayers,why:'Too tall'};
+}
+function showGhost(hold){
+  const painting=!!(tp&&tp.paint);
+  const p=placement(), pulse=.45+.2*Math.sin(performance.now()/180);
+  ghostMat.ok.opacity=ghostMat.bad.opacity=ghostMat.rem.opacity=hold?.5+.45*hold:pulse;
+  ghosts.forEach((g,n)=>{
+    const c=p&&p.cells[n]; const e=ghostEdges[n];
+    if(!c||!c.inside){g.visible=e.visible=false;return;}
+    const L=S.tool==='remove'?Math.max(0,H[c.k]-1):Math.min(H[c.k],CONFIG.maxLayers), y=CONFIG.brickH/2+L*CONFIG.brickH+.02;
+    g.visible=e.visible=true; g.material=painting?ghostMat.paint:(!p.ok?ghostMat.bad:(S.tool==='remove'?ghostMat.rem:(S.tool==='king'?ghostMat.paint:ghostMat.ok)));
+    g.position.set(cellX(c.i),y,cellZ(c.j)); g.scale.setScalar(painting?1+.08*(1+Math.sin(performance.now()/70)):(hold?1+.12*hold:1)); e.position.copy(g.position); e.scale.copy(g.scale);
+  });
+  return p;
+}
+
+let ac=null;
+function initAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){ac=null;}}
+
+// ===================== audio: medieval music + sound effects (all synthesized, no files) =====================
+const AU={master:null,music:null,sfx:null,musicIn:null,muted:false};
+let NB=null;
+function audioGraph(){
+  if(!ac||AU.master) return;
+  AU.master=ac.createGain(); AU.master.connect(ac.destination);
+  AU.music=ac.createGain(); AU.music.gain.value=CONFIG.musicVol; AU.music.connect(AU.master);
+  AU.sfx=ac.createGain(); AU.sfx.gain.value=CONFIG.sfxVol; AU.sfx.connect(AU.master);
+  AU.musicIn=ac.createGain(); AU.musicIn.connect(AU.music);
+  const conv=ac.createConvolver(), wet=ac.createGain(); conv.buffer=impulse(1.8); wet.gain.value=.28; AU.musicIn.connect(conv); conv.connect(wet); wet.connect(AU.music); // stone-hall reverb
+  const n=ac.sampleRate; NB=ac.createBuffer(1,n,n); const d=NB.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+  AU.master.gain.value=AU.muted?0:1;
+}
+function impulse(sec){const n=Math.floor(ac.sampleRate*sec),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}return b;}
+const now=()=>ac.currentTime;
+function env(g,t,vol,att,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dur);}
+function noise(t,dur,o={}){
+  const s=ac.createBufferSource(); s.buffer=NB; s.playbackRate.value=o.rate||1;
+  const f=ac.createBiquadFilter(); f.type=o.type||'lowpass'; f.frequency.value=o.f||800; f.Q.value=o.q||1;
+  const g=ac.createGain(); env(g,t,o.vol||.4,o.att||.003,dur); s.connect(f); f.connect(g); g.connect(o.dest||AU.sfx);
+  s.start(t,Math.random()*.5); s.stop(t+dur+.1);
+}
+function tone(t,freq,dur,o={}){
+  const os=ac.createOscillator(); os.type=o.type||'sine'; os.frequency.setValueAtTime(freq,t);
+  if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  const g=ac.createGain(); env(g,t,o.vol||.3,o.att||.004,dur);
+  let node=os; if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);node=f;}
+  node.connect(g); g.connect(o.dest||AU.sfx); os.start(t); os.stop(t+dur+o.att+.1||t+dur+.2);
+}
+// plucked lute string (Karplus-Strong), cached per pitch
+const luteCache={};
+function luteBuf(freq){
+  const key=Math.round(freq); if(luteCache[key]) return luteCache[key];
+  const sr=ac.sampleRate,len=Math.floor(sr*1.6),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/freq)),ring=new Float32Array(N);
+  for(let i=0;i<N;i++) ring[i]=Math.random()*2-1; let p=0;
+  for(let i=0;i<len;i++){const nx=(p+1)%N;d[i]=ring[p];ring[p]=(ring[p]+ring[nx])*.4985;p=nx;}
+  return luteCache[key]=b;
+}
+function pluck(t,freq,vol,dest){
+  const s=ac.createBufferSource(); s.buffer=luteBuf(freq);
+  const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2600; const g=ac.createGain(); g.gain.value=vol;
+  s.connect(f); f.connect(g); g.connect(dest||AU.musicIn); s.start(t);
+}
+function recorder(t,freq,dur,vol){ // breathy wooden flute
+  const o=ac.createOscillator(); o.type='triangle'; o.frequency.value=freq;
+  const lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=5.2; lg.gain.value=freq*.007; lfo.connect(lg); lg.connect(o.frequency);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.05); g.gain.setValueAtTime(vol,t+Math.max(.06,dur-.08)); g.gain.exponentialRampToValueAtTime(.0001,t+dur+.05);
+  o.connect(g); g.connect(AU.musicIn); o.start(t); lfo.start(t); o.stop(t+dur+.1); lfo.stop(t+dur+.1);
+  noise(t,.06,{type:'bandpass',f:freq*2,q:3,vol:vol*.25,dest:AU.musicIn});
+}
+function tabor(t,acc,dest){ // little rope drum
+  tone(t,acc?120:150,.14,{to:acc?55:80,vol:acc?.45:.22,dest:dest||AU.musicIn});
+  noise(t,.06,{type:'bandpass',f:1600,q:1.2,vol:acc?.18:.1,dest:dest||AU.musicIn});
+}
+function horn(t,freq,dur,vol,dest){ // brass for fanfares
+  for(const det of[-4,4]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=freq;o.detune.value=det;
+    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(600,t);f.frequency.linearRampToValueAtTime(2200,t+.08);f.frequency.linearRampToValueAtTime(1300,t+dur);
+    const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+Math.max(.06,dur-.1));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.15);
+    o.connect(f);f.connect(g);g.connect(dest||AU.sfx);o.start(t);o.stop(t+dur+.2);}
+}
+const hz=(base,semi)=>base*Math.pow(2,semi/12);
+
+// ---- the tune: a little D-Dorian dance in 3/4, eighth-note grid, 8 bars ----
+const MEL=[ // [semitones from D4, length in eighths]
+  [12,2],[7,1],[9,1],[10,1],[12,1],   [14,2],[12,1],[10,2],[7,1],
+  [9,2],[5,1],[7,2],[3,1],            [2,3],[0,3],
+  [7,2],[10,1],[12,2],[14,1],         [15,2],[14,1],[12,3],
+  [10,1],[9,1],[7,1],[5,2],[7,1],     [0,6]];
+const MEL2=[ // second time round: answers higher
+  [12,1],[14,1],[15,1],[14,1],[12,2], [10,2],[12,1],[14,3],
+  [15,2],[14,1],[12,2],[10,1],        [9,3],[7,3],
+  [5,2],[7,1],[9,2],[10,1],           [12,2],[10,1],[9,3],
+  [7,1],[5,1],[3,1],[2,2],[3,1],      [0,6]];
+const CHORDS=[[0,3,7],[-2,2,5],[5,9,12],[0,3,7],[0,3,7],[3,7,10],[-2,2,5],[0,3,7]]; // Dm C G Dm Dm F C Dm
+function slots(m){const a=new Array(48).fill(null);let s=0;for(const [n,l] of m){a[s]=[n,l];s+=l;}return a;}
+const SLOT1=slots(MEL), SLOT2=slots(MEL2);
+const Music={on:false,mode:'build',step:0,next:0,timer:null,drone:null,
+  start(){ if(!ac) return; audioGraph(); if(this.on) return; this.on=true; this.step=0; this.next=now()+.15; this.droneOn(); this.timer=setInterval(()=>this.tick(),25); },
+  stop(){ this.on=false; clearInterval(this.timer); this.droneOff(); },
+  setMode(m){ this.mode=m; },
+  eighth(){ return this.mode==='attack'?.19:.24; },
+  tick(){ while(this.on&&this.next<now()+.2){ this.play(this.step,this.next); this.next+=this.eighth(); this.step=(this.step+1)%96; } },
+  play(step,t){
+    const half=step<48?SLOT1:SLOT2, i=step%48, bar=Math.floor(i/6), e=i%6, ch=CHORDS[bar], D3=146.83, D4=293.66, L=this.eighth(), atk=this.mode==='attack';
+    const m=half[i]; if(m) recorder(t,hz(D4,m[0]),m[1]*L*.92,atk?.075:.06);
+    const arp=[ch[0],ch[2],ch[0]+12,ch[2],ch[1]+12,ch[2]][e]; pluck(t,hz(D3,arp),e===0?.3:.18);
+    if(e===0) pluck(t,hz(D3,ch[0]-12),.28);
+    if(e===0) tabor(t,true); else if(e===3) tabor(t,false); else if(atk&&(e===2||e===5)) tabor(t,false);
+    if(atk&&bar===7&&e>=3) tabor(t+L/2,false);
+  },
+  droneOn(){ // hurdy-gurdy drone on D and A
+    if(this.drone) return; const g=ac.createGain(); g.gain.setValueAtTime(.0001,now()); g.gain.exponentialRampToValueAtTime(.03,now()+1.5);
+    const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=700; f.connect(g); g.connect(AU.musicIn);
+    const os=[73.42,110].map(fr=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start();return o;});
+    this.drone={g,os};
+  },
+  droneOff(){ if(!this.drone) return; const {g,os}=this.drone; g.gain.cancelScheduledValues(now()); g.gain.setValueAtTime(g.gain.value,now()); g.gain.exponentialRampToValueAtTime(.0001,now()+.6); os.forEach(o=>o.stop(now()+.7)); this.drone=null; }
+};
+// ---- sound effects ----
+const SFX={
+  ok(){ if(!ac) return false; audioGraph(); return true; },
+  rubble(t,n,spread,vol){ for(let i=0;i<n;i++) noise(t+Math.random()*spread,.03+Math.random()*.04,{type:'bandpass',f:1800+Math.random()*2500,q:2,vol:vol*(.5+Math.random()*.5)}); },
+  place(){ if(!this.ok())return; const t=now(),p=.85+Math.random()*.3;
+    tone(t,150*p,.13,{to:85*p,vol:.4}); noise(t,.05,{type:'bandpass',f:2000*p,q:2.5,vol:.3}); noise(t,.14,{type:'lowpass',f:500,vol:.25}); },
+  remove(){ if(!this.ok())return; const t=now(); noise(t,.16,{type:'bandpass',f:900,q:1.5,vol:.35}); tone(t,220,.12,{to:120,vol:.2}); this.rubble(t+.04,3,.12,.15); },
+  ui(){ if(!this.ok())return; const t=now(); tone(t,880,.045,{type:'square',vol:.05,lp:2500}); tone(t+.035,1320,.05,{type:'square',vol:.04,lp:3000}); },
+  object(){ if(!this.ok())return; const t=now(); tone(t,110,.2,{to:60,vol:.45}); noise(t,.1,{type:'bandpass',f:700,vol:.3}); tone(t+.02,520,.25,{type:'triangle',vol:.06}); },
+  cannon(v=1){ if(!this.ok())return; const t=now();
+    tone(t,130,.55,{to:32,vol:.9*v}); noise(t,.55,{type:'lowpass',f:1100,vol:.75*v}); noise(t,.05,{type:'highpass',f:2800,vol:.5*v}); noise(t+.05,.9,{type:'lowpass',f:300,vol:.25*v,att:.05}); },
+  stone(v=1){ if(!this.ok())return; const t=now();
+    noise(t,.28,{type:'bandpass',f:650,q:.8,vol:.7*v}); tone(t,95,.22,{to:48,vol:.5*v}); this.rubble(t+.03,6,.35,.22*v); },
+  thud(){ if(!this.ok())return; const t=now(); tone(t,70,.25,{to:40,vol:.4}); noise(t,.25,{type:'lowpass',f:280,vol:.3}); },
+  crumble(){ if(!this.ok())return; const t=now();
+    noise(t,1.1,{type:'lowpass',f:650,vol:.85,att:.02}); tone(t,65,.9,{to:28,vol:.7}); this.rubble(t+.05,16,1,.3); },
+  clang(){ if(!this.ok())return; const t=now(); tone(t,520,.7,{type:'triangle',vol:.22}); tone(t,783,.5,{type:'triangle',vol:.14}); tone(t,1210,.3,{type:'sine',vol:.08}); },
+  kingHit(){ if(!this.ok())return; const t=now(); this.clang(); noise(t,.12,{type:'bandpass',f:3000,q:2,vol:.3}); horn(t+.05,220,.25,.08); horn(t+.28,207,.35,.07); },
+  buildStart(){ if(!this.ok())return; const t=now(); [0,7,12,15,19].forEach((s,i)=>pluck(t+i*.045,hz(146.83,s),.35,AU.sfx)); },
+  attackStart(){ if(!this.ok())return; const t=now(); for(let i=0;i<8;i++) tabor(t+i*(.11-i*.008),i===7,AU.sfx); horn(t+.62,hz(146.83,7),.25,.12); horn(t+.9,hz(146.83,12),.6,.14); },
+  victory(){ if(!this.ok())return; const t=now(), D=293.66, n=[[0,.15],[0,.15],[0,.15],[4,.5],[7,.2],[4,.2],[12,1.1]];
+    let tt=t; for(const [s,d] of n){horn(tt,hz(D,s),d*.9,.16);tt+=d;} horn(tt-1.1,hz(D,7),1.1,.1); horn(tt-1.1,hz(D,-12),1.1,.1); for(let i=0;i<4;i++) tabor(t+i*.3,i===0,AU.sfx); },
+  defeat(){ if(!this.ok())return; const t=now(), D=146.83; [[7,.5],[5,.5],[3,.5],[2,.6],[0,1.6]].reduce((tt,[s,d])=>{horn(tt,hz(D,s),d*.95,.12);return tt+d;},t); tone(t+2.1,55,1.4,{to:40,vol:.4}); }
+};
+function setMuted(m){ AU.muted=m; if(AU.master) AU.master.gain.setTargetAtTime(m?0:1,now(),.05); $('bSnd').setAttribute('aria-pressed',!m); $('bSnd').setAttribute('aria-label',m?'Sound off':'Sound on'); $('sndWaves').style.display=m?'none':''; $('sndX').style.display=m?'':'none'; try{localStorage.setItem('btw-muted',m?'1':'0');}catch(_){} }
+
+function thunk(vol,freq){
+  if(!ac)return;
+  try{const n=Math.floor(ac.sampleRate*.25),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=ac.createGain();g.gain.value=vol;
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}catch(e){}
+}
+let toastT=0;
+function toast(m,s){const t=$('toast');t.textContent=m;t.classList.add('on');toastT=s||1.4;}
+
+// one brick on (add) or off (remove) a spot; returns true if something changed
+function applyBrick(k,st){
+  if(k<0||S.phase!=='build') return false;
+  if(S.tool==='remove'&&H[k]===0&&(S.cannons.includes(k)||S.towers.includes(k))){
+    if(S.cannons.includes(k)&&S.cannons.length>CONFIG.freeCannons) S.bricks+=CONFIG.cannonPrice;
+    S.cannons=S.cannons.filter(x=>x!==k); S.towers=S.towers.filter(x=>x!==k); SFX.remove(); evaluate(); hud(); return true;
+  }
+  if(k===S.king||S.cannons.includes(k)||S.towers.includes(k)) return false;
+  if(S.tool==='remove'){
+    if(H[k]<=0) return false;
+    H[k]--; syncCell(k,false); SFX.remove(); S.bricks++;
+    if(st) st.ks.push(k); else S.undo.push({type:'rem',ks:[k],cost:0});
+  } else {
+    if(H[k]>=CONFIG.maxLayers) return false;
+    if(S.bricks<=0){if(st&&!st.broke){st.broke=true;toast('No bricks left this round',1);}return false;}
+    const c=S.goldOn?CONFIG.costPerBrick:0;
+    if(S.goldOn&&S.gold<c){if(st&&!st.broke){st.broke=true;toast('Out of gold',1);}return false;}
+    H[k]++; syncCell(k,true); S.gold-=c; S.bricks--;
+    if(st){st.ks.push(k);st.cost+=c;} else S.undo.push({type:'add',ks:[k],cost:c});
+  }
+  evaluate(); hud(); return true;
+}
+function place(){
+  const p=placement(); if(!p) return;
+  if(!p.ok){toast(p.why||'Can’t do that there',1);return;}
+  applyBrick(p.cells[0].k,null); snap();
+}
+function cannonTap(cell){
+  const p=placement(); if(!p) return; if(!p.ok){toast(p.why,1.2);return;}
+  const k=idx(cell[0],cell[1]), had=S.cannons.includes(k);
+  if(had){ if(S.cannons.length>CONFIG.freeCannons) S.bricks+=CONFIG.cannonPrice; S.cannons=S.cannons.filter(x=>x!==k); }
+  else { const cost=cannonCost(); S.bricks-=cost; S.cannons=[...S.cannons,k]; if(cost) toast('Bought a cannon for '+cost+' bricks',1.2); }
+  hud();
+  SFX.object(); evaluate(); snap();
+}
+function towerTap(cell){
+  const p=placement(); if(!p) return; if(!p.ok){toast(p.why,1.2);return;}
+  const k=idx(cell[0],cell[1]), had=S.towers.includes(k);
+  S.towers=had?S.towers.filter(x=>x!==k):[...S.towers,k];
+  SFX.object(); evaluate(); snap();
+}
+function kingTap(cell){
+  const k=idx(cell[0],cell[1]), prev=S.king;
+  if(S.cannons.includes(k)||S.towers.includes(k)){toast(S.towers.includes(k)?'A tower is there':'A cannon is there',1);return;}
+  if(k===S.king){toast('Your king needs a spot — tap somewhere else to move him',1.4);return;}
+  S.king=k; S.undo.push({type:'king',prev});
+  SFX.ui(); evaluate(); snap();
+}
+// ---------- drag-to-lay (and drag-to-dig) ----------
+function paintCell(i,j,st){
+  if(i<0||j<0||i>=NX||j>=NZ) return;
+  const k=idx(i,j); if(st.seen.has(k)) return; st.seen.add(k);
+  if(CONFIG.paintSameLayer&&H[k]!==st.layer) return;
+  applyBrick(k,st);
+}
+function paintTo(cell,st){
+  // step through every cell between the last one and this one so fast drags don't skip
+  let [x0,y0]=st.last,[x1,y1]=cell; const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));
+  for(let s=1;s<=n;s++){const x=Math.round(x0+(x1-x0)*s/n),y=Math.round(y0+(y1-y0)*s/n);paintCell(x,y,st);}
+  if(n>0) st.since=performance.now(); // just arrived on a new spot: restart the "hold still" clock
+  st.last=cell; S.ghost=cell;
+}
+function startPaint(){
+  const c=tp.cell, k=idx(c[0],c[1]);
+  tp.paint={type:S.tool==='remove'?'rem':'add',ks:[],cost:0,seen:new Set(),last:c,layer:H[k],broke:false,since:performance.now()};
+  paintCell(c[0],c[1],tp.paint);
+  if(!tp.paint.ks.length) toast(placement()?.why||'Can’t do that there',.8);
+}
+function paintRepeat(){
+  // holding still on one spot mid-drag stacks (or digs) another brick there
+  const st=tp.paint, now=performance.now();
+  if(now-st.since<CONFIG.repeatMs) return;
+  st.since=now; const [i,j]=st.last; applyBrick(idx(i,j),st);
+}
+function endPaint(){
+  const st=tp.paint; if(st.ks.length){S.undo.push({type:st.type,ks:st.ks,cost:st.cost});snap();}
+}
+function undo(){
+  const u=S.undo.pop(); if(!u){toast('Nothing to undo',.8);return;}
+  if(u.type==='king') S.king=u.prev;
+  else if(u.type==='cannon') S.cannons=u.added?S.cannons.filter(x=>x!==u.k):[...S.cannons,u.k];
+  else for(const k of u.ks){if(u.type==='rem'){H[k]=Math.min(CONFIG.maxLayers,H[k]+1);S.bricks=Math.max(0,S.bricks-1);}else{H[k]=Math.max(0,H[k]-1);S.bricks=Math.min(CONFIG.bricksPerRound,S.bricks+1);}syncCell(k,false);}
+  S.gold+=u.cost||0; evaluate(); hud(); snap();
+}
+
+// ---------- camera ----------
+const dirOf=(elev,yaw)=>new V3(-Math.cos(yaw)*Math.cos(elev),Math.sin(elev),-Math.sin(yaw)*Math.cos(elev));
+const fitCam=new THREE.PerspectiveCamera(40,1,.3,2000);
+function fitDist(c,yaw=0){
+  const pts=[],fx=c.fx??c.fit,fz=c.fz??c.fit;for(const x of[-fx,fx])for(const y of[0,3])for(const z of[-fz,fz])pts.push(new V3(x,y,z));
+  fitCam.fov=c.fov;fitCam.aspect=camera.aspect;fitCam.updateProjectionMatrix();
+  const center=new V3(0,.6,0),dir=dirOf(c.elev,yaw),v=new V3(); let d=30;
+  for(let k=0;k<6;k++){fitCam.position.copy(center).addScaledVector(dir,d);fitCam.lookAt(center);fitCam.updateMatrixWorld();
+    let m=0;for(const p of pts){v.copy(p).project(fitCam);m=Math.max(m,Math.abs(v.x)/.86,Math.abs(v.y)/.6);}d*=m;}
+  return d;
+}
+function refit(){for(const c of CAMS)if(!c.free)c.dist=fitDist(c);const m=fitDist({elev:50*D,fov:34,fit:6.6})*1.25,first=!F.ready;F.elevMax=m;F.max=Math.max(m,Math.min(m*1.8,fitDist({elev:70*D,fov:45,fx:HALF_X,fz:HALF_Z})*1.05));if(first){F.dist=m*.95;F.P.dist=m*1.1;F.ready=true;}F.dist=Math.min(F.dist,F.max);}
+const freeElev=()=>{const t=Math.max(0,Math.min(1,(F.dist-CONFIG.freeMinDist)/(F.elevMax-CONFIG.freeMinDist)));return Math.max(CONFIG.minElev,Math.min(CONFIG.maxElev,CONFIG.freeMinElev+(CONFIG.freeMaxElev-CONFIG.freeMinElev)*t+F.tilt))*D;};
+const cam={pos:new V3(-20,20,0),look:new V3(),fov:40};
+const drag={down:false};
+function camWant(){
+  if(S.phase==='over') return viewCam();
+  if(S.phase==='attack') return attackCam();
+  const c=CAMS[S.cam];
+  if(c.free&&F.mode==='point'){
+    const p=F.P; return {pos:p.anchor.clone().addScaledVector(dirOf(p.elev,p.yaw),p.dist),look:p.anchor.clone(),fov:c.fov};
+  }
+  if(c.free&&F.mode==='rail'){
+    const elev=Math.max(CONFIG.minElev,Math.min(CONFIG.maxElev,CONFIG.orbitElev+F.tilt))*D;
+    const dWhole=fitDist({elev,fov:c.fov,fx:HALF_X+.5,fz:HALF_Z+.5},F.yaw), dClose=Math.min(dWhole,F.elevMax*CONFIG.railClose);
+    const z=F.railZ*(1-F.railZoom), d=dClose+(dWhole-dClose)*F.railZoom, look=new V3(0,.6,z);
+    return {pos:look.clone().addScaledVector(dirOf(elev,F.yaw),d),look,fov:c.fov};
+  }
+  if(c.free&&F.mode==='whole'){
+    // orbit: pivot on the fort's middle and back off far enough to keep every castle on screen
+    const elev=Math.max(CONFIG.minElev,Math.min(CONFIG.maxElev,CONFIG.orbitElev+F.tilt))*D;
+    const low=Math.max(0,Math.min(1,(CONFIG.orbitElev*D-elev)/((CONFIG.orbitElev-CONFIG.minElev)*D)));
+    const dFit=fitDist({elev,fov:c.fov,fx:HALF_X+.5,fz:HALF_Z+.5},F.yaw);
+    // how far the nearest wall is from the middle when looking from this side (long side: close, short end: far)
+    const piv=CENTER.clone().add(F.wOff), hx=-Math.cos(F.yaw), hz=-Math.sin(F.yaw); // pivot, and ground direction toward the camera
+    const ext=Math.max(2,HALF_X*Math.abs(hx)+HALF_Z*Math.abs(hz)-(piv.x*hx+piv.z*hz));
+    // tilting down blends toward a spot the same distance from the nearest wall on every side,
+    // so long sides zoom in much further than the short ends
+    const dNear=Math.min(dFit,(ext+CONFIG.orbitLowGap)/Math.cos(elev));
+    const d=(dFit+(dNear-dFit)*low)*F.zoom;
+    const pos=piv.clone().addScaledVector(dirOf(elev,F.yaw),d);
+    // same arm, but as it drops toward the walls, turn the lens to face the nearest wall square-on
+    let look=piv.clone();
+    if(low>0&&CONFIG.wallFace>0){
+      const fx=-Math.cos(F.yaw), fz=-Math.sin(F.yaw); // ground direction from camera toward the middle
+      const ax=Math.abs(pos.x), az=Math.abs(pos.z), sx=Math.sign(pos.x)||1, sz=Math.sign(pos.z)||1, inset=CONFIG.wallFaceInset;
+      const tx=ax>HALF_X&&Math.abs(fx)>1e-4?(ax-HALF_X)/Math.abs(fx):-Infinity; // where the view enters the long walls
+      const tz=az>HALF_Z&&Math.abs(fz)>1e-4?(az-HALF_Z)/Math.abs(fz):-Infinity; // where it enters the end walls
+      if(tx>-Infinity||tz>-Infinity){
+        const qx=new V3(sx*(HALF_X-inset),1.2,Math.max(-HALF_Z+2,Math.min(HALF_Z-2,pos.z)));
+        const qz=new V3(Math.max(-HALF_X+2,Math.min(HALF_X-2,pos.x)),1.2,sz*(HALF_Z-inset));
+        // blend near corners so the turn doesn't snap from one wall to the other
+        const wx=tx===-Infinity?0:tz===-Infinity?1:Math.max(0,Math.min(1,.5+(tx-tz)/4));
+        const q=qz.clone().lerp(qx,wx);
+        look.lerp(q,low*CONFIG.wallFace);
+      }
+    }
+    return {pos,look,fov:c.fov};
+  }
+  if(c.free) return {pos:F.target.clone().addScaledVector(dirOf(freeElev(),F.yaw),F.dist),look:F.target.clone(),fov:c.fov};
+  const base=new V3(0,.6,0);
+  if(c.follow&&!tp){c.look=(c.look||base.clone()).lerp(new V3().copy(base).lerp(new V3(S.focus.x,.8,S.focus.z),c.follow),.08);}
+  const look=c.follow?(c.look||base):base;
+  return {pos:look.clone().addScaledVector(dirOf(c.elev,S.yawS),c.dist*c.zoom),look,fov:c.fov};
+}
+function moveCam(dt){
+  const fk=1-Math.exp(-dt*CONFIG.markEase);
+  if(F.wOffT){F.wOff.lerp(F.wOffT,fk);if(F.wOff.distanceTo(F.wOffT)<.02)F.wOffT=null;}
+  if(F.zoomT!=null){F.zoom+=(F.zoomT-F.zoom)*fk;if(Math.abs(F.zoomT-F.zoom)<.002)F.zoomT=null;}
+  if(F.yawT!=null){F.yaw+=(F.yawT-F.yaw)*fk;if(Math.abs(F.yawT-F.yaw)<.002)F.yawT=null;}
+  const k=1-Math.exp(-dt*(CAMS[S.cam].free&&gest.on?22:CONFIG.camEase));
+  S.yawS+=(S.yaw[S.cam]-S.yawS)*k;
+  const w=camWant();
+  cam.pos.lerp(w.pos,k); cam.look.lerp(w.look,k); cam.fov+=(w.fov-cam.fov)*k;
+  camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  if(Math.abs(camera.fov-cam.fov)>.01){camera.fov=cam.fov;camera.updateProjectionMatrix();}
+}
+function setCam(n){
+  S.cam=(n+CAMS.length)%CAMS.length; const c=CAMS[S.cam];
+  $('camName').textContent=c.name;
+  $('bCamL').hidden=$('bCamR').hidden=!c.turn;
+  $('bAnchor').hidden=true;
+  snap();
+}
+function turnCam(s){const c=CAMS[S.cam];if(!c.turn)return;if(c.free)F.yaw+=s*c.turn;else S.yaw[S.cam]+=s*c.turn;}
+
+// ---------- input ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function cellAt(x,y){
+  const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera); const hit=ray.intersectObjects(aimables,false)[0]; if(!hit) return null;
+  const p=hit.point.clone(); if(hit.face) p.addScaledVector(hit.face.normal,-.02);
+  const i=Math.floor(p.x/C+NX/2),j=Math.floor(p.z/C+NZ/2);
+  return (i>=0&&j>=0&&i<NX&&j<NZ)?[i,j]:null; // off your land: nothing to mark
+}
+function groundAt(x,y){
+  const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera); const o=ray.ray.origin,d=ray.ray.direction;
+  if(d.y>-1e-3) return null; const t=(.6-o.y)/d.y; const p=o.clone().addScaledVector(d,t);
+  p.x=Math.max(-HALF_X-4,Math.min(HALF_X+4,p.x)); p.z=Math.max(-HALF_Z-4,Math.min(HALF_Z+4,p.z)); return p;
+}
+// Point view: swap the pivot to a new spot without moving the camera (the view then swings to centre it)
+function setAnchor(p){
+  const P=F.P, v=cam.pos.clone().sub(p), len=v.length(); if(len<.5) return;
+  P.anchor.copy(p); P.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max*1.2,len));
+  P.elev=Math.max(CONFIG.minElev*D,Math.min(CONFIG.maxElev*D,Math.asin(v.y/len))); P.yaw=Math.atan2(-v.z,-v.x);
+}
+// Follow mark: ease the view toward a newly marked brick and turn to face its wall (or corner) square-on
+function markFocus(cell){
+  const [i,j]=cell, p=new V3(cellX(i),0,cellZ(j)), piv=CENTER.clone().add(F.wOff);
+  const t=new V3(piv.x+(p.x-piv.x)*CONFIG.markPull,0,piv.z+(p.z-piv.z)*CONFIG.markPull);
+  t.x=Math.max(-HALF_X,Math.min(HALF_X,t.x)); t.z=Math.max(-HALF_Z,Math.min(HALF_Z,t.z)); F.wOffT=t;
+  // which way is "outside" for this brick: away from the fort's insides, toward open ground
+  let nx=0,nz=0;
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const a=i+di,b=j+dj,off=a<0||b<0||a>=NX||b>=NZ,k=off?-1:idx(a,b);
+    const open=!off&&H[k]===0, enclosed=open&&S.seen&&!S.seen[k];
+    if(enclosed){nx-=di;nz-=dj;} else if(off||open){nx+=di;nz+=dj;}
+  }
+  F.zoomT=Math.min(F.zoomT??F.zoom,CONFIG.markZoom);
+  if(!nx&&!nz) return; // inside the fort: slide only
+  // always face the wall from the side you're already on (a far wall shows its inside face, no flipping round)
+  const cx=-Math.cos(F.yaw), cz=-Math.sin(F.yaw);
+  if(nx*cx+nz*cz<0){nx=-nx;nz=-nz;}
+  // camera sits out along that direction; pick the nearest equivalent angle so it never spins the long way
+  let want=Math.atan2(-nz,-nx); while(want-F.yaw>Math.PI)want-=2*Math.PI; while(want-F.yaw<-Math.PI)want+=2*Math.PI;
+  const mt=CONFIG.markMaxTurn*D; F.yawT=F.yaw+Math.max(-mt,Math.min(mt,(want-F.yaw)*CONFIG.markTurn));
+}
+// Whole fort: a tap near the screen edge slides the pivot part of the way toward that spot
+function edgeNudge(x,y,g){
+  const r=cv.getBoundingClientRect(), nx=(x-r.left)/r.width*2-1, ny=(y-r.top)/r.height*2-1;
+  const e=Math.max(Math.abs(nx),Math.abs(ny)), t=Math.max(0,Math.min(1,(e-CONFIG.edgeStart)/(.95-CONFIG.edgeStart)));
+  const w=CONFIG.edgePush*t*t*(3-2*t); if(w<=0) return;
+  const piv=CENTER.clone().add(F.wOff);
+  F.wOff.x+=(g.x-piv.x)*w; F.wOff.z+=(g.z-piv.z)*w;
+  F.wOff.x=Math.max(-HALF_X,Math.min(HALF_X,F.wOff.x)); F.wOff.z=Math.max(-HALF_Z,Math.min(HALF_Z,F.wOff.z));
+}
+// Tap marks a spot. Tapping the marked spot again drops a brick.
+// One-finger drag pans (Hands-on); two fingers pinch, twist and pan.
+const pts=new Map(), gest={on:false};
+let tp=null;
+const two=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(b.x-a.x,b.y-a.y),a:Math.atan2(b.y-a.y,b.x-a.x),x:(a.x+b.x)/2,y:(a.y+b.y)/2};};
+function railMove(dx,dy){
+  // grab the ground and slide it; only movement along the fort's length counts
+  const d=cam.pos.distanceTo(cam.look), wpp=2*d*Math.tan(camera.fov*D/2)/innerHeight;
+  const elev=Math.max(CONFIG.minElev,Math.min(CONFIG.maxElev,CONFIG.orbitElev+F.tilt))*D;
+  const dz=-dx*wpp*Math.cos(F.yaw)+dy*wpp*Math.sin(F.yaw)/Math.max(.35,Math.sin(elev));
+  const L=Math.max(0,HALF_Z-CONFIG.railEnd); F.railZ=Math.max(-L,Math.min(L,F.railZ+dz));
+}
+function pan(dx,dy){
+  const wpp=2*F.dist*Math.tan(camera.fov*D/2)/innerHeight;
+  const fwd=new V3(Math.cos(F.yaw),0,Math.sin(F.yaw)), right=new V3(-Math.sin(F.yaw),0,Math.cos(F.yaw));
+  F.target.addScaledVector(right,-dx*wpp).addScaledVector(fwd,dy*wpp/Math.max(.35,Math.sin(freeElev())));
+  F.target.x=Math.max(-HALF_X,Math.min(HALF_X,F.target.x)); F.target.z=Math.max(-HALF_Z,Math.min(HALF_Z,F.target.z));
+}
+const same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
+cv.addEventListener('pointerdown',e=>{
+  initAudio();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){
+    const cell=cellAt(e.clientX,e.clientY);
+    const was=same(cell,S.ghost);
+    tp={x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,t0:performance.now(),cell,moved:false,holdable:!!cell&&(S.tool==='add'||S.tool==='remove')&&S.phase==='build',wasMarked:was,prevGhost:S.ghost,paint:null,ground:groundAt(e.clientX,e.clientY)};
+    if(cell&&!was) S.ghost=cell; // show the preview as soon as the finger lands
+  } else if(tp&&tp.paint){ /* camera is locked while laying bricks */ } else {
+    if(tp) S.ghost=tp.prevGhost; // a second finger means a camera gesture, not a mark
+    tp=null;
+    if(pts.size===2&&CAMS[S.cam].free){const g=two();Object.assign(gest,{on:true,vd0:V.dist,vy0:V.yaw,ay0:S.aYaw,az0:S.aZoom,as0:S.aSlide,d0:g.d,a0:g.a,dist0:F.dist,yaw0:F.yaw,zoom0:F.railZoom,pyaw0:F.P.yaw,pdist0:F.P.dist,wzoom0:F.zoom,lx:g.x,ly:g.y});}
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gest.on&&pts.size===2){
+    const g=two();
+    if(S.phase==='over'){
+      V.dist=Math.max(4,Math.min(120,gest.vd0*gest.d0/Math.max(g.d,1))); V.yaw=gest.vy0-CONFIG.twistSign*(g.a-gest.a0);
+      const wpp=2*V.dist*Math.tan(27*D)/innerHeight, fw=new V3(Math.cos(V.yaw),0,Math.sin(V.yaw)), rt=new V3(-Math.sin(V.yaw),0,Math.cos(V.yaw));
+      V.target.addScaledVector(rt,-(g.x-gest.lx)*wpp).addScaledVector(fw,(g.y-gest.ly)*wpp);
+      V.target.x=Math.max(-30,Math.min(60,V.target.x)); V.target.z=Math.max(-40,Math.min(40,V.target.z));
+      gest.lx=g.x; gest.ly=g.y; return;
+    }
+    if(S.phase==='attack'){
+      S.aZoom=Math.max(CONFIG.atkZoomMin,Math.min(CONFIG.atkZoomMax,gest.az0*gest.d0/Math.max(g.d,1)));
+      S.aYaw=gest.ay0-CONFIG.twistSign*(g.a-gest.a0);
+      const dx=g.x-gest.lx, cs=Math.cos(S.aYaw); S.aSlide=Math.max(-CONFIG.atkSlideMax,Math.min(CONFIG.atkSlideMax,S.aSlide-dx*CONFIG.atkDrag*Math.sqrt(S.aZoom)*(cs>=0?1:-1)));
+      gest.lx=g.x; gest.ly=g.y; return;
+    }
+    F.yawT=null; F.yaw=gest.yaw0-CONFIG.twistSign*(g.a-gest.a0);
+    if(F.mode==='whole'){F.zoomT=null;F.zoom=Math.max(CONFIG.zoomMin,Math.min(CONFIG.zoomMax,gest.wzoom0*gest.d0/Math.max(g.d,1)));}
+    if(F.mode==='rail'){
+      F.railZoom=Math.max(0,Math.min(1,gest.zoom0+Math.log(gest.d0/Math.max(g.d,1))*CONFIG.railPinch));
+      F.tilt=Math.max(CONFIG.minElev-CONFIG.orbitElev,Math.min(CONFIG.maxElev-CONFIG.orbitElev,F.tilt+(g.y-gest.ly)*CONFIG.orbitTilt));
+    }
+    if(F.mode==='point'){F.P.yaw=gest.pyaw0-CONFIG.twistSign*(g.a-gest.a0);F.P.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max*1.2,gest.pdist0*gest.d0/Math.max(g.d,1)));}
+    if(F.mode==='free'){F.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max,gest.dist0*gest.d0/Math.max(g.d,1)));pan(g.x-gest.lx,g.y-gest.ly);}
+    gest.lx=g.x; gest.ly=g.y;
+  } else if(tp&&tp.paint){
+    const c=cellAt(e.clientX,e.clientY); if(c) paintTo(c,tp.paint);
+  } else if(tp){
+    if(!tp.moved&&Math.hypot(e.clientX-tp.x0,e.clientY-tp.y0)>CONFIG.dragPx){tp.moved=true;S.ghost=tp.prevGhost;if(F.mode==='point'&&tp.ground)setAnchor(tp.ground);} // it was a camera drag: put the mark back
+    if(tp.moved&&S.phase==='over'){
+      V.yaw+=(e.clientX-tp.lx)*CONFIG.atkTurn; V.pitch=Math.max(2*D,Math.min(88*D,V.pitch+(e.clientY-tp.ly)*.006));
+    }
+    if(tp.moved&&S.phase==='attack'){
+      S.aYaw-=(e.clientX-tp.lx)*CONFIG.atkTurn;
+      S.aZoom=Math.max(CONFIG.atkZoomMin,Math.min(CONFIG.atkZoomMax,S.aZoom*Math.exp((e.clientY-tp.ly)*.006)));
+    }
+    if(tp.moved&&CAMS[S.cam].free&&S.phase==='build'){
+      if(F.mode==='point'){
+        const P=F.P,dy=e.clientY-tp.ly; P.yaw+=(e.clientX-tp.lx)*CONFIG.orbitTurn;
+        P.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max*1.2,P.dist*Math.exp(dy*CONFIG.pointZoom)));
+        P.elev=Math.max(CONFIG.minElev*D,Math.min(CONFIG.maxElev*D,P.elev+dy*CONFIG.pointTilt*D));
+      }
+      else if(F.mode==='rail') railMove(e.clientX-tp.lx,e.clientY-tp.ly);
+      else if(F.mode==='whole'){F.yawT=null;F.yaw+=(e.clientX-tp.lx)*CONFIG.orbitTurn;F.tilt=Math.max(CONFIG.minElev-CONFIG.orbitElev,Math.min(CONFIG.maxElev-CONFIG.orbitElev,F.tilt+(e.clientY-tp.ly)*CONFIG.orbitTilt));}
+      else pan(e.clientX-tp.lx,e.clientY-tp.ly);
+    }
+    tp.lx=e.clientX; tp.ly=e.clientY;
+  }
+});
+function ptrEnd(e){
+  if(!pts.has(e.pointerId))return; pts.delete(e.pointerId);
+  if(pts.size<2&&gest.on){gest.on=false;snap();}
+  if(tp&&pts.size===0){
+    if(tp.paint) endPaint();
+    else if(e.type==='pointerup'&&!tp.moved){
+      if(S.phase==='attack') focusTap(e.clientX,e.clientY);
+      else if(S.phase!=='build');
+      else if(tp.cell&&S.tool==='king') kingTap(tp.cell);
+      else if(tp.cell&&S.tool==='cannon') cannonTap(tp.cell);
+      else if(tp.cell&&S.tool==='tower') towerTap(tp.cell);
+      else if(tp.cell&&(tp.wasMarked||S.oneTap)) place();
+      if(S.phase==='build'&&F.mode==='whole'&&!tp.wasMarked&&tp.cell){ if(F.follow) markFocus(tp.cell); }
+    }
+    tp=null;
+  }
+}
+cv.addEventListener('pointerup',ptrEnd); cv.addEventListener('pointercancel',ptrEnd);
+cv.addEventListener('wheel',e=>{if(!CAMS[S.cam].free)return;e.preventDefault();if(S.phase==='over'){V.dist=Math.max(4,Math.min(120,V.dist*Math.exp(e.deltaY*.0015)));return;}
+if(S.phase==='attack'){S.aZoom=Math.max(CONFIG.atkZoomMin,Math.min(CONFIG.atkZoomMax,S.aZoom*Math.exp(e.deltaY*.0015)));return;}if(F.mode==='whole'){F.zoomT=null;F.zoom=Math.max(CONFIG.zoomMin,Math.min(CONFIG.zoomMax,F.zoom*Math.exp(e.deltaY*.0015)));return;}if(F.mode==='rail'){F.railZoom=Math.max(0,Math.min(1,F.railZoom+e.deltaY*.001));return;}if(F.mode==='point'){F.P.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max*1.2,F.P.dist*Math.exp(e.deltaY*.0015)));return;}F.dist=Math.max(CONFIG.freeMinDist,Math.min(F.max,F.dist*Math.exp(e.deltaY*.0015)));},{passive:false});
+$('bRot').addEventListener('click',()=>{S.rot=(S.rot+1)%4;drawPieces();});
+$('bUndo').addEventListener('click',undo);
+$('bOne').addEventListener('click',()=>{S.oneTap=!S.oneTap;$('bOne').setAttribute('aria-pressed',S.oneTap);snap();});
+$('bFollow').addEventListener('click',()=>{F.follow=!F.follow;$('bFollow').setAttribute('aria-pressed',F.follow);});
+$('bAnchor').addEventListener('click',()=>{const o=['whole','rail','free'];setMode(o[(o.indexOf(F.mode)+1)%o.length]);});
+function setMode(m){
+  const was=F.mode; F.mode=MODES[m]?m:'whole';
+  if(F.mode==='whole'){F.wOff.set(0,0,0);F.wOffT=null;F.yawT=null;F.zoom=1;F.zoomT=null;}
+  $('bFollow').hidden=true;
+  if(F.mode==='point'&&was!=='point'&&F.ready&&cam.pos.lengthSq()>0) setAnchor(cam.look.clone().setY(.6));
+  if(F.mode==='free'){F.target.set(0,.6,F.railZ);F.dist=F.elevMax*.95;}
+  $('bAnchor').textContent=MODES[F.mode].label; $('camCap').textContent=MODES[F.mode].cap+BUILD_HELP; snap();
+}
+$('bCamL').addEventListener('click',()=>turnCam(-1));
+$('bCamR').addEventListener('click',()=>turnCam(1));
+$('bTimer').addEventListener('click',()=>{S.timerOn=!S.timerOn;$('bTimer').setAttribute('aria-pressed',S.timerOn);snap();});
+$('bGold').addEventListener('click',()=>{S.goldOn=!S.goldOn;$('bGold').setAttribute('aria-pressed',S.goldOn);hud();snap();});
+$('bNew').addEventListener('click',()=>{clearWalls();toast('Walls cleared',1);});
+$('bReady').addEventListener('click',()=>{if(S.phase==='build')startAttack();});
+$('play').addEventListener('click',()=>{initAudio();audioGraph();Music.start();SFX.buildStart();document.body.classList.remove('menu');$('menu').remove();S.paused=false;toast('Build your castle!',1.8);});
+function playAgain(){cleanupBattle();document.body.classList.remove('over','viewing');kingMesh.quaternion.identity();newRound();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bSnd'){initAudio();SFX.ui();}},true);
+$('bSnd').addEventListener('click',()=>{initAudio();audioGraph();setMuted(!AU.muted);if(!AU.muted)SFX.ui();});
+try{if(localStorage.getItem('btw-muted')==='1')setMuted(true);}catch(_){}
+$('bAgain').addEventListener('click',playAgain); $('bAgain2').addEventListener('click',playAgain);
+$('bView').addEventListener('click',()=>{document.body.classList.add('viewing');S.aSlide=0;toast('Drag to look around and up or down · pinch to zoom · two fingers to move',2.2);});
+$('bResults').addEventListener('click',()=>document.body.classList.remove('viewing'));
+$('prev').addEventListener('click',()=>{S.camIdx--;S.aSlide=0;});
+$('next').addEventListener('click',()=>{S.camIdx++;S.aSlide=0;});
+for(const b of document.querySelectorAll('#tools button')) b.addEventListener('click',()=>setTool(S.tool===b.dataset.t&&['king','cannon','tower'].includes(b.dataset.t)?'add':b.dataset.t));
+function setTool(t){
+  if(t==='cannon'&&S.tool!=='cannon'&&S.phase==='build') toast(S.cannons.length>=CONFIG.freeCannons?'Extra cannons cost '+CONFIG.cannonPrice+' bricks each':'Your first cannon is free',1.4);
+  S.tool=t;
+  for(const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed',b.dataset.t===t);
+  snap();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')setCam(S.cam-1); else if(e.key==='ArrowRight')setCam(S.cam+1);
+  else if(e.key==='r'||e.key==='R'){S.rot=(S.rot+1)%4;drawPieces();}
+  else if(e.key==='q')turnCam(-1); else if(e.key==='e')turnCam(1);
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z')undo();
+});
+
+function hud(){
+  const t=Math.max(0,Math.ceil(S.time));
+  const nm={build:'Build',attack:'Attack',over:'Game over'}[S.phase]||'';
+  $('tChip').textContent=S.phase==='over'?'—':`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+  $('tChip').classList.toggle('low',S.phase!=='over'&&t<=10);
+  $('rnd').textContent='Round '+S.round+' · '+nm;
+  $('bCount').textContent=S.bricks;
+}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();refit();}
+addEventListener('resize',resize);
+
+function snap(){try{window.claude?.hot?.snapshot(()=>({oneTap:S.oneTap,tool:S.tool,king:S.king,cam:S.cam,free:{x:F.target.x,z:F.target.z,yaw:F.yaw,dist:F.dist,mode:F.mode,railZ:F.railZ,railZoom:F.railZoom,tilt:F.tilt},yaw:S.yaw,timerOn:S.timerOn,goldOn:S.goldOn,H:Array.from(H),gold:S.gold,time:S.time,piece:S.piece,next:S.next}));}catch(_){}}
+
+
+// ===================== enemy fort =====================
+const EX=CONFIG.enemyX, HE=new Int8Array(NN), TE=new Int8Array(NN), cellMeshesE=Array.from({length:NN},()=>[]);
+let kingE=-1, cannonsE=[], cannonObjsE=[], towersE=[];
+const enemyDirt=flat(NX*C+2,NZ*C+2,COL.dirt,EX,.01,0);
+const kingMeshE=kingMesh.clone(); kingMeshE.children[0].material=mat(COL.red); kingMeshE.visible=true; scene.add(kingMeshE);
+const eX=i=>EX+cellX(i);
+function syncCellE(k,animate){
+  const arr=cellMeshesE[k],i=k%NX,j=Math.floor(k/NX);
+  while(arr.length>HE[k]) scene.remove(arr.pop());
+  while(arr.length<HE[k]){
+    const L=arr.length,m=new THREE.Mesh(brickGeo,mat(COL.eStone[(i+j+L)%4]));
+    const y=CONFIG.brickH/2+L*CONFIG.brickH; m.position.set(eX(i),animate?y+2.2:y,cellZ(j)); m.castShadow=m.receiveShadow=true;
+    scene.add(m); arr.push(m); if(animate) drops.push({m,y,v:0});
+  }
+}
+function syncKingE(){const i=kingE%NX,j=Math.floor(kingE/NX);kingMeshE.quaternion.identity();kingMeshE.position.set(eX(i),HE[kingE]*CONFIG.brickH,cellZ(j));}
+function newEnemy(){
+  TE.fill(0);
+  // front wall (facing you) is a layer taller; the king sits at the back with two towers in front of him
+  for(let i=2;i<=7;i++)for(let j=2;j<=7;j++) if(i===2||i===7||j===2||j===7) TE[idx(i,j)]=CONFIG.wallLayers+(i===2?1:0);
+  kingE=idx(6,5); cannonsE=[idx(3,3),idx(3,6)]; towersE=[idx(5,5),idx(5,4)];
+  for(const c of cannonObjsE) scene.remove(c.g);
+  cannonObjsE=cannonsE.map(k=>{const c=makeCannon(COL.red);c.k=k;c.g.position.set(eX(k%NX),0,cellZ(Math.floor(k/NX)));c.pivot.rotation.y=Math.PI;c.pivot.rotation.z=.6;return c;});
+  HE.set(TE); for(let k=0;k<NN;k++){for(const m of cellMeshesE[k])scene.remove(m);cellMeshesE[k].length=0;syncCellE(k,false);}
+  syncKingE(); syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);
+}
+function repairEnemy(){
+  for(const c of cannonObjsE) if(c.dead){c.dead=false;c.hits=0;scene.add(c.g);}
+  if(towersE.length<CONFIG.maxTowers){towersE=[idx(5,5),idx(5,4)];syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);}
+  // the enemy patches its fort: ground-level gaps first, upper layers less reliably
+  for(let k=0;k<NN;k++){
+    let changed=false;
+    while(HE[k]<TE[k]){ if(Math.random()<(HE[k]===0?.92:CONFIG.enemyRepair)){HE[k]++;changed=true;} else break; }
+    if(changed) syncCellE(k,true);
+  }
+}
+// the enemy slides its towers into the line between your cannons and its king
+function aiHide(){
+  const ki=kingE%NX, kj=Math.floor(kingE/NX), kx=eX(ki), kz=cellZ(kj), want=[];
+  const src=(S.armed&&S.armed.length?S.armed:S.cannons);
+  for(const k of src){
+    const cx=cellX(k%NX), cz=cellZ(Math.floor(k/NX)), slope=(cz-kz)/Math.max(4,kx-cx);
+    want.push(idx(ki-1,kj+Math.max(-1,Math.min(1,Math.round(slope*1.2)))));
+  }
+  want.push(idx(ki-1,kj),idx(ki-1,kj-1),idx(ki-1,kj+1),idx(ki,kj-1),idx(ki,kj+1));
+  const ok=k=>HE[k]===0&&k!==kingE&&!cannonsE.includes(k);
+  const pick=[]; for(const k of want) if(ok(k)&&!pick.includes(k)&&pick.length<towersE.length) pick.push(k);
+  towersE=pick; syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);
+}
+function floodOpen(Harr,block=[]){
+  const seen=new Uint8Array(NN),q=[];
+  for(let i=0;i<NX;i++)for(const j of[0,NZ-1])q.push(idx(i,j));
+  for(let j=0;j<NZ;j++)for(const i of[0,NX-1])q.push(idx(i,j));
+  while(q.length){const k=q.pop(); if(seen[k]||Harr[k]>0||block.includes(k)) continue; seen[k]=1; const i=k%NX,j=Math.floor(k/NX);
+    if(i>0)q.push(k-1); if(i<NX-1)q.push(k+1); if(j>0)q.push(k-NX); if(j<NZ-1)q.push(k+NX);}
+  return seen;
+}
+
+// ===================== physics (attack phase only) =====================
+const world=new CANNON.World(); world.gravity.set(0,-9.8,0); world.broadphase=new CANNON.SAPBroadphase(world); world.allowSleep=true; world.solver.iterations=10;
+const mG=new CANNON.Material(),mB=new CANNON.Material(),mBall=new CANNON.Material();
+world.addContactMaterial(new CANNON.ContactMaterial(mG,mB,{friction:.6,restitution:.05}));
+world.addContactMaterial(new CANNON.ContactMaterial(mB,mB,{friction:.5,restitution:.02}));
+world.addContactMaterial(new CANNON.ContactMaterial(mBall,mB,{friction:.4,restitution:.1}));
+world.addContactMaterial(new CANNON.ContactMaterial(mBall,mG,{friction:.5,restitution:.2}));
+const groundBody=new CANNON.Body({mass:0,shape:new CANNON.Plane(),material:mG});
+groundBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1,0,0),-Math.PI/2); world.addBody(groundBody);
+let phys=[], balls=[], parts=[], kingsB={}, towerB=[], cannonB=[];
+const BH=CONFIG.brickH, UPv=new CANNON.Vec3(0,1,0), tq=new CANNON.Vec3();
+function addBrickBody(mesh,side,k,L){
+  const b=new CANNON.Body({mass:CONFIG.brickMass,material:mB,shape:new CANNON.Box(new CANNON.Vec3(.97*C/2,(BH-.02)/2,.97*C/2))});
+  b.position.set(mesh.position.x,BH/2+L*BH,mesh.position.z); b.isBrick=true; b.sleepSpeedLimit=.15; b.sleepTimeLimit=.8;
+  world.addBody(b); b.sleep(); mesh.position.copy(b.position);
+  phys.push({body:b,mesh,side,k,L,start:new V3(b.position.x,b.position.y,b.position.z)});
+}
+function addTowerBody(side,k,g){
+  const h=CONFIG.towerLayers*BH, b=new CANNON.Body({mass:0,material:mB,shape:new CANNON.Box(new CANNON.Vec3(C*.46,h/2,C*.46))});
+  b.position.set(g.position.x,h/2,g.position.z); b.isTower=true; world.addBody(b);
+  towerB.push({body:b,side,k,g,hits:0,dead:false});
+}
+const crumbleQ=[];
+function crumble(t){ t.dead=true; crumbleQ.push(()=>doCrumble(t)); } // bodies can't be removed mid-physics-step
+function runQ(){while(crumbleQ.length) crumbleQ.shift()();}
+function doCrumble(t){
+  world.removeBody(t.body); scene.remove(t.g); (t.side==='P'?towerObjs:towerObjsE).delete(t.k); {const a=aimables.indexOf(t.g.col);if(a>=0)aimables.splice(a,1);}
+  const p=t.g.position;
+  for(let n=0;n<14;n++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshLambertMaterial({color:t.side==='P'?0xd8c29a:0x9c6a5c,transparent:true}));
+    m.position.set(p.x+(Math.random()-.5)*1.6,Math.random()*3.4,p.z+(Math.random()-.5)*1.6); scene.add(m);
+    parts.push({mesh:m,life:0,max:1.4+Math.random()*.6,size:0,chunk:true,vel:new V3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*7),spin:new V3(Math.random()*6,Math.random()*6,Math.random()*6)});
+  }
+  puff(new V3(p.x,1.8,p.z),0xcbb58a,12,1.4,5); SFX.crumble();
+  toast(t.side==='E'?'Enemy tower crumbled!':'One of your towers crumbled!',1.4);
+}
+function chunks(p,color,n,h){
+  for(let i=0;i<n;i++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.4),new THREE.MeshLambertMaterial({color,transparent:true}));
+    m.position.set(p.x+(Math.random()-.5)*1.4,.3+Math.random()*h,p.z+(Math.random()-.5)*1.4); scene.add(m);
+    parts.push({mesh:m,life:0,max:1.3+Math.random()*.6,size:0,chunk:true,vel:new V3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*7),spin:new V3(Math.random()*6,Math.random()*6,Math.random()*6)});
+  }
+}
+function addCannonBody(side,c){
+  const b=new CANNON.Body({mass:0,material:mB,shape:new CANNON.Box(new CANNON.Vec3(.8,.75,.7))});
+  b.position.set(c.g.position.x,.75,c.g.position.z); b.isCannon=true; b.ref=c; world.addBody(b);
+  c.body=b; c.hits=0; c.dead=false; c.side=side; cannonB.push(c);
+}
+function breakCannon(c){
+  c.dead=true;
+  crumbleQ.push(()=>{
+    world.removeBody(c.body); scene.remove(c.g); chunks(c.g.position,0x3a3a40,8,1.2); chunks(c.g.position,COL.wood,6,.8);
+    puff(c.g.position.clone().add(new V3(0,1,0)),0x777777,10,1.1,4); SFX.crumble(); SFX.clang();
+    S.fireP=S.fireP.filter(x=>x!==c); S.fireE=S.fireE.filter(x=>x!==c);
+    toast(c.side==='E'?'Enemy cannon destroyed!':'One of your cannons was destroyed!',1.6);
+  });
+}
+function addKingBody(side,mesh){
+  const b=new CANNON.Body({mass:1,material:mB,shape:new CANNON.Box(new CANNON.Vec3(.35,.92,.35))});
+  b.position.set(mesh.position.x,mesh.position.y+.93,mesh.position.z); b.isBrick=true; world.addBody(b); b.sleep();
+  const kb=kingsB[side]={body:b,mesh,startY:b.position.y,down:false,hits:0};
+
+}
+const intact=r=>r.body.position.distanceTo(new CANNON.Vec3(r.start.x,r.start.y,r.start.z))<.6;
+function wakeNear(p,r){const r2=r*r;for(const o of phys){const q=o.body.position,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;if(dx*dx+dy*dy+dz*dz<r2)o.body.wakeUp();}for(const s in kingsB){const q=kingsB[s].body.position;if((q.x-p.x)**2+(q.z-p.z)**2<r2)kingsB[s].body.wakeUp();}}
+
+// ---------- effects ----------
+function boom(vol,freq,len){
+  if(!ac)return;
+  try{const n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=ac.createGain();g.gain.value=vol;
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}catch(e){}
+}
+const puffGeo=new THREE.SphereGeometry(1,8,6);
+function puff(pos,color,n,size,speed){
+  for(let i=0;i<n;i++){
+    const m=new THREE.Mesh(puffGeo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false}));
+    m.position.copy(pos); m.scale.setScalar(size*.4); scene.add(m);
+    parts.push({mesh:m,life:0,max:.5+Math.random()*.4,size,vel:new V3((Math.random()-.5)*speed,Math.random()*speed*.8,(Math.random()-.5)*speed)});
+  }
+}
+const focusRing=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,32),new THREE.MeshBasicMaterial({color:COL.gold,side:THREE.DoubleSide,transparent:true,opacity:.95,depthTest:false}));
+focusRing.rotation.x=-Math.PI/2; focusRing.renderOrder=6; focusRing.visible=false; scene.add(focusRing);
+
+// ---------- firing ----------
+function lob(p0,T){const dx=T.x-p0.x,dz=T.z-p0.z,dy=T.y-p0.y,t=CONFIG.lobBase+Math.hypot(dx,dz)*CONFIG.lobPerUnit;return new V3(dx/t,(dy+4.9*t*t)/t,dz/t);}
+function aimAt(c,v){c.pivot.rotation.y=Math.atan2(-v.z,v.x)-c.g.rotation.y;c.pivot.rotation.z=Math.atan2(v.y,Math.hypot(v.x,v.z));}
+function launchPoint(c,side){
+  // start the ball above any wall right next to the cannon so it never clips its own fort
+  const Harr=side==='P'?H:HE, i=c.k%NX, j=Math.floor(c.k/NX); let top=0;
+  const tw=side==='P'?S.towers:towersE;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<NX&&y<NZ)top=Math.max(top,Harr[idx(x,y)],tw.includes(idx(x,y))?CONFIG.towerLayers:0);}
+  const p=c.g.position.clone(); p.y=Math.max(2.15,top*BH+.7); return p; // clear of the cannon's own hit box
+}
+function pickTarget(c,side){
+  if(side==='P'&&S.focusPt) return S.focusPt.clone();
+  const foe=side==='P'?'E':'P', pos=c.g.position;
+  const live=phys.filter(r=>r.side===foe&&intact(r)).map(r=>({r,d:Math.hypot(r.body.position.x-pos.x,r.body.position.z-pos.z)})).sort((a,b)=>a.d-b.d).slice(0,4);
+  let t;
+  if(live.length){const r=live[Math.floor(Math.random()*live.length)].r;t=new V3(r.body.position.x,r.body.position.y,r.body.position.z);}
+  else {const kb=kingsB[foe].body.position;t=new V3(kb.x,kb.y,kb.z);}
+  if(side==='E'){const e=CONFIG.enemyAimError;t.x+=(Math.random()-.5)*2*e;t.z+=(Math.random()-.5)*2*e;}
+  return t;
+}
+function fire(c,side){
+  c.aim=pickTarget(c,side);
+  const p0=launchPoint(c,side), v=lob(p0,c.aim); aimAt(c,v); c.recoil=1;
+  const body=new CANNON.Body({mass:CONFIG.ballMass,material:mBall,shape:new CANNON.Sphere(CONFIG.ballRadius),linearDamping:.01});
+  body.position.set(p0.x,p0.y,p0.z); body.velocity.set(v.x,v.y,v.z); body.allowSleep=false;
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(CONFIG.ballRadius,14,10),mat(0x1e1e22)); mesh.castShadow=true; scene.add(mesh);
+  const ball={body,mesh,age:0,impact:-1,side};
+  body.addEventListener('collide',e=>{
+    if(e.body.isTower&&!ball.hitTower){
+      const t=towerB.find(o=>o.body===e.body); ball.hitTower=true;
+      if(t&&!t.dead){t.hits++; if(t.hits>=CONFIG.towerHits) crumble(t); else {puff(new V3(body.position.x,body.position.y,body.position.z),0xcbb58a,6,.8,3);toast(t.side==='E'?'Tower hit! One more breaks it':'Your tower was hit!',1.1);}}
+    }
+    if(e.body.isCannon&&!ball.hitCannon){
+      const c=e.body.ref; ball.hitCannon=true;
+      if(!c.dead){c.hits++; if(c.hits>=CONFIG.cannonHits) breakCannon(c); else puff(new V3(body.position.x,body.position.y,body.position.z),0x888888,5,.7,3);}
+    }
+    for(const ks in kingsB){const kb=kingsB[ks];
+      if(e.body===kb.body&&!ball.hitKing&&!kb.down){ball.hitKing=true;kb.hits++;SFX.kingHit();
+        if(kb.hits>=CONFIG.kingHits){kb.down=true;S.endIn=1.8;toast(ks==='E'?'Direct hit — the enemy king is dead!':'Direct hit — your king is dead!',2);}
+        else toast(ks==='E'?'Direct hit on the enemy king! ('+kb.hits+'/'+CONFIG.kingHits+')':'Your king was hit! ('+kb.hits+'/'+CONFIG.kingHits+')',1.6);}}
+    if(ball.impact>=0||!(e.body.isBrick||e.body.isTower||e.body.isCannon||e.body===groundBody)) return;
+    ball.impact=ball.age; const q=body.position, pv=new V3(q.x,q.y,q.z);
+    const far=camera.position.distanceTo(pv)>45?.5:1;
+    if(e.body.isBrick||e.body.isTower){if(e.body.isBrick)wakeNear(q,3.5);puff(pv,0xd9c49a,8,.7,4);SFX.stone(far);} else if(e.body.isCannon){SFX.clang();} else {puff(pv,0xa08a5a,5,.6,3);SFX.thud();}
+  });
+  world.addBody(body); balls.push(ball);
+  const tip=c.g.position.clone().add(new V3(0,1.1,0)).addScaledVector(v.clone().normalize(),1.6);
+  puff(tip,0xffd27a,3,.6,2); puff(tip,0xdedad0,5,.8,3); SFX.cannon(side==='P'?1:.55);
+}
+
+// ===================== phases =====================
+function startBuild(){
+  cannonObjsE.forEach((c,i)=>c.g.visible=i<S.round);
+  S.phase='build'; S.time=CONFIG.buildTime; S.undo=[];
+  if(S.round===1||!S.reward){S.bricks=CONFIG.bricksPerRound;}
+  else {S.bricks=S.reward.bricks; S.towerCap+=S.reward.towers;
+    setTimeout(()=>toast('You knocked loose '+S.reward.knocked+' enemy brick'+(S.reward.knocked===1?'':'s')+(S.reward.crumbled?' and '+S.reward.crumbled+' tower'+(S.reward.crumbled>1?'s':''):'')+': +'+S.reward.bricks+' bricks'+(S.reward.towers?', +'+S.reward.towers+' tower'+(S.reward.towers>1?'s':''):''),2.6),1800);} document.body.classList.remove('attack');
+  $('prev').hidden=$('next').hidden=true; focusRing.visible=false; S.focusPt=null;
+  $('camName').textContent='Round '+S.round+' · Build';
+  $('camCap').textContent='Wall in your cannons (blue ground under them means they can fire) and keep your king safe. You get '+CONFIG.bricksPerRound+' bricks a round. Tap to add; hold and drag to lay rows. Tap Done building when you’re finished.';
+  Music.setMode('build'); if(!S.paused){SFX.buildStart();Music.start();}
+  evaluate(); hud(); if(!S.paused) toast(S.round===1?'Build your castle!':'Round '+S.round+' — repair and rebuild!',1.6);
+}
+function startAttack(){
+  evaluate();
+  S.phase='attack'; S.time=CONFIG.attackTime; document.body.classList.add('attack'); S.ghost=null; tp=null;
+  aiHide();
+  phys=[]; kingsB={};
+  for(let k=0;k<NN;k++){cellMeshes[k].forEach((m,L)=>addBrickBody(m,'P',k,L));cellMeshesE[k].forEach((m,L)=>addBrickBody(m,'E',k,L));}
+  syncKing(); syncKingE(); addKingBody('P',kingMesh); addKingBody('E',kingMeshE);
+  towerB=[]; for(const k of S.towers) addTowerBody('P',k,towerObjs.get(k)); for(const k of towersE) addTowerBody('E',k,towerObjsE.get(k));
+  const seenE=floodOpen(HE,towersE);
+  cannonB=[];
+  S.fireP=S.armed.map(k=>{const c=cannonObjs.get(k);c.k=k;c.cool=.4+Math.random()*1.2;c.aim=null;return c;});
+  S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,S.round)).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
+  for(const c of S.fireP) c.aim=pickTarget(c,'P');
+  for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<S.round&&c.g.parent&&!c.dead)addCannonBody('E',c);});
+  makeBars();
+  S.camIdx=0; S.focusPt=null; S.aSlide=0; S.aYaw=0;
+  $('camName').textContent='Round '+S.round+' · Attack';
+  $('camCap').textContent='Your walled-in cannons fire on their own at the nearest enemy wall. Tap the enemy fort to make them all fire there. Drag sideways to turn around (look back at your own walls), swipe up/down or pinch to zoom, slide two fingers to shift the view.'+(S.fireP.length>1?' ‹ › switch cannons.':'');
+  $('status').className='chip'; $('status').textContent='2 hits on the red king wins · guard yours'; hud();
+  Music.setMode('attack'); SFX.attackStart();
+  toast(S.fireP.length?'Fire!':'None of your cannons are walled in — they can’t fire!',2);
+}
+function focusTap(x,y){
+  const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera);
+  const targets=[enemyDirt,...phys.filter(o=>o.side==='E').map(o=>o.mesh),...kingMeshE.children];
+  const hit=ray.intersectObjects(targets,false)[0]; if(!hit){toast('Tap the enemy fort to aim',1);return;}
+  S.focusPt=hit.point.clone(); for(const c of S.fireP) c.aim=S.focusPt.clone();
+  focusRing.position.set(hit.point.x,hit.point.y+.06,hit.point.z); focusRing.visible=true;
+  toast('All cannons: fire here',1);
+}
+function cleanupBattle(){
+  runQ();
+  for(const r of phys) world.removeBody(r.body); for(const s in kingsB) world.removeBody(kingsB[s].body);
+  for(const b of balls){world.removeBody(b.body);scene.remove(b.mesh);} for(const p of parts){scene.remove(p.mesh);p.mesh.material.dispose();}
+  for(const t of towerB) if(!t.dead) world.removeBody(t.body);
+  for(const c of cannonB) if(!c.dead) world.removeBody(c.body);
+  clearBars(); phys=[];balls=[];parts=[];kingsB={};
+}
+function endAttack(){
+  const winE=kingsB.E.down, loseP=kingsB.P.down;
+  if(winE||loseP){
+    // game over: leave the wreckage standing so you can look around it
+    S.phase='over'; document.body.classList.remove('attack'); document.body.classList.add('over'); focusRing.visible=false; initView();
+    Music.stop(); setTimeout(()=>{ if(winE&&!loseP) SFX.victory(); else SFX.defeat(); },400);
+    $('overTitle').textContent=winE&&loseP?'Both kings fell':(winE?'Victory!':'Defeat');
+    $('overText').textContent=winE&&loseP?'A draw after '+S.round+' round'+(S.round>1?'s':'')+'.':(winE?'You toppled the enemy king in round '+S.round+'.':'Your king fell in round '+S.round+'.');
+    hud(); return;
+  }
+  // rewards: one brick for every enemy brick knocked loose, one tower for every enemy tower crumbled
+  const kb=phys.filter(r=>r.side==='E'&&!intact(r)).length, kt=towerB.filter(t=>t.side==='E'&&t.dead).length;
+  S.reward={bricks:Math.round(kb*CONFIG.rewardRate),towers:Math.round(kt*CONFIG.rewardRate),knocked:kb,crumbled:kt};
+  // read the battlefield back into the grid: only bricks still in their slot (stacked from the ground) survive
+  for(const [side,Harr,meshes,sync] of [['P',H,cellMeshes,syncCell],['E',HE,cellMeshesE,syncCellE]]){
+    const ok=new Map(); for(const r of phys) if(r.side===side&&intact(r)) ok.set(r.k+':'+r.L,1);
+    for(let k=0;k<NN;k++){let h=0;while(h<Harr[k]&&ok.has(k+':'+h))h++;Harr[k]=h;}
+    for(let k=0;k<NN;k++){for(const m of meshes[k]){scene.remove(m);const a=aimables.indexOf(m);if(a>=0)aimables.splice(a,1);}meshes[k].length=0;sync(k,false);}
+  }
+  cleanupBattle();
+  S.cannons=S.cannons.filter(k=>{const c=cannonObjs.get(k);return !(c&&c.dead);});
+  S.towers=S.towers.filter(k=>!towerB.some(t=>t.side==='P'&&t.k===k&&t.dead)); towersE=towersE.filter(k=>!towerB.some(t=>t.side==='E'&&t.k===k&&t.dead));
+  syncTowerSet(S.towers,towerObjs,0xd8c29a,cellX); syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX); towerB=[];
+  kingMesh.quaternion.identity(); syncKingE();
+  S.round++; repairEnemy(); startBuild();
+}
+function attackStep(dt){
+  world.step(1/120,dt,6);
+  runQ();
+  for(const r of phys){r.mesh.position.copy(r.body.position);r.mesh.quaternion.copy(r.body.quaternion);}
+  for(const s in kingsB){const kb=kingsB[s];kb.mesh.quaternion.copy(kb.body.quaternion);kb.mesh.position.copy(kb.body.position).add(new V3(0,-.93,0).applyQuaternion(kb.mesh.quaternion));
+    if(!kb.down){kb.body.quaternion.vmult(UPv,tq);if(tq.y<.6||kb.body.position.y<kb.startY-1){kb.down=true;S.endIn=1.8;toast(s==='E'?'The enemy king falls!':'Your king falls!',1.8);}}}
+  // a brick tumbling onto a king crushes him
+  for(const ks in kingsB){const kb=kingsB[ks]; if(kb.down) continue; const kp=kb.body.position;
+    for(const r of phys){const q=r.body.position; if(r.body.sleepState===CANNON.Body.SLEEPING) continue;
+      if(Math.abs(q.x-kp.x)<C/2+.4&&Math.abs(q.z-kp.z)<C/2+.4&&q.y>kp.y-.2&&q.y<kp.y+1.7&&r.body.velocity.length()>CONFIG.crushSpeed){
+        kb.down=true;S.endIn=1.8;toast(ks==='E'?'A falling brick crushed the enemy king!':'A falling brick crushed your king!',2);break;}}}
+  // wake bricks that were resting on moving bricks so nothing floats
+  for(const b of phys){
+    if(b.body.sleepState!==CANNON.Body.AWAKE||b.body.velocity.lengthSquared()<.25)continue; const p=b.body.position;
+    for(const o of phys){if(o.side!==b.side||o.body.sleepState!==CANNON.Body.SLEEPING)continue;const q=o.body.position;if((q.x-p.x)**2+(q.y-p.y)**2+(q.z-p.z)**2<C*C*1.6)o.body.wakeUp();}
+  }
+  for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.age+=dt;b.mesh.position.copy(b.body.position);
+    if(b.age>8||b.body.position.y<-5||(b.impact>=0&&b.age-b.impact>4)){world.removeBody(b.body);scene.remove(b.mesh);balls.splice(i,1);}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;const t=p.life/p.max;p.mesh.position.addScaledVector(p.vel,dt);
+    if(p.chunk){p.vel.y-=16*dt;if(p.mesh.position.y<.25){p.mesh.position.y=.25;p.vel.multiplyScalar(.5);p.vel.y=Math.abs(p.vel.y)*.3;}p.mesh.rotation.x+=p.spin.x*dt;p.mesh.rotation.y+=p.spin.y*dt;p.mesh.material.opacity=t<.7?1:(1-t)/.3;if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}continue;}
+    p.vel.multiplyScalar(.92);
+    p.mesh.scale.setScalar(p.size*(.4+t));p.mesh.material.opacity=.85*(1-t);if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}}
+  updateBars();
+  if(S.phase==='over') return;
+  // cannons: count down, aim, fire
+  for(const [list,side] of [[S.fireP,'P'],[S.fireE,'E']]) for(const c of list){
+    c.recoil=Math.max(0,c.recoil-dt*4); c.pivot.children[0].position.x=.6-.35*c.recoil;
+    if(c.aim) aimAt(c,lob(launchPoint(c,side),c.aim));
+    c.cool-=dt; if(c.cool<=0&&S.endIn==null){c.cool=CONFIG.fireEvery*(side==='E'?1.15:1)+Math.random()*.5;fire(c,side);}
+  }
+  // focus fire ends once nothing is left standing there
+  if(S.focusPt){
+    const f=S.focusPt, near=phys.some(r=>r.side==='E'&&intact(r)&&Math.hypot(r.body.position.x-f.x,r.body.position.z-f.z)<2.4)||Math.hypot(kingsB.E.body.position.x-f.x,kingsB.E.body.position.z-f.z)<2.4&&!kingsB.E.down;
+    if(!near&&balls.every(b=>b.side!=='P')){S.focusPt=null;focusRing.visible=false;toast('Target down — back to auto',1.2);}
+  }
+  if(S.endIn!=null){S.endIn-=dt;if(S.endIn<=0){S.endIn=null;endAttack();}}
+}
+// ---------- health bars over kings, towers and cannons ----------
+let bars=[];
+const barBg=new THREE.MeshBasicMaterial({color:0x2b1e12}), barGeo=new THREE.PlaneGeometry(1,1);
+function addBar(getPos,getFrac,w){
+  const g=new THREE.Group(), bg=new THREE.Mesh(barGeo,barBg), fg=new THREE.Mesh(barGeo,new THREE.MeshBasicMaterial({color:0x5bd15b}));
+  bg.scale.set(w+.12,.3,1); fg.scale.set(w,.18,1); fg.position.z=.01; g.add(bg,fg); scene.add(g);
+  bars.push({g,fg,w,getPos,getFrac});
+}
+function makeBars(){
+  clearBars();
+  for(const s in kingsB){const kb=kingsB[s];addBar(()=>kb.mesh.position.clone().add(new V3(0,2.5,0)),()=>kb.down?0:1-kb.hits/CONFIG.kingHits,1.2);}
+  for(const t of towerB) addBar(()=>t.g.position.clone().add(new V3(0,CONFIG.towerLayers*BH+1.2,0)),()=>t.dead?0:1-t.hits/CONFIG.towerHits,1.5);
+  for(const c of cannonB) addBar(()=>c.g.position.clone().add(new V3(0,2.4,0)),()=>c.dead?0:1-c.hits/CONFIG.cannonHits,1.4);
+}
+function clearBars(){for(const b of bars) scene.remove(b.g); bars=[];}
+function updateBars(){
+  for(const b of bars){
+    const f=Math.max(0,Math.min(1,b.getFrac()));
+    b.g.position.copy(b.getPos()); b.g.visible=f>0&&b.g.position.distanceTo(camera.position)>9; // skip bars right under your nose b.g.quaternion.copy(camera.quaternion);
+    b.fg.scale.x=Math.max(.001,b.w*f); b.fg.position.x=-(b.w-b.w*f)/2;
+    b.fg.material.color.setHex(f>.6?0x5bd15b:(f>.3?0xf2b632:0xe2463a));
+  }
+}
+// ---------- free camera for looking over the battlefield after a match ----------
+const V={target:new V3(),yaw:0,pitch:.5,dist:30};
+function initView(){
+  const v=cam.pos.clone().sub(cam.look), d=v.length();
+  V.target.copy(cam.look); V.dist=d; V.pitch=Math.asin(Math.max(-1,Math.min(1,v.y/d))); V.yaw=Math.atan2(-v.z,-v.x);
+}
+function viewCam(){
+  const p=Math.max(2*D,Math.min(88*D,V.pitch));
+  const look=V.target.clone(); look.y=1+Math.max(0,(30*D-p)/(30*D))*4; // down low, tip the view up toward the walls
+  const pos=look.clone().addScaledVector(dirOf(p,V.yaw),V.dist); pos.y=Math.max(.5,pos.y);
+  return {pos,look,fov:55};
+}
+function attackCam(){
+  const list=S.fireP||[], n=list.length;
+  $('prev').hidden=$('next').hidden=n<2;
+  let P,T;
+  if(!n){$('atkInfo').textContent='No cannons can fire';P=new V3(0,0,0);T=new V3(EX,0,0);}
+  else {const i=((S.camIdx%n)+n)%n, c=list[i]; P=c.g.position; T=c.aim||new V3(EX,0,0);
+    $('atkInfo').textContent='Cannon '+(i+1)+' of '+n+(S.focusPt?' · focus fire':' · auto');}
+  const d=new V3(T.x-P.x,0,T.z-P.z).normalize();
+  // up and behind the cannon, high enough to see over your own front wall, looking out toward its target
+  const look=P.clone().addScaledVector(d,14).lerp(new V3(T.x,0,T.z),.5); look.y=1;
+  const pos=P.clone().addScaledVector(d,-6).add(new V3(0,7.5,0)), side=new V3(-d.z,0,d.x).multiplyScalar(S.aSlide);
+  look.add(side); pos.add(side);
+  const off=pos.sub(look).multiplyScalar(S.aZoom).applyAxisAngle(new V3(0,1,0),S.aYaw); // turn around the spot you're looking at
+  const cp=look.clone().add(off);
+  if(S.phase==='attack'&&cp.x>CONFIG.waterX) cp.x=CONFIG.waterX; // no peeking into the enemy fort mid-battle
+  return {pos:cp,look,fov:52};
+}
+
+// ---------- loop ----------
+let last=performance.now(),snapT=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  for(let n=drops.length-1;n>=0;n--){
+    const d=drops[n]; d.v+=30*dt; d.m.position.y-=d.v*dt;
+    if(d.m.position.y<=d.y){d.m.position.y=d.y;drops.splice(n,1);SFX.place();}
+  }
+  if(S.paused){}
+  else if(S.phase==='build'){S.time-=dt;if(S.time<=0)startAttack();}
+  else if(S.phase==='attack'){S.time-=dt;attackStep(dt);if(S.time<=0&&S.endIn==null){S.endIn=.01;}}
+  else if(S.phase==='over') attackStep(dt);
+  hud();
+  let hold=0;
+  if(tp&&tp.holdable&&!tp.moved&&!tp.paint&&pts.size===1){
+    hold=Math.min(1,(performance.now()-tp.t0)/(tp.wasMarked?CONFIG.holdMs:CONFIG.holdNewMs));
+    if(hold>=1){hold=0;startPaint();}
+  }
+  if(tp&&tp.paint&&pts.size===1) paintRepeat();
+  showGhost(hold);
+  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');}
+  snapT-=dt; if(snapT<=0){snapT=2;snap();}
+  moveCam(dt);
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+
+function start(data){
+  data=data||{};
+  if(Array.isArray(data.yaw)&&data.yaw.length===5)S.yaw=data.yaw.slice();
+  if(data.free&&data.cam!=null){F.target.set(+data.free.x||0,.6,+data.free.z||0);F.yaw=+data.free.yaw||0;F.dist=+data.free.dist||20;F.ready=true;F.mode=MODES[data.free.mode]&&data.free.mode!=='point'?data.free.mode:'whole';F.railZ=+data.free.railZ||0;F.railZoom=+data.free.railZoom||0;F.tilt=+data.free.tilt||0;}
+  resize();
+  if(typeof data.oneTap==='boolean'){S.oneTap=data.oneTap;$('bOne').setAttribute('aria-pressed',S.oneTap);}
+  setCam(0); setMode('whole'); setTool('add');
+  newRound();
+  S.ghost=null;
+  S.yawS=S.yaw[S.cam]; const w=camWant(); cam.pos.copy(w.pos); cam.look.copy(w.look); cam.fov=w.fov;
+  $('load').remove();
+  requestAnimationFrame(t=>{last=t;loop(t);});
+}
+const h=window.claude?.hot;
+if(h&&h.ready) h.ready(start); else start(h?.data??{});
+}
+</script>
+</body>
+</html>
