@@ -229,8 +229,10 @@ const PIECES={
   ell:[[0,0],[1,0],[0,1]], bigL:[[-1,0],[0,0],[1,0],[1,1]], tee:[[-1,0],[0,0],[1,0],[0,1]]
 };
 const BAG=['one']; // single blocks only (other shapes stay in PIECES for later)
-const COL={eStone:[0xb07a6c,0xa06a5c,0xbe8a7a,0xc49482],grass:0x6c9d47,dirt:0xc2a571,moat:0x3a7fb8,bank:0x5c8a3c,stone:[0xe6cc96,0xd9bb80,0xeed8a8,0xdcc08a],
-  keep:0xcfb27c,iron:0x34343a,wood:0x7a5230,blue:0x2f6fd0,red:0xc8372d,gold:0xf2b632,skin:0xf0c9a0,leaf:[0x3f7d3a,0x4f8f3f,0x356b33]};
+// palette: see LOOK.md. Stone is peach and amber, never grey; red is the enemy, blue is you
+const COL={eStone:[0xffc2b4,0xf6b4a6,0xffcab8,0xf8bca8],grass:0x86a253,dirt:0xd9a46c,moat:0x5866aa,bank:0x6f8f48,stone:[0xffffff,0xf6e4cc,0xffeedd,0xf0dcc0],
+  keep:0xe8b07a,iron:0x3b3550,wood:0x9a5a32,blue:0x2f3f8f,red:0xb8382c,gold:0xe7a83a,skin:0xf2c8a0,leaf:[0x5a8a52,0x6a9a5a,0x4f7d50],
+  fog:0x9a8cc4,sun:0xffb57a,skyHi:0x3e4c9c,skyLo:0x8a7cc0};
 // =========================================================================
 
 const V3=THREE.Vector3,$=id=>document.getElementById(id),NX=CONFIG.gridX,NZ=CONFIG.gridZ,C=CONFIG.cell,NN=NX*NZ;
@@ -260,18 +262,54 @@ const cv=$('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0xa9d8f2);
-const camera=new THREE.PerspectiveCamera(40,1,.3,800);
-scene.add(new THREE.HemisphereLight(0xfff4dc,0x58733a,.6));
-const sun=new THREE.DirectionalLight(0xfff0cc,.7); sun.position.set(2,34,20); sun.target.position.set(16,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(COL.skyHi);
+scene.fog=new THREE.Fog(COL.fog,70,300); // lilac evening haze, like the mist in the references
+const camera=new THREE.PerspectiveCamera(40,1,.3,900);
+scene.add(new THREE.HemisphereLight(0xc4c0ff,0xb07a5a,.95)); // violet sky fill, warm bounce from the ground
+const sun=new THREE.DirectionalLight(COL.sun,1.15); sun.position.set(58,30,-34); // low sunset light from behind the enemy fort sun.target.position.set(16,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
 sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:5,far:140}); scene.add(sun);
+Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:5,far:170}); scene.add(sun);
 const mats={},mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+// ---------- painted textures and backdrop ----------
+const texLoader=new THREE.TextureLoader();
+// two painted walls: warm peach stone for you, the original red-orange for the enemy
+const stoneSrc={P:{crops:[]},E:{crops:[]}};
+for(const [side,file] of [['P','stone.jpg'],['E','stone_red.jpg']]){const o=stoneSrc[side];o.tex=texLoader.load(file,()=>{for(const t of o.crops){t.image=o.tex.image;t.needsUpdate=true;}});}
+function stoneCrop(n,rx,ry,side){ // a different window onto the painted wall, so neighbouring bricks don't match
+  const o=stoneSrc[side||'P'], t=new THREE.Texture(); if(o.tex.image){t.image=o.tex.image;t.needsUpdate=true;} o.crops.push(t);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||.22,ry||.19); t.offset.set((n*.27)%1,(n*.41)%1); return t;
+}
+const brickMats={};
+function brickMat(side,n){ // 4 crops of the painted stone per side; the enemy's is tinted red
+  const key=side+n; if(brickMats[key]) return brickMats[key];
+  return brickMats[key]=new THREE.MeshLambertMaterial({map:stoneCrop(n+(side==='E'?4:0),0,0,side),color:side==='E'?COL.eStone[n]:COL.stone[n]});
+}
+function paintTex(base,blobs,size){ // mottled painterly fill for grass and dirt
+  const c=document.createElement('canvas'); c.width=c.height=size||256; const g=c.getContext('2d');
+  g.fillStyle=base; g.fillRect(0,0,c.width,c.height);
+  for(const [col,n,r] of blobs) for(let i=0;i<n;i++){g.fillStyle=col;g.globalAlpha=.18+Math.random()*.25;g.beginPath();const x=Math.random()*c.width,y=Math.random()*c.height,rr=r*(.4+Math.random());
+    g.ellipse(x,y,rr,rr*.6,Math.random()*3,0,7);g.fill();g.beginPath();g.ellipse((x+c.width/2)%c.width,y,rr,rr*.6,0,0,7);g.fill();}
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+}
+const grassTex=paintTex('#93b05a',[['#7c9e4c',120,18],['#aec66c',90,14],['#d8b46a',25,10],['#f0b8c0',14,3]]); grassTex.repeat.set(70,70);
+const dirtTex=paintTex('#c9b07a',[['#b89a66',90,16],['#d8c28e',70,12],['#9c8056',40,6]]); dirtTex.repeat.set(4,4);
+const dirtMat=new THREE.MeshLambertMaterial({map:dirtTex});
+// sky dome (deep blue-violet overhead) and the painted mountains wrapped round the horizon
+{
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(420,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,vertexColors:true}));
+  const pa=sky.geometry.attributes.position, cols=[], hi=new THREE.Color(COL.skyHi), lo=new THREE.Color(COL.skyLo);
+  for(let i=0;i<pa.count;i++){const t=Math.max(0,Math.min(1,pa.getY(i)/260));const c=lo.clone().lerp(hi,t);cols.push(c.r,c.g,c.b);}
+  sky.geometry.setAttribute('color',new THREE.Float32BufferAttribute(cols,3)); sky.position.x=16; scene.add(sky);
+  const bt=texLoader.load('backdrop.jpg'); bt.wrapS=THREE.MirroredRepeatWrapping; bt.repeat.set(4,1);
+  const R=360, Hh=2*Math.PI*R/4*(502/2048);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Hh,64,1,true),new THREE.MeshBasicMaterial({map:bt,side:THREE.BackSide,fog:false}));
+  ring.position.set(16,Hh/2-14,0); ring.rotation.y=Math.PI*.75; scene.add(ring);
+}
 
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat(COL.grass)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshLambertMaterial({map:grassTex})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 const flat=(w,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o}):mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m;};
-flat(NX*C+2,NZ*C+2,COL.dirt,0,.01,0);
-flat(9,400,COL.bank,15,.012,0); flat(7,400,COL.moat,15,.02,0);
+flat(NX*C+2,NZ*C+2,COL.dirt,0,.01,0).material=dirtMat;
+flat(9,800,COL.bank,15,.012,0); {const w=flat(7,800,COL.moat,15,.02,0); w.material=new THREE.MeshBasicMaterial({color:0x4a5aa6}); /* unlit: deep evening water */}
 {const v=[];for(let i=0;i<=NX;i++){const x=-HALF_X+i*C;v.push(x,.025,-HALF_Z,x,.025,HALF_Z);}for(let j=0;j<=NZ;j++){const z=-HALF_Z+j*C;v.push(-HALF_X,.025,z,HALF_X,.025,z);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x8a7448,transparent:true,opacity:.35})));}
 let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -305,8 +343,9 @@ function makeCannon(color){
 }
 function makeTower(stone){
   const g=new THREE.Group(), h=CONFIG.towerLayers*CONFIG.brickH;
-  const col=new THREE.Mesh(new THREE.BoxGeometry(C*.92,h,C*.92),mat(stone)); col.position.y=h/2; col.castShadow=col.receiveShadow=true;
-  for(const [dx,dz] of [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),mat(stone));m.position.set(dx,h+.25,dz);m.castShadow=true;g.add(m);}
+  const col=new THREE.Mesh(new THREE.BoxGeometry(C*.92,h,C*.92),new THREE.MeshLambertMaterial({map:stoneCrop(9,.24,.5,stone===0xd8c29a?'P':'E'),color:stone===0xd8c29a?0xffffff:COL.eStone[0]})); col.position.y=h/2; col.castShadow=col.receiveShadow=true;
+  const tint=stone===0xd8c29a?COL.keep:COL.eStone[1];
+  for(const [dx,dz] of [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),mat(tint));m.position.set(dx,h+.25,dz);m.castShadow=true;g.add(m);}
   for(const r of [0,Math.PI/2,Math.PI,-Math.PI/2]){const sl=new THREE.Mesh(new THREE.BoxGeometry(.18,.6,.05),mat(0x2b1e12));sl.position.set(Math.sin(r)*C*.465,h*.72,Math.cos(r)*C*.465);sl.rotation.y=r;g.add(sl);}
   g.add(col); g.col=col; scene.add(g); return g;
 }
@@ -339,7 +378,7 @@ function syncCell(k,animate){
   const arr=cellMeshes[k],i=k%NX,j=Math.floor(k/NX);
   while(arr.length>H[k]){const m=arr.pop();scene.remove(m);const a=aimables.indexOf(m);if(a>=0)aimables.splice(a,1);}
   while(arr.length<H[k]){
-    const L=arr.length,m=new THREE.Mesh(brickGeo,mat(COL.stone[(i+j+L)%4]));
+    const L=arr.length,m=new THREE.Mesh(brickGeo,brickMat('P',(i+j+L)%4));
     const y=CONFIG.brickH/2+L*CONFIG.brickH; m.position.set(cellX(i),animate?y+2.2:y,cellZ(j)); m.castShadow=m.receiveShadow=true;
     scene.add(m); arr.push(m); aimables.push(m);
     if(animate) drops.push({m,y,v:0});
@@ -983,14 +1022,14 @@ function snap(){try{window.claude?.hot?.snapshot(()=>({oneTap:S.oneTap,tool:S.to
 // ===================== enemy fort =====================
 const EX=CONFIG.enemyX, HE=new Int8Array(NN), TE=new Int8Array(NN), cellMeshesE=Array.from({length:NN},()=>[]);
 let kingE=-1, cannonsE=[], cannonObjsE=[], towersE=[];
-const enemyDirt=flat(NX*C+2,NZ*C+2,COL.dirt,EX,.01,0);
+const enemyDirt=flat(NX*C+2,NZ*C+2,COL.dirt,EX,.01,0); enemyDirt.material=dirtMat;
 const kingMeshE=kingMesh.clone(); kingMeshE.children[0].material=mat(COL.red); kingMeshE.visible=true; scene.add(kingMeshE);
 const eX=i=>EX+cellX(i);
 function syncCellE(k,animate){
   const arr=cellMeshesE[k],i=k%NX,j=Math.floor(k/NX);
   while(arr.length>HE[k]) scene.remove(arr.pop());
   while(arr.length<HE[k]){
-    const L=arr.length,m=new THREE.Mesh(brickGeo,mat(COL.eStone[(i+j+L)%4]));
+    const L=arr.length,m=new THREE.Mesh(brickGeo,brickMat('E',(i+j+L)%4));
     const y=CONFIG.brickH/2+L*CONFIG.brickH; m.position.set(eX(i),animate?y+2.2:y,cellZ(j)); m.castShadow=m.receiveShadow=true;
     scene.add(m); arr.push(m); if(animate) drops.push({m,y,v:0});
   }

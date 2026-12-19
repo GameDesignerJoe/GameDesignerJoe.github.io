@@ -65,11 +65,11 @@
       "url": "balls-to-the-walls/",
       "first": "2026-12-19",
       "last": "2026-12-19",
-      "commits": 1,
+      "commits": 2,
       "stage": 2,
       "tag": "Rampart meets Angry Birds: build, then bombard",
       "status": "3D physics castle siege on phone: 90s build phase on a 10×10 grid (bricks, king, cannons, two towers) with an orbit camera, then a 30s attack from behind your cannons. Cannons auto-fire at the nearest enemy wall, tap to focus fire. AI enemy fort hides its king behind towers. Kings die to two hits, a toppling or a falling brick; towers take 2 hits, cannons 5. Rewards: half the enemy bricks and towers you knock loose. Title screen, synthesized medieval music and sound effects.",
-      "left": "First build (19 Dec): full build → attack loop playable on phone, with health bars, rewards, buying cannons for 5 bricks, and a free camera to look over the wreckage after a match.",
+      "left": "First look pass (19 Dec): LOOK.md written from Joe's five references; painted sunset backdrop, lilac fog, low sunset light, painted peach stone (red for the enemy), painted grass and dirt.",
       "love": "Things will generally do what they should but you can step in and steer.",
       "star": false,
       "hidden": false,
@@ -90,9 +90,13 @@
         {
           "t": "Towers, destructible cannons, health bars, brick rewards, title screen, music and sound",
           "on": "2026-12-19"
+        },
+        {
+          "t": "First look pass: LOOK.md, painted backdrop, fog, sunset light, painted stone, grass and dirt",
+          "on": "2026-12-19"
         }
       ],
-      "docs": "",
+      "docs": "balls-to-the-walls/LOOK.md",
       "checklist": [
         {
           "t": "Play several full matches and write down what's fun and what isn't",
@@ -104,7 +108,8 @@
         },
         {
           "t": "Pick references for the look and write LOOK.md",
-          "done": false
+          "done": true,
+          "k": "look"
         },
         {
           "t": "Decide on soldiers: sending them through gaps in the enemy wall to take the king",
@@ -112,6 +117,15 @@
         },
         {
           "t": "Decide how multiplayer should work (same phone, online, or later)",
+          "done": false
+        },
+        {
+          "t": "Show Joe one screen built to LOOK.md and lock the look",
+          "done": false,
+          "k": "look"
+        },
+        {
+          "t": "Model the king, cannon and towers from the references (chunky, ink outline)",
           "done": false
         }
       ],
