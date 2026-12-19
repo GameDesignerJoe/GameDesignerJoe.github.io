@@ -1307,13 +1307,15 @@ function enemyTarget(c){
   return jit(new V3(kp.x,kp.y,kp.z));
 }
 function pickTarget(c,side){
-  c.aimS=null;
+  c.aimS=null; c.aimO=null;
   const pos=c.g.position; let foeS=null,fd=1e9; for(const s of soldiers) if(s.side!==side&&soldierActive(s)){const d=(side==='P'&&S.focusSoldier===s)?-1:s.g.position.distanceTo(pos); if(d<fd){fd=d;foeS=s;}}
   if(foeS&&((side==='P'&&S.focusSoldier===foeS)||(!(side==='P'&&S.focusPt)&&foeS.g.position.distanceTo(pos)<CONFIG.soldierAggro))){
     c.aimS=foeS; const t=leadPt(c,side,foeS);
     if(side==='E'){const e=CONFIG.enemyAimError*.5;t.x+=(Math.random()-.5)*2*e;t.z+=(Math.random()-.5)*2*e;}
     return t;
   }
+  c.aimO=null;
+  if(side==='P'&&S.focusObj&&!S.focusObj.dead()){c.aimO=S.focusObj;return S.focusObj.pt();}
   if(side==='P'&&S.focusPt) return S.focusPt.clone();
   if(side==='E') return enemyTarget(c);
   const foe=side==='P'?'E':'P';
@@ -1386,7 +1388,7 @@ function startAttack(){
   S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,eCannons())).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
   for(const c of S.fireP) c.aim=pickTarget(c,'P');
   for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<eCannons()&&c.g.parent&&!c.dead)addCannonBody('E',c);}); addRoofBody();
-  S.firstShot={P:false,E:false}; S.focusSoldier=null; makeSoldiers();
+  S.firstShot={P:false,E:false}; S.focusSoldier=null; S.focusObj=null; makeSoldiers();
   makeBars();
   S.camIdx=0; S.focusPt=null; S.aSlide=0; S.aYaw=0;
   $('camName').textContent='Round '+S.round+' · Attack';
@@ -1399,10 +1401,21 @@ function focusTap(x,y){
   const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
   let es=null; for(const s of soldiers) if(s.side==='E'&&soldierActive(s)&&(ray.intersectObject(s.g,true)[0]||ray.ray.distanceToPoint(s.g.position.clone().add(new V3(0,.8,0)))<1.4)){es=s;break;}
-  if(es){{S.focusSoldier=es;S.focusPt=null;focusRing.visible=false;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Shoot the soldier!',1);return;}}
+  if(es){{S.focusSoldier=es;S.focusObj=null;S.focusPt=null;focusRing.visible=false;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Shoot the soldier!',1);return;}}
   S.focusSoldier=null;
   const targets=[enemyDirt,...phys.filter(o=>o.side==='E').map(o=>o.mesh),...kingMeshE.children];
-  const hit=ray.intersectObjects(targets,false)[0]; if(!hit){toast('Tap enemy fort',1);return;}
+  const hit=ray.intersectObjects(targets,false)[0];
+  // tapped an enemy cannon or tower? lock every cannon onto it (a little forgiving: it can be just behind a brick)
+  const objs=[...cannonB.filter(c=>c.side==='E'&&!c.dead).map(c=>({g:c.g,ref:c,kind:'cannon'})),...towerB.filter(t=>t.side==='E'&&!t.dead).map(t=>({g:t.g,ref:t,kind:'tower'}))];
+  let best=null,bd=1e9;
+  for(const o of objs){const h=ray.intersectObject(o.g,true)[0]; const d=h?h.distance:(ray.ray.distanceToPoint(o.g.position.clone().add(new V3(0,1,0)))<1.3?camera.position.distanceTo(o.g.position):1e9); if(d<bd){bd=d;best=o;}}
+  if(best&&(!hit||bd<hit.distance+6)){
+    const o=best; S.focusObj={g:o.g,kind:o.kind,dead:()=>o.ref.dead,pt:()=>o.g.position.clone().add(new V3(0,o.kind==='tower'?CONFIG.towerLayers*BH*.6:.8,0))};
+    S.focusPt=null; focusRing.visible=false; for(const c of S.fireP) c.aim=pickTarget(c,'P');
+    toast(o.kind==='cannon'?'Fire on that cannon!':'Fire on that tower!',1.1); return;
+  }
+  S.focusObj=null;
+  if(!hit){toast('Tap enemy fort',1);return;}
   S.focusPt=hit.point.clone(); for(const c of S.fireP) c.aim=S.focusPt.clone();
   focusRing.position.set(hit.point.x,hit.point.y+.06,hit.point.z); focusRing.visible=true;
   toast('All cannons: here',1);
@@ -1480,6 +1493,7 @@ function attackStep(dt){
     c.cool-=dt; if(c.cool<=0&&S.endIn==null){c.cool=CONFIG.fireEvery*(side==='E'?1.15:1)+Math.random()*.5;fire(c,side);}
   }
   // focus fire ends once nothing is left standing there
+  if(S.focusObj&&S.focusObj.dead()){S.focusObj=null;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Target down',1.2);}
   if(S.focusPt){
     const f=S.focusPt, near=phys.some(r=>r.side==='E'&&intact(r)&&Math.hypot(r.body.position.x-f.x,r.body.position.z-f.z)<2.4)||Math.hypot(kingsB.E.body.position.x-f.x,kingsB.E.body.position.z-f.z)<2.4&&!kingsB.E.down;
     if(!near&&balls.every(b=>b.side!=='P')){S.focusPt=null;focusRing.visible=false;toast('Target down',1.2);}
@@ -1649,13 +1663,13 @@ function aimedObject(pt){
   const test=(o,isBrick,pos)=>{const d=pos.distanceTo(pt); if(d<bd){bd=d;best={o,isBrick};}};
   for(const r of phys) if(r.side==='E'&&intact(r)) test(r.mesh,!r.roof,r.mesh.position);
   for(const t of towerB) if(t.side==='E'&&!t.dead) test(t.g,false,new V3(t.g.position.x,Math.min(pt.y,CONFIG.towerLayers*BH),t.g.position.z));
-  for(const c of cannonB) if(c.side==='E'&&!c.dead) test(c.g,false,c.g.position.clone().setY(Math.min(pt.y,1)));
+  for(const c of cannonB) if(c.side==='E'&&!c.dead) test(c.g,false,c.g.position.clone().add(new V3(0,.8,0)));
   if(kingsB.E&&!kingsB.E.down) test(kingMeshE,false,kingMeshE.position.clone().setY(Math.min(pt.y,kingMeshE.position.y+1)));
   return best;
 }
 function updateHighlights(){
   const want=new Set();
-  if(S.phase==='attack') for(const c of S.fireP||[]){ if(c.aimS&&soldierActive(c.aimS)){want.add(hlFor(c.aimS.g,false));continue;} if(!c.aim) continue; const a=aimedObject(c.aim); if(a) want.add(hlFor(a.o,a.isBrick)); }
+  if(S.phase==='attack') for(const c of S.fireP||[]){ if(c.aimS&&soldierActive(c.aimS)){want.add(hlFor(c.aimS.g,false));continue;} if(c.aimO&&!c.aimO.dead()){want.add(hlFor(c.aimO.g,false));continue;} if(!c.aim) continue; const a=aimedObject(c.aim); if(a) want.add(hlFor(a.o,a.isBrick)); }
   for(const g of hlOn) if(!want.has(g)) g.visible=false;
   const pulse=.45+.3*(.5+.5*Math.sin(performance.now()/140));
   hlFill.opacity=pulse; for(const g of want) g.visible=true; hlOn=want;
