@@ -141,9 +141,12 @@ body.viewing #viewBar{display:flex}
 @media (min-aspect-ratio:3/4){#menu img{object-fit:contain;object-position:center}}
 #play{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:200px;min-height:60px;padding:0 34px;border:3px solid var(--ink);border-radius:18px;background:var(--gold);color:var(--ink);font:800 30px/1 'Alegreya Sans',sans-serif;box-shadow:0 5px 0 var(--ink);letter-spacing:.02em}
 #play:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 var(--ink)}
+#play{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 64px)}
+#playF{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:200px;white-space:nowrap;min-height:46px;padding:0 24px;border:3px solid var(--ink);border-radius:16px;background:var(--parch);color:var(--ink);font:800 20px/1 'Alegreya Sans',sans-serif;box-shadow:0 4px 0 var(--ink)}
+#playF:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 var(--ink)}
 body.menu #top,body.menu #bot{visibility:hidden}
 </style>
-<div id="menu"><div class="blur"></div><img src="title.jpg" alt="Balls to the Walls: a startled king flies over a crumbling castle wall as knights charge"><button id="play">Play</button></div>
+<div id="menu"><div class="blur"></div><img src="title.jpg" alt="Balls to the Walls: a startled king flies over a crumbling castle wall as knights charge"><button id="play">Play</button><button id="playF">vs. the Fortress</button></div>
 <div id="load">Raising the walls…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -187,7 +190,9 @@ const CONFIG={
   soldierSpeed:2.4,    // units/sec — about three volleys to cross to the other castle
   soldierWait:3,
   soldierRespawn:2.5,  // seconds after a soldier is shot before the next one sets out
-  soldierMax:2,        // soldiers each side can have out at once
+  soldierMax:2,
+  soldierHits:2,       // sword blows that kill a soldier in a duel
+  soldierEngage:4,     // soldiers go for an enemy soldier this close        // soldiers each side can have out at once
   soldierGap:3,        // seconds between the first and second soldier leaving
   blastRadius:2.6,     // cannonball explosion: bricks this close get blown outward
   blastPush:9,         // how hard the blast throws them
@@ -1011,6 +1016,7 @@ $('bTimer').addEventListener('click',()=>{S.timerOn=!S.timerOn;$('bTimer').setAt
 $('bGold').addEventListener('click',()=>{S.goldOn=!S.goldOn;$('bGold').setAttribute('aria-pressed',S.goldOn);hud();snap();});
 $('bNew').addEventListener('click',()=>{clearWalls();toast('Walls cleared',1);});
 $('bReady').addEventListener('click',()=>{if(S.phase==='build')startAttack();});
+$('playF').addEventListener('click',()=>{S.fortress=true;newRound();$('play').click();});
 $('play').addEventListener('click',()=>{initAudio();audioGraph();Music.start();SFX.buildStart();document.body.classList.remove('menu');$('menu').remove();S.paused=false;toast('Tap ground to place bricks',2.6);});
 function playAgain(){cleanupBattle();document.body.classList.remove('over','viewing');kingMesh.quaternion.identity();newRound();}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bSnd'){initAudio();SFX.ui();}},true);
@@ -1063,28 +1069,62 @@ function syncCellE(k,animate){
   }
 }
 function syncKingE(){const i=kingE%NX,j=Math.floor(kingE/NX);kingMeshE.quaternion.identity();kingMeshE.position.set(eX(i),HE[kingE]*CONFIG.brickH,cellZ(j));}
+let towersET=[]; // the towers the enemy puts back between rounds
+const eCannons=()=>S.fortress?99:S.round; // how many enemy cannons are in play
 function newEnemy(){
   TE.fill(0);
-  // front wall (facing you) is a layer taller; the king sits at the back with two towers in front of him
-  for(let i=2;i<=7;i++)for(let j=2;j<=7;j++) if(i===2||i===7||j===2||j===7) TE[idx(i,j)]=CONFIG.wallLayers+(i===2?1:0);
-  kingE=idx(6,5); cannonsE=[idx(3,3),idx(3,6)]; towersE=[idx(5,5),idx(5,4)];
+  if(S.fortress){
+    // the Fortress: a curtain wall around the whole field (front 4 high, corner turrets 5), a 5-high keep with a roof over the king
+    for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){
+      if(i===0||i===NX-1||j===0||j===NZ-1) TE[idx(i,j)]=i===0?4:3;
+      if(i>=4&&i<=7&&j>=3&&j<=6&&(i===4||i===7||j===3||j===6)) TE[idx(i,j)]=5;
+    }
+    TE[idx(0,0)]=TE[idx(0,NZ-1)]=5; TE[idx(NX-1,0)]=TE[idx(NX-1,NZ-1)]=4;
+    kingE=idx(6,5); towersET=[idx(5,4),idx(5,5),idx(6,4),idx(2,4),idx(2,5)];
+    cannonsE=[idx(0,0),idx(0,NZ-1),idx(4,3),idx(4,6),idx(2,2),idx(2,7)];
+  } else {
+    // front wall (facing you) is a layer taller; the king sits at the back with two towers in front of him
+    for(let i=2;i<=7;i++)for(let j=2;j<=7;j++) if(i===2||i===7||j===2||j===7) TE[idx(i,j)]=CONFIG.wallLayers+(i===2?1:0);
+    kingE=idx(6,5); towersET=[idx(5,5),idx(5,4)]; cannonsE=[idx(3,3),idx(3,6)];
+  }
+  towersE=towersET.slice();
   for(const c of cannonObjsE) scene.remove(c.g);
-  cannonObjsE=cannonsE.map(k=>{const c=makeCannon(COL.red);c.k=k;c.g.position.set(eX(k%NX),0,cellZ(Math.floor(k/NX)));c.pivot.rotation.y=Math.PI;c.pivot.rotation.z=.6;return c;});
+  cannonObjsE=cannonsE.map(k=>{const c=makeCannon(COL.red);c.k=k;c.g.position.set(eX(k%NX),TE[k]*CONFIG.brickH,cellZ(Math.floor(k/NX)));c.pivot.rotation.y=Math.PI;c.pivot.rotation.z=.6;return c;});
   HE.set(TE); for(let k=0;k<NN;k++){for(const m of cellMeshesE[k])scene.remove(m);cellMeshesE[k].length=0;syncCellE(k,false);}
+  S.roofUp=!!S.fortress; syncRoof();
   syncKingE(); syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);
+}
+// the Fortress keep's roof: one heavy slab resting on the keep walls, hiding the king
+const ROOF={w:3*C,h:.6};
+let roofMesh=null, roofR=null;
+function roofHome(){return new V3(eX(5.5),5*CONFIG.brickH+ROOF.h/2,cellZ(4.5));}
+function syncRoof(){
+  if(!roofMesh){roofMesh=new THREE.Mesh(new THREE.BoxGeometry(ROOF.w,ROOF.h,ROOF.w),brickMat('E',1));roofMesh.castShadow=roofMesh.receiveShadow=true;}
+  if(S.roofUp){roofMesh.position.copy(roofHome());roofMesh.quaternion.identity();if(!roofMesh.parent)scene.add(roofMesh);}
+  else if(roofMesh.parent) scene.remove(roofMesh);
+}
+function addRoofBody(){
+  roofR=null; if(!S.fortress||!S.roofUp) return;
+  const p=roofHome(), b=new CANNON.Body({mass:CONFIG.brickMass*4,material:mB,shape:new CANNON.Box(new CANNON.Vec3(ROOF.w/2,ROOF.h/2,ROOF.w/2))});
+  b.position.set(p.x,p.y,p.z); b.isBrick=true; b.sleepSpeedLimit=.15; b.sleepTimeLimit=.8; world.addBody(b); b.sleep();
+  roofR={body:b,mesh:roofMesh,side:'E',k:-1,L:0,roof:true,start:p.clone()}; phys.push(roofR);
 }
 function repairEnemy(){
   for(const c of cannonObjsE) if(c.dead){c.dead=false;c.hits=0;scene.add(c.g);}
-  if(towersE.length<CONFIG.maxTowers){towersE=[idx(5,5),idx(5,4)];syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);}
+  if(towersE.length<towersET.length){towersE=towersET.slice();syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX);}
+  for(const c of cannonObjsE) c.g.position.y=HE[c.k]*CONFIG.brickH;
   // the enemy patches its fort: ground-level gaps first, upper layers less reliably
   for(let k=0;k<NN;k++){
     let changed=false;
     while(HE[k]<TE[k]){ if(Math.random()<(HE[k]===0?.92:CONFIG.enemyRepair)){HE[k]++;changed=true;} else break; }
     if(changed) syncCellE(k,true);
   }
+  for(const c of cannonObjsE) c.g.position.y=HE[c.k]*CONFIG.brickH;
+  if(S.fortress&&!S.roofUp){ let keep=true; for(let i=4;i<=7;i++)for(let j=3;j<=6;j++) if((i===4||i===7||j===3||j===6)&&HE[idx(i,j)]<5) keep=false; if(keep){S.roofUp=true;syncRoof();} }
 }
 // the enemy slides its towers into the line between your cannons and its king
 function aiHide(){
+  if(S.fortress) return; // the Fortress keeps its towers where they are
   const ki=kingE%NX, kj=Math.floor(kingE/NX), kx=eX(ki), kz=cellZ(kj), want=[];
   const src=(S.armed&&S.armed.length?S.armed:S.cannons);
   for(const k of src){
@@ -1313,7 +1353,7 @@ function fire(c,side){
 
 // ===================== phases =====================
 function startBuild(){
-  cannonObjsE.forEach((c,i)=>c.g.visible=i<S.round);
+  cannonObjsE.forEach((c,i)=>c.g.visible=i<eCannons());
   S.phase='build'; S.time=CONFIG.buildTime; S.undo=[]; S.warned=false;
   if(S.round===1){F.tilt=CONFIG.maxElev-CONFIG.orbitElev; F.yaw=0;} // first build: look straight down on the fort
   if(S.round===1||!S.reward){S.bricks=CONFIG.bricksPerRound;}
@@ -1337,9 +1377,9 @@ function startAttack(){
   const seenE=floodOpen(HE,towersE);
   cannonB=[];
   S.fireP=S.armed.map(k=>{const c=cannonObjs.get(k);c.k=k;c.cool=.4+Math.random()*1.2;c.aim=null;return c;});
-  S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,S.round)).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
+  S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,eCannons())).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
   for(const c of S.fireP) c.aim=pickTarget(c,'P');
-  for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<S.round&&c.g.parent&&!c.dead)addCannonBody('E',c);});
+  for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<eCannons()&&c.g.parent&&!c.dead)addCannonBody('E',c);}); addRoofBody();
   S.firstShot={P:false,E:false}; S.focusSoldier=null; makeSoldiers();
   makeBars();
   S.camIdx=0; S.focusPt=null; S.aSlide=0; S.aYaw=0;
@@ -1371,6 +1411,7 @@ function cleanupBattle(){
 }
 function endAttack(){
   const winE=kingsB.E.down, loseP=kingsB.P.down;
+  if(roofR){S.roofUp=intact(roofR); roofR=null;}
   if(winE||loseP){
     // game over: leave the wreckage standing so you can look around it
     S.phase='over'; document.body.classList.remove('attack'); document.body.classList.add('over'); focusRing.visible=false; initView();
@@ -1388,7 +1429,7 @@ function endAttack(){
     for(let k=0;k<NN;k++){let h=0;while(h<Harr[k]&&ok.has(k+':'+h))h++;Harr[k]=h;}
     for(let k=0;k<NN;k++){for(const m of meshes[k]){scene.remove(m);const a=aimables.indexOf(m);if(a>=0)aimables.splice(a,1);}meshes[k].length=0;sync(k,false);}
   }
-  cleanupBattle();
+  cleanupBattle(); syncRoof();
   S.cannons=S.cannons.filter(k=>{const c=cannonObjs.get(k);return !(c&&c.dead);});
   S.towers=S.towers.filter(k=>!towerB.some(t=>t.side==='P'&&t.k===k&&t.dead)); towersE=towersE.filter(k=>!towerB.some(t=>t.side==='E'&&t.k===k&&t.dead));
   syncTowerSet(S.towers,towerObjs,0xd8c29a,cellX); syncTowerSet(towersE,towerObjsE,0x9c6a5c,eX); towerB=[];
@@ -1469,7 +1510,7 @@ function foeX(foe,i){return foe==='E'?eX(i):cellX(i);}
 function foeI(foe,x){return Math.round((foe==='E'?x-EX:x)/C+NX/2-.5);}
 function blockedCells(foe){
   const b=new Uint8Array(SG*SG);
-  for(const r of phys) if(r.side===foe&&intact(r)) b[sIdx(r.k%NX,Math.floor(r.k/NX))]=1;
+  for(const r of phys) if(r.side===foe&&r.k>=0&&intact(r)) b[sIdx(r.k%NX,Math.floor(r.k/NX))]=1;
   for(const t of towerB) if(t.side===foe&&!t.dead) b[sIdx(t.k%NX,Math.floor(t.k/NX))]=1;
   for(const c of cannonB) if(c.side===foe&&!c.dead&&c.k!=null) b[sIdx(c.k%NX,Math.floor(c.k/NX))]=1;
   return b;
@@ -1497,7 +1538,7 @@ function planPath(s){
   s.path=path.slice(1).map(n=>new V3(foeX(foe,n%SG-1),0,cellZ(Math.floor(n/SG)-1)));
 }
 function sendSoldier(s){
-  const kp=kingsB[s.side].mesh.position; s.g.position.set(kp.x,0,kp.z); s.g.visible=true; s.state='march'; s.path=null; s.goal=null; s.inside=false; s.cool=0;
+  const kp=kingsB[s.side].mesh.position; s.g.position.set(kp.x,0,kp.z); s.g.visible=true; s.state='march'; s.path=null; s.goal=null; s.inside=false; s.cool=.3+Math.random()*.4; s.hp=CONFIG.soldierHits; s.duel=null;
   const edgeI=s.foe==='E'?-1:NX;
   s.target=new V3(foeX(s.foe,edgeI),0,Math.max(cellZ(0),Math.min(cellZ(NZ-1),kp.z)));
 }
@@ -1539,7 +1580,17 @@ function stepSoldiers(dt){
     for(const b of balls){const q=b.body.position; if(b.age<.25||b.body.velocity.lengthSquared()<9) continue; if((q.x-sp.x)**2+(q.y-sp.y)**2+(q.z-sp.z)**2<1.15*1.15){shot=true;break;}}
     if(shot){killSoldier(s);continue;}
     let tgt=s.target, striking=false;
-    if(s.state==='siege'){
+    // an enemy soldier close by: go after him and fight it out
+    let foeS=null, fd=CONFIG.soldierEngage;
+    for(const o of soldiers) if(o!==s&&o.side!==s.side&&soldierActive(o)){const d=Math.hypot(o.g.position.x-g.position.x,o.g.position.z-g.position.z); if(d<fd){fd=d;foeS=o;}}
+    s.duel=foeS;
+    if(foeS){
+      if(fd<1.15){
+        striking=true; tgt=null; g.rotation.y=Math.atan2(foeS.g.position.x-g.position.x,foeS.g.position.z-g.position.z);
+        s.cool-=dt; if(s.cool<=0){s.cool=CONFIG.soldierHitEvery*(.8+Math.random()*.4); s.swing=1; SFX.clang();
+          foeS.hp--; if(foeS.hp<=0) killSoldier(foeS);}
+      } else tgt=foeS.g.position.clone();
+    } else if(s.state==='siege'){
       s.replan-=dt; if(s.replan<=0||!s.path){s.replan=.5;planPath(s);}
       if(s.goal&&s.goal.type==='cannon'&&s.goal.c.dead){s.replan=0;}
       while(s.path.length&&Math.hypot(s.path[0].x-g.position.x,s.path[0].z-g.position.z)<.25) s.path.shift();
@@ -1558,7 +1609,7 @@ function stepSoldiers(dt){
     const ox=g.position.x, oz=g.position.z, moving=!!tgt;
     if(tgt){
       const dx=tgt.x-g.position.x, dz=tgt.z-g.position.z, l=Math.hypot(dx,dz), st=CONFIG.soldierSpeed*dt;
-      if(l<=st){g.position.x=tgt.x;g.position.z=tgt.z; if(s.state==='march'){s.state='siege';s.path=null;}}
+      if(l<=st){g.position.x=tgt.x;g.position.z=tgt.z; if(s.state==='march'&&!s.duel){s.state='siege';s.path=null;}}
       else {g.position.x+=dx/l*st; g.position.z+=dz/l*st;}
       if(l>.01) g.rotation.y=Math.atan2(dx,dz);
     } else if(s.state==='siege'&&!striking){ const kp=kb.body.position; g.rotation.y=Math.atan2(kp.x-g.position.x,kp.z-g.position.z); }
@@ -1590,7 +1641,7 @@ function hlFor(o,isBrick){
 function aimedObject(pt){
   let best=null, bd=3;
   const test=(o,isBrick,pos)=>{const d=pos.distanceTo(pt); if(d<bd){bd=d;best={o,isBrick};}};
-  for(const r of phys) if(r.side==='E'&&intact(r)) test(r.mesh,true,r.mesh.position);
+  for(const r of phys) if(r.side==='E'&&intact(r)) test(r.mesh,!r.roof,r.mesh.position);
   for(const t of towerB) if(t.side==='E'&&!t.dead) test(t.g,false,new V3(t.g.position.x,Math.min(pt.y,CONFIG.towerLayers*BH),t.g.position.z));
   for(const c of cannonB) if(c.side==='E'&&!c.dead) test(c.g,false,c.g.position.clone().setY(Math.min(pt.y,1)));
   if(kingsB.E&&!kingsB.E.down) test(kingMeshE,false,kingMeshE.position.clone().setY(Math.min(pt.y,kingMeshE.position.y+1)));
@@ -1613,7 +1664,7 @@ function addBar(getPos,getFrac,w){
 }
 function makeBars(){
   clearBars();
-  for(const s in kingsB){const kb=kingsB[s];addBar(()=>kb.mesh.position.clone().add(new V3(0,2.5,0)),()=>kb.down?0:1-kb.hits/CONFIG.kingHits,1.2);}
+  for(const s in kingsB){const kb=kingsB[s];addBar(()=>kb.mesh.position.clone().add(new V3(0,2.5,0)),()=>kb.down||(s==='E'&&roofR&&intact(roofR))?0:1-kb.hits/CONFIG.kingHits,1.2);}
   for(const t of towerB) addBar(()=>t.g.position.clone().add(new V3(0,CONFIG.towerLayers*BH+1.2,0)),()=>t.dead?0:1-t.hits/CONFIG.towerHits,1.5);
   for(const c of cannonB) addBar(()=>c.g.position.clone().add(new V3(0,2.4,0)),()=>c.dead?0:1-c.hits/CONFIG.cannonHits,1.4);
 }
