@@ -237,6 +237,8 @@
   #mg{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;background:rgba(8,12,16,.9);border:1px solid rgba(241,234,216,.45);padding:8px 8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.5);touch-action:none}
   #mgc{display:block;width:min(86vw,330px,calc((100vh - 96px) * 1.16));touch-action:none} #mg.hack #mgc{width:min(86vw,330px,calc((100vh - 96px) * 1.1))} #mg.peel #mgc{width:min(94vw,calc((100dvh - 110px) * .9167))} #mg.tune #mgc{width:min(94vw,1000px,calc((100dvh - 110px) * 1.2595))} #mg.peel #mgt,#mg.tune #mgt{max-width:none;font-size:11px} #mg.peel #mgx,#mg.tune #mgx{font-size:11px}   /* taking a poster down, and tuning a mast, fill the screen: they may cover him */
   #mg.peel,#mg.tune,body.tall #mg.peel,body.tall #mg.tune{top:50%;transform:translate(-50%,-50%)}
+  #mg.wire #mgc{width:min(94vw,640px,calc((100dvh - 110px) * 1.32))} #mg.fuse #mgc{width:min(94vw,560px,calc((100dvh - 110px) * 1.154))} #mg.wire #mgt,#mg.fuse #mgt{max-width:none;font-size:11px} #mg.wire #mgx,#mg.fuse #mgx{font-size:11px}
+  #mg.wire,#mg.fuse,body.tall #mg.wire,body.tall #mg.fuse{top:50%;transform:translate(-50%,-50%)}   /* the wire and fuse games (19 Dec) are boards of small pieces to tap: shown big, in the middle */
   body.mgpeel #subM{z-index:21;top:3%;bottom:auto}   /* his grumbling while he peels a promo sticker sits on top of the panel, at its head */
   #mgt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#f1ead8;opacity:.85;margin-top:6px;max-width:min(86vw,330px);line-height:1.5;min-height:3em;padding-right:64px;box-sizing:border-box} #mgx{position:absolute;right:6px;bottom:5px;text-decoration:none;border:1px solid rgba(241,234,216,.4);padding:3px 8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#f1ead8;background:rgba(8,12,16,.9)}
   body.tall #mg{top:calc(64px + env(safe-area-inset-top))}
@@ -546,7 +548,7 @@
   <div class="mcol" id="mdbg"><h2>Debug</h2>
     <div class="mrow"><span>Time</span><u id="tminus">&minus;3h</u><u id="tmin15">&minus;15m</u><b id="clock">09:30</b><u id="tplus15">+15m</u><u id="tplus">+3h</u><u id="tfreeze">freeze</u></div>
     <div class="mrow" id="wxrow"><span>Weather</span><u data-wx="clear">clear</u><u data-wx="overcast">overcast</u><u data-wx="rain">rain</u><u data-wx="fog">fog</u><u data-wx="auto">auto</u><b id="wx" style="display:none"></b></div>
-    <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u></div>
+    <div class="mrow"><span>Go to</span><u id="dnext">next station</u><u id="dtown">town</u><u id="dposter">next poster</u><u id="dnote">next junk</u><u id="dstick">next sticker</u><u id="dhouse">video house</u><u id="dyard" title="A test ground with every mini-game on a stand">mini-game yard</u></div>
     <div class="mrow"><span>Scenes</span><u id="dintro">replay opening</u><u id="doutro">play ending</u></div>
     <div class="mrow"><span>GitHub</span><u id="dgh">connect</u></div>
     <div class="mrow"><span>Trailer</span><u id="dtrail" title="Play the trailer from the top">play</u><u id="dtredit" title="Open the trailer held at the start, with its timeline editor">editor</u></div>
@@ -606,7 +608,7 @@ try { const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.
 /* =====================================================================
    CONFIG — everything worth tuning lives in tuning.js
    ===================================================================== */
-const VERSION = '0.221.0';   // bump on every push: middle number for a new build, last number for a small fix
+const VERSION = '0.222.0';   // bump on every push: middle number for a new build, last number for a small fix
 const fbEvents = []; let fbWant = false, fbClock = () => 0;   // feedback: a rolling log of what happened, in plain words (the rest is further down, by the top-right buttons)
 function fbLog(t) { const c = Math.floor(fbClock() || 0); fbEvents.push(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')} ${t}`); if (fbEvents.length > 60) fbEvents.shift(); }
 let CONFIG;   // every number worth tuning lives in tuning.js, next to this file. It is fetched fresh on every load so an edit shows up straight away
@@ -4515,6 +4517,7 @@ const GRANT = {
 for (const el of document.querySelectorAll('#grantrow u')) { const kind = el.dataset.grant, label = el.textContent; let armed = 0;
   hold(el, () => { if (performance.now() - armed > 4000) { armed = performance.now(); el.textContent = 'tap again'; setTimeout(() => { el.textContent = label; }, 4000); return; }
     GRANT[kind](); fbLog('debug: granted all ' + kind); persist(); location.href = location.pathname; }); }
+hold($('dyard'), () => { yardBuild(); goTo(YARD.x, YARD.z + 15, YARD.x, YARD.z); });   /* Debug > Go to > mini-game yard (Joe, 19 Dec) */
 hold($('dline'), () => { const n = POWER.note; if (n) goTo(n.x, n.z, POWER.sub.x, POWER.sub.z); });
 hold($('doutro'), () => { pause(false); stopPlay(); S.dbgEnd = { pos: S.pos.clone(), yaw: S.yaw, pitch: S.pitch }; startOutro(); if (S.cine) $('dbgquit').style.display = 'block'; else S.dbgEnd = null; });
 /* the ending played from Debug can be left: Esc, or the button top right, at any point in the scene or the credits, puts him back where he was with nothing changed. The real ending still only offers New game */
@@ -4681,9 +4684,132 @@ const MGS = {
         if (!st.rips) { const a = clamp(st.doneT / .18, 0, 1); x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(10,12,16,.9)'; x.fillRect(0, 148, MGW, 64); x.fillStyle = '#f4e2aa'; x.fillRect(0, 148, MGW, 1); x.fillRect(0, 211, MGW, 1);
           x.font = '600 19px ' + getComputedStyle(document.body).fontFamily; x.textAlign = 'center'; x.textBaseline = 'middle'; try { x.letterSpacing = '5px'; } catch (e) {} x.fillText('PERFECT PEEL!', MGW / 2 + 2, 181); x.restore(); }
         if (st.doneT > (st.rips ? .8 : 1.5)) return 'win'; } return null; } },
+  // ---- wire: a power line is down. The live end sparks on the left, the lamp on the right is dead. Each square holds a piece of wire; tap one to turn it a quarter.
+  //      Turn the pieces until the power runs from the live end through to the lamp (Joe, 19 Dec: the pipe game, for the broken lines out to the stations) ----
+  wire: { h: 250, X0: 45, Y0: 34, T: 40,
+    rot(m, n) { n = ((n % 4) + 4) % 4; for (let k = 0; k < n; k++) m = ((m << 1) | (m >> 3)) & 15; return m; },   // the four ends of a piece: N 1, E 2, S 4, W 8; turned a quarter clockwise
+    open(st, obj) { const C = st.C = obj.cols || 6, R = st.R = obj.rows || 4; st.rs = (Math.random() * R) | 0; st.re = (Math.random() * R) | 0;
+      /* the answer first: one unbroken run of wire from the live end to the lamp, found by a random walk, then every other square filled with odd pieces, then everything turned at random */
+      const seen = new Set(), path = [], go = (c, r) => { const k = r * C + c; if (seen.has(k)) return false; seen.add(k); path.push([c, r]); if (c === C - 1 && r === st.re) return true;
+        for (const [dc, dr] of [[1, 0], [0, -1], [0, 1], [-1, 0]].sort(() => Math.random() - .5)) { const nc = c + dc, nr = r + dr; if (nc >= 0 && nr >= 0 && nc < C && nr < R && go(nc, nr)) return true; } path.pop(); return false; };
+      go(0, st.rs); const bit = (dc, dr) => dr < 0 ? 1 : dc > 0 ? 2 : dr > 0 ? 4 : 8, FILL = [5, 3, 3, 7, 5];   // spare pieces: straights, bends and the odd T
+      st.g = Array.from({ length: C * R }, () => this.rot(FILL[(Math.random() * FILL.length) | 0], (Math.random() * 4) | 0));
+      path.forEach(([c, r], i) => { const p = i ? path[i - 1] : [c - 1, r], n = i < path.length - 1 ? path[i + 1] : [c + 1, r]; st.g[r * C + c] = bit(p[0] - c, p[1] - r) | bit(n[0] - c, n[1] - r); });
+      st.sol = st.g.slice(); do { st.g = st.g.map(m => this.rot(m, (Math.random() * 4) | 0)); } while (this.flow(st));
+      st.ang = new Float32Array(C * R); st.turns = 0; st.end = 0; st.pc = 0; st.pr = st.rs; st.msg = 'tap a piece to turn it · get the power through to the lamp'; },
+    flow(st) { const { C, R, g } = st, on = new Uint8Array(C * R), q = [], s = st.rs * C; if (g[s] & 8) { on[s] = 1; q.push(s); }   // the power, filled out from the live end along every join that meets
+      while (q.length) { const i = q.pop(), c = i % C, r = (i / C) | 0; for (const [b, dc, dr, ob] of [[1, 0, -1, 4], [2, 1, 0, 8], [4, 0, 1, 1], [8, -1, 0, 2]]) { if (!(g[i] & b)) continue; const nc = c + dc, nr = r + dr, j = nr * C + nc;
+          if (nc >= 0 && nr >= 0 && nc < C && nr < R && !on[j] && (g[j] & ob)) { on[j] = 1; q.push(j); } } }
+      st.on = on; const e = st.re * C + C - 1; return !!(on[e] && (g[e] & 2)); },
+    turn(st, c, r) { if (st.end || c < 0 || r < 0 || c >= st.C || r >= st.R) return; const i = r * st.C + c; st.g[i] = this.rot(st.g[i], 1); st.ang[i] -= Math.PI / 2; st.turns++; beep(520 + (st.turns % 4) * 60, .03, .12);
+      if (this.flow(st)) { st.end = 1; st.endT = 0; st.msg = 'the power is through'; beep(660, .08, .2); setTimeout(() => beep(990, .14, .22), 90); } },
+    down(st, px, py) { this.turn(st, Math.floor((px - this.X0) / this.T), Math.floor((py - this.Y0) / this.T)); },
+    draw(st, x, dt, t) { const { C, R, X0, Y0, T } = { ...st, ...this }, cy = r => Y0 + (r + .5) * T, x1 = X0 + C * T, lit = !!st.end; if (!st.end) this.flow(st);
+      x.fillStyle = 'rgba(8,12,16,.65)'; x.fillRect(0, 0, MGW, this.h);   // a darker board than the other games: the pieces are thin and the world behind was showing through them
+      const AMB = '#ffb454', DEAD = 'rgba(241,234,216,.5)';
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(X0 - 4, Y0 - 4, C * T + 8, R * T + 8);
+      const seg = (ax, ay, bx, by, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); };
+      /* the live end: a stub of wire in from the left, sparking at its tip; the lamp on the right, dark until the power reaches it */
+      seg(8, cy(st.rs), X0 - 2, cy(st.rs), AMB, 6); x.fillStyle = AMB; x.fillRect(4, cy(st.rs) - 9, 8, 18);
+      if (!lit) { x.strokeStyle = '#fff3c4'; x.lineWidth = 1.2; for (let k = 0; k < 4; k++) if (Math.random() < .7) { const a = (Math.random() - .5) * 2.6, L = 4 + Math.random() * 11; x.beginPath(); x.moveTo(X0 - 3, cy(st.rs)); x.lineTo(X0 - 3 + Math.cos(a) * L, cy(st.rs) + Math.sin(a) * L); x.stroke(); }
+        if (Math.random() < dt * 7) beep(1800 + Math.random() * 1600, .012, .025); }
+      seg(x1 + 2, cy(st.re), x1 + 12, cy(st.re), lit ? AMB : DEAD, 6);
+      if (lit) { const gl = x.createRadialGradient(x1 + 24, cy(st.re), 2, x1 + 24, cy(st.re), 26); gl.addColorStop(0, 'rgba(255,207,138,.9)'); gl.addColorStop(1, 'rgba(255,207,138,0)'); x.fillStyle = gl; x.fillRect(x1 - 2, cy(st.re) - 26, 52, 52); }
+      x.fillStyle = lit ? '#ffcf8a' : '#2a2f36'; x.beginPath(); x.arc(x1 + 24, cy(st.re), 10, 0, 6.3); x.fill(); x.strokeStyle = lit ? '#ffcf8a' : DEAD; x.lineWidth = 1.5; x.stroke();
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const i = r * C + c, m = st.g[i], on = st.on[i], mx = X0 + c * T + T / 2, my = cy(r);
+        st.ang[i] *= Math.exp(-dt * 16); if (Math.abs(st.ang[i]) < .01) st.ang[i] = 0;   /* a tapped piece swings round to where it now points */
+        x.strokeStyle = 'rgba(241,234,216,.14)'; x.lineWidth = 1; x.strokeRect(X0 + c * T + .5, Y0 + r * T + .5, T - 1, T - 1);
+        x.save(); x.translate(mx, my); x.rotate(st.ang[i]);
+        for (const pass of on ? [0, 1] : [1]) { for (const [b, ex, ey] of [[1, 0, -1], [2, 1, 0], [4, 0, 1], [8, -1, 0]]) if (m & b) seg(0, 0, ex * T / 2, ey * T / 2, pass ? (on ? AMB : DEAD) : 'rgba(255,180,84,.25)', pass ? 6 : 12); }
+        x.fillStyle = on ? AMB : DEAD; x.beginPath(); x.arc(0, 0, 4, 0, 6.3); x.fill(); x.restore(); }
+      if (PAD.on && !st.end) { x.strokeStyle = '#f4e2aa'; x.lineWidth = 2; x.strokeRect(X0 + st.pc * T + 2, Y0 + st.pr * T + 2, T - 4, T - 4); }
+      x.font = '9px ui-monospace,monospace'; x.textAlign = 'center'; x.fillStyle = 'rgba(241,234,216,.6)'; x.fillText('LIVE', 18, cy(st.rs) + 22); x.fillText('LAMP', x1 + 24, cy(st.re) + 24);
+      x.fillText(`TURNS ${st.turns}`, MGW / 2, Y0 + R * T + 22);
+      if (st.end) { st.endT += dt; if (st.endT > 1.1) return 'win'; } return null; } },
+  // ---- fuse: a control box flashing red. Inside, a row of fuses: each slot wants one rating, fitted the right way round (its + end to the + mark).
+  //      Tap a fuse to lift it out, tap another to swap the two; tap a lifted fuse again to turn it round. Every slot's lamp goes green and the power's back (Joe, 19 Dec) ----
+  fuse: { h: 286, RATE: [['5', '#d9c08a'], ['10', '#d8574a'], ['15', '#6f8fd0'], ['20', '#ffb454'], ['30', '#8fc07a']],
+    sx(st, i) { return MGW / 2 + (i - (st.N - 1) / 2) * 58; },
+    open(st, obj) { const N = st.N = Math.min(obj.fuses || 5, this.RATE.length), idx = [...Array(N).keys()];
+      st.want = [...idx].sort(() => Math.random() - .5); st.up = idx.map(() => Math.random() < .5 ? 1 : -1);   // which rating each slot wants, and which end its + mark is at
+      do { const p = [...st.want].sort(() => Math.random() - .5); st.f = idx.map(i => ({ r: p[i], flip: Math.random() < .5 })); } while (idx.filter(i => this.ok(st, i)).length > 1);   /* at most one fuse starts right */
+      st.fa = new Float32Array(N); st.lift = new Float32Array(N); st.hold = -1; st.pc = 0; st.moves = 0; st.end = 0; st.msg = 'tap a fuse to lift it, tap another to swap them. Tap a lifted fuse again to turn it round'; },
+    ok(st, i) { const f = st.f[i]; return f.r === st.want[i] && (f.flip ? -1 : 1) === st.up[i]; },
+    tap(st, i) { if (st.end || i < 0 || i >= st.N) return; const was = st.f.map((_, k) => this.ok(st, k));
+      if (st.hold < 0) { st.hold = i; beep(480, .04, .15); return; }
+      if (st.hold === i) { st.f[i].flip = !st.f[i].flip; st.fa[i] = 1; beep(620, .05, .15); }   // turned round, end for end
+      else { const a = st.hold, tmp = st.f[a]; st.f[a] = st.f[i]; st.f[i] = tmp; st.lift[i] = 1; beep(560, .05, .15); }
+      st.hold = -1; st.moves++; st.f.forEach((_, k) => { if (!was[k] && this.ok(st, k)) setTimeout(() => beep(1100, .05, .15), 70); });
+      if (st.f.every((_, k) => this.ok(st, k))) { st.end = 1; st.endT = 0; st.msg = 'power restored'; for (const [n, f] of [784, 1047, 1319].entries()) setTimeout(() => beep(f, .1, .22), 140 + n * 90); } },
+    down(st, px, py) { if (py < 52 || py > 262) return; let b = -1, bd = 29; for (let i = 0; i < st.N; i++) { const d = Math.abs(px - this.sx(st, i)); if (d < bd) { bd = d; b = i; } } this.tap(st, b); },
+    draw(st, x, dt, t) { const ink = '#f4fbff', dim = 'rgba(241,234,216,.6)'; x.textAlign = 'center';
+      x.fillStyle = '#3a3f3a'; x.fillRect(14, 6, MGW - 28, 272); x.strokeStyle = 'rgba(241,234,216,.35)'; x.lineWidth = 1; x.strokeRect(14.5, 6.5, MGW - 29, 271);   // the inside of the box
+      const red = !st.end && (t * 2.2) % 1 < .5; x.fillStyle = st.end ? '#8fc07a' : red ? '#ff3b2a' : '#4a2420'; x.beginPath(); x.arc(MGW / 2, 26, 7, 0, 6.3); x.fill();   /* the box's lamp: flashing red until every fuse is right */
+      x.font = '9px ui-monospace,monospace'; x.fillStyle = dim; x.fillText('MAIN SUPPLY', MGW / 2, 46);
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(26, 62, MGW - 52, 6); x.fillRect(26, 212, MGW - 52, 6);   // the two rails the fuses clip between
+      for (let i = 0; i < st.N; i++) { const cx = this.sx(st, i), f = st.f[i], [lbl, col] = this.RATE[f.r], ok = this.ok(st, i), up = st.up[i];
+        x.font = 'bold 14px ui-monospace,monospace'; x.fillStyle = ink; x.fillText(up > 0 ? '+' : '−', cx, 84); x.fillText(up > 0 ? '−' : '+', cx, 238);   /* the slot's marks, above and below */
+        st.fa[i] = Math.max(0, st.fa[i] - dt * 4); st.lift[i] = Math.max(0, st.lift[i] - dt * 5);
+        const held = st.hold === i, dy = held ? -12 : -st.lift[i] * 8;
+        x.save(); x.translate(cx, 150 + dy); x.scale(1, Math.abs(Math.cos((1 - st.fa[i]) * Math.PI)) || .05);
+        if (held) { x.fillStyle = 'rgba(255,180,84,.25)'; x.fillRect(-19, -62, 38, 124); }
+        x.fillStyle = col; x.fillRect(-13, -44, 26, 88); x.fillStyle = '#b8bcc0'; x.fillRect(-15, -58, 30, 15); x.fillRect(-15, 43, 30, 15);   // the body in its rating's colour, metal caps each end
+        x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(-13, -44, 26, 3); x.font = 'bold 12px ui-monospace,monospace'; x.fillStyle = '#10141a'; x.fillText(lbl, 0, 4); x.font = '8px ui-monospace,monospace'; x.fillText('AMP', 0, 15);
+        const pTop = !f.flip; x.font = 'bold 12px ui-monospace,monospace'; x.fillText('+', 0, pTop ? -46 : 55); x.fillText('−', 0, pTop ? 55 : -46);   // the fuse's own + and − on its caps
+        if (held) { x.strokeStyle = '#ffb454'; x.lineWidth = 2; x.strokeRect(-16, -59, 32, 118); } x.restore();
+        const [wl, wc] = this.RATE[st.want[i]]; x.fillStyle = wc; x.fillRect(cx - 18, 246, 36, 13); x.font = 'bold 9px ui-monospace,monospace'; x.fillStyle = '#10141a'; x.fillText(wl + 'A', cx, 256);   /* what the slot wants, on a plate under it */
+        x.fillStyle = ok ? '#8fc07a' : 'rgba(255,59,42,.35)'; x.beginPath(); x.arc(cx, 269, 4, 0, 6.3); x.fill();
+        if (PAD.on && !st.end && st.pc === i) { x.strokeStyle = '#f4e2aa'; x.lineWidth = 1.5; x.strokeRect(cx - 26, 70, 52, 196); } }
+      if (st.end) { st.endT += dt; if (st.endT > 1.2) return 'win'; } return null; } },
 };
 function mgLabel() { if (!CONFIG.minigames || mg || $('scanBtn').style.opacity !== '1') return; const b = $('scanBtn').textContent, l = b === 'scan' ? 'tune' : b === 'take' && S.nearKind === 'wall' ? 'peel' : b === 'take' && S.nearKind === 'tablet' ? 'unlock' : null; if (!l) return;
   $('scanBtn').textContent = l; $('ptxt').textContent = TOUCH ? 'tap ' + l : 'press E to ' + l; }
+/* ---------- the mini-game yard (Debug > Go to > mini-game yard; Joe, 19 Dec) ----------
+   A test ground on an empty flat field west of the drop point, with every mini-game on a stand of its own: roll up to one and press E to play it, as often as you like.
+   Nothing is collected and nothing is saved. The two new ones are set up the way they will be out in the world: a power line from a little generator, broken at
+   eye height, sparking on its live end with a dead lamp on the other; and a mast whose control box flashes red. Fix one and it stays fixed until it is played again.
+   It is built the first time it is visited, so a normal game never pays for it. */
+const YARD = { built: false, x: -520, z: 1000, list: [] };   // a flat, empty field inside the fence, well away from anything to collect
+function yardBuild() { if (YARD.built) return; YARD.built = true; const grp = new THREE.Group(); scene.add(grp); YARD.grp = grp;
+  const CREAM = [.94, .9, .78], GREEN = [.16, .32, .2], GREY = [.55, .56, .54], DARK = [.13, .14, .15], body = new GB(), box = (x, y, z, w, h, d, col, ry = 0) => body.add(new THREE.BoxGeometry(w, h, d), M4(x, y, z, 1, 1, 1, 0, ry), () => col),
+    cyl = (x, y, z, r, h, col) => body.add(new THREE.CylinderGeometry(r * .8, r, h, 8), M4(x, y + h / 2, z), () => col),
+    cable = (a, b, r = .05) => { const A = V3(...a), B = V3(...b), L = A.distanceTo(B), g = new THREE.CylinderGeometry(r, r, L, 5), m = new THREE.Matrix4().lookAt(A, B, V3(0, 1, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)); m.setPosition(A.clone().add(B).multiplyScalar(.5)); body.add(g, m, () => DARK); },
+    lamp = (x, y, z, r, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, y, z); grp.add(m); return m; },
+    font = getComputedStyle(document.body).fontFamily,
+    sign = (x, y, z, text, w = 3.2) => { const c = document.createElement('canvas'); c.width = 512; c.height = 112; const g = c.getContext('2d'); g.fillStyle = '#2a5234'; g.fillRect(0, 0, 512, 112); g.fillStyle = '#f0e6c8'; g.fillRect(8, 8, 496, 96);
+      g.fillStyle = '#2a5234'; g.font = '600 50px ' + font; g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '6px'; } catch (e) {} g.fillText(text, 259, 60);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 112 / 512), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide })); m.position.set(x, y, z); grp.add(m); };
+  const at = k => { const x = YARD.x + (k - 2) * 13, z = YARD.z; return [x, groundAt(x, z), z]; }, add = (kind, verb, label, k, obj, fix) => { const [x, , z] = at(k); YARD.list.push({ kind, verb, label, x, z: z + 2.2, obj, fix: fix || (() => {}) }); };
+  { const x = YARD.x, z = YARD.z - 9, y = groundAt(x, z); cyl(x - 4, y, z, .18, 4.6, GREEN); cyl(x + 4, y, z, .18, 4.6, GREEN); sign(x, y + 4, z + .2, 'MINI-GAME YARD', 7.6); }   // the board at the back of the yard
+  /* 1 tune: a mast with its shack and red lamp, as out in the world */
+  { const [x, y, z] = at(0); box(x, y + .9, z, 2.2, 1.8, 2.2, CREAM); box(x, y + 1.9, z, 2.5, .2, 2.5, GREEN); cyl(x, y + 2, z, .22, 8, GREY); const L = lamp(x, y + 10.2, z, .2, '#ff3b2a'); YARD.blink = [L]; sign(x, y + 2.75, z + 1.3, 'TUNE');
+    add('tune', 'tune', 'tune a station', 0, { i: 7 }); }
+  /* 2 unlock: the video house's tablet, on a post */
+  { const [x, y, z] = at(1); cyl(x, y, z, .14, 1.3, GREEN); box(x, y + 1.45, z, 1.1, .75, .12, DARK, 0); const scr = new THREE.Mesh(new THREE.PlaneGeometry(.95, .6), new THREE.MeshBasicMaterial({ color: '#8fb0c8' })); scr.position.set(x, y + 1.45, z + .065); grp.add(scr); sign(x, y + 2.75, z + .2, 'UNLOCK');
+    add('hack', 'unlock', 'unlock a tablet', 1, {}); }
+  /* 3 peel: a poster taped to a board */
+  { const [x, y, z] = at(2), band = BAND_KEYS[(Math.random() * BAND_KEYS.length) | 0], tx = new THREE.CanvasTexture(posterCanvas(band)); tx.colorSpace = THREE.SRGBColorSpace; cyl(x - 1.1, y, z - .1, .12, 3.3, GREEN); cyl(x + 1.1, y, z - .1, .12, 3.3, GREEN); box(x, y + 2, z - .1, 2.6, 2.8, .12, CREAM);
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.37), new THREE.MeshBasicMaterial({ map: tx })); pm.position.set(x, y + 2, z - .03); grp.add(pm); sign(x, y + 3.8, z, 'PEEL');
+    add('peel', 'peel', 'peel a poster', 2, { band }, on => { pm.visible = !on; }); }
+  /* 4 wire: a generator, a short pole line, and the break at eye height: sparks and a lit lamp on the live side, a dead lamp on the other, and a lamp post that comes on once it is joined */
+  { const [x, y, z] = at(3), E = y + 1.6, P = 3.4; box(x - 4.2, y + .6, z, 1.8, 1.2, 1.2, GREEN); box(x - 4.2, y + 1.3, z, 1.4, .2, .8, CREAM); cyl(x - 4.7, y + 1.2, z + .2, .08, .6, DARK);   // the generator
+    cyl(x - 2.6, y, z, .13, P, CREAM); cyl(x + 2.6, y, z, .13, P, CREAM); cyl(x + 4.6, y, z, .12, 3.6, GREEN); box(x + 4.6, y + 3.7, z, .7, .25, .7, GREEN);
+    cable([x - 3.6, y + 1.2, z], [x - 2.6, y + P - .1, z]); cable([x - 2.6, y + P - .1, z], [x - .55, E, z]); cable([x + .55, E, z], [x + 2.6, y + P - .1, z]); cable([x + 2.6, y + P - .1, z], [x + 4.6, y + 3.5, z]);
+    box(x - .55, E, z, .3, .3, .3, CREAM); box(x + .55, E, z, .3, .3, .3, CREAM);   // the two loose ends, in their clamps
+    const live = lamp(x - .55, E + .32, z, .09, '#ffcf8a'), dead = lamp(x + .55, E + .32, z, .09, '#2a2f36'), head = lamp(x + 4.6, y + 3.45, z, .22, '#2a2f36');
+    const join = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .8, 5).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb454' })); join.position.set(x, E, z); join.visible = false; grp.add(join);
+    const sparks = []; for (let q = 0; q < 7; q++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .16), new THREE.MeshBasicMaterial({ color: q % 2 ? '#fff3c4' : '#ffb454' })); grp.add(s); sparks.push(s); }
+    YARD.sparks = { list: sparks, x: x - .38, y: E, z, on: true }; sign(x, y + 2.75 + .9, z + .3, 'WIRES');
+    add('wire', 'fix', 'mend the line', 3, {}, on => { YARD.sparks.on = !on; join.visible = on; dead.material.color.set(on ? '#ffcf8a' : '#2a2f36'); head.material.color.set(on ? '#ffcf8a' : '#2a2f36'); }); }
+  /* 5 fuse: a mast with its control box at the foot, flashing red until the fuses are right */
+  { const [x, y, z] = at(4); cyl(x, y, z - .6, .2, 7.5, GREY); box(x, y + 1.3, z - .2, 1, 1.2, .45, CREAM); box(x, y + 1.3, z + .03, .86, 1.04, .02, GREEN); const L = lamp(x, y + 2.02, z - .1, .1, '#ff3b2a'), top = lamp(x, y + 7.7, z - .6, .2, '#2a2f36');
+    YARD.fuseLamp = L; sign(x, y + 2.75, z + .2, 'FUSES');
+    add('fuse', 'fix', 'fix the fuses', 4, {}, on => { YARD.fuseOk = on; L.material.color.set(on ? '#8fc07a' : '#ff3b2a'); top.material.color.set(on ? '#ffcf8a' : '#2a2f36'); }); }
+  const mesh = new THREE.Mesh(body.build(), propMat({ vcol: true })); grp.add(mesh); }
+function yardTick(dt) { if (!YARD.built) return; const t = S.time;
+  for (const L of YARD.blink || []) L.visible = (t * 1.1) % 1 < .5;   // the mast's lamp, red blink
+  if (YARD.fuseLamp) YARD.fuseLamp.visible = YARD.fuseOk || (t * 2.2) % 1 < .5;
+  const sp = YARD.sparks; if (sp) for (const s of sp.list) { s.visible = sp.on && Math.random() < .6; if (s.visible) { s.position.set(sp.x + Math.random() * .25, sp.y + (Math.random() - .5) * .3, sp.z + (Math.random() - .5) * .3); s.rotation.set(Math.random() * 3, Math.random() * 3, 0); } } }
 function nextLine() { let used = (SAVE.lines || []).filter(i => i < LINES.length); if (used.length >= LINES.length) used = used.slice(-1);   // all said: start over, but not with the one just said
   const left = LINES.map((_, i) => i).filter(i => !used.includes(i)), pick = left[(Math.random() * left.length) | 0]; SAVE.lines = [...used, pick]; persist(); return LINES[pick]; }
 /* the ping, drawn: a dot and two rings going out from it (5 Dec, Joe: a picture, not the word) */
@@ -4961,6 +5087,9 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
       BLINK.lit.visible = lit; BLINK.glow.material.opacity = lit ? .95 : 0; } }   // dark once there are none left
   let atMast = null; if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit) for (const m of sites) if (m.done && !(RADIO.st === m.stn && S.playing) && Math.hypot(m.x - S.pos.x, m.z - S.pos.z) < CONFIG.scanRange) atMast = m;   /* back at a mast you have already unlocked: one press puts its station on */
   if (atMast && S.scan >= 1) { S.scan = 0; radioTune(atMast.stn.id); atMast = null; }
+  /* the mini-game yard (Debug): the nearest stand is what E plays. A win is only a toast; the stand shows itself fixed until it is played again */
+  let atYard = null; if (YARD.built) { yardTick(dt); if (live && !inRange && !atWall && !atNote && !atTablet && !atStick && !atKit && !atMast) { let bd = 3.8; for (const Y of YARD.list) { const d = Math.hypot(Y.x - S.pos.x, Y.z - S.pos.z); if (d < bd) { bd = d; atYard = Y; } } } }
+  if (atYard && S.scan >= 1) { const Y = atYard; Y.obj.lockT = 0; if (S.mgDone !== Y.obj && !mg) Y.fix(false); if (mgGate(Y.kind, Y.obj)) { S.scan = 0; Y.fix(true); fbLog('yard: ' + Y.kind + ' won'); toast('Test yard · ' + Y.label, 'done · press E to play it again', 4000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; } }
   S.nearKind = atWall ? 'wall' : atTablet && !atTablet.done ? 'tablet' : null;
   if (atStick && S.scan >= 1 && mgGate('peel', atStick)) { const k = atStick; S.scan = 0; atStick = null; k.done = true; k.spin.visible = false; SAVE.here.stk.push(k.k); const isNew = !SAVE.stk.includes(k.id); if (isNew) SAVE.stk.push(k.id); S.stkOffer = { key: k.id, until: S.time + (CONFIG.stkOffer ?? 10) }; S.boostT = S.time + CONFIG.signalBoostSecs * 1.8; persist(); renderMedia(); showPip('stickers');   /* a peeled sticker gives the same short burst as one off the road */
     toast('Sticker · ' + STK_BY[k.id].name, `${SAVE.here.stk.length} of ${STICKS.length} · put it on him in ${TOUCH ? 'Media' : '[M]edia'} > Stickers`, 6000); beep(700, .08, .25); setTimeout(() => beep(1050, .12, .25), 100); S.hops = [S.time, S.time + .5]; say(STICKER_LINES[(Math.random() * STICKER_LINES.length) | 0], 3.2, 1.4); }
@@ -4978,7 +5107,7 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
     SAVE.here.junk.push(n.k); SAVE.junk.push(doc.id); persist(); renderMedia(); mapTouched(); showPip('junk'); if (!JUNK.some(j => !SAVE.junk.includes(j.id))) for (const o of NOTES) { o.done = true; o.paper.visible = o.glow.visible = o.halo.visible = false; }
     showNote(doc);   // the note itself, drawn as what it is, beside the play; R puts it away
     toast('Filed under junk', '“' + doc.t + '”', 5000); NC.after = JUNK_LINES[(Math.random() * JUNK_LINES.length) | 0]; beep(420, .07, .18); } }
-  if ((inRange || atTablet || atWall || atNote || atStick || atMast || atKit) && wants && !mg) { S.scan += dt / (atMast || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
+  if ((inRange || atTablet || atWall || atNote || atStick || atMast || atKit || atYard) && wants && !mg) { S.scan += dt / (atMast || atYard || (CONFIG.minigames && (inRange || atWall || atStick || (atTablet && !atTablet.done))) ? .12 : inRange ? CONFIG.scanSec : 1.1); /* with a mini-game to follow, a tap is enough to start it */ if (Math.random() < dt * 14) beep(1200 + S.scan * 900, .03, .04); } else S.scan = Math.max(0, S.scan - dt * 1.5);
   if (S.scan >= 1 && inRange && mgGate('tune', t.s)) { S.scan = 0; t.s.done = true; SAVE.done.push(t.s.i); mapTouched(); showPip('songs'); if (!SAVE.heard.includes(SAVE.songs[t.s.i])) SAVE.heard.push(SAVE.songs[t.s.i]); if (!SAVE.col.includes(SAVE.songs[t.s.i])) SAVE.col.push(SAVE.songs[t.s.i]); A.queue = []; radioSet(t.s.stn.id, t.s.song); persist(); drawPips(); renderMedia();
     const n = SAVE.done.length, all = n === sites.length;
     unlockShow(t.s.stn, all ? (allFound() ? `station ${n} of ${n} · that's everything · head back to the pickup spot` : `station ${n} of ${n} · that's all the stations · still to find: ${leftToFind().join(', ')}`) : `station ${n} of ${sites.length} unlocked`);
@@ -4994,10 +5123,10 @@ function updateHunt(dt, env) { updatePips(dt); mgTick(dt); scTick(); updateSigna
       pickupRing.position.set(PICKUP.x, py + .4, PICKUP.z); pickupRing.material.opacity = .7 * pulse;
       if (S.allT != null && !S.toldBack && S.time - S.allT > 11) { S.toldBack = 1; say('Time to head back. Ping will show me the way.', 4.2, 1.2); }
       if (pd < CONFIG.pickupRange && S.time - (S.allT ?? -99) > 12 && S.time > 2) startOutro(); } }
-  const act = inRange || atTablet || atWall || atNote || atStick || atMast || atKit; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick || atKit ? 'take' : 'scan';
+  const act = inRange || atTablet || atWall || atNote || atStick || atMast || atKit || atYard; $('prompt').style.opacity = act ? 1 : 0; $('scanBtn').style.opacity = act ? 1 : 0; $('scanBtn').textContent = atYard ? atYard.verb : atTablet ? (atTablet.done ? 'watch' : 'take') : atMast ? 'tune' : atWall || atNote || atStick || atKit ? 'take' : 'scan';
   for (const w of POSTERS) if (!w.done) w.glow.material.opacity = .25 + .2 * Math.sin(S.time * 1.8 + w.i); for (const n of NOTES) if (!n.done) { const ph = (S.time * .8 + n.k * .37) % 1, fl = Math.max(0, 1 - Math.abs(ph - .1) * 14) + Math.max(0, 1 - Math.abs(ph - .28) * 14); n.glow.material.opacity = .45 + .55 * fl; n.halo.material.opacity = .08 + .3 * fl; }   // a double flash, small and local
   for (const HOUSE of HOUSES) if (HOUSE.screen) { const f = (.8 + .2 * Math.sin(S.time * 7 + HOUSE.k) * Math.sin(S.time * 2.3)) * (HOUSE.done ? .35 : 1); HOUSE.screen.uniforms.uEmis.value.set(.3 * f, .55 * f, 1 * f); HOUSE.glow.material.opacity = .5 * f; }
-  if (act) { $('ptxt').textContent = atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : atMast ? (TOUCH ? 'tune in · ' : 'press E to tune in · ') + atMast.stn.freq + ' ' + atMast.stn.id : atStick ? (TOUCH ? 'hold take' : 'hold E to peel the sticker') : atKit ? (TOUCH ? 'hold take' : atKit.townmap ? 'hold E to take a map' : 'hold E to take the reader') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
+  if (act) { $('ptxt').textContent = atYard ? (TOUCH ? 'tap ' + atYard.verb : 'press E to ' + atYard.label) : atTablet ? (atTablet.done ? (TOUCH ? 'hold watch' : 'hold E to watch it again') : TOUCH ? 'hold take' : 'hold E to take the video') : atWall ? (TOUCH ? 'hold take' : 'hold E to take the poster') : atNote ? (TOUCH ? 'hold take' : 'hold E to take the note') : atMast ? (TOUCH ? 'tune in · ' : 'press E to tune in · ') + atMast.stn.freq + ' ' + atMast.stn.id : atStick ? (TOUCH ? 'hold take' : 'hold E to peel the sticker') : atKit ? (TOUCH ? 'hold take' : atKit.townmap ? 'hold E to take a map' : 'hold E to take the reader') : TOUCH ? 'hold scan' : 'hold E to scan'; const c = $('ring').getContext('2d'); c.clearRect(0, 0, 112, 112); c.lineWidth = 3;
     c.strokeStyle = 'rgba(241,234,216,.3)'; c.beginPath(); c.arc(56, 56, 48, 0, 6.3); c.stroke(); c.strokeStyle = '#ffb454'; c.beginPath(); c.arc(56, 56, 48, -1.57, -1.57 + S.scan * 6.283); c.stroke(); }
   // mast lights: red blink while live, steady pale blue once heard
   for (const s of sites) { const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z), R = s.done ? 320 : CONFIG.sightRange;
@@ -6462,9 +6591,16 @@ function padMenu(L, B, hit, lx, ly, ry, dt) {
          Past about two thirds it is too fast and tears, and so does pushing off to the side. Let go of the stick to drop it */
 const PAD_MG = [['drag in the square until the two waves match', 'steer with the left stick until the two waves match'], ['Tap the characters', 'left and right to choose, A to enter, X takes one back'],
   ['peel each strip of tape: pull slowly and smoothly, out along the tape', 'push the left stick the way a strip points, gently: push too hard and it tears'], ['then the tape: slowly, out along each one', 'then the tape. Push the stick the way each one points, gently'],
-  ['Take hold of what’s left and go again, slowly', 'let go of the stick, then push again, gently']];
+  ['Take hold of what’s left and go again, slowly', 'let go of the stick, then push again, gently'], ['tap a piece to turn it', 'move with the stick, A turns a piece'],
+  ['tap a fuse to lift it, tap another to swap them. Tap a lifted fuse again to turn it round', 'left and right to choose. A lifts a fuse, A on another swaps them, A on the same one turns it round']];
 const padMgMsg = m => { if (PAD.on) for (const [a, b] of PAD_MG) m = m.replace(a, b); return m; };
-function padMgPress(hit, flick) { const st = mg.st, H = MGS.hack; if (mg.kind !== 'hack' || st.end) return;
+function padMgPress(hit, flick) { const st = mg.st, H = MGS.hack;
+  if ((mg.kind === 'wire' || mg.kind === 'fuse') && !st.end) { const fy = PAD.ly > .6 ? 1 : PAD.ly < -.6 ? -1 : 0, vf = fy !== PAD.fly ? fy : 0; PAD.fly = fy;   /* wire: stick or d-pad moves round the squares, A turns one. fuse: left and right along the slots, A lifts, swaps or turns */
+    const dx = (hit(14) ? -1 : 0) + (hit(15) ? 1 : 0) + flick, dy = (hit(12) ? -1 : 0) + (hit(13) ? 1 : 0) + vf;
+    if (mg.kind === 'wire') { st.pc = clamp(st.pc + dx, 0, st.C - 1); st.pr = clamp(st.pr + dy, 0, st.R - 1); if (hit(0)) MGS.wire.turn(st, st.pc, st.pr); }
+    else { st.pc = clamp(st.pc + dx, 0, st.N - 1); if (hit(0)) MGS.fuse.tap(st, st.pc); }
+    if (dx || dy) beep(600, .03, .04); return; }
+  if (mg.kind !== 'hack' || st.end) return;
   const mv = (hit(14) ? -1 : 0) + (hit(15) ? 1 : 0) + flick; if (mv) { st.pc = ((st.pc || 0) + mv + 4) % 4; beep(600, .03, .04); }
   if (hit(0)) { const n0 = st.guess.length, r0 = st.rows.length; H.down(st, 111 + 36 * (st.pc || 0), 50);
     if (st.rows.length > r0) { st.pc = 0; if (st.end <= 0) rumble(st.end < 0 ? 400 : 140, st.end < 0 ? .9 : .4, .3); }
@@ -6782,7 +6918,7 @@ function svShow(mode) { const R = SV.res; if (!R) return; $('sv').style.display 
   const pre = document.createElement('pre'); pre.textContent = svReport(); body.append(row, cv, note, pre); }
 { $('sv').addEventListener('pointerdown', e => { e.stopPropagation(); if (SV.on) SV.stop = true; }); for (const ev of ['click', 'touchstart', 'touchend', 'keydown', 'wheel']) $('sv').addEventListener(ev, e => e.stopPropagation()); hold($('dsurvey'), () => runSurvey()); hold($('dsurveylast'), () => SV.res ? svShow('ms') : runSurvey()); hold($('dspot'), () => runSurvey('here')); }
 
-window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { PCULL, trailerSet, trlLoad, bakeMap, tsPack, trlRecStart, trlRecStop, setHour: h => { FRZ = h; S.hour = h; }, groundAt, CONFIG, S, sites, POSTERS, STICKS, ping, skipCine, startTrailer, endTrailer, trlSeek, trlHold, trlFlyOn, TRL, TRTOOL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, edDo, edSelect, edDel, edDup, tsItemOf, tsPick, edAim, edPick, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
+window.__rdPaintAll = () => rdPaint({ i0: 0, i1: SEG, j0: 0, j1: SEG }); window.__beacon = { YARD, yardBuild, MGS, fenceSd, PCULL, trailerSet, trlLoad, bakeMap, tsPack, trlRecStart, trlRecStop, setHour: h => { FRZ = h; S.hour = h; }, groundAt, CONFIG, S, sites, POSTERS, STICKS, ping, skipCine, startTrailer, endTrailer, trlSeek, trlHold, trlFlyOn, TRL, TRTOOL, HOUSES, NESTS, MINORS, sampleP: (x, z) => sample(PATH, x, z), scene, FENCE, POWER, goTo, MAPSTANDS, townMap, openTownMap, NOTES, showPip, celebrate, CELE, get trees() { return TREES; }, get rocks() { return ROCKS; }, persist, distAt, DS, DIST, KITS, BLINK, showNote, closeNote, NC, startCine, A, openPip, closePip, VIDEOS, wornBuild, cloudTex, BCLOUDS, museGlow, museBlink, museLook, VERSION, STATIONS, RADIO, radioTune, radioNext, posterCanvas, BAND_KEYS, ED, LAND, RD, LIB, TSYS, tsPack, tsUnpack, tsBrushApply, tsAdd, tsRemove, tsShade, edLandEnd, edBioApply, edUndo, edRedo, edDo, edSelect, edDel, edDup, tsItemOf, tsPick, edAim, edPick, PROPS, PROP_GEO, camera, bakeMap, MAPSRC, MAPDOC, BAKED: !!BAKED, READS, DECKS, NOTE_PLAN, U, get SHAFTS() { return SHAFTS; }, survey: { run: runSurvey, SV, report: svReport }, feedback: { open: fbOpen, where: fbWhere, kept: fbKept, log: () => fbEvents.slice(), sent: () => { try { return JSON.parse(localStorage.getItem(FB_KEY + '.sent') || '[]'); } catch (e) { return []; } } }, PLAN, PAVED, LAKEY, isWet, bioKey: (x, z) => BIOK[clamp(Math.round((z + W / 2) / (CELL * BG)), 0, BM - 1) * BM + clamp(Math.round((x + W / 2) / (CELL * BG)), 0, BM - 1)], TOWN, MINORS, LANDMARKS, treeList: () => TREES, rockList: () => ROCKS, mgOpen, mgClose, IS_TOUCH: TOUCH, fbm, WORLD, sample, scene, ROADS, get TOWN() { return TOWN; }, approach, LOOK, LOOK_SLIDERS, get rocksNear() { return cullList.filter(m => m.userData.kind === 'rocks').length; }, NESTS, STICKS, STICKERS, STKV, stickerCanvas, MINORS, SIGNALS, mgState: () => mg, mgClose, HOUSES, VIDEOS, openPip, ZM, posterBack, refreshPin, POSTERS, NOTES, JUNK, BANDS, posterCanvas, toggleMedia, setTab: t => { mediaTab = t; renderMedia(); }, QUAL, SHOWN, LAYERS, renderer, applyQuality, OPT, cam: camera, groundAt, PICKUP, pickupBeam, upLevel, moveSpeed, pingCd, pingShow, LANDMARKS, pause, S, sites, CONFIG, U, SAVE, ping, startOutro, H, N1, CELL, W, START, ROADS, PATH };
 </script>
 </body>
 </html>

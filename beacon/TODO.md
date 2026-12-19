@@ -7,6 +7,8 @@ Every feature and its release flag is in `FEATURES.md`. Claude ticks items here 
 push, and adds what the work turns up.
 
 ## Now
+- [ ] Play the two new mini-games (wire, fuse) in the mini-game yard (Debug > Go to) and say what to change: board size, how hard, how they look
+- [ ] Station gates: decide which stations get which gate (boat to the lake mast, Ferris wheel, broken line from a generator, fuse box, boathouse code from a nearby note), then place them
 - [ ] Start using the editor in earnest to see what it does and doesn’t do. 
 - [ ] Do preparing for layout of Second Spring
 - [ ] Make successful edits in the trailer video to see how it is working. 

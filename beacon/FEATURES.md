@@ -10,7 +10,7 @@ history in `README.md`.
 **Release:** **itch** = in for the first release (itch.io, Release I) · **later** = a later update or the
 phone stores · **cut** = out, and stays out · **?** = not decided yet (each one is a "Decide" item in `TODO.md`)
 
-Last updated: 13 Dec 2026, v0.218.0. (Rows between 0.177 and 0.217 have not all been brought up to date: the stations, songs and editor rows are older than the game.)
+Last updated: 19 Dec 2026, v0.222.0. (Rows between 0.177 and 0.217 have not all been brought up to date: the stations, songs and editor rows are older than the game.)
 
 ---
 
@@ -32,7 +32,10 @@ Last updated: 13 Dec 2026, v0.218.0. (Rows between 0.177 and 0.217 have not all 
 | Notes (35 places), read in their own styles | ✅ | itch | Writing is placeholder: see Narrative |
 | Stray signals | ✅ | cut | Still counted; decide whether they stay |
 | Nests | ✅ | itch | Set dressing only; cut as a collectible |
-| Three mini-games: tune, unlock, peel | ✅ | itch | |
+| Mini-games: tune, unlock, peel | ✅ | itch | |
+| Mini-games for station power: wire (turn pieces to join a broken line) and fuse (swap and turn fuses in a control box) | 🔨 | ? | 0.222.0. Built and playable in the mini-game yard; not yet placed at any station in the world |
+| Station gates: getting a station working before it can be tuned (boat to the lake mast, Ferris wheel, broken lines, fuse boxes, boathouse code from a note) | 💭 | ? | Joe, 19 Dec: no inventory, reuse what's there (the unlock's code game for the boathouse) |
+| Mini-game yard (Debug > Go to): one stand per mini-game to try them | ✅ | cut | 0.222.0. Debug only; goes with the Debug page |
 | Ping, with the bar and button | ✅ | itch | Shown as rings, not a word. Hidden once every station is found, back at the end to point home |
 | Set-complete celebration | ✅ | itch | Hops, spins, light show, beeps |
 | Opening scene, and the ending with the ship's dance party and credits | ✅ | itch | When everything is found, the ship comes back and waits over the drop point. The credits are a trophy case of everything found |
