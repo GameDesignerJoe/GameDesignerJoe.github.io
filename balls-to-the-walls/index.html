@@ -1270,7 +1270,7 @@ function cleanupBattle(){
   for(const b of balls){world.removeBody(b.body);scene.remove(b.mesh);} for(const p of parts){scene.remove(p.mesh);p.mesh.material.dispose();}
   for(const t of towerB) if(!t.dead) world.removeBody(t.body);
   for(const c of cannonB) if(!c.dead) world.removeBody(c.body);
-  clearBars(); clearSoldiers(); phys=[];balls=[];parts=[];kingsB={};
+  clearBars(); clearSoldiers(); S.fireP=[]; updateHighlights(); phys=[];balls=[];parts=[];kingsB={};
 }
 function endAttack(){
   const winE=kingsB.E.down, loseP=kingsB.P.down;
@@ -1320,7 +1320,7 @@ function attackStep(dt){
     if(p.chunk){p.vel.y-=16*dt;if(p.mesh.position.y<.25){p.mesh.position.y=.25;p.vel.multiplyScalar(.5);p.vel.y=Math.abs(p.vel.y)*.3;}p.mesh.rotation.x+=p.spin.x*dt;p.mesh.rotation.y+=p.spin.y*dt;p.mesh.material.opacity=t<.7?1:(1-t)/.3;if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}continue;}
     p.vel.multiplyScalar(.92);
     p.mesh.scale.setScalar(p.size*(.4+t));p.mesh.material.opacity=.85*(1-t);if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}}
-  updateBars();
+  updateBars(); updateHighlights();
   if(S.phase==='over') return;
   stepSoldiers(dt);
   // cannons: count down, aim, fire
@@ -1438,6 +1438,36 @@ function stepSoldiers(dt){
     g.position.y+=(y+(moving?Math.abs(Math.sin(s.walk))*.12:0)-g.position.y)*Math.min(1,dt*8);
     g.userData.flag.rotation.y=Math.sin(performance.now()/180)*.35;
   }
+}
+
+// ---------- red highlight on whatever your cannons are aiming at ----------
+const hlFill=new THREE.MeshBasicMaterial({color:0xff1408,transparent:true,opacity:.5,depthWrite:false,fog:false});
+const hlLine=new THREE.LineBasicMaterial({color:0xff1408,fog:false,depthTest:false});
+const hlBox=new THREE.BoxGeometry(1,1,1), hlEdge=new THREE.EdgesGeometry(hlBox);
+let hlOn=new Set();
+function hlFor(o,isBrick){
+  if(o.userData.hl) return o.userData.hl;
+  const g=new THREE.Group(); g.add(new THREE.Mesh(hlBox,hlFill),new THREE.LineSegments(hlEdge,hlLine));
+  if(isBrick){g.scale.set(C*1.05,BH*1.08,C*1.05);}
+  else {o.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new V3()), ctr=bb.getCenter(new V3());
+    g.scale.set(sz.x+.2,sz.y+.2,sz.z+.2); g.position.copy(o.worldToLocal(ctr));}
+  g.renderOrder=5; g.visible=false; o.add(g); o.userData.hl=g; return g;
+}
+function aimedObject(pt){
+  let best=null, bd=3;
+  const test=(o,isBrick,pos)=>{const d=pos.distanceTo(pt); if(d<bd){bd=d;best={o,isBrick};}};
+  for(const r of phys) if(r.side==='E'&&intact(r)) test(r.mesh,true,r.mesh.position);
+  for(const t of towerB) if(t.side==='E'&&!t.dead) test(t.g,false,new V3(t.g.position.x,Math.min(pt.y,CONFIG.towerLayers*BH),t.g.position.z));
+  for(const c of cannonB) if(c.side==='E'&&!c.dead) test(c.g,false,c.g.position.clone().setY(Math.min(pt.y,1)));
+  if(kingsB.E&&!kingsB.E.down) test(kingMeshE,false,kingMeshE.position.clone().setY(Math.min(pt.y,kingMeshE.position.y+1)));
+  return best;
+}
+function updateHighlights(){
+  const want=new Set();
+  if(S.phase==='attack') for(const c of S.fireP||[]){ if(!c.aim) continue; const a=aimedObject(c.aim); if(a) want.add(hlFor(a.o,a.isBrick)); }
+  for(const g of hlOn) if(!want.has(g)) g.visible=false;
+  const pulse=.45+.3*(.5+.5*Math.sin(performance.now()/140));
+  hlFill.opacity=pulse; for(const g of want) g.visible=true; hlOn=want;
 }
 // ---------- health bars over kings, towers and cannons ----------
 let bars=[];
