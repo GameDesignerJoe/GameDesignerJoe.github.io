@@ -172,8 +172,8 @@ const CONFIG={
   towerHits:2,
   cannonHits:5,
   rewardRate:.5,        // share of knocked-loose enemy bricks/towers you get back next round (rounded)         // direct hits that knock out a cannon
-  atkCam:[-24,9.5,0],   // where the battle camera starts (behind your fort)
-  atkLook:[22,1.5,0],   // and what it looks at (across the moat, the enemy fort)
+  atkCam:[-17,16,0],       // where the battle camera starts (behind your fort)
+  atkLook:[21,1,0],        // and what it looks at (across the moat, the enemy fort)
   waterX:11.5,          // in battle your camera can't go past the near edge of the moat         // direct hits that crumble a tower
   towerLayers:3,       // tower height in bricks
   crushSpeed:1.5,      // a brick moving at least this fast that lands on a king kills him          // direct cannonball hits that kill a king
@@ -182,7 +182,10 @@ const CONFIG={
   fireEvery:3,
   soldierSpeed:2.4,    // units/sec — about three volleys to cross to the other castle
   soldierWait:3,
-  soldierRespawn:5,    // seconds after a soldier is shot before the next one sets out
+  soldierRespawn:5,
+  blastRadius:2.6,     // cannonball explosion: bricks this close get blown outward
+  blastPush:9,         // how hard the blast throws them
+  shake:.5,            // camera shake on a nearby explosion    // seconds after a soldier is shot before the next one sets out
   soldierAggro:18,     // cannons turn on an enemy soldier once he is this close to them
   soldierHitEvery:1,   // seconds between a soldier's sword blows
   soldierCannonHits:3, // sword blows to wreck a cannon
@@ -810,6 +813,7 @@ function moveCam(dt){
   const w=camWant();
   cam.pos.lerp(w.pos,k); cam.look.lerp(w.look,k); cam.fov+=(w.fov-cam.fov)*k;
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.6); const a=S.shake*S.shake; camera.position.add(new V3((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a)); camera.rotateZ((Math.random()-.5)*a*.04);}
   if(Math.abs(camera.fov-cam.fov)>.01){camera.fov=cam.fov;camera.updateProjectionMatrix();}
 }
 function setCam(n){
@@ -1151,9 +1155,41 @@ function addKingBody(side,mesh){
   const kb=kingsB[side]={body:b,mesh,startY:b.position.y,down:false,hits:0};
 
 }
-const intact=r=>r.body.position.distanceTo(new CANNON.Vec3(r.start.x,r.start.y,r.start.z))<.6;
+const intact=r=>!r.gone&&r.body.position.distanceTo(new CANNON.Vec3(r.start.x,r.start.y,r.start.z))<.6;
 function wakeNear(p,r){const r2=r*r;for(const o of phys){const q=o.body.position,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;if(dx*dx+dy*dy+dz*dz<r2)o.body.wakeUp();}for(const s in kingsB){const q=kingsB[s].body.position;if((q.x-p.x)**2+(q.z-p.z)**2<r2)kingsB[s].body.wakeUp();}}
 
+// ---------- explosions: a cannonball bursts on its first hit; a brick it hits blows apart ----------
+const flashGeo=new THREE.SphereGeometry(1,14,10);
+function blast(pv,hit){
+  const far=camera.position.distanceTo(pv);
+  // fireball + flash
+  const fl=new THREE.Mesh(flashGeo,new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:1,depthWrite:false,fog:false}));
+  fl.position.copy(pv); fl.scale.setScalar(.6); scene.add(fl); parts.push({mesh:fl,life:0,max:.28,size:3.2,vel:new V3(),flash:true});
+  puff(pv,0xffb03a,7,1.1,7); puff(pv,0xff6a2a,6,.9,6); puff(pv.clone().add(new V3(0,.6,0)),0x5a5058,7,1.5,3.5);
+  // blow out the brick that was hit
+  if(hit){const r=phys.find(o=>o.body===hit); if(r) shatter(r,pv);}
+  // throw nearby bricks outward
+  const R=CONFIG.blastRadius;
+  for(const o of phys){ if(o.gone) continue; const q=o.body.position, dx=q.x-pv.x, dy=q.y-pv.y, dz=q.z-pv.z, d=Math.hypot(dx,dy,dz);
+    if(d<R){ const f=CONFIG.blastPush*(1-d/R)/(d||1); o.body.wakeUp(); o.body.velocity.x+=dx*f; o.body.velocity.y+=Math.abs(dy)*f+2*(1-d/R); o.body.velocity.z+=dz*f;
+      o.body.angularVelocity.set((Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*6);} }
+  wakeNear(pv,R+1.5);
+  for(const sd of soldiers) if(soldierActive(sd)&&sd.g.position.distanceTo(pv)<2.2) killSoldier(sd);
+  S.shake=Math.max(S.shake||0,CONFIG.shake*Math.max(0,1-far/70)); boom(.9*Math.max(.35,1-far/80),420,.8);
+}
+function shatter(r,pv){
+  if(r.gone) return; r.gone=true;
+  if(r.side==='E') S.blown=(S.blown||0)+1;
+  const p=new V3(r.body.position.x,r.body.position.y,r.body.position.z), col=r.side==='P'?0xf0dcc0:0xe8a090, dark=r.side==='P'?0xc9a888:0xb87060;
+  crumbleQ.push(()=>{world.removeBody(r.body); scene.remove(r.mesh); const i=phys.indexOf(r); if(i>=0) phys.splice(i,1);});
+  for(let n=0;n<12;n++){
+    const sz=.22+Math.random()*.32, m=new THREE.Mesh(new THREE.BoxGeometry(sz,sz*.8,sz),new THREE.MeshLambertMaterial({color:n%3?col:dark,transparent:true}));
+    m.position.set(p.x+(Math.random()-.5)*C*.8,p.y+(Math.random()-.5)*BH*.8,p.z+(Math.random()-.5)*C*.8); scene.add(m);
+    const out=m.position.clone().sub(pv).setY(0).normalize().multiplyScalar(3+Math.random()*6);
+    parts.push({mesh:m,life:0,max:1.2+Math.random()*.8,size:0,chunk:true,vel:new V3(out.x+(Math.random()-.5)*3,3+Math.random()*6,out.z+(Math.random()-.5)*3),spin:new V3(Math.random()*9,Math.random()*9,Math.random()*9)});
+  }
+  puff(p,0xd9c49a,6,.9,4);
+}
 // ---------- effects ----------
 function boom(vol,freq,len){
   if(!ac)return;
@@ -1229,6 +1265,8 @@ function fire(c,side){
     if(ball.impact>=0||!(e.body.isBrick||e.body.isTower||e.body.isCannon||e.body===groundBody)) return;
     ball.impact=ball.age; const q=body.position, pv=new V3(q.x,q.y,q.z);
     const far=camera.position.distanceTo(pv)>45?.5:1;
+    blast(pv,e.body.isBrick?e.body:null);
+    crumbleQ.push(()=>{world.removeBody(body);scene.remove(mesh);const i=balls.indexOf(ball);if(i>=0)balls.splice(i,1);});
     if(e.body.isBrick||e.body.isTower){if(e.body.isBrick)wakeNear(q,3.5);puff(pv,0xd9c49a,8,.7,4);SFX.stone(far);} else if(e.body.isCannon){SFX.clang();} else {puff(pv,0xa08a5a,5,.6,3);SFX.thud();}
   });
   world.addBody(body); balls.push(ball);
@@ -1251,6 +1289,7 @@ function startBuild(){
 }
 function startAttack(){
   evaluate();
+  S.blown=0; S.shake=0;
   S.phase='attack'; S.time=CONFIG.attackTime; buildGrid.visible=false; document.body.classList.add('attack'); S.ghost=null; tp=null;
   aiHide();
   phys=[]; kingsB={};
@@ -1304,7 +1343,7 @@ function endAttack(){
     hud(); return;
   }
   // rewards: one brick for every enemy brick knocked loose, one tower for every enemy tower crumbled
-  const kb=phys.filter(r=>r.side==='E'&&!intact(r)).length, kt=towerB.filter(t=>t.side==='E'&&t.dead).length;
+  const kb=phys.filter(r=>r.side==='E'&&!intact(r)).length+(S.blown||0), kt=towerB.filter(t=>t.side==='E'&&t.dead).length;
   S.reward={bricks:Math.round(kb*CONFIG.rewardRate),towers:Math.round(kt*CONFIG.rewardRate),knocked:kb,crumbled:kt};
   // read the battlefield back into the grid: only bricks still in their slot (stacked from the ground) survive
   for(const [side,Harr,meshes,sync] of [['P',H,cellMeshes,syncCell],['E',HE,cellMeshesE,syncCellE]]){
@@ -1339,6 +1378,7 @@ function attackStep(dt){
     if(b.age>8||b.body.position.y<-5||(b.impact>=0&&b.age-b.impact>4)){world.removeBody(b.body);scene.remove(b.mesh);balls.splice(i,1);}}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=dt;const t=p.life/p.max;p.mesh.position.addScaledVector(p.vel,dt);
     if(p.chunk){p.vel.y-=16*dt;if(p.mesh.position.y<.25){p.mesh.position.y=.25;p.vel.multiplyScalar(.5);p.vel.y=Math.abs(p.vel.y)*.3;}p.mesh.rotation.x+=p.spin.x*dt;p.mesh.rotation.y+=p.spin.y*dt;p.mesh.material.opacity=t<.7?1:(1-t)/.3;if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}continue;}
+    if(p.flash){p.mesh.scale.setScalar(.6+p.size*Math.sqrt(t));p.mesh.material.opacity=1-t;if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}continue;}
     p.vel.multiplyScalar(.92);
     p.mesh.scale.setScalar(p.size*(.4+t));p.mesh.material.opacity=.85*(1-t);if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}}
   updateBars(); updateHighlights();
