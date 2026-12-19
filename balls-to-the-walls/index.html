@@ -181,7 +181,12 @@ const CONFIG={
   enemyX:32,           // how far away the enemy fort sits
   fireEvery:3,
   soldierSpeed:2.4,    // units/sec — about three volleys to cross to the other castle
-  soldierWait:3,       // if a side has no cannon, its soldier still leaves after this many seconds         // seconds between shots, per cannon
+  soldierWait:3,
+  soldierRespawn:5,    // seconds after a soldier is shot before the next one sets out
+  soldierAggro:18,     // cannons turn on an enemy soldier once he is this close to them
+  soldierHitEvery:1,   // seconds between a soldier's sword blows
+  soldierCannonHits:3, // sword blows to wreck a cannon
+  soldierKingHits:2,   // sword blows to slay a king       // if a side has no cannon, its soldier still leaves after this many seconds         // seconds between shots, per cannon
   enemyAimError:1.6,   // how sloppy the enemy's aim is
   enemyRepair:.6,      // chance the enemy rebuilds each missing brick between rounds (ground layer is always likelier)
   ballRadius:.45, ballMass:14, brickMass:2,
@@ -1178,9 +1183,21 @@ function launchPoint(c,side){
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<NX&&y<NZ)top=Math.max(top,Harr[idx(x,y)],tw.includes(idx(x,y))?CONFIG.towerLayers:0);}
   const p=c.g.position.clone(); p.y=Math.max(2.15,top*BH+.7); return p; // clear of the cannon's own hit box
 }
+function soldierActive(s){return s&&(s.state==='march'||s.state==='siege');}
+function leadPt(c,side,s){
+  const p0=launchPoint(c,side), T=s.g.position.clone().add(new V3(0,.8,0));
+  const t=CONFIG.lobBase+Math.hypot(T.x-p0.x,T.z-p0.z)*CONFIG.lobPerUnit; T.addScaledVector(s.vel,t); T.y=.8; return T;
+}
 function pickTarget(c,side){
+  c.aimS=null;
+  const pos=c.g.position, foeS=soldiers.find(s=>s.side!==side&&soldierActive(s));
+  if(foeS&&((side==='P'&&S.focusSoldier===foeS)||(!(side==='P'&&S.focusPt)&&foeS.g.position.distanceTo(pos)<CONFIG.soldierAggro))){
+    c.aimS=foeS; const t=leadPt(c,side,foeS);
+    if(side==='E'){const e=CONFIG.enemyAimError*.5;t.x+=(Math.random()-.5)*2*e;t.z+=(Math.random()-.5)*2*e;}
+    return t;
+  }
   if(side==='P'&&S.focusPt) return S.focusPt.clone();
-  const foe=side==='P'?'E':'P', pos=c.g.position;
+  const foe=side==='P'?'E':'P';
   const live=phys.filter(r=>r.side===foe&&intact(r)).map(r=>({r,d:Math.hypot(r.body.position.x-pos.x,r.body.position.z-pos.z)})).sort((a,b)=>a.d-b.d).slice(0,4);
   let t;
   if(live.length){const r=live[Math.floor(Math.random()*live.length)].r;t=new V3(r.body.position.x,r.body.position.y,r.body.position.z);}
@@ -1246,7 +1263,7 @@ function startAttack(){
   S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,S.round)).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
   for(const c of S.fireP) c.aim=pickTarget(c,'P');
   for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<S.round&&c.g.parent&&!c.dead)addCannonBody('E',c);});
-  S.firstShot={P:false,E:false}; makeSoldiers();
+  S.firstShot={P:false,E:false}; S.focusSoldier=null; makeSoldiers();
   makeBars();
   S.camIdx=0; S.focusPt=null; S.aSlide=0; S.aYaw=0;
   $('camName').textContent='Round '+S.round+' · Attack';
@@ -1258,6 +1275,10 @@ function startAttack(){
 function focusTap(x,y){
   const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
+  const es=soldiers.find(s=>s.side==='E'&&soldierActive(s));
+  if(es){const h=ray.intersectObject(es.g,true)[0], near=ray.ray.distanceToPoint(es.g.position.clone().add(new V3(0,.8,0)))<1.4;
+    if(h||near){S.focusSoldier=es;S.focusPt=null;focusRing.visible=false;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Shoot the soldier!',1);return;}}
+  S.focusSoldier=null;
   const targets=[enemyDirt,...phys.filter(o=>o.side==='E').map(o=>o.mesh),...kingMeshE.children];
   const hit=ray.intersectObjects(targets,false)[0]; if(!hit){toast('Tap enemy fort',1);return;}
   S.focusPt=hit.point.clone(); for(const c of S.fireP) c.aim=S.focusPt.clone();
@@ -1326,6 +1347,7 @@ function attackStep(dt){
   // cannons: count down, aim, fire
   for(const [list,side] of [[S.fireP,'P'],[S.fireE,'E']]) for(const c of list){
     c.recoil=Math.max(0,c.recoil-dt*4); c.pivot.children[0].position.x=.6-.35*c.recoil;
+    if(c.aimS&&!soldierActive(c.aimS)) c.aim=pickTarget(c,side); else if(c.aimS) c.aim=leadPt(c,side,c.aimS);
     if(c.aim) aimAt(c,lob(launchPoint(c,side),c.aim));
     c.cool-=dt; if(c.cool<=0&&S.endIn==null){c.cool=CONFIG.fireEvery*(side==='E'?1.15:1)+Math.random()*.5;fire(c,side);}
   }
@@ -1347,7 +1369,8 @@ function soldierMesh(side){
   const legs=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.4,6),mat(COL.iron)); legs.position.y=.2;
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2,5),mat(COL.wood)); pole.position.set(0,1.2,-.38);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(.55,.38),new THREE.MeshLambertMaterial({color:team,side:THREE.DoubleSide})); flag.position.set(.28,1.95,-.38);
-  [body,head,helm,legs].forEach(m=>m.castShadow=true); g.add(body,head,helm,legs,pole,flag); g.userData.flag=flag; g.userData.body=body;
+  const arm=new THREE.Group(); arm.position.set(.34,.95,0); const blade=new THREE.Mesh(new THREE.BoxGeometry(.07,.9,.12),mat(0xdedad0)); blade.position.y=.45; const hilt=new THREE.Mesh(new THREE.BoxGeometry(.3,.07,.07),mat(COL.gold)); hilt.position.y=.02; arm.add(blade,hilt);
+  [body,head,helm,legs,blade].forEach(m=>m.castShadow=true); g.add(body,head,helm,legs,pole,flag,arm); g.userData.flag=flag; g.userData.body=body; g.userData.sword=arm;
   return g;
 }
 function makeSoldiers(){
@@ -1355,7 +1378,7 @@ function makeSoldiers(){
   for(const side of ['P','E']){
     const kp=kingsB[side].mesh.position, g=soldierMesh(side);
     g.position.set(kp.x,0,kp.z); g.visible=false; scene.add(g);
-    soldiers.push({side,foe:side==='P'?'E':'P',g,state:'home',wait:CONFIG.soldierWait,path:null,replan:0,walk:0,said:false});
+    soldiers.push({side,foe:side==='P'?'E':'P',g,state:'home',wait:CONFIG.soldierWait,path:null,replan:0,walk:0,said:false,vel:new V3(),cool:0,swing:0});
   }
 }
 function clearSoldiers(){for(const s of soldiers) scene.remove(s.g); soldiers=[];}
@@ -1371,65 +1394,96 @@ function blockedCells(foe){
   return b;
 }
 function planPath(s){
+  // breadth-first search over open ground; goals are the king's square and any live cannon's square — the nearest one reachable wins
   const foe=s.foe, kp=kingsB[foe].body.position, ki=foeI(foe,kp.x), kj=Math.round(kp.z/C+NZ/2-.5);
-  const blk=blockedCells(foe); blk[sIdx(ki,kj)]=0; // the king's own square is the goal
+  const blk=blockedCells(foe), goals=new Map();
+  goals.set(sIdx(ki,kj),{type:'king'});
+  for(const c of cannonB) if(c.side===foe&&!c.dead&&c.k!=null) goals.set(sIdx(c.k%NX,Math.floor(c.k/NX)),{type:'cannon',c});
+  for(const g of goals.keys()) blk[g]=0;
   const cl=v=>Math.max(-1,Math.min(NX,v));
   const si=cl(foeI(foe,s.g.position.x)), sj=cl(Math.round(s.g.position.z/C+NZ/2-.5));
   const prev=new Int32Array(SG*SG).fill(-2), q=[sIdx(si,sj)]; prev[q[0]]=-1; blk[q[0]]=0;
   let best=q[0], bestD=1e9, goal=-1;
   for(let h=0;h<q.length;h++){
     const n=q[h], i=n%SG-1, j=Math.floor(n/SG)-1, d=Math.hypot(i-ki,j-kj);
-    if(i===ki&&j===kj){goal=n;break;}
+    if(goals.has(n)){goal=n;break;}
     if(d<bestD){bestD=d;best=n;}
     for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj; if(a<-1||b<-1||a>NX||b>NZ) continue; const m=sIdx(a,b); if(prev[m]!==-2||blk[m]) continue; prev[m]=n; q.push(m);}
   }
   const end=goal>=0?goal:best, path=[];
   for(let n=end;n>=0;n=prev[n]) path.unshift(n);
-  s.inside=goal>=0; s.path=path.slice(1).map(n=>new V3(foeX(foe,n%SG-1),0,cellZ(Math.floor(n/SG)-1)));
+  s.inside=goal>=0; s.goal=goal>=0?goals.get(goal):null;
+  s.path=path.slice(1).map(n=>new V3(foeX(foe,n%SG-1),0,cellZ(Math.floor(n/SG)-1)));
+}
+function sendSoldier(s){
+  const kp=kingsB[s.side].mesh.position; s.g.position.set(kp.x,0,kp.z); s.g.visible=true; s.state='march'; s.path=null; s.goal=null; s.inside=false; s.cool=0;
+  const edgeI=s.foe==='E'?-1:NX;
+  s.target=new V3(foeX(s.foe,edgeI),0,Math.max(cellZ(0),Math.min(cellZ(NZ-1),kp.z)));
+}
+function killSoldier(s){
+  s.state='dead'; s.respawn=CONFIG.soldierRespawn; s.g.visible=false; s.vel.set(0,0,0);
+  const p=s.g.position.clone().add(new V3(0,.8,0)); puff(p,0xdedad0,8,.9,4); chunks(p,s.side==='P'?COL.blue:COL.red,5,.5); SFX.thud();
+  if(S.focusSoldier===s) S.focusSoldier=null;
+  toast(s.side==='P'?'Your soldier fell!':'Enemy soldier down!',1.2);
+}
+function soldierBlow(s){
+  const goal=s.goal; s.swing=1; SFX.clang();
+  if(goal.type==='cannon'){const c=goal.c; if(c.dead) return; c.hits+=CONFIG.cannonHits/CONFIG.soldierCannonHits;
+    puff(c.g.position.clone().add(new V3(0,1,0)),0xcfcfcf,4,.5,2);
+    if(c.hits>=CONFIG.cannonHits-1e-6){c.hits=CONFIG.cannonHits;breakCannon(c);s.replan=0;}
+    return;}
+  const kb=kingsB[s.foe]; if(kb.down) return;
+  kb.hits+=CONFIG.kingHits/CONFIG.soldierKingHits; SFX.kingHit();
+  if(kb.hits>=CONFIG.kingHits-1e-6){
+    kb.hits=CONFIG.kingHits; kb.down=true; S.endIn=1.8; s.state='done';
+    const kp=kb.body.position, dx=kp.x-s.g.position.x, dz=kp.z-s.g.position.z, l=Math.hypot(dx,dz)||1;
+    kb.body.wakeUp(); kb.body.velocity.set(dx/l*2,1.5,dz/l*2); kb.body.angularVelocity.set(dz/l*6,0,-dx/l*6);
+    toast(s.side==='P'?'Enemy king slain!':'Your king slain!',2.2);
+  } else toast(s.side==='P'?'Soldier strikes the king!':'Your king struck!',1.2);
 }
 function stepSoldiers(dt){
   for(const s of soldiers){
     const g=s.g, kb=kingsB[s.foe];
     if(s.state==='done') continue;
+    if(s.state==='dead'){ s.respawn-=dt; if(s.respawn<=0&&!kingsB[s.side].down){sendSoldier(s); if(s.side==='P') toast('New soldier sets out',1.1);} continue; }
     if(s.state==='home'){
-      if(kingsB[s.side].down){continue;}
+      if(kingsB[s.side].down) continue;
       s.wait-=dt;
-      if(S.firstShot[s.side]||(s.wait<=0&&!(s.side==='P'?S.fireP:S.fireE).length)){
-        s.state='march'; g.visible=true;
-        // head for the near edge of the enemy field, level with where you are now
-        const edgeI=s.foe==='E'?-1:NX;
-        s.target=new V3(foeX(s.foe,edgeI),0,Math.max(cellZ(0),Math.min(cellZ(NZ-1),g.position.z)));
-        if(s.side==='P') toast('Soldier heads out!',1.2);
-      }
+      if(S.firstShot[s.side]||(s.wait<=0&&!(s.side==='P'?S.fireP:S.fireE).length)){ sendSoldier(s); if(s.side==='P') toast('Soldier heads out!',1.2); }
       continue;
     }
     if(kb.down){s.state='done';continue;}
-    let tgt=s.target;
+    // a cannonball that lands on (or next to) a soldier kills him
+    const sp=g.position.clone().add(new V3(0,.8,0)); let shot=false;
+    for(const b of balls){const q=b.body.position; if(b.age<.25||b.body.velocity.lengthSquared()<9) continue; if((q.x-sp.x)**2+(q.y-sp.y)**2+(q.z-sp.z)**2<1.15*1.15){shot=true;break;}}
+    if(shot){killSoldier(s);continue;}
+    let tgt=s.target, striking=false;
     if(s.state==='siege'){
       s.replan-=dt; if(s.replan<=0||!s.path){s.replan=.5;planPath(s);}
+      if(s.goal&&s.goal.type==='cannon'&&s.goal.c.dead){s.replan=0;}
       while(s.path.length&&Math.hypot(s.path[0].x-g.position.x,s.path[0].z-g.position.z)<.25) s.path.shift();
-      tgt=s.path[0]||null;
-      if(s.inside&&!s.said&&s.side==='P'){s.said=true;toast('Soldier found a gap!',1.4);}
-      if(s.inside&&!s.saidE&&s.side==='E'){s.saidE=true;toast('Enemy found a gap!',1.6);}
-      // reached the king
-      const kp=kb.body.position;
-      if(Math.hypot(kp.x-g.position.x,kp.z-g.position.z)<1.05&&s.inside){
-        kb.down=true; S.endIn=1.8; s.state='done'; SFX.kingHit();
-        kb.body.wakeUp(); const dx=kp.x-g.position.x, dz=kp.z-g.position.z, l=Math.hypot(dx,dz)||1;
-        kb.body.velocity.set(dx/l*2,1.5,dz/l*2); kb.body.angularVelocity.set(dz/l*6,0,-dx/l*6);
-        toast(s.side==='P'?'Enemy king captured!':'Your king captured!',2.2); continue;
+      if(s.inside&&!s.said){s.said=true;toast(s.side==='P'?'Soldier found a gap!':'Enemy found a gap!',1.4);}
+      // close enough to the goal: stop and fight
+      if(s.inside&&s.goal){
+        const gp=s.goal.type==='king'?kb.body.position:s.goal.c.g.position;
+        const d=Math.hypot(gp.x-g.position.x,gp.z-g.position.z);
+        if(d<(s.goal.type==='king'?1.1:1.6)){
+          striking=true; g.rotation.y=Math.atan2(gp.x-g.position.x,gp.z-g.position.z);
+          s.cool-=dt; if(s.cool<=0){s.cool=CONFIG.soldierHitEvery;soldierBlow(s);}
+        }
       }
+      tgt=striking?null:(s.path[0]||null);
     }
-    const moving=!!tgt;
+    const ox=g.position.x, oz=g.position.z, moving=!!tgt;
     if(tgt){
       const dx=tgt.x-g.position.x, dz=tgt.z-g.position.z, l=Math.hypot(dx,dz), st=CONFIG.soldierSpeed*dt;
       if(l<=st){g.position.x=tgt.x;g.position.z=tgt.z; if(s.state==='march'){s.state='siege';s.path=null;}}
       else {g.position.x+=dx/l*st; g.position.z+=dz/l*st;}
       if(l>.01) g.rotation.y=Math.atan2(dx,dz);
-    } else if(s.state==='siege'){ // nowhere to go yet: face the king and wait
-      const kp=kb.body.position; g.rotation.y=Math.atan2(kp.x-g.position.x,kp.z-g.position.z);
-    }
+    } else if(s.state==='siege'&&!striking){ const kp=kb.body.position; g.rotation.y=Math.atan2(kp.x-g.position.x,kp.z-g.position.z); }
+    s.vel.set((g.position.x-ox)/Math.max(dt,1e-4),0,(g.position.z-oz)/Math.max(dt,1e-4));
     if(moving) s.walk+=dt*10;
+    s.swing=Math.max(0,(s.swing||0)-dt*4); g.userData.sword.rotation.x=-1.4*s.swing+.3;
     // height: climb over its own walls on the way out, wade through the moat
     const x=g.position.x, own=s.side, oi=foeI(own,x), oj=Math.round(g.position.z/C+NZ/2-.5);
     let y=0;
@@ -1439,7 +1493,6 @@ function stepSoldiers(dt){
     g.userData.flag.rotation.y=Math.sin(performance.now()/180)*.35;
   }
 }
-
 // ---------- red highlight on whatever your cannons are aiming at ----------
 const hlFill=new THREE.MeshBasicMaterial({color:0xff1408,transparent:true,opacity:.5,depthWrite:false,fog:false});
 const hlLine=new THREE.LineBasicMaterial({color:0xff1408,fog:false,depthTest:false});
@@ -1464,7 +1517,7 @@ function aimedObject(pt){
 }
 function updateHighlights(){
   const want=new Set();
-  if(S.phase==='attack') for(const c of S.fireP||[]){ if(!c.aim) continue; const a=aimedObject(c.aim); if(a) want.add(hlFor(a.o,a.isBrick)); }
+  if(S.phase==='attack') for(const c of S.fireP||[]){ if(c.aimS&&soldierActive(c.aimS)){want.add(hlFor(c.aimS.g,false));continue;} if(!c.aim) continue; const a=aimedObject(c.aim); if(a) want.add(hlFor(a.o,a.isBrick)); }
   for(const g of hlOn) if(!want.has(g)) g.visible=false;
   const pulse=.45+.3*(.5+.5*Math.sin(performance.now()/140));
   hlFill.opacity=pulse; for(const g of want) g.visible=true; hlOn=want;
