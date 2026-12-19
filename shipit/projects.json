@@ -69,7 +69,7 @@
       "stage": 2,
       "tag": "Rampart meets Angry Birds: build, then bombard",
       "status": "3D physics castle siege on phone: 90s build phase on a 10×10 grid (bricks, king, cannons, two towers) with an orbit camera, then a 30s attack from behind your cannons. Cannons auto-fire at the nearest enemy wall, tap to focus fire. AI enemy fort hides its king behind towers. Kings die to two hits, a toppling or a falling brick; towers take 2 hits, cannons 5. Rewards: half the enemy bricks and towers you knock loose. Title screen, synthesized medieval music and sound effects.",
-      "left": "Cannonballs now explode on impact: the brick they hit blows apart into debris that fades, nearby bricks get thrown, the camera shakes; battle camera is a plain raised view from behind your fort (19 Dec).",
+      "left": "Cannons can sit on top of walls (they fire if the wall borders walled-in ground, and fall if a brick under them is knocked out); two soldiers a side, respawning 2.5s after dying; enemy now breaches toward your king and hunts your cannons (19 Dec).",
       "love": "Things will generally do what they should but you can step in and steer.",
       "star": false,
       "hidden": false,
