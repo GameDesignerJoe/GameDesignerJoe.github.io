@@ -100,7 +100,7 @@ body.viewing #viewBar{display:flex}
 #viewBar button{color:var(--ink);flex:1;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--parch);font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--ink)}
 #viewBar #bAgain2{background:var(--gold)}
 #overCard button{color:var(--ink);min-height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--ink)}
-#toast{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--ink);color:var(--parch);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw}
+#toast{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);white-space:nowrap;padding:7px 14px;font-size:15px;background:var(--ink);color:var(--parch);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw}
 #toast.on{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#a9d8f2;font:800 22px 'Alegreya Sans',sans-serif;z-index:9}
 </style>
@@ -179,7 +179,9 @@ const CONFIG={
   crushSpeed:1.5,      // a brick moving at least this fast that lands on a king kills him          // direct cannonball hits that kill a king
   atkTurn:.008,        // attack camera: turn per pixel of sideways drag
   enemyX:32,           // how far away the enemy fort sits
-  fireEvery:3,         // seconds between shots, per cannon
+  fireEvery:3,
+  soldierSpeed:2.4,    // units/sec — about three volleys to cross to the other castle
+  soldierWait:3,       // if a side has no cannon, its soldier still leaves after this many seconds         // seconds between shots, per cannon
   enemyAimError:1.6,   // how sloppy the enemy's aim is
   enemyRepair:.6,      // chance the enemy rebuilds each missing brick between rounds (ground layer is always likelier)
   ballRadius:.45, ballMass:14, brickMass:2,
@@ -254,7 +256,7 @@ const MODES={
   free:{label:'View: Free',cap:'Drag to move anywhere, pinch to zoom, twist to turn.'}};
 const BUILD_HELP=' Add or Remove: tap to mark a spot, tap again to use it, or press and hold, then drag across spots; hold still on one to stack (or dig) more. King: tap a spot to place or move him, tap him to pick him up.';
 const CENTER=new V3(0,.6,0);
-const S={towerCap:2,reward:null,towers:[],paused:true,aYaw:0,bricks:25,aZoom:1,aSlide:0,phase:'build',round:1,cannons:[],camIdx:0,focusPt:null,oneTap:true,tool:'add',king:-1,cam:0,yaw:[0,0,0,0,0],yawS:0,gold:CONFIG.startGold,time:CONFIG.buildTime,timerOn:false,goldOn:false,over:false,
+const S={firstShot:{P:false,E:false},towerCap:2,reward:null,towers:[],paused:true,aYaw:0,bricks:25,aZoom:1,aSlide:0,phase:'build',round:1,cannons:[],camIdx:0,focusPt:null,oneTap:true,tool:'add',king:-1,cam:0,yaw:[0,0,0,0,0],yawS:0,gold:CONFIG.startGold,time:CONFIG.buildTime,timerOn:false,goldOn:false,over:false,
   piece:'two',next:'three',rot:0,ghost:null,undo:[],focus:new V3(),sealed:false};
 
 // ---------- renderer / scene ----------
@@ -470,25 +472,25 @@ function placement(){
   if(S.tool==='king') return {cells:[c],ok:!hasCannon&&!hasTower,why:hasTower?'A tower is there':'A cannon is there'};
   if(S.tool==='tower'){
     if(hasTower) return {cells:[c],ok:true,why:''};
-    if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
+    if(k===S.king) return {cells:[c],ok:false,why:'King is there'};
     if(hasCannon) return {cells:[c],ok:false,why:'A cannon is there'};
-    if(H[k]>0) return {cells:[c],ok:false,why:'Towers go on open ground'};
-    return {cells:[c],ok:S.towers.length<S.towerCap,why:'All '+S.towerCap+' of your towers are out — tap one to pick it up'};
+    if(H[k]>0) return {cells:[c],ok:false,why:'Needs open ground'};
+    return {cells:[c],ok:S.towers.length<S.towerCap,why:'No towers left'};
   }
   if(hasTower&&S.tool!=='cannon') return {cells:[c],ok:false,why:'A tower is there'};
   if(S.tool==='cannon'){
     if(S.cannons.includes(k)) return {cells:[c],ok:true,why:''};
-    if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
-    if(H[k]>0) return {cells:[c],ok:false,why:'Cannons go on open ground'};
+    if(k===S.king) return {cells:[c],ok:false,why:'King is there'};
+    if(H[k]>0) return {cells:[c],ok:false,why:'Needs open ground'};
     if(hasTower) return {cells:[c],ok:false,why:'A tower is there'};
-    if(S.cannons.length>=cannonCap()) return {cells:[c],ok:false,why:'That’s the most cannons you can have'};
-    return {cells:[c],ok:S.bricks>=cannonCost(),why:'An extra cannon costs '+CONFIG.cannonPrice+' bricks'};
+    if(S.cannons.length>=cannonCap()) return {cells:[c],ok:false,why:'Cannon limit reached'};
+    return {cells:[c],ok:S.bricks>=cannonCost(),why:'Cannons cost '+CONFIG.cannonPrice+' bricks'};
   }
   if(S.cannons.includes(k)) return {cells:[c],ok:false,why:'A cannon is there'};
-  if(S.over) return {cells:[c],ok:false,why:'Build time is over'};
-  if(k===S.king) return {cells:[c],ok:false,why:'The king is standing there'};
+  if(S.over) return {cells:[c],ok:false,why:'Build time over'};
+  if(k===S.king) return {cells:[c],ok:false,why:'King is there'};
   if(S.tool==='remove') return {cells:[c],ok:H[k]>0,why:'Nothing to remove'};
-  if(S.bricks<=0) return {cells:[c],ok:false,why:'No bricks left this round'};
+  if(S.bricks<=0) return {cells:[c],ok:false,why:'Out of bricks'};
   if(S.goldOn&&S.gold<CONFIG.costPerBrick) return {cells:[c],ok:false,why:'Not enough gold'};
   return {cells:[c],ok:H[k]<CONFIG.maxLayers,why:'Too tall'};
 }
@@ -657,7 +659,7 @@ function applyBrick(k,st){
     if(st) st.ks.push(k); else S.undo.push({type:'rem',ks:[k],cost:0});
   } else {
     if(H[k]>=CONFIG.maxLayers) return false;
-    if(S.bricks<=0){if(st&&!st.broke){st.broke=true;toast('No bricks left this round',1);}return false;}
+    if(S.bricks<=0){if(st&&!st.broke){st.broke=true;toast('Out of bricks',1);}return false;}
     const c=S.goldOn?CONFIG.costPerBrick:0;
     if(S.goldOn&&S.gold<c){if(st&&!st.broke){st.broke=true;toast('Out of gold',1);}return false;}
     H[k]++; syncCell(k,true); S.gold-=c; S.bricks--;
@@ -674,7 +676,7 @@ function cannonTap(cell){
   const p=placement(); if(!p) return; if(!p.ok){toast(p.why,1.2);return;}
   const k=idx(cell[0],cell[1]), had=S.cannons.includes(k);
   if(had){ if(S.cannons.length>CONFIG.freeCannons) S.bricks+=CONFIG.cannonPrice; S.cannons=S.cannons.filter(x=>x!==k); }
-  else { const cost=cannonCost(); S.bricks-=cost; S.cannons=[...S.cannons,k]; if(cost) toast('Bought a cannon for '+cost+' bricks',1.2); }
+  else { const cost=cannonCost(); S.bricks-=cost; S.cannons=[...S.cannons,k]; if(cost) toast('Cannon: −'+cost+' bricks',1.2); }
   hud();
   SFX.object(); evaluate(); snap();
 }
@@ -687,7 +689,7 @@ function towerTap(cell){
 function kingTap(cell){
   const k=idx(cell[0],cell[1]), prev=S.king;
   if(S.cannons.includes(k)||S.towers.includes(k)){toast(S.towers.includes(k)?'A tower is there':'A cannon is there',1);return;}
-  if(k===S.king){toast('Your king needs a spot — tap somewhere else to move him',1.4);return;}
+  if(k===S.king){toast('Tap to move king',1.4);return;}
   S.king=k; S.undo.push({type:'king',prev});
   SFX.ui(); evaluate(); snap();
 }
@@ -993,11 +995,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b
 $('bSnd').addEventListener('click',()=>{initAudio();audioGraph();setMuted(!AU.muted);if(!AU.muted)SFX.ui();});
 try{if(localStorage.getItem('btw-muted')==='1')setMuted(true);}catch(_){}
 $('bAgain').addEventListener('click',playAgain); $('bAgain2').addEventListener('click',playAgain);
-$('bView').addEventListener('click',()=>{document.body.classList.add('viewing');S.aSlide=0;toast('Drag to look around and up or down · pinch to zoom · two fingers to move',2.2);});
+$('bView').addEventListener('click',()=>{document.body.classList.add('viewing');S.aSlide=0;toast('Drag to look around',2.2);});
 $('bResults').addEventListener('click',()=>document.body.classList.remove('viewing'));
 for(const b of document.querySelectorAll('#tools button')) b.addEventListener('click',()=>setTool(S.tool===b.dataset.t&&['king','cannon','tower'].includes(b.dataset.t)?'add':b.dataset.t));
 function setTool(t){
-  if(t==='cannon'&&S.tool!=='cannon'&&S.phase==='build') toast(S.cannons.length>=CONFIG.freeCannons?'Extra cannons cost '+CONFIG.cannonPrice+' bricks each':'Your first cannon is free',1.4);
+  if(t==='cannon'&&S.tool!=='cannon'&&S.phase==='build') toast(S.cannons.length>=CONFIG.freeCannons?'Cannons cost '+CONFIG.cannonPrice+' bricks':'First cannon free',1.4);
   S.tool=t;
   for(const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed',b.dataset.t===t);
   snap();
@@ -1115,7 +1117,7 @@ function doCrumble(t){
     parts.push({mesh:m,life:0,max:1.4+Math.random()*.6,size:0,chunk:true,vel:new V3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*7),spin:new V3(Math.random()*6,Math.random()*6,Math.random()*6)});
   }
   puff(new V3(p.x,1.8,p.z),0xcbb58a,12,1.4,5); SFX.crumble();
-  toast(t.side==='E'?'Enemy tower crumbled!':'One of your towers crumbled!',1.4);
+  toast(t.side==='E'?'Enemy tower crumbled!':'Your tower crumbled!',1.4);
 }
 function chunks(p,color,n,h){
   for(let i=0;i<n;i++){
@@ -1135,7 +1137,7 @@ function breakCannon(c){
     world.removeBody(c.body); scene.remove(c.g); chunks(c.g.position,0x3a3a40,8,1.2); chunks(c.g.position,COL.wood,6,.8);
     puff(c.g.position.clone().add(new V3(0,1,0)),0x777777,10,1.1,4); SFX.crumble(); SFX.clang();
     S.fireP=S.fireP.filter(x=>x!==c); S.fireE=S.fireE.filter(x=>x!==c);
-    toast(c.side==='E'?'Enemy cannon destroyed!':'One of your cannons was destroyed!',1.6);
+    toast(c.side==='E'?'Enemy cannon destroyed!':'Your cannon destroyed!',1.6);
   });
 }
 function addKingBody(side,mesh){
@@ -1187,6 +1189,7 @@ function pickTarget(c,side){
   return t;
 }
 function fire(c,side){
+  S.firstShot[side]=true;
   c.aim=pickTarget(c,side);
   const p0=launchPoint(c,side), v=lob(p0,c.aim); aimAt(c,v); c.recoil=1;
   const body=new CANNON.Body({mass:CONFIG.ballMass,material:mBall,shape:new CANNON.Sphere(CONFIG.ballRadius),linearDamping:.01});
@@ -1196,7 +1199,7 @@ function fire(c,side){
   body.addEventListener('collide',e=>{
     if(e.body.isTower&&!ball.hitTower){
       const t=towerB.find(o=>o.body===e.body); ball.hitTower=true;
-      if(t&&!t.dead){t.hits++; if(t.hits>=CONFIG.towerHits) crumble(t); else {puff(new V3(body.position.x,body.position.y,body.position.z),0xcbb58a,6,.8,3);toast(t.side==='E'?'Tower hit! One more breaks it':'Your tower was hit!',1.1);}}
+      if(t&&!t.dead){t.hits++; if(t.hits>=CONFIG.towerHits) crumble(t); else {puff(new V3(body.position.x,body.position.y,body.position.z),0xcbb58a,6,.8,3);toast(t.side==='E'?'Tower hit!':'Your tower hit!',1.1);}}
     }
     if(e.body.isCannon&&!ball.hitCannon){
       const c=e.body.ref; ball.hitCannon=true;
@@ -1204,8 +1207,8 @@ function fire(c,side){
     }
     for(const ks in kingsB){const kb=kingsB[ks];
       if(e.body===kb.body&&!ball.hitKing&&!kb.down){ball.hitKing=true;kb.hits++;SFX.kingHit();
-        if(kb.hits>=CONFIG.kingHits){kb.down=true;S.endIn=1.8;toast(ks==='E'?'Direct hit — the enemy king is dead!':'Direct hit — your king is dead!',2);}
-        else toast(ks==='E'?'Direct hit on the enemy king! ('+kb.hits+'/'+CONFIG.kingHits+')':'Your king was hit! ('+kb.hits+'/'+CONFIG.kingHits+')',1.6);}}
+        if(kb.hits>=CONFIG.kingHits){kb.down=true;S.endIn=1.8;toast(ks==='E'?'Enemy king slain!':'Your king slain!',2);}
+        else toast(ks==='E'?'Enemy king hit!':'Your king hit!',1.6);}}
     if(ball.impact>=0||!(e.body.isBrick||e.body.isTower||e.body.isCannon||e.body===groundBody)) return;
     ball.impact=ball.age; const q=body.position, pv=new V3(q.x,q.y,q.z);
     const far=camera.position.distanceTo(pv)>45?.5:1;
@@ -1222,12 +1225,12 @@ function startBuild(){
   S.phase='build'; S.time=CONFIG.buildTime; S.undo=[];
   if(S.round===1||!S.reward){S.bricks=CONFIG.bricksPerRound;}
   else {S.bricks=S.reward.bricks; S.towerCap+=S.reward.towers;
-    setTimeout(()=>toast('You knocked loose '+S.reward.knocked+' enemy brick'+(S.reward.knocked===1?'':'s')+(S.reward.crumbled?' and '+S.reward.crumbled+' tower'+(S.reward.crumbled>1?'s':''):'')+': +'+S.reward.bricks+' bricks'+(S.reward.towers?', +'+S.reward.towers+' tower'+(S.reward.towers>1?'s':''):''),2.6),1800);} document.body.classList.remove('attack');
+    setTimeout(()=>toast('+'+S.reward.bricks+' bricks'+(S.reward.towers?', +'+S.reward.towers+' tower'+(S.reward.towers>1?'s':''):''),2.2),1800);} document.body.classList.remove('attack');
   focusRing.visible=false; S.focusPt=null; buildGrid.visible=true;
   $('camName').textContent='Round '+S.round+' · Build';
   $('camCap').textContent='Wall in your cannons (blue ground under them means they can fire) and keep your king safe. You get '+CONFIG.bricksPerRound+' bricks a round. Tap to add; hold and drag to lay rows. Tap Done building when you’re finished.';
   Music.setMode('build'); if(!S.paused){SFX.buildStart();Music.start();}
-  evaluate(); hud(); if(!S.paused) toast(S.round===1?'Build your castle!':'Round '+S.round+' — repair and rebuild!',1.6);
+  evaluate(); hud(); if(!S.paused) toast(S.round===1?'Build your castle!':'Round '+S.round+': rebuild!',1.6);
 }
 function startAttack(){
   evaluate();
@@ -1243,22 +1246,23 @@ function startAttack(){
   S.fireE=cannonObjsE.slice(0,Math.min(cannonObjsE.length,S.round)).filter(c=>!seenE[c.k]).map(c=>{c.cool=1.5+Math.random()*2;c.aim=null;return c;});
   for(const c of S.fireP) c.aim=pickTarget(c,'P');
   for(const [k,c] of cannonObjs){c.k=k;addCannonBody('P',c);} cannonObjsE.forEach((c,i)=>{if(i<S.round&&c.g.parent&&!c.dead)addCannonBody('E',c);});
+  S.firstShot={P:false,E:false}; makeSoldiers();
   makeBars();
   S.camIdx=0; S.focusPt=null; S.aSlide=0; S.aYaw=0;
   $('camName').textContent='Round '+S.round+' · Attack';
   $('camCap').textContent='Your walled-in cannons fire on their own at the nearest enemy wall. Tap the enemy fort to make them all fire there. Drag sideways to turn around (look back at your own walls), swipe up/down or pinch to zoom, slide two fingers to shift the view.'+(S.fireP.length>1?' ‹ › switch cannons.':'');
   $('status').className='chip'; $('status').textContent='2 hits on the red king wins · guard yours'; hud();
   Music.setMode('attack'); SFX.attackStart();
-  toast(S.fireP.length?'Fire!':'None of your cannons are walled in — they can’t fire!',2);
+  toast(S.fireP.length?'Fire!':'No cannons walled in!',2);
 }
 function focusTap(x,y){
   const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
   const targets=[enemyDirt,...phys.filter(o=>o.side==='E').map(o=>o.mesh),...kingMeshE.children];
-  const hit=ray.intersectObjects(targets,false)[0]; if(!hit){toast('Tap the enemy fort to aim',1);return;}
+  const hit=ray.intersectObjects(targets,false)[0]; if(!hit){toast('Tap enemy fort',1);return;}
   S.focusPt=hit.point.clone(); for(const c of S.fireP) c.aim=S.focusPt.clone();
   focusRing.position.set(hit.point.x,hit.point.y+.06,hit.point.z); focusRing.visible=true;
-  toast('All cannons: fire here',1);
+  toast('All cannons: here',1);
 }
 function cleanupBattle(){
   runQ();
@@ -1266,7 +1270,7 @@ function cleanupBattle(){
   for(const b of balls){world.removeBody(b.body);scene.remove(b.mesh);} for(const p of parts){scene.remove(p.mesh);p.mesh.material.dispose();}
   for(const t of towerB) if(!t.dead) world.removeBody(t.body);
   for(const c of cannonB) if(!c.dead) world.removeBody(c.body);
-  clearBars(); phys=[];balls=[];parts=[];kingsB={};
+  clearBars(); clearSoldiers(); phys=[];balls=[];parts=[];kingsB={};
 }
 function endAttack(){
   const winE=kingsB.E.down, loseP=kingsB.P.down;
@@ -1304,7 +1308,7 @@ function attackStep(dt){
   for(const ks in kingsB){const kb=kingsB[ks]; if(kb.down) continue; const kp=kb.body.position;
     for(const r of phys){const q=r.body.position; if(r.body.sleepState===CANNON.Body.SLEEPING) continue;
       if(Math.abs(q.x-kp.x)<C/2+.4&&Math.abs(q.z-kp.z)<C/2+.4&&q.y>kp.y-.2&&q.y<kp.y+1.7&&r.body.velocity.length()>CONFIG.crushSpeed){
-        kb.down=true;S.endIn=1.8;toast(ks==='E'?'A falling brick crushed the enemy king!':'A falling brick crushed your king!',2);break;}}}
+        kb.down=true;S.endIn=1.8;toast(ks==='E'?'Enemy king crushed!':'Your king crushed!',2);break;}}}
   // wake bricks that were resting on moving bricks so nothing floats
   for(const b of phys){
     if(b.body.sleepState!==CANNON.Body.AWAKE||b.body.velocity.lengthSquared()<.25)continue; const p=b.body.position;
@@ -1318,6 +1322,7 @@ function attackStep(dt){
     p.mesh.scale.setScalar(p.size*(.4+t));p.mesh.material.opacity=.85*(1-t);if(t>=1){scene.remove(p.mesh);p.mesh.material.dispose();parts.splice(i,1);}}
   updateBars();
   if(S.phase==='over') return;
+  stepSoldiers(dt);
   // cannons: count down, aim, fire
   for(const [list,side] of [[S.fireP,'P'],[S.fireE,'E']]) for(const c of list){
     c.recoil=Math.max(0,c.recoil-dt*4); c.pivot.children[0].position.x=.6-.35*c.recoil;
@@ -1327,9 +1332,112 @@ function attackStep(dt){
   // focus fire ends once nothing is left standing there
   if(S.focusPt){
     const f=S.focusPt, near=phys.some(r=>r.side==='E'&&intact(r)&&Math.hypot(r.body.position.x-f.x,r.body.position.z-f.z)<2.4)||Math.hypot(kingsB.E.body.position.x-f.x,kingsB.E.body.position.z-f.z)<2.4&&!kingsB.E.down;
-    if(!near&&balls.every(b=>b.side!=='P')){S.focusPt=null;focusRing.visible=false;toast('Target down — back to auto',1.2);}
+    if(!near&&balls.every(b=>b.side!=='P')){S.focusPt=null;focusRing.visible=false;toast('Target down',1.2);}
   }
   if(S.endIn!=null){S.endIn-=dt;if(S.endIn<=0){S.endIn=null;endAttack();}}
+}
+
+// ---------- soldiers: one per side, marches out after its side's first volley and looks for a way in ----------
+let soldiers=[];
+function soldierMesh(side){
+  const g=new THREE.Group(), team=side==='P'?COL.blue:COL.red;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.26,.34,.8,8),mat(team)); body.position.y=.75;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mat(0xf0c8a0)); head.position.y=1.32;
+  const helm=new THREE.Mesh(new THREE.ConeGeometry(.24,.32,8),mat(COL.iron)); helm.position.y=1.52;
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.4,6),mat(COL.iron)); legs.position.y=.2;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2,5),mat(COL.wood)); pole.position.set(0,1.2,-.38);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(.55,.38),new THREE.MeshLambertMaterial({color:team,side:THREE.DoubleSide})); flag.position.set(.28,1.95,-.38);
+  [body,head,helm,legs].forEach(m=>m.castShadow=true); g.add(body,head,helm,legs,pole,flag); g.userData.flag=flag; g.userData.body=body;
+  return g;
+}
+function makeSoldiers(){
+  clearSoldiers();
+  for(const side of ['P','E']){
+    const kp=kingsB[side].mesh.position, g=soldierMesh(side);
+    g.position.set(kp.x,0,kp.z); g.visible=false; scene.add(g);
+    soldiers.push({side,foe:side==='P'?'E':'P',g,state:'home',wait:CONFIG.soldierWait,path:null,replan:0,walk:0,said:false});
+  }
+}
+function clearSoldiers(){for(const s of soldiers) scene.remove(s.g); soldiers=[];}
+// foe grid with a one-cell open ring around it (so the soldier can circle the walls): i,j in -1..NX
+const SG=NX+2, sIdx=(i,j)=>(j+1)*SG+(i+1);
+function foeX(foe,i){return foe==='E'?eX(i):cellX(i);}
+function foeI(foe,x){return Math.round((foe==='E'?x-EX:x)/C+NX/2-.5);}
+function blockedCells(foe){
+  const b=new Uint8Array(SG*SG);
+  for(const r of phys) if(r.side===foe&&intact(r)) b[sIdx(r.k%NX,Math.floor(r.k/NX))]=1;
+  for(const t of towerB) if(t.side===foe&&!t.dead) b[sIdx(t.k%NX,Math.floor(t.k/NX))]=1;
+  for(const c of cannonB) if(c.side===foe&&!c.dead&&c.k!=null) b[sIdx(c.k%NX,Math.floor(c.k/NX))]=1;
+  return b;
+}
+function planPath(s){
+  const foe=s.foe, kp=kingsB[foe].body.position, ki=foeI(foe,kp.x), kj=Math.round(kp.z/C+NZ/2-.5);
+  const blk=blockedCells(foe); blk[sIdx(ki,kj)]=0; // the king's own square is the goal
+  const cl=v=>Math.max(-1,Math.min(NX,v));
+  const si=cl(foeI(foe,s.g.position.x)), sj=cl(Math.round(s.g.position.z/C+NZ/2-.5));
+  const prev=new Int32Array(SG*SG).fill(-2), q=[sIdx(si,sj)]; prev[q[0]]=-1; blk[q[0]]=0;
+  let best=q[0], bestD=1e9, goal=-1;
+  for(let h=0;h<q.length;h++){
+    const n=q[h], i=n%SG-1, j=Math.floor(n/SG)-1, d=Math.hypot(i-ki,j-kj);
+    if(i===ki&&j===kj){goal=n;break;}
+    if(d<bestD){bestD=d;best=n;}
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj; if(a<-1||b<-1||a>NX||b>NZ) continue; const m=sIdx(a,b); if(prev[m]!==-2||blk[m]) continue; prev[m]=n; q.push(m);}
+  }
+  const end=goal>=0?goal:best, path=[];
+  for(let n=end;n>=0;n=prev[n]) path.unshift(n);
+  s.inside=goal>=0; s.path=path.slice(1).map(n=>new V3(foeX(foe,n%SG-1),0,cellZ(Math.floor(n/SG)-1)));
+}
+function stepSoldiers(dt){
+  for(const s of soldiers){
+    const g=s.g, kb=kingsB[s.foe];
+    if(s.state==='done') continue;
+    if(s.state==='home'){
+      if(kingsB[s.side].down){continue;}
+      s.wait-=dt;
+      if(S.firstShot[s.side]||(s.wait<=0&&!(s.side==='P'?S.fireP:S.fireE).length)){
+        s.state='march'; g.visible=true;
+        // head for the near edge of the enemy field, level with where you are now
+        const edgeI=s.foe==='E'?-1:NX;
+        s.target=new V3(foeX(s.foe,edgeI),0,Math.max(cellZ(0),Math.min(cellZ(NZ-1),g.position.z)));
+        if(s.side==='P') toast('Soldier heads out!',1.2);
+      }
+      continue;
+    }
+    if(kb.down){s.state='done';continue;}
+    let tgt=s.target;
+    if(s.state==='siege'){
+      s.replan-=dt; if(s.replan<=0||!s.path){s.replan=.5;planPath(s);}
+      while(s.path.length&&Math.hypot(s.path[0].x-g.position.x,s.path[0].z-g.position.z)<.25) s.path.shift();
+      tgt=s.path[0]||null;
+      if(s.inside&&!s.said&&s.side==='P'){s.said=true;toast('Soldier found a gap!',1.4);}
+      if(s.inside&&!s.saidE&&s.side==='E'){s.saidE=true;toast('Enemy found a gap!',1.6);}
+      // reached the king
+      const kp=kb.body.position;
+      if(Math.hypot(kp.x-g.position.x,kp.z-g.position.z)<1.05&&s.inside){
+        kb.down=true; S.endIn=1.8; s.state='done'; SFX.kingHit();
+        kb.body.wakeUp(); const dx=kp.x-g.position.x, dz=kp.z-g.position.z, l=Math.hypot(dx,dz)||1;
+        kb.body.velocity.set(dx/l*2,1.5,dz/l*2); kb.body.angularVelocity.set(dz/l*6,0,-dx/l*6);
+        toast(s.side==='P'?'Enemy king captured!':'Your king captured!',2.2); continue;
+      }
+    }
+    const moving=!!tgt;
+    if(tgt){
+      const dx=tgt.x-g.position.x, dz=tgt.z-g.position.z, l=Math.hypot(dx,dz), st=CONFIG.soldierSpeed*dt;
+      if(l<=st){g.position.x=tgt.x;g.position.z=tgt.z; if(s.state==='march'){s.state='siege';s.path=null;}}
+      else {g.position.x+=dx/l*st; g.position.z+=dz/l*st;}
+      if(l>.01) g.rotation.y=Math.atan2(dx,dz);
+    } else if(s.state==='siege'){ // nowhere to go yet: face the king and wait
+      const kp=kb.body.position; g.rotation.y=Math.atan2(kp.x-g.position.x,kp.z-g.position.z);
+    }
+    if(moving) s.walk+=dt*10;
+    // height: climb over its own walls on the way out, wade through the moat
+    const x=g.position.x, own=s.side, oi=foeI(own,x), oj=Math.round(g.position.z/C+NZ/2-.5);
+    let y=0;
+    if(oi>=0&&oi<NX&&oj>=0&&oj<NZ){const Harr=own==='P'?H:HE; y=Harr[idx(oi,oj)]*CONFIG.brickH;}
+    if(x>11.5&&x<18.5) y=-.45;
+    g.position.y+=(y+(moving?Math.abs(Math.sin(s.walk))*.12:0)-g.position.y)*Math.min(1,dt*8);
+    g.userData.flag.rotation.y=Math.sin(performance.now()/180)*.35;
+  }
 }
 // ---------- health bars over kings, towers and cannons ----------
 let bars=[];
