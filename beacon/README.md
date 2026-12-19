@@ -2127,3 +2127,21 @@ same session of trailer dressing:
 - **Counted at phone size (draws in view, by a count outside the game, not its own meter):** 436 to 278, 819 to 650 and 297 to 213 in three of the survey's slow views. Not yet timed on the phone or the laptop. Applies to every machine.
 - **Checked by eye:** the gate, a house with its sign, posters, power lines and a notice board all still draw. Not checked: every landmark kind, and night.
 - `window.__beacon.PCULL` added for testing.
+
+**0.220.0: three map moves (Joe, 18 Dec) - the lake island, the service quarter, the wheel mast.** Map-data changes, made
+headless through the game's own bake:
+- **A station on an island.** Mast 10 (the west-edge tower) now stands on a new island in the middle of the big west lake,
+  its top about six metres above the water, with a gentle beach running toward the east shore so MUSE-8 strolls up (about
+  a .2 slope against his .78 limit). The butte it used to stand on was smoothed back into the hills. The lake needed no
+  enlarging: the island leaves 80-250 m of open water on every side.
+- **Nothing behind the start.** The cooling towers, wind turbines, data hall and supply kiosk all moved northwest behind
+  the thick tree belt (roughly -545..-845 east-west, 1480..1585 north-south). Looking back over the gate is clean meadow
+  to the tree line now. The substation stays at Joe's spot; the supply line re-draws itself to the new sites (shorter than
+  before, still behind the tree line), the five colour-banded house feeds re-deal automatically, and the notes and reader
+  kits ride along with their landmarks. New footprints were cleared of trees and flattened; the old pads were replanted
+  with the local mix so no bald circles face the start.
+- **The village station moved to the fair.** Mast 7 left the town and stands in the open meadow 76 m from the Ferris
+  wheel, hut and dish beside it, ramp facing away from the wheel.
+- Verified on a fresh load before shipping: island height, wet ring and beach slope; power routes rebuilt and the supply
+  line ending at the new turbines; nothing left standing in the centre strip behind the start; screenshots taken of all
+  four scenes. Station order is untouched, so collected stations and saves keep working.
