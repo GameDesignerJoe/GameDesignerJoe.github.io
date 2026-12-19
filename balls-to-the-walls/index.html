@@ -1018,7 +1018,13 @@ $('bNew').addEventListener('click',()=>{clearWalls();toast('Walls cleared',1);})
 $('bReady').addEventListener('click',()=>{if(S.phase==='build')startAttack();});
 $('playF').addEventListener('click',()=>{S.fortress=true;newRound();$('play').click();});
 $('play').addEventListener('click',()=>{initAudio();audioGraph();Music.start();SFX.buildStart();document.body.classList.remove('menu');$('menu').remove();S.paused=false;toast('Tap ground to place bricks',2.6);});
-function playAgain(){cleanupBattle();document.body.classList.remove('over','viewing');kingMesh.quaternion.identity();newRound();}
+function playAgain(){
+  cleanupBattle(); document.body.classList.remove('over','viewing'); kingMesh.quaternion.identity();
+  // the wreckage was left where physics put it: throw away every brick mesh so the new game builds fresh, grid-aligned ones
+  for(const meshes of [cellMeshes,cellMeshesE]) for(let k=0;k<NN;k++){for(const m of meshes[k]){scene.remove(m);const a=aimables.indexOf(m);if(a>=0)aimables.splice(a,1);} meshes[k].length=0;}
+  for(const [k,c] of cannonObjs) scene.remove(c.g); cannonObjs.clear();
+  newRound();
+}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bSnd'){initAudio();SFX.ui();}},true);
 $('bSnd').addEventListener('click',()=>{initAudio();audioGraph();setMuted(!AU.muted);if(!AU.muted)SFX.ui();});
 try{if(localStorage.getItem('btw-muted')==='1')setMuted(true);}catch(_){}
