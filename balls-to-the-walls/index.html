@@ -102,6 +102,8 @@ body.viewing #viewBar{display:flex}
 #overCard button{color:var(--ink);min-height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--ink)}
 #toast{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);white-space:nowrap;padding:7px 14px;font-size:15px;background:var(--ink);color:var(--parch);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw}
 #toast.on{opacity:1}
+#toast.warn{background:var(--red,#b8382c);color:#fff;animation:warnFlash .45s ease-in-out 4 alternate}
+@keyframes warnFlash{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.12)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#a9d8f2;font:800 22px 'Alegreya Sans',sans-serif;z-index:9}
 </style>
 <footer class="bar" id="bot">
@@ -159,7 +161,9 @@ const CONFIG={
   maxLayers:5,
   // ---- the loop ----
   attackTime:30,        // seconds of fighting
-  bricksPerRound:25,   // bricks you get to place each build phase (removing one gives it back)
+  bricksPerRound:25,
+  starterLayers:2,     // height of the head-start walls you get in round 1
+  warnAt:30,           // seconds left in build when an open fort gets a warning   // bricks you get to place each build phase (removing one gives it back)
   atkZoomMin:.6, atkZoomMax:3.2, // attack camera: how close / how far you can pinch
   atkSlideMax:22,      // attack camera: how far you can slide sideways
   atkDrag:.035,        // attack camera: slide per pixel of sideways drag
@@ -452,6 +456,8 @@ function evaluate(){
 // ---------- rounds ----------
 function newRound(){ // fresh game
   H.fill(0); S.king=idx(3,Math.floor(NZ/2)); S.cannons=[]; S.towers=[]; S.round=1; S.towerCap=CONFIG.maxTowers; S.reward=null;
+  // a head start: three quarters of a ring around the king, two bricks high; the front (toward the enemy) is left open
+  for(let i=1;i<=5;i++)for(let j=3;j<=7;j++){ if(!(i===1||i===5||j===3||j===7)) continue; if(i===5&&j>=4) continue; H[idx(i,j)]=CONFIG.starterLayers; }
   for(let k=0;k<NN;k++) syncCell(k,false);
   S.gold=CONFIG.startGold; S.undo=[]; S.rot=0; S.piece='one'; S.next='one'; S.focus.set(0,0,0); S.ghost=null;
   newEnemy(); startBuild(); snap();
@@ -658,7 +664,7 @@ function thunk(vol,freq){
   s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}catch(e){}
 }
 let toastT=0;
-function toast(m,s){const t=$('toast');t.textContent=m;t.classList.add('on');toastT=s||1.4;}
+function toast(m,s,warn){const t=$('toast');t.textContent=m;t.classList.remove('warn');void t.offsetWidth;if(warn)t.classList.add('warn');t.classList.add('on');toastT=s||1.4;}
 
 // one brick on (add) or off (remove) a spot; returns true if something changed
 function applyBrick(k,st){
@@ -1005,7 +1011,7 @@ $('bTimer').addEventListener('click',()=>{S.timerOn=!S.timerOn;$('bTimer').setAt
 $('bGold').addEventListener('click',()=>{S.goldOn=!S.goldOn;$('bGold').setAttribute('aria-pressed',S.goldOn);hud();snap();});
 $('bNew').addEventListener('click',()=>{clearWalls();toast('Walls cleared',1);});
 $('bReady').addEventListener('click',()=>{if(S.phase==='build')startAttack();});
-$('play').addEventListener('click',()=>{initAudio();audioGraph();Music.start();SFX.buildStart();document.body.classList.remove('menu');$('menu').remove();S.paused=false;toast('Build your castle!',1.8);});
+$('play').addEventListener('click',()=>{initAudio();audioGraph();Music.start();SFX.buildStart();document.body.classList.remove('menu');$('menu').remove();S.paused=false;toast('Tap ground to place bricks',2.6);});
 function playAgain(){cleanupBattle();document.body.classList.remove('over','viewing');kingMesh.quaternion.identity();newRound();}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bSnd'){initAudio();SFX.ui();}},true);
 $('bSnd').addEventListener('click',()=>{initAudio();audioGraph();setMuted(!AU.muted);if(!AU.muted)SFX.ui();});
@@ -1308,7 +1314,8 @@ function fire(c,side){
 // ===================== phases =====================
 function startBuild(){
   cannonObjsE.forEach((c,i)=>c.g.visible=i<S.round);
-  S.phase='build'; S.time=CONFIG.buildTime; S.undo=[];
+  S.phase='build'; S.time=CONFIG.buildTime; S.undo=[]; S.warned=false;
+  if(S.round===1){F.tilt=CONFIG.maxElev-CONFIG.orbitElev; F.yaw=0;} // first build: look straight down on the fort
   if(S.round===1||!S.reward){S.bricks=CONFIG.bricksPerRound;}
   else {S.bricks=S.reward.bricks; S.towerCap+=S.reward.towers;
     setTimeout(()=>toast('+'+S.reward.bricks+' bricks'+(S.reward.towers?', +'+S.reward.towers+' tower'+(S.reward.towers>1?'s':''):''),2.2),1800);} document.body.classList.remove('attack');
@@ -1316,7 +1323,7 @@ function startBuild(){
   $('camName').textContent='Round '+S.round+' · Build';
   $('camCap').textContent='Wall in your cannons (blue ground under them means they can fire) and keep your king safe. You get '+CONFIG.bricksPerRound+' bricks a round. Tap to add; hold and drag to lay rows. Tap Done building when you’re finished.';
   Music.setMode('build'); if(!S.paused){SFX.buildStart();Music.start();}
-  evaluate(); hud(); if(!S.paused) toast(S.round===1?'Build your castle!':'Round '+S.round+': rebuild!',1.6);
+  evaluate(); hud(); if(!S.paused) toast(S.round===1?'Tap ground to place bricks':'Round '+S.round+': rebuild!',S.round===1?2.6:1.6);
 }
 function startAttack(){
   evaluate();
@@ -1653,7 +1660,9 @@ function loop(now){
     if(d.m.position.y<=d.y){d.m.position.y=d.y;drops.splice(n,1);SFX.place();}
   }
   if(S.paused){}
-  else if(S.phase==='build'){S.time-=dt;if(S.time<=0)startAttack();}
+  else if(S.phase==='build'){S.time-=dt;
+    if(!S.warned&&S.time<=CONFIG.warnAt){S.warned=true; if(!S.sealed||!S.armed.length){toast('Finish your castle walls!',3,true);SFX.ui();}}
+    if(S.time<=0)startAttack();}
   else if(S.phase==='attack'){S.time-=dt;attackStep(dt);if(S.time<=0&&S.endIn==null){S.endIn=.01;}}
   else if(S.phase==='over') attackStep(dt);
   hud();
