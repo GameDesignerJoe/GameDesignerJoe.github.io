@@ -29,10 +29,10 @@ button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 <body>
 <style>
 .stripe{height:7px;background:repeating-linear-gradient(-45deg,var(--y) 0 10px,#111 10px 20px)}
-header{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:8px 14px 6px;max-width:620px;margin:0 auto}
+header{display:flex;flex-wrap:nowrap;align-items:center;column-gap:10px;padding:8px 14px 6px;max-width:620px;margin:0 auto}
 h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);letter-spacing:.5px;text-shadow:0 2px 0 #000}
-.sub{font-size:14px;color:var(--dim)}
-#gear{margin-left:auto;width:44px;height:44px;border:0;border-radius:10px;background:var(--panel);color:var(--dim);display:grid;place-items:center;align-self:center}
+.sub{font-size:14px;color:var(--dim);flex:1;min-width:0;line-height:1.2}header h1{flex:none}@media(max-width:359px){header .sub{display:none}}
+#gear{margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:10px;background:var(--panel);color:var(--dim);display:grid;place-items:center;align-self:center}
 #menu,#sheet{position:fixed;inset:0;z-index:20;display:none}
 #menu{background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
 #menu.on,#sheet.on{display:flex}
@@ -902,7 +902,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},selShaft:()=>{sel={sh:1};render()}};
-const VERSION='0.11.1';let latest=null;
+const VERSION='0.11.2';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
