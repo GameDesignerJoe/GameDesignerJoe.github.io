@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-19",
+  "updated": "2026-12-25",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -56,6 +56,64 @@
     }
   ],
   "projects": [
+    {
+      "id": "doomsday",
+      "name": "Doomsday",
+      "emoji": "☢️",
+      "kind": "game",
+      "folder": "doomsday",
+      "url": "doomsday/",
+      "first": "2026-12-25",
+      "last": "2026-12-25",
+      "commits": 1,
+      "stage": 2,
+      "tag": "Build a bunker, then watch it fail",
+      "status": "Mobile bunker builder: place a hatch + ladder and rooms in a 2D cutaway on a $220k budget, upgrade each room (roofs, lead walls, filters, blowers, toilets, generator, grow room, supplies), then seal it and watch Dave, Rosa and Biscuit try to survive 60 days. Ash fallout, green radiation beams through the ground, cold, CO, scurvy, mice, injuries and breakdowns, all shown not told. Intro scene, hatch-sealing scene, melodramatic death zooms, main menu with versioned Update button.",
+      "left": "v0.7.0 moved into the repo with a main menu, settings gear, version check and slower, more dramatic deaths; next, record and send the next reference video.",
+      "love": "Show don't tell: the perfect play is in the videos, the game is all the ways a non-perfect play goes wrong.",
+      "star": false,
+      "hidden": false,
+      "nfp": false,
+      "notes": [],
+      "checklist": [
+        {
+          "t": "There's a bit of gameplay you can play",
+          "done": true
+        },
+        {
+          "t": "A simple version of the game loop runs start to end",
+          "done": true
+        },
+        {
+          "t": "Play several full runs on the phone and note which deaths read clearly",
+          "done": false
+        },
+        {
+          "t": "Find the fun: name the part you'd play again unprompted",
+          "done": false
+        },
+        {
+          "t": "Pull systems from the remaining reference videos",
+          "done": false
+        },
+        {
+          "t": "Write down what the prototype taught you: what worked, what didn't",
+          "done": false
+        }
+      ],
+      "backlog": [
+        "Nosy neighbour / visitors threat",
+        "Nuclear winter episode",
+        "Morale",
+        "Portfolio grid entry"
+      ],
+      "done": [
+        {
+          "t": "Prototype v0.7.0: build, seal, 60-day run, coroner report",
+          "on": "2026-12-25"
+        }
+      ]
+    },
     {
       "id": "balls",
       "name": "Balls to the Walls",

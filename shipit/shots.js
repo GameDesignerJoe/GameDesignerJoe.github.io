@@ -111,5 +111,9 @@ const SHOTS={
  "balls": {
   "src": "shots/balls.webp?v=2026-12-19",
   "on": "2026-12-19"
+ },
+ "doomsday": {
+  "src": "shots/doomsday.webp?v=2026-12-25",
+  "on": "2026-12-25"
  }
 };
