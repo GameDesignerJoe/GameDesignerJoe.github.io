@@ -241,7 +241,7 @@ function simulate(B,seed=1){
  const fuelEnd=a.gen?(a.gen.biocide?a.fuelDays:Math.min(a.fuelDays,15)):0;
  const snap=(d,I,x)=>days.push({d,I,co2,water,food,mess,...x,P:P.map(p=>({alive:p.alive,dose:p.dose,ill:p.ill,sick:p.sick,hurt:p.hurt,tooth:p.tooth,scurvy:p.scurvy}))});
  if(!a.ent){P.forEach(p=>{p.alive=false;p.day=0;p.cause='nohatch'});snap(0,0,{});return{a,P,days,log,flags,end:0,B,ev,brk}}
- say(1,'The hatch seals.');
+ say(1,'The hatch seals.');snap(0,1000,{power:!!a.gen});
  if(a.shred){flags.shred=1;say(1,'shock','shred')}
  for(let d=1;d<=DAYS;d++){
   const I=1000*Math.pow(d,-1.2),alive=P.filter(p=>p.alive);if(!alive.length)break;
@@ -529,6 +529,11 @@ function drawPeople(a,dd){
   if(mourn){const d=pos[focus.i],tx=d.x+(pos[i].x<d.x?-56:56)+(i-1)*6;pos[i].x+=(tx-pos[i].x)*.05;pos[i].y+=(d.y-pos[i].y)*.05}
   else if(tk){const[L,c]=unkey(tk),tx=c*CW+CW/2+(i-(OCC.length-1)/2)*(OCC.length>4?22:34),ty=ly(L)+LH-21;pos[i].x+=(tx-pos[i].x)*.06;pos[i].y+=(ty-pos[i].y)*.06}
   const ft=fallT[i]!=null?Math.min(1,(performance.now()-fallT[i])/1600):1,sx=(dd.cold&&st.alive?Math.sin(T()*50+i)*1.6:0)+(!st.alive&&ft<1?Math.sin(T()*40)*3*(1-ft):0);
+  if(focus&&focus.is.includes(i)){const cz=sim.P[i].cause,px=pos[i].x,py=pos[i].y-30,tt=T();
+   if(cz==='rad'){for(let k=0;k<3;k++){const r=30+((tt*40+k*25)%70);ctx.strokeStyle=`rgba(140,255,70,${.8*(1-(r-30)/70)})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke()}ctx.strokeStyle='rgba(140,255,70,.9)';ctx.lineWidth=3;for(let k=0;k<10;k++){const g=k*.63+tt*.7;ctx.beginPath();ctx.moveTo(px+Math.cos(g)*110,py+Math.sin(g)*110);ctx.lineTo(px+Math.cos(g)*90,py+Math.sin(g)*90);ctx.stroke()}}
+   else if(cz==='co'||cz==='co2'){for(let k=0;k<7;k++){const t=(tt*.3+k/7)%1;circ(px-60+k*20,py+20-t*90,14+t*16,cz==='co'?`rgba(110,80,80,${.5*(1-t)})`:`rgba(120,130,70,${.5*(1-t)})`)}}
+   else if(cz==='cold'){ctx.strokeStyle='rgba(220,240,255,.95)';ctx.lineWidth=2.5;for(let k=0;k<6;k++){const fx=px-60+k*24,fy=py-40+((tt*20+k*13)%80);for(let q=0;q<3;q++){const g=q*1.05;ctx.beginPath();ctx.moveTo(fx-Math.cos(g)*6,fy-Math.sin(g)*6);ctx.lineTo(fx+Math.cos(g)*6,fy+Math.sin(g)*6);ctx.stroke()}}}
+   else if(cz==='dys'||cz==='san'){ctx.strokeStyle='rgba(140,170,60,.9)';ctx.lineWidth=3;for(let k=0;k<4;k++){const t=(tt*.5+k/4)%1,bx=px-40+k*26,by=py+10-t*60;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+8,by-8,bx,by-16);ctx.quadraticCurveTo(bx-8,by-24,bx,by-32);ctx.stroke()}}}
   person(o,pos[i].x+sx,pos[i].y,{...st,fall:st.alive?1:ft});
   if(mourn){const t=(performance.now()-focus.t0)/1000,dn=OCC[focus.i].name;bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),o.dog?'*hoooowl*':t<2.2?'NOOOO!':t<4.5?dn.toUpperCase()+'!!':'why\u2026');
    if(!o.dog)for(let k=0;k<2;k++){const tt=(T()*1.4+k*.5)%1;circ(pos[i].x+(k?5:-5),pos[i].y-60+tt*26,2.6,'rgba(110,190,255,.95)')}}
@@ -546,7 +551,7 @@ function draw(){
  if(dd)drawRunFx(a,dd);
  for(const v of a.vents)drawVent(v,dd);
  if(mode==='build'&&showRad)drawRays();drawPrices();
- if(dd){drawParts();drawPeople(a,dd);drawRays();if(dayF<.4){ctx.fillStyle=`rgba(255,250,235,${.9*(1-dayF/.4)})`;ctx.fillRect(0,0,WW,WH)}}
+ if(dd){drawParts();drawPeople(a,dd);drawRays();if(dayF<.4&&!focus){ctx.fillStyle=`rgba(255,250,235,${.9*(1-dayF/.4)})`;ctx.fillRect(0,0,WW,WH)}}
  if(mode==='intro')drawIntro();if(seal)drawSeal();
  ctx.setTransform(dpr,0,0,dpr,0,0);if(dd)drawCalls();if(seal)caption(sealCap());if(focus)drawFocus();if(mode==='intro')caption('');
 }
@@ -672,8 +677,8 @@ function drawSeal(){const e=(performance.now()-seal)/1000;ctx.fillStyle=`rgba(24
  OCC.forEach((o,i)=>{const p=sealPos(i);person(o,p.x,p.y,{alive:true,sick:false,ill:0})})}
 function wrap(t,w){ctx.font='800 15px Nunito,sans-serif';const out=[];let line='';for(const wd of t.split(' ')){const tt=line?line+' '+wd:wd;if(ctx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out}
 function drawFocus(){const t=(performance.now()-focus.t0)/1000,inn=Math.min(1,t/.8),out=t>6.2?Math.max(0,1-(t-6.2)/.8):1,a=inn*out;
- ctx.fillStyle=`rgba(30,30,45,${.35*a})`;ctx.fillRect(0,0,vw,vh);
- const g=ctx.createRadialGradient(vw/2,vh/2,vh*.15,vw/2,vh/2,vh*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.8*a})`);ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
+ 
+ const g=ctx.createRadialGradient(vw/2,vh/2,vh*.15,vw/2,vh/2,vh*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.75*a})`);ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
  const bh=56*a;ctx.fillStyle='#000';ctx.fillRect(0,0,vw,bh);ctx.fillRect(0,vh-bh,vw,bh);
  const dog=OCC[focus.i].dog,words=dog?['Good boy.','The best boy.','He waited by the door.']:['Gone too soon.','Forever in our hearts.','It wasn\u2019t supposed to end like this.'],w=words[focus.d%3];
  ctx.globalAlpha=Math.min(1,Math.max(0,(t-.6)/.8))*out;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -743,7 +748,7 @@ function start(fresh){
 }
 function bar(l,v,c){return`<div class="bar ${c}">${l}<i><u style="width:${Math.max(0,Math.min(100,v))}%"></u></i></div>`}
 function renderRun(di){
- const d=sim.days[di];$('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
+ const d=sim.days[di];$('hudL').innerHTML=`<small>DAY</small><b>${Math.max(1,d.d)} / 60</b>`;
  const lv=(v,w,b)=>v>=b?'d':v>=w?'w':'';
  const wp=sim.a.well?100:sim.a.tanks?d.water/sim.a.tanks*100:0,fp=sim.a.meals?d.food/sim.a.meals*100:0;
  $('ppl').style.setProperty('--n',OCC.length>3?4:3);$('ppl').innerHTML=OCC.map((o,i)=>{const s=d.P[i],p=sim.P[i];return`<div class="p${s.alive?'':' dead'}"><h4>${o.name}<span>${s.alive?(s.sick?'sick':'ok'):'died day '+p.day}</span></h4>${bar('Radiation',s.dose/4,lv(s.dose,150,300))}${bar('Sickness',s.ill,lv(s.ill,40,70))}</div>`}).join('')+
@@ -765,7 +770,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.9.3';let latest=null;
+const VERSION='0.9.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
