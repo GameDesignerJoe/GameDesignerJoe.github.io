@@ -425,16 +425,17 @@ function drawWorld(dd){
  if(mode==='build'){ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=2;for(let L=1;L<=BUILD;L++)for(let c=0;c<W;c++)ctx.strokeRect(c*CW+4,ly(L)+4,CW-8,LH-8)}
 }
 function drawShaft(a){
- const sh=B.shaft;if(!sh)return;const c=sh.c,L=sh.depth,cx=c*CW+CW/2,tx=cx-34,lx=c*CW+6,ly0=ly(L)+6,lw=CW-12,lh=LH-12;
- rr(tx-8,SKY-8,84,ly0-SKY+16,3,'#9aa0a6');ctx.fillStyle='#3a3530';ctx.fillRect(tx,SKY-8,68,ly0-SKY+14);
- rr(lx,ly0,lw,lh,4,'#9aa0a6');ctx.fillStyle='#c9ccd0';ctx.fillRect(lx+7,ly0+7,lw-14,lh-14);ctx.fillStyle='#3a3530';ctx.fillRect(tx,ly0,68,8);ctx.fillStyle='#868b91';ctx.fillRect(lx+7,ly0+lh-15,lw-14,8);
- const bot=ly0+lh-15,below=B.rooms[key(L+1,c)];ctx.strokeStyle='#d0d4d8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-14,SKY-30);ctx.lineTo(cx-14,below?ly(L+1)+60:bot);ctx.moveTo(cx+14,SKY-30);ctx.lineTo(cx+14,below?ly(L+1)+60:bot);for(let y=SKY-20;y<(below?ly(L+1)+60:bot);y+=14){ctx.moveTo(cx-14,y);ctx.lineTo(cx+14,y)}ctx.stroke();
- for(const dc of[-1,1])if(B.rooms[key(L,c+dc)]){const x0=dc<0?c*CW-14:c*CW+CW-14,fy=bot+6;ctx.fillStyle='#cfc8b8';ctx.fillRect(x0,fy-90,28,90);ctx.fillStyle='#5b4a3a';ctx.fillRect(x0,fy-95,28,6);ctx.fillRect(x0,fy-90,5,90);ctx.fillRect(x0+23,fy-90,5,90)}
- const lbl='LADDER';ctx.font='900 12px Nunito';rr(lx+10,ly0+10,ctx.measureText(lbl).width+12,19,5,'#fbf7ee');txt(lbl,lx+16,ly0+20,12,'#3a3530');
- if(sel&&sel.sh){ctx.strokeStyle='#ffc21a';ctx.lineWidth=6;ctx.strokeRect(lx-2,ly0-2,lw+4,lh+4);ctx.strokeRect(tx-10,SKY-10,88,ly0-SKY+10)}
- const open=seal&&(performance.now()-seal)/1000<3.9;
- if(sh.door==='blast'){if(open){circ(tx-14,SKY-40,30,'#5d666e')}else{ctx.beginPath();ctx.ellipse(cx,SKY-8,48,14,0,0,7);ctx.fillStyle='#5d666e';ctx.fill();ctx.strokeStyle='#ffc21a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,SKY-18,10,0,7);ctx.stroke()}}
- else if(open){ctx.fillStyle='#626a70';ctx.fillRect(tx-14,SKY-66,12,60)}else{ctx.beginPath();ctx.ellipse(cx,SKY-6,40,10,0,0,7);ctx.fillStyle='#626a70';ctx.fill();ctx.strokeStyle='#ffc21a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,SKY-14,8,0,7);ctx.stroke()}
+ const sh=B.shaft;if(!sh)return;const c=sh.c,L=sh.depth,cx=c*CW+CW/2,tw=84,tx=cx-tw/2,fy=ly(L)+LH-18,below=B.rooms[key(L+1,c)];
+ for(const dc of[-1,1])if(B.rooms[key(L,c+dc)]){const x0=dc<0?c*CW+8:cx+tw/2-6,x1=dc<0?cx-tw/2+6:(c+1)*CW+14,xs=Math.min(x0,x1),w=Math.abs(x1-x0);
+  ctx.fillStyle='#9aa0a6';ctx.fillRect(xs,fy-106,w,114);ctx.fillStyle='#c9ccd0';ctx.fillRect(xs,fy-98,w,98);ctx.fillStyle='#868b91';ctx.fillRect(xs,fy-6,w,8)}
+ ctx.fillStyle='#9aa0a6';ctx.fillRect(tx-9,SKY-10,tw+18,fy-SKY+18);ctx.fillStyle='#4a4f57';ctx.fillRect(tx,SKY-10,tw,fy-SKY+10);ctx.fillStyle='#9aa0a6';ctx.fillRect(tx,fy,tw,8);
+ const lx=cx-16,bot=below?ly(L+1)+60:fy;ctx.strokeStyle='#e4e7ea';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lx,SKY-34);ctx.lineTo(lx,bot);ctx.moveTo(lx+32,SKY-34);ctx.lineTo(lx+32,bot);for(let y=SKY-24;y<bot;y+=16){ctx.moveTo(lx,y);ctx.lineTo(lx+32,y)}ctx.stroke();
+ for(const dc of[-1,1])if(B.rooms[key(L,c+dc)]){const dx=dc<0?tx-6:tx+tw-24;rr(dx,fy-86,30,86,3,'#6b737c');ctx.strokeStyle='#c9ccd0';ctx.lineWidth=2;ctx.strokeRect(dx+3,fy-83,24,80);circ(dc<0?dx+8:dx+22,fy-44,4,'#ffc21a')}
+ if(below){ctx.fillStyle='#4a4f57';ctx.fillRect(cx-22,fy,44,12)}
+ if(sel&&sel.sh){ctx.strokeStyle='#ffc21a';ctx.lineWidth=5;ctx.strokeRect(tx-11,SKY-12,tw+22,fy-SKY+22)}
+ const open=seal&&(performance.now()-seal)/1000<3.9;ctx.fillStyle='#ffc21a';ctx.fillRect(tx-9,SKY-12,tw+18,3);
+ if(sh.door==='blast'){if(open){circ(tx-18,SKY-44,30,'#5d666e')}else{ctx.beginPath();ctx.ellipse(cx,SKY-12,52,13,0,0,7);ctx.fillStyle='#5d666e';ctx.fill();ctx.strokeStyle='#ffc21a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,SKY-22,10,0,7);ctx.stroke()}}
+ else if(open){ctx.fillStyle='#626a70';ctx.fillRect(tx-20,SKY-72,12,62)}else{rr(tx-6,SKY-22,tw+12,12,4,'#626a70');ctx.strokeStyle='#ffc21a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,SKY-26,7,0,7);ctx.stroke()}
 }
 function drawVent(v,dd){
  const x=v.c*CW+CW-44,e=v.end?ly(unkey(v.end)[0])+10:ly(BUILD)+LH;
@@ -569,7 +570,7 @@ function rayStep(dt,I){
   if(r.life!=null){r.life-=dt;if(r.life<=0)r.dead=1;continue}
   if(r.y<SKY)continue;
   const c=Math.floor(r.x/CW),L=Math.floor((r.y-SKY)/LH)+1;if(c<0||c>=W||L>LV-1){r.dead=1;continue}
-  const inShaft=sh&&c===eC&&(L===eL?r.x>c*CW+6&&r.x<c*CW+CW-6:L<eL&&Math.abs(r.x-(c*CW+CW/2))<34);
+  const inShaft=sh&&c===eC&&L<=eL&&Math.abs(r.x-(c*CW+CW/2))<42;
   if(oy<SKY&&inShaft){if(Math.random()>(sh.door==='blast'?.25:.5)){r.dead=1;continue}}
   const k=key(L,c),room=Rr[k];
   if(room&&r.x>c*CW+6&&r.x<c*CW+CW-6&&r.y>ly(L)+6&&r.y<ly(L)+LH-6){if(r.k!==k){r.k=k;let sv=1/(ROOF[room.roof]||1);if(room.lead)sv*=.5;if(Math.random()>sv)r.dead=1}continue}
@@ -743,7 +744,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.8.0';let latest=null;
+const VERSION='0.8.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
