@@ -253,7 +253,7 @@ function simulate(B,seed=1){
  const R=Math.floor,ev={injury:{d:6+R(rnd()*30),p:humans[R(rnd()*humans.length)].i},tooth:rnd()<.6?{d:3+R(rnd()*18),p:humans[R(rnd()*humans.length)].i}:null,mice:8+R(rnd()*15)};
  const mech=[];if(a.crank)mech.push('crank');if(a.elec)mech.push('fan');if(a.bath&&a.bath.flush==='ejector')mech.push('ejector');if(a.gen)mech.push('gen');if(a.well)mech.push('well');
  const brk=mech.length?{what:mech[R(rnd()*mech.length)],d:10+R(rnd()*30)}:null;
- const sh=B.shaft||{},hhN=(B.hh||["couple"]).length,nV=Math.min(3,1+(hhN>=2?1:0)+(hhN>=3?1:0)+(a.tunK?1:0)),TY=['kid','knock','raid'];for(let j=2;j>0;j--){const q=Math.floor(rnd()*(j+1));[TY[j],TY[q]]=[TY[q],TY[j]]}const types=TY.slice(0,nV);
+ const sh={...DEF.shaft,...(B.shaft||{})},hhN=(B.hh||["couple"]).length,nV=Math.min(3,1+(hhN>=2?1:0)+(hhN>=3?1:0)+(a.tunK?1:0)),TY=['kid','knock','raid'];for(let j=2;j>0;j--){const q=Math.floor(rnd()*(j+1));[TY[j],TY[q]]=[TY[q],TY[j]]}const types=TY.slice(0,nV);
  const visits=types.map((t,j)=>({t,d:6+j*14+R(rnd()*9),found:!sh.decoy||rnd()<.25,genuine:rnd()<.6,knows:rnd()<.6,via:(!sh.lock||!a.tunK||a.tunLock)?'hatch':'tunnel'})).sort((x,y)=>x.d-y.d);
  const locked=!!sh.lock&&(!a.tunK||a.tunLock);
  const isBroken=(w,d)=>brk&&brk.what===w&&d>=brk.d&&!((tools||P.some(p=>p.handy&&p.alive))&&d>brk.d);
@@ -903,7 +903,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},selShaft:()=>{sel={sh:1};render()}};
-const VERSION='0.11.3';let latest=null;
+const VERSION='0.11.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -937,7 +937,7 @@ $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
 $('sResume').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 $('sQuit').onclick=()=>{seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
-function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday6'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
+function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday6'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}if(B.shaft)B.shaft={...DEF.shaft,...B.shaft};OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
 </script>
