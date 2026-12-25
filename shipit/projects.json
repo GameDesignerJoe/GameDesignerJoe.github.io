@@ -68,7 +68,7 @@
       "commits": 12,
       "stage": 2,
       "tag": "Build a bunker, then watch it fail",
-      "status": "Mobile bunker builder: place a hatch + ladder and rooms in a 2D cutaway on a $220k budget, upgrade each room (roofs, lead walls, filters, blowers, toilets, generator, grow room, supplies), then seal it and pick who's coming (each household adds money and mouths) and watch them try to survive 60 days. Ash fallout, green radiation beams through the ground, cold, CO, scurvy, mice, injuries and breakdowns, all shown not told. Intro scene, hatch-sealing scene, melodramatic death zooms, main menu with versioned Update button.",
+      "status": "Mobile bunker builder: place a hatch + ladder and rooms in a 2D cutaway on a $220k budget, upgrade each room (roofs, lead walls, filters, blowers, toilets, generator, grow room, supplies), then seal it and pick who's coming (each household adds money and mouths) and watch them try to survive 60 days. Ash fallout, green radiation beams through the ground, cold, CO, scurvy, mice, injuries, breakdowns and break-ins by desperate visitors, all shown not told. Intro scene, hatch-sealing scene, melodramatic death zooms, main menu with versioned Update button.",
       "left": "v0.11 adds visitors (a hungry kid, a knocking family, looters) plus hatch locks, alarms, cameras, a decoy shed, a door policy, weapons and an escape tunnel; play a few runs with and without a lock to see if the break-ins feel fair.",
       "love": "Show don't tell: the perfect play is in the videos, the game is all the ways a non-perfect play goes wrong.",
       "star": false,
@@ -102,7 +102,6 @@
         }
       ],
       "backlog": [
-        "Nosy neighbour / visitors threat",
         "Nuclear winter episode",
         "Morale",
         "Portfolio grid entry"
@@ -114,6 +113,10 @@
         },
         {
           "t": "Households: pick who comes, budget and demand scale, roles (kids, elder, handy foreman)",
+          "on": "2026-12-25"
+        },
+        {
+          "t": "Visitors v0.11: kid, knocking family, looters; locks, alarm, cameras, motion sensors, decoy shed, door policy, defense, escape tunnel",
           "on": "2026-12-25"
         }
       ]
