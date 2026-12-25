@@ -54,7 +54,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .hh i{font-style:normal;font-weight:900;color:var(--ok);white-space:nowrap;font-size:15px;flex:none}.hh .tick{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);flex:none}.hh .tick{position:absolute;top:8px;right:8px;background:var(--bg)}.hh.on .tick{background:var(--y);border-color:var(--y)}
 #hhSum{color:var(--ink);font-weight:800;text-align:center;margin:4px 0}
 #pick button.pri,#pick #hhBack{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font:400 22px 'Lilita One',Impact,sans-serif}#pick button.pri{background:var(--red);border-color:var(--red);color:#fff}
-#sheet{background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+#sheet button.small{min-height:44px;font-size:17px;color:var(--dim)}#dbgBox{display:none;flex-direction:column;align-items:center;gap:10px;width:100%;border-top:2px dashed var(--line);padding-top:12px}#dbgBox.on{display:flex}#sheet{background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
 #sheet>div{background:var(--panel);width:100%;max-width:620px;border-radius:16px 16px 0 0;padding:18px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #sheet h3{margin:0;font:400 26px 'Lilita One',Impact,sans-serif}
 </style>
@@ -139,7 +139,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 <div id="menu"><div class="stripe"></div><h2>DOOMSDAY</h2><p>Build it. Seal it. Survive 60 days.</p>
 <button id="mCont" class="pri">CONTINUE</button><button id="mNew">NEW BUNKER</button><button id="upd">UPDATE</button><div id="ver"></div></div>
 <div id="pick"><div><h3>Who's coming?</h3><p class="lede">The sirens could sound any day. Tap everyone you’re bringing, then start building. Everyone chips in, and everyone needs air, water, food, a bed and a toilet.</p><div id="hhList"></div><div id="hhSum"></div><button id="hhGo" class="pri">START BUILDING</button><button id="hhBack">BACK</button></div></div>
-<div id="sheet"><div><h3>Settings</h3><div id="ver2" style="color:var(--dim);font-size:14px"></div><button id="sResume">RESUME</button><button id="sQuit">QUIT TO MAIN MENU</button></div></div>
+<div id="sheet"><div><h3>Settings</h3><div id="ver2" style="color:var(--dim);font-size:14px"></div><button id="sResume">RESUME</button><button id="sQuit">QUIT TO MAIN MENU</button><button id="sDbg" class="small">DEBUG</button><div id="dbgBox"><button id="dCopy" class="small">COPY BUILD DATA</button><button id="dInf" class="small">INFINITE MONEY: OFF</button></div></div></div>
 
 <script>
 (function(){
@@ -154,7 +154,8 @@ const WT={adult:1,kid:.6,elder:.9,dog:.5};
 const GUESTS=[{name:'Ray',role:'adult',guest:1,shirt:'#8a6a43',hair:'#2b2b2b',stache:1},{name:'Lily',role:'kid',guest:1,shirt:'#f4a3c0',hair:'#8a4a24',bow:1}];
 function crew(B){return peopleOf(B).concat(GUESTS.map(p=>({...p,w:WT[p.role]})))}
 function peopleOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.flatMap(h=>HH[h].ppl).map(p=>({...p,w:WT[p.role]}))}
-function budget(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.reduce((s,h)=>s+HH[h].money,0)}
+let INF=false;try{INF=localStorage.getItem('doomsday-inf')==='1'}catch(e){}
+function budget(B){if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.reduce((s,h)=>s+HH[h].money,0)}
 let OCC=peopleOf({});
 const ROOMS={
  shaft:{n:'Hatch + ladder',base:5000,d:'Your way in. Tap the dirt to choose how deep the ladder goes. Rooms connect at the bottom.'},
@@ -832,7 +833,7 @@ function frame(t){
 
 /* ================= UI ================= */
 function renderHud(){
- const left=budget(B)-cost(B);$('money').textContent=fmt(left);$('hudR').className='hud'+(left<0?' over':'');
+ const left=budget(B)-cost(B);$('money').textContent=INF?'\u221e':fmt(left);$('hudR').className='hud'+(left<0?' over':'');
  if(mode==='build'){$('hudL').innerHTML='<small>SURVIVE</small><b>60 DAYS</b>'}
  const bn=$('banner');
  if(mode!=='build'){bn.style.opacity=0;return}
@@ -902,7 +903,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},selShaft:()=>{sel={sh:1};render()}};
-const VERSION='0.11.2';let latest=null;
+const VERSION='0.11.3';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -923,6 +924,15 @@ function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<bu
 $('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
 $('hhBack').onclick=()=>$('pick').classList.remove('on');
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
+function dbgText(){const ppl=peopleOf(B).map(p=>p.name).join(', ');const d={game:'Doomsday',version:VERSION,households:B.hh,people:ppl,spent:cost(B),budget:INF?'infinite':budget(B),build:B};
+ if(sim){d.lastRun={seed:runSeed,day:Math.floor(dayF),people:sim.P.filter(p=>!p.away).map(p=>({name:p.name,alive:p.alive,diedDay:p.day,cause:p.cause})),visits:(sim.visits||[]).filter(v=>v.out).map(v=>({day:v.d,who:v.t,result:v.out,via:v.via}))}}
+ return JSON.stringify(d)}
+function copyText(t){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+ if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>fb());return Promise.resolve(fb())}
+const infLbl=()=>{$('dInf').textContent='INFINITE MONEY: '+(INF?'ON':'OFF');$('dInf').style.color=INF?'var(--gold,#ffc21a)':''};infLbl();
+$('sDbg').onclick=()=>$('dbgBox').classList.toggle('on');
+$('dCopy').onclick=()=>copyText(dbgText()).then(ok=>{$('dCopy').textContent=ok?'COPIED! PASTE IT TO CLAUDE':'COPY FAILED';setTimeout(()=>$('dCopy').textContent='COPY BUILD DATA',2200)});
+$('dInf').onclick=()=>{INF=!INF;try{localStorage.setItem('doomsday-inf',INF?'1':'0')}catch(e){}infLbl();render()};
 $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
 $('sResume').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
