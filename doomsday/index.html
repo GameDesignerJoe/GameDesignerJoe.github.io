@@ -389,7 +389,7 @@ function tap(w){
   floatCost(before-cost(B),`HATCH + LADDER \u00b7 ${L*FT} FT`);sel={sh:1};tool=null;msg=null;save();render();return}
  if(sh&&c===sh.c&&L<=sh.depth)return fail('That\u2019s where the ladder runs.');
  const before=cost(B);push();B.rooms[k]={t:tool,...DEF[tool]};
- if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail('Over budget. Remove something first.')}
+ if(cost(B)>budget(B)){const need=cost(B)-before,left=budget(B)-before;B=JSON.parse(hist.pop());return fail(`That costs ${fmt(need)} at ${(L-1)*FT} ft down. You have ${fmt(left)}.`)}
  floatCost(before-cost(B),`${ROOMS[tool].n.toUpperCase()} \u00b7 ${(L-1)*FT} FT DOWN`);sel={k};tool=null;msg=null;save();render();
 }
 function setOpt(kk,v){const o=sel.sh?B.shaft:sel.k?B.rooms[sel.k]:B.vents[sel.v];if(o[kk]===v)return;const before=cost(B);push();o[kk]=v;
@@ -403,6 +403,17 @@ function rr(x,y,w,h,r,f){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=
 function circ(x,y,r,f){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=f;ctx.fill()}
 function txt(s,x,y,sz,col,al='left',wt='900'){ctx.font=`${wt} ${sz}px Nunito,sans-serif`;ctx.fillStyle=col;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
 const ly=L=>SKY+(L-1)*LH;
+let priceCache={sig:'',m:{}};
+function priceMap(){const sig=JSON.stringify(B)+'|'+tool;if(priceCache.sig===sig)return priceCache.m;const m={},base=cost(B);
+ if(tool==='vent'){for(let c=0;c<W;c++)if(!B.vents[c]){const nb=JSON.parse(JSON.stringify(B));nb.vents[c]={...DEF.vent};m['v'+c]=cost(nb)-base}}
+ else if(tool)for(let L=1;L<=BUILD;L++)for(let c=0;c<W;c++){const k=key(L,c);if(B.rooms[k])continue;const sh=B.shaft;
+  if(tool==='shaft'){let ok=true;for(let l=1;l<=L;l++)if(B.rooms[key(l,c)])ok=false;if(!ok)continue;const nb=JSON.parse(JSON.stringify(B));nb.shaft={c,depth:L,door:sh?sh.door:'hatch'};m[k]=cost(nb)-base;continue}
+  if(sh&&c===sh.c&&L<=sh.depth)continue;const nb=JSON.parse(JSON.stringify(B));nb.rooms[k]={t:tool,...DEF[tool]};m[k]=cost(nb)-base}
+ priceCache={sig,m};return m}
+function drawPrices(){if(mode!=='build'||!tool)return;const m=priceMap(),left=budget(B)-cost(B);
+ for(const k in m){let x,y;if(k[0]==='v'){x=+k.slice(1)*CW+CW/2;y=SKY-60}else{const[L,c]=unkey(k);x=c*CW+CW/2;y=ly(L)+LH/2}
+  const t=(m[k]<0?'-':'')+'$'+Math.round(Math.abs(m[k])/1000)+'k',bad=m[k]>left;ctx.font='900 22px Nunito,sans-serif';const w=ctx.measureText(t).width+22;
+  rr(x-w/2,y-17,w,34,17,bad?'rgba(120,30,20,.85)':'rgba(20,22,28,.8)');txt(t,x,y+1,22,bad?'#ffb4a3':'#fff','center')}}
 function drawWorld(dd){
  const night=!!dd,I=dd?dd.I:0;
  // sky
@@ -534,7 +545,7 @@ function draw(){
  curDD=dd;for(const k in B.rooms)drawRoom(k,B.rooms[k],a);drawDoors();drawExhaust(dd);
  if(dd)drawRunFx(a,dd);
  for(const v of a.vents)drawVent(v,dd);
- if(mode==='build'&&showRad)drawRays();
+ if(mode==='build'&&showRad)drawRays();drawPrices();
  if(dd){drawParts();drawPeople(a,dd);drawRays();if(dayF<.4){ctx.fillStyle=`rgba(255,250,235,${.9*(1-dayF/.4)})`;ctx.fillRect(0,0,WW,WH)}}
  if(mode==='intro')drawIntro();if(seal)drawSeal();
  ctx.setTransform(dpr,0,0,dpr,0,0);if(dd)drawCalls();if(seal)caption(sealCap());if(focus)drawFocus();if(mode==='intro')caption('');
@@ -754,7 +765,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.9.2';let latest=null;
+const VERSION='0.9.3';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
