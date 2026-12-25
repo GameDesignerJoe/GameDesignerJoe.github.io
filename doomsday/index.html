@@ -629,18 +629,25 @@ function moodText(o,st,dd){const f=sim.flags;if(o.dog)return dd.co2>30||st.ill>4
  if(dd.co2>55)return"can't breathe";if(dd.co2>25)return'*cough*';if(f.dry&&dd.d>=f.dry)return'so thirsty';if(f.hungry&&dd.d>=f.hungry)return'starving';
  if(st.hurt)return'ow, my leg\u2026';if(st.tooth)return'my tooth!';if(st.scurvy)return'my gums\u2026';if(dd.cold)return'so cold\u2026';if(st.ill>40)return'cramps\u2026';if(st.sick)return'feel sick';
  if(st.floor===undefined&&sim.P[OCC.indexOf(o)]&&sim.P[OCC.indexOf(o)].floor&&(dayF%1)>.62)return'no bed again\u2026';if(o.role==='elder'&&!sim.a.medkit&&dd.d>=10)return'my pills\u2026';if(sim.a.gen&&!dd.power)return"it's so dark";if(dd.san>2)return'ugh, the smell';return null}
-function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const w=ctx.measureText(t).width+16;rr(x-w/2,y-14,w,26,10,'#fff');ctx.beginPath();ctx.moveTo(x-6,y+11);ctx.lineTo(x+2,y+20);ctx.lineTo(x+6,y+11);ctx.fillStyle='#fff';ctx.fill();txt(t,x,y,15,'#222','center')}
+function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
+ const w=Math.max(...ls.map(l=>ctx.measureText(l).width))+18,h=ls.length*19+8,bx=Math.min(Math.max(x-w/2,cam.x+6/cam.s),cam.x+vw/cam.s-w-6/cam.s),by=y+12-h;
+ rr(bx,by,w,h,10,'#fff');ctx.beginPath();ctx.moveTo(x-6,y+11);ctx.lineTo(x+2,y+20);ctx.lineTo(x+6,y+11);ctx.fillStyle='#fff';ctx.fill();ls.forEach((l,k)=>txt(l,bx+w/2,by+14+k*19,15,'#222','center'))}
 /* ================= scenes ================= */
 let camT=null,seal=null,focus=null,focusQ=[],introStep=0,introT=0,fallT=[];
 function camFor(all){const o={...cam};fit(all);const t={...cam};Object.assign(cam,o);return t}
-const INTRO=[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $200,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']];
-const IX=[-70,0,75];
-function startIntro(){mode='intro';introStep=0;introT=performance.now();cam.s=vw/(2.3*CW);clampCam();cam.x=WW/2-vw/2/cam.s;cam.y=SKY-vh/cam.s*.7;clampCam();renderHud();renderIntro()}
-function renderIntro(){const[sp,line]=INTRO[introStep];$('panel').innerHTML=`<div class="insp"><h3>${HH.couple.ppl[sp].name}</h3><p style="font-size:18px;color:var(--ink)">\u201c${line}\u201d</p></div><button class="go" id="nx">${introStep<INTRO.length-1?'NEXT':'START BUILDING'}</button><div class="row"><button id="skp">Skip</button></div>`;
+const INTROS={
+ couple:[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $200,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']],
+ solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $120,000 and a shovel.'],[0,'Better start digging.']],
+ neighbors:[[1,'Frank. The neighbors are digging something in their yard.'],[0,'Thirty years pouring concrete. I know a bunker when I see one.'],[2,'Are we getting one too?'],[0,'We are. And ours gets built right.'],[1,'That\u2019s $180,000. That\u2019s Maya\u2019s college fund.'],[2,'Can my room have a window?'],[0,'\u2026No.']],
+ family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $60,000 and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
+let introHH='couple';const INTRO_=()=>INTROS[introHH],IPPL=()=>HH[introHH].ppl;
+const IXof=n=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*(n>3?58:72));
+function startIntro(hh){introHH=hh||'couple';mode='intro';introStep=0;introT=performance.now();cam.s=vw/(2.3*CW);clampCam();cam.x=WW/2-vw/2/cam.s;cam.y=SKY-vh/cam.s*.7;clampCam();renderHud();renderIntro()}
+function renderIntro(){const INTRO=INTRO_(),[sp,line]=INTRO[introStep];$('panel').innerHTML=`<div class="insp"><h3>${IPPL()[sp].name}</h3><p style="font-size:18px;color:var(--ink)">\u201c${line}\u201d</p></div><button class="go" id="nx">${introStep<INTRO.length-1?'NEXT':'START BUILDING'}</button><div class="row"><button id="skp">Skip</button></div>`;
  $('nx').onclick=nextIntro;$('skp').onclick=endIntro}
-function nextIntro(){if(introStep<INTRO.length-1){introStep++;introT=performance.now();renderIntro()}else endIntro()}
+function nextIntro(){if(introStep<INTRO_().length-1){introStep++;introT=performance.now();renderIntro()}else endIntro()}
 function endIntro(){mode='build';try{localStorage.setItem('doomsday-intro','1')}catch(e){}fit();render()}
-function drawIntro(){const st={alive:true,sick:false,ill:0};const IP=HH.couple.ppl;IP.forEach((o,i)=>person(o,WW/2+IX[i],SKY-12,st));const[sp,line]=INTRO[introStep];bubble(WW/2+IX[sp]+(sp===2?10:0),SKY-12-(sp===2?62:104),line)}
+function drawIntro(){const st={alive:true,sick:false,ill:0},IP=IPPL(),IX=IXof(IP.length);IP.forEach((o,i)=>person(o,WW/2+IX[i],SKY-12,st));const[sp,line]=INTRO_()[introStep],sd=IP[sp],h=sd.dog?62:sd.role==='kid'?76:104;bubble(WW/2+IX[sp]+(sd.dog?10:0),SKY-12-h,line)}
 function caption(t){if(!t)return;ctx.font="400 26px 'Lilita One',Impact,sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(t,vw/2,vh-40);ctx.fillStyle='#fff';ctx.fillText(t,vw/2,vh-40)}
 function sealCap(){const e=(performance.now()-seal)/1000;return e<1.4?'THE SIRENS START.':e<3.9?'EVERYONE INSIDE.':'THE HATCH SEALS.'}
 function sealPos(i){const[eL,eC]=unkey(sim.a.ent),hx=eC*CW+CW/2,gy=SKY-12,fy=ly(eL)+LH-21,e=(performance.now()-seal)/1000,t0=.3+i*Math.min(.55,2.2/OCC.length);
@@ -744,7 +751,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.8.1';let latest=null;
+const VERSION='0.9.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -758,8 +765,8 @@ let pickSel=['solo'],pickNew=false;
 function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();renderPick();$('pick').classList.add('on')}
 function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span><span>${h.ppl.map(p=>p.name).join(', ')}</span></div><i>+${fmt(h.money)}</i></button>`).join('');
  document.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{const k=b.dataset.h;pickSel=pickSel.includes(k)?pickSel.filter(x=>x!==k):[...pickSel,k];renderPick()});
- const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').textContent=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} budget`:'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
-$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.includes('couple'))startIntro();else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
+ const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').innerHTML=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} budget`+(pickSel.length===4?'<br><span style="color:var(--red);font:400 22px Lilita One,Impact,sans-serif">SUPER HARD MODE</span>':''):'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
+$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
 $('hhBack').onclick=()=>$('pick').classList.remove('on');
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
 $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
