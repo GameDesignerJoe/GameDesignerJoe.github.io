@@ -135,9 +135,9 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 <script>
 (function(){
 /* ================= rules ================= */
-const W=7,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,FT=8;
+const W=11,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,FT=8;
 const HH={
- solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:120000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
+ solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:150000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
  couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:200000,ppl:[{name:'Dave',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
  neighbors:{n:'The Hendersons',sub:'Next door. Frank was a foreman for 30 years and can fix anything.',money:180000,ppl:[{name:'Frank',role:'adult',handy:1,shirt:'#4f7a3a',hair:'#8a8a8a',stache:1},{name:'Linda',role:'adult',shirt:'#e0607e',hair:'#2b2b2b',bow:1},{name:'Maya',role:'kid',shirt:'#8fd36a',hair:'#2b2b2b',bow:1}]},
  family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:60000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
@@ -267,7 +267,7 @@ function simulate(B,seed=1){
   else if(fl==='ejector'&&!(power&&!isBroken('ejector',d))){bad++;if(bad>=3)san+=4}
   if(a.bath&&a.bath.shower)san*=.5;
   const tpOut=a.tp==='none'||(a.tp==='some'&&d>30);if(tpOut&&d>=3)san+=.7;
-  if(!a.pad&&d>=2){san+=.7;mess=Math.min(40,mess+1)}
+  if(!a.pad&&d>=2&&P.some(p=>p.dog&&p.alive)){san+=.7;mess=Math.min(40,mess+1)}
   // cold, scurvy, food
   const heated=a.heat==='stove'||(a.heat==='electric'&&power);const cold=!heated&&d>=7;
   if(cold&&!flags.cold){flags.cold=d;say(d,'cold','cold')}
@@ -310,14 +310,14 @@ if(typeof document==='undefined')return;
 
 function sample(){
  const B=blank(),R=(L,c,t,o={})=>B.rooms[key(L,c)]={t,...DEF[t],...o};
- B.shaft={c:1,depth:3,door:'hatch'};R(3,2,'bunk');R(3,3,'pantry');R(3,4,'water',{src:'shallow'});R(3,5,'bath');
- B.vents[3]={...DEF.vent};B.vents[5]={...DEF.vent};return B;
+ B.shaft={c:3,depth:3,door:'hatch'};R(3,4,'bunk');R(3,5,'pantry');R(3,6,'water',{src:'shallow'});R(3,7,'bath');
+ B.vents[5]={...DEF.vent};B.vents[7]={...DEF.vent};return B;
 }
 
 /* ================= state ================= */
 let B=blank(),tool=null,sel=null,mode='build',sim=null,dayF=0,speed=1,hist=[],msg=null,lastT=0,lastDay=-1;
 const $=id=>document.getElementById(id),fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
-function save(){try{localStorage.setItem('doomsday5',JSON.stringify(B))}catch(e){}}
+function save(){try{localStorage.setItem('doomsday6',JSON.stringify(B))}catch(e){}}
 function push(){hist.push(JSON.stringify(B));if(hist.length>80)hist.shift()}
 function undo(){if(!hist.length)return;const before=cost(B);B=JSON.parse(hist.pop());sel=null;save();floatCost(before-cost(B),'UNDO');render()}
 
@@ -420,7 +420,7 @@ function drawWorld(dd){
  const sk=ctx.createLinearGradient(0,0,0,SKY);
  if(night){sk.addColorStop(0,'#1a1f33');sk.addColorStop(1,'#3b3a45')}else{sk.addColorStop(0,'#8fb3e6');sk.addColorStop(1,'#bcd6f2')}
  ctx.fillStyle=sk;ctx.fillRect(0,0,WW,SKY);
- const bld=[[20,120,110],[140,180,80],[230,90,130],[370,150,95],[470,200,120],[600,110,90],[700,170,140],[850,130,100],[960,190,70]];
+ const bld=[];for(let i=0,x=20;x<WW;i++){const w=70+(i*37)%70,h=90+(i*53)%120;bld.push([x,h,w]);x+=w+10+(i*29)%40}
  for(const[x,h,w]of bld){ctx.fillStyle=night?'#262b3e':'#7f97c0';ctx.fillRect(x,SKY-30-h,w,h+30);
   if(night)for(let i=0;i<6;i++){if((x+i*7)%3)continue;ctx.fillStyle='#6d6650';ctx.fillRect(x+12+(i%3)*28,SKY-h+i*14,8,9)}}
  ctx.fillStyle=night?'#2c3b2c':'#3d7a3a';ctx.beginPath();ctx.moveTo(0,SKY-34);ctx.quadraticCurveTo(WW*.3,SKY-60,WW*.55,SKY-30);ctx.quadraticCurveTo(WW*.8,SKY-8,WW,SKY-40);ctx.lineTo(WW,SKY);ctx.lineTo(0,SKY);ctx.fill();
@@ -656,7 +656,7 @@ let camT=null,seal=null,focus=null,focusQ=[],introStep=0,introT=0,fallT=[];
 function camFor(all){const o={...cam};fit(all);const t={...cam};Object.assign(cam,o);return t}
 const INTROS={
  couple:[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $200,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']],
- solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $120,000 and a shovel.'],[0,'Better start digging.']],
+ solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $150,000 and a shovel.'],[0,'Better start digging.']],
  neighbors:[[1,'Frank. The neighbors are digging something in their yard.'],[0,'Thirty years pouring concrete. I know a bunker when I see one.'],[2,'Are we getting one too?'],[0,'We are. And ours gets built right.'],[1,'That\u2019s $180,000. That\u2019s Maya\u2019s college fund.'],[2,'Can my room have a window?'],[0,'\u2026No.']],
  family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $60,000 and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
 let introHH='couple';const INTRO_=()=>INTROS[introHH],IPPL=()=>HH[introHH].ppl;
@@ -770,7 +770,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.9.4';let latest=null;
+const VERSION='0.9.5';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -795,7 +795,7 @@ $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
 $('sResume').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 $('sQuit').onclick=()=>{seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
-function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday5'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
+function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday6'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
 </script>
