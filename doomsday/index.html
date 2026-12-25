@@ -34,6 +34,14 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 #menu #upd.new{background:var(--y);border-color:var(--y);color:#1a1208;box-shadow:0 4px 0 #9a7300}
 #ver{font-size:13px;color:var(--dim);margin-top:10px}
 #menu .stripe{position:absolute;left:0;right:0;top:0}
+#pick{position:fixed;inset:0;z-index:21;display:none;background:var(--bg);overflow-y:auto;padding:18px 14px 30px}
+#pick.on{display:block}#pick>div{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#pick h3{margin:8px 0 0;font:400 34px 'Lilita One',Impact,sans-serif;color:var(--red)}#pick p{margin:0;color:var(--dim)}
+.hh{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;min-height:72px}
+.hh.on{border-color:var(--y);background:#3a3420}.hh>div{flex:1;min-width:0}.hh b{display:block;font-size:17px}.hh span{display:block;color:var(--dim);font-size:14px}
+.hh i{font-style:normal;font-weight:900;color:var(--ok);white-space:nowrap;font-size:15px;flex:none}.hh .tick{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);flex:none}.hh.on .tick{background:var(--y);border-color:var(--y)}
+#hhSum{color:var(--ink);font-weight:800;text-align:center;margin:4px 0}
+#pick button.pri,#pick #hhBack{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font:400 22px 'Lilita One',Impact,sans-serif}#pick button.pri{background:var(--red);border-color:var(--red);color:#fff}
 #sheet{background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
 #sheet>div{background:var(--panel);width:100%;max-width:620px;border-radius:16px 16px 0 0;padding:18px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #sheet h3{margin:0;font:400 26px 'Lilita One',Impact,sans-serif}
@@ -92,7 +100,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .ch button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:4px 12px;font-weight:800;font-size:14px;text-align:left;line-height:1.15}
 .ch button small{display:block;font-size:13px;color:var(--dim);font-weight:600}
 .ch button.on{border-color:var(--y);background:#3a3420}
-.ppl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ppl{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
 .p{background:var(--panel);border-radius:10px;padding:6px 8px}
 .p h4{margin:0 0 2px;font-size:15px;font-weight:900}
 .p h4 span{display:block;font-size:13px;color:var(--dim);font-weight:600}
@@ -118,13 +126,22 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 <div id="panel"></div>
 <div id="menu"><div class="stripe"></div><h2>DOOMSDAY</h2><p>Build it. Seal it. Survive 60 days.</p>
 <button id="mCont" class="pri">CONTINUE</button><button id="mNew">NEW BUNKER</button><button id="upd">UPDATE</button><div id="ver"></div></div>
+<div id="pick"><div><h3>Who's coming?</h3><p>Everyone who comes chips in. Everyone who comes needs air, water, food, a bed and a toilet.</p><div id="hhList"></div><div id="hhSum"></div><button id="hhGo" class="pri">START BUILDING</button><button id="hhBack">BACK</button></div></div>
 <div id="sheet"><div><h3>Settings</h3><div id="ver2" style="color:var(--dim);font-size:14px"></div><button id="sResume">RESUME</button><button id="sQuit">QUIT TO MAIN MENU</button></div></div>
 
 <script>
 (function(){
 /* ================= rules ================= */
-const W=7,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,BUDGET=220000,FT=8;
-const OCC=[{name:'Dave',w:1,shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',w:1,shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',w:.5,dog:1}];
+const W=7,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,FT=8;
+const HH={
+ solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:120000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
+ couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:200000,ppl:[{name:'Dave',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
+ neighbors:{n:'The Hendersons',sub:'Next door. Frank was a foreman for 30 years and can fix anything.',money:180000,ppl:[{name:'Frank',role:'adult',handy:1,shirt:'#4f7a3a',hair:'#8a8a8a',stache:1},{name:'Linda',role:'adult',shirt:'#e0607e',hair:'#2b2b2b',bow:1},{name:'Maya',role:'kid',shirt:'#8fd36a',hair:'#2b2b2b',bow:1}]},
+ family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:60000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
+const WT={adult:1,kid:.6,elder:.9,dog:.5};
+function peopleOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.flatMap(h=>HH[h].ppl).map(p=>({...p,w:WT[p.role]}))}
+function budget(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.reduce((s,h)=>s+HH[h].money,0)}
+let OCC=peopleOf({});
 const ROOMS={
  shaft:{n:'Hatch + ladder',base:5000,d:'Your way in. Tap the dirt to choose how deep the ladder goes. Rooms connect at the bottom.'},
  airlock:{n:'Airlock',base:6000,d:'Where you strip off gear before coming in.'},
@@ -143,7 +160,7 @@ function opts(t,L){
  switch(t){
  case'shaft':return[{k:'door',label:'Hatch',ch:[['hatch','Steel hatch',0],['blast','1,100 lb blast door',15000]]}];
  case'airlock':return[{k:'pad',t:'Dog pee pad',sub:'for Biscuit',cost:200},roofG,leadG];
- case'bunk':return[{k:'heat',label:'Heat',ch:[['none','None',0],['stove','Wood stove',2500],['electric','Electric heater',1500]]},{k:'codet',t:'CO detector',sub:'beeps before it\u2019s too late',cost:150},roofG,leadG];
+ case'bunk':return[{k:'bunks',t:'Bunk beds',sub:'sleeps 6 instead of 3',cost:3000},{k:'heat',label:'Heat',ch:[['none','None',0],['stove','Wood stove',2500],['electric','Electric heater',1500]]},{k:'codet',t:'CO detector',sub:'beeps before it\u2019s too late',cost:150},roofG,leadG];
  case'pantry':return[{k:'stock',label:'Food',ch:[['basic','Canned \u00b7 90 meals',0],['packed','Canned \u00b7 160 meals',6000]]},{k:'sealed',t:'Sealed buckets',sub:'mylar, oxygen absorbers',cost:2000},{k:'vitc',t:'Vitamin C tablets',sub:'',cost:300},{k:'tp',label:'Toilet paper',ch:[['none','None',0],['some','50 rolls',200],['lots','800 rolls',1200]]},{k:'medkit',t:'Medical kit',sub:'meds, sutures, dental tools',cost:3000},{k:'tools',t:'Tool kit + spare parts',sub:'',cost:4000},roofG,leadG];
  case'bath':return[{k:'flush',label:'Toilet',ch:[['bucket','Hole + bucket',0],['gravity','Gravity toilet',3000],['ejector','Ejector pump + check valve',9000],['compost','Composting toilet',5000]]},{k:'shower',t:'Shower',sub:'',cost:4000},roofG,leadG];
  case'water':return[{k:'src',label:'Water source',ch:[['tanks','Tanks \u00b7 500 L',8000],['shallow','Shallow well',6000+1500*(GW-L)],['deep','Deep well',18000+2500*(AQ-L)]]},{k:'backup',t:'Backup tank',sub:'500 L',cost:5000},{k:'filter',t:'Water filter',sub:'cleans fallout and germs',cost:4000},roofG,leadG];
@@ -153,9 +170,9 @@ function opts(t,L){
  }return[];
 }
 const RL={roof:'none',lead:0};
-const DEF={shaft:{door:'hatch'},airlock:{pad:0,...RL},bunk:{heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,...RL},water:{src:'tanks',backup:0,filter:0,...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
+const DEF={shaft:{door:'hatch'},airlock:{pad:0,...RL},bunk:{bunks:0,heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,...RL},water:{src:'tanks',backup:0,filter:0,...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
 const key=(L,c)=>L+','+c,unkey=k=>k.split(',').map(Number);
-function blank(){return{rooms:{},vents:{}}}
+function blank(hh){return{rooms:{},vents:{},hh:hh||['couple']}}
 function topRoom(B,c){for(let L=1;L<=BUILD;L++)if(B.rooms[key(L,c)])return L;return 0}
 function itemCost(t,o,L){let s=ROOMS[t].base;for(const g of opts(t,L)){if(g.ch){const x=g.ch.find(z=>z[0]===o[g.k]);if(x)s+=x[2]}else if(o[g.k])s+=g.cost}return s}
 function roomCost(r,L){return 4000*L+itemCost(r.t,r,L)}
@@ -163,7 +180,7 @@ const shaftCost=B=>B.shaft?itemCost('shaft',B.shaft,0)+3000*B.shaft.depth:0;
 function ventCost(B,c){const v=B.vents[c],e=topRoom(B,c)||BUILD;return itemCost('vent',v,0)+500*e}
 function cost(B){let t=0;for(const k in B.rooms)t+=roomCost(B.rooms[k],unkey(k)[0]);for(const c in B.vents)t+=ventCost(B,+c);return t+shaftCost(B)}
 const ROOF={none:1,concrete:4,beams:20};
-const CAUSE={rad:'Radiation poisoning.',co2:'Suffocated.',co:'Carbon monoxide.',thirst:'Dehydration.',starve:'Starvation.',dys:'Dysentery.',san:'Disease.',cold:'Froze.',scurvy:'Scurvy.',injury:'Infected wound.',tooth:'Infected tooth.',nohatch:'Never made it inside.'};
+const CAUSE={floor:'Exhaustion. No bed.',meds:'Ran out of medicine.',rad:'Radiation poisoning.',co2:'Suffocated.',co:'Carbon monoxide.',thirst:'Dehydration.',starve:'Starvation.',dys:'Dysentery.',san:'Disease.',cold:'Froze.',scurvy:'Scurvy.',injury:'Infected wound.',tooth:'Infected tooth.',nohatch:'Never made it inside.'};
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function analyze(B){
@@ -185,10 +202,11 @@ function analyze(B){
  const living=[...reach].filter(k=>k!==ent);
  const avg=living.length?living.reduce((s,k)=>s+fs[k],0)/living.length:(ent?fs[ent]:1);
  const pf=bunk?.6*fs[bunk]+.4*avg:avg;
+ const beds=inR('bunk').flatMap(k=>Array(R[k].bunks?6:3).fill(k)).sort((x,y)=>fs[x]-fs[y]);const pfBed=k=>k?.6*fs[k]+.4*avg:avg;
  const waters=inR('water');
  const well=waters.find(k=>R[k].src==='deep')||waters.find(k=>R[k].src==='shallow')||null;
  const wellType=well?R[well].src:null,filtered=well?!!R[well].filter:false;
- const bathK=inR('bath')[0]||null,bath=bathK?R[bathK]:null;
+ const bathK=inR('bath')[0]||null,bath=bathK?R[bathK]:null,nBaths=inR('bath').length;
  let sepD=99;if(well&&bath&&['gravity','ejector'].includes(bath.flush)){const[wL,wC]=unkey(well),[bL,bC]=unkey(bathK);sepD=Math.max(Math.abs(bL-wL),Math.abs(bC-wC))}
  const tanks=waters.filter(k=>R[k].src==='tanks').length*500+waters.filter(k=>R[k].src!=='tanks'&&R[k].backup).length*500;
  const pan=inR('pantry').map(k=>R[k]),has=f=>pan.some(p=>p[f]);
@@ -197,24 +215,26 @@ function analyze(B){
  const genK=inR('gen')[0]||null,g=genK?R[genK]:null;
  const fuelDays=g?(20+(g.fuel?20:0))*(g.battery?2:1):0;
  const ok=vents.filter(v=>v.ok),intakes=ok.length,crank=ok.filter(v=>v.fan==='crank').length,elec=ok.filter(v=>v.fan==='electric').length;
- const capAt=(power,crankBroken)=>intakes?Math.min(intakes,2)+4*Math.max(0,crank-(crankBroken?1:0))+(power?4*elec:0):0;
+ const capAt=(power,cw=crank)=>intakes?Math.min(intakes,2)+4*Math.max(0,cw)+(power?4*elec:0):0;
  const bunkR=bunk?R[bunk]:null;
  return{reach,ent,vents,fd,fs,fn,dust,bunk,bunkR,pf,well,wellType,filtered,sepD,tanks,meals,intakes,crank,elec,capAt,cap:capAt(fuelDays>0),
   bathK,bath,bathL:bathK?unkey(bathK)[0]:0,genK,gen:g,fuelDays,exhaust:!!(g&&g.exhaust),shred:ok.filter(v=>v.shred).length,living,
-  grow:inR('grow').length,sealed:has('sealed'),vitc:has('vitc'),medkit:has('medkit'),tools:has('tools'),tp,pantry:pan.length,
+  grow:inR('grow').length,sealed:has('sealed'),vitc:has('vitc'),medkit:has('medkit'),tools:has('tools'),tp,beds,pfBed,nBaths,pantry:pan.length,
   pad:inR('airlock').some(k=>R[k].pad),heat:bunkR?bunkR.heat:'none',codet:!!(bunkR&&bunkR.codet)};
 }
 
 function simulate(B,seed=1){
- const a=analyze(B),rnd=rng(seed),P=OCC.map((o,i)=>({...o,i,alive:true,dose:0,wdose:0,ill:0,src:{},cause:null,day:null,sick:false}));
+ const a=analyze(B),rnd=rng(seed),PP=peopleOf(B),P=PP.map((o,i)=>({...o,i,alive:true,dose:0,wdose:0,ill:0,src:{},cause:null,day:null,sick:false}));
+ let bi=0;for(const p of P){if(p.dog){p.bed=a.bunk;continue}p.bed=a.beds[bi++]||null;p.floor=!p.bed}
+ const humans=P.filter(p=>!p.dog);
  const days=[],log=[],flags={};let co2=0,water=a.tanks,food=a.meals,thirst=0,hunger=0,bad=0,mess=0;
  const say=(d,t,k,at)=>log.push({d,t,k,at});
  const kill=(p,d,c)=>{if(!p.alive)return;p.alive=false;p.day=d;p.cause=c;say(d,`${p.name} died.`,'die',p.i)};
  // random events
- const R=Math.floor,ev={injury:{d:6+R(rnd()*30),p:R(rnd()*2)},tooth:rnd()<.6?{d:3+R(rnd()*18),p:R(rnd()*2)}:null,mice:8+R(rnd()*15)};
+ const R=Math.floor,ev={injury:{d:6+R(rnd()*30),p:humans[R(rnd()*humans.length)].i},tooth:rnd()<.6?{d:3+R(rnd()*18),p:humans[R(rnd()*humans.length)].i}:null,mice:8+R(rnd()*15)};
  const mech=[];if(a.crank)mech.push('crank');if(a.elec)mech.push('fan');if(a.bath&&a.bath.flush==='ejector')mech.push('ejector');if(a.gen)mech.push('gen');if(a.well)mech.push('well');
  const brk=mech.length?{what:mech[R(rnd()*mech.length)],d:10+R(rnd()*30)}:null;
- const isBroken=(w,d)=>brk&&brk.what===w&&d>=brk.d&&!(a.tools&&d>brk.d);
+ const isBroken=(w,d)=>brk&&brk.what===w&&d>=brk.d&&!((a.tools||P.some(p=>p.handy&&p.alive))&&d>brk.d);
  const fuelEnd=a.gen?(a.gen.biocide?a.fuelDays:Math.min(a.fuelDays,15)):0;
  const snap=(d,I,x)=>days.push({d,I,co2,water,food,mess,...x,P:P.map(p=>({alive:p.alive,dose:p.dose,ill:p.ill,sick:p.sick,hurt:p.hurt,tooth:p.tooth,scurvy:p.scurvy}))});
  if(!a.ent){P.forEach(p=>{p.alive=false;p.day=0;p.cause='nohatch'});snap(0,0,{});return{a,P,days,log,flags,end:0,B,ev,brk}}
@@ -226,8 +246,8 @@ function simulate(B,seed=1){
   if(a.gen&&d===fuelEnd+1){flags.fuelOut=d;flags.bug=!a.gen.biocide&&a.fuelDays>15;say(d,'power','fuel')}
   if(brk&&d===brk.d){flags.brk=brk.what;say(d,'break','break')}
   if(power&&!a.exhaust){flags.co=d;say(d,'co','co');alive.forEach(p=>kill(p,d,'co'));snap(d,I,{power});break}
-  const need=alive.reduce((s,p)=>s+p.w,0),cap=a.capAt(power&&!isBroken('fan',d),isBroken('crank',d));
-  if(need>cap){co2+=35*(need-cap);if(co2>=50&&!flags.head){flags.head=d;say(d,'air','co2')}}else co2=Math.max(0,co2-50);
+  const need=alive.reduce((s,p)=>s+p.w,0),cap=a.capAt(power&&!isBroken('fan',d),Math.min(a.crank-(isBroken('crank',d)?1:0),alive.filter(p=>p.role==='adult').length));
+  if(need>cap){co2+=87.5*(need-cap)/need;if(co2>=50&&!flags.head){flags.head=d;say(d,'air','co2')}}else co2=Math.max(0,co2-50);
   if(co2>=100){alive.forEach(p=>kill(p,d,'co2'));snap(d,I,{power});break}
   const wellOk=a.well&&!isBroken('well',d);
   if(!wellOk){water-=4*need;if(water<0){water=0;thirst++;if(!flags.dry){flags.dry=d;say(d,'dry','water')}}else thirst=0}else thirst=0;
@@ -237,6 +257,7 @@ function simulate(B,seed=1){
   if(septic&&!flags.sep){flags.sep=d;say(d,'sep','sep')}
   // sanitation
   const fl=a.bath&&a.bath.flush;let san=0;
+  const over=Math.max(0,alive.filter(p=>!p.dog).length-4*a.nBaths);if(a.bath&&over&&d>=3)san+=.6*over;
   if(!a.bath){if(d>=4)san+=4}
   else if(fl==='bucket'){if(d>=8)san+=1}
   else if(fl==='gravity'&&a.bathL!==1){if(d>=3)san+=4}
@@ -254,11 +275,11 @@ function simulate(B,seed=1){
   if(d===ev.mice&&a.pantry&&!a.sealed){food*=.6;flags.mice=d;say(d,'mice','mice')}
   food-=need;if(food<0){food=0;hunger++;if(!flags.hungry){flags.hungry=d;say(d,'hungry','hungry')}}else hunger=0;
   for(const p of alive){
-   p.dose+=I*a.pf;if(dirty){p.dose+=6;p.wdose+=6}
+   p.dose+=I*a.pfBed(p.bed);if(dirty){p.dose+=6;p.wdose+=6}
    if(p.dose>=150&&!p.sick){p.sick=true;say(d,'sick','sick',p.i)}
    const m=p.sick?1.5:1,add=(k,v)=>{p.ill+=v*m;p.src[k]=(p.src[k]||0)+v};
    if(septic)add('dys',9);if(san)add('san',san*(p.dog?.5:1));
-   if(cold)add('cold',p.dog?.6:1.6);if(stoveCO)add('co',55);
+   const fr=p.role==='elder'?1.4:1;if(cold)add('cold',(p.dog?.6:1.6)*(p.role==='kid'?1.4:1)*(p.floor?1.3:1)*fr);if(p.floor&&d>=3)add('floor',.4*fr);if(p.role==='elder'&&!a.medkit&&d>=10)add('meds',1);if(stoveCO)add('co',55);
    if(scurvy&&!p.dog){add('scurvy',2.5);p.scurvy=true}
    if(ev.injury.p===p.i&&d>=ev.injury.d){if(d===ev.injury.d)say(d,'hurt','hurt',p.i);if(a.medkit){if(d===ev.injury.d)add('injury',8);p.hurt=d<ev.injury.d+3}else if(d<ev.injury.d+14){add('injury',4);p.hurt=true}else p.hurt=false}
    if(ev.tooth&&ev.tooth.p===p.i&&d>=ev.tooth.d){if(a.medkit){p.tooth=d<ev.tooth.d+1}else if(d<ev.tooth.d+10){add('tooth',2);p.tooth=true}else p.tooth=false}
@@ -293,7 +314,7 @@ function sample(){
 /* ================= state ================= */
 let B=blank(),tool=null,sel=null,mode='build',sim=null,dayF=0,speed=1,hist=[],msg=null,lastT=0,lastDay=-1;
 const $=id=>document.getElementById(id),fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
-function save(){try{localStorage.setItem('doomsday4',JSON.stringify(B))}catch(e){}}
+function save(){try{localStorage.setItem('doomsday5',JSON.stringify(B))}catch(e){}}
 function push(){hist.push(JSON.stringify(B));if(hist.length>80)hist.shift()}
 function undo(){if(!hist.length)return;const before=cost(B);B=JSON.parse(hist.pop());sel=null;save();floatCost(before-cost(B),'UNDO');render()}
 
@@ -354,22 +375,22 @@ function tap(w){
   if(B.vents[c])return fail('There\u2019s already a vent in that spot.');
   if(!surface&&!B.rooms[key(L,c)])return fail('Vents go on the surface. Tap the sky above a room.');
   const before=cost(B);push();B.vents[c]={...DEF.vent};
-  if(cost(B)>BUDGET){B=JSON.parse(hist.pop());return fail('Over budget.')}
+  if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail('Over budget.')}
   floatCost(before-cost(B),'AIR VENT');sel={v:c};tool=null;msg=null;save();render();return}
  if(surface)return fail(`${ROOMS[tool].n} goes underground. Tap the dirt.`);
  if(L>BUILD)return fail(`Too deep. You can build down to ${BUILD*FT} ft; below that is groundwater and rock.`);
  const k=key(L,c);if(B.rooms[k])return fail('Something is already there. Tap it to change or remove it.');
  const sh=B.shaft;
  if(tool==='shaft'){for(let l=1;l<=L;l++)if(B.rooms[key(l,c)])return fail('The ladder needs clear ground all the way down.');
-  const before=cost(B);push();B.shaft={c,depth:L,door:sh?sh.door:'hatch'};if(cost(B)>BUDGET){B=JSON.parse(hist.pop());return fail('Over budget.')}
+  const before=cost(B);push();B.shaft={c,depth:L,door:sh?sh.door:'hatch'};if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail('Over budget.')}
   floatCost(before-cost(B),`HATCH + LADDER \u00b7 ${L*FT} FT`);sel={sh:1};tool=null;msg=null;save();render();return}
  if(sh&&c===sh.c&&L<=sh.depth)return fail('That\u2019s where the ladder runs.');
  const before=cost(B);push();B.rooms[k]={t:tool,...DEF[tool]};
- if(cost(B)>BUDGET){B=JSON.parse(hist.pop());return fail('Over budget. Remove something first.')}
+ if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail('Over budget. Remove something first.')}
  floatCost(before-cost(B),`${ROOMS[tool].n.toUpperCase()} \u00b7 ${(L-1)*FT} FT DOWN`);sel={k};tool=null;msg=null;save();render();
 }
 function setOpt(kk,v){const o=sel.sh?B.shaft:sel.k?B.rooms[sel.k]:B.vents[sel.v];if(o[kk]===v)return;const before=cost(B);push();o[kk]=v;
- if(cost(B)>BUDGET){B=JSON.parse(hist.pop());fail('Over budget.');return}
+ if(cost(B)>budget(B)){B=JSON.parse(hist.pop());fail('Over budget.');return}
  const n=before-cost(B);floatCost(n,n<0?'UPGRADE':'REFUND');save();render()}
 function remove(){const before=cost(B);push();if(sel.sh)delete B.shaft;else if(sel.k)delete B.rooms[sel.k];else delete B.vents[sel.v];sel=null;floatCost(before-cost(B),'REMOVED');save();render()}
 
@@ -474,13 +495,13 @@ function person(o,x,y,st){
  const fk=st.fall??1;if(o.dog){if(dead){ctx.translate(x,y-44*fk);ctx.rotate(Math.PI*fk)}else ctx.translate(x,y);const fur=dead?'#8a8a8a':'#e08a2e';
   ctx.fillStyle=fur;ctx.fillRect(-16,-24,4,16);ctx.fillRect(10,-24,4,16);rr(-20,-34,38,16,8,fur);circ(20,-36,10,fur);ctx.beginPath();ctx.ellipse(16,-40,4,8,.4,0,7);ctx.fillStyle=dead?'#666':'#b5651d';ctx.fill();circ(28,-36,3,'#222');circ(21,-39,2,'#222');
   ctx.strokeStyle=fur;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-20,-30);ctx.lineTo(-30,-40+Math.sin(T()*12)*3*(dead?0:1));ctx.stroke();ctx.restore();return}
- if(dead){ctx.translate(x+34*fk,y-15*fk);ctx.rotate(-Math.PI/2*fk)}else ctx.translate(x,y);
+ if(dead){ctx.translate(x+34*fk,y-15*fk);ctx.rotate(-Math.PI/2*fk)}else ctx.translate(x,y);if(o.role==='kid')ctx.scale(.7,.7);
  const skin=dead?'#bdbdbd':sick?'#cfe0a0':'#f5c9a0',shirt=dead?'#8a8a8a':o.shirt;
  ctx.fillStyle='#2b3348';ctx.fillRect(-10,-24,8,22);ctx.fillRect(2,-24,8,22);rr(-12,-4,11,5,2,'#222');rr(1,-4,11,5,2,'#222');
  rr(-14,-52,28,30,9,shirt);circ(-15,-30,5,skin);circ(15,-30,5,skin);
  circ(0,-64,14,skin);ctx.fillStyle=dead?'#777':o.hair;ctx.beginPath();ctx.arc(0,-66,14.5,Math.PI,0);ctx.fill();if(o.bow){ctx.fillRect(-14,-66,5,18);ctx.fillRect(9,-66,5,18);circ(-12,-76,4,'#ee6a8c')}
  if(dead){ctx.strokeStyle='#333';ctx.lineWidth=2;for(const ex of[-5,5]){ctx.beginPath();ctx.moveTo(ex-3,-67);ctx.lineTo(ex+3,-61);ctx.moveTo(ex+3,-67);ctx.lineTo(ex-3,-61);ctx.stroke()}}
- else{circ(-5,-64,2.2,'#222');circ(5,-64,2.2,'#222');if(st.hurt){ctx.fillStyle='#fff';ctx.fillRect(-14,-74,28,6);circ(6,-71,2.5,'#e8452c')}ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();if(sick)ctx.arc(0,-53,5,Math.PI*1.15,Math.PI*1.85);else ctx.arc(0,-59,5,.2,Math.PI-.2);ctx.stroke();if(sick)circ(9,-60,2,'#8fd36a')}
+ else{circ(-5,-64,2.2,'#222');circ(5,-64,2.2,'#222');if(o.stache){ctx.fillStyle='#555';ctx.fillRect(-7,-58,14,3)}if(o.role==='elder'){ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.strokeRect(-9,-67,7,5);ctx.strokeRect(2,-67,7,5)}if(st.hurt){ctx.fillStyle='#fff';ctx.fillRect(-14,-74,28,6);circ(6,-71,2.5,'#e8452c')}ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();if(sick)ctx.arc(0,-53,5,Math.PI*1.15,Math.PI*1.85);else ctx.arc(0,-59,5,.2,Math.PI-.2);ctx.stroke();if(sick)circ(9,-60,2,'#8fd36a')}
  ctx.restore();
 }
 const pos=[];
@@ -488,15 +509,15 @@ function drawPeople(a,dd){
  if(!a.ent)return;const living=a.living.length?a.living:[a.ent];
  OCC.forEach((o,i)=>{const st=dd.P[i],night=(dayF%1)>.62,day=Math.floor(dayF);
   let tk=st.alive?(night&&a.bunk?a.bunk:living[(day*2+i*3+Math.floor((dayF%1)*2.2))%living.length]):null;
-  const mourn=focus&&st.alive&&!focus.is.includes(i)&&pos[focus.i];
+  const mourn=focus&&st.alive&&!focus.is.includes(i)&&pos[focus.i];if(!st.alive)tk=null;
   if(!pos[i]){const k=a.bunk||living[0];const[L,c]=unkey(k);pos[i]={x:c*CW+CW/2,y:ly(L)+LH-21}}
   if(mourn){const d=pos[focus.i],tx=d.x+(pos[i].x<d.x?-56:56)+(i-1)*6;pos[i].x+=(tx-pos[i].x)*.05;pos[i].y+=(d.y-pos[i].y)*.05}
-  else if(tk){const[L,c]=unkey(tk),tx=c*CW+CW/2+(i-1)*34,ty=ly(L)+LH-21;pos[i].x+=(tx-pos[i].x)*.06;pos[i].y+=(ty-pos[i].y)*.06}
+  else if(tk){const[L,c]=unkey(tk),tx=c*CW+CW/2+(i-(OCC.length-1)/2)*(OCC.length>4?22:34),ty=ly(L)+LH-21;pos[i].x+=(tx-pos[i].x)*.06;pos[i].y+=(ty-pos[i].y)*.06}
   const ft=fallT[i]!=null?Math.min(1,(performance.now()-fallT[i])/1600):1,sx=(dd.cold&&st.alive?Math.sin(T()*50+i)*1.6:0)+(!st.alive&&ft<1?Math.sin(T()*40)*3*(1-ft):0);
   person(o,pos[i].x+sx,pos[i].y,{...st,fall:st.alive?1:ft});
   if(mourn){const t=(performance.now()-focus.t0)/1000,dn=OCC[focus.i].name;bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),o.dog?'*hoooowl*':t<2.2?'NOOOO!':t<4.5?dn.toUpperCase()+'!!':'why\u2026');
    if(!o.dog)for(let k=0;k<2;k++){const tt=(T()*1.4+k*.5)%1;circ(pos[i].x+(k?5:-5),pos[i].y-60+tt*26,2.6,'rgba(110,190,255,.95)')}}
-  else if(st.alive&&!focus){const m=moodText(o,st,dd);if(m&&((T()+i*1.7)%4.5)<2)bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),m)}
+  else if(st.alive&&!focus){const m=moodText(o,st,dd);if(m&&Math.floor(T()/2.2)%OCC.length===i)bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),m)}
   if(focus&&focus.is.includes(i)){const t=(performance.now()-focus.t0)/1000;if(t>1.6){const g=Math.min(1,(t-1.6)/.6)*Math.max(0,1-(t-5)/1.5),gy=pos[i].y-50-(t-1.6)*34,gx=pos[i].x+Math.sin(t*2)*10;
    ctx.globalAlpha=Math.max(0,g)*.85;ctx.fillStyle='#f4f7ff';ctx.beginPath();ctx.arc(gx,gy-14,16,Math.PI,0);ctx.lineTo(gx+16,gy+10);for(let q=0;q<4;q++)ctx.lineTo(gx+12-q*8,gy+(q%2?4:12));ctx.lineTo(gx-16,gy+10);ctx.fill();circ(gx-5,gy-14,2.5,'#223');circ(gx+5,gy-14,2.5,'#223');ctx.globalAlpha=1}}});
 }
@@ -606,25 +627,25 @@ function drawCalls(){const now=performance.now();calls=calls.filter(c=>now-c.t0<
 function moodText(o,st,dd){const f=sim.flags;if(o.dog)return dd.co2>30||st.ill>40||st.sick||dd.cold?'*whimper*':(!sim.a.pad&&dd.d>=2&&dd.d%5===0?'*sniff*':null);
  if(dd.co2>55)return"can't breathe";if(dd.co2>25)return'*cough*';if(f.dry&&dd.d>=f.dry)return'so thirsty';if(f.hungry&&dd.d>=f.hungry)return'starving';
  if(st.hurt)return'ow, my leg\u2026';if(st.tooth)return'my tooth!';if(st.scurvy)return'my gums\u2026';if(dd.cold)return'so cold\u2026';if(st.ill>40)return'cramps\u2026';if(st.sick)return'feel sick';
- if(sim.a.gen&&!dd.power)return"it's so dark";if(dd.san>2)return'ugh, the smell';return null}
+ if(st.floor===undefined&&sim.P[OCC.indexOf(o)]&&sim.P[OCC.indexOf(o)].floor&&(dayF%1)>.62)return'no bed again\u2026';if(o.role==='elder'&&!sim.a.medkit&&dd.d>=10)return'my pills\u2026';if(sim.a.gen&&!dd.power)return"it's so dark";if(dd.san>2)return'ugh, the smell';return null}
 function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const w=ctx.measureText(t).width+16;rr(x-w/2,y-14,w,26,10,'#fff');ctx.beginPath();ctx.moveTo(x-6,y+11);ctx.lineTo(x+2,y+20);ctx.lineTo(x+6,y+11);ctx.fillStyle='#fff';ctx.fill();txt(t,x,y,15,'#222','center')}
 /* ================= scenes ================= */
 let camT=null,seal=null,focus=null,focusQ=[],introStep=0,introT=0,fallT=[];
 function camFor(all){const o={...cam};fit(all);const t={...cam};Object.assign(cam,o);return t}
-const INTRO=[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $220,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']];
+const INTRO=[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $200,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']];
 const IX=[-70,0,75];
 function startIntro(){mode='intro';introStep=0;introT=performance.now();cam.s=vw/(2.3*CW);clampCam();cam.x=WW/2-vw/2/cam.s;cam.y=SKY-vh/cam.s*.7;clampCam();renderHud();renderIntro()}
-function renderIntro(){const[sp,line]=INTRO[introStep];$('panel').innerHTML=`<div class="insp"><h3>${OCC[sp].name}</h3><p style="font-size:18px;color:var(--ink)">\u201c${line}\u201d</p></div><button class="go" id="nx">${introStep<INTRO.length-1?'NEXT':'START BUILDING'}</button><div class="row"><button id="skp">Skip</button></div>`;
+function renderIntro(){const[sp,line]=INTRO[introStep];$('panel').innerHTML=`<div class="insp"><h3>${HH.couple.ppl[sp].name}</h3><p style="font-size:18px;color:var(--ink)">\u201c${line}\u201d</p></div><button class="go" id="nx">${introStep<INTRO.length-1?'NEXT':'START BUILDING'}</button><div class="row"><button id="skp">Skip</button></div>`;
  $('nx').onclick=nextIntro;$('skp').onclick=endIntro}
 function nextIntro(){if(introStep<INTRO.length-1){introStep++;introT=performance.now();renderIntro()}else endIntro()}
 function endIntro(){mode='build';try{localStorage.setItem('doomsday-intro','1')}catch(e){}fit();render()}
-function drawIntro(){const st={alive:true,sick:false,ill:0};OCC.forEach((o,i)=>person(o,WW/2+IX[i],SKY-12,st));const[sp,line]=INTRO[introStep];bubble(WW/2+IX[sp]+(sp===2?10:0),SKY-12-(sp===2?62:104),line)}
+function drawIntro(){const st={alive:true,sick:false,ill:0};const IP=HH.couple.ppl;IP.forEach((o,i)=>person(o,WW/2+IX[i],SKY-12,st));const[sp,line]=INTRO[introStep];bubble(WW/2+IX[sp]+(sp===2?10:0),SKY-12-(sp===2?62:104),line)}
 function caption(t){if(!t)return;ctx.font="400 26px 'Lilita One',Impact,sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(t,vw/2,vh-40);ctx.fillStyle='#fff';ctx.fillText(t,vw/2,vh-40)}
 function sealCap(){const e=(performance.now()-seal)/1000;return e<1.4?'THE SIRENS START.':e<3.9?'EVERYONE INSIDE.':'THE HATCH SEALS.'}
-function sealPos(i){const[eL,eC]=unkey(sim.a.ent),hx=eC*CW+CW/2,gy=SKY-12,fy=ly(eL)+LH-21,e=(performance.now()-seal)/1000,t0=.3+i*.55;
+function sealPos(i){const[eL,eC]=unkey(sim.a.ent),hx=eC*CW+CW/2,gy=SKY-12,fy=ly(eL)+LH-21,e=(performance.now()-seal)/1000,t0=.3+i*Math.min(.55,2.2/OCC.length);
  if(e<t0)return{x:hx+170+i*55,y:gy};if(e<t0+1.1){const k=(e-t0)/1.1;return{x:hx+(170+i*55)*(1-k),y:gy}}
  if(e<t0+2){const k=(e-t0-1.1)/.9;return{x:hx,y:gy+(fy-gy)*k}}return{x:hx+30+(i-1)*34,y:fy}}
-function sealPos2(i){const[eL,eC]=unkey(sim.a.ent);return{x:eC*CW+CW/2+40+(i-1)*34,y:ly(eL)+LH-21}}
+function sealPos2(i){const[eL,eC]=unkey(sim.a.ent);return{x:eC*CW+CW/2+40+(i-(OCC.length-1)/2)*22,y:ly(eL)+LH-21}}
 function drawSeal(){const e=(performance.now()-seal)/1000;ctx.fillStyle=`rgba(240,82,45,${.18+.14*Math.sin(e*8)})`;ctx.fillRect(0,0,WW,SKY-12);
  OCC.forEach((o,i)=>{const p=sealPos(i);person(o,p.x,p.y,{alive:true,sick:false,ill:0})})}
 function wrap(t,w){ctx.font='800 15px Nunito,sans-serif';const out=[];let line='';for(const wd of t.split(' ')){const tt=line?line+' '+wd:wd;if(ctx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out}
@@ -653,7 +674,7 @@ function frame(t){
 
 /* ================= UI ================= */
 function renderHud(){
- const left=BUDGET-cost(B);$('money').textContent=fmt(left);$('hudR').className='hud'+(left<0?' over':'');
+ const left=budget(B)-cost(B);$('money').textContent=fmt(left);$('hudR').className='hud'+(left<0?' over':'');
  if(mode==='build'){$('hudL').innerHTML='<small>SURVIVE</small><b>60 DAYS</b>'}
  const bn=$('banner');
  if(mode!=='build'){bn.style.opacity=0;return}
@@ -662,8 +683,8 @@ function renderHud(){
  else bn.style.opacity=0;
 }
 function readout(){
- const a=analyze(B),wd=a.well?'Well':Math.floor(a.tanks/10)+' d',fd=Math.floor(a.meals/2.5)+' d';
- return`<div class="read"><span class="${a.cap<2.5?'bad':''}">Air<b>${a.cap} of 2.5</b></span><span class="${!a.well&&a.tanks<600?'bad':''}">Water<b>${wd}</b></span><span class="${a.meals<150?'bad':''}">Food<b>${fd}</b></span><span>Power<b>${a.gen?a.fuelDays+' d':'None'}</b></span></div>`;
+ const a=analyze(B),pp=peopleOf(B),need=pp.reduce((s,p)=>s+p.w,0),wd=a.well?'Well':Math.floor(a.tanks/(4*need))+' d',fd=Math.floor(a.meals/need)+' d',hum=pp.filter(p=>!p.dog).length;
+ return`<div class="read"><span class="${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))<need?'bad':''}">Air<b>${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))} of ${+need.toFixed(1)}</b></span><span class="${!a.well&&a.tanks<4*need*60?'bad':''}">Water<b>${wd}</b></span><span class="${a.meals<need*60?'bad':''}">Food<b>${fd}</b></span><span class="${a.beds.length<hum?'bad':''}">Beds<b>${a.beds.length} of ${hum}</b></span></div>`;
 }
 function renderHint(){const h=document.querySelector('.hint');if(!h)return;
  if(msg){h.className='hint err';h.textContent=msg.t;return}h.className='hint';
@@ -672,9 +693,9 @@ function controls(){return`<div class="row"><button id="undo" ${hist.length?'':'
 function bindControls(){$('undo').onclick=undo;$('radv').onclick=()=>{showRad=!showRad;render()};$('go').onclick=start}
 function renderPalette(){
  $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${PAL.map(t=>`<button data-t="${t}" class="${tool===t?'on':''}">${ROOMS[t].n}<small>from ${'$'+Math.round((t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='shaft'?-1000:0))/1000)+'k'}</small></button>`).join('')}</div>`+controls()+
- `<div class="row"><button id="smp">Load sample bunker</button><button id="clr">Clear all</button><button id="intro">Intro</button></div>`;
+ `<div class="row"><button id="smp">Load sample bunker</button><button id="clr">Clear all</button><button id="ppl2">Who\u2019s coming</button></div>`;
  document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;sel=null;msg=null;render()});
- bindControls();$('smp').onclick=()=>{push();B=sample();sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank();sel=null;save();render()};$('intro').onclick=startIntro;renderHint();
+ bindControls();$('smp').onclick=()=>{push();const hh=B.hh;B=sample();B.hh=hh;sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank(B.hh);sel=null;save();render()};$('ppl2').onclick=()=>openPick(false);renderHint();
 }
 function renderInspector(){
  const isS=!!sel.sh,isV=!isS&&(!!sel.v||sel.v===0),o=isS?B.shaft:isV?B.vents[sel.v]:B.rooms[sel.k];
@@ -692,7 +713,7 @@ function render(){renderHud();if(mode==='build'){if(sel)renderInspector();else r
 
 let runSeed=1;
 function start(fresh){
- if(fresh!==false)runSeed=1+Math.floor(Math.random()*1e9);sim=simulate(B,runSeed);resetFx();fallT=[];follow=null;mode='run';dayF=0;speed=1;lastDay=-1;pos.length=0;sel=null;tool=null;focus=null;focusQ=[];renderHud();
+ if(fresh!==false)runSeed=1+Math.floor(Math.random()*1e9);OCC=peopleOf(B);sim=simulate(B,runSeed);resetFx();fallT=[];follow=null;mode='run';dayF=0;speed=1;lastDay=-1;pos.length=0;sel=null;tool=null;focus=null;focusQ=[];renderHud();
  if(sim.a.ent){seal=performance.now();const[eL,eC]=unkey(sim.a.ent);cam.s=vw/(2.2*CW);clampCam();cam.x=eC*CW+CW/2-vw/2/cam.s;cam.y=SKY-180;clampCam();camT=null}else{seal=null;fit(true)}
  $('panel').innerHTML=`<div class="ppl" id="ppl"></div><div class="row"><button id="spd">Speed 1\u00d7</button><button id="skip">Skip to report</button></div>`;
  $('spd').onclick=()=>{speed=speed===1?3:speed===3?8:1;$('spd').textContent=`Speed ${speed}\u00d7`};
@@ -703,8 +724,8 @@ function renderRun(di){
  const d=sim.days[di];$('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
  const lv=(v,w,b)=>v>=b?'d':v>=w?'w':'';
  const wp=sim.a.well?100:sim.a.tanks?d.water/sim.a.tanks*100:0,fp=sim.a.meals?d.food/sim.a.meals*100:0;
- $('ppl').innerHTML=OCC.map((o,i)=>{const s=d.P[i],p=sim.P[i];return`<div class="p${s.alive?'':' dead'}"><h4>${o.name}<span>${s.alive?(s.sick?'sick':'ok'):'died day '+p.day}</span></h4>${bar('Radiation',s.dose/4,lv(s.dose,150,300))}${bar('Bad air',d.co2,lv(d.co2,30,60))}${bar('Sickness',s.ill,lv(s.ill,40,70))}</div>`}).join('')+
- `<div class="p" style="grid-column:1/-1">${bar('Water',wp,wp<20?'d':wp<50?'w':'')}${bar('Food',fp,fp<20?'d':fp<50?'w':'')}</div>`;
+ $('ppl').style.setProperty('--n',OCC.length>3?4:3);$('ppl').innerHTML=OCC.map((o,i)=>{const s=d.P[i],p=sim.P[i];return`<div class="p${s.alive?'':' dead'}"><h4>${o.name}<span>${s.alive?(s.sick?'sick':'ok'):'died day '+p.day}</span></h4>${bar('Radiation',s.dose/4,lv(s.dose,150,300))}${bar('Sickness',s.ill,lv(s.ill,40,70))}</div>`}).join('')+
+ `<div class="p" style="grid-column:1/-1">${bar('Bad air',d.co2,lv(d.co2,30,60))}${bar('Water',wp,wp<20?'d':wp<50?'w':'')}${bar('Food',fp,fp<20?'d':fp<50?'w':'')}</div>`;
  if(0)$('log').innerHTML=sim.log.filter(e=>e.d<=d.d).slice(-4).reverse().map(e=>`<div>Day ${e.d}: ${e.t}</div>`).join('');
 }
 function finish(){
@@ -722,7 +743,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.7.0';let latest=null;
+const VERSION='0.8.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -731,13 +752,20 @@ let armNew=0;
 function showMenu(){$('menu').classList.add('on');$('sheet').classList.remove('on');$('mCont').style.display=hasSave()?'':'none';$('mNew').className=hasSave()?'':'pri';$('mNew').textContent='NEW BUNKER';armNew=0;verText();checkVersion()}
 function hideMenu(){$('menu').classList.remove('on')}
 $('mCont').onclick=()=>{hideMenu();mode='build';fit();render()};
-$('mNew').onclick=()=>{if(hasSave()&&!armNew){armNew=1;$('mNew').textContent='TAP AGAIN TO ERASE';return}hist=[];B=blank();save();hideMenu();startIntro()};
+$('mNew').onclick=()=>{if(hasSave()&&!armNew){armNew=1;$('mNew').textContent='TAP AGAIN TO ERASE';return}openPick(true)};
+let pickSel=['solo'],pickNew=false;
+function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();renderPick();$('pick').classList.add('on')}
+function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span><span>${h.ppl.map(p=>p.name).join(', ')}</span></div><i>+${fmt(h.money)}</i></button>`).join('');
+ document.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{const k=b.dataset.h;pickSel=pickSel.includes(k)?pickSel.filter(x=>x!==k):[...pickSel,k];renderPick()});
+ const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').textContent=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} budget`:'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
+$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.includes('couple'))startIntro();else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
+$('hhBack').onclick=()=>$('pick').classList.remove('on');
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
 $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
 $('sResume').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 $('sQuit').onclick=()=>{seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
-function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday4'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}size();fit();render();showMenu();requestAnimationFrame(frame)}
+function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday5'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
 </script>
