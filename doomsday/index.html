@@ -808,7 +808,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.10.0';let latest=null;
+const VERSION='0.10.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -819,7 +819,7 @@ function hideMenu(){$('menu').classList.remove('on')}
 $('mCont').onclick=()=>{hideMenu();mode='build';fit();render()};
 $('mNew').onclick=()=>{if(hasSave()&&!armNew){armNew=1;$('mNew').textContent='TAP AGAIN TO ERASE';return}openPick(true)};
 let pickSel=['solo'],pickNew=false;
-function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();renderPick();$('pick').classList.add('on')}
+function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();$('pick').classList.add('on');renderPick();requestAnimationFrame(renderPick)}
 function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><canvas></canvas><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span></div><i>+${fmt(h.money)}</i></button>`).join('');
  document.querySelectorAll('.hh').forEach(b=>{const h=HH[b.dataset.h],c=b.querySelector('canvas'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const main=ctx;ctx=c.getContext('2d');
   const sc=Math.min(.8,r.width/(h.ppl.length*62+30));ctx.setTransform(d,0,0,d,0,0);const sk=ctx.createLinearGradient(0,0,0,r.height);sk.addColorStop(0,'#8fb3e6');sk.addColorStop(1,'#bcd6f2');ctx.fillStyle=sk;ctx.fillRect(0,0,r.width,r.height);ctx.fillStyle='#58a344';ctx.fillRect(0,r.height-14,r.width,14);
