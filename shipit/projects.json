@@ -103,8 +103,7 @@
       ],
       "backlog": [
         "Nuclear winter episode",
-        "Morale",
-        "Portfolio grid entry"
+        "Morale"
       ],
       "done": [
         {
@@ -117,6 +116,10 @@
         },
         {
           "t": "Visitors v0.11: kid, knocking family, looters; locks, alarm, cameras, motion sensors, decoy shed, door policy, defense, escape tunnel",
+          "on": "2026-12-25"
+        },
+        {
+          "t": "Added to the portfolio grid",
           "on": "2026-12-25"
         }
       ]
