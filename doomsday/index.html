@@ -713,8 +713,8 @@ function renderInspector(){
  if(!o){sel=null;return renderPalette()}
  const t=isS?'shaft':isV?'vent':o.t,L=isS?o.depth+1:isV?0:unkey(sel.k)[0];
  const c=isS?shaftCost(B):isV?ventCost(B,sel.v):roomCost(o,L);
- const groups=opts(t,L).map(g=>g.ch?`<div class="og"><small>${g.label}</small><div class="ch">${g.ch.map(([v,n,p])=>`<button data-k="${g.k}" data-v="${v}" class="${o[g.k]===v?'on':''}">${n}<small>${p?fmt(p):'included'}</small></button>`).join('')}</div></div>`
-  :`<div class="og"><div class="ch"><button data-k="${g.k}" data-tg="1" class="${o[g.k]?'on':''}">${o[g.k]?'\u2713 ':''}${g.t}<small>${g.sub} \u00b7 ${fmt(g.cost)}</small></button></div></div>`).join('');
+ const groups=opts(t,L).map(g=>g.ch?`<div class="og"><small>${g.label}</small><div class="ch">${(()=>{const cur=(g.ch.find(z=>z[0]===o[g.k])||g.ch[0])[2];return g.ch.map(([v,n,p])=>{const dl=p-cur,lab=o[g.k]===v?'you have this':dl>0?'+'+fmt(dl):dl<0?'refund '+fmt(-dl):'no cost';return`<button data-k="${g.k}" data-v="${v}" class="${o[g.k]===v?'on':''}">${n}<small>${lab}</small></button>`}).join('')})()}</div></div>`
+  :`<div class="og"><div class="ch"><button data-k="${g.k}" data-tg="1" class="${o[g.k]?'on':''}">${o[g.k]?'\u2713 ':''}${g.t}<small>${g.sub?g.sub+' \u00b7 ':''}${o[g.k]?'tap to remove, refund '+fmt(g.cost):'+'+fmt(g.cost)}</small></button></div></div>`).join('');
  $('panel').innerHTML=readout()+`<div class="insp"><h3>${ROOMS[t].n}${isV?'':` \u00b7 ${(L-1)*FT} ft down`}<button id="cls" aria-label="Close">\u2715</button></h3><p>${ROOMS[t].d} Costs ${fmt(c)}.</p>${groups}
  <div class="row"><button id="rm">Remove</button></div></div>`+controls();
  document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>setOpt(b.dataset.k,b.dataset.tg?(o[b.dataset.k]?0:1):b.dataset.v));
@@ -754,7 +754,7 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-const VERSION='0.9.1';let latest=null;
+const VERSION='0.9.2';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
