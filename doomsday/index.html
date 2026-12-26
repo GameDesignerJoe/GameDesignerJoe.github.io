@@ -48,7 +48,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .lbr{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:10px 12px}.lbr .nm{flex:1;min-width:0;font-weight:900;font-size:15px}.lbr .nm small{display:block;font-weight:400;color:var(--dim);font-size:13px}.lbr .sc{font:400 24px 'Lilita One',Impact,sans-serif;color:var(--y)}.lbr.none .sc{color:var(--line)}.lbr.none .nm{color:var(--dim)}
 .ach{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:10px;padding:9px 12px}.ach .md{flex:none;width:34px;height:34px;border-radius:50%;background:#2b2f38;border:3px solid var(--line)}.ach.got .md{background:var(--y);border-color:#c98a00;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}.ach b{display:block;font-size:15px}.ach span{font-size:13px;color:var(--dim)}.ach:not(.got) b{color:var(--dim)}
 .scorebox{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}.scorebox b{font:400 40px 'Lilita One',Impact,sans-serif;color:var(--y)}.scorebox span{color:var(--dim);font-size:14px}.newbest{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font-weight:900;font-size:13px;margin-left:4px}
-.ach.new{border:2px solid var(--y)}
+.ach.new{border:2px solid var(--y)}.ach.bad.got .md{background:#8a8f99;border-color:#5a5f69}
 #pick{position:fixed;inset:0;z-index:21;display:none;background:var(--bg);overflow-y:auto;padding:18px 14px 30px}
 #pick.on{display:block}#pick>div{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 #pick h3{margin:8px 0 0;font:400 34px 'Lilita One',Impact,sans-serif;color:var(--red)}#pick p{margin:0;color:var(--dim)}
@@ -955,40 +955,67 @@ const comboKey=hh=>HHK.filter(h=>hh.includes(h)).join('+'),comboName=k=>k.split(
 const COMBOS=[];for(let m=1;m<16;m++)COMBOS.push(HHK.filter((h,i)=>m>>i&1).join('+'));COMBOS.sort((a,b)=>a.split('+').length-b.split('+').length||HHK.indexOf(a.split('+')[0])-HHK.indexOf(b.split('+')[0]));
 function loadStats(){try{return JSON.parse(localStorage.getItem('doomsday-stats'))||{best:{},ach:{},runs:0}}catch(e){return{best:{},ach:{},runs:0}}}
 function saveStats(st){try{localStorage.setItem('doomsday-stats',JSON.stringify(st))}catch(e){}}
+const OKV=['miss','bang','refused','flee','caught','join'],GOT=v=>['robbed','steal','fight'].includes(v.out),died=(c,cause)=>c.dead.some(p=>p.cause===cause);
 const ACH=[
- ['first','Still breathing','Anyone makes it to day 60.',c=>c.alive.length>0],
- ['all','Nobody left behind','Everyone makes it to day 60, sick or not.',c=>c.allIn],
- ['well','Clean bill of health','Everyone makes it to day 60 and nobody is sick.',c=>c.allOk],
- ['dog','Good boy','Biscuit makes it to day 60.',c=>c.alive.some(p=>p.dog)],
- ['nans','Grandma\u2019s kitchen','Ruth and all three kids make it.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n))],
- ['shoe','Shoestring','Everyone makes it healthy on less than $100,000.',c=>c.allOk&&c.spent<100000],
- ['pinch','Penny pincher','Everyone makes it healthy with $50,000 left over.',c=>c.allOk&&c.left>=50000],
- ['bare','Bare bones','Everyone makes it healthy with 4 rooms or fewer.',c=>c.allOk&&c.rooms<=4],
- ['dark','Lights out','Everyone makes it healthy without a generator.',c=>c.allOk&&!c.a.gen],
- ['deep','Mole people','Everyone makes it healthy with a room 32 ft down.',c=>c.allOk&&c.maxL>=4],
- ['shallow','Basement dweller','Everyone makes it healthy with every room 8 ft down.',c=>c.allOk&&c.maxL<=1],
- ['open','Door\u2019s open','Let a family in, and everyone makes it healthy.',c=>c.allOk&&c.alive.some(p=>p.guest)],
- ['fort','Fort Knox','Visitors came, nothing was taken, and everyone made it healthy.',c=>c.allOk&&c.vis.length>0&&c.vis.every(v=>['miss','bang','refused','flee','caught','join'].includes(v.out))],
- ['robbed','Picked clean','Get robbed and still have everyone make it.',c=>c.allIn&&c.vis.some(v=>v.out==='robbed'||v.out==='steal')],
- ['nbr','Neighborly','Everyone makes it healthy with two or more groups.',c=>c.allOk&&c.hh.length>=2],
- ['full','Full house','Everyone makes it healthy with all four groups.',c=>c.allOk&&c.hh.length===4],
- ['four','Every household','Everyone makes it healthy with each group on its own.',(c,st)=>['solo','couple','neighbors','family'].every(k=>st.best[k]&&st.best[k].allOk)],
- ['over','Overkill','Blast door, shotgun and decoy shed in one bunker.',c=>c.B.shaft&&c.B.shaft.door==='blast'&&c.B.shaft.defense==='gun'&&c.B.shaft.decoy],
- ['all15','Bunker baron','Everyone makes it healthy with all 15 group combinations.',(c,st)=>COMBOS.every(k=>st.best[k]&&st.best[k].allOk)]];
+ // made it
+ ['first','Participation Trophy','Somebody, anybody, is alive on day 60.',c=>c.alive.length>0],
+ ['all','Nobody Died, Technically','Everyone is alive on day 60. Nobody said healthy.',c=>c.allIn],
+ ['well','Annoyingly Competent','Everyone alive and healthy on day 60.',c=>c.allOk],
+ ['exact','Down to the Last Penny','Everyone healthy with less than $1,000 left.',c=>c.allOk&&c.left<1000],
+ ['shoe','Cheapskate Apocalypse','Everyone healthy on less than $100,000.',c=>c.allOk&&c.spent<100000],
+ ['pinch','Can\u2019t Take It With You','Everyone healthy with $50,000 still in the bank.',c=>c.allOk&&c.left>=50000],
+ ['bare','Studio Apartment of the Damned','Everyone healthy in 4 rooms or fewer.',c=>c.allOk&&c.rooms<=4],
+ ['dark','Candlelight Vigil','Everyone healthy without a generator.',c=>c.allOk&&!c.a.gen],
+ ['deep','Mole People','Everyone healthy with a room 32 ft down.',c=>c.allOk&&c.maxL>=4],
+ ['shallow','Basement Optimist','Everyone healthy and nothing deeper than 8 ft.',c=>c.allOk&&c.maxL<=1],
+ ['naked','Who Needs a Roof','Everyone healthy and not one roof upgrade or lead lining.',c=>c.allOk&&Object.values(c.B.rooms).every(r=>(!r.roof||r.roof==='none')&&!r.lead)],
+ ['open','Stranger Danger Is a Myth','Let a family in, and everyone (them too) is healthy on day 60.',c=>c.allOk&&c.alive.some(p=>p.guest)],
+ ['fort','Get Off My Lawn','Visitors came, nobody got in, nothing was taken, everyone healthy.',c=>c.allOk&&c.vis.length>0&&c.vis.every(v=>OKV.includes(v.out)&&v.out!=='join')],
+ ['robbed','Robbed Blind, Still Fine','Get robbed and still have everyone alive.',c=>c.allIn&&c.vis.some(GOT)],
+ ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy on day 60.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
+ ['frank','Frank Fixed It','The Hendersons healthy, with something broken down along the way.',c=>c.hh.includes('neighbors')&&c.f.brk&&['Frank','Linda','Maya'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
+ ['ovk','Money Can\u2019t Buy Taste','Everyone alive, but over $30,000 of it didn\u2019t change a thing.',c=>c.allIn&&c.ovk>=30000],
+ ['gear','Overcompensating','Blast door, shotgun and decoy shed in one bunker.',c=>c.B.shaft&&c.B.shaft.door==='blast'&&c.B.shaft.defense==='gun'&&c.B.shaft.decoy],
+ ['full','Clown Car','All four groups, everyone healthy.',c=>c.allOk&&c.hh.length===4],
+ ['four','Serial Survivor','Everyone healthy with each group on its own.',(c,st)=>['solo','couple','neighbors','family'].every(k=>st.best[k]&&st.best[k].allOk)],
+ ['all15','Bunker Baron','Everyone healthy with all 15 group combinations.',(c,st)=>COMBOS.every(k=>st.best[k]&&st.best[k].allOk)],
+ // didn't
+ ['dogpri','Saved the Dog. Priorities.','Biscuit made it. Some humans did not.',c=>c.alive.some(p=>p.dog)&&c.dead.some(p=>!p.dog)],
+ ['dogonly','Who\u2019s a Good Survivor','Biscuit is the only one left.',c=>c.alive.length===1&&c.alive[0].dog],
+ ['lone','Survivor\u2019s Guilt (Not Really)','One person left out of four or more.',c=>c.here.length>=4&&c.alive.filter(p=>!p.dog).length===1],
+ ['speed','Day One Speedrun','Everyone dead by day 3.',c=>!c.alive.length&&c.dead.every(p=>p.day<=3)],
+ ['richdead','Died Rich','Everyone dead with $50,000 unspent.',c=>!c.alive.length&&c.left>=50000],
+ ['broke','Spent It All, Died Anyway','Everyone dead with less than $1,000 left.',c=>!c.alive.length&&c.left<1000],
+ ['loo','Forgot the Toilet','Someone died of filth in a bunker with no bathroom.',c=>!c.a.bath&&died(c,'san')],
+ ['gas','Should Have Read the Manual','Ran the generator with no exhaust pipe.',c=>died(c,'co')&&c.a.gen&&!c.a.exhaust],
+ ['stove','Cozy Little Gas Chamber','Lit the stove with no CO detector and it went how you\u2019d think.',c=>died(c,'co')&&!(c.a.gen&&!c.a.exhaust)],
+ ['mice','Mice: 1, You: 0','Mice got into unsealed food and somebody starved.',c=>c.f.mice&&!c.a.sealed&&died(c,'starve')],
+ ['beans','Ran Out of Beans','Somebody starved with no mice and no looters to blame.',c=>died(c,'starve')&&!(c.f.mice&&!c.a.sealed)&&!c.vis.some(GOT)],
+ ['glow','Nightlight','Somebody died of radiation.',c=>died(c,'rad')],
+ ['pirate','Pirate Cosplay','Somebody died of scurvy. In this century.',c=>died(c,'scurvy')],
+ ['ice','Freezing Was a Choice','Somebody froze to death underground.',c=>died(c,'cold')],
+ ['tooth','Bad Tooth, Worse Planning','Somebody died of a toothache.',c=>died(c,'tooth')],
+ ['gasp','Forgot to Breathe','Somebody suffocated.',c=>died(c,'co2')],
+ ['open2','Welcome, Burglars','Got robbed with no lock, no alarm, no cameras, no sensors and no dog.',c=>c.vis.some(v=>v.out==='robbed')&&!c.B.shaft.lock&&!c.B.shaft.alarm&&!c.B.shaft.cams&&!c.B.shaft.motion&&!c.here.some(p=>p.dog)],
+ ['fist','Brought Fists to a Looting','Fought off looters with no weapon and someone got hurt.',c=>c.vis.some(v=>v.out==='fight')],
+ ['back','The Back Door Was Open','Locked the hatch, then got robbed through the escape tunnel.',c=>c.B.shaft.lock&&c.vis.some(v=>v.via==='tunnel'&&GOT(v))],
+ ['sucker','Bless Your Heart','Opened the door for a nice family who robbed you.',c=>c.vis.some(v=>v.t==='knock'&&['robbed','fight','flee'].includes(v.out))],
+ ['kid','Robbed by a Child','A hungry kid snuck in and ate your food.',c=>c.vis.some(v=>v.out==='steal')]];
 const shape=p=>{const last=sim.days[sim.days.length-1].P[p.i]||{};return!p.alive?'dead':(last.ill||0)>55?'bed':(p.sick||(last.ill||0)>30)?'sick':'well'};
 function scoreRun(here,left){const ok=here.filter(p=>p.alive);let sc=0;for(const p of ok)sc+={well:1000,sick:600,bed:400}[shape(p)];for(const p of here)if(!p.alive)sc+=10*(p.day||0);if(ok.length)sc+=5*Math.floor(Math.max(0,left)/1000);return sc}
+let R_OVK=0;
 function recordRun(here,alive){const hh=B.hh&&B.hh.length?B.hh:['couple'],k=comboKey(hh),spent=cost(B),left=budget(B)-spent,score=scoreRun(here,left);
  const res={score,k,left,newBest:false,newAch:[],counted:runFresh&&!INF};if(!res.counted)return res;
  const st=loadStats();st.runs=(st.runs||0)+1;const allIn=alive.length===here.length,allOk=allIn&&alive.every(p=>shape(p)==='well'),old=st.best[k];
  if(!old||score>old.score){st.best[k]={score,alive:alive.length,total:here.length,allOk:allOk||!!(old&&old.allOk),spent,on:Date.now()};res.newBest=true}else if(allOk&&!old.allOk)old.allOk=true;
- const rk=Object.keys(B.rooms).map(unkey),c={here,alive,allOk,allIn,hh,spent,left,B,a:sim.a,rooms:rk.length,maxL:Math.max(0,...rk.map(z=>z[0])),vis:(sim.visits||[]).filter(v=>v.out)};
+ const rk=Object.keys(B.rooms).map(unkey),c={dead:here.filter(p=>!p.alive),shape,f:sim.flags||{},ovk:R_OVK,here,alive,allOk,allIn,hh,spent,left,B,a:sim.a,rooms:rk.length,maxL:Math.max(0,...rk.map(z=>z[0])),vis:(sim.visits||[]).filter(v=>v.out)};
  for(const[id,,,fn]of ACH)if(!st.ach[id]&&fn(c,st)){st.ach[id]=Date.now();res.newAch.push(id)}
  saveStats(st);runFresh=false;return res}
 function openRecords(){const st=loadStats();$('lb').classList.add('on');
  const won=COMBOS.filter(k=>st.best[k]&&st.best[k].allOk).length,na=Object.keys(st.ach).length;
  $('lbSum').textContent=`${st.runs||0} runs. Everyone made it healthy with ${won} of 15 groups. ${na} of ${ACH.length} achievements.`;
  $('lbList').innerHTML=COMBOS.map(k=>{const b=st.best[k];return b?`<div class="lbr"><div class="nm">${comboName(k)}<small>${b.alive} of ${b.total} made it \u00b7 spent ${fmt(b.spent)}</small></div><div class="sc">${b.score.toLocaleString()}</div></div>`:`<div class="lbr none"><div class="nm">${comboName(k)}<small>not tried yet</small></div><div class="sc">\u2014</div></div>`}).join('');
- $('achList').innerHTML=ACH.map(([id,n,d])=>`<div class="ach${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')}
+ const di=ACH.findIndex(x=>x[0]==='dogpri');$('achList').innerHTML='<div class="lbl" style="margin-top:0">MADE IT</div>'+ACH.slice(0,di).map(([id,n,d])=>`<div class="ach${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')+'<div class="lbl">DIDN\u2019T</div>'+ACH.slice(di).map(([id,n,d])=>`<div class="ach bad${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')}
 $('mRec').onclick=openRecords;$('lbBack').onclick=()=>$('lb').classList.remove('on');
 function hint(c,p){const a=sim.a,sh=B.shaft||{},robbed=(sim.visits||[]).some(v=>v.out==='robbed'||v.out==='steal'),f=sim.flags||{};
  switch(c){
@@ -1012,7 +1039,7 @@ function sickHint(p){const a=sim.a,src=p.src||{},top=Object.entries(src).sort((x
 function finish(){
  mode='report';dayF=sim.days.length-1;const here=sim.P.filter(p=>!p.away),alive=here.filter(p=>p.alive),w=[],d=sim.days[sim.days.length-1];
  $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
- const R0=recordRun(here,alive);
+ const OK0=alive.length?overkill(B,sim,runSeed):[];R_OVK=OK0.reduce((t,x)=>t+x.save,0);const R0=recordRun(here,alive);
  const worn=alive.filter(p=>shape(p)!=='well');
  const head=alive.length===here.length?(worn.length?`Everyone made it, but ${worn.map(p=>p.name).join(' and ')} ${worn.length>1?'are':'is'} in bad shape`:'Everyone made it, healthy'):alive.length?`${alive.map(p=>p.name).join(' and ')} made it out`:`Everyone was dead by day ${sim.end}`;
  $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Day 60 report \u00b7 build cost ${fmt(cost(B))}</p>
@@ -1022,7 +1049,7 @@ function finish(){
  ${(()=>{const gr=[];for(const p of here){const k=p.alive?'ok'+shape(p):p.day+'|'+p.cause;let x=gr.find(z=>z.k===k);if(!x)gr.push(x={k,ps:[]});x.ps.push(p)}
   const nm=ps=>ps.map(p=>p.name+(p.dog?' (dog)':'')).join(ps.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
   return gr.map(x=>x.k.startsWith('ok')?`<div class="card ok${x.k==='okwell'?'':' worn'}"><h4>${nm(x.ps)} \u00b7 ${{okwell:'survived, healthy',oksick:'survived, but sick',okbed:'survived, stuck in bed'}[x.k]}</h4><p>Radiation ${Math.round(x.ps[0].dose)} of a deadly 400.${x.ps[0].sick?' Radiation sickness.':''}</p>${x.k!=='okwell'?`<p class="hint">${sickHint(x.ps[0])}</p>`:''}</div>`:`<div class="card"><h4>${nm(x.ps)} \u00b7 died day ${x.ps[0].day}</h4><p>${CAUSE[x.ps[0].cause]}</p>${(h=>h?`<p class="hint">${h.trim()}</p>`:'')(hint(x.ps[0].cause,x.ps[0]))}</div>`).join('')})()}
- ${(()=>{if(!alive.length)return'';const ok=overkill(B,sim,runSeed);if(!ok.length)return'';const tot=ok.reduce((t,x)=>t+x.save,0);return`<div class="lbl">Didn\u2019t change the outcome \u00b7 ${fmt(tot)}</div><ul class="wk ovk">${ok.map(x=>`<li>${x.label} <b>${fmt(x.save)}</b></li>`).join('')}</ul>`})()}
+ ${(()=>{if(!alive.length)return'';const ok=OK0;if(!ok.length)return'';const tot=ok.reduce((t,x)=>t+x.save,0);return`<div class="lbl">Didn\u2019t change the outcome \u00b7 ${fmt(tot)}</div><ul class="wk ovk">${ok.map(x=>`<li>${x.label} <b>${fmt(x.save)}</b></li>`).join('')}</ul>`})()}
  
  <button class="go" id="back">BACK TO THE DRAWING BOARD</button><div class="row"><button id="again">Watch again</button><button id="copyLog">Copy run log</button></div></div>`;
  $('back').onclick=()=>{rsel=null;rstat();follow=null;mode='build';sim=null;pos.length=0;render()};$('again').onclick=()=>start(false);$('copyLog').onclick=()=>copyText(runLog()).then(ok=>{$('copyLog').textContent=ok?'Copied! Paste it to Claude':'Copy failed';setTimeout(()=>{const b=$('copyLog');if(b)b.textContent='Copy run log'},2200)});
@@ -1030,7 +1057,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()}};
-const VERSION='0.13.0';let latest=null;
+const VERSION='0.13.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
