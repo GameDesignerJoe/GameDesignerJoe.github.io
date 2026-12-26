@@ -498,7 +498,14 @@ function drawVent(v,dd){
   if(v.fan==='crank'){ctx.strokeStyle='#e8452c';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,fy+32,10,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x,fy+17);ctx.lineTo(x,fy+22);ctx.stroke()}
   else{ctx.fillStyle='#ffc21a';ctx.fillRect(x-3,fy+18,6,10)}}
 }
-function drawRoom(k,r,a){
+const needsPower=r=>r.t==='grow'||(r.t==='bath'&&r.flush==='ejector')||(r.t==='bunk'&&r.heat==='electric');
+function drawRoom(k,r,a){drawRoom0(k,r,a);if(!needsPower(r))return;
+ const[L,c]=unkey(k),x=c*CW+6,y=ly(L)+6,w=CW-12,h=LH-12,lit=curDD?!!curDD.power:!!a.gen,bx=x+w-44,by=y+7;
+ if(!lit){ctx.fillStyle='rgba(6,8,18,.62)';ctx.fillRect(x+7,y+7,w-14,h-14)}
+ ctx.strokeStyle='#3a3d42';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+14);ctx.stroke();
+ if(lit){ctx.fillStyle='rgba(255,226,120,.22)';ctx.beginPath();ctx.arc(bx,by+22,26,0,7);ctx.fill()}
+ circ(bx,by+21,7,lit?'#ffe27a':'#55585e');rr(bx-4,by+12,8,5,1,'#2b2f33')}
+function drawRoom0(k,r,a){
  const[L,c]=unkey(k),x=c*CW+6,y=ly(L)+6,w=CW-12,h=LH-12,on=a.reach.has(k);
  const wall={airlock:'#c9ccd0',tunnel:'#7a5a3c',bunk:'#ecd5a6',pantry:'#e8cf9c',bath:r.flush==='bucket'?'#b9b2a6':'#e2edf2',water:'#d3dde6',gen:'#cfd3d6',grow:'#3a2d4f'}[r.t];
  rr(x,y,w,h,4,r.lead?'#a0522d':'#9aa0a6');if(r.lead){ctx.fillStyle='#6f7a82';ctx.fillRect(x+3,y+3,w-6,h-6)}ctx.fillStyle=wall;ctx.fillRect(x+7,y+7,w-14,h-14);
@@ -518,7 +525,7 @@ function drawRoom(k,r,a){
   {const n=r.tp==='lots'?10:r.tp==='some'?3:0;for(let t=0;t<n;t++)circ(fx+iw-8-(t%5)*12,y+18+Math.floor(t/5)*11,5.5,'#fff')}
   break}
  case'gen':{if(r.biocide)rr(fx+iw-18,fy-20,12,20,3,'#ffc21a');rr(fx+10,fy-56,80,56,6,'#2e8b57');ctx.fillStyle='#1d5a38';for(let i=0;i<4;i++)ctx.fillRect(fx+48,fy-48+i*10,36,4);txt('20 kW',fx+28,fy-28,12,'#fff','center');rr(fx+96,fy-40,18,40,4,'#c0392b');if(r.fuel)rr(fx+118,fy-40,18,40,4,'#c0392b');if(r.battery){rr(fx+14,y+16,70,34,4,'#2b2f33');ctx.fillStyle='#6fcf5a';for(let i=0;i<4;i++)ctx.fillRect(fx+20+i*16,y+21,10,24)}break}
- case'grow':{const on=!curDD||curDD.power,gr=curDD&&sim?Math.min(1,Math.max(0,(curDD.d-14)/14)):.6,dead=curDD&&!curDD.power&&curDD.d>21;
+ case'grow':{const on=curDD?curDD.power:!!a.gen,gr=curDD&&sim?Math.min(1,Math.max(0,(curDD.d-14)/14)):.6,dead=curDD&&!curDD.power&&curDD.d>21;
   rr(fx+8,y+14,iw-16,8,3,on?'#d38bff':'#5a4a6a');if(on){ctx.fillStyle='rgba(211,139,255,.18)';ctx.fillRect(fx,y+22,iw,fy-y-22)}
   for(let t=0;t<2;t++){const ty=y+56+t*34;rr(fx+10,ty,iw-20,7,2,'#6b4a2f');for(let i=0;i<6;i++){const lx=fx+22+i*((iw-40)/5),sz=4+gr*9;ctx.fillStyle=dead?'#7a6a3a':'#4caf50';ctx.beginPath();ctx.ellipse(lx-4,ty-sz/2,sz*.6,sz/2,-.5,0,7);ctx.ellipse(lx+4,ty-sz/2,sz*.6,sz/2,.5,0,7);ctx.fill()}}break}
  case'bath':if(r.flush==='bucket'){ctx.fillStyle='#7d858c';ctx.beginPath();ctx.moveTo(fx+20,fy-26);ctx.lineTo(fx+50,fy-26);ctx.lineTo(fx+46,fy);ctx.lineTo(fx+24,fy);ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.arc(fx+35,fy-26,14,Math.PI,0);ctx.stroke();ctx.fillStyle='#2a2522';ctx.beginPath();ctx.ellipse(fx+90,fy+2,20,5,0,0,7);ctx.fill()}else if(r.flush==='compost'){rr(fx+12,fy-30,40,30,4,'#8a6a43');rr(fx+16,fy-36,32,8,3,'#6b4f2e')}else{rr(fx+16,fy-34,14,24,3,'#fff');ctx.beginPath();ctx.ellipse(fx+36,fy-12,20,10,0,0,7);ctx.fillStyle='#fff';ctx.fill()}if(r.flush==='ejector')rr(fx+60,fy+8,26,14,3,'#2e8b57');rr(fx+20,fy-4,30,5,2,'#4caf50');
@@ -903,7 +910,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},selShaft:()=>{sel={sh:1};render()}};
-const VERSION='0.11.4';let latest=null;
+const VERSION='0.11.5';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
