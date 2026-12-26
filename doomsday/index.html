@@ -134,7 +134,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .card{background:var(--panel);border-radius:10px;padding:10px 12px;margin-top:8px;border-left:5px solid var(--red)}
 .card.ok{border-color:var(--ok)}
 .card h4{margin:0 0 2px;font-size:17px;font-weight:900}
-.card p{margin:0;font-size:15px}
+.card p{margin:0;font-size:15px}.card p.hint{margin-top:4px;color:var(--y);font-size:14px}
 .wk{margin:10px 0 0;padding:0;list-style:none}
 .wk li{padding:6px 0 6px 22px;position:relative;font-size:15px;border-top:1px solid var(--line)}
 .ovk li::before{background:var(--y)!important}.wk li b{float:right;color:var(--y)}
@@ -943,6 +943,21 @@ function openRecords(){const st=loadStats();$('lb').classList.add('on');
  $('lbList').innerHTML=COMBOS.map(k=>{const b=st.best[k];return b?`<div class="lbr"><div class="nm">${comboName(k)}<small>${b.alive} of ${b.total} made it \u00b7 spent ${fmt(b.spent)}</small></div><div class="sc">${b.score.toLocaleString()}</div></div>`:`<div class="lbr none"><div class="nm">${comboName(k)}<small>not tried yet</small></div><div class="sc">\u2014</div></div>`}).join('');
  $('achList').innerHTML=ACH.map(([id,n,d])=>`<div class="ach${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')}
 $('mRec').onclick=openRecords;$('lbBack').onclick=()=>$('lb').classList.remove('on');
+function hint(c,p){const a=sim.a,sh=B.shaft||{},robbed=(sim.visits||[]).some(v=>v.out==='robbed'||v.out==='steal'),f=sim.flags||{};
+ switch(c){
+ case'injury':case'tooth':return !a.medkit?'A medkit in the pantry patches up cuts and bad teeth.':robbed?'Someone got in and took the medkit. A lock bar or an alarm keeps it yours.':'The medkit wasn\u2019t enough this time.';
+ case'meds':return 'Ruth needs her pills. A medkit in the pantry covers her.';
+ case'rad':return p.dose>0&&a.bunk&&a.fs&&a.fs[a.bunk]>.1?'Where you sleep matters most. Go deeper, or put a concrete roof or lead on the bunk room.':'Fallout got through. Deeper rooms, heavier roofs, lead, or a vent filter keep it out.';
+ case'co2':return 'Not enough fresh air for everyone. More vents, a hand-crank blower, or a powered fan.';
+ case'co':return a.gen&&!a.exhaust?'The generator ran indoors with no exhaust pipe.':'A wood stove without a CO detector, or a generator without an exhaust pipe, fills the bunker with gas.';
+ case'thirst':return 'The water ran out. Bigger tanks, a backup tank, or a well.';
+ case'dys':return 'The water went bad. A filter, or a well away from the toilet.';
+ case'starve':return f.mice&&!a.sealed?'Mice got into the food. Sealed buckets keep them out.':robbed?'Looters took food. A lock bar keeps them out.':'Not enough food for the crowd. Stock the pantry fuller.';
+ case'san':return !a.bath?'There was no bathroom at all.':(!a.tp||a.tp==='none'?'No toilet paper, and things got filthy. ':'')+(a.bath.flush==='bucket'?'A real toilet beats a bucket. ':'')+(a.nBaths*4<sim.P.filter(q=>!q.dog&&!q.away).length?'Too many people for one bathroom.':'');
+ case'cold':return 'It gets cold underground. A heater in the bunk room.';
+ case'scurvy':return 'Canned food has no vitamin C. Pack some, or grow lettuce under lights.';
+ case'floor':return 'Not enough beds. Bunk beds sleep six.';
+ case'nohatch':return 'Build the hatch and ladder first, and connect rooms to it.'}return''}
 function finish(){
  mode='report';dayF=sim.days.length-1;const here=sim.P.filter(p=>!p.away),alive=here.filter(p=>p.alive),w=[],d=sim.days[sim.days.length-1];
  $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
@@ -954,7 +969,7 @@ function finish(){
  ${R0.newAch.map(id=>{const x=ACH.find(z=>z[0]===id);return`<div class="ach got new"><div class="md"></div><div><b>Achievement: ${x[1]}</b><span>${x[2]}</span></div></div>`}).join('')}
  ${(()=>{const gr=[];for(const p of here){const k=p.alive?'ok':p.day+'|'+p.cause;let x=gr.find(z=>z.k===k);if(!x)gr.push(x={k,ps:[]});x.ps.push(p)}
   const nm=ps=>ps.map(p=>p.name+(p.dog?' (dog)':'')).join(ps.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
-  return gr.map(x=>x.k==='ok'?`<div class="card ok"><h4>${nm(x.ps)} \u00b7 survived</h4><p>Radiation ${Math.round(x.ps[0].dose)} of a deadly 400.${x.ps[0].sick?' Sick, but alive.':''}</p></div>`:`<div class="card"><h4>${nm(x.ps)} \u00b7 died day ${x.ps[0].day}</h4><p>${CAUSE[x.ps[0].cause]}</p></div>`).join('')})()}
+  return gr.map(x=>x.k==='ok'?`<div class="card ok"><h4>${nm(x.ps)} \u00b7 survived</h4><p>Radiation ${Math.round(x.ps[0].dose)} of a deadly 400.${x.ps[0].sick?' Sick, but alive.':''}</p></div>`:`<div class="card"><h4>${nm(x.ps)} \u00b7 died day ${x.ps[0].day}</h4><p>${CAUSE[x.ps[0].cause]}</p>${(h=>h?`<p class="hint">${h.trim()}</p>`:'')(hint(x.ps[0].cause,x.ps[0]))}</div>`).join('')})()}
  ${(()=>{if(!alive.length)return'';const ok=overkill(B,sim,runSeed);if(!ok.length)return'';const tot=ok.reduce((t,x)=>t+x.save,0);return`<div class="lbl">Didn\u2019t change the outcome \u00b7 ${fmt(tot)}</div><ul class="wk ovk">${ok.map(x=>`<li>${x.label} <b>${fmt(x.save)}</b></li>`).join('')}</ul>`})()}
  
  <button class="go" id="back">BACK TO THE DRAWING BOARD</button><div class="row"><button id="again">Watch again</button><button id="copyLog">Copy run log</button></div></div>`;
@@ -963,7 +978,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()}};
-const VERSION='0.12.0';let latest=null;
+const VERSION='0.12.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
