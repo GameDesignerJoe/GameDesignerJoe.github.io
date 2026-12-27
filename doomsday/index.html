@@ -168,13 +168,13 @@ const HH={
  solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:15000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
  couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:30000,ppl:[{name:'Dave',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
  neighbors:{n:'The Hendersons',sub:'Next door. Frank was a foreman for 30 years and can fix anything.',money:20000,ppl:[{name:'Frank',role:'adult',handy:1,shirt:'#4f7a3a',hair:'#8a8a8a',stache:1},{name:'Linda',role:'adult',shirt:'#e0607e',hair:'#2b2b2b',bow:1},{name:'Maya',role:'kid',shirt:'#8fd36a',hair:'#2b2b2b',bow:1}]},
- family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:5000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
+ family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:15000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
 const WT={adult:1,kid:.6,elder:.9,dog:.5};
 const ASSETS={
  solo:[{id:'gh',n:'Gus\u2019s house',k:'house',val:180000,sell:126000,loan:100000,owe:110000,col:'#c9b58a'},{id:'gt',n:'Pickup truck',k:'truck',val:30000,sell:21000,loan:12000,owe:15000,col:'#7a8b3a'},{id:'gb',n:'Bass boat',k:'boat',val:20000,sell:14000},{id:'gc',n:'Gus\u2019s credit cards',k:'cards',loan:35000,owe:45500},{id:'gr',n:'Retirement savings',k:'pig',val:55000,sell:40000}],
  couple:[{id:'ch',n:'Dave & Rosa\u2019s house',k:'house',val:320000,sell:224000,loan:160000,owe:176000,col:'#8fb3c9'},{id:'cc',n:'Rosa\u2019s car',k:'car',val:28000,sell:19000,loan:10000,owe:12500,col:'#e0607e'},{id:'cj',n:'Rosa\u2019s jewelry',k:'jewel',val:15000,sell:9000},{id:'cx',n:'Their credit cards',k:'cards',loan:50000,owe:65000}],
  neighbors:[{id:'nh',n:'The Henderson house',k:'house',val:240000,sell:168000,loan:120000,owe:132000,col:'#b9c98f'},{id:'nr',n:'Frank\u2019s RV',k:'rv',val:45000,sell:31000,loan:20000,owe:25000},{id:'nt',n:'Frank\u2019s work truck',k:'truck',val:35000,sell:24000,loan:14000,owe:17500,col:'#4f7a3a'},{id:'nc',n:'The Hendersons\u2019 credit cards',k:'cards',loan:30000,owe:39000}],
- family:[{id:'fh',n:'Ruth\u2019s house',k:'house',val:110000,sell:77000,loan:55000,owe:60500,col:'#c9a8d8'},{id:'fs',n:'Ruth\u2019s old sedan',k:'car',val:6000,sell:4000,col:'#9b7bc8'},{id:'fb',n:'Ruth\u2019s savings bonds',k:'pig',val:25000,sell:22000},{id:'fc',n:'Ruth\u2019s credit card',k:'cards',loan:8000,owe:10400}]};
+ family:[{id:'fh',n:'Ruth\u2019s house',k:'house',val:220000,sell:154000,loan:110000,owe:121000,col:'#c9a8d8'},{id:'fs',n:'Ruth\u2019s old sedan',k:'car',val:6000,sell:4000,col:'#9b7bc8'},{id:'fb',n:'Ruth\u2019s savings bonds',k:'pig',val:50000,sell:45000},{id:'fc',n:'Ruth\u2019s credit card',k:'cards',loan:15000,owe:19500}]};
 const AW={house:270,truck:150,car:130,boat:160,rv:200,cards:70,pig:80,jewel:80};
 function assetsOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return HHK.filter(h=>hh.includes(h)).flatMap(h=>ASSETS[h])}
 const aChoice=(B,a)=>(B.assets&&B.assets[a.id])||'keep';
@@ -279,7 +279,7 @@ function analyze(B){
 }
 
 function simulate(B,seed=1){
- const a=analyze(B),rnd=rng(seed),PP=crew(B),P=PP.map((o,i)=>({...o,i,mo:o.dog?100:o.role==='kid'?85:o.role==='elder'?75:80,alive:!o.guest,away:!!o.guest,dose:0,wdose:0,ill:0,src:{},cause:null,day:null,sick:false}));
+ const a=analyze(B),rnd=rng(seed),PP=crew(B),P=PP.map((o,i)=>({...o,i,grit:.7+((Math.sin((seed+1)*(i+3)*12.9898)*43758.5453)%1+1)%1*.7,mo:o.dog?100:o.role==='kid'?85:o.role==='elder'?75:80,alive:!o.guest,away:!!o.guest,dose:0,wdose:0,ill:0,src:{},cause:null,day:null,sick:false}));
  let bi=0;for(const p of P){if(p.guest)continue;if(p.dog){p.bed=a.bunk;continue}p.bed=a.beds[bi++]||null;p.floor=!p.bed}
  const humans=P.filter(p=>!p.dog&&!p.guest);let medkit=a.medkit,tools=a.tools;
  const days=[],log=[],flags={};let co2=0,water=a.tanks,food=a.meals,thirst=0,hunger=0,bad=0,mess=0;
@@ -307,7 +307,7 @@ function simulate(B,seed=1){
   const I=1000*Math.pow(d,-1.2),alive=P.filter(p=>p.alive);if(!alive.length)break;
   for(const p of P)if(p.joinAt===d){p.alive=true;p.away=false;p.joined=d;const used=P.filter(q=>q.bed&&!q.dog).length;p.bed=a.beds[used]||null;p.floor=!p.bed}
   for(const v of visits)if(v.d===d){
-   const pw0=(!!a.gen&&d<=fuelEnd&&!isBroken('gen',d)),secOn=pw0||!!sh.secbat;v.sec=secOn;
+   const pw0=(!!a.gen&&(d<=fuelEnd||!!a.gen.solar)&&!isBroken('gen',d)),secOn=pw0||!!sh.secbat;v.sec=secOn;
    const det=!!(((sh.alarm||sh.cams||sh.motion)&&secOn)||sh.watch||P.some(p=>p.dog&&p.alive));v.det=det;v.wpn=wpn;v.watch=!!sh.watch;
    const hs=strength(),via=hs>=1&&tunOpen?'tunnel':'hatch',shut=via==='tunnel'?false:hs>=1;v.via=via;
    const steal=()=>{food*=cache?.85:.6;if(!cache)medkit=false;tools=false;fuelEnd=Math.max(d,fuelEnd-10)};
@@ -326,8 +326,8 @@ function simulate(B,seed=1){
    else{const ok=sh.policy==='anyone'||(sh.policy==='code'&&v.genuine&&v.knows);if(!ok)v.out='refused';else if(v.genuine){v.out='join';P.filter(p=>p.guest).forEach(p=>p.joinAt=d+1)}else v.out=raid(true)}
    if(v.out==='caught')food-=4;if(v.out==='steal')food-=15;food=Math.max(0,food);
    say(d,v.t+':'+v.out+(v.after?'/'+v.after:''),'visit')}
-  const power=!!a.gen&&d<=fuelEnd&&!isBroken('gen',d);
-  if(a.gen&&d===fuelEnd+1){flags.fuelOut=d;flags.bug=!a.gen.biocide&&a.fuelDays>15;say(d,'power','fuel')}
+  const power=!!a.gen&&(d<=fuelEnd||!!a.gen.solar)&&!isBroken('gen',d);
+  if(a.gen&&!a.gen.solar&&d===fuelEnd+1){flags.fuelOut=d;flags.bug=!a.gen.biocide&&a.fuelDays>15;say(d,'power','fuel')}
   if(brk&&d===brk.d){flags.brk=brk.what;say(d,'break','break')}
   if(power&&!a.exhaust){flags.co=d;say(d,'co','co');alive.forEach(p=>kill(p,d,'co'));snap(d,I,{power});break}
   const need=alive.reduce((s,p)=>s+p.w,0),cap=a.capAt(power&&!isBroken('fan',d),Math.min(a.crank-(isBroken('crank',d)?1:0),alive.filter(p=>p.role==='adult'&&!p.blue).length));
@@ -373,7 +373,7 @@ function simulate(B,seed=1){
     say(d,`run:${p.name}:${r.ok?'found':'empty'}${r.att?(r.scared?':scared':r.died?':killed':':hurt'):''}`,'run',p.i)}}
   food-=need;if(food<0){food=0;hunger++;if(!flags.hungry){flags.hungry=d;say(d,'hungry','hungry')}}else hunger=0;
   for(const p of alive){
-   p.dose+=I*a.pfBed(p.bed);if(p.runDay===d){const od=I*.6*(suits?.15:1)*(geiger?.5:1);p.dose+=od;p.src.rad=(p.src.rad||0)}if(p.runDie===d){kill(p,d,'jumped');continue}if(p.leaveAt===d){kill(p,d,'wandered');continue}if(dirty){p.dose+=6;p.wdose+=6}
+   p.dose+=I*a.pfBed(p.bed);if(p.runDay===d){const od=I*2.5*(suits?.12:1)*(geiger?.5:1);p.dose+=od;p.src.rad=(p.src.rad||0)}if(p.runDie===d){kill(p,d,'jumped');continue}if(p.leaveAt===d){kill(p,d,'wandered');continue}if(dirty){p.dose+=6;p.wdose+=6}
    if(p.dose>=150&&!p.sick){p.sick=true;say(d,'sick','sick',p.i)}
    const m=p.sick?1.5:1,add=(k,v)=>{p.ill+=v*m;p.src[k]=(p.src[k]||0)+v};
    if(flags.wetBeds&&d>=flags.wetBeds&&d<flags.wetBeds+10&&!p.dog)add('damp',1.2);if(sh.watch&&p.role==='adult')add('tired',alive.filter(q=>q.role==='adult').length<2?1:.4);
@@ -388,17 +388,17 @@ function simulate(B,seed=1){
    else if(p.ill>=100)kill(p,d,Object.entries(p.src).sort((x,y)=>y[1]-x[1])[0][0]);
   }
   {const hum=P.filter(q=>q.alive&&!q.dog&&!q.away),dog=P.some(q=>q.dog&&q.alive),vd=visits.filter(v=>v.d===d&&v.out),bad=vd.some(v=>['robbed','steal','fight','torn'].includes(v.out)||['robbed','fight'].includes(v.after)),scare=vd.length>0;
-   for(const p of hum){let dm=-.7*(p.role==='kid'?.75:1);if(!power)dm-=.4;dm+=hum.length<2?-.5:Math.min(1,.35*(hum.length-1));if(dog)dm+=.6;
+   for(const p of hum){let dm=-.7*(p.role==='kid'?.75:1);if(!power)dm-=.4;dm+=hum.length<2?-.5:Math.min(.7,.3*(hum.length-1));{const lr=Math.max(1,a.living.length);if(hum.length/lr>1.5)dm-=.25*(hum.length/lr-1.5)}if(dog)dm+=.6;
     if(a.fun.rec)dm+=.2;if(a.fun.games)dm+=.8;if(a.fun.radio)dm+=.5;if(a.fun.sunlamp&&power)dm+=1;if(a.fun.tv&&power)dm+=1;if(a.fun.console&&power)dm+=p.role==='kid'?1:.7;if(a.grow&&power)dm+=.3;if(a.bath&&a.bath.shower)dm+=.3;
     if(cold)dm-=1;if(hunger)dm-=1.5;if(thirst)dm-=1.5;if(p.ill>40)dm-=.6;if(p.sick)dm-=.4;if(p.floor)dm-=.4;if(sh.watch&&p.role==='adult')dm-=.3;
     if(lastDeath===d)dm-=18;else if(d-lastDeath<8)dm-=.6;if(bad)dm-=6;else if(scare)dm-=2;
-    p.mo=Math.max(0,Math.min(100,p.mo+dm));p.blue=p.mo<35;
+    if(dm<0)dm*=p.grit||1;p.mo=Math.max(0,Math.min(100,p.mo+dm));p.blue=p.mo<35;
     if(p.mo<25&&!p.quirk){p.quirk=['naked','gibberish','argue','persona','hoard'][R(rnd()*5)];p.quirkDay=d;say(d,'quirk:'+p.name+':'+p.quirk,'quirk',p.i);breaks.push({d,i:p.i,kind:'quirk',q:p.quirk})}else if(p.quirk&&p.mo>45)p.quirk=null;
     if(p.quirk==='hoard')food=Math.max(0,food-.5);
-    if(p.mo<10&&p.role!=='kid'&&!p.tried&&rnd()<.25){p.tried=d;const by=hum.find(q=>q!==p&&q.role!=='kid'&&q.mo>=40);
+    if(p.mo<12&&p.role!=='kid'&&!p.tried&&rnd()<.25){p.tried=d;const by=hum.find(q=>q!==p&&q.role!=='kid'&&q.mo>=30);
      if(by){p.mo+=20;by.mo-=5;breaks.push({d,i:p.i,kind:'talk',by:by.i});say(d,'talkdown:'+p.name,'talk',p.i)}else{breaks.push({d,i:p.i,kind:'left'});p.leaveAt=d+1;if(I>15)for(const q of hum)if(q.alive)q.dose+=I*.3}}}}
   {const hum=P.filter(q=>q.alive&&!q.dog&&!q.away&&!q.leaveAt);if(hum.length>=2){const low=hum.filter(q=>q.mo<30),avg=hum.reduce((t,q)=>t+q.mo,0)/hum.length;
-   if(!flies&&hum.length>=3&&avg<20){const kids=hum.filter(q=>q.role==='kid'),ld=(kids.length?kids:hum).sort((x,y)=>x.mo-y.mo)[0];flies={d,i:ld.i};breaks.push({d,i:ld.i,kind:'crown'});say(d,'crown:'+ld.name,'crown',ld.i)}
+   if(!flies&&hum.length>=3&&avg<25){const kids=hum.filter(q=>q.role==='kid'),ld=(kids.length?kids:hum).sort((x,y)=>x.mo-y.mo)[0];flies={d,i:ld.i};breaks.push({d,i:ld.i,kind:'crown'});say(d,'crown:'+ld.name,'crown',ld.i)}
    if(flies&&P[flies.i].alive)food=Math.max(0,food-.8);
    const fc=low.length?Math.min(.6,.15*low.length+(flies?.25:0)):0;
    if(rnd()<fc){const a1=low.length?low[R(rnd()*low.length)]:hum[0],ot=hum.filter(q=>q!==a1),b1=ot[R(rnd()*ot.length)];a1.mo=Math.max(0,a1.mo-3);b1.mo=Math.max(0,b1.mo-5);let hu=null;if(rnd()<.35){hu=rnd()<.6?b1:a1;hu.raidHurt=d}
@@ -1034,7 +1034,7 @@ const INTROS={
  couple:[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve only got $30,000 saved.'],[1,'We\u2019ve got a house. A car. Credit cards.'],[0,'If the world ends, who\u2019s collecting?'],[2,'Woof!']],
  solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $15,000 and a shovel.'],[0,'And a house I won\u2019t be needing.'],[0,'Better start digging.']],
  neighbors:[[1,'Frank. The neighbors are digging something in their yard.'],[0,'Thirty years pouring concrete. I know a bunker when I see one.'],[2,'Are we getting one too?'],[0,'We are. And ours gets built right.'],[1,'With what? We\u2019ve got $20,000.'],[0,'And a house. And two trucks.'],[1,'You love that RV.'],[0,'I love you two more.'],[2,'Can my room have a window?'],[0,'\u2026No.']],
- family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $5,000, this old house and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
+ family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $15,000, this old house and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
 let introHH='couple';const INTRO_=()=>INTROS[introHH],IPPL=()=>HH[introHH].ppl;
 const IXof=n=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*(n>3?58:72));
 function startIntro(hh){introHH=hh||'couple';mode='intro';introStep=0;introT=performance.now();cam.s=vw/(3.3*CW);clampCam();cam.x=WW/2+110-vw/2/cam.s;cam.y=SKY-vh/cam.s*.62;clampCam();renderHud();renderIntro()}
@@ -1158,10 +1158,10 @@ const ACH=[
  ['all','Nobody Died, Technically','Everyone is alive on day 60. Nobody said healthy.',c=>c.allIn],
  ['well','Annoyingly Competent','Everyone alive and healthy on day 60.',c=>c.allOk],
  ['exact','Down to the Last Penny','Everyone healthy with less than $1,000 left.',c=>c.allOk&&c.left<1000],
- ['shoe','Doomsday on a Shoestring','Everyone healthy on under $135,000. About as cheap as it gets.',c=>c.allOk&&c.spent<135000],
- ['tier2','Sensibly Paranoid','Everyone healthy, spending $135,000 to $175,000.',c=>c.allOk&&c.spent>=135000&&c.spent<175000],
- ['tier3','Comfortably Doomed','Everyone healthy, spending $175,000 to $250,000.',c=>c.allOk&&c.spent>=175000&&c.spent<250000],
- ['tier4','Panic Buyer','Everyone healthy, spending $250,000 to $350,000.',c=>c.allOk&&c.spent>=250000&&c.spent<350000],
+ ['shoe','Doomsday on a Shoestring','Everyone healthy on under $175,000. About as cheap as it gets.',c=>c.allOk&&c.spent<175000],
+ ['tier2','Sensibly Paranoid','Everyone healthy, spending $175,000 to $225,000.',c=>c.allOk&&c.spent>=175000&&c.spent<225000],
+ ['tier3','Comfortably Doomed','Everyone healthy, spending $225,000 to $275,000.',c=>c.allOk&&c.spent>=225000&&c.spent<275000],
+ ['tier4','Panic Buyer','Everyone healthy, spending $275,000 to $350,000.',c=>c.allOk&&c.spent>=275000&&c.spent<350000],
  ['tier5','Apocalypse Whale','Everyone healthy, spending $350,000 or more.',c=>c.allOk&&c.spent>=350000],
  ['pinch','Can\u2019t Take It With You','Everyone healthy with $50,000 still in the bank.',c=>c.allOk&&c.left>=50000],
  ['bare','Studio Apartment of the Damned','Everyone healthy in 4 rooms or fewer.',c=>c.allOk&&c.rooms<=4],
@@ -1175,7 +1175,7 @@ const ACH=[
  ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy on day 60.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['frank','Frank Fixed It','The Hendersons healthy, with something broken down along the way.',c=>c.hh.includes('neighbors')&&c.f.brk&&['Frank','Linda','Maya'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['ovk','Money Can\u2019t Buy Taste','Everyone alive, but over $30,000 of it didn\u2019t change a thing.',c=>c.allIn&&c.ovk>=30000],
- ['keepall','Kept the Boat','Everyone healthy without selling or borrowing a thing.',c=>c.allOk&&c.as.every(x=>c.ac(x)==='keep')],
+ ['keepall','Kept the Boat','Everyone healthy without selling a single car, boat or RV.',c=>c.allOk&&c.as.filter(x=>['truck','car','boat','rv'].includes(x.k)).every(x=>c.ac(x)!=='sell')],
  ['rich','Doomsday Is a Great Investment','Everyone healthy and you still own more than you owe.',c=>c.allOk&&c.nw>0&&c.as.some(x=>c.ac(x)!=='keep')],
  ['gear','Overcompensating','Blast door, shotgun and decoy shed in one bunker.',c=>c.B.shaft&&c.B.shaft.door==='blast'&&Object.values(c.B.rooms).some(r=>r.t==='airlock'&&r.defense==='gun')&&c.B.shaft.decoy],
  ['full','Clown Car','All four groups, everyone healthy.',c=>c.allOk&&c.hh.length===4],
@@ -1207,7 +1207,7 @@ const ACH=[
  ['back','The Back Door Was Open','Locked the hatch, then got robbed through the escape tunnel.',c=>c.B.shaft.lock&&c.vis.some(v=>v.via==='tunnel'&&GOT(v))],
  ['sucker','Bless Your Heart','Opened the door for a nice family who robbed you.',c=>c.vis.some(v=>v.t==='knock'&&['robbed','fight','flee'].includes(v.out))],
  ['gro','Grocery Run','Someone went out and came back with supplies.',c=>c.runs.some(r=>r.ok)],
- ['nosuit','Fashion Over Function','Someone died of radiation after going out without a suit.',c=>c.dead.some(p=>p.cause==='rad'&&c.runs.some(r=>r.i===p.i&&!r.suit))],
+ ['nosuit','Fashion Over Function','Someone got radiation sickness after going out without a suit.',c=>c.here.some(p=>p.sick&&c.runs.some(r=>r.i===p.i&&!r.suit))],
  ['window','Window Shopping','Three supply runs came back empty-handed.',c=>c.runs.filter(r=>!r.ok&&!r.died).length>=3],
  ['bringgun','Brought a Bat to a Bat Fight','Someone got jumped on a supply run and came home.',c=>c.runs.some(r=>r.att&&!r.died)],
  ['led','Led Them Right to Us','Someone followed a supply run home, then came back for your stuff.',c=>c.allv.some(v=>v.follow)],
@@ -1223,7 +1223,7 @@ const ACH=[
  ['waterfront','Waterfront Property','A storm flooded one of your rooms.',c=>(c.f.flooded||[]).length>0],
  ['deer','Deer in the Headlights','Floodlights scared visitors off.',c=>c.allv.some(v=>v.out==='lit')],
  ['rice','4,400 Pounds of Rice','Everyone healthy with a storage room.',c=>c.allOk&&Object.values(c.B.rooms).some(r=>r.t==='storage')],
- ['clicks','Counted Every Click','Went out with a Geiger counter and a suit, and everyone made it healthy.',c=>c.allOk&&c.runs.some(r=>r.suit)&&Object.values(c.B.rooms).some(r=>r.t==='airlock'&&r.geiger)],
+ ['clicks','Counted Every Click','Went out in a suit with a Geiger counter and came back with supplies.',c=>c.runs.some(r=>r.suit&&r.ok)&&Object.values(c.B.rooms).some(r=>r.t==='airlock'&&r.geiger)],
  ['pit','Smile for the Camera','A looter fell into your fake hatch.',c=>c.allv.some(v=>v.out==='pit')],
  ['blocks','Immovable Object','Concrete blocks stopped a bulldozer.',c=>c.allv.some(v=>v.out==='blocked')],
  ['franksguy','Frank Knows a Guy','Frank shut a bulldozer off with one phone call.',c=>c.allv.some(v=>v.out==='shutoff')],
@@ -1294,7 +1294,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.21.0';let latest=null;
+const VERSION='0.22.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
