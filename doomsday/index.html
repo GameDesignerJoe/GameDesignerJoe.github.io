@@ -153,7 +153,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .card p{margin:0;font-size:15px}.card.ok.worn{border-left-color:var(--y)}.card p.hint{margin-top:4px;color:var(--y);font-size:14px}
 .wk{margin:10px 0 0;padding:0;list-style:none}
 .wk li{padding:6px 0 6px 22px;position:relative;font-size:15px;border-top:1px solid var(--line)}
-.ovk li::before{background:var(--y)!important}.wk li b{float:right;color:var(--y)}
+.achCount{font:400 26px 'Lilita One',Impact,sans-serif;color:#f2efe6;margin:0 0 10px}.achCount b{color:var(--y);font-weight:400}.ovk li::before{background:var(--y)!important}.wk li b{float:right;color:var(--y)}
 .wk li::before{content:'';position:absolute;left:4px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
 .lbl{font-size:13px;color:var(--dim);font-weight:900;margin-top:12px}
 </style>
@@ -1305,7 +1305,6 @@ const ACH=[
  ['robbed','Robbed Blind, Still Fine','Get robbed and still have everyone alive.',c=>c.allIn&&c.vis.some(GOT)],
  ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy on day 60.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['frank','Frank Fixed It','The Hendersons healthy, with something broken down along the way.',c=>c.hh.includes('neighbors')&&c.f.brk&&['Frank','Linda','Maya'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
- ['ovk','Money Can\u2019t Buy Taste','Everyone alive, but over $30,000 of it didn\u2019t change a thing.',c=>c.allIn&&c.ovk>=30000],
  ['keepall','Kept the Boat','Everyone healthy without selling a single car, boat or RV.',c=>c.allOk&&c.as.filter(x=>['truck','car','boat','rv'].includes(x.k)).every(x=>c.ac(x)!=='sell')],
  ['rich','Doomsday Is a Great Investment','Everyone healthy and you still own more than you owe.',c=>c.allOk&&c.nw>0&&c.as.some(x=>c.ac(x)!=='keep')],
  ['gear','Overcompensating','Blast door, shotgun and decoy shed in one bunker.',c=>c.B.shaft&&c.B.shaft.door==='blast'&&Object.values(c.B.rooms).some(r=>r.t==='airlock'&&r.defense==='gun')&&c.B.shaft.decoy],
@@ -1382,7 +1381,7 @@ function openRecords(){const st=loadStats();$('lb').classList.add('on');
  const won=COMBOS.filter(k=>st.best[k]&&st.best[k].allOk).length,na=Object.keys(st.ach).length;
  $('lbSum').textContent=`${st.runs||0} runs. Everyone made it healthy with ${won} of 15 groups. ${na} of ${ACH.length} achievements.`;
  $('lbList').innerHTML=COMBOS.map(k=>{const b=st.best[k];return b?`<div class="lbr"><div class="nm">${comboName(k)}<small>${b.alive} of ${b.total} made it \u00b7 spent ${fmt(b.spent)}</small></div><div class="sc">${b.score.toLocaleString()}</div></div>`:`<div class="lbr none"><div class="nm">${comboName(k)}<small>not tried yet</small></div><div class="sc">\u2014</div></div>`}).join('');
- const di=ACH.findIndex(x=>x[0]==='dogpri');$('achList').innerHTML='<div class="lbl" style="margin-top:0">MADE IT</div>'+ACH.slice(0,di).map(([id,n,d])=>`<div class="ach${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')+'<div class="lbl">DIDN\u2019T</div>'+ACH.slice(di).map(([id,n,d])=>`<div class="ach bad${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')}
+ const di=ACH.findIndex(x=>x[0]==='dogpri');$('achList').innerHTML=`<div class="achCount"><b>${ACH.filter(x=>st.ach[x[0]]).length}</b> of ${ACH.length} achievements</div>`+'<div class="lbl" style="margin-top:0">MADE IT</div>'+ACH.slice(0,di).map(([id,n,d])=>`<div class="ach${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')+'<div class="lbl">DIDN\u2019T</div>'+ACH.slice(di).map(([id,n,d])=>`<div class="ach bad${st.ach[id]?' got':''}"><div class="md"></div><div><b>${n}</b><span>${d}</span></div></div>`).join('')}
 $('mRec').onclick=openRecords;
 function placeCloud(){const svg=$('menuArt'),g=$('mCloudPos');if(!svg||!g)return;const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;const sc=Math.max(w/400,h/860),top=860-h/sc,title=150/sc,sp=Math.max(.6,Math.min(1.05,(712-top-title)/366));g.setAttribute('transform',`translate(200 712) scale(${sp.toFixed(3)}) translate(-256 -420)`)}
 addEventListener('resize',placeCloud);setInterval(()=>{if($('menu').classList.contains('on'))placeCloud()},500);requestAnimationFrame(placeCloud);$('lbBack').onclick=()=>$('lb').classList.remove('on');$('lbBack2').onclick=()=>$('lb').classList.remove('on');
@@ -1411,7 +1410,7 @@ function sickHint(p){const a=sim.a,src=p.src||{},top=Object.entries(src).sort((x
 function finish(){setTimeout(runSave,0);setHold(null);
  mode='report';dayF=sim.days.length-1;const here=sim.P.filter(p=>!p.away),alive=here.filter(p=>p.alive),w=[],d=sim.days[sim.days.length-1];
  $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
- let OK0=[];try{OK0=alive.length?overkill(B,sim,runSeed):[]}catch(e){OK0=[]}R_OVK=OK0.reduce((t,x)=>t+x.save,0);const R0=recordRun(here,alive);
+ const OK0=[];R_OVK=0;const R0=recordRun(here,alive);
  const worn=alive.filter(p=>shape(p)!=='well');
  const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],nm1=p=>p.name,N=here.length,all=N===1?'':N===2?'Both':'Everyone';
  const head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
@@ -1432,7 +1431,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.30.3';let latest=null;
+const VERSION='0.30.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
