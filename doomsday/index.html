@@ -666,6 +666,7 @@ function drawRoom0(k,r,a){
   if(r.src==='tanks'){const lv=curDD&&sim&&sim.a.tanks?Math.max(0,curDD.water/sim.a.tanks):1;[0,1].forEach(i=>{const th=fy-y-18;rr(fx+12+i*52,y+18,44,th,14,'#9aa7b3');ctx.save();ctx.beginPath();ctx.roundRect(fx+12+i*52,y+18,44,th,14);ctx.clip();ctx.fillStyle='#3f86d1';ctx.fillRect(fx+12+i*52,y+18+th*(1-lv),44,th*lv);ctx.restore();rr(fx+18+i*52,y+26,8,fy-y-40,4,'rgba(255,255,255,.35)')})}
   else{const px=fx+40,bot=ly(r.src==='deep'?AQ:GW)+LH/2;ctx.strokeStyle='#3c4248';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(px,fy);ctx.lineTo(px,bot);ctx.stroke();rr(px-10,bot-14,20,16,3,'#2e8b57');
    rr(px-14,fy-40,28,40,4,'#2e8b57');ctx.fillStyle='#3c4248';ctx.fillRect(px+10,fy-36,26,5);rr(px-30,y+20,60,14,4,'#7fb0dd')}
+  if(r.backup){const lv=curDD&&sim&&sim.a.tanks?Math.max(0,Math.min(1,curDD.water/sim.a.tanks)):1,bx=fx+114,bw=36,bh=(fy-y)*.62,by=fy-bh;rr(bx,by,bw,bh,8,'#7d8a7a');ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.clip();ctx.fillStyle='#2f6fb3';ctx.fillRect(bx,by+bh*(1-lv),bw,bh*lv);ctx.restore();ctx.fillStyle='#4f5a4e';ctx.fillRect(bx,by+bh*.3,bw,5);ctx.fillRect(bx,by+bh*.7,bw,5);rr(bx+bw/2-6,by-6,12,8,2,'#4f5a4e')}
   if(r.filter){rr(fx+iw-30,y+22,20,fy-y-24,6,'#fff');ctx.fillStyle='#3f86d1';ctx.fillRect(fx+iw-30,y+44,20,8)}break;
  }
  if(r.roof==='concrete'){ctx.fillStyle='#8e9399';ctx.fillRect(x-4,y-16,w+8,16);ctx.strokeStyle='#f7931e';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(x-4,y-8);ctx.lineTo(x+w+4,y-8);ctx.stroke();ctx.setLineDash([])}
@@ -1156,7 +1157,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.16.2';let latest=null;
+const VERSION='0.16.3';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
