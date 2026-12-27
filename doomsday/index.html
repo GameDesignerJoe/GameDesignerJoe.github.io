@@ -115,7 +115,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pal button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:6px 7px;font-size:14px;text-align:left;line-height:1.15;font-weight:900}
 .pal button small{display:block;font-weight:600;font-size:13px;color:var(--dim)}
-.pal button{position:relative}.pal button.own{padding-right:24px}.pal button em{position:absolute;right:6px;top:5px;font-style:normal;font-size:13px;font-weight:900;color:#c8f0b8}.pal button.own1{background:#1f3529;border-color:#2f5a3c}.pal button.own2{background:#214531;border-color:#3a7448}.pal button.own3{background:#235538;border-color:#468a55}.pal button.own4{background:#266640;border-color:#53a062}.pal button.on{border-color:var(--y);background:#3a3420}
+.pal button{position:relative}.pal button.cant,.insp .ch button.cant{opacity:.38;filter:grayscale(1)}.pal button.own{padding-right:16px}.pal button em{position:absolute;right:6px;top:5px;font-style:normal;font-size:13px;font-weight:900;color:#c8f0b8}.pal button.own1{background:#1f3529;border-color:#2f5a3c}.pal button.own2{background:#214531;border-color:#3a7448}.pal button.own3{background:#235538;border-color:#468a55}.pal button.own4{background:#266640;border-color:#53a062}.pal button.on{border-color:var(--y);background:#3a3420}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tb{flex-wrap:nowrap;align-items:stretch;position:sticky;bottom:0;background:var(--bg,#16181f);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}.tb button{min-height:48px}#pause,#play{display:flex;align-items:center;justify-content:center;gap:6px;fill:currentColor}#pause{flex:0 0 56px}#play{flex:0 0 108px;font-size:18px}#skip{flex:1}.tb button.on{border-color:var(--gold,#ffc21a);color:var(--gold,#ffc21a)}
 .row button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:0 14px;font-weight:900;flex:1 1 auto}
 .row button:disabled{opacity:.4}
@@ -990,8 +990,9 @@ function renderHint(){const h=document.querySelector('.hint');if(!h)return;
 function controls(){return`<div class="row"><button id="undo" ${hist.length?'':'disabled'}>\u21b6 Undo</button><button id="radv">${showRad?'Hide':'Show'} radiation</button></div><button class="go" id="go">SEAL THE HATCH</button>`}
 function bindControls(){$('undo').onclick=undo;$('radv').onclick=()=>{showRad=!showRad;render()};$('go').onclick=start}
 function renderPalette(){
+ const leftP=budget(B)-cost(B),minC=t=>t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:0);
  const owned=t=>t==='shaft'?(B.shaft?1:0):t==='vent'?Object.keys(B.vents).length:Object.values(B.rooms).filter(r=>r.t===t).length;
- $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${PAL.map(t=>{const n=owned(t);return`<button data-t="${t}" class="${tool===t?'on':''}${n?' own own'+Math.min(4,n):''}">${n?`<em>${n>1?'\u00d7'+n:'\u2713'}</em>`:''}${ROOMS[t].n}<small>from ${'$'+Math.round((t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:0))/1000)+'k'}</small></button>`}).join('')}</div>`+controls()+
+ $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${PAL.map(t=>{const n=owned(t);return`<button data-t="${t}" class="${tool===t?'on':''}${n?' own own'+Math.min(4,n):''}${minC(t)>leftP?' cant':''}">${n?`<em>${n>1?'\u00d7'+n:'\u2713'}</em>`:''}${ROOMS[t].n}<small>from ${'$'+Math.round((t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:0))/1000)+'k'}</small></button>`}).join('')}</div>`+controls()+
  `<div class="row"><button id="smp">Load sample bunker</button><button id="clr">Clear all</button><button id="ppl2">Who\u2019s coming</button></div>`;
  document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;sel=null;msg=null;render()});
  bindControls();$('smp').onclick=()=>{push();const hh=B.hh;B=sample();B.hh=hh;sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank(B.hh);sel=null;save();render()};$('ppl2').onclick=()=>openPick(false);renderHint();
@@ -1002,8 +1003,8 @@ function renderInspector(){
  if(!o){sel=null;return renderPalette()}
  const t=isS?'shaft':isV?'vent':o.t,L=isS?o.depth+1:isV?0:unkey(sel.k)[0];
  const c=isS?shaftCost(B):isV?ventCost(B,sel.v):roomCost(o,L);
- const groups=opts(t,L).map(g=>g.ch?`<div class="og"><small>${g.label}</small><div class="ch">${(()=>{const cur=(g.ch.find(z=>z[0]===o[g.k])||g.ch[0])[2];return g.ch.map(([v,n,p])=>{const dl=p-cur,lab=o[g.k]===v?'you have this':dl>0?'+'+fmt(dl):dl<0?'refund '+fmt(-dl):'no cost';return`<button data-k="${g.k}" data-v="${v}" class="${o[g.k]===v?'on':''}">${n}<small>${lab}</small></button>`}).join('')})()}</div></div>`
-  :`<div class="og"><div class="ch"><button data-k="${g.k}" data-tg="1" class="${o[g.k]?'on':''}">${o[g.k]?'\u2713 ':''}${g.t}<small>${g.sub?g.sub+' \u00b7 ':''}${o[g.k]?'tap to remove, refund '+fmt(g.cost):'+'+fmt(g.cost)}</small></button></div></div>`).join('');
+ const groups=opts(t,L).map(g=>g.ch?`<div class="og"><small>${g.label}</small><div class="ch">${(()=>{const cur=(g.ch.find(z=>z[0]===o[g.k])||g.ch[0])[2];const lf=budget(B)-cost(B);return g.ch.map(([v,n,p])=>{const dl=p-cur,poor=o[g.k]!==v&&dl>lf,lab=o[g.k]===v?'you have this':dl>0?'+'+fmt(dl):dl<0?'refund '+fmt(-dl):'no cost';return`<button data-k="${g.k}" data-v="${v}" class="${o[g.k]===v?'on':''}${poor?' cant':''}">${n}<small>${lab}</small></button>`}).join('')})()}</div></div>`
+  :`<div class="og"><div class="ch"><button data-k="${g.k}" data-tg="1" class="${o[g.k]?'on':''}${!o[g.k]&&g.cost>budget(B)-cost(B)?' cant':''}">${o[g.k]?'\u2713 ':''}${g.t}<small>${g.sub?g.sub+' \u00b7 ':''}${o[g.k]?'tap to remove, refund '+fmt(g.cost):'+'+fmt(g.cost)}</small></button></div></div>`).join('');
  $('panel').innerHTML=readout()+`<div class="insp"><h3>${ROOMS[t].n}${isV?'':` \u00b7 ${(L-1)*FT} ft down`}<button id="cls" aria-label="Close">\u2715</button></h3><p>${ROOMS[t].d} Costs ${fmt(c)}.</p>${groups}
  <div class="row"><button id="rm">Remove</button></div></div>`+controls();
  document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>setOpt(b.dataset.k,b.dataset.tg?(o[b.dataset.k]?0:1):b.dataset.v));
@@ -1155,7 +1156,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.16.0';let latest=null;
+const VERSION='0.16.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
