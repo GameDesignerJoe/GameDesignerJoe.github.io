@@ -157,16 +157,27 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 /* ================= rules ================= */
 const W=11,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,FT=8;
 const HH={
- solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:150000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
- couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:200000,ppl:[{name:'Dave',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
- neighbors:{n:'The Hendersons',sub:'Next door. Frank was a foreman for 30 years and can fix anything.',money:180000,ppl:[{name:'Frank',role:'adult',handy:1,shirt:'#4f7a3a',hair:'#8a8a8a',stache:1},{name:'Linda',role:'adult',shirt:'#e0607e',hair:'#2b2b2b',bow:1},{name:'Maya',role:'kid',shirt:'#8fd36a',hair:'#2b2b2b',bow:1}]},
- family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:60000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
+ solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:15000,ppl:[{name:'Gus',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
+ couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:30000,ppl:[{name:'Dave',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
+ neighbors:{n:'The Hendersons',sub:'Next door. Frank was a foreman for 30 years and can fix anything.',money:20000,ppl:[{name:'Frank',role:'adult',handy:1,shirt:'#4f7a3a',hair:'#8a8a8a',stache:1},{name:'Linda',role:'adult',shirt:'#e0607e',hair:'#2b2b2b',bow:1},{name:'Maya',role:'kid',shirt:'#8fd36a',hair:'#2b2b2b',bow:1}]},
+ family:{n:'Grandma Ruth & the kids',sub:'Three kids and their grandma. Nobody here can crank a blower or fix a thing.',money:5000,ppl:[{name:'Ruth',role:'elder',shirt:'#9b7bc8',hair:'#e6e6e6',bow:1},{name:'Leo',role:'kid',shirt:'#ffc21a',hair:'#4a2a17'},{name:'Ana',role:'kid',shirt:'#f0522d',hair:'#4a2a17',bow:1},{name:'Sam',role:'kid',shirt:'#3f86d1',hair:'#8a4a24'}]}};
 const WT={adult:1,kid:.6,elder:.9,dog:.5};
+const ASSETS={
+ solo:[{id:'gh',n:'Gus\u2019s house',k:'house',val:180000,sell:126000,loan:100000,owe:110000,col:'#c9b58a'},{id:'gt',n:'Pickup truck',k:'truck',val:30000,sell:21000,loan:12000,owe:15000,col:'#7a8b3a'},{id:'gb',n:'Bass boat',k:'boat',val:20000,sell:14000},{id:'gc',n:'Gus\u2019s credit cards',k:'cards',loan:35000,owe:45500},{id:'gr',n:'Retirement savings',k:'pig',val:55000,sell:40000}],
+ couple:[{id:'ch',n:'Dave & Rosa\u2019s house',k:'house',val:320000,sell:224000,loan:160000,owe:176000,col:'#8fb3c9'},{id:'cc',n:'Rosa\u2019s car',k:'car',val:28000,sell:19000,loan:10000,owe:12500,col:'#e0607e'},{id:'cj',n:'Rosa\u2019s jewelry',k:'jewel',val:15000,sell:9000},{id:'cx',n:'Their credit cards',k:'cards',loan:50000,owe:65000}],
+ neighbors:[{id:'nh',n:'The Henderson house',k:'house',val:240000,sell:168000,loan:120000,owe:132000,col:'#b9c98f'},{id:'nr',n:'Frank\u2019s RV',k:'rv',val:45000,sell:31000,loan:20000,owe:25000},{id:'nt',n:'Frank\u2019s work truck',k:'truck',val:35000,sell:24000,loan:14000,owe:17500,col:'#4f7a3a'},{id:'nc',n:'The Hendersons\u2019 credit cards',k:'cards',loan:30000,owe:39000}],
+ family:[{id:'fh',n:'Ruth\u2019s house',k:'house',val:110000,sell:77000,loan:55000,owe:60500,col:'#c9a8d8'},{id:'fs',n:'Ruth\u2019s old sedan',k:'car',val:6000,sell:4000,col:'#9b7bc8'},{id:'fb',n:'Ruth\u2019s savings bonds',k:'pig',val:25000,sell:22000},{id:'fc',n:'Ruth\u2019s credit card',k:'cards',loan:8000,owe:10400}]};
+const AW={house:270,truck:150,car:130,boat:160,rv:200,cards:70,pig:80,jewel:80};
+function assetsOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return HHK.filter(h=>hh.includes(h)).flatMap(h=>ASSETS[h])}
+const aChoice=(B,a)=>(B.assets&&B.assets[a.id])||'keep';
+function raised(B){return assetsOf(B).reduce((t,a)=>{const c=aChoice(B,a);return t+(c==='sell'?a.sell:c==='loan'?a.loan:0)},0)}
+function netWorth(B,spent){return budget(B)-spent+assetsOf(B).reduce((t,a)=>{const c=aChoice(B,a);return t+(c==='sell'?0:(a.val||0))-(c==='loan'?a.owe:0)},0)}
+function assetLayout(B){const out=[];let x=40;for(const a of assetsOf(B)){const w=AW[a.k];out.push({a,x,w});x+=w+34}return out}
 const GUESTS=[{name:'Ray',role:'adult',guest:1,shirt:'#8a6a43',hair:'#2b2b2b',stache:1},{name:'Lily',role:'kid',guest:1,shirt:'#f4a3c0',hair:'#8a4a24',bow:1}];
 function crew(B){return peopleOf(B).concat(GUESTS.map(p=>({...p,w:WT[p.role]})))}
 function peopleOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.flatMap(h=>HH[h].ppl).map(p=>({...p,w:WT[p.role]}))}
 let INF=false;try{INF=localStorage.getItem('doomsday-inf')==='1'}catch(e){}
-function budget(B){if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.reduce((s,h)=>s+HH[h].money,0)}
+function budget(B){if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.reduce((s,h)=>s+HH[h].money,0)+raised(B)}
 let OCC=peopleOf({});
 const ROOMS={
  shaft:{n:'Hatch + ladder',base:5000,d:'Your way in. Tap the dirt to choose how deep the ladder goes. Rooms connect at the bottom.'},
@@ -453,6 +464,7 @@ function tap(w){
  const surface=w.y<SKY,L=surface?0:Math.floor((w.y-SKY)/LH)+1;
  if(!tool){
   const pk=pick(w);if(pk){sel=pk;msg=null;render();return}
+  if(w.y<SKY+20){const as=assetLayout(B).find(z=>w.x>z.x-10&&w.x<z.x+z.w+10&&w.y>SKY-230);if(as){sel={as:as.a.id};msg=null;render();return}}
   if(surface&&B.vents[c]){sel={v:c};msg=null;render();return}
   if(!surface&&B.rooms[key(L,c)]){sel={k:key(L,c)};msg=null;render();return}
   sel=null;msg=null;render();return}
@@ -496,6 +508,24 @@ function drawPrices(){if(mode!=='build'||!tool)return;const m=priceMap(),left=bu
  for(const k in m){let x,y;if(k[0]==='v'){x=+k.slice(1)*CW+CW/2;y=SKY-60}else{const[L,c]=unkey(k);x=c*CW+CW/2;y=ly(L)+LH/2}
   const t=(m[k]<0?'-':'')+'$'+Math.round(Math.abs(m[k])/1000)+'k',bad=m[k]>left;ctx.font='900 22px Nunito,sans-serif';const w=ctx.measureText(t).width+22;
   rr(x-w/2,y-17,w,34,17,bad?'rgba(120,30,20,.85)':'rgba(20,22,28,.8)');txt(t,x,y+1,22,bad?'#ffb4a3':'#fff','center')}}
+function tag(x,y,t,bg,fg){ctx.font='900 15px Nunito,sans-serif';const w=ctx.measureText(t).width+14;ctx.fillStyle='#5a4a3a';ctx.fillRect(x-2,y,4,34);rr(x-w/2,y-20,w,22,4,bg);txt(t,x,y-9,15,fg||'#fff','center')}
+function drawAssets(dd){const gy=SKY-12,night=!!dd;
+ for(const{a,x,w}of assetLayout(B)){const c=aChoice(B,a),on=mode==='build'&&sel&&sel.as===a.id;
+  if(on){ctx.fillStyle='rgba(255,216,74,.28)';ctx.fillRect(x-10,gy-210,w+20,214)}
+  const gone=c==='sell'&&a.k!=='house';
+  if(a.k==='house'){const h=150,y=gy-h;ctx.fillStyle=night?'#4a4f5e':a.col;ctx.fillRect(x,y,w,h);ctx.fillStyle=night?'#2c2f3a':'#7a3a2a';ctx.beginPath();ctx.moveTo(x-16,y);ctx.lineTo(x+w/2,y-62);ctx.lineTo(x+w+16,y);ctx.fill();
+   rr(x+w/2-22,gy-70,44,70,3,'#6b4f2e');circ(x+w/2+14,gy-34,3,'#ffc21a');for(const wx of[x+22,x+w-78]){rr(wx,y+28,56,46,3,night?(c==='sell'?'#ffe27a':'#3a4256'):'#bcd6f2');ctx.fillStyle='#fff';ctx.fillRect(wx+26,y+28,4,46)}
+   ctx.fillStyle='#5a4a3a';ctx.fillRect(x+w-46,y-52,22,30);
+   if(c==='sell')tag(x+w+4,gy-40,'SOLD','#e8452c');if(c==='loan')tag(x+w+4,gy-40,'MORTGAGED','#3f86d1')}
+  else if(gone){ctx.fillStyle='rgba(30,30,30,.35)';ctx.beginPath();ctx.ellipse(x+w/2,gy+2,w*.35,6,0,0,7);ctx.fill();tag(x+w/2,gy-40,'SOLD','#e8452c')}
+  else if(a.k==='truck'||a.k==='car'){const tall=a.k==='truck',y=gy-(tall?62:52);ctx.fillStyle=a.col;rr(x,y+18,w,tall?34:30,8,a.col);rr(x+(tall?10:24),y-(tall?10:6),tall?62:w-48,32,8,a.col);rr(x+(tall?16:30),y-4,tall?48:w-60,18,4,night?'#3a4256':'#bcd6f2');circ(x+28,gy-8,13,'#222');circ(x+w-28,gy-8,13,'#222');circ(x+28,gy-8,5,'#888');circ(x+w-28,gy-8,5,'#888');if(c==='loan')tag(x+w/2,gy-82,'LIEN','#3f86d1')}
+  else if(a.k==='boat'){ctx.fillStyle='#555';ctx.fillRect(x+10,gy-22,w-20,6);circ(x+40,gy-8,10,'#222');circ(x+w-40,gy-8,10,'#222');ctx.fillStyle='#e8eef5';ctx.beginPath();ctx.moveTo(x,gy-60);ctx.lineTo(x+w,gy-60);ctx.lineTo(x+w-26,gy-24);ctx.lineTo(x+16,gy-24);ctx.fill();ctx.fillStyle='#3f86d1';ctx.fillRect(x+10,gy-48,w-30,6);ctx.fillStyle='#333';ctx.fillRect(x+w-14,gy-80,8,46)}
+  else if(a.k==='rv'){rr(x,gy-104,w,84,10,'#efe7d6');ctx.fillStyle='#a3573a';ctx.fillRect(x,gy-60,w,10);for(let i=0;i<3;i++)rr(x+18+i*52,gy-92,38,26,3,night?'#3a4256':'#bcd6f2');rr(x+w-36,gy-92,26,62,3,'#c9b58a');circ(x+38,gy-14,14,'#222');circ(x+w-46,gy-14,14,'#222');if(c==='loan')tag(x+w/2,gy-126,'LIEN','#3f86d1')}
+  else if(a.k==='cards'){ctx.fillStyle='#555';ctx.fillRect(x+w/2-3,gy-60,6,60);rr(x+8,gy-92,w-16,34,10,'#3f86d1');ctx.fillStyle='#e8452c';ctx.fillRect(x+w-10,gy-100,5,24);ctx.fillRect(x+w-10,gy-100,14,9);
+   if(c==='loan'){for(let i=0;i<5;i++){ctx.save();ctx.translate(x+w/2+(i-2)*9,gy-92);ctx.rotate((i-2)*.25);ctx.fillStyle=i%2?'#fff':'#ffe0d6';ctx.fillRect(-7,-22,14,22);ctx.restore()}tag(x+w/2,gy-118,'MAXED','#e8452c')}}
+  else if(a.k==='pig'){ctx.fillStyle='#8a6a43';ctx.fillRect(x+10,gy-30,w-20,30);if(c==='sell'){ctx.fillStyle='#f4a3c0';for(const[dx,dy,r]of[[-14,-40,10],[10,-38,12],[0,-52,8]])circ(x+w/2+dx,gy+dy,r,'#f4a3c0');tag(x+w/2,gy-78,'CASHED OUT','#e8452c')}else{ctx.fillStyle='#f4a3c0';ctx.beginPath();ctx.ellipse(x+w/2,gy-52,30,22,0,0,7);ctx.fill();circ(x+w/2+26,gy-54,9,'#f4a3c0');ctx.fillStyle='#333';ctx.fillRect(x+w/2-8,gy-74,16,4);circ(x+w/2+12,gy-58,2.5,'#333')}}
+  else if(a.k==='jewel'){ctx.fillStyle='#8a6a43';ctx.fillRect(x+10,gy-30,w-20,30);rr(x+18,gy-56,w-36,26,4,'#5a2a4a');if(!gone){circ(x+w/2-8,gy-60,6,'#ffd84a');circ(x+w/2+8,gy-62,5,'#9ad8ff')}}
+  if(mode==='build'&&c==='keep'){const bx=x+w/2,by=gy+26+Math.sin(T()*3+x)*2;circ(bx,by,14,'#c98a00');circ(bx,by-2,14,'#ffc21a');txt('$',bx,by-1,17,'#7a4a00','center')}}}
 function drawWorld(dd){
  const night=!!dd,I=dd?dd.I:0;
  // sky
@@ -736,7 +766,7 @@ function draw(){
  if(vw<2)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,-cam.x*cam.s*dpr,-cam.y*cam.s*dpr);
  const a=mode==='build'||mode==='intro'?analyze(B):sim.a,dd=(mode==='run'&&!seal)||mode==='report'?sim.days[Math.min(Math.floor(dayF),sim.days.length-1)]:null;
- drawWorld(dd);drawShaft(a);
+ drawWorld(dd);drawAssets(dd);drawShaft(a);
  curDD=dd;curInc=dd?incident(a):null;for(const k in B.rooms)drawRoom(k,B.rooms[k],a);drawDoors();drawTunnelExit(a);drawSecurity(a);drawExhaust(dd);
  if(dd)drawRunFx(a,dd);
  for(const v of a.vents)drawVent(v,dd);
@@ -846,10 +876,10 @@ function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' 
 let camT=null,seal=null,focus=null,focusQ=[],introStep=0,introT=0,fallT=[];
 function camFor(all){const o={...cam};fit(all);const t={...cam};Object.assign(cam,o);return t}
 const INTROS={
- couple:[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve got $200,000 saved. That\u2019s everything.'],[1,'Then we spend it right.'],[2,'Woof!']],
- solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $150,000 and a shovel.'],[0,'Better start digging.']],
- neighbors:[[1,'Frank. The neighbors are digging something in their yard.'],[0,'Thirty years pouring concrete. I know a bunker when I see one.'],[2,'Are we getting one too?'],[0,'We are. And ours gets built right.'],[1,'That\u2019s $180,000. That\u2019s Maya\u2019s college fund.'],[2,'Can my room have a window?'],[0,'\u2026No.']],
- family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $60,000 and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
+ couple:[[1,'Did you see the news tonight?'],[0,'Everyone keeps saying it could really happen.'],[1,'Then let\u2019s be ready. Let\u2019s build a bunker.'],[0,'We\u2019ve only got $30,000 saved.'],[1,'We\u2019ve got a house. A car. Credit cards.'],[0,'If the world ends, who\u2019s collecting?'],[2,'Woof!']],
+ solo:[[0,'Radio says it could be any day now.'],[0,'No wife. No kids. Nobody to argue with.'],[0,'Just me, $15,000 and a shovel.'],[0,'And a house I won\u2019t be needing.'],[0,'Better start digging.']],
+ neighbors:[[1,'Frank. The neighbors are digging something in their yard.'],[0,'Thirty years pouring concrete. I know a bunker when I see one.'],[2,'Are we getting one too?'],[0,'We are. And ours gets built right.'],[1,'With what? We\u2019ve got $20,000.'],[0,'And a house. And two trucks.'],[1,'You love that RV.'],[0,'I love you two more.'],[2,'Can my room have a window?'],[0,'\u2026No.']],
+ family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $5,000, this old house and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
 let introHH='couple';const INTRO_=()=>INTROS[introHH],IPPL=()=>HH[introHH].ppl;
 const IXof=n=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*(n>3?58:72));
 function startIntro(hh){introHH=hh||'couple';mode='intro';introStep=0;introT=performance.now();cam.s=vw/(2.3*CW);clampCam();cam.x=WW/2-vw/2/cam.s;cam.y=SKY-vh/cam.s*.7;clampCam();renderHud();renderIntro()}
@@ -906,7 +936,7 @@ function readout(){
 }
 function renderHint(){const h=document.querySelector('.hint');if(!h)return;
  if(msg){h.className='hint err';h.textContent=msg.t;return}h.className='hint';
- h.innerHTML=tool?`<b>${ROOMS[tool].n}</b> \u2014 ${ROOMS[tool].d}`:'Pick a room, then tap the cutaway. Tap anything you\u2019ve built (rooms, vents, pipes) to upgrade it. Pinch to zoom.'}
+ h.innerHTML=tool?`<b>${ROOMS[tool].n}</b> \u2014 ${ROOMS[tool].d}`:'Pick a room, then tap the cutaway. Tap anything you\u2019ve built to upgrade it. Short on cash? Tap your stuff up top (the gold $ coins) to sell it or borrow against it.'}
 function controls(){return`<div class="row"><button id="undo" ${hist.length?'':'disabled'}>\u21b6 Undo</button><button id="radv">${showRad?'Hide':'Show'} radiation</button></div><button class="go" id="go">SEAL THE HATCH</button>`}
 function bindControls(){$('undo').onclick=undo;$('radv').onclick=()=>{showRad=!showRad;render()};$('go').onclick=start}
 function renderPalette(){
@@ -916,6 +946,7 @@ function renderPalette(){
  bindControls();$('smp').onclick=()=>{push();const hh=B.hh;B=sample();B.hh=hh;sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank(B.hh);sel=null;save();render()};$('ppl2').onclick=()=>openPick(false);renderHint();
 }
 function renderInspector(){
+ if(sel.as)return renderAsset();
  const isS=!!sel.sh,isV=!isS&&(!!sel.v||sel.v===0),o=isS?B.shaft:isV?B.vents[sel.v]:B.rooms[sel.k];
  if(!o){sel=null;return renderPalette()}
  const t=isS?'shaft':isV?'vent':o.t,L=isS?o.depth+1:isV?0:unkey(sel.k)[0];
@@ -927,6 +958,14 @@ function renderInspector(){
  document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>setOpt(b.dataset.k,b.dataset.tg?(o[b.dataset.k]?0:1):b.dataset.v));
  $('cls').onclick=()=>{sel=null;render()};$('rm').onclick=remove;bindControls();
 }
+function renderAsset(){const a=assetsOf(B).find(z=>z.id===sel.as);if(!a){sel=null;return renderPalette()}const c=aChoice(B,a);
+ const ch=[['keep',a.k==='cards'?'Leave them alone':a.k==='pig'?'Leave it alone':'Keep it',a.val?`worth ${fmt(a.val)}`:'no debt']];
+ if(a.sell)ch.push(['sell',a.k==='pig'?'Cash it out early':'Sell it fast',`+${fmt(a.sell)}`+(a.val?` \u00b7 it\u2019s worth ${fmt(a.val)}`:'')]);
+ if(a.loan)ch.push(['loan',a.k==='cards'?'Max them out':a.k==='house'?'Take out a mortgage':'Borrow against it',`+${fmt(a.loan)} \u00b7 you\u2019ll owe ${fmt(a.owe)}`]);
+ const D={house:'Everything you own is up here. Nobody knows if it will still be standing.',truck:'It won\u2019t fit down the hatch.',car:'It won\u2019t fit down the hatch.',boat:'Not a lot of fishing after the bombs.',rv:'Thirty years of camping trips.',cards:'The banks may not be around to collect.',pig:'Saved for a future that may not come.',jewel:'You can\u2019t eat it.'};
+ $('panel').innerHTML=readout()+`<div class="insp"><h3>${a.n}<button id="cls" aria-label="Close">\u2715</button></h3><p>${D[a.k]}</p><div class="og"><div class="ch">${ch.map(([v,n,l])=>`<button data-v="${v}" class="${c===v?'on':''}">${n}<small>${c===v?'you chose this':l}</small></button>`).join('')}</div></div></div>`+controls();
+ document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>setAsset(a,b.dataset.v));$('cls').onclick=()=>{sel=null;render()};bindControls()}
+function setAsset(a,v){if(aChoice(B,a)===v)return;push();B.assets=B.assets||{};B.assets[a.id]=v;if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail(`You already spent that money. Remove something first.`)}save();render()}
 function render(){renderHud();if(mode==='build'){if(sel)renderInspector();else renderPalette()}}
 
 let runSeed=1,runFresh=false;
@@ -975,6 +1014,8 @@ const ACH=[
  ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy on day 60.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['frank','Frank Fixed It','The Hendersons healthy, with something broken down along the way.',c=>c.hh.includes('neighbors')&&c.f.brk&&['Frank','Linda','Maya'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['ovk','Money Can\u2019t Buy Taste','Everyone alive, but over $30,000 of it didn\u2019t change a thing.',c=>c.allIn&&c.ovk>=30000],
+ ['keepall','Kept the Boat','Everyone healthy without selling or borrowing a thing.',c=>c.allOk&&c.as.every(x=>c.ac(x)==='keep')],
+ ['rich','Doomsday Is a Great Investment','Everyone healthy and you still own more than you owe.',c=>c.allOk&&c.nw>0&&c.as.some(x=>c.ac(x)!=='keep')],
  ['gear','Overcompensating','Blast door, shotgun and decoy shed in one bunker.',c=>c.B.shaft&&c.B.shaft.door==='blast'&&c.B.shaft.defense==='gun'&&c.B.shaft.decoy],
  ['full','Clown Car','All four groups, everyone healthy.',c=>c.allOk&&c.hh.length===4],
  ['four','Serial Survivor','Everyone healthy with each group on its own.',(c,st)=>['solo','couple','neighbors','family'].every(k=>st.best[k]&&st.best[k].allOk)],
@@ -984,6 +1025,10 @@ const ACH=[
  ['dogonly','Who\u2019s a Good Survivor','Biscuit is the only one left.',c=>c.alive.length===1&&c.alive[0].dog],
  ['lone','Survivor\u2019s Guilt (Not Really)','One person left out of four or more.',c=>c.here.length>=4&&c.alive.filter(p=>!p.dog).length===1],
  ['speed','Day One Speedrun','Everyone dead by day 3.',c=>!c.alive.length&&c.dead.every(p=>p.day<=3)],
+ ['yard','Yard Sale of the Damned','Sold or borrowed against every last thing you own.',c=>c.as.length&&c.as.every(x=>c.ac(x)!=='keep')],
+ ['house','Sold the House for Beans','Sold the house, and somebody starved anyway.',c=>c.as.some(x=>x.k==='house'&&c.ac(x)==='sell')&&died(c,'starve')],
+ ['plastic','Living on Plastic','Maxed out the credit cards and nobody made it.',c=>!c.alive.length&&c.as.some(x=>x.k==='cards'&&c.ac(x)==='loan')],
+ ['under','Underwater, Literally Underground','Owe more than you own on day 60.',c=>c.nw<0],
  ['richdead','Died Rich','Everyone dead with $50,000 unspent.',c=>!c.alive.length&&c.left>=50000],
  ['broke','Spent It All, Died Anyway','Everyone dead with less than $1,000 left.',c=>!c.alive.length&&c.left<1000],
  ['loo','Forgot the Toilet','Someone died of filth in a bunker with no bathroom.',c=>!c.a.bath&&died(c,'san')],
@@ -1002,13 +1047,13 @@ const ACH=[
  ['sucker','Bless Your Heart','Opened the door for a nice family who robbed you.',c=>c.vis.some(v=>v.t==='knock'&&['robbed','fight','flee'].includes(v.out))],
  ['kid','Robbed by a Child','A hungry kid snuck in and ate your food.',c=>c.vis.some(v=>v.out==='steal')]];
 const shape=p=>{const last=sim.days[sim.days.length-1].P[p.i]||{};return!p.alive?'dead':(last.ill||0)>55?'bed':(p.sick||(last.ill||0)>30)?'sick':'well'};
-function scoreRun(here,left){const ok=here.filter(p=>p.alive);let sc=0;for(const p of ok)sc+={well:1000,sick:600,bed:400}[shape(p)];for(const p of here)if(!p.alive)sc+=10*(p.day||0);if(ok.length)sc+=5*Math.floor(Math.max(0,left)/1000);return sc}
+function scoreRun(here,left){const ok=here.filter(p=>p.alive);let sc=0;for(const p of ok)sc+={well:1000,sick:600,bed:400}[shape(p)];for(const p of here)if(!p.alive)sc+=10*(p.day||0);if(ok.length)sc+=2*Math.floor(left/1000);return sc}
 let R_OVK=0;
-function recordRun(here,alive){const hh=B.hh&&B.hh.length?B.hh:['couple'],k=comboKey(hh),spent=cost(B),left=budget(B)-spent,score=scoreRun(here,left);
- const res={score,k,left,newBest:false,newAch:[],counted:runFresh&&!INF};if(!res.counted)return res;
+function recordRun(here,alive){const hh=B.hh&&B.hh.length?B.hh:['couple'],k=comboKey(hh),spent=cost(B),left=budget(B)-spent,nw=netWorth(B,spent),score=scoreRun(here,INF?0:nw);
+ const res={score,k,left,nw,newBest:false,newAch:[],counted:runFresh&&!INF};if(!res.counted)return res;
  const st=loadStats();st.runs=(st.runs||0)+1;const allIn=alive.length===here.length,allOk=allIn&&alive.every(p=>shape(p)==='well'),old=st.best[k];
  if(!old||score>old.score){st.best[k]={score,alive:alive.length,total:here.length,allOk:allOk||!!(old&&old.allOk),spent,on:Date.now()};res.newBest=true}else if(allOk&&!old.allOk)old.allOk=true;
- const rk=Object.keys(B.rooms).map(unkey),c={dead:here.filter(p=>!p.alive),shape,f:sim.flags||{},ovk:R_OVK,here,alive,allOk,allIn,hh,spent,left,B,a:sim.a,rooms:rk.length,maxL:Math.max(0,...rk.map(z=>z[0])),vis:(sim.visits||[]).filter(v=>v.out)};
+ const rk=Object.keys(B.rooms).map(unkey),as=assetsOf(B),c={nw,as,ac:x=>aChoice(B,x),dead:here.filter(p=>!p.alive),shape,f:sim.flags||{},ovk:R_OVK,here,alive,allOk,allIn,hh,spent,left,B,a:sim.a,rooms:rk.length,maxL:Math.max(0,...rk.map(z=>z[0])),vis:(sim.visits||[]).filter(v=>v.out)};
  for(const[id,,,fn]of ACH)if(!st.ach[id]&&fn(c,st)){st.ach[id]=Date.now();res.newAch.push(id)}
  saveStats(st);runFresh=false;return res}
 function openRecords(){const st=loadStats();$('lb').classList.add('on');
@@ -1043,8 +1088,8 @@ function finish(){
  const worn=alive.filter(p=>shape(p)!=='well');
  const head=alive.length===here.length?(worn.length?`Everyone made it, but ${worn.map(p=>p.name).join(' and ')} ${worn.length>1?'are':'is'} in bad shape`:'Everyone made it, healthy'):alive.length?`${alive.map(p=>p.name).join(' and ')} made it out`:`Everyone was dead by day ${sim.end}`;
  $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Day 60 report \u00b7 build cost ${fmt(cost(B))}</p>
- <div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
- <p class="lead" style="font-size:13px">1,000 for each survivor, 10 for each day the others lasted, 5 for every $1,000 left.</p>
+ ${INF?'':`<p class="lead">Net worth if the world doesn\u2019t end: <b style="color:${R0.nw<0?'var(--red)':'var(--ink)'}">${R0.nw<0?'-':''}${fmt(Math.abs(R0.nw))}</b></p>`}<div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
+ <p class="lead" style="font-size:13px">1,000 for each healthy survivor (600 sick, 400 stuck in bed), 10 for each day the others lasted, and 2 for every $1,000 of net worth (it goes negative if you owe more than you own).</p>
  ${R0.newAch.map(id=>{const x=ACH.find(z=>z[0]===id);return`<div class="ach got new"><div class="md"></div><div><b>Achievement: ${x[1]}</b><span>${x[2]}</span></div></div>`}).join('')}
  ${(()=>{const gr=[];for(const p of here){const k=p.alive?'ok'+shape(p):p.day+'|'+p.cause;let x=gr.find(z=>z.k===k);if(!x)gr.push(x={k,ps:[]});x.ps.push(p)}
   const nm=ps=>ps.map(p=>p.name+(p.dog?' (dog)':'')).join(ps.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
@@ -1056,8 +1101,8 @@ function finish(){
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()}};
-const VERSION='0.13.1';let latest=null;
+if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
+const VERSION='0.14.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
@@ -1069,12 +1114,12 @@ $('mCont').onclick=()=>{hideMenu();mode='build';fit();render()};
 $('mNew').onclick=()=>{if(hasSave()&&!armNew){armNew=1;$('mNew').textContent='TAP AGAIN TO ERASE';return}openPick(true)};
 let pickSel=['solo'],pickNew=false;
 function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();$('pick').classList.add('on');renderPick();requestAnimationFrame(renderPick)}
-function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><canvas></canvas><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span></div><i>+${fmt(h.money)}</i></button>`).join('');
+function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><canvas></canvas><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span></div><i>${fmt(h.money)} saved</i></button>`).join('');
  document.querySelectorAll('.hh').forEach(b=>{const h=HH[b.dataset.h],c=b.querySelector('canvas'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const main=ctx;ctx=c.getContext('2d');
   const sc=Math.min(.8,r.width/(h.ppl.length*62+30));ctx.setTransform(d,0,0,d,0,0);const sk=ctx.createLinearGradient(0,0,0,r.height);sk.addColorStop(0,'#8fb3e6');sk.addColorStop(1,'#bcd6f2');ctx.fillStyle=sk;ctx.fillRect(0,0,r.width,r.height);ctx.fillStyle='#58a344';ctx.fillRect(0,r.height-14,r.width,14);
   ctx.setTransform(d*sc,0,0,d*sc,0,0);const n=h.ppl.length,gap=60;h.ppl.forEach((p,i)=>person(p,r.width/sc/2+(i-(n-1)/2)*gap,(r.height-14)/sc,{alive:true,sick:false,ill:0}));ctx=main});
  document.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{const k=b.dataset.h;pickSel=pickSel.includes(k)?pickSel.filter(x=>x!==k):[...pickSel,k];renderPick()});
- const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').innerHTML=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} budget`+(pickSel.length===4?'<br><span style="color:var(--red);font:400 22px Lilita One,Impact,sans-serif">SUPER HARD MODE</span>':''):'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
+ const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').innerHTML=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} saved \u00b7 sell or borrow against what you own for more`+(pickSel.length===4?'<br><span style="color:var(--red);font:400 22px Lilita One,Impact,sans-serif">SUPER HARD MODE</span>':''):'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
 $('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
 $('hhBack').onclick=()=>$('pick').classList.remove('on');
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
