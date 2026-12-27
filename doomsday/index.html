@@ -1141,7 +1141,10 @@ function finish(){
  $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
  const OK0=alive.length?overkill(B,sim,runSeed):[];R_OVK=OK0.reduce((t,x)=>t+x.save,0);const R0=recordRun(here,alive);
  const worn=alive.filter(p=>shape(p)!=='well');
- const head=alive.length===here.length?(worn.length?`Everyone made it, but ${worn.map(p=>p.name).join(' and ')} ${worn.length>1?'are':'is'} in bad shape`:'Everyone made it, healthy'):alive.length?`${alive.map(p=>p.name).join(' and ')} made it out`:`Everyone was dead by day ${sim.end}`;
+ const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],nm1=p=>p.name,N=here.length,all=N===1?'':N===2?'Both':'Everyone';
+ const head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
+  :alive.length===N?(worn.length?`${all} made it, but ${lst(worn.map(nm1))} ${worn.length>1?'are':'is'} in bad shape`:`${all} made it, healthy`)
+  :alive.length?`${lst(alive.map(nm1))} made it out`:`${N===2?'Both were':'Everyone was'} dead by day ${sim.end}`;
  $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Day 60 report \u00b7 build cost ${fmt(cost(B))}</p>
  ${INF?'':`<p class="lead">Net worth if the world doesn\u2019t end: <b style="color:${R0.nw<0?'var(--red)':'var(--ink)'}">${R0.nw<0?'-':''}${fmt(Math.abs(R0.nw))}</b></p>`}<div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
  <p class="lead" style="font-size:13px">1,000 for each healthy survivor (600 sick, 400 stuck in bed), 10 for each day the others lasted, and 2 for every $1,000 of net worth (it goes negative if you owe more than you own).</p>
@@ -1157,7 +1160,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.16.3';let latest=null;
+const VERSION='0.16.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
