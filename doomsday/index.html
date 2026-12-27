@@ -411,7 +411,7 @@ function simulate(B,seed=1){
    const fc=low.length?Math.min(.6,.15*low.length+(flies?.25:0)):0;
    if(rnd()<fc){const a1=low.length?low[R(rnd()*low.length)]:hum[0],ot=hum.filter(q=>q!==a1),b1=ot[R(rnd()*ot.length)];a1.mo=Math.max(0,a1.mo-3);b1.mo=Math.max(0,b1.mo-5);let hu=null;if(rnd()<.35){hu=rnd()<.6?b1:a1;hu.raidHurt=d}
     breaks.push({d,i:a1.i,kind:'fight',with:b1.i,hurt:hu?hu.i:null});say(d,`fight:${a1.name}:${b1.name}`,'fight',a1.i)}}}
-  snap(d,I,{power,cold,heated,dirty,septic,san,growing,broken:brk&&isBroken(brk.what,d)?brk.what:null});
+  snap(d,I,{thirst:thirst>0,hunger:hunger>0,power,cold,heated,dirty,septic,san,growing,broken:brk&&isBroken(brk.what,d)?brk.what:null});
  }
  const any=P.some(p=>p.alive);if(any)say(DAYS,'out','end');
  return{a,P,days,log,flags,end:any?DAYS:Math.max(...P.map(p=>p.day||0)),B,ev,brk,visits,locked,runs,breaks};
@@ -1032,7 +1032,7 @@ function moodText(o,st,dd){const f=sim.flags;if(o.dog)return dd.co2>30||st.ill>4
  const qi=OCC.indexOf(o),G=['blorp fnargle','wibbly bonk','skree skree','hmmble mmf','zorp. zorp.'],tk=Math.floor(T()/2.2)+qi;
  {const cr=(sim.breaks||[]).find(b=>b.kind==='crown');if(cr&&dd.d>=cr.d){if(cr.i===qi)return tk%2?'I make the rules now.':'the food is MINE to hand out.';if(tk%3===0)return'don\u2019t look at the king.'}}
  if(st.quirk==='gibberish')return G[tk%G.length];if(st.quirk==='argue')return tk%2?'you\u2019re WRONG.':'no, YOU\u2019RE wrong!';if(st.quirk==='persona')return tk%2?'call me Captain now.':'the Captain is busy.';if(st.quirk==='hoard')return'mine. all mine.';if(st.quirk==='naked')return'clothes are a prison.';
- if(dd.co2>55)return"can't breathe";if(dd.co2>25)return'*cough*';if(f.dry&&dd.d>=f.dry)return'so thirsty';if(f.hungry&&dd.d>=f.hungry)return'starving';
+ if(dd.co2>55)return"can't breathe";if(dd.co2>25)return'*cough*';if(dd.thirst)return'so thirsty';if(dd.hunger)return'starving';
  if(st.doomed)return dd.d%3?'*retches*':'my hair\u2026';if(st.hurt)return'ow, my leg\u2026';if(st.tooth)return'my tooth!';if(st.scurvy)return'my gums\u2026';if(dd.cold)return'so cold\u2026';if(st.ill>40)return'cramps\u2026';if(st.sick)return'feel sick';
  if(st.floor===undefined&&sim.P[OCC.indexOf(o)]&&sim.P[OCC.indexOf(o)].floor&&(dayF%1)>.62)return'no bed again\u2026';if(o.role==='elder'&&!sim.a.medkit&&dd.d>=10)return'my pills\u2026';if(sim.a.gen&&!dd.power)return"it's so dark";if(dd.san>2)return'ugh, the smell';if(st.mo<35)return['don’t want to get up','what’s the point','leave me alone'][tk%3];if(st.mo<55)return['so bored…','what day is it?','i miss the sun'][tk%3];return null}
 function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
@@ -1082,7 +1082,7 @@ function frame(t){
   if(focus&&now-focus.t0>7000){focus=null;if(!focusQ.length&&follow==null)camT=camFor(true)}
   if(!focus&&follow!=null&&pos[follow]){const p=pos[follow],s=Math.max(cam.s,vw/(1.7*CW));camT={s,x:p.x-vw/2/s,y:p.y-60-vh/2/s}}
   if(rsel&&(T()*10|0)%2===0)rstat();const bn=$('banner');if(follow!=null){bn.innerHTML=`Following <em>${OCC[follow].name}</em> · drag to stop`;bn.style.opacity=1}else if(mode==='run')bn.style.opacity=0}
- if(mode==='run'){const dt=Math.min(.1,(t-lastT)/1000),slow=performance.now()<slowUntil?.25:curInc&&curInc.v.out?.18:1;dayF+=dt*speed*.25*slow*(focus?0:1);if(dayF>=sim.days.length+.5&&!focus&&!focusQ.length){finish()}else{const di=Math.min(Math.floor(dayF),sim.days.length-1),dd=sim.days[di];fxStep(dt*Math.min(speed,3),sim.a,dd);events(sim.a,dd.d);visCam(dd);if(di!==lastDay){lastDay=di;renderRun(di)}}}
+ if(mode==='run'){const dt=Math.min(.1,(t-lastT)/1000),slow=performance.now()<slowUntil?.25:curInc&&curInc.v.out?.18:1;dayF+=dt*speed*.25*slow*(focus?0:1);if(dayF>=sim.days.length+.5&&!focus&&!focusQ.length){finish()}else{const di=Math.min(Math.floor(dayF),sim.days.length-1),dd=sim.days[di];fxStep(dt*Math.min(speed,3),sim.a,dd);events(sim.a,dd.d);visCam(dd);if(di!==lastDay){lastDay=di;renderRun(di);runSave()}}}
  if(mode==='build'&&showRad)rayStep(Math.min(.05,(t-lastT)/1000),1000);else if(mode==='build')rays=[];
  lastT=t;draw();requestAnimationFrame(frame)}
 
@@ -1286,7 +1286,7 @@ function sickHint(p){const a=sim.a,src=p.src||{},top=Object.entries(src).sort((x
  if(!p.dog){const last=sim.days[sim.days.length-1].P[p.i]||{};if(last.mo<25)return'Cabin fever. A rec room with games, a TV or a radio keeps spirits up.'}
  const T={damp:'A storm flooded the bunk room. Damp beds and mold.',tired:'Stayed up on night watch. With one adult, nobody can take turns.',san:'Filth from the bathroom wore them down. More toilet paper, a better toilet, or another bathroom.',injury:'An injury never healed. A medkit in the pantry.',tooth:'A bad tooth never healed. A medkit in the pantry.',cold:'The cold wore them down. A heater in the bunk room.',scurvy:'No vitamin C. Pack some in the pantry, or grow lettuce.',hunger:'Not enough food.',thirst:'Not enough water.',floor:'Sleeping on the floor. More beds.',co2:'Stale air. More vents or a blower.',meds:'Ran low on medicine. A medkit in the pantry.',dirty:'Bad water. A filter on the well.',dys:'Bad water. A filter, or a well farther from the toilet.',co:'Fumes from the stove. A CO detector.'};
  return top&&T[top[0]]||'Something wore them down. Copy the run log to see what.'}
-function finish(){
+function finish(){setTimeout(runSave,0);
  mode='report';dayF=sim.days.length-1;const here=sim.P.filter(p=>!p.away),alive=here.filter(p=>p.alive),w=[],d=sim.days[sim.days.length-1];
  $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
  const OK0=alive.length?overkill(B,sim,runSeed):[];R_OVK=OK0.reduce((t,x)=>t+x.save,0);const R0=recordRun(here,alive);
@@ -1305,21 +1305,25 @@ function finish(){
  ${(()=>{if(!alive.length)return'';const ok=OK0;if(!ok.length)return'';const tot=ok.reduce((t,x)=>t+x.save,0);return`<div class="lbl">Didn\u2019t change the outcome \u00b7 ${fmt(tot)}</div><ul class="wk ovk">${ok.map(x=>`<li>${x.label} <b>${fmt(x.save)}</b></li>`).join('')}</ul>`})()}
  
  <button class="go" id="back">BACK TO THE DRAWING BOARD</button><div class="row"><button id="again">Watch again</button><button id="copyLog">Copy run log</button></div></div>`;
- $('back').onclick=()=>{rsel=null;rstat();follow=null;mode='build';sim=null;pos.length=0;render()};$('again').onclick=()=>start(false);$('copyLog').onclick=()=>copyText(runLog()).then(ok=>{$('copyLog').textContent=ok?'Copied! Paste it to Claude':'Copy failed';setTimeout(()=>{const b=$('copyLog');if(b)b.textContent='Copy run log'},2200)});
+ $('back').onclick=()=>{runClear();rsel=null;rstat();follow=null;mode='build';sim=null;pos.length=0;render()};$('again').onclick=()=>start(false);$('copyLog').onclick=()=>copyText(runLog()).then(ok=>{$('copyLog').textContent=ok?'Copied! Paste it to Claude':'Copy failed';setTimeout(()=>{const b=$('copyLog');if(b)b.textContent='Copy run log'},2200)});
 }
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.24.4';let latest=null;
+const VERSION='0.24.5';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
+function runSave(){try{if(sim&&(mode==='run'||mode==='report'))localStorage.setItem('doomsday6run',JSON.stringify({seed:runSeed,day:Math.floor(dayF),rep:mode==='report',b:JSON.stringify(B)}))}catch(e){}}
+function runClear(){try{localStorage.removeItem('doomsday6run')}catch(e){}}
+function runLoad(){try{const r=JSON.parse(localStorage.getItem('doomsday6run'));return r&&r.b===JSON.stringify(B)?r:null}catch(e){return null}}
+addEventListener('pagehide',runSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)runSave()});
 const hasSave=()=>!!(B.shaft||Object.keys(B.rooms).length);
 let armNew=0;
 function showMenu(){$('menu').classList.add('on');$('sheet').classList.remove('on');$('mCont').className=hasSave()?'':'off';$('mNew').className='';$('mNew').textContent='NEW BUNKER';armNew=0;menuNote('');verText();checkVersion()}
 function hideMenu(){$('menu').classList.remove('on')}
-$('mCont').onclick=()=>{hideMenu();mode='build';fit();render()};
+$('mCont').onclick=()=>{hideMenu();const r=runLoad();if(r){runSeed=r.seed;start(false);seal=null;fit(true);introDone=true;if(r.rep){dayF=sim.days.length-1;finish();return}dayF=Math.min(r.day,sim.days.length-1)+.01;lastDay=-1;evIdx=sim.log.filter(e=>e.d<Math.floor(dayF)).length;return}mode='build';fit();render()};
 $('mNew').onclick=()=>{if(hasSave()&&!armNew){armNew=1;$('mNew').className='arm';menuNote('Tap New Bunker again to erase your bunker');return}menuNote('');openPick(true)};
 let pickSel=['solo'],pickNew=false;
 function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();$('pick').classList.add('on');renderPick();requestAnimationFrame(renderPick)}
@@ -1329,7 +1333,7 @@ function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<bu
   ctx.setTransform(d*sc,0,0,d*sc,0,0);const n=h.ppl.length,gap=60;h.ppl.forEach((p,i)=>person(p,r.width/sc/2+(i-(n-1)/2)*gap,(r.height-14)/sc,{alive:true,sick:false,ill:0}));ctx=main});
  document.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{const k=b.dataset.h;pickSel=pickSel.includes(k)?pickSel.filter(x=>x!==k):[...pickSel,k];renderPick()});
  const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').innerHTML=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} saved \u00b7 sell or borrow against what you own for more`+(pickSel.length===4?'<br><span style="color:var(--red);font:400 22px Lilita One,Impact,sans-serif">SUPER HARD MODE</span>':''):'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
-$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
+$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){runClear();hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
 $('hhBack').onclick=()=>$('pick').classList.remove('on');
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
 function dbgText(){const ppl=peopleOf(B).map(p=>p.name).join(', ');const d={game:'Doomsday',version:VERSION,households:B.hh,people:ppl,spent:cost(B),budget:INF?'infinite':budget(B),build:B};
@@ -1352,7 +1356,7 @@ $('dInf').onclick=()=>{INF=!INF;try{localStorage.setItem('doomsday-inf',INF?'1':
 $('gear').onclick=()=>{verText();$('sheet').classList.add('on')};
 $('sResume').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
-$('sQuit').onclick=()=>{seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
+$('sQuit').onclick=()=>{runSave();seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
 function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday6'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}for(const k in B.rooms){const r=B.rooms[k];if(r.t==='bunk'){delete r.games;delete r.radio;delete r.sunlamp}}if(B.shaft){B.shaft={...DEF.shaft,...B.shaft};if(B.shaft.defense&&B.shaft.defense!=='none'){const ak=Object.keys(B.rooms).find(k=>B.rooms[k].t==='airlock');if(ak&&(!B.rooms[ak].defense||B.rooms[ak].defense==='none'))B.rooms[ak].defense=B.shaft.defense;B.shaft.defense='none'}}OCC=peopleOf(B);size();fit();render();showMenu();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
