@@ -39,8 +39,8 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 #menu .mPoster img{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
 #menu .mPoster button{position:absolute;margin:0;padding:0;min-height:0;width:auto;border:0;background:transparent;color:transparent;font-size:0;border-radius:14px;box-shadow:none;-webkit-tap-highlight-color:transparent}
 #menu .mPoster button:active{background:rgba(0,0,0,.22)}
-#menu #mCont{left:8.9%;top:76.1%;width:81.9%;height:6.8%}#menu #mNew{left:7.8%;top:84.5%;width:41.4%;height:4.7%}#menu #mRec{left:51.7%;top:84.5%;width:40.9%;height:4.7%}#menu #upd{left:13.1%;top:90.5%;width:74.3%;height:4.3%}
-#menu #mCont.off{background:rgba(24,30,46,.72);pointer-events:none}
+#menu #mCont{left:8.9%;top:75.9%;width:82.2%;height:7%}#menu #mNew{left:7.8%;top:84.5%;width:41.4%;height:4.7%}#menu #mRec{left:51.7%;top:84.5%;width:40.9%;height:4.7%}#menu #upd{left:13.1%;top:90.5%;width:74.3%;height:4.3%}
+#menu #upd:not(.new){display:none}#menu #mCont.off{background:rgba(24,30,46,.72);pointer-events:none}
 #menu #upd.new{background:transparent;box-shadow:none;overflow:visible}#menu #upd.new::before{content:'';position:absolute;left:-1.5%;right:-1.5%;top:50%;aspect-ratio:700/116;transform:translateY(-50%);background:url(upd.png) center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(255,200,40,.7));animation:updPulse 1.4s ease-in-out infinite}@keyframes updPulse{50%{filter:drop-shadow(0 0 2px rgba(255,200,40,.3));transform:translateY(-50%) scale(1.03)}}
 #menu #mNew.arm{box-shadow:0 0 0 3px #ff5a3a,0 0 18px #ff5a3a}
 #mNote{position:absolute;left:50%;top:70.6%;transform:translateX(-50%);background:#f4e4c1;color:#2a1a12;border-radius:8px;padding:4px 12px;font:400 17px 'Lilita One',Impact,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.4);display:none}#mNote.on{display:block}
@@ -158,7 +158,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .lbl{font-size:13px;color:var(--dim);font-weight:900;margin-top:12px}
 </style>
 <div id="panel"></div>
-<div id="menu"><div class="mPoster"><img src="menu.jpg" alt="Doomsday. Build it. Seal it. Survive 60 days." draggable="false"><button id="mCont" aria-label="Continue">CONTINUE</button><button id="mNew" aria-label="New bunker">NEW BUNKER</button><button id="mRec" aria-label="Records">RECORDS</button><button id="upd" aria-label="Update">UPDATE</button><div id="mNote"></div><div id="ver"></div></div></div>
+<div id="menu"><div class="mPoster"><img src="menu.jpg?v=3" alt="Doomsday. Build it. Seal it. Survive 60 days." draggable="false"><button id="mCont" aria-label="Continue">CONTINUE</button><button id="mNew" aria-label="New bunker">NEW BUNKER</button><button id="mRec" aria-label="Records">RECORDS</button><button id="upd" aria-label="Update">UPDATE</button><div id="mNote"></div><div id="ver"></div></div></div>
 <div id="lb"><div><div class="lbTop"><button id="lbBack2" aria-label="Back">← BACK</button><h3>Records</h3></div><p class="lede" id="lbSum"></p><div class="lbl">BEST RUN FOR EACH GROUP</div><div id="lbList"></div><div class="lbl">ACHIEVEMENTS</div><div id="achList"></div><button id="lbBack">BACK</button></div></div>
 <div id="pick"><div><h3>Who's coming?</h3><p class="lede">The sirens could sound any day. Tap everyone you’re bringing, then start building. Everyone chips in, and everyone needs air, water, food, a bed and a toilet. Dots show how well each person holds up down there.</p><div id="hhList"></div><div id="hhSum"></div><button id="hhGo" class="pri">START BUILDING</button><button id="hhBack">BACK</button></div></div>
 <div id="sheet"><div><h3>Settings</h3><div id="ver2" style="color:var(--dim);font-size:14px"></div><button id="sResume">RESUME</button><button id="sQuit">QUIT TO MAIN MENU</button><button id="sDbg" class="small">DEBUG</button><div id="dbgBox"><button id="dCopy" class="small">COPY BUILD DATA</button><button id="dInf" class="small">INFINITE MONEY: OFF</button></div></div></div>
@@ -1390,7 +1390,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.26.0';let latest=null;
+const VERSION='0.26.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
