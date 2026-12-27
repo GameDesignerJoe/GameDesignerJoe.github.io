@@ -172,7 +172,7 @@ function assetsOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return HHK.filte
 const aChoice=(B,a)=>(B.assets&&B.assets[a.id])||'keep';
 function raised(B){return assetsOf(B).reduce((t,a)=>{const c=aChoice(B,a);return t+(c==='sell'?a.sell:c==='loan'?a.loan:0)},0)}
 function netWorth(B,spent){return budget(B)-spent+assetsOf(B).reduce((t,a)=>{const c=aChoice(B,a);return t+(c==='sell'?0:(a.val||0))-(c==='loan'?a.owe:0)},0)}
-function assetLayout(B){const out=[];let x=40;for(const a of assetsOf(B)){const w=AW[a.k];out.push({a,x,w});x+=w+34}return out}
+function assetLayout(B,x0){const out=[];let x=x0==null?40:x0;for(const a of assetsOf(B)){const w=AW[a.k];out.push({a,x,w});x+=w+34}return out}
 const GUESTS=[{name:'Ray',role:'adult',guest:1,shirt:'#8a6a43',hair:'#2b2b2b',stache:1},{name:'Lily',role:'kid',guest:1,shirt:'#f4a3c0',hair:'#8a4a24',bow:1}];
 function crew(B){return peopleOf(B).concat(GUESTS.map(p=>({...p,w:WT[p.role]})))}
 function peopleOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.flatMap(h=>HH[h].ppl).map(p=>({...p,w:WT[p.role]}))}
@@ -375,14 +375,14 @@ function push(){hist.push(JSON.stringify(B));if(hist.length>80)hist.shift()}
 function undo(){if(!hist.length)return;const before=cost(B);B=JSON.parse(hist.pop());sel=null;save();floatCost(before-cost(B),'UNDO');render()}
 
 /* ================= camera ================= */
-const CW=210,LH=150,SKY=300,WW=W*CW,WH=SKY+LV*LH;
+const CW=210,LH=150,SKY=460,WW=W*CW,WH=SKY+LV*LH;
 const cv=$('cv'),stage=$('stage');let ctx=cv.getContext('2d');
 let vw=1,vh=1,dpr=1,cam={x:0,y:0,s:1};
 function clampCam(){const mn=Math.min(vw/WW,vh/WH);cam.s=Math.min(3,Math.max(mn,cam.s));cam.x=Math.min(Math.max(0,cam.x),Math.max(0,WW-vw/cam.s));cam.y=Math.min(Math.max(0,cam.y),Math.max(0,WH-vh/cam.s))}
 function fit(all){const ks=Object.keys(B.rooms).concat(B.shaft?[key(B.shaft.depth,B.shaft.c)]:[]);let c0=1,c1=5,l1=3;
  if(ks.length){c0=99;c1=-1;l1=1;for(const k of ks){const[L,c]=unkey(k);c0=Math.min(c0,c);c1=Math.max(c1,c);l1=Math.max(l1,L)}}
- const span=all?Math.min(4.3,Math.max(2.6,c1-c0+1.3)):Math.min(3.4,Math.max(2.6,c1-c0+1.4));cam.s=vw/(span*CW);const cx=(c0+c1+1)/2*CW;cam.x=cx-vw/2/cam.s;cam.y=SKY-200;
- if(!ks.length){cam.s=vw/(3.2*CW);cam.x=WW/2-vw/2/cam.s;cam.y=SKY-230;clampCam();return}const need=SKY+l1*LH+40;if(cam.y+vh/cam.s<need)cam.y=need-vh/cam.s;clampCam()}
+ const span=all?Math.min(4.3,Math.max(2.6,c1-c0+1.3)):Math.min(3.4,Math.max(2.6,c1-c0+1.4));cam.s=vw/(span*CW);const cx=(c0+c1+1)/2*CW;cam.x=cx-vw/2/cam.s;cam.y=SKY-Math.min(300,vh*.45)/cam.s;
+ if(!ks.length){const al=assetLayout(B),aw=al.length?al[al.length-1].x+al[al.length-1].w+40:3.2*CW;cam.s=vw/Math.min(3.6*CW,Math.max(3.2*CW,aw));cam.x=0;cam.y=SKY-Math.min(300,vh*.45)/cam.s;clampCam();return}const need=SKY+l1*LH+40;if(cam.y+vh/cam.s<need)cam.y=need-vh/cam.s;clampCam()}
 function size(){dpr=devicePixelRatio||1;vw=stage.clientWidth;vh=stage.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;clampCam()}
 new ResizeObserver(()=>{const f=vw<=1;size();if(f)fit()}).observe(stage);
 const toWorld=(x,y)=>({x:cam.x+x/cam.s,y:cam.y+y/cam.s});
@@ -509,8 +509,8 @@ function drawPrices(){if(mode!=='build'||!tool)return;const m=priceMap(),left=bu
   const t=(m[k]<0?'-':'')+'$'+Math.round(Math.abs(m[k])/1000)+'k',bad=m[k]>left;ctx.font='900 22px Nunito,sans-serif';const w=ctx.measureText(t).width+22;
   rr(x-w/2,y-17,w,34,17,bad?'rgba(120,30,20,.85)':'rgba(20,22,28,.8)');txt(t,x,y+1,22,bad?'#ffb4a3':'#fff','center')}}
 function tag(x,y,t,bg,fg){ctx.font='900 15px Nunito,sans-serif';const w=ctx.measureText(t).width+14;ctx.fillStyle='#5a4a3a';ctx.fillRect(x-2,y,4,34);rr(x-w/2,y-20,w,22,4,bg);txt(t,x,y-9,15,fg||'#fff','center')}
-function drawAssets(dd){const gy=SKY-12,night=!!dd;
- for(const{a,x,w}of assetLayout(B)){const c=aChoice(B,a),on=mode==='build'&&sel&&sel.as===a.id;
+function drawAssets(dd){const intro=mode==='intro',BB=intro?{hh:[introHH]}:B,gy=SKY-12,night=!!dd;
+ for(const{a,x,w}of assetLayout(BB,intro?WW/2-300:null)){const c=aChoice(BB,a),on=mode==='build'&&sel&&sel.as===a.id;
   if(on){ctx.fillStyle='rgba(255,216,74,.28)';ctx.fillRect(x-10,gy-210,w+20,214)}
   const gone=c==='sell'&&a.k!=='house';
   if(a.k==='house'){const h=150,y=gy-h;ctx.fillStyle=night?'#4a4f5e':a.col;ctx.fillRect(x,y,w,h);ctx.fillStyle=night?'#2c2f3a':'#7a3a2a';ctx.beginPath();ctx.moveTo(x-16,y);ctx.lineTo(x+w/2,y-62);ctx.lineTo(x+w+16,y);ctx.fill();
@@ -882,7 +882,7 @@ const INTROS={
  family:[[0,'Your mom and dad can\u2019t get home. It\u2019s just us now.'],[1,'Grandma, are we gonna be okay?'],[0,'I\u2019ve got $5,000, this old house and a whole lot of stubborn.'],[2,'I can help dig!'],[3,'Me too!'],[0,'Bless you. Now, does anybody know how to build a bunker?'],[1,'\u2026Not me.']]};
 let introHH='couple';const INTRO_=()=>INTROS[introHH],IPPL=()=>HH[introHH].ppl;
 const IXof=n=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*(n>3?58:72));
-function startIntro(hh){introHH=hh||'couple';mode='intro';introStep=0;introT=performance.now();cam.s=vw/(2.3*CW);clampCam();cam.x=WW/2-vw/2/cam.s;cam.y=SKY-vh/cam.s*.7;clampCam();renderHud();renderIntro()}
+function startIntro(hh){introHH=hh||'couple';mode='intro';introStep=0;introT=performance.now();cam.s=vw/(3.3*CW);clampCam();cam.x=WW/2+110-vw/2/cam.s;cam.y=SKY-vh/cam.s*.62;clampCam();renderHud();renderIntro()}
 function renderIntro(){const INTRO=INTRO_(),[sp,line]=INTRO[introStep];$('panel').innerHTML=`<div class="insp"><h3>${IPPL()[sp].name}</h3><p style="font-size:18px;color:var(--ink)">\u201c${line}\u201d</p></div><button class="go" id="nx">${introStep<INTRO.length-1?'NEXT':'START BUILDING'}</button><div class="row"><button id="skp">Skip</button></div>`;
  $('nx').onclick=nextIntro;$('skp').onclick=endIntro}
 function nextIntro(){if(introStep<INTRO_().length-1){introStep++;introT=performance.now();renderIntro()}else endIntro()}
@@ -927,7 +927,7 @@ function renderHud(){
  const bn=$('banner');
  if(mode!=='build'){bn.style.opacity=0;return}
  if(tool){bn.innerHTML=tool==='vent'?'Tap the <em>sky</em> above a room':'Tap the <em>dirt</em> to dig';bn.style.opacity=1}
- else if(!Object.keys(B.rooms).length){bn.innerHTML='Start with the hatch and ladder, then add rooms';bn.style.opacity=1}
+ else if(!Object.keys(B.rooms).length&&!B.shaft){bn.innerHTML=raised(B)?'Now dig: start with the hatch and ladder':'Tap your stuff up top to raise cash';bn.style.opacity=1}
  else bn.style.opacity=0;
 }
 function readout(){
@@ -1102,7 +1102,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.14.0';let latest=null;
+const VERSION='0.14.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
