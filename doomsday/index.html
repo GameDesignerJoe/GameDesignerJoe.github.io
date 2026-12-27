@@ -109,7 +109,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 
 <style>
 #panel{max-width:620px;margin:0 auto;padding:10px 12px 40px}
-.read{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.money{position:sticky;top:0;z-index:4;display:flex;align-items:baseline;gap:8px;background:var(--bg);padding:8px 2px;margin:-4px 0 6px;border-bottom:2px solid var(--line)}.money span{color:var(--dim);font-size:15px}.money b{font:400 28px 'Lilita One',Impact,sans-serif;color:var(--y)}.money small{color:var(--dim);font-size:13px;margin-left:auto}.money.neg b{color:var(--red)}.read{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .read span{flex:1 1 0;background:var(--panel);border-radius:8px;padding:5px 8px;font-size:13px;color:var(--dim);white-space:nowrap}
 .read span b{display:block;color:var(--ink);font-size:16px}
 .read span.bad b{color:var(--red)}
@@ -1094,7 +1094,8 @@ function renderHud(){
 }
 function readout(){
  const a=analyze(B),pp=peopleOf(B),need=pp.reduce((s,p)=>s+p.w,0),wd=a.well?'Well':Math.floor(a.tanks/(4*need))+' d',fd=Math.floor(a.meals/need)+' d',hum=pp.filter(p=>!p.dog).length;
- return`<div class="read"><span class="${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))<need?'bad':''}">Air<b>${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))} of ${+need.toFixed(1)}</b></span><span class="${!a.well&&a.tanks<4*need*60?'bad':''}">Water<b>${wd}</b></span><span class="${a.meals<need*60?'bad':''}">Food<b>${fd}</b></span><span class="${a.beds.length<hum?'bad':''}">Beds<b>${a.beds.length} of ${hum}</b></span></div>`;
+ const left=budget(B)-cost(B);
+ return`<div class="money${left<0?' neg':''}"><span>Left to spend</span><b>${INF?'\u221e':(left<0?'-':'')+fmt(Math.abs(left))}</b>${INF?'':`<small>of ${fmt(budget(B))}</small>`}</div><div class="read"><span class="${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))<need?'bad':''}">Air<b>${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))} of ${+need.toFixed(1)}</b></span><span class="${!a.well&&a.tanks<4*need*60?'bad':''}">Water<b>${wd}</b></span><span class="${a.meals<need*60?'bad':''}">Food<b>${fd}</b></span><span class="${a.beds.length<hum?'bad':''}">Beds<b>${a.beds.length} of ${hum}</b></span></div>`;
 }
 function renderHint(){const h=document.querySelector('.hint');if(!h)return;
  if(msg){h.className='hint err';h.textContent=msg.t;return}h.className='hint';
@@ -1304,7 +1305,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.24.0';let latest=null;
+const VERSION='0.24.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
