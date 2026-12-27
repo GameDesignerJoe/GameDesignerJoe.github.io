@@ -74,7 +74,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 #sheet h3{margin:0;font:400 26px 'Lilita One',Impact,sans-serif}
 </style>
 <div class="stripe"></div>
-<header><h1>DOOMSDAY</h1><div class="sub">Build it. Seal it. Survive 60 days.</div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
+<header><h1>DOOMSDAY</h1><div class="sub">Build it. Seal it. Wait out the fallout.</div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
 
 <style>
 #rstat{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;display:none;background:rgba(22,24,31,.94);border:2px solid var(--line);border-radius:12px;padding:10px 12px 8px;color:#f2efe6;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.35)}#rstat.on{display:block}
@@ -103,7 +103,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 </style>
 <div id="stage"><div id="rstat"></div>
   <canvas id="cv"></canvas>
-  <div class="hud" id="hudL"><small>SURVIVE</small><b>60 DAYS</b></div>
+  <div class="hud" id="hudL"><small>SURVIVE</small><b>THE FALLOUT</b></div>
   <div class="hud" id="hudR"><small>BUDGET</small><b id="money">$220,000</b></div>
   <div id="banner">Tap a room, then tap the dirt</div>
   <button id="nextB">NEXT ▸</button><div id="askB"></div>
@@ -166,7 +166,8 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 <script>
 (function(){
 /* ================= rules ================= */
-const W=11,BUILD=4,GW=5,AQ=8,LV=9,DAYS=60,FT=8;
+const W=11,BUILD=4,GW=5,AQ=8,LV=9,DAYS=150,FT=8,SAFE=8;
+const falloutSev=seed=>.55+rng(seed*7919+3)()*1.1,radAt=(sev,d)=>1000*sev*Math.pow(Math.max(1,d),-1.2),safeDay=sev=>Math.ceil(Math.pow(1000*sev/SAFE,1/1.2)),geigerTxt=r=>r>80?'deadly':r>25?'dangerous':r>SAFE?'risky':'safe enough',reading=r=>Math.round(r*12);
 const HH={
  solo:{n:'Gus, on his own',sub:'One guy, one budget. Easiest to keep alive.',money:15000,ppl:[{name:'Gus',res:3,loner:1,army:1,skill:'ex-Army, handles trouble',role:'adult',shirt:'#7a8b3a',hair:'#2b2b2b'}]},
  couple:{n:'Dave, Rosa & Biscuit',sub:'The couple and their dog.',money:30000,ppl:[{name:'Dave',res:3,sales:1,skill:'salesman, sells for more',role:'adult',shirt:'#f7931e',hair:'#4a2a17'},{name:'Rosa',res:4,cook:1,skill:'cook, stretches food',role:'adult',shirt:'#6ec1ea',hair:'#8a4a24',bow:1},{name:'Biscuit',role:'dog',dog:1}]},
@@ -217,16 +218,16 @@ function opts(t,L){
  case'tunnel':return[{k:'lock',t:'Steel lock bar',sub:'on the tunnel hatch',cost:3000},{k:'cache',t:'Hidden supply cache',sub:'food, water and medicine',cost:12000},roofG,leadG];
  case'airlock':return[roofG,leadG,{k:'suits',t:'Radiation suits',sub:'for anyone who goes out',cost:2500},{k:'crowbar',t:'Crowbar',sub:'for breaking into stores',cost:200},{k:'geiger',t:'Geiger counter + dosimeters',sub:'know when it\u2019s safe to go out',cost:1500},{k:'defense',label:'Weapon by the door',ch:[['none','Nothing',0],['bat','Bat + pepper spray',500],['gun','Shotgun',2500]]}];
  case'bunk':return[{k:'bunks',t:'Bunk beds',sub:'sleeps 6 instead of 3',cost:3000},{k:'heat',label:'Heat',ch:[['none','None',0],['stove','Wood stove',2500],['electric','Electric heater',1500,'use']]},{k:'codet',t:'CO detector',sub:'beeps before it\u2019s too late',cost:150},roofG,leadG];
- case'pantry':return[{k:'stock',label:'Food',ch:[['basic','Canned \u00b7 90 meals',0],['packed','Canned \u00b7 160 meals',6000]]},{k:'sealed',t:'Sealed buckets',sub:'mylar, oxygen absorbers',cost:2000},{k:'vitc',t:'Vitamin C tablets',sub:'',cost:300},{k:'tp',label:'Toilet paper',ch:[['none','None',0],['some','50 rolls',200],['lots','800 rolls',1200]]},{k:'spares',label:'Spare parts',ch:[['none','None',0],['crate','One crate \u00b7 3 repairs',2500],['two','Two crates \u00b7 6 repairs',4500]]},{k:'light',label:'Light when the power\u2019s off',ch:[['none','Nothing',0],['candles','Candles + matches',100],['lanterns','Battery lanterns',600]]},{k:'medkit',t:'Medical kit',sub:'meds, sutures, dental tools',cost:3000},{k:'tools',t:'Tool kit + spare parts',sub:'',cost:4000},roofG,leadG];
+ case'pantry':return[{k:'stock',label:'Food',ch:[['basic','Canned \u00b7 90 meals',0],['packed','Canned \u00b7 160 meals',6000]]},{k:'sealed',t:'Sealed buckets',sub:'mylar, oxygen absorbers',cost:2000},{k:'vitc',t:'Vitamin C tablets',sub:'',cost:300},{k:'tp',label:'Toilet paper',ch:[['none','None',0],['some','50 rolls',200],['lots','800 rolls',1200]]},{k:'antibio',t:'Antibiotics',sub:'infections clear up faster',cost:1500},{k:'seeds',t:'Seeds',sub:'grow room yields more, sooner',cost:300},{k:'batteries',t:'Batteries',sub:'flashlights for 6 weeks',cost:400},{k:'books',t:'200 books',sub:'something to do',cost:2000},{k:'spares',label:'Spare parts',ch:[['none','None',0],['crate','One crate \u00b7 3 repairs',2500],['two','Two crates \u00b7 6 repairs',4500]]},{k:'light',label:'Light when the power\u2019s off',ch:[['none','Nothing',0],['candles','Candles + matches',100],['lanterns','Battery lanterns',600]]},{k:'medkit',t:'Medical kit',sub:'meds, sutures, dental tools',cost:3000},{k:'tools',t:'Tool kit + spare parts',sub:'',cost:4000},roofG,leadG];
  case'bath':return[{k:'flush',label:'Toilet',ch:[['bucket','Hole + bucket',0],['gravity',L>1?'Gravity toilet \u00b7 won\u2019t drain this deep':'Gravity toilet \u00b7 top floor only',3000],['ejector','Ejector pump + check valve',9000,'use'],['compost','Composting toilet',5000]]},{k:'shower',t:'Shower',sub:'',cost:4000},{k:'pad',t:'Dog pee pad',sub:'for Biscuit',cost:200},roofG,leadG];
  case'water':return[{k:'src',label:'Water source',ch:[['tanks','Tanks \u00b7 500 L',8000],['shallow','Shallow well',6000+1500*(GW-L)],['deep','Deep well',18000+2500*(AQ-L)]]},{k:'backup',t:'Backup tank',sub:'500 L',cost:5000},{k:'filter',t:'Water filter',sub:'cleans fallout and germs',cost:4000},{k:'seal',t:'Well seal',sub:'clay and a concrete pad around the pipe',cost:3500},{k:'drain',label:'Drainage',ch:[['none','None',0],['sump','Sump pump',3000,'use'],['gravel','Gravel drain',7000]]},roofG,leadG];
- case'gen':return[{k:'exhaust',t:'Exhaust pipe outside',sub:'',cost:3000},{k:'fuel',t:'Extra diesel tanks',sub:'+20 days',cost:6000},{k:'biocide',t:'Fuel biocide',sub:'',cost:800},{k:'battery',pw:'store',t:'Lithium battery bank',sub:'runs silent, fuel lasts 2\u00d7',cost:12000},{k:'solar',pw:'make',t:'Solar panels',sub:'on the surface',cost:15000},roofG,leadG];
+ case'gen':return[{k:'exhaust',t:'Exhaust pipe outside',sub:'',cost:3000},{k:'fuel',label:'Diesel tanks',ch:[[0,'One tank \u00b7 20 days',0],['two','2nd tank \u00b7 +20 days',6000],['three','3rd tank \u00b7 +40 days',11000]]},{k:'biocide',t:'Fuel biocide',sub:'',cost:800},{k:'battery',pw:'store',t:'Lithium battery bank',sub:'runs silent, fuel lasts 2\u00d7',cost:12000},{k:'solar',pw:'make',t:'Solar panels',sub:'on the surface',cost:15000},roofG,leadG];
  case'grow':return[roofG,leadG];
  case'vent':return[{k:'cap',label:'Cap',ch:[['straight','Straight pipe',0],['goose','Gooseneck',1500]]},{k:'filter',label:'Filters',ch:[['none','None',0],['hepa','HEPA',6000],['three','Coarse + HEPA + carbon',14000]]},{k:'fan',label:'Airflow',ch:[['none','Passive',0],['crank','Hand-crank blower',8000],['electric','Electric fan',3000,'use']]},{k:'valve',t:'Blast valve',sub:'',cost:5000}];
  }return[];
 }
 const RL={roof:'none',lead:0};
-const DEF={shaft:{door:'hatch',lock:0,alarm:0,motion:0,cams:0,decoy:0,policy:'never',code:0,defense:'none',rotate:0,fake:0,blocks:0,flood:0,secbat:0,watch:0,runs:'never'},tunnel:{lock:0,cache:0,...RL},hall:{...RL},storage:{...RL},rec:{games:0,radio:0,tv:0,console:0,sunlamp:0,...RL},airlock:{pad:0,suits:0,crowbar:0,geiger:0,defense:'none',...RL},bunk:{bunks:0,heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',light:'none',spares:'none',medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,pad:0,...RL},water:{src:'tanks',backup:0,filter:0,seal:0,drain:'none',...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
+const DEF={shaft:{door:'hatch',lock:0,alarm:0,motion:0,cams:0,decoy:0,policy:'never',code:0,defense:'none',rotate:0,fake:0,blocks:0,flood:0,secbat:0,watch:0,runs:'never'},tunnel:{lock:0,cache:0,...RL},hall:{...RL},storage:{...RL},rec:{games:0,radio:0,tv:0,console:0,sunlamp:0,...RL},airlock:{pad:0,suits:0,crowbar:0,geiger:0,defense:'none',...RL},bunk:{bunks:0,heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',light:'none',spares:'none',antibio:0,seeds:0,batteries:0,books:0,medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,pad:0,...RL},water:{src:'tanks',backup:0,filter:0,seal:0,drain:'none',...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
 const key=(L,c)=>L+','+c,unkey=k=>k.split(',').map(Number);
 function blank(hh){return{rooms:{},vents:{},hh:hh||['couple']}}
 function topRoom(B,c){for(let L=1;L<=BUILD;L++)if(B.rooms[key(L,c)])return L;return 0}
@@ -270,7 +271,7 @@ function analyze(B){
  const panMeals=pan.reduce((s,p)=>s+(p.stock==='packed'?160:90),0),stoN=inR('storage').length,meals=panMeals+300*stoN;
  const tp=pan.some(p=>p.tp==='lots')?'lots':pan.some(p=>p.tp==='some')?'some':'none';
  const genK=inR('gen')[0]||null,g=genK?R[genK]:null;
- const fuelDays=g?(20+(g.fuel?20:0))*(g.battery?2:1):0;
+ const fuelDays=g?(20+(g.fuel==='three'?40:g.fuel?20:0))*(g.battery?2:1):0;
  const tunK=inR('tunnel')[0]||null,tun=tunK?1:0;
  const ok=vents.filter(v=>v.ok),intakes=ok.length+tun,crank=ok.filter(v=>v.fan==='crank').length,elec=ok.filter(v=>v.fan==='electric').length;
  const capAt=(power,cw=crank)=>intakes?Math.min(intakes,2)+4*Math.max(0,cw)+(power?4*elec:0):0;
@@ -278,7 +279,7 @@ function analyze(B){
  return{reach,ent,vents,fd,fs,fn,dust,bunk,bunkR,pf,well,wellType,filtered,sepD,tanks,meals,intakes,crank,elec,capAt,cap:capAt(fuelDays>0),
   bathK,bath,bathL:bathK?unkey(bathK)[0]:0,genK,gen:g,fuelDays,exhaust:!!(g&&g.exhaust),shred:ok.filter(v=>v.shred).length,living,
   grow:inR('grow').length,sealed:has('sealed'),vitc:has('vitc'),medkit:has('medkit'),tools:has('tools'),tp,beds,pfBed,nBaths,pantry:pan.length,
-  light:inR('pantry').some(k=>R[k].light==='lanterns')?'lanterns':inR('pantry').some(k=>R[k].light==='candles')?'candles':'none',pad:inR('bath').some(k=>R[k].pad)||inR('airlock').some(k=>R[k].pad),spares:inR('pantry').reduce((t,k)=>t+({crate:3,two:6}[R[k].spares]||0),0),airR:one('airlock'),fun:(()=>{const rr=inR('rec').map(k=>R[k]),h=f=>rr.some(r=>r[f]);return{rec:rr.length>0,games:h('games'),radio:h('radio'),sunlamp:h('sunlamp'),tv:h('tv'),console:h('console')}})(),panMeals,stoN,wellSeal:!!(well&&R[well].seal),drain:waters.some(k=>R[k].drain==='gravel')?'gravel':waters.some(k=>R[k].drain==='sump')?'sump':'none',tunK,tunLock:!!(tunK&&R[tunK].lock),heat:bunkR?bunkR.heat:'none',codet:!!(bunkR&&bunkR.codet)};
+  light:inR('pantry').some(k=>R[k].light==='lanterns')?'lanterns':inR('pantry').some(k=>R[k].light==='candles')?'candles':'none',pad:inR('bath').some(k=>R[k].pad)||inR('airlock').some(k=>R[k].pad),antibio:inR('pantry').some(k=>R[k].antibio),seeds:inR('pantry').some(k=>R[k].seeds),batteries:inR('pantry').some(k=>R[k].batteries),books:inR('pantry').some(k=>R[k].books),spares:inR('pantry').reduce((t,k)=>t+({crate:3,two:6}[R[k].spares]||0),0),airR:one('airlock'),fun:(()=>{const rr=inR('rec').map(k=>R[k]),h=f=>rr.some(r=>r[f]);return{rec:rr.length>0,games:h('games'),radio:h('radio'),sunlamp:h('sunlamp'),tv:h('tv'),console:h('console')}})(),panMeals,stoN,wellSeal:!!(well&&R[well].seal),drain:waters.some(k=>R[k].drain==='gravel')?'gravel':waters.some(k=>R[k].drain==='sump')?'sump':'none',tunK,tunLock:!!(tunK&&R[tunK].lock),heat:bunkR?bunkR.heat:'none',codet:!!(bunkR&&bunkR.codet)};
 }
 
 function simulate(B,seed=1,dec=null){const CH=v=>dec&&dec[v.d+v.t];
@@ -311,8 +312,9 @@ function simulate(B,seed=1,dec=null){const CH=v=>dec&&dec[v.d+v.t];
  if(!a.ent){P.forEach(p=>{if(p.guest)return;p.alive=false;p.day=0;p.cause='nohatch'});snap(0,0,{});return{a,P,days,log,flags,end:0,B,ev,brk,visits:[],locked,runs:[],breaks:[]}}
  say(1,'The hatch seals.');snap(0,1000,{power:!!a.gen});
  if(a.shred){flags.shred=1;say(1,'shock','shred')}
+ const sev=falloutSev(seed),sDay=safeDay(sev);let surf=0;const upAsks=[];let lastUp=-9;
  for(let d=1;d<=DAYS;d++){
-  const I=1000*Math.pow(d,-1.2),alive=P.filter(p=>p.alive);if(!alive.length)break;
+  const I=radAt(sev,d),alive=P.filter(p=>p.alive);if(!alive.length)break;
   for(const p of P)if(p.joinAt===d){p.alive=true;p.away=false;p.joined=d;const used=P.filter(q=>q.bed&&!q.dog).length;p.bed=a.beds[used]||null;p.floor=!p.bed}
   for(const v of visits)if(v.d===d){
    if((v.t==='raid'||v.t==='crew')&&!v.kit){const banged=visits.some(x=>x.d<d&&(x.out==='bang'||x.out==='held'));if((d>=18||banged)&&rnd()<(banged?.7:.35))v.kit=rnd()<(d>=30||banged?.5:.25)?'boom':'tools'}
@@ -368,17 +370,17 @@ function simulate(B,seed=1,dec=null){const CH=v=>dec&&dec[v.d+v.t];
   const tpOut=a.tp==='none'||(a.tp==='some'&&d>30);if(tpOut&&d>=3)san+=.7;
   if(!a.pad&&d>=2&&P.some(p=>p.dog&&p.alive)){san+=.7;mess=Math.min(40,mess+1)}
   // cold, scurvy, food
-  const heated=a.heat==='stove'||(a.heat==='electric'&&power);const cold=!heated&&!warmFix&&d>=7;if(!power&&light==='none')darkDays++;else darkDays=0;if(cold)coldDays++;else coldDays=0;
+  const heated=a.heat==='stove'||(a.heat==='electric'&&power);const cold=!heated&&!warmFix&&d>=7;if(!power&&light==='none'&&!(a.batteries&&d<=42))darkDays++;else darkDays=0;if(cold)coldDays++;else coldDays=0;
   if(cold&&!flags.cold){flags.cold=d;say(d,'cold','cold')}
   const stoveCO=a.heat==='stove'&&((!a.codet&&d===12)||(broken.codet&&d===broken.codet.d+1));if(broken.filter)for(const p of P)if(p.alive&&!p.away)p.dose+=I*.12;
-  const growing=a.grow&&power&&d>=21;if(growing)food+=1.2*a.grow;
+  const growing=a.grow&&power&&d>=(a.seeds?14:21);if(growing)food+=1.2*a.grow*(a.seeds?1.6:1);
   const scurvy=!a.vitc&&!(a.grow&&power&&d>=21)&&d>=30;
   if(scurvy&&!flags.scurvy){flags.scurvy=d;say(d,'scurvy','scurvy')}
   if(d===ev.storm){flags.storm=d;say(d,'storm','storm');const dry=a.drain==='gravel'||(a.drain==='sump'&&power);flags.flooded=dry?[]:Object.keys(B.rooms).filter(k=>a.reach.has(k)&&unkey(k)[0]>=4);
    for(const k of flags.flooded){const t=B.rooms[k].t;if(t==='pantry')food*=.7;if(t==='storage')food*=.85;if(t==='water')water*=.5;if(t==='gen')fuelEnd=Math.min(fuelEnd,d);if(t==='bunk')flags.wetBeds=d}
    if(a.well&&!a.wellSeal&&!a.filtered)flags.stormWell=d}
   if(d===ev.mice&&a.pantry&&!a.sealed){food-=Math.min(food,a.panMeals*.4);flags.mice=d;say(d,'mice','mice')}
-  if((dec||sh.runs!=='never')&&d>=2&&d<=DAYS-3&&d>=lastRun+4){const pw=wellOk?99:water/(4*need),pf=food/need,hurtNo=!medkit&&P.some(p=>p.alive&&(p.hurt||(p.role==='elder'&&d>=8)));
+  if((dec||sh.runs!=='never')&&d>=2&&d<=DAYS-3&&d>=lastRun+4&&!(!dec&&d>=sDay-1)){const pw=wellOk?99:water/(4*need),pf=food/need,hurtNo=!medkit&&P.some(p=>p.alive&&(p.hurt||(p.role==='elder'&&d>=8)));
    let go=sh.runs==='low'?(pf<8||pw<8||hurtNo):(pf<2||pw<2||(hurtNo&&P.some(p=>p.alive&&p.ill>40)));
    const cands=P.filter(p=>p.alive&&p.role==='adult'&&!p.away&&!(p.ill>55)&&!(p.mo<30)).sort((x,y)=>(x.ill-(x.handy?10:0)-(x.scav?25:0))-(y.ill-(y.handy?10:0)-(y.scav?25:0)));
    let pick=cands[0];
@@ -410,11 +412,12 @@ function simulate(B,seed=1,dec=null){const CH=v=>dec&&dec[v.d+v.t];
    if(ev.injury.p===p.i&&d>=ev.injury.d){if(d===ev.injury.d)say(d,'hurt','hurt',p.i);if(medkit||nurseOK){if(d===ev.injury.d)add('injury',8);p.hurt=d<ev.injury.d+3}else if(d<ev.injury.d+14){add('injury',4);p.hurt=true}else p.hurt=false}
    if(ev.tooth&&ev.tooth.p===p.i&&d>=ev.tooth.d){if(medkit||nurseOK){p.tooth=d<ev.tooth.d+1}else if(d<ev.tooth.d+10){add('tooth',2);p.tooth=true}else p.tooth=false}
    if(p.dose>=400&&!p.doomAt){p.doomAt=d+Math.max(5,Math.min(40,Math.round(40*400/p.dose)));p.doomed=d}
+   if(!p.dog&&p.ill>0&&!septic&&!scurvy)p.ill=Math.max(0,p.ill-(a.antibio?1.2:.4));
    if(p.doomAt&&d>=p.doomAt)kill(p,d,'rad');else if(thirst>=3)kill(p,d,'thirst');else if(hunger>=14)kill(p,d,'starve');
    else if(p.ill>=100)kill(p,d,Object.entries(p.src).sort((x,y)=>y[1]-x[1])[0][0]);
   }
   {const hum=P.filter(q=>q.alive&&!q.dog&&!q.away),dog=P.some(q=>q.dog&&q.alive),vd=visits.filter(v=>v.d===d&&v.out),bad=vd.some(v=>['robbed','steal','fight','torn','pried','blown','tribute'].includes(v.out)||['robbed','fight'].includes(v.after)),scare=vd.length>0;
-   for(const p of hum){let dm=p.book?0:-.7*(p.role==='kid'?.75:1);if(P.some(q=>q.cheer&&q.alive&&q!==p&&q.mo>=30))dm+=.6;if(P.some(q=>q.baby&&q.alive&&q!==p))dm+=.3;if(!power)dm-=light==='lanterns'?.2:light==='candles'?.5:1.4;dm+=hum.length<2?(p.loner?0:-.5):Math.min(.7,.3*(hum.length-1));{const lr=Math.max(1,a.living.length);if(hum.length/lr>1.5)dm-=.25*(hum.length/lr-1.5)}if(dog)dm+=.6;
+   for(const p of hum){let dm=p.book?0:-.7*(p.role==='kid'?.75:1);if(P.some(q=>q.cheer&&q.alive&&q!==p&&q.mo>=30))dm+=.6;if(P.some(q=>q.baby&&q.alive&&q!==p))dm+=.3;if(!power)dm-=light==='lanterns'?.2:light==='candles'||(a.batteries&&d<=42)?.5:1.4;if(a.books)dm+=.5;dm+=hum.length<2?(p.loner?0:-.5):Math.min(.7,.3*(hum.length-1));{const lr=Math.max(1,a.living.length);if(hum.length/lr>1.5)dm-=.25*(hum.length/lr-1.5)}if(dog)dm+=.6;
     if(a.fun.rec)dm+=.2;if(a.fun.games)dm+=.8;if(a.fun.radio)dm+=.5;if(a.fun.sunlamp&&power)dm+=1;if(a.fun.tv&&power)dm+=1;if(a.fun.console&&power)dm+=p.role==='kid'?1:.7;if(a.grow&&power)dm+=.3;if(a.bath&&a.bath.shower)dm+=.3;
     if(cold)dm-=1;if(hunger)dm-=1.5;if(thirst)dm-=1.5;if(p.ill>40)dm-=.6;if(p.sick)dm-=.4;if(p.floor)dm-=.4;if(sh.watch&&p.role==='adult')dm-=.3;
     if(lastDeath===d)dm-=18;else if(d-lastDeath<8)dm-=.6;if(bad)dm-=6;else if(scare)dm-=2;
@@ -429,10 +432,18 @@ function simulate(B,seed=1,dec=null){const CH=v=>dec&&dec[v.d+v.t];
    const fc=low.length?Math.min(.6,.15*low.length+(flies?.25:0)):0;
    if(rnd()<fc){const a1=low.length?low[R(rnd()*low.length)]:hum[0],ot=hum.filter(q=>q!==a1),b1=ot[R(rnd()*ot.length)];a1.mo=Math.max(0,a1.mo-3);b1.mo=Math.max(0,b1.mo-5);let hu=null;if(rnd()<.35){hu=rnd()<.6?b1:a1;hu.raidHurt=d}
     breaks.push({d,i:a1.i,kind:'fight',with:b1.i,hurt:hu?hu.i:null});say(d,`fight:${a1.name}:${b1.name}`,'fight',a1.i)}}}
-  snap(d,I,{light,thirst:thirst>0,hunger:hunger>0,power,cold,heated,dirty,septic,san,growing,broken:Object.keys(broken)[0]||null,brokenAll:Object.keys(broken),spares});
+  {const gC=geiger,ok=gC?d>=12&&d>=lastUp+4:d>=21&&d>=lastUp+7;let up=false;
+   if(dec){if(ok&&d<DAYS&&!dec[d+'up']){lastUp=d;runAsks.push({d,t:'up',geiger:gC,r:reading(I),I,days:d})}else if(ok)lastUp=d;up=dec[d+'up']==='yes'}
+   else if(!dec&&d>=sDay)up=true;
+   if(dec&&!up&&d>=DAYS)up=true;
+   if(up){surf=d}}
+  snap(d,I,{light:light==='none'&&a.batteries&&d<=42?'flash':light,thirst:thirst>0,hunger:hunger>0,power,cold,heated,dirty,septic,san,growing,broken:Object.keys(broken)[0]||null,brokenAll:Object.keys(broken),spares});
+  if(surf)break;
  }
- const any=P.some(p=>p.alive);if(any)say(DAYS,'out','end');
- return{a,P,days,log,flags,end:any?DAYS:Math.max(...P.map(p=>p.day||0)),B,ev,brk,visits,locked,runs,breaks,runAsks};
+ const any=P.some(p=>p.alive);if(any&&!surf)surf=days[days.length-1].d;
+ let surfDose=0;if(any){const Iu=radAt(sev,surf),k=Math.max(0,Iu/SAFE-1)*45*(a.airR&&a.airR.suits?.5:1);surfDose=k;for(const p of P)if(p.alive&&!p.away){p.dose+=k;p.surfDose=k;if(p.dose>=150)p.sick=true;if(p.dose>=400)p.doomed=surf}
+  const L=days[days.length-1];L.P=P.map((p,i)=>({...L.P[i],dose:p.dose,sick:p.sick,doomed:p.doomed}));say(surf,'out','end')}
+ return{a,P,days,log,flags,end:any?surf:Math.max(...P.map(p=>p.day||0)),surf,sev,sDay,surfDose,B,ev,brk,visits,locked,runs,breaks,runAsks};
 }
 function score(s){return s.P.map(p=>p.alive?'A'+(p.sick?'s':''):'D'+p.day).join()}
 function overkill(B,s0,seed){
@@ -528,9 +539,9 @@ function rstat(){const el=$('rstat');if(!rsel||!sim||(mode!=='run'&&mode!=='repo
   else if(r.t==='water'){const w0=sim.days[0].water;h+=a.well?SR('Source',(dd.broken==='well'?'<b class="bad">well pump broken</b>':'well'))+(a.tanks?SR('Tank water',`${Math.round(dd.water)} L`):''):SR('Water',`${Math.round(dd.water)} L`)+BAR(dd.water/w0)+SR('Used per day',`about ${Math.round(4*need)} L`)+SR('Lasts',need?`${Math.floor(dd.water/(4*need))} more days`:'\u2014');
    h+=SR('Drainage',{none:'none',sump:dd.power?'sump pump running':'<b class="bad">sump pump, no power</b>',gravel:'gravel drain'}[r.drain||'none']);if(a.well)h+=SR('Well seal',r.seal?'yes':'<b class="meh">no</b>');
    if(f.dirty&&f.dirty<=d)h+=WHY(`Day ${f.dirty}: fallout got into the well water`);if(f.sep&&f.sep<=d)h+=WHY(`Day ${f.sep}: sewage is seeping into the well`)}
-  else if(r.t==='gen'){h+=SR('Power',dd.power?'<b class="ok">on</b>':'<b class="bad">off</b>');if(f.fuelOut&&f.fuelOut<=d)h+=WHY(`Day ${f.fuelOut}: out of diesel`);else h+=SR('Diesel',`about ${Math.max(0,Math.round(a.fuelDays-d))} days left`);if(dd.broken==='gen')h+=WHY('Broken down. Tools or a handy person can fix it.');h+=SR('Exhaust pipe',r.exhaust?'yes':'<b class="bad">no</b>')}
+  else if(r.t==='gen'){h+=SR('Power',dd.power?'<b class="ok">on</b>':'<b class="bad">off</b>');if(f.fuelOut&&f.fuelOut<=d)h+=WHY(`Day ${f.fuelOut}: out of diesel`);else h+=SR('Diesel',`about ${Math.max(0,Math.round(a.fuelDays-d))} days left`);if(dd.broken==='gen')h+=WHY('Broken down. Spare parts fix it fast; tools or a handy person can patch it in a few days.');h+=SR('Exhaust pipe',r.exhaust?'yes':'<b class="bad">no</b>')}
   else if(r.t==='rec'){const on=dd.power;h+=SR('Things to do',[r.games?'board games':'',r.radio?'radio':'',r.tv?(on?'TV':'TV (no power)'):'',r.console?(on?'game console':'console (no power)'):'',r.sunlamp?(on?'daylight lamp':'lamp (no power)'):''].filter(Boolean).join(', ')||'just a couch');const fs=(sim.breaks||[]).filter(b=>b.kind==='fight'&&b.d<=d);if(fs.length)h+=fs.slice(-3).map(b=>WHY(`Day ${b.d}: ${OCC[b.i].name} and ${OCC[b.with].name} got into a fight${b.hurt!=null?' and '+OCC[b.hurt].name+' got hurt':''}`)).join('')}
-  else if(r.t==='storage'){h+=SR('Holds','about 300 meals of rice and beans')+SR('Mice','can\u2019t get in')}
+  else if(r.t==='airlock'){if(r.geiger)h+=SR('Geiger counter',`${reading(dd.I)} mR/hr \u00b7 <b class="${dd.I>SAFE?'bad':'ok'}">${geigerTxt(dd.I)}</b>`);else h+=SR('Outside','no Geiger counter, no way to tell')}else if(r.t==='storage'){h+=SR('Holds','about 300 meals of rice and beans')+SR('Mice','can\u2019t get in')}
   else if(r.t==='bunk'){const bedsN=a.beds.length,ppl=here.filter(q=>!q.o.dog).length;h+=SR('Beds',`${bedsN} for ${ppl} people`+(ppl>bedsN?' (the rest sleep on the floor)':''))+SR('Heat',dd.cold?'<b class="bad">cold</b>':r.heat==='none'?'none yet':'warm')+air()}
   else if(r.t==='grow'){h+=SR('Lights',dd.power?'<b class="ok">on</b>':'<b class="bad">off, needs power</b>')+SR('Growing',dd.growing?'adding food daily':d<21?'not ready yet (day 21)':'<b class="bad">stopped</b>')}
   else h+=air();
@@ -826,7 +837,7 @@ function plan(a,dd,i,o,st){
  if(o.role==='adult'){of('gen').forEach(k=>add(k,.3,'wrench',1));of('grow').forEach(k=>add(k,.3+h(7)*.4,'water',1))}of('storage').forEach(k=>add(k,.25+h(17)*.5,'count',h(18)<.5?1:-1));
  of('airlock').forEach(k=>add(k,.3+h(10)*.4,'walk',Math.sin(T()*1.3+i)>0?1:-1));
  of('bath').forEach(k=>add(k,.2,'brush',1));
- if(a.bunk)add(a.bunk,.55+h(11)*.3,(st.sick||st.ill>30||!(dd.power||(dd.light||sim.a.light)!=='none'))?'worry':o.book||h(19)<.4?'read':'sit',1);if(o.book&&(dd.power||(dd.light||sim.a.light)!=='none'))rooms.forEach(k=>add(k,.3+h(20)*.4,'read',1));
+ if(a.bunk)add(a.bunk,.55+h(11)*.3,(st.sick||st.ill>30||!(dd.power||(dd.light||sim.a.light)!=='none'))?'worry':o.book||h(19)<.4?'read':'sit',1);if(sim.a.books&&(dd.power||(dd.light||sim.a.light)!=='none')&&a.bunk)add(a.bunk,.3,'read',1);if(o.book&&(dd.power||(dd.light||sim.a.light)!=='none'))rooms.forEach(k=>add(k,.3+h(20)*.4,'read',1));
  const lit=!!dd.power||(dd.light||sim.a.light)!=='none';of('rec').forEach(k=>{const r=R[k],on=!!dd.power,n0=opts.length;if(r.tv&&on){add(k,.2,'watch',1);add(k,.3,'watch',1)}if(r.console&&on){add(k,.56,'game',1);if(o.role==='kid')add(k,.6,'game',1)}if(r.games&&lit){add(k,.4,'board',1);add(k,.72,'board',-1);add(k,.1,'read',1)}if(r.radio)add(k,.28,'listen',1);if(opts.length===n0)add(k,.25,!lit?'worry':o.role==='kid'?'play':'sit',1)});
  if(o.role==='kid')rooms.forEach(k=>add(k,.3+h(12)*.4,'play',1));
  rooms.forEach(k=>add(k,.2+h(13)*.6,'worry',1));
@@ -996,6 +1007,9 @@ function draw(){
  if(dd){drawParts();drawVisitors(a,dd);drawPeople(a,dd);drawRays();}
  if(mode==='intro')drawIntro();if(seal)drawSeal();
  ctx.setTransform(dpr,0,0,dpr,0,0);if(dd&&nukeT0){const na=(performance.now()-nukeT0)/1000;if(na<1.1){const sy=Math.max(0,(SKY-cam.y)*cam.s),sw=Math.min(1,na/.35)*vw;ctx.fillStyle=`rgba(255,252,235,${na<.12?1:Math.max(0,.95*(1-(na-.12)/1))})`;ctx.fillRect(0,0,vw,na<.18?vh:sy);const g=ctx.createLinearGradient(vw/2-sw,0,vw/2+sw,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${Math.max(0,1-na)})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,vw,sy)}}
+ if(dd&&mode==='run'&&nukeT0){const na=(performance.now()-nukeT0)/1000,now=performance.now(),lab=(t,col)=>{ctx.font="400 22px 'Lilita One',Impact,sans-serif";const w=ctx.measureText(t).width+28;rr(vw/2-w/2,100,w,38,10,col);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,vw/2,120);ctx.textAlign='left';ctx.textBaseline='alphabetic'};
+  if(!shockHit&&na>.7&&na<6){const left=Math.max(0,2.9-na+.7);lab(`SHOCK WAVE: ${left.toFixed(1)}s`,'#c0392b')}
+  else if(shockHit>1){const sk=(now-shockHit)/1000;if(sk<3)lab('IT HITS','#c0392b');else if(sk<5.5)lab(sim.a.gen?'GENERATOR ON':'NO GENERATOR','#2f7d3a')}}
  if(dd)drawCalls();if(dd&&mode==='run')drawTalk();else talkCur=null;if(seal)caption(sealCap());if(focus)drawFocus();if(mode==='intro')caption('');
 }
 let shakeT=-1e9,shakeAmp=14,shakeLen=450;
@@ -1049,7 +1063,7 @@ function drawParts(){for(const p of parts)circ(p.x,p.y,p.m==='pipe'?3.5:4,p.m===
 function drawRays(){ctx.lineCap='round';for(const[w,c]of[[9,'rgba(120,255,60,.22)'],[3.5,'rgba(170,255,90,1)']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();for(const r of rays){ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-r.vx*.05,r.y-r.vy*.05)}ctx.stroke()}ctx.lineCap='butt'}
 
 function drawRunFx(a,dd){
- const R=sim.B.rooms,f=sim.flags,LT=dd.light||a.light,dk=dd.power?0:LT==='lanterns'?.28:LT==='candles'?.42:.68;
+ const R=sim.B.rooms,f=sim.flags,LT=dd.light||a.light,dk=dd.power?0:LT==='lanterns'?.28:LT==='candles'?.42:LT==='flash'?.5:.68;
  ctx.fillStyle='#8d8a80';ctx.fillRect(0,SKY-12-groundDust,WW,groundDust);
  const liv=[...a.reach],fl=f.flooded||[];
  for(const k of fl){if(dd.d<f.storm)break;const[L,c]=unkey(k),x=c*CW+13,y=ly(L)+13,w=CW-26,h=LH-26,lv=dd.d===f.storm?Math.max(0,Math.min(.5,(dayF%1-.3)/.5)):.14;if(lv>0){ctx.fillStyle='rgba(60,110,170,.55)';ctx.fillRect(x,y+h*(1-lv),w,h*lv);ctx.fillStyle='rgba(200,230,255,.5)';ctx.fillRect(x,y+h*(1-lv),w,3)}}
@@ -1058,8 +1072,9 @@ function drawRunFx(a,dd){
   if(f.co&&dd.d>=f.co){ctx.fillStyle=`rgba(90,60,60,.5)`;ctx.fillRect(x,y,w,h)}
   if(dd.cold){ctx.fillStyle='rgba(130,180,255,.22)';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(240,248,255,.85)';for(const[cx,cy,sx,sy]of[[x,y,1,1],[x+w,y,-1,1]]){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+sx*26,cy);ctx.lineTo(cx,cy+sy*26);ctx.fill()}}
   const n=roomDust[k]||0;for(let i=0;i<n;i++)circ(c*CW+20+((i*53)%(CW-40)),ly(L)+LH-26-(i%3),3,'#6e6b62');
-  let flick=f.fuelOut&&dd.d===f.fuelOut&&Math.sin(T()*40)>0?.3:0;if(shockHit>1){const sk=(performance.now()-shockHit)/1000;if(sk<2.2&&(Math.sin(sk*37)+Math.sin(sk*23))>.4)flick+=.55}const dark=dk+flick;if(dark>0){ctx.fillStyle=`rgba(5,8,25,${dark})`;ctx.fillRect(x-7,y-7,w+14,h+14)}
-  if(!dd.power&&LT!=='none'){const lan=LT==='lanterns';for(const q of lan?[.5]:[.22,.78]){const lx=x+w*q,ly0=y+h-8;const g=ctx.createRadialGradient(lx,ly0-18,2,lx,ly0-18,lan?110:62);g.addColorStop(0,lan?'rgba(255,240,200,.42)':'rgba(255,190,90,.38)');g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  let flick=f.fuelOut&&dd.d===f.fuelOut&&Math.sin(T()*40)>0?.3:0;let dust0=0;if(shockHit>1){const sk=(performance.now()-shockHit)/1000;if(sk<3)flick=Math.max(flick,.88-dk);else if(sk<4.2&&(Math.sin(sk*37)+Math.sin(sk*23))>.4)flick+=.45;if(sk<5)dust0=1-sk/5}const dark=dk+flick;if(dark>0){ctx.fillStyle=`rgba(5,8,25,${dark})`;ctx.fillRect(x-7,y-7,w+14,h+14)}
+  if(dust0>0){const sk=(performance.now()-shockHit)/1000;ctx.fillStyle=`rgba(200,185,160,${.8*dust0})`;for(let q=0;q<26;q++){const ph=(q*.37+x*.001)%1,fy=((sk*.9+ph)%1);ctx.fillRect(x+((q*53+x)%w),y+fy*h,2.5,2.5)}if(sk<1.2){ctx.fillStyle=`rgba(200,185,160,${.35*(1-sk/1.2)})`;ctx.fillRect(x,y,w,18)}}
+  if(!dd.power&&LT!=='none'&&LT!=='flash'){const lan=LT==='lanterns';for(const q of lan?[.5]:[.22,.78]){const lx=x+w*q,ly0=y+h-8;const g=ctx.createRadialGradient(lx,ly0-18,2,lx,ly0-18,lan?110:62);g.addColorStop(0,lan?'rgba(255,240,200,.42)':'rgba(255,190,90,.38)');g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
    if(lan){rr(lx-8,ly0-22,16,22,3,'#3a3d42');rr(lx-6,ly0-19,12,14,2,'#fff3c4')}else{const fl=Math.sin(T()*11+q*9)*1.5;rr(lx-4,ly0-16,8,16,2,'#f4f1ea');ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.ellipse(lx,ly0-22+fl*.3,3,6+fl,0,0,7);ctx.fill();circ(lx,ly0-20,1.6,'#fff7d0')}}}}
  // dog mess
  const mr=a.living.length?a.living:[a.ent];for(let i=0;i<dd.mess;i++){const k=mr[(i*7)%mr.length];if(!k)break;const[L,c]=unkey(k),x=c*CW+24+((i*71)%(CW-48)),y=ly(L)+LH-24;ctx.fillStyle=i%2?'rgba(230,200,60,.75)':'#5a3a1c';ctx.beginPath();ctx.ellipse(x,y,i%2?10:5,i%2?3:4,0,0,7);ctx.fill()}
@@ -1095,7 +1110,7 @@ function drawCalls(){const now=performance.now();calls=calls.filter(c=>now-c.t0<
  for(const c of calls){const age=(now-c.t0)/1000,al=age<.2?age/.2:age>3.6?(4.2-age)/.6:1,x=(c.wx-cam.x)*cam.s,y=Math.max(84,(c.wy-cam.y)*cam.s-Math.min(age,1)*6);
   ctx.globalAlpha=al;ctx.font='900 13px Nunito,sans-serif';const w=ctx.measureText(c.text).width+18,cx=Math.max(4,Math.min(vw-w-4,x-w/2));
   rr(cx,y-13,w,26,7,'#1b1d24');ctx.strokeStyle=c.col;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx,y-13,w,26,7);ctx.stroke();txt(c.text,cx+9,y+1,13,c.col);ctx.globalAlpha=1}}
-function moodText(o,st,dd){const f=sim.flags;if(o.dog)return dd.co2>30||st.ill>40||st.sick||dd.cold?'*whimper*':(!sim.a.pad&&dd.d>=2&&dd.d%5===0?'*sniff*':null);
+function moodText(o,st,dd){const f=sim.flags;if(!o.dog&&dd.d<=1){const qi0=OCC.indexOf(o);return o.role==='kid'?['is the sun still up there?','was that thunder?','are we okay?'][qi0%3]:['listen\u2026 nothing.','did everyone make it?','we\u2019re okay. we\u2019re okay.'][qi0%3]}if(o.dog)return dd.co2>30||st.ill>40||st.sick||dd.cold?'*whimper*':(!sim.a.pad&&dd.d>=2&&dd.d%5===0?'*sniff*':null);
  const qi=OCC.indexOf(o),G=['blorp fnargle','wibbly bonk','skree skree','hmmble mmf','zorp. zorp.'],tk=Math.floor(T()/(2.2*1.5*Math.max(1,OCC.length)))+qi;
  {const cr=(sim.breaks||[]).find(b=>b.kind==='crown');if(cr&&dd.d>=cr.d){if(cr.i===qi)return tk%2?'I make the rules now.':'the food is MINE to hand out.';if(tk%3===0)return'don\u2019t look at the king.'}}
  if(st.quirk==='gibberish')return G[tk%G.length];if(st.quirk==='argue')return tk%2?'you\u2019re WRONG.':'no, YOU\u2019RE wrong!';if(st.quirk==='persona')return tk%2?'call me Captain now.':'the Captain is busy.';if(st.quirk==='hoard')return'mine. all mine.';if(st.quirk==='naked')return'clothes are a prison.';
@@ -1181,7 +1196,7 @@ function frame(t){
 /* ================= UI ================= */
 function renderHud(){
  const left=budget(B)-cost(B);$('money').textContent=INF?'\u221e':fmt(left);$('hudR').className='hud'+(left<0?' over':'');
- if(mode==='build'){$('hudL').innerHTML='<small>SURVIVE</small><b>60 DAYS</b>'}
+ if(mode==='build'){$('hudL').innerHTML='<small>SURVIVE</small><b>THE FALLOUT</b>'}
  const bn=$('banner');
  if(mode!=='build'){bn.style.opacity=0;return}
  if(tool){bn.innerHTML=tool==='vent'?'Tap the <em>sky</em> above a room':'Tap the <em>dirt</em> to dig';bn.style.opacity=1}
@@ -1192,7 +1207,7 @@ let readTip=null;
 function readout(){
  const a=analyze(B),pp=peopleOf(B),need=pp.reduce((s,p)=>s+p.w,0),wd=a.well?'Well':Math.floor(a.tanks/(4*need))+' d',fd=Math.floor(a.meals/need)+' d',hum=pp.filter(p=>!p.dog).length;
  const left=budget(B)-cost(B);
- const TIP={air:'Fresh air your vents can move, next to what everyone breathes. Fall short and CO\u2082 builds up.',water:'How many days your stored water lasts. \u201cWell\u201d means you pump it, if the pump works and the water stays clean.',food:'How many days your food lasts with everyone eating. You need 60.',beds:'Beds next to people. Without a bed, someone sleeps on the floor.'};
+ const TIP={air:'Fresh air your vents can move, next to what everyone breathes. Fall short and CO\u2082 builds up.',water:'How many days your stored water lasts. \u201cWell\u201d means you pump it, if the pump works and the water stays clean.',food:'How many days your food lasts with everyone eating. Fallout usually takes 7 to 12 weeks to clear.',beds:'Beds next to people. Without a bed, someone sleeps on the floor.'};
  return`<div class="money${left<0?' neg':''}"><b>${INF?'\u221e':(left<0?'-':'')+fmt(Math.abs(left))}</b><button class="go" id="go">SEAL THE HATCH</button></div>${readTip?`<p class="rtip">${TIP[readTip]}</p>`:''}<div class="read"><span data-tip="air" class="${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))<need?'bad':''}">Air<b>${a.capAt(true,Math.min(a.crank,pp.filter(p=>p.role==='adult').length))} of ${+need.toFixed(1)}</b></span><span data-tip="water" class="${!a.well&&a.tanks<4*need*60?'bad':''}">Water<b>${wd}</b></span><span data-tip="food" class="${a.meals<need*60?'bad':''}">Food<b>${fd}</b></span><span data-tip="beds" class="${a.beds.length<hum?'bad':''}">Beds<b>${a.beds.length} of ${hum}</b></span></div>`;
 }
 function renderHint(){const h=document.querySelector('.hint');if(!h)return;
@@ -1240,12 +1255,13 @@ const VTX={miss:'walked past without finding you',bang:'banged on the hatch and 
 const VARR={gang:'An armed gang has the hatch surrounded',raid:'Looters at the hatch',crew:'A billionaire\u2019s security team is at the hatch',kid:'A hungry kid is knocking',owners:'The people who bought your house are here',knock:'Strangers are knocking',dozer:'A bulldozer is coming'};
 function moments(sm){const holds=[],win=[],H=(t,l)=>holds.push({t,l}),W=(a,b)=>win.push({a,b}),N=i=>(OCC[i]||{}).name||'Someone',cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
  for(const v of sm.visits||[])if(v.out){if(v.ask&&!runDec[v.d+v.t]){holds.push({t:v.d+.7+.285*.3,ask:v,l:''});continue}if(v.ask){H(v.d+.7+.285*.64,VTX[v.out]?cap(VTX[v.out]):'');continue}if(v.t==='dozer')H(v.d+.7+.285*.45,VARR.dozer);else{H(v.d+.7+.285*.42,VARR[v.t]||'Someone\u2019s at the hatch');H(v.d+.7+.285*.64,VTX[v.out]?cap(VTX[v.out]):'')}}
- for(const q of sm.runAsks||[])if(!runDec[q.d+q.t])holds.push({t:q.d+.03,ask:q,l:''});
+ for(const q of sm.runAsks||[])if(!runDec[q.d+q.t])holds.push({t:q.d+(q.t==='up'?.02:.03),ask:q,l:''});
  for(const r of sm.runs||[]){W(r.d+.06,r.d+.3);H(r.d+.13,`${N(r.i)} heads out ${r.fix==='parts'?'to scavenge spare parts':r.fix==='light'?'to find candles':r.fix==='cold'?'to find blankets and a heater':r.home?'to the old house':'for supplies'}`);if(!r.died){W(r.d+.44,r.d+.68);H(r.d+.63,`${N(r.i)} is back${r.hurt?', hurt':''}${r.found==='parts'?' with spare parts':r.found==='candles'?' with candles':r.found==='blankets'?' with blankets and a camp heater':r.ok?' with supplies':' empty-handed'}`)}}
  for(const b of sm.breaks||[]){if(b.kind==='fight'){W(b.d+.28,b.d+.48);H(b.d+.41,`${N(b.i)} and ${N(b.with)} are fighting`)}else if(b.kind==='left'){W(b.d+.28,b.d+.52);H(b.d+.4,`${N(b.i)} can\u2019t take it anymore`)}else if(b.kind==='talk'){W(b.d+.28,b.d+.52);H(b.d+.4,`${N(b.by)} talks ${N(b.i)} down`)}}
  const seen={};for(const e of sm.log||[])if(HOLDK.includes(e.k)&&!seen[e.d]){seen[e.d]=1;W(e.d,e.d+.2);const nm=e.at!=null&&OCC[e.at]?OCC[e.at].name:'Someone',CT={shred:'The shock wave shredded the air filters',fuel:'The generator ran out of fuel',co:'Carbon monoxide is building up',co2:'The air is going stale',water:'The water tanks are empty',dirty:'Fallout got into the well water',sep:'Sewage is seeping into the well',stink:'There\u2019s no toilet',hungry:'The food\u2019s run out',sick:nm+' is sick',hurt:nm+' got hurt',break:BRKN[e.w]||'Something broke'};H(e.d+.1,CT[e.k]||'')}
  holds.sort((x,y)=>x.t-y.t);return{holds,win}}
 function askText(v){const sh=sim.B.shaft,code=sh.code||sh.policy==='code';
+ if(v.t==='up')return[v.geiger?`Day ${v.d} underground. The Geiger counter reads ${v.r} mR/hr outside: <b>${geigerTxt(v.I)}</b>. Go up?`:`Day ${v.d} underground. Nobody knows what it\u2019s like up there. Go up and look?`,[['Go up','yes'],['Stay down','no']]];
  if(v.t==='fix'){const opts=[...v.who.map(i=>['Send '+OCC[i].name,String(i)]),['Stay put','no']];return[(v.fix==='parts'?'Something\u2019s broken and there are no spare parts to fix it. Send someone out to scavenge parts?':v.fix==='light'?'It\u2019s been pitch dark down here for days. Send someone out to find candles or a lantern?':'It\u2019s been freezing for days. Send someone out to find blankets and a heater?')+(v.rad?' The Geiger counter is screaming.':''),opts]}
  if(v.t==='run'){const why=[v.food&&'Food is running low.',v.water&&'Water is running low.',v.hurt&&'Someone\u2019s hurt and there\u2019s no medkit.'].filter(Boolean).join(' ');return[(why||'Supplies are low.')+(v.rad?' The Geiger counter is screaming.':'')+' Send someone out for supplies?',[...v.who.map(i=>['Send '+OCC[i].name,String(i)]),['Stay put','no']]]}
  if(v.t==='gang')return['Men in matching jackets with rifles surround the hatch. Their leader calls himself the Colonel. He wants a third of your food and water, or they\u2019re coming in.'+(sim.B.shaft.door==='blast'?'':' They have explosives.'),[['Pay them','yes'],['Refuse','no']]];
@@ -1265,11 +1281,11 @@ function start(fresh,keepDec){if(!keepDec)runDec={};showRad=false;rays=[];
   $('play').innerHTML=(pz?icon(1):icon(Math.min(3,lvl)))+`<span>${pz?'PLAY':speed+'\u00d7'}</span>`;$('pause').classList.toggle('on',pz);$('play').classList.toggle('on',!pz)};
  let lastSp=1;$('pause').onclick=()=>{if(speed)lastSp=speed;speed=0;tbar()};
  $('play').onclick=()=>{speed=speed===0?1:SP[(SP.indexOf(speed)+1)%SP.length];tbar()};tbar();
- $('skip').onclick=()=>{$('askB').classList.remove('on');setHold(null);seal=null;focus=null;focusQ=[];dayF=sim.days.length-1;camT=camFor(true);finish()};
+ $('skip').onclick=()=>{$('askB').classList.remove('on');setHold(null);if(sim&&sim.surf>=DAYS){const sd=Math.max(Math.ceil(dayF)+1,sim.sDay);runDec[sd+'up']='yes';sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}seal=null;focus=null;focusQ=[];dayF=sim.days.length-1;camT=camFor(true);finish()};
 }
 function bar(l,v,c){return`<div class="bar ${c}">${l}<i><u style="width:${Math.max(0,Math.min(100,v))}%"></u></i></div>`}
 function renderRun(di){
- const d=sim.days[di];$('hudL').innerHTML=`<small>DAY</small><b>${Math.max(1,d.d)} / 60</b>`;
+ const d=sim.days[di];$('hudL').innerHTML=`<small>UNDERGROUND</small><b>DAY ${dayF<1?0:Math.max(1,d.d)}</b>`;
  const lv=(v,w,b)=>v>=b?'d':v>=w?'w':'';
  const wp=sim.a.well?100:sim.a.tanks?d.water/sim.a.tanks*100:0,fp=sim.a.meals?d.food/sim.a.meals*100:0;
  $('ppl').style.setProperty('--n',OCC.length>3?4:3);$('ppl').innerHTML=OCC.map((o,i)=>{const s=d.P[i],p=sim.P[i];if(s.away)return'';return`<div class="p${s.alive?'':' dead'}"><h4>${o.name}${o.res?`<i class="rp">${'\u25cf'.repeat(o.res)}</i>`:''}<span>${s.alive?(s.sick?'sick':'ok'):'died day '+p.day}</span></h4>${bar('Radiation',s.dose/4,lv(s.dose,150,300))}${bar('Sickness',s.ill,lv(s.ill,40,70))}${o.dog?'':bar('Mood',s.mo,lv(100-s.mo,50,70))}</div>`}).join('')+
@@ -1284,9 +1300,12 @@ function saveStats(st){try{localStorage.setItem('doomsday-stats',JSON.stringify(
 const OKV=['miss','bang','held','repelled','refused','flee','caught','join'],GOT=v=>['robbed','steal','fight'].includes(v.out)||['robbed','fight','sacked'].includes(v.after),died=(c,cause)=>c.dead.some(p=>p.cause===cause);
 const ACH=[
  // made it
- ['first','Participation Trophy','Somebody, anybody, is alive on day 60.',c=>c.alive.length>0],
- ['all','Nobody Died, Technically','Everyone is alive on day 60. Nobody said healthy.',c=>c.allIn],
- ['well','Annoyingly Competent','Everyone alive and healthy on day 60.',c=>c.allOk],
+ ['early','Couldn\u2019t Wait','Came up while it was still hot out there.',c=>c.alive.length&&sim.surfDose>5],
+ ['patient','Worth the Wait','Waited until it was safe, and everyone came up healthy.',c=>c.allOk&&sim.surfDose<=0],
+ ['mole','Mole People','Stayed underground 100 days or more.',c=>c.alive.length&&sim.surf>=100],
+ ['first','Participation Trophy','Somebody, anybody, is alive when you come up.',c=>c.alive.length>0],
+ ['all','Nobody Died, Technically','Everyone is alive when you come up. Nobody said healthy.',c=>c.allIn],
+ ['well','Annoyingly Competent','Everyone alive and healthy when you come up.',c=>c.allOk],
  ['exact','Down to the Last Penny','Everyone healthy with less than $1,000 left.',c=>c.allOk&&c.left<1000],
  ['shoe','Doomsday on a Shoestring','Everyone healthy on under $175,000. About as cheap as it gets.',c=>c.allOk&&c.spent<175000],
  ['tier2','Sensibly Paranoid','Everyone healthy, spending $175,000 to $225,000.',c=>c.allOk&&c.spent>=175000&&c.spent<225000],
@@ -1300,10 +1319,10 @@ const ACH=[
  ['deep','Mole People','Everyone healthy with a room 32 ft down.',c=>c.allOk&&c.maxL>=4],
  ['shallow','Basement Optimist','Everyone healthy and nothing deeper than 8 ft.',c=>c.allOk&&c.maxL<=1],
  ['naked','Who Needs a Roof','Everyone healthy and not one roof upgrade or lead lining.',c=>c.allOk&&Object.values(c.B.rooms).every(r=>(!r.roof||r.roof==='none')&&!r.lead)],
- ['open','Stranger Danger Is a Myth','Let a family in, and everyone (them too) is healthy on day 60.',c=>c.allOk&&c.alive.some(p=>p.guest)],
+ ['open','Stranger Danger Is a Myth','Let a family in, and everyone (them too) is healthy when you come up.',c=>c.allOk&&c.alive.some(p=>p.guest)],
  ['fort','Get Off My Lawn','Visitors came, nobody got in, nothing was taken, everyone healthy.',c=>c.allOk&&c.vis.length>0&&c.vis.every(v=>OKV.includes(v.out)&&v.out!=='join')],
  ['robbed','Robbed Blind, Still Fine','Get robbed and still have everyone alive.',c=>c.allIn&&c.vis.some(GOT)],
- ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy on day 60.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
+ ['nans','Grandma\u2019s Still Got It','Ruth and all three kids healthy when you come up.',c=>c.hh.includes('family')&&['Ruth','Leo','Ana','Sam'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['frank','Frank Fixed It','The Hendersons healthy, with something broken down along the way.',c=>c.hh.includes('neighbors')&&c.f.brk&&['Frank','Linda','Maya'].every(n=>c.alive.some(p=>p.name===n&&c.shape(p)==='well'))],
  ['keepall','Kept the Boat','Everyone healthy without selling a single car, boat or RV.',c=>c.allOk&&c.as.filter(x=>['truck','car','boat','rv'].includes(x.k)).every(x=>c.ac(x)!=='sell')],
  ['rich','Doomsday Is a Great Investment','Everyone healthy and you still own more than you owe.',c=>c.allOk&&c.nw>0&&c.as.some(x=>c.ac(x)!=='keep')],
@@ -1319,7 +1338,7 @@ const ACH=[
  ['yard','Yard Sale of the Damned','Sold or borrowed against every last thing you own.',c=>c.as.length&&c.as.every(x=>c.ac(x)!=='keep')],
  ['house','Sold the House for Beans','Sold the house, and somebody starved anyway.',c=>c.as.some(x=>x.k==='house'&&c.ac(x)==='sell')&&died(c,'starve')],
  ['plastic','Living on Plastic','Maxed out the credit cards and nobody made it.',c=>!c.alive.length&&c.as.some(x=>x.k==='cards'&&c.ac(x)==='loan')],
- ['under','Underwater, Literally Underground','Owe more than you own on day 60.',c=>c.nw<0],
+ ['under','Underwater, Literally Underground','Owe more than you own when you come up.',c=>c.nw<0],
  ['richdead','Died Rich','Everyone dead with $50,000 unspent.',c=>!c.alive.length&&c.left>=50000],
  ['broke','Spent It All, Died Anyway','Everyone dead with less than $1,000 left.',c=>!c.alive.length&&c.left<1000],
  ['loo','Forgot the Toilet','Someone died of filth in a bunker with no bathroom.',c=>!c.a.bath&&died(c,'san')],
@@ -1349,7 +1368,7 @@ const ACH=[
  ['captain','Captain Now','Someone decided they\u2019re a whole new person.',c=>(sim.breaks||[]).some(b=>b.q==='persona')],
  ['walk','Went for a Walk','Someone lost it and walked out the hatch.',c=>c.dead.some(p=>p.cause==='wandered')],
  ['ledge','Talked Off the Ledge','Someone tried to leave and got talked back down.',c=>(sim.breaks||[]).some(b=>b.kind==='talk')],
- ['happy','Happy Campers','Everyone healthy and in good spirits on day 60.',c=>c.allOk&&c.alive.every(p=>p.dog||(sim.days[sim.days.length-1].P[p.i].mo>=60))],
+ ['happy','Happy Campers','Everyone healthy and in good spirits when you come up.',c=>c.allOk&&c.alive.every(p=>p.dog||(sim.days[sim.days.length-1].P[p.i].mo>=60))],
  ['waterfront','Waterfront Property','A storm flooded one of your rooms.',c=>(c.f.flooded||[]).length>0],
  ['deer','Deer in the Headlights','Floodlights scared visitors off.',c=>c.allv.some(v=>v.out==='lit')],
  ['rice','4,400 Pounds of Rice','Everyone healthy with a storage room.',c=>c.allOk&&Object.values(c.B.rooms).some(r=>r.t==='storage')],
@@ -1409,14 +1428,14 @@ function sickHint(p){const a=sim.a,src=p.src||{},top=Object.entries(src).sort((x
  return top&&T[top[0]]||'Something wore them down. Copy the run log to see what.'}
 function finish(){setTimeout(runSave,0);setHold(null);
  mode='report';dayF=sim.days.length-1;const here=sim.P.filter(p=>!p.away),alive=here.filter(p=>p.alive),w=[],d=sim.days[sim.days.length-1];
- $('hudL').innerHTML=`<small>DAY</small><b>${d.d} / 60</b>`;
+ $('hudL').innerHTML=`<small>CAME UP</small><b>DAY ${d.d}</b>`;
  const OK0=[];R_OVK=0;const R0=recordRun(here,alive);
  const worn=alive.filter(p=>shape(p)!=='well');
  const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],nm1=p=>p.name,N=here.length,all=N===1?'':N===2?'Both':'Everyone';
  const head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
   :alive.length===N?(worn.length?`${all} made it, but ${lst(worn.map(nm1))} ${worn.length>1?'are':'is'} in bad shape`:`${all} made it, healthy`)
   :alive.length?`${lst(alive.map(nm1))} made it out`:`${N===2?'Both were':'Everyone was'} dead by day ${sim.end}`;
- $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Day 60 report \u00b7 build cost ${fmt(cost(B))}</p>
+ $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Came up on day ${sim.surf} \u00b7 ${geigerTxt(radAt(sim.sev,sim.surf))} up top \u00b7 build cost ${fmt(cost(B))}</p>${sim.surfDose>5&&alive.length?`<p class="lead" style="color:#ff7a5c">It was still hot outside. Everyone took a dose climbing out.</p>`:''}
  ${INF?'':`<p class="lead">Net worth if the world doesn\u2019t end: <b style="color:${R0.nw<0?'var(--red)':'var(--ink)'}">${R0.nw<0?'-':''}${fmt(Math.abs(R0.nw))}</b></p>`}<div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
  
  ${R0.newAch.map(id=>{const x=ACH.find(z=>z[0]===id);return`<div class="ach got new"><div class="md"></div><div><b>Achievement: ${x[1]}</b><span>${x[2]}</span></div></div>`}).join('')}
@@ -1431,7 +1450,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.30.4';let latest=null;
+const VERSION='0.31.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
