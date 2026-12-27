@@ -818,6 +818,7 @@ function plan(a,dd,i,o,st){
  return opts.length?opts[Math.floor(h(14+slot)*opts.length)]:at(rooms[0],.5,'stand')}
 function entryPt(){const[eL,eC]=unkey(sim.a.ent);return{x:eC*CW+CW/2,y:ly(eL)+LH-21,top:eC*CW+CW/2}}
 function tunPt(a){if(!a.tunK)return null;const[L,c]=unkey(a.tunK);return{x:c*CW+CW-40,y:ly(L)+LH-21,top:c*CW+CW-40}}
+const VNAME={owners:'The buyers',crew:'K\u2019s crew',kid:'Hungry kid',knock:'Stranger',raid:'Looter'};
 const VIS={owners:[{name:'o1',role:'adult',shirt:'#5aa58a',hair:'#c9a66b'},{name:'o2',role:'adult',shirt:'#d9a441',hair:'#5a3a1c',bow:1}],crew:[{name:'c1',role:'adult',shirt:'#16181f',hair:'#1a1a1a',radio:1},{name:'c2',role:'adult',shirt:'#16181f',hair:'#3a2a1a'}],dozer:[],kid:[{name:'kid',role:'kid',shirt:'#8b8f96',hair:'#3a2a1a'}],knock:GUESTS,raid:[{name:'a',role:'adult',shirt:'#2b2b2b',hair:'#1a1a1a',mask:1},{name:'b',role:'adult',shirt:'#4a3f35',hair:'#5a3a1c',mask:1}]};
 function incident(a){if(!sim||!sim.visits||!a.ent)return null;const day=Math.floor(dayF),f=dayF%1;if(f<.7||f>.985)return null;const raw=sim.visits.find(v=>v.d===day&&v.out);if(!raw)return null;
  const rt=(f-.7)/.285,e=raw.via==='tunnel'&&tunPt(a)||entryPt(),pk=Object.keys(sim.B.rooms).find(k=>sim.B.rooms[k].t==='pantry'&&a.reach.has(k)),pp=pk?{x:unkey(pk)[1]*CW+CW/2,y:ly(unkey(pk)[0])+LH-21}:e;
@@ -864,22 +865,22 @@ function drawVisitors(a,dd){const inc=curInc;if(!inc)return;if(inc.raw.t==='doze
    else if(v.out==='join'&&t>.24&&t<.34)say='please, we have a little girl!';else if(v.out==='join'&&t>.5)say='thank you. thank you.';
    else if(v.out==='caught'&&t>.5&&t<.66)say='sorry! sorry!';else if(v.out==='flee'&&t>.5&&t<.68)say='RUN!';
    else if((v.out==='robbed'||v.out==='steal')&&p.grab&&t<.8)say=v.t==='kid'?'*munch*':'grab the meds!';}
-  if(say)bubble(p.x,by,say)});
+  if(say)bubble(p.x,by,say,{o:{...o,mask:o.mask},name:VNAME[v.t]||'Stranger'},2)});
  {const k=inc.raw.out,rt=inc.rt,hx=e.top,hy=gy;
-  if(k==='pried'&&rt>.26&&rt<.5){if(Math.sin(T()*30)>0)for(let q=0;q<6;q++)circ(hx+8+Math.cos(q*1.7+T()*9)*14,hy-6-Math.abs(Math.sin(q+T()*8))*18,2.5,'#ffd84a');bubble(hx+40,hy-140,rt<.38?'crowbar. now.':'*CRRREAK*')}
-  if((k==='blown'||k==='held')&&rt>.24&&rt<.4){rr(hx-10,hy-16,20,12,3,'#c0392b');ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy-16);ctx.lineTo(hx+(lerp(40,4,(rt-.24)/.16)),hy-40);ctx.stroke();circ(hx+lerp(40,4,(rt-.24)/.16),hy-40,3+Math.random()*3,'#ffb02e');bubble(hx+80,hy-140,'FIRE IN THE HOLE!')}
+  if(k==='pried'&&rt>.26&&rt<.5){if(Math.sin(T()*30)>0)for(let q=0;q<6;q++)circ(hx+8+Math.cos(q*1.7+T()*9)*14,hy-6-Math.abs(Math.sin(q+T()*8))*18,2.5,'#ffd84a');bubble(hx+40,hy-140,rt<.38?'crowbar. now.':'*CRRREAK*',{o:VIS.raid[0],name:'Looter'},3)}
+  if((k==='blown'||k==='held')&&rt>.24&&rt<.4){rr(hx-10,hy-16,20,12,3,'#c0392b');ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy-16);ctx.lineTo(hx+(lerp(40,4,(rt-.24)/.16)),hy-40);ctx.stroke();circ(hx+lerp(40,4,(rt-.24)/.16),hy-40,3+Math.random()*3,'#ffb02e');bubble(hx+80,hy-140,'FIRE IN THE HOLE!',{o:VIS.raid[0],name:'Looter'},3)}
   if((k==='blown'||k==='held')&&rt>=.4&&rt<.5){const q=(rt-.4)/.1;ctx.fillStyle=`rgba(255,240,200,${.6*(1-q)})`;ctx.fillRect(0,0,WW,WH);for(let n=0;n<10;n++){const g=n*.63;circ(hx+Math.cos(g)*q*90,hy-20+Math.sin(g)*q*60-q*40,26*(1-q*.4),`rgba(${n%2?255:120},${n%2?150:110},${n%2?40:100},${.9-q*.6})`)}shakeT=performance.now()}
-  if(k==='held'&&rt>=.5&&rt<.75)bubble(hx+80,hy-140,'it\u2026 didn\u2019t even dent it.');
-  if(k==='blown'&&rt>=.5&&rt<.56)bubble(hx+80,hy-140,'GO GO GO!')}
+  if(k==='held'&&rt>=.5&&rt<.75)bubble(hx+80,hy-140,'it\u2026 didn\u2019t even dent it.',{o:VIS.raid[0],name:'Looter'},3);
+  if(k==='blown'&&rt>=.5&&rt<.56)bubble(hx+80,hy-140,'GO GO GO!',{o:VIS.raid[0],name:'Looter'},3)}
  // inside reactions
  const ad=OCC.map((o,i)=>i).filter(i=>OCC[i].role==='adult'&&dd.P[i].alive&&!dd.P[i].away&&pos[i]);
  const dog=OCC.findIndex((o,i)=>o.dog&&dd.P[i].alive&&pos[i]);
- if(dog>=0&&t>.22&&t<.6&&v.out!=='miss')bubble(pos[dog].x+10,pos[dog].y-62,'WOOF! WOOF!');
+ if(dog>=0&&t>.22&&t<.6&&v.out!=='miss')bubble(pos[dog].x+10,pos[dog].y-62,'WOOF! WOOF!',{o:OCC[dog],name:OCC[dog].name},1);
  if(ad.length&&inc.rush&&t>.34){const sp=pos[ad[0]];let s=null;
   if(v.out==='refused'&&t<.68)s=sim.B.shaft.policy==='code'?'that\u2019s not the word. go away.':'we can\u2019t. i\u2019m sorry.';
   else if(v.out==='caught'&&t<.5)s='hey! HEY!';else if(v.out==='flee'&&t<.52)s=v.wpn==='gun'?'*CHK-CHK*':'GET OUT!';else if(v.out==='fight'&&t<.44)s='get away from our food!';
   else if(v.out==='join'&&t>.3&&t<.48)s='come in, quick!';
-  if(s&&sp)bubble(sp.x,sp.y-100,s)}
+  if(s&&sp)bubble(sp.x,sp.y-100,s,{o:OCC[ad[0]],name:OCC[ad[0]].name},3)}
  if(v.out==='fight'&&t>.44&&t<.62){const x=inc.e.x+inc.rushDir*60;for(let k=0;k<6;k++){const g=k*1.05+T()*5,r=22+Math.sin(T()*20+k)*8;circ(x+Math.cos(g)*r,inc.e.y-40+Math.sin(g)*r,10,'rgba(240,240,230,.9)')}txt(['POW','WHAM','OOF'][Math.floor(T()*4)%3],x,inc.e.y-96,22,'#f0522d','center')}
  if(v.wpn&&v.wpn!=='none'&&(v.out==='flee')&&t>.36&&t<.7&&ad.length){const sp=pos[ad[0]];if(sp){if(v.wpn==='gun'){ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x+inc.rushDir*-4,sp.y-46,inc.rushDir*-44,6)}else{ctx.save();ctx.translate(sp.x,sp.y-44);ctx.rotate(-1.1);rr(0,-3,44,7,3,'#c9a66b');ctx.restore()}}}
 }
@@ -895,7 +896,7 @@ function drawDozerScene(inc,dd){const v=inc.raw,t=inc.rt,xh=inc.e.top,gy=SKY-12,
  if(v.out==='blocked'){x=t<.3?lerp(far,xh+260,t/.3):t<.5?xh+260:lerp(xh+260,far+200,(t-.5)/.5);shake=t>.3&&t<.5;if(t>.3&&t<.5)bubble(xh+300,gy-200,'*CLUNK*')}
  else if(v.out==='shutoff'){x=t<.3?lerp(far,xh+380,t/.3):xh+380;if(t>.3)for(let k=0;k<4;k++){const r=10+((T()*30+k*12)%40);circ(x+70+k*6,gy-170-r,r*.5,`rgba(120,120,120,${.6-r/80})`)}
   if(t>.4){person({name:'drv',role:'adult',shirt:'#16181f',hair:'#2b2b2b'},lerp(x+120,x+620,(t-.4)/.4),gy,{alive:true,sick:false,ill:0,pose:'walk',dir:1,seed:9})}
-  const hi=OCC.findIndex((o,i)=>o.handy&&dd.P[i].alive&&pos[i]);if(hi>=0&&t>.08&&t<.34)bubble(pos[hi].x,pos[hi].y-100,t<.2?'that\u2019s a Hanson rental\u2026':'dispatch? shut down unit 4417.')}
+  const hi=OCC.findIndex((o,i)=>o.handy&&dd.P[i].alive&&pos[i]);if(hi>=0&&t>.08&&t<.34)bubble(pos[hi].x,pos[hi].y-100,t<.2?'that\u2019s a Hanson rental\u2026':'dispatch? shut down unit 4417.',{o:OCC[hi],name:OCC[hi].name},3)}
  else{x=t<.35?lerp(far,xh+40,t/.35):t<.5?xh+40:v.out==='scrape'?lerp(xh+40,far+200,(t-.5)/.5):lerp(xh+40,xh+300,Math.min(1,(t-.5)/.15));shake=t>.35&&t<.5;
   if(shake){for(let k=0;k<6;k++)circ(xh+Math.cos(k+T()*6)*60,gy-20-Math.abs(Math.sin(k*2+T()*5))*40,14,'rgba(160,140,110,.7)');if(v.out==='scrape'&&Math.sin(T()*30)>0)for(let k=0;k<5;k++)circ(xh+10+k*8,gy-24-k*5,3,'#ffd84a')}
   if(v.out==='torn'&&t>.45){ctx.save();ctx.translate(xh-150,gy-6);ctx.rotate(-.5);rr(-40,-8,80,12,4,'#626a70');ctx.restore()}
@@ -940,26 +941,26 @@ function drawPeople(a,dd){
    else if(cz==='dys'||cz==='san'){ctx.strokeStyle='rgba(140,170,60,.9)';ctx.lineWidth=3;for(let k=0;k<4;k++){const t=(tt*.5+k/4)%1,bx=px-40+k*26,by=py+10-t*60;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+8,by-8,bx,by-16);ctx.quadraticCurveTo(bx-8,by-24,bx,by-32);ctx.stroke()}}}
   person(st.quirk==='naked'&&!o.dog?{...o,shirt:'#f0c8a0'}:o,pos[i].x+sx,pos[i].y,{...st,fall:st.alive?1:ft,pose,dir,seed:i*1.7});
   if(PL&&PL.fight){const f=dayF%1,X=pos[i].x,Y=pos[i].y;if(f>.34&&f<.44){if(PL.fight===1){for(let k=0;k<5;k++){const g=k*1.25+T()*6,r=18+Math.sin(T()*20+k)*6;circ(X+22+Math.cos(g)*r,Y-50+Math.sin(g)*r,9,'rgba(240,240,230,.9)')}txt(['POW','SMACK','OOF'][Math.floor(T()*4)%3],X+22,Y-104,20,'#f0522d','center')}
-    const L1=['that was MY can!','you SNORE!','stop humming!','you ate my beans!'],L2=['get off me!','I didn\u2019t touch it!','you\u2019re crazy!','enough!'];bubble(X,Y-(OCC[i].role==='kid'?76:100),(PL.fight===1?L1:L2)[(PL.fg.d+i)%4])}}
+    const L1=['that was MY can!','you SNORE!','stop humming!','you ate my beans!'],L2=['get off me!','I didn\u2019t touch it!','you\u2019re crazy!','enough!'];bubble(X,Y-(OCC[i].role==='kid'?76:100),(PL.fight===1?L1:L2)[(PL.fg.d+i)%4],{o,name:o.name},3)}}
   {const cr=(sim.breaks||[]).find(b=>b.kind==='crown');if(cr&&cr.i===i&&dayF>=cr.d&&st.alive){const X=pos[i].x,Y=pos[i].y-(o.role==='kid'?84:110)+(pose==='lie'?60:0);ctx.fillStyle='#ffc21a';ctx.beginPath();ctx.moveTo(X-12,Y+10);ctx.lineTo(X-12,Y);ctx.lineTo(X-6,Y+5);ctx.lineTo(X,Y-4);ctx.lineTo(X+6,Y+5);ctx.lineTo(X+12,Y);ctx.lineTo(X+12,Y+10);ctx.closePath();ctx.fill()}}
-  if(PL&&PL.talk){const f=dayF%1;if(PL.talk===1&&f>.36&&f<.46)bubble(pos[i].x,pos[i].y-100,f<.41?'i need to see the sky.':'…okay. okay.');if(PL.talk===2&&f>.38&&f<.48)bubble(pos[i].x,pos[i].y-100,'hey. hey. come back down.')}
+  if(PL&&PL.talk){const f=dayF%1;if(PL.talk===1&&f>.36&&f<.46)bubble(pos[i].x,pos[i].y-100,f<.41?'i need to see the sky.':'…okay. okay.',{o,name:o.name},3);if(PL.talk===2&&f>.38&&f<.48)bubble(pos[i].x,pos[i].y-100,'hey. hey. come back down.',{o,name:o.name},3)}
   if(PL&&PL.fast!=null){const run=sim.runs.find(r=>r.d===Math.floor(dayF)&&r.i===i),X=pos[i].x,Y=pos[i].y;
    if(run&&run.suit){rr(X-15,Y-62,30,44,8,'rgba(232,194,26,.92)');circ(X,Y-80,16,'#e8c21a');rr(X-9,Y-86,18,10,4,'#2b3a4a')}
    if(PL.box){rr(X-12,Y-46,24,18,3,'#c9a66b');ctx.fillStyle=run&&run.water?'#3f86d1':'#e8452c';ctx.fillRect(X-8,Y-44,6,8);ctx.fillStyle='#ffc21a';ctx.fillRect(X+2,Y-44,6,8)}
    {const f=dayF%1,e=entryPt(),gy=SKY-12;if(run&&run.followed&&f>.48&&f<.64){const fx=f<.56?lerp(e.top+640,e.top+300,(f-.48)/.08):e.top+300;person({name:'fol',role:'adult',shirt:'#2b2b2b',hair:'#1a1a1a'},fx,gy,{alive:true,sick:false,ill:0,pose:f<.56?'walk':'stand',dir:-1,seed:5});ctx.fillStyle='#222';ctx.fillRect(fx-14,gy-62,28,8)}}
-   if(run&&!PL.back&&dayF%1>.07&&dayF%1<.2)bubble(X,Y-104,run.home?(run.sold?'going to the old house.':'going home for supplies.'):run.d>30?'we need supplies. i\u2019m going.':'back before dark. i promise.');
+   if(run&&!PL.back&&dayF%1>.07&&dayF%1<.2)bubble(X,Y-104,run.home?(run.sold?'going to the old house.':'going home for supplies.'):run.d>30?'we need supplies. i\u2019m going.':'back before dark. i promise.',{o,name:o.name},3);
    if(PL.back&&run&&dayF%1<.66)bubble(X,Y-104,run.sold?(run.pal?'the buyers let me grab the medkit.':run.guilt?'i pointed the gun at them. they had kids.':run.scared?'they didn\u2019t want to leave. i made them.':'they\u2019re living in our house. they fought back.'):run.hurt?'they jumped me\u2026':run.scared?(run.wpn==='gun'?'had to fire a warning shot.':'swung the bat. they ran.'):run.home?'raided my own garage!':run.ok?(run.med?'found medicine!':run.water?'found water!':'found food!'):'nothing left out there.')}
-  if(st.alive&&pose==='lie'&&!o.dog){const t=(T()*.6+i*.3)%1;ctx.globalAlpha=1-t;txt('z',pos[i].x-30+t*14,pos[i].y-40-t*30,16+t*8,'#fff','center');ctx.globalAlpha=1}
-  if(mourn){const t=(performance.now()-focus.t0)/1000,dn=OCC[focus.i].name;bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),o.dog?'*hoooowl*':t<2.2?'NOOOO!':t<4.5?dn.toUpperCase()+'!!':'why\u2026');
+  if(st.alive&&pose==='lie'&&!o.dog){const t=(T()*.6+i*.3)%1;ctx.globalAlpha=1-t;txt('z',pos[i].x-30+t*14,pos[i].y-40-t*30,16+t*8,'#fff','center',{o,name:o.name},3);ctx.globalAlpha=1}
+  if(mourn){const t=(performance.now()-focus.t0)/1000,dn=OCC[focus.i].name;bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),o.dog?'*hoooowl*':t<2.2?'NOOOO!':t<4.5?dn.toUpperCase()+'!!':'why\u2026',{o,name:o.name},3);
    if(!o.dog)for(let k=0;k<2;k++){const tt=(T()*1.4+k*.5)%1;circ(pos[i].x+(k?5:-5),pos[i].y-60+tt*26,2.6,'rgba(110,190,255,.95)')}}
-  else if(st.alive&&!focus&&pose!=='lie'&&!(PL&&PL.fast)){const m=moodText(o,st,dd);if(m&&Math.floor(T()/2.2)%OCC.length===i)bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:(o.role==='kid'?76:100)),m)}
+  else if(st.alive&&!focus&&pose!=='lie'&&!(PL&&PL.fast)){const m=moodText(o,st,dd);if(m&&Math.floor(T()/2.2)%OCC.length===i)bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:(o.role==='kid'?76:100)),m,{o,name:o.name},1)}
   if(focus&&focus.is.includes(i)){const t=(performance.now()-focus.t0)/1000;if(t>1.6){const g=Math.min(1,(t-1.6)/.6)*Math.max(0,1-(t-5)/1.5),gy=pos[i].y-50-(t-1.6)*34,gx=pos[i].x+Math.sin(t*2)*10;
    ctx.globalAlpha=Math.max(0,g)*.85;ctx.fillStyle='#f4f7ff';ctx.beginPath();ctx.arc(gx,gy-14,16,Math.PI,0);ctx.lineTo(gx+16,gy+10);for(let q=0;q<4;q++)ctx.lineTo(gx+12-q*8,gy+(q%2?4:12));ctx.lineTo(gx-16,gy+10);ctx.fill();circ(gx-5,gy-14,2.5,'#223');circ(gx+5,gy-14,2.5,'#223');ctx.globalAlpha=1}}});
 }
 
 function _unused(I){if(I<2)return;const n=Math.min(140,I/4),t=T();ctx.fillStyle='rgba(210,205,190,.8)';for(let i=0;i<n;i++){const x=(i*173.3+t*14)%WW,y=(i*91+t*60)%(SKY-10);ctx.fillRect(x,y,3,3)}}
 function draw(){
- if(vw<2)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ if(vw<2)return;talkQ=[];ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  const sk=Math.max(0,1-(performance.now()-shakeT)/(shakeLen||450)),sx=sk?(Math.random()-.5)*shakeAmp*sk:0,sy=sk?(Math.random()-.5)*shakeAmp*sk:0;
  ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,(-cam.x*cam.s+sx)*dpr,(-cam.y*cam.s+sy)*dpr);
  const a=mode==='build'||mode==='intro'?analyze(B):sim.a,dd=(mode==='run'&&!seal)||mode==='report'?sim.days[Math.min(Math.floor(dayF),sim.days.length-1)]:null;
@@ -972,7 +973,7 @@ function draw(){
  if(dd){drawParts();drawVisitors(a,dd);drawPeople(a,dd);drawRays();}
  if(mode==='intro')drawIntro();if(seal)drawSeal();
  ctx.setTransform(dpr,0,0,dpr,0,0);if(dd&&nukeT0){const na=(performance.now()-nukeT0)/1000;if(na<1.1){const sy=Math.max(0,(SKY-cam.y)*cam.s),sw=Math.min(1,na/.35)*vw;ctx.fillStyle=`rgba(255,252,235,${na<.12?1:Math.max(0,.95*(1-(na-.12)/1))})`;ctx.fillRect(0,0,vw,na<.18?vh:sy);const g=ctx.createLinearGradient(vw/2-sw,0,vw/2+sw,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${Math.max(0,1-na)})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,vw,sy)}}
- if(dd)drawCalls();if(seal)caption(sealCap());if(focus)drawFocus();if(mode==='intro')caption('');
+ if(dd)drawCalls();if(dd&&mode==='run')drawTalk();else talkCur=null;if(seal)caption(sealCap());if(focus)drawFocus();if(mode==='intro')caption('');
 }
 let shakeT=-1e9,shakeAmp=14,shakeLen=450;
 let showRad=false,curDD=null,curInc=null,visIdx=-1;
@@ -1074,7 +1075,23 @@ function moodText(o,st,dd){const f=sim.flags;if(o.dog)return dd.co2>30||st.ill>4
  if(dd.co2>55)return"can't breathe";if(dd.co2>25)return'*cough*';if(dd.thirst)return'so thirsty';if(dd.hunger)return'starving';
  if(st.doomed)return dd.d%3?'*retches*':'my hair\u2026';if(st.hurt)return'ow, my leg\u2026';if(st.tooth)return'my tooth!';if(st.scurvy)return'my gums\u2026';if(dd.cold)return'so cold\u2026';if(st.ill>40)return'cramps\u2026';if(st.sick)return'feel sick';
  if(st.floor===undefined&&sim.P[OCC.indexOf(o)]&&sim.P[OCC.indexOf(o)].floor&&(dayF%1)>.62)return'no bed again\u2026';if(o.role==='elder'&&!sim.a.medkit&&dd.d>=10)return'my pills\u2026';if(!dd.power&&sim.a.light==='none')return"it's so dark";if(dd.san>2)return'ugh, the smell';if(st.mo<35)return['don’t want to get up','what’s the point','leave me alone'][tk%3];if(st.mo<55)return['so bored…','what day is it?','i miss the sun'][tk%3];return null}
-function bubble(x,y,t){ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
+let talkQ=[],talkCur=null;
+function drawTalk(){const now=performance.now();
+ if(talkCur&&talkQ.some(q=>q.t===talkCur.t&&q.name===talkCur.name))talkCur.seen=now;
+ else if(talkQ.length){const best=talkQ.reduce((m,q)=>q.pr>m.pr?q:m);if(!talkCur||best.pr>=talkCur.pr||now-talkCur.seen>700)talkCur={...best,t0:now,seen:now}}
+ if(!talkCur)return;const age=now-talkCur.seen;if(age>1300){talkCur=null;return}
+ const al=Math.min(1,(now-talkCur.t0)/160)*(age<800?1:1-(age-800)/500),slide=(1-Math.min(1,(now-talkCur.t0)/160))*16;
+ const x=10,w=Math.max(220,vw-84),pad=14;ctx.font='800 16px Nunito,sans-serif';
+ const ws=talkCur.t.split(' '),ls=[];let ln='';const tw=w-92;for(const q of ws){const tt=ln?ln+' '+q:q;if(ctx.measureText(tt).width>tw&&ln){ls.push(ln);ln=q}else ln=tt}ls.push(ln);
+ const h=Math.max(78,34+ls.length*21),y=vh-h-10+slide;ctx.save();ctx.globalAlpha=al;
+ rr(x,y,w,h,16,'rgba(20,22,29,.95)');ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+1,y+1,w-2,h-2,15);ctx.stroke();
+ const px=x+42,py=y+h/2,o=talkCur.o;circ(px,py,30,o.dog?'#3a4a5a':'#2b3a4a');ctx.save();ctx.beginPath();ctx.arc(px,py,30,0,7);ctx.clip();
+ const kid=o.role==='kid',sc=o.dog?1.5:kid?1.35:1.05,hy=o.dog?36:kid?52:66;ctx.translate(px-(o.dog?24:0),py+hy*sc+4);ctx.scale(sc,sc);
+ person(o,0,0,{alive:true,sick:false,ill:0,pose:'stand',dir:1,seed:1});if(o.mask){const k=kid?.7:1;ctx.fillStyle='#222';ctx.fillRect(-14*k,-62,28*k,8)}ctx.restore();
+ ctx.strokeStyle='#ffd84a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,30,0,7);ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#ffd84a';ctx.font='900 13px Nunito,sans-serif';ctx.fillText(talkCur.name.toUpperCase(),x+82,y+24);
+ ctx.fillStyle='#fff';ctx.font='800 16px Nunito,sans-serif';ls.forEach((l,k)=>ctx.fillText(l,x+82,y+46+k*21));ctx.restore()}
+function bubble(x,y,t,who,pr){if(who)talkQ.push({t,o:who.o,name:who.name,pr:pr||1});ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
  const w=Math.max(...ls.map(l=>ctx.measureText(l).width))+18,h=ls.length*19+8,bx=Math.min(Math.max(x-w/2,cam.x+6/cam.s),cam.x+vw/cam.s-w-6/cam.s),by=y+12-h;
  rr(bx,by,w,h,10,'#fff');ctx.beginPath();ctx.moveTo(x-6,y+11);ctx.lineTo(x+2,y+20);ctx.lineTo(x+6,y+11);ctx.fillStyle='#fff';ctx.fill();ls.forEach((l,k)=>txt(l,bx+w/2,by+14+k*19,15,'#222','center'))}
 /* ================= scenes ================= */
@@ -1363,7 +1380,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.25.0';let latest=null;
+const VERSION='0.25.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
