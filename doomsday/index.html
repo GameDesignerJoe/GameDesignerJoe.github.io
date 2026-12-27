@@ -863,7 +863,7 @@ function rayStep(dt,I){
   const inShaft=sh&&c===eC&&L<=eL&&Math.abs(r.x-(c*CW+CW/2))<42;
   if(oy<SKY&&inShaft){if(Math.random()>(sh.door==='blast'?.25:.5)){r.dead=1;continue}}
   const k=key(L,c),room=Rr[k];
-  if(room&&r.x>c*CW+6&&r.x<c*CW+CW-6&&r.y>ly(L)+6&&r.y<ly(L)+LH-6){if(r.k!==k){r.k=k;let sv=1/(ROOF[room.roof]||1);if(room.lead)sv*=.5;if(Math.random()>sv)r.dead=1}continue}
+  if(room){if(r.k!==k){r.k=k;let sv=1/(ROOF[room.roof]||1);if(room.lead)sv*=.5;if(Math.random()>sv)r.dead=1}continue}
   r.k=null;
   if(inShaft)continue;
   if(Math.random()>Math.pow(8,-(r.y-oy)/LH))r.dead=1}
@@ -1156,7 +1156,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.16.1';let latest=null;
+const VERSION='0.16.2';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
