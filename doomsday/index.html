@@ -115,7 +115,7 @@ h1{font:400 30px/1 'Lilita One',Impact,sans-serif;margin:0;color:var(--red);lett
 .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pal button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:6px 7px;font-size:14px;text-align:left;line-height:1.15;font-weight:900}
 .pal button small{display:block;font-weight:600;font-size:13px;color:var(--dim)}
-.pal button.on{border-color:var(--y);background:#3a3420}
+.pal button{position:relative}.pal button.own{padding-right:24px}.pal button em{position:absolute;right:6px;top:5px;font-style:normal;font-size:13px;font-weight:900;color:#c8f0b8}.pal button.own1{background:#1f3529;border-color:#2f5a3c}.pal button.own2{background:#214531;border-color:#3a7448}.pal button.own3{background:#235538;border-color:#468a55}.pal button.own4{background:#266640;border-color:#53a062}.pal button.on{border-color:var(--y);background:#3a3420}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tb{flex-wrap:nowrap;align-items:stretch;position:sticky;bottom:0;background:var(--bg,#16181f);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}.tb button{min-height:48px}#pause,#play{display:flex;align-items:center;justify-content:center;gap:6px;fill:currentColor}#pause{flex:0 0 56px}#play{flex:0 0 108px;font-size:18px}#skip{flex:1}.tb button.on{border-color:var(--gold,#ffc21a);color:var(--gold,#ffc21a)}
 .row button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:0 14px;font-weight:900;flex:1 1 auto}
 .row button:disabled{opacity:.4}
@@ -228,6 +228,7 @@ function budget(B){if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];
 let OCC=peopleOf({});
 const ROOMS={
  shaft:{n:'Hatch + ladder',base:5000,d:'Your way in. Tap the dirt to choose how deep the ladder goes. Rooms connect at the bottom.'},
+ hall:{n:'Hallway',base:1000,d:'Just a passage. Links rooms that don\u2019t touch, or bridges a gap you left.'},
  tunnel:{n:'Escape tunnel',base:12000,d:'A second way out, and a second way in. Lets a little extra air through.'},
  airlock:{n:'Airlock',base:6000,d:'Where you strip off gear before coming in.'},
  bunk:{n:'Bunk room',base:12000,d:'Where everyone sleeps, so where they spend the most time.'},
@@ -238,12 +239,13 @@ const ROOMS={
  grow:{n:'Grow room',base:10000,d:'Purple grow lights and lettuce. Needs power.'},
  vent:{n:'Air vent',base:1500,d:'A pipe from the surface into the room below it. Tap the sky to place.'}
 };
-const PAL=['shaft','airlock','tunnel','bunk','pantry','bath','water','gen','grow','vent'];
+const PAL=['shaft','airlock','hall','tunnel','bunk','pantry','bath','water','gen','grow','vent'];
 const roofG={k:'roof',label:'Roof',ch:[['none','Dirt only',0],['concrete','16 in concrete',12000],['beams','Steel beams + 3 ft concrete',30000]]};
 const leadG={k:'lead',t:'Brick + steel + lead walls',sub:'like an X-ray room',cost:15000};
 function opts(t,L){
  switch(t){
  case'shaft':return[{k:'door',label:'Hatch',ch:[['hatch','Steel hatch',0],['blast','1,100 lb blast door',15000]]},{k:'lock',t:'Steel lock bar',sub:'locks from inside',cost:3000},{k:'alarm',t:'Hatch alarm',sub:'',cost:2000},{k:'motion',t:'Motion sensors',sub:'in the yard',cost:4000},{k:'cams',t:'Night-vision cameras',sub:'6 cameras + a screen',cost:13000},{k:'decoy',t:'Decoy garden shed',sub:'hides the hatch',cost:27000},{k:'policy',label:'If someone knocks',ch:[['never','Never open',0],['code','Code word only',0],['anyone','Let them in',0]]},{k:'defense',label:'Defense',ch:[['none','Nothing',0],['bat','Bat + pepper spray',500],['gun','Shotgun',2500]]}];
+ case'hall':return[roofG,leadG];
  case'tunnel':return[{k:'lock',t:'Steel lock bar',sub:'on the tunnel hatch',cost:3000},roofG,leadG];
  case'airlock':return[{k:'pad',t:'Dog pee pad',sub:'for Biscuit',cost:200},roofG,leadG];
  case'bunk':return[{k:'bunks',t:'Bunk beds',sub:'sleeps 6 instead of 3',cost:3000},{k:'heat',label:'Heat',ch:[['none','None',0],['stove','Wood stove',2500],['electric','Electric heater',1500]]},{k:'codet',t:'CO detector',sub:'beeps before it\u2019s too late',cost:150},roofG,leadG];
@@ -256,7 +258,7 @@ function opts(t,L){
  }return[];
 }
 const RL={roof:'none',lead:0};
-const DEF={shaft:{door:'hatch',lock:0,alarm:0,motion:0,cams:0,decoy:0,policy:'never',defense:'none'},tunnel:{lock:0,...RL},airlock:{pad:0,...RL},bunk:{bunks:0,heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,...RL},water:{src:'tanks',backup:0,filter:0,...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
+const DEF={shaft:{door:'hatch',lock:0,alarm:0,motion:0,cams:0,decoy:0,policy:'never',defense:'none'},tunnel:{lock:0,...RL},hall:{...RL},airlock:{pad:0,...RL},bunk:{bunks:0,heat:'none',codet:0,...RL},pantry:{stock:'basic',sealed:0,vitc:0,tp:'none',medkit:0,tools:0,...RL},bath:{flush:'bucket',shower:0,...RL},water:{src:'tanks',backup:0,filter:0,...RL},gen:{exhaust:0,fuel:0,biocide:0,battery:0,solar:0,...RL},grow:{...RL},vent:{cap:'straight',filter:'none',fan:'none',valve:0}};
 const key=(L,c)=>L+','+c,unkey=k=>k.split(',').map(Number);
 function blank(hh){return{rooms:{},vents:{},hh:hh||['couple']}}
 function topRoom(B,c){for(let L=1;L<=BUILD;L++)if(B.rooms[key(L,c)])return L;return 0}
@@ -286,7 +288,7 @@ function analyze(B){
  for(const k of ks)if(R[k].lead){fs[k]*=.5;fn[k]*=.5;fd[k]*=.5}
  const inR=t=>ks.filter(k=>reach.has(k)&&R[k].t===t),one=t=>{const k=inR(t)[0];return k?R[k]:null};
  const bunk=inR('bunk').sort((a,b)=>fs[a]-fs[b])[0]??null;
- const living=[...reach].filter(k=>k!==ent&&R[k].t!=='tunnel');
+ const living=[...reach].filter(k=>k!==ent&&R[k].t!=='tunnel'&&R[k].t!=='hall');
  const avg=living.length?living.reduce((s,k)=>s+fs[k],0)/living.length:(ent?fs[ent]:1);
  const pf=bunk?.6*fs[bunk]+.4*avg:avg;
  const beds=inR('bunk').flatMap(k=>Array(R[k].bunks?6:3).fill(k)).sort((x,y)=>fs[x]-fs[y]);const pfBed=k=>k?.6*fs[k]+.4*avg:avg;
@@ -635,13 +637,14 @@ function drawRoom(k,r,a){drawRoom0(k,r,a);if(!needsPower(r))return;
  circ(bx,by+21,7,lit?'#ffe27a':'#55585e');rr(bx-4,by+12,8,5,1,'#2b2f33')}
 function drawRoom0(k,r,a){
  const[L,c]=unkey(k),x=c*CW+6,y=ly(L)+6,w=CW-12,h=LH-12,on=a.reach.has(k);
- const wall={airlock:'#c9ccd0',tunnel:'#7a5a3c',bunk:'#ecd5a6',pantry:'#e8cf9c',bath:r.flush==='bucket'?'#b9b2a6':'#e2edf2',water:'#d3dde6',gen:'#cfd3d6',grow:'#3a2d4f'}[r.t];
+ const wall={airlock:'#c9ccd0',tunnel:'#7a5a3c',hall:'#a9a49a',bunk:'#ecd5a6',pantry:'#e8cf9c',bath:r.flush==='bucket'?'#b9b2a6':'#e2edf2',water:'#d3dde6',gen:'#cfd3d6',grow:'#3a2d4f'}[r.t];
  rr(x,y,w,h,4,r.lead?'#a0522d':'#9aa0a6');if(r.lead){ctx.fillStyle='#6f7a82';ctx.fillRect(x+3,y+3,w-6,h-6)}ctx.fillStyle=wall;ctx.fillRect(x+7,y+7,w-14,h-14);
  if(r.t==='bath'&&r.flush!=='bucket'){ctx.strokeStyle='rgba(120,150,170,.35)';ctx.lineWidth=1;for(let i=x+7;i<x+w-7;i+=16){ctx.beginPath();ctx.moveTo(i,y+7);ctx.lineTo(i,y+h-7);ctx.stroke()}for(let j=y+7;j<y+h-7;j+=16){ctx.beginPath();ctx.moveTo(x+7,j);ctx.lineTo(x+w-7,j);ctx.stroke()}}
  ctx.fillStyle='#868b91';ctx.fillRect(x+7,y+h-15,w-14,8);
  const fx=x+7,fy=y+h-15,iw=w-14;
  switch(r.t){
  case'tunnel':{ctx.fillStyle='#5e4229';ctx.fillRect(fx,fy-4,iw,4);ctx.fillStyle='#8a6a43';for(let i=0;i<3;i++){const bx=fx+8+i*(iw-30)/2;ctx.fillRect(bx,y+10,10,fy-y-10);ctx.fillRect(bx-6,y+10,22,8)}rr(fx+16,fy-8,40,8,3,'#6e6b62');circ(fx+iw/2,y+22,5,'#ffd84a');break}
+ case'hall':{ctx.fillStyle='#8a857b';ctx.fillRect(fx,fy-6,iw,6);ctx.fillStyle='#6e4a2c';ctx.fillRect(fx+10,fy-10,iw-20,4);for(let i=0;i<3;i++){const lx=fx+iw*(i+.5)/3;ctx.fillStyle='#3a3d42';ctx.fillRect(lx-1,y+8,2,10);circ(lx,y+21,5,'#ffe27a')}ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=2;for(let xx=fx+20;xx<fx+iw;xx+=34){ctx.beginPath();ctx.moveTo(xx,y+30);ctx.lineTo(xx,fy-10);ctx.stroke()}break}
  case'airlock':if(r.pad)rr(fx+20,fy-5,44,6,2,'#6ec1ea');[0,1].forEach(i=>{const sx=fx+iw-70+i*30;rr(sx,y+24,22,52,8,'#ffc21a');circ(sx+11,y+22,9,'#ffc21a');rr(sx+4,y+20,14,8,3,'#2b3a4a')});rr(fx+iw-74,fy-10,16,10,2,'#222');rr(fx+iw-44,fy-10,16,10,2,'#222');break;
  case'bunk':{const nf=r.bunks?3:2,sp=nf===3?58:64;for(let i=0;i<nf;i++){const bx=fx+8+i*sp;ctx.fillStyle='#7b4f2c';ctx.fillRect(bx,y+16,5,fy-y-16);ctx.fillRect(bx+52,y+16,5,fy-y-16);rr(bx,y+34,57,9,3,'#5f8fc2');rr(bx,fy-22,57,9,3,'#5f8fc2');rr(bx+3,y+28,16,7,3,'#fff');rr(bx+3,fy-28,16,7,3,'#fff')}}if(r.heat==='stove'){rr(fx+iw-56,fy-40,34,40,4,'#2b2f33');ctx.fillStyle='#2b2f33';ctx.fillRect(fx+iw-44,y+7,8,fy-40-y-7);rr(fx+iw-50,fy-28,22,14,3,curDD&&Math.sin(T()*12)>0?'#ff9a2e':'#f0522d')}if(r.heat==='electric'){rr(fx+iw-54,fy-30,34,30,4,'#e9eef0');ctx.fillStyle=curDD&&curDD.power?'#ff9a2e':'#b9c0c6';for(let i=0;i<4;i++)ctx.fillRect(fx+iw-50+i*8,fy-26,4,22)}if(r.codet){circ(fx+iw-24,y+18,7,'#f4f1ea');circ(fx+iw-24,y+18,2.5,Math.sin(T()*4)>0?'#f0522d':'#999')}
   ctx.beginPath();ctx.ellipse(fx+iw-18,fy-4,16,6,0,0,7);ctx.fillStyle='#c0392b';ctx.fill();break;
@@ -987,7 +990,8 @@ function renderHint(){const h=document.querySelector('.hint');if(!h)return;
 function controls(){return`<div class="row"><button id="undo" ${hist.length?'':'disabled'}>\u21b6 Undo</button><button id="radv">${showRad?'Hide':'Show'} radiation</button></div><button class="go" id="go">SEAL THE HATCH</button>`}
 function bindControls(){$('undo').onclick=undo;$('radv').onclick=()=>{showRad=!showRad;render()};$('go').onclick=start}
 function renderPalette(){
- $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${PAL.map(t=>`<button data-t="${t}" class="${tool===t?'on':''}">${ROOMS[t].n}<small>from ${'$'+Math.round((t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:0))/1000)+'k'}</small></button>`).join('')}</div>`+controls()+
+ const owned=t=>t==='shaft'?(B.shaft?1:0):t==='vent'?Object.keys(B.vents).length:Object.values(B.rooms).filter(r=>r.t===t).length;
+ $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${PAL.map(t=>{const n=owned(t);return`<button data-t="${t}" class="${tool===t?'on':''}${n?' own own'+Math.min(4,n):''}">${n?`<em>${n>1?'\u00d7'+n:'\u2713'}</em>`:''}${ROOMS[t].n}<small>from ${'$'+Math.round((t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:0))/1000)+'k'}</small></button>`}).join('')}</div>`+controls()+
  `<div class="row"><button id="smp">Load sample bunker</button><button id="clr">Clear all</button><button id="ppl2">Who\u2019s coming</button></div>`;
  document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;sel=null;msg=null;render()});
  bindControls();$('smp').onclick=()=>{push();const hh=B.hh;B=sample();B.hh=hh;sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank(B.hh);sel=null;save();render()};$('ppl2').onclick=()=>openPick(false);renderHint();
@@ -1151,7 +1155,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.15.2';let latest=null;
+const VERSION='0.16.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;$('upd').className=latest&&newer(latest,VERSION)?'new':'';$('upd').textContent=latest&&newer(latest,VERSION)?`UPDATE TO ${latest}`:'UPDATE'}
 function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
