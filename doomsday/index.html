@@ -215,7 +215,7 @@ function opts(t,L){
  case'airlock':return[{k:'pad',t:'Dog pee pad',sub:'for Biscuit',cost:200},roofG,leadG,{k:'suits',t:'Radiation suits',sub:'for anyone who goes out',cost:2500},{k:'crowbar',t:'Crowbar',sub:'for breaking into stores',cost:200},{k:'geiger',t:'Geiger counter + dosimeters',sub:'know when it\u2019s safe to go out',cost:1500},{k:'defense',label:'Weapon by the door',ch:[['none','Nothing',0],['bat','Bat + pepper spray',500],['gun','Shotgun',2500]]}];
  case'bunk':return[{k:'bunks',t:'Bunk beds',sub:'sleeps 6 instead of 3',cost:3000},{k:'heat',label:'Heat',ch:[['none','None',0],['stove','Wood stove',2500],['electric','Electric heater',1500]]},{k:'codet',t:'CO detector',sub:'beeps before it\u2019s too late',cost:150},roofG,leadG];
  case'pantry':return[{k:'stock',label:'Food',ch:[['basic','Canned \u00b7 90 meals',0],['packed','Canned \u00b7 160 meals',6000]]},{k:'sealed',t:'Sealed buckets',sub:'mylar, oxygen absorbers',cost:2000},{k:'vitc',t:'Vitamin C tablets',sub:'',cost:300},{k:'tp',label:'Toilet paper',ch:[['none','None',0],['some','50 rolls',200],['lots','800 rolls',1200]]},{k:'medkit',t:'Medical kit',sub:'meds, sutures, dental tools',cost:3000},{k:'tools',t:'Tool kit + spare parts',sub:'',cost:4000},roofG,leadG];
- case'bath':return[{k:'flush',label:'Toilet',ch:[['bucket','Hole + bucket',0],['gravity','Gravity toilet',3000],['ejector','Ejector pump + check valve',9000],['compost','Composting toilet',5000]]},{k:'shower',t:'Shower',sub:'',cost:4000},roofG,leadG];
+ case'bath':return[{k:'flush',label:'Toilet',ch:[['bucket','Hole + bucket',0],['gravity',L>1?'Gravity toilet \u00b7 won\u2019t drain this deep':'Gravity toilet \u00b7 top floor only',3000],['ejector','Ejector pump + check valve',9000],['compost','Composting toilet',5000]]},{k:'shower',t:'Shower',sub:'',cost:4000},roofG,leadG];
  case'water':return[{k:'src',label:'Water source',ch:[['tanks','Tanks \u00b7 500 L',8000],['shallow','Shallow well',6000+1500*(GW-L)],['deep','Deep well',18000+2500*(AQ-L)]]},{k:'backup',t:'Backup tank',sub:'500 L',cost:5000},{k:'filter',t:'Water filter',sub:'cleans fallout and germs',cost:4000},{k:'seal',t:'Well seal',sub:'clay and a concrete pad around the pipe',cost:3500},{k:'drain',label:'Drainage',ch:[['none','None',0],['sump','Sump pump \u00b7 needs power',3000],['gravel','Gravel drain',7000]]},roofG,leadG];
  case'gen':return[{k:'exhaust',t:'Exhaust pipe outside',sub:'',cost:3000},{k:'fuel',t:'Extra diesel tanks',sub:'+20 days',cost:6000},{k:'biocide',t:'Fuel biocide',sub:'',cost:800},{k:'battery',t:'Lithium battery bank',sub:'runs silent, fuel lasts 2\u00d7',cost:12000},{k:'solar',t:'Solar panels',sub:'on the surface',cost:15000},roofG,leadG];
  case'grow':return[roofG,leadG];
@@ -504,7 +504,7 @@ function rstat(){const el=$('rstat');if(!rsel||!sim||(mode!=='run'&&mode!=='repo
    h+=SR('Toilet',{bucket:'bucket',compost:'composting toilet',gravity:'gravity toilet',ejector:'pump toilet'}[fl]||fl)+SR('Smell',lvl(san,.05,1.5,['clean','smelly','filthy']));
    h+=WHY('The fumes are germs. The worse the smell, the faster everyone gets sick.');
    const why=[];if(ppl>4*a.nBaths&&d>=3)why.push(`${ppl} people sharing ${a.nBaths===1?'one bathroom':a.nBaths+' bathrooms'} (4 each is the limit)`);
-   if(fl==='bucket'&&d>=8)why.push('The bucket is full after a week');if(fl==='gravity'&&a.bathL!==1&&d>=3)why.push('A gravity toilet needs to be 8 ft down to drain');if(fl==='ejector'&&!dd.power)why.push('The pump toilet has no power');
+   if(fl==='bucket'&&d>=8)why.push('The bucket is full after a week');if(fl==='gravity'&&a.bathL!==1&&d>=3)why.push('This bathroom is too deep for a gravity toilet. It only drains from the top floor, 8 ft down. Move the bathroom up, or switch to a pump or composting toilet');if(fl==='ejector'&&!dd.power)why.push('The pump toilet has no power');
    if((a.tp==='none'||!a.tp||(a.tp==='some'&&d>30))&&d>=3)why.push(a.tp==='some'?'Toilet paper ran out':'No toilet paper');if(!a.pad&&dd.mess)why.push('Biscuit has nowhere to go');
    if(r.shower)why.push('The shower is cutting the smell in half');h+=(why.length?why:['Nothing wrong right now']).map(WHY).join('')}
   else if(r.t==='water'){const w0=sim.days[0].water;h+=a.well?SR('Source',(dd.broken==='well'?'<b class="bad">well pump broken</b>':'well'))+(a.tanks?SR('Tank water',`${Math.round(dd.water)} L`):''):SR('Water',`${Math.round(dd.water)} L`)+BAR(dd.water/w0)+SR('Used per day',`about ${Math.round(4*need)} L`)+SR('Lasts',need?`${Math.floor(dd.water/(4*need))} more days`:'\u2014');
@@ -1276,7 +1276,7 @@ function hint(c,p){const a=sim.a,sh=B.shaft||{},robbed=(sim.visits||[]).some(v=>
  case'thirst':return 'The water ran out. Bigger tanks, a backup tank, or a well.';
  case'dys':return 'The water went bad. A filter, or a well away from the toilet.';
  case'starve':return f.mice&&!a.sealed?'Mice got into the food. Sealed buckets keep them out.':robbed?'Looters took food. A lock bar keeps them out.':'Not enough food for the crowd. Stock the pantry fuller.';
- case'san':return !a.bath?'There was no bathroom at all.':(!a.tp||a.tp==='none'?'No toilet paper, and things got filthy. ':'')+(a.bath.flush==='bucket'?'A real toilet beats a bucket. ':'')+(a.nBaths*4<sim.P.filter(q=>!q.dog&&!q.away).length?'Too many people for one bathroom.':'');
+ case'san':return !a.bath?'There was no bathroom at all.':(!a.tp||a.tp==='none'?'No toilet paper, and things got filthy. ':'')+(a.bath.flush==='bucket'?'A real toilet beats a bucket. ':a.bath.flush==='gravity'&&a.bathL!==1?'A gravity toilet only drains from the top floor. Deeper down, use a pump or composting toilet. ':'')+(a.nBaths*4<sim.P.filter(q=>!q.dog&&!q.away).length?'Too many people for one bathroom.':'');
  case'cold':return 'It gets cold underground. A heater in the bunk room.';
  case'scurvy':return 'Canned food has no vitamin C. Pack some, or grow lettuce under lights.';
  case'floor':return 'Not enough beds. Bunk beds sleep six.';
@@ -1310,7 +1310,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.24.3';let latest=null;
+const VERSION='0.24.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
