@@ -294,7 +294,7 @@ function simulate(B,seed=1){
  for(let j=types.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[types[j],types[q]]=[types[q],types[j]]}
  const wpn=a.airR&&a.airR.defense&&a.airR.defense!=='none'?a.airR.defense:(sh.defense||'none'),suits=!!(a.airR&&a.airR.suits),crowbar=!!(a.airR&&a.airR.crowbar),cache=!!(a.tunK&&B.rooms[a.tunK].cache),geiger=!!(a.airR&&a.airR.geiger);
  const AS=assetsOf(B),ach=x=>aChoice(B,x),houseKept=AS.some(x=>x.k==='house'&&ach(x)!=='sell'),houseSold=AS.some(x=>x.k==='house'&&ach(x)==='sell'),soldN=AS.filter(x=>ach(x)!=='keep').length,vv=AS.find(x=>['truck','rv','car'].includes(x.k)&&ach(x)!=='sell'),vehicle=vv?vv.k:null;let homeRun=0;
- if(soldN>=3&&types.length<5)types.push(rnd()<.5?'raid':'kid');if(houseSold)types.push('owners');
+ if(soldN>=3&&types.length<5)types.push(rnd()<.5?'raid':'kid');if(houseSold)types.unshift('owners');
  const visits=types.map((t,j)=>({t,d:Math.min(57,5+j*Math.max(9,Math.floor(48/types.length))+R(rnd()*8)),found:rnd()<(soldN>=3?.5:.25),genuine:rnd()<.6,knows:rnd()<.6,shut:rnd()<.6})).sort((x,y)=>x.d-y.d);
  let decoyUp=!!sh.decoy,fakeUp=!!sh.fake,torn=false;const strength=()=>torn?0:sh.door==='blast'?3:sh.door==='plate'?2:sh.lock?1:0,tunOpen=!!a.tunK&&!a.tunLock;
  const locked=!!sh.lock&&(!a.tunK||a.tunLock);
@@ -318,7 +318,7 @@ function simulate(B,seed=1){
    if(!found)v.out='miss';
    else if((v.t==='kid'||v.t==='raid')&&sh.flood&&secOn&&rnd()<.6)v.out='lit';
    else if((v.t==='kid'||v.t==='raid')&&fakeUp&&via==='hatch'&&!v.follow)v.out='pit';
-   else if(v.t==='owners'){if(sh.policy!=='never'){v.out='gave';water=Math.max(0,water-40);for(const q of P)if(q.alive&&!q.dog)q.mo=Math.min(100,(q.mo||0)+3)}else{v.out='refused';known=true}}
+   else if(v.t==='owners'){if(runs.some(r=>r.sold&&!r.pal&&r.d<v.d)){v.out='refused';v.angry=1;known=true}else if(sh.policy!=='never'){v.out='gave';water=Math.max(0,water-40);for(const q of P)if(q.alive&&!q.dog)q.mo=Math.min(100,(q.mo||0)+3)}else{v.out='refused';known=true}}
    else if(v.t==='kid')v.out=shut?'bang':det?'caught':'steal';
    else if(v.t==='raid')v.out=raid(false);
    else if(v.t==='crew'){const inv=sh.policy==='anyone'||(sh.policy==='code'&&!sh.rotate);if(inv){v.inv=1;v.out=raid(true)}else if(via==='hatch'&&hs>=2)v.out='bang';else{v.forced=1;v.out=via==='tunnel'?raid(false):raid(true)}}
@@ -369,10 +369,13 @@ function simulate(B,seed=1){
    const cands=P.filter(p=>p.alive&&p.role==='adult'&&!p.away&&!(p.ill>55)&&!(p.mo<30)).sort((x,y)=>(x.ill-(x.handy?10:0)-(x.scav?25:0))-(y.ill-(y.handy?10:0)-(y.scav?25:0)));
    if(go&&geiger&&I>50&&!(pf<1||pw<1))go=false;
    if(go&&cands.length){const p=cands[0],r={d,i:p.i,suit:suits,crow:crowbar,wpn};lastRun=d;runs.push(r);p.runDay=d;
-    if(houseKept&&!homeRun){r.home=1;homeRun=1}if(vehicle)r.car=vehicle;
-    const ok=r.home||rnd()<Math.max(.1,Math.min(.92,.35+(crowbar?.25:0)+(p.handy?.1:0)+(p.scav?.25:0)+(vehicle?.15:0)-d*.003));
-    if(rnd()<.3){r.att=1;if(wpn==='gun')r.scared=1;else if(wpn==='bat'&&rnd()<.5)r.scared=1;else{r.hurt=1;if(wpn==='none'&&rnd()<.25)r.died=1}}
-    if(r.died){r.ok=0;p.runDie=d}else if(ok){r.ok=1;const k=(r.hurt?.5:1)*(vehicle?1.5:1)*(p.scav?1.3:1)*(r.home?1.3:1);if(r.home){r.med=1;medkit=true;tools=true}if(pf<12){r.food=Math.round(need*(6+rnd()*8)*k);food+=r.food}if(pw<12){r.water=Math.round(4*need*(5+rnd()*6)*k);water+=r.water}if(hurtNo&&rnd()<.6*k){r.med=1;medkit=true}if(!r.food&&!r.water&&!r.med){r.food=Math.round(need*4*k);food+=r.food}}else r.ok=0;
+    if(houseKept&&!homeRun){r.home=1;homeRun=1}else if(houseSold&&!homeRun){r.home=1;r.sold=1;homeRun=1;
+     if(visits.some(v=>v.t==='owners'&&v.out==='gave'&&v.d<d))r.pal=1;else{r.att=1;known=true;if(wpn==='gun'){r.scared=1;r.guilt=1}else if((wpn==='bat'||p.army)&&rnd()<.6)r.scared=1;else{r.hurt=1}}}
+    if(vehicle)r.car=vehicle;
+    const ok=r.sold?(r.pal||r.scared):r.home||rnd()<Math.max(.1,Math.min(.92,.35+(crowbar?.25:0)+(p.handy?.1:0)+(p.scav?.25:0)+(vehicle?.15:0)-d*.003));
+    if(r.guilt)for(const q of P)if(q.alive&&!q.dog&&q!==p)q.mo=Math.max(0,(q.mo||0)-10);
+    if((!r.sold||r.pal)&&rnd()<.3){r.att=1;if(wpn==='gun')r.scared=1;else if(wpn==='bat'&&rnd()<.5)r.scared=1;else{r.hurt=1;if(wpn==='none'&&rnd()<.25)r.died=1}}
+    if(r.died){r.ok=0;p.runDie=d}else if(ok){r.ok=1;const k=(r.hurt?.5:1)*(vehicle?1.5:1)*(p.scav?1.3:1)*(r.pal?.35:r.home?1.3:1);if(r.home){r.med=1;medkit=true;if(!r.pal)tools=true}if(pf<12){r.food=Math.round(need*(6+rnd()*8)*k);food+=r.food}if(pw<12){r.water=Math.round(4*need*(5+rnd()*6)*k);water+=r.water}if(hurtNo&&rnd()<.6*k){r.med=1;medkit=true}if(!r.food&&!r.water&&!r.med){r.food=Math.round(need*4*k);food+=r.food}}else r.ok=0;
     if(r.hurt&&!r.died)p.raidHurt=d;
     if(!r.died&&rnd()<(r.att?.45:.25)){r.followed=1;known=true;visits.push({t:'raid',d:d+1+R(rnd()*3),found:true,follow:1,genuine:0,knows:0,shut:0})}
     say(d,`run:${p.name}:${r.ok?'found':'empty'}${r.att?(r.scared?':scared':r.died?':killed':':hurt'):''}`,'run',p.i)}}
@@ -487,7 +490,7 @@ function rstat(){const el=$('rstat');if(!rsel||!sim||(mode!=='run'&&mode!=='repo
  if(rsel.sh){t='Hatch';const sh=sim.B.shaft;h+=SR('Door',sh.door==='blast'?'blast door':'steel hatch')+SR('Lock bar',sh.lock?'yes':'<b class="meh">no</b>')+SR('Alarm or cameras',sh.alarm||sh.cams||sh.motion?'yes':'no')+SR('Supply runs',{never:'never',desperate:'only when desperate',low:'when supplies run low'}[sh.runs||'never'])+((sh.alarm||sh.cams||sh.motion||sh.flood)?SR('Security power',dd.power||sh.secbat?'on':'<b class="bad">off</b>'):'')+(sh.watch?SR('Night watch','yes'):'');
   const VT={miss:'walked past without finding you',bang:'banged on the hatch and left',refused:'knocked, you didn\u2019t open',steal:'a hungry kid snuck in and ate',caught:'a kid snuck in and got caught',robbed:'looters got in and took supplies',fight:'looters got in; there was a fight',flee:'looters got in and were chased off',join:'a family came in to stay',gave:'gave water to the couple who bought your house',pit:'fell into the fake hatch',blocked:'a bulldozer hit the concrete blocks',lit:'floodlights came on and they ran',shutoff:'a bulldozer got shut off remotely',scrape:'a bulldozer couldn\u2019t rip the door off',torn:'a bulldozer tore the hatch off'};
   const WHO={owners:'the buyers',crew:'K\u2019s crew',kid:'a kid',raid:'looters',knock:'a family',dozer:''};h+=vis.length?vis.map(v=>WHY(`Day ${v.d}: ${v.t==='crew'?'K\u2019s crew: ':''}${VT[v.out]||v.out}${v.after?' ('+(VT[v.after]||v.after)+')':''}`)).join(''):WHY('No visitors yet.');
-  const rs=(sim.runs||[]).filter(r=>r.d<=d);if(rs.length)h+=rs.map(r=>WHY(`Day ${r.d}: ${OCC[r.i].name} went out${r.suit?' in a suit':''} and ${r.died?'never came back':r.ok?'came back with '+[r.food?'food':'',r.water?'water':'',r.med?'medicine':''].filter(Boolean).join(' and '):'came back empty-handed'}${r.hurt&&!r.died?', hurt':''}${r.followed?'. Someone followed them home.':''}`)).join('')}
+  const rs=(sim.runs||[]).filter(r=>r.d<=d);if(rs.length)h+=rs.map(r=>WHY(`Day ${r.d}: ${OCC[r.i].name} went out${r.suit?' in a suit':''}${r.sold?(r.pal?' to the old house. The buyers let them grab a few things,':r.guilt?' to the old house and ran the buyers off at gunpoint,':r.scared?' to the old house and chased the buyers off,':' to the old house. The buyers fought them off,'):''} and ${r.died?'never came back':r.ok?'came back with '+[r.food?'food':'',r.water?'water':'',r.med?'medicine':''].filter(Boolean).join(' and '):'came back empty-handed'}${r.hurt&&!r.died?', hurt':''}${r.followed?'. Someone followed them home.':''}`)).join('')}
  else if(rsel.v!=null){t='Air vent';const v=a.vents.find(z=>z.c===rsel.v);h+=air()+SR('Working',v&&v.ok?'yes':'<b class="bad">no, it doesn\u2019t reach a room</b>');if(v&&v.fan&&v.fan!=='none')h+=SR('Blower',dd.broken&&(dd.broken==='crank'||dd.broken==='fan')?'<b class="bad">broken</b>':v.fan==='electric'&&!dd.power?'<b class="bad">no power</b>':'running');
   h+=WHY(`Air in the bunker is enough for about ${(Math.round(a.cap*10)/10)} people. You have ${Math.round(need*10)/10}.`)}
  else{const k=rsel.k,r=R[k];if(!r){rsel=null;return rstat()}t=ROOMS[r.t].n;
@@ -824,6 +827,7 @@ function drawVisitors(a,dd){const inc=curInc;if(!inc)return;if(inc.raw.t==='doze
   if(p.grab){const k=o.role==='kid'?.7:1;rr(p.x-12,p.y-46*k,24,18,3,'#c9a66b');ctx.fillStyle='#e8452c';ctx.fillRect(p.x-8,p.y-44*k,6,8);ctx.fillStyle='#ffc21a';ctx.fillRect(p.x+2,p.y-44*k,6,8)}
   const by=p.y-(o.role==='kid'?76:104);let say=null;
   if(j===0){if(v.out==='miss'&&t>.3&&t<.7)say='there was a house here\u2026';
+   else if(v.t==='owners'&&v.angry&&t>.24&&t<.66)say=t<.42?'you broke into our house!':'now everybody\u2019s gonna know where you are!';
    else if(v.t==='owners'&&t>.24&&t<.66)say=t<.42?'we bought your house\u2026 please, some water?':(v.out==='gave'?'thank you. we won\u2019t tell anyone.':'fine. we\u2019ll tell everyone you\u2019re down there!');
    else if(v.out==='lit'&&t>.18&&t<.34)say='LIGHTS! GO, GO!';
    else if(v.follow&&t>.12&&t<.24)say='this is where they went.';
@@ -910,7 +914,7 @@ function drawPeople(a,dd){
    if(run&&run.suit){rr(X-15,Y-62,30,44,8,'rgba(232,194,26,.92)');circ(X,Y-80,16,'#e8c21a');rr(X-9,Y-86,18,10,4,'#2b3a4a')}
    if(PL.box){rr(X-12,Y-46,24,18,3,'#c9a66b');ctx.fillStyle=run&&run.water?'#3f86d1':'#e8452c';ctx.fillRect(X-8,Y-44,6,8);ctx.fillStyle='#ffc21a';ctx.fillRect(X+2,Y-44,6,8)}
    {const f=dayF%1,e=entryPt(),gy=SKY-12;if(run&&run.followed&&f>.48&&f<.64){const fx=f<.56?lerp(e.top+640,e.top+300,(f-.48)/.08):e.top+300;person({name:'fol',role:'adult',shirt:'#2b2b2b',hair:'#1a1a1a'},fx,gy,{alive:true,sick:false,ill:0,pose:f<.56?'walk':'stand',dir:-1,seed:5});ctx.fillStyle='#222';ctx.fillRect(fx-14,gy-62,28,8)}}
-   if(PL.back&&run&&dayF%1<.62)bubble(X,Y-104,run.hurt?'they jumped me\u2026':run.scared?(run.wpn==='gun'?'had to fire a warning shot.':'swung the bat. they ran.'):run.home?'raided my own garage!':run.ok?(run.med?'found medicine!':run.water?'found water!':'found food!'):'nothing left out there.')}
+   if(PL.back&&run&&dayF%1<.62)bubble(X,Y-104,run.sold?(run.pal?'the buyers let me grab the medkit.':run.guilt?'i pointed the gun at them. they had kids.':run.scared?'they didn\u2019t want to leave. i made them.':'they\u2019re living in our house. they fought back.'):run.hurt?'they jumped me\u2026':run.scared?(run.wpn==='gun'?'had to fire a warning shot.':'swung the bat. they ran.'):run.home?'raided my own garage!':run.ok?(run.med?'found medicine!':run.water?'found water!':'found food!'):'nothing left out there.')}
   if(st.alive&&pose==='lie'&&!o.dog){const t=(T()*.6+i*.3)%1;ctx.globalAlpha=1-t;txt('z',pos[i].x-30+t*14,pos[i].y-40-t*30,16+t*8,'#fff','center');ctx.globalAlpha=1}
   if(mourn){const t=(performance.now()-focus.t0)/1000,dn=OCC[focus.i].name;bubble(pos[i].x+(o.dog?10:0),pos[i].y-(o.dog?62:100),o.dog?'*hoooowl*':t<2.2?'NOOOO!':t<4.5?dn.toUpperCase()+'!!':'why\u2026');
    if(!o.dog)for(let k=0;k<2;k++){const tt=(T()*1.4+k*.5)%1;circ(pos[i].x+(k?5:-5),pos[i].y-60+tt*26,2.6,'rgba(110,190,255,.95)')}}
@@ -1127,7 +1131,7 @@ function renderAsset(){const a=assetsOf(B).find(z=>z.id===sel.as);if(!a){sel=nul
  const ch=[['keep',a.k==='cards'?'Leave them alone':a.k==='pig'?'Leave it alone':'Keep it',a.val?`worth ${fmt(a.val)}`:'no debt']];
  const sp=(B.hh||[]).includes('couple')?Math.round(a.sell*1.15/100)*100:a.sell;if(a.sell)ch.push(['sell',a.k==='pig'?'Cash it out early':'Sell it fast',`+${fmt(sp)}${sp>a.sell?' (Dave haggled)':''}`+(a.val?` \u00b7 it\u2019s worth ${fmt(a.val)}`:'')]);
  if(a.loan)ch.push(['loan',a.k==='cards'?'Max them out':a.k==='house'?'Take out a mortgage':'Borrow against it',`+${fmt(a.loan)} \u00b7 you\u2019ll owe ${fmt(a.owe)}`]);
- const D={house:'Keep it, even mortgaged, and the pantry and garage are still yours to raid on a supply run. Sell it and someone else lives up there.',truck:'Keep it and supply runs can drive farther and haul more home.',car:'Keep it and supply runs can drive farther and haul more home.',boat:'Not a lot of fishing after the bombs.',rv:'Keep it and supply runs can drive farther and haul more home.',cards:'The banks may not be around to collect.',pig:'Saved for a future that may not come.',jewel:'You can\u2019t eat it.'};
+ const D={house:'Keep it, even mortgaged, and the pantry and garage are still yours to raid on a supply run. Sell it and the buyers will be living in it when you come looking.',truck:'Keep it and supply runs can drive farther and haul more home.',car:'Keep it and supply runs can drive farther and haul more home.',boat:'Not a lot of fishing after the bombs.',rv:'Keep it and supply runs can drive farther and haul more home.',cards:'The banks may not be around to collect.',pig:'Saved for a future that may not come.',jewel:'You can\u2019t eat it.'};
  $('panel').innerHTML=readout()+`<div class="insp"><h3>${a.n}<button id="cls" aria-label="Close">\u2715</button></h3><p>${D[a.k]}</p><div class="og"><div class="ch">${ch.map(([v,n,l])=>`<button data-v="${v}" class="${c===v?'on':''}">${n}<small>${c===v?'you chose this':l}</small></button>`).join('')}</div></div></div>`+controls();
  document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>setAsset(a,b.dataset.v));$('cls').onclick=()=>{sel=null;render()};bindControls()}
 function setAsset(a,v){if(aChoice(B,a)===v)return;push();B.assets=B.assets||{};B.assets[a.id]=v;if(cost(B)>budget(B)){B=JSON.parse(hist.pop());return fail(`You already spent that money. Remove something first.`)}save();render()}
@@ -1232,7 +1236,8 @@ const ACH=[
  ['deer','Deer in the Headlights','Floodlights scared visitors off.',c=>c.allv.some(v=>v.out==='lit')],
  ['rice','4,400 Pounds of Rice','Everyone healthy with a storage room.',c=>c.allOk&&Object.values(c.B.rooms).some(r=>r.t==='storage')],
  ['clicks','Counted Every Click','Went out in a suit with a Geiger counter and came back with supplies.',c=>c.runs.some(r=>r.suit&&r.ok)&&Object.values(c.B.rooms).some(r=>r.t==='airlock'&&r.geiger)],
- ['garage','Shopping at Home','Raided your own house on a supply run.',c=>c.runs.some(r=>r.home)],
+ ['squat','Home Invasion','Ran the people who bought your house out of it at gunpoint.',c=>c.runs.some(r=>r.sold&&r.guilt)],
+ ['garage','Shopping at Home','Raided your own house on a supply run.',c=>c.runs.some(r=>r.home&&!r.sold)],
  ['buyers','Bad Neighbors','Turned away the people who bought your house, and they told everyone.',c=>c.allv.some(v=>v.t==='owners'&&v.out==='refused')],
  ['nurse','Is There a Nurse in the Bunker?','Everyone healthy with Linda patching people up and no medkit.',c=>c.allOk&&c.hh.includes('neighbors')&&!c.B.rooms||c.allOk&&c.hh.includes('neighbors')&&!Object.values(c.B.rooms).some(r=>r.t==='pantry'&&r.medkit)],
  ['pit','Smile for the Camera','A looter fell into your fake hatch.',c=>c.allv.some(v=>v.out==='pit')],
@@ -1305,7 +1310,7 @@ function finish(){
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)}};
-const VERSION='0.24.2';let latest=null;
+const VERSION='0.24.3';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
