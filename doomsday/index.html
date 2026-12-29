@@ -924,6 +924,7 @@ function plan(a,dd,i,o,st){
  const fy=k=>{const[L]=unkey(k);return ly(L)+LH-21},rx=(k,t)=>{const[,c]=unkey(k);return c*CW+20+t*(CW-40)},of=t=>rooms.filter(k=>R[k]&&R[k].t===t);
  const at=(k,t,pose,dir)=>({x:rx(k,t),y:fy(k),pose,dir:dir||1,k});
  if(o.dog){if(f>.7||f<.06){const k=a.bunk||rooms[0];return at(k,.9,'lie',-1)}const lead=pos[(day+Math.floor(f*4))%OCC.length===i?0:(day+Math.floor(f*4))%OCC.length]||pos[0];return lead?{x:lead.x+28,y:lead.y,pose:'walk',dir:-1}:at(rooms[0],.5,'stand')}
+ if(mode==='report'&&sim.surf<DAYS&&st.alive){const sh=sim.B.shaft,x0=(sh?sh.c*CW+CW/2:CW/2)+70+i*46;return{x:x0,y:SKY-12,pose:st.doomed||st.sick?'worry':'stand',dir:1,snap:true}}
  const P=sim.P[i],inc=curInc,run=sim.runs&&sim.runs.find(r=>r.d===day&&r.i===i);
  if(sim.B.shaft&&sim.B.shaft.watch&&o.role==='adult'&&(f>.74||f<.05)){const ads=OCC.map((q,j)=>j).filter(j=>OCC[j].role==='adult'&&st&&dd.P[j].alive&&!dd.P[j].away);if(ads[day%ads.length]===i){const e=entryPt();return{x:e.x+30,y:e.y,pose:'stand',dir:-1}}}
  if(run&&f>.08&&f<.66){const e=entryPt(),gy=SKY-12,sx=e.top+520;
@@ -1546,8 +1547,8 @@ const ACH=[
  ['coup','Under New Management','The Colonel\u2019s gang blew in and cleaned you out.',c=>c.allv.some(v=>v.t==='gang'&&v.after==='sacked')],
  ['loose','Sold Out','Let the billionaire\u2019s men in for a fat check. Money\u2019s no good down here.',c=>c.allv.some(v=>v.t==='crew'&&v.inv)],
  ['kid','Robbed by a Child','A hungry kid snuck in and ate your food.',c=>c.vis.some(v=>v.out==='steal')]];
-const shape=p=>{const last=sim.days[sim.days.length-1].P[p.i]||{};return!p.alive?'dead':(last.ill||0)>55?'bed':(p.sick||(last.ill||0)>30||(!p.dog&&last.mo<25))?'sick':'well'};
-function scoreRun(here,left){const ok=here.filter(p=>p.alive);let sc=0;for(const p of ok)sc+={well:1000,sick:600,bed:400}[shape(p)];for(const p of here)if(!p.alive)sc+=10*(p.day||0);if(ok.length)sc+=2*Math.floor(left/1000);return sc}
+const shape=p=>{const last=sim.days[sim.days.length-1].P[p.i]||{};return!p.alive?'dead':p.doomed?'doomed':(last.ill||0)>55?'bed':(p.sick||(last.ill||0)>30||(!p.dog&&last.mo<25))?'sick':'well'};
+function scoreRun(here,left){const ok=here.filter(p=>p.alive);let sc=0;for(const p of ok)sc+={well:1000,sick:600,bed:400,doomed:50}[shape(p)];for(const p of here)if(!p.alive)sc+=10*(p.day||0);if(ok.length)sc+=2*Math.floor(left/1000);return sc}
 let R_OVK=0;
 function recordRun(here,alive){const hh=B.hh&&B.hh.length?B.hh:['couple'],k=comboKey(hh),spent=cost(B),left=budget(B)-spent,nw=netWorth(B,spent),score=scoreRun(here,INF?0:nw);
  const res={score,k,left,nw,newBest:false,newAch:[],counted:runFresh&&!INF};if(!res.counted)return res;
@@ -1597,16 +1598,17 @@ function finish(){setTimeout(runSave,0);setHold(null);
  const OK0=[];R_OVK=0;const R0=recordRun(here,alive);
  const worn=alive.filter(p=>shape(p)!=='well');
  const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],nm1=p=>p.name,N=here.length,all=N===1?'':N===2?'Both':'Everyone';
- const head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
+ let head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
   :alive.length===N?(worn.length?`${all} made it, but ${lst(worn.map(nm1))} ${worn.length>1?'are':'is'} in bad shape`:`${all} made it, healthy`)
   :alive.length?`${lst(alive.map(nm1))} made it out`:`${N===2?'Both were':'Everyone was'} dead by day ${sim.end}`;
- $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Came up on day ${sim.surf} \u00b7 ${geigerTxt(radAt(sim.sev,sim.surf))} up top \u00b7 build cost ${fmt(cost(B))}</p>${sim.surfDose>5&&alive.length?`<p class="lead" style="color:#ff7a5c">It was still hot outside. Everyone took a dose climbing out.</p>`:''}
+ {const dm=alive.filter(p=>shape(p)==='doomed');if(dm.length)head=dm.length===alive.length?(N===1?`${here[0].name} got out, but took a fatal dose`:`${alive.length===N?(N===2?'Both':'Everyone'):lst(alive.map(nm1))} got out, but took a fatal dose`):`${lst(dm.map(nm1))} took a fatal dose getting out`}
+ $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Left the bunker on day ${sim.surf} \u00b7 ${geigerTxt(radAt(sim.sev,sim.surf))} up top \u00b7 build cost ${fmt(cost(B))}</p>${sim.surfDose>5&&alive.length?`<p class="lead" style="color:#ff7a5c">It was still hot outside. Everyone took a dose climbing out.</p>`:''}
  ${INF?'':`<p class="lead">Net worth if the world doesn\u2019t end: <b style="color:${R0.nw<0?'var(--red)':'var(--ink)'}">${R0.nw<0?'-':''}${fmt(Math.abs(R0.nw))}</b></p>`}<div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
  
  ${R0.newAch.map(id=>{const x=ACH.find(z=>z[0]===id);return`<div class="ach got new"><div class="md"></div><div><b>Achievement: ${x[1]}</b><span>${x[2]}</span></div></div>`}).join('')}
  ${(()=>{const gr=[];for(const p of here){const k=p.alive?'ok'+shape(p):p.day+'|'+p.cause;let x=gr.find(z=>z.k===k);if(!x)gr.push(x={k,ps:[]});x.ps.push(p)}
   const nm=ps=>ps.map(p=>p.name+(p.dog?' (dog)':'')).join(ps.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
-  return gr.map(x=>x.k.startsWith('ok')?`<div class="card ok${x.k==='okwell'?'':' worn'}"><h4>${nm(x.ps)} \u00b7 ${{okwell:'survived, healthy',oksick:'survived, but sick',okbed:'survived, stuck in bed'}[x.k]}</h4><p>Radiation ${Math.round(x.ps[0].dose)} of a deadly 400.${x.ps[0].sick?' Radiation sickness.':''}</p>${x.k!=='okwell'?`<p class="hint">${sickHint(x.ps[0])}</p>`:''}</div>`:`<div class="card"><h4>${nm(x.ps)} \u00b7 died day ${x.ps[0].day}</h4><p>${CAUSE[x.ps[0].cause]}</p>${(h=>h?`<p class="hint">${h.trim()}</p>`:'')(hint(x.ps[0].cause,x.ps[0]))}</div>`).join('')})()}
+  return gr.map(x=>x.k==='okdoomed'?`<div class="card"><h4>${nm(x.ps)} \u00b7 fatal dose</h4><p>Radiation ${Math.round(x.ps[0].dose)}. Anything over 400 is fatal. They have a few weeks at most.</p><p class="hint">${sickHint(x.ps[0])}</p></div>`:x.k.startsWith('ok')?`<div class="card ok${x.k==='okwell'?'':' worn'}"><h4>${nm(x.ps)} \u00b7 ${{okwell:'survived, healthy',oksick:'survived, but sick',okbed:'survived, stuck in bed'}[x.k]}</h4><p>Radiation ${Math.round(x.ps[0].dose)} of a deadly 400.${x.ps[0].sick?' Radiation sickness.':''}</p>${x.k!=='okwell'?`<p class="hint">${sickHint(x.ps[0])}</p>`:''}</div>`:`<div class="card"><h4>${nm(x.ps)} \u00b7 died day ${x.ps[0].day}</h4><p>${CAUSE[x.ps[0].cause]}</p>${(h=>h?`<p class="hint">${h.trim()}</p>`:'')(hint(x.ps[0].cause,x.ps[0]))}</div>`).join('')})()}
  ${(()=>{if(!alive.length)return'';const ok=OK0;if(!ok.length)return'';const tot=ok.reduce((t,x)=>t+x.save,0);return`<div class="lbl">Didn\u2019t change the outcome \u00b7 ${fmt(tot)}</div><ul class="wk ovk">${ok.map(x=>`<li>${x.label} <b>${fmt(x.save)}</b></li>`).join('')}</ul>`})()}
  
  <button class="go" id="back">BACK TO THE DRAWING BOARD</button><div class="row"><button id="radMap">${repRad?'Hide radiation map':'Where radiation got in'}</button></div><div class="row"><button id="again">Watch again</button><button id="copyLog">Copy run log</button></div></div>`;
@@ -1615,7 +1617,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
-const VERSION='0.36.3';let latest=null;
+const VERSION='0.36.4';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
