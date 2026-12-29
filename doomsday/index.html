@@ -1593,10 +1593,10 @@ function hint(c,p){const a=sim.a,sh=B.shaft||{},robbed=(sim.visits||[]).some(v=>
  case'floor':return 'Not enough beds. Bunk beds sleep six.';
  case'nohatch':return 'Build the hatch and ladder first, and connect rooms to it.'}return''}
 function sickHint(p){const a=sim.a,src=p.src||{},top=Object.entries(src).sort((x,y)=>y[1]-x[1])[0];
- if(p.sick&&(!top||p.dose>=150)){const rs=Object.entries(p.rs||{}).sort((x,y)=>y[1]-x[1]),r0=rs[0]&&rs[0][0],hv=(sim.visits||[]).find(v=>v.dust);
+ if(p.sick&&(!top||p.dose>=150)){const rs=Object.entries(p.rs||{}).sort((x,y)=>y[1]-x[1]),r0=(p.rs&&p.rs.surface>=100)?'surface':rs[0]&&rs[0][0],hv=(sim.visits||[]).find(v=>v.dust);
   if(r0==='hatch')return`Opening the hatch${hv?' on day '+hv.d:''} let fallout in (${Math.round(p.rs.hatch)} of their ${Math.round(p.dose)}). Keep it shut while the Geiger says it\u2019s hot, use the escape-hatch cache, or put a decon shower in the airlock.`;
   if(r0==='outside')return'Went outside while it was hot. Radiation suits, a Geiger counter, or waiting longer.';
-  if(r0==='surface')return'Came up before it was safe. Wait for the Geiger to say \u201csafe enough.\u201d';
+  if(r0==='surface')return`Left while it was still deadly up top (${Math.round(p.rs.surface)} of their ${Math.round(p.dose)} came from that). Wait for the Geiger to say \u201csafe enough.\u201d`;
   if(r0==='filter')return'A clogged air filter let fallout in. Spare parts fix it fast.';
   return'Too much radiation where they slept. A heavier roof, lead walls on the bunk room, or sleep deeper.'}
  if(!p.dog){const last=sim.days[sim.days.length-1].P[p.i]||{};if(last.mo<25)return'Cabin fever. A rec room with games, a TV or a radio keeps spirits up.'}
@@ -1611,7 +1611,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
  let head=N===1?(alive.length?({well:`${here[0].name} made it, healthy`,sick:`${here[0].name} made it, but not in good shape`,bed:`${here[0].name} made it, but can\u2019t get out of bed`}[shape(here[0])]):`${here[0].name} died on day ${here[0].day}`)
   :alive.length===N?(worn.length?`${all} made it, but ${lst(worn.map(nm1))} ${worn.length>1?'are':'is'} in bad shape`:`${all} made it, healthy`)
   :alive.length?`${lst(alive.map(nm1))} made it out`:`${N===2?'Both were':'Everyone was'} dead by day ${sim.end}`;
- {const dm=alive.filter(p=>shape(p)==='doomed');if(dm.length)head=dm.length===alive.length?(N===1?`${here[0].name} got out, but took a fatal dose`:`${alive.length===N?(N===2?'Both':'Everyone'):lst(alive.map(nm1))} got out, but took a fatal dose`):`${lst(dm.map(nm1))} took a fatal dose getting out`}
+ {const dm=alive.filter(p=>shape(p)==='doomed');if(dm.length)head=dm.length===alive.length?(N===1?`${here[0].name} left too soon. The radiation will kill ${here[0].role==='dog'?'him':'them'}`:alive.length===N?`${N===2?'Both':'Everyone'} left too soon. The radiation will kill them all`:`${lst(alive.map(nm1))} left too soon. The radiation will kill them`):`The radiation will kill ${lst(dm.map(nm1))}`}
  $('panel').innerHTML=`<div class="rep"><h2>${head}</h2><p class="lead">Left the bunker on day ${sim.surf} \u00b7 ${geigerTxt(radAt(sim.sev,sim.surf))} up top \u00b7 build cost ${fmt(cost(B))}</p>${sim.surfDose>5&&alive.length?`<p class="lead" style="color:#ff7a5c">It was still hot outside. Everyone took a dose climbing out.</p>`:''}
  ${INF?'':`<p class="lead">Net worth if the world doesn\u2019t end: <b style="color:${R0.nw<0?'var(--red)':'var(--ink)'}">${R0.nw<0?'-':''}${fmt(Math.abs(R0.nw))}</b></p>`}<div class="scorebox"><b>${R0.score.toLocaleString()}</b><span>points${R0.newBest?'<span class="newbest">NEW BEST</span>':''}${R0.counted?'':' \u00b7 not recorded (replay or infinite money)'}</span></div>
  
@@ -1627,7 +1627,7 @@ function finish(){setTimeout(runSave,0);setHold(null);
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
-const VERSION='0.37.0';let latest=null;
+const VERSION='0.37.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
