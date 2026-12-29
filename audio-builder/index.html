@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Look: LOOK.md next to this file. A studio track sheet: cream paper, black ink, one red for "record". -->
+<style>
+  :root{--paper:#efe9dc;--card:#f7f3ea;--ink:#1d1b18;--mute:#8a8479;--line:#d8d0bf;--rec:#d8442a;--ok:#4f7d3a;--amber:#c98a1d}
+  html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 'IBM Plex Mono',ui-monospace,monospace}
+  h1,h2,h3,.lab,button,.chip{font-family:'Barlow Condensed',sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--paper);z-index:5;flex-wrap:wrap}
+  h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.02em} h1 i{font-style:normal;color:var(--rec)}
+  main{max-width:1100px;margin:0 auto;padding:16px 20px 80px}
+  button{font-size:16px;font-weight:600;background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:5px 12px;cursor:pointer;letter-spacing:.02em}
+  button.lite{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  button.rec{background:var(--rec)} button:disabled{opacity:.35;cursor:default} button:active{transform:translateY(1px)}
+  button.sm{font-size:14px;padding:2px 9px}
+  select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:2px;padding:4px 7px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
+  textarea{width:100%;box-sizing:border-box;resize:none;overflow:hidden;display:block}
+  .muted{color:var(--mute)} .small{font-size:12px}
+  .grow{flex:1}
+  .chip{display:inline-block;font-size:13px;font-weight:600;padding:0 7px;border:1.5px solid currentColor;border-radius:2px;line-height:18px}
+  .c-miss{color:var(--rec)} .c-made{color:var(--ok)} .c-take{color:var(--amber)} .c-wire{color:var(--mute)}
+  .panel{border:1.5px solid var(--ink);background:var(--card);padding:12px 14px;margin:14px 0}
+  .panel h2{margin:0 0 6px;font-size:20px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .lab{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  /* the track sheet */
+  .kind{margin:22px 0 6px;display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+  .kind h3{margin:0;font-size:22px} .kind .lab{color:var(--ink)}
+  .snd{display:grid;grid-template-columns:34px 1fr 190px 64px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .snd .id{font-weight:500} .snd .trig{color:var(--mute);font-size:12px}
+  .play{width:30px;height:26px;padding:0;font-size:13px}
+  .play.on{background:var(--rec)}
+  .fader{display:flex;align-items:center;gap:6px} .fader input{width:96px;accent-color:var(--ink)} .fader b{font-weight:500;font-size:12px;min-width:52px;text-align:right;white-space:nowrap}
+  .open{grid-column:1/-1;padding:8px 0 4px 44px}
+  .open table{border-collapse:collapse;width:100%} .open td{padding:3px 8px 3px 0;vertical-align:top} .open td:first-child{width:80px}
+  .takes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .take{border:1.5px solid var(--amber);padding:6px 8px;display:flex;gap:6px;align-items:center;background:var(--paper)}
+  /* the desk */
+  .desk{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px 18px}
+  .ch .fader input{width:100%} .ch{display:flex;flex-direction:column;gap:2px}
+  #log{white-space:pre-wrap;font-size:12px;max-height:none}
+  .bar{height:8px;background:var(--line);margin:6px 0} .bar i{display:block;height:100%;background:var(--rec);width:0}
+  #keys input{width:340px;max-width:100%}
+  a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Audio <i>●</i> Builder</h1>
+  <select id="proj"><option value="">choose a game…</option></select>
+  <span class="grow"></span>
+  <span id="credits" class="muted small"></span>
+  <button class="lite sm" id="keysB">keys</button>
+</header>
+<main>
+  <div class="panel" id="keys" hidden>
+    <h2>Keys</h2>
+    <p class="small muted">Both stay in this browser only. They are never written to the repo.</p>
+    <div class="row"><span class="lab" style="width:110px">ElevenLabs</span><input id="kEl" type="password" autocomplete="off" placeholder="xi-api-key"></div>
+    <div class="row" style="margin-top:6px"><span class="lab" style="width:110px">GitHub</span><input id="kGh" type="password" autocomplete="off" placeholder="fine-grained token"></div>
+    <p class="small muted" style="margin:6px 0 0 120px">A fine-grained token with <b>Contents: read and write</b> on your site's repo: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">make one here</a>.</p>
+    <div class="row" style="margin-top:6px"><span class="lab" style="width:110px">Repo</span><input id="kRepo" placeholder="owner/repo"> <input id="kBr" placeholder="branch" style="width:90px"></div>
+    <div class="row" style="margin-top:10px"><button id="kSave">save</button><span id="kMsg" class="small muted"></span></div>
+  </div>
+  <div id="app"><p class="muted">Pick a game. Games show up here once Claude has written their sound list (<code>audio/audio.json</code>; ask Claude for an "audio pass").</p></div>
+</main>
+<script src="sound.js"></script>
+<script>
+/* Audio Builder. Reads a game's sound list (<game>/audio/audio.json, see FORMAT.md), makes the sounds with
+   ElevenLabs, evens their loudness, saves them to the game's audio folder on GitHub, and lets you listen,
+   regenerate, keep and balance them. Everything runs in this page: the keys live in localStorage. */
+const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const K = { el: localStorage.getItem('ab.el') || '', gh: localStorage.getItem('ab.gh') || '', repo: localStorage.getItem('ab.repo') || 'GameDesignerJoe/GameDesignerJoe.github.io', br: localStorage.getItem('ab.br') || 'main' };
+const KINDS = [['music', 'Music'], ['amb', 'Ambience'], ['sfx', 'Effects'], ['ui', 'Interface'], ['vo', 'Voice']];
+const TARGET = Sound.target;                    // loudness each kind is evened to
+const SUFFIX = { sfx: 'single isolated sound effect, close and clean, no music, no voices', ui: 'short clean interface sound for a game, no music, no voices', amb: 'continuous ambience, close detail, no music, no melody, no voices', music: 'instrumental' };
+const P = { folder: null, list: null, sha: null, dirty: new Set(), mixDirty: false, takes: {}, open: new Set(), bytes: new Map(), busy: false, voices: null };
+
+/* ---------------- keys ---------------- */
+function showKeys(on) { $('#keys').hidden = !on; $('#kEl').value = K.el; $('#kGh').value = K.gh; $('#kRepo').value = K.repo; $('#kBr').value = K.br; }
+$('#keysB').onclick = () => showKeys($('#keys').hidden);
+$('#kSave').onclick = async () => {
+  Object.assign(K, { el: $('#kEl').value.trim(), gh: $('#kGh').value.trim(), repo: $('#kRepo').value.trim() || K.repo, br: $('#kBr').value.trim() || 'main' });
+  for (const [k, v] of Object.entries({ el: K.el, gh: K.gh, repo: K.repo, br: K.br })) localStorage.setItem('ab.' + k, v);
+  $('#kMsg').textContent = 'checking…'; const r = await Promise.allSettled([credits(), projects()]);
+  $('#kMsg').textContent = r.map((x, i) => (i ? 'GitHub: ' : 'ElevenLabs: ') + (x.status === 'fulfilled' ? 'ok' : x.reason.message)).join(' · ');
+  if (r.every(x => x.status === 'fulfilled')) setTimeout(() => showKeys(false), 900);
+};
+
+/* ---------------- GitHub ---------------- */
+async function gh(path, o = {}) {
+  if (!K.gh) throw new Error('add a GitHub token (keys)');
+  const r = await fetch(`https://api.github.com/repos/${K.repo}/${path}`, { ...o, headers: { Authorization: 'Bearer ' + K.gh, Accept: o.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) { let m = r.status + ''; try { m = (await r.json()).message || m; } catch (e) {} throw new Error('GitHub: ' + m); }
+  return o.raw ? r.arrayBuffer() : r.json();
+}
+const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const utf8b64 = t => b64(new TextEncoder().encode(t));
+async function readJson(path) { const d = await gh(`contents/${path}?ref=${K.br}`); return { json: JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\n/g, '')), c => c.charCodeAt(0)))), sha: d.sha }; }
+/* one commit for many files: blobs, a tree on top of the branch, the commit, move the branch. Retries once if someone pushed meanwhile */
+async function commit(files, message) {
+  for (let tryN = 0; tryN < 2; tryN++) {
+    const ref = await gh(`git/ref/heads/${K.br}`), head = ref.object.sha, base = await gh(`git/commits/${head}`);
+    const tree = [];
+    for (const f of files) { const content = typeof f.data === 'function' ? await f.data() : f.data;
+      const blob = await gh('git/blobs', { method: 'POST', body: JSON.stringify(typeof content === 'string' ? { content: utf8b64(content), encoding: 'base64' } : { content: b64(content), encoding: 'base64' }) });
+      tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha }); }
+    const t = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
+    const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [head] }) });
+    try { await gh(`git/refs/heads/${K.br}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); return c.sha; }
+    catch (e) { if (tryN) throw e; }
+  }
+}
+async function projects() {
+  const t = await gh(`git/trees/${K.br}?recursive=1`);
+  const games = t.tree.filter(x => /^[^/]+\/audio\/audio\.json$/.test(x.path)).map(x => x.path.split('/')[0]);
+  const sel = $('#proj'), cur = sel.value || localStorage.getItem('ab.proj') || '';
+  sel.innerHTML = '<option value="">choose a game…</option>' + games.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  if (cur && games.includes(cur) && P.folder !== cur) open(cur);
+  return games;
+}
+$('#proj').onchange = e => { localStorage.setItem('ab.proj', e.target.value); if (e.target.value) open(e.target.value); };
+
+/* ---------------- ElevenLabs ---------------- */
+async function el(path, body) {
+  if (!K.el) throw new Error('add an ElevenLabs key (keys)');
+  const r = await fetch('https://api.elevenlabs.io' + path, body ? { method: 'POST', headers: { 'xi-api-key': K.el, 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { headers: { 'xi-api-key': K.el } });
+  if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = (j.detail && (j.detail.message || (Array.isArray(j.detail) ? j.detail.map(x => x.msg).join('; ') : j.detail))) || m; } catch (e) {} throw new Error('ElevenLabs: ' + m); }
+  return body ? r.arrayBuffer() : r.json();
+}
+async function credits() { const d = await el('/v1/user/subscription'); const left = d.character_limit - d.character_count; $('#credits').textContent = left.toLocaleString() + ' credits left'; return left; }
+async function voices() { if (!P.voices) P.voices = (await el('/v1/voices')).voices.map(v => ({ id: v.voice_id, name: v.name, d: [v.labels && v.labels.accent, v.labels && v.labels.description, v.labels && v.labels.age].filter(Boolean).join(', ') })); return P.voices; }
+const fullPrompt = s => { const suf = (P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? ''; return suf ? s.prompt.replace(/[.\s]+$/, '') + ', ' + suf : s.prompt; };
+const cost = s => s.kind === 'vo' ? (s.text || '').length : s.kind === 'music' ? null : s.seconds ? Math.round(40 * s.seconds) : 200;
+const ext = s => s.kind === 'music' ? 'mp3' : 'ogg';
+async function generate(s) {   // one file's worth of audio
+  if (s.kind === 'vo') {
+    const v = (P.list.voices || {})[s.voice] || {}; if (!v.voice_id) throw new Error(`pick a voice for "${s.voice || 'this line'}" first`);
+    return el(`/v1/text-to-speech/${v.voice_id}?output_format=opus_48000_64`, { text: s.text, model_id: v.model || 'eleven_multilingual_v2' });
+  }
+  if (s.kind === 'music') return el('/v1/music?output_format=mp3_44100_128', { prompt: fullPrompt(s), ...(s.seconds ? { music_length_ms: Math.round(s.seconds * 1000) } : {}), force_instrumental: !/vocal|sing/i.test(s.prompt) });
+  return el('/v1/sound-generation?output_format=opus_48000_64', { text: fullPrompt(s), model_id: 'eleven_text_to_sound_v3', prompt_influence: s.influence ?? .4, ...(s.seconds ? { duration_seconds: Math.min(30, Math.max(.5, s.seconds)) } : {}), ...(s.loop ? { loop: true } : {}) });
+}
+/* evening: roughly how loud it is (gated mean power, in LUFS-like dB), and the dB that brings it to its kind's standard */
+let dctx = null;
+async function loudness(buf) {
+  dctx = dctx || new (window.AudioContext || window.webkitAudioContext)();
+  const b = await dctx.decodeAudioData(buf.slice(0)), n = Math.round(b.sampleRate * .4), ch = [...Array(b.numberOfChannels)].map((_, i) => b.getChannelData(i));
+  const blocks = []; let peak = 0;
+  for (let i = 0; i + n <= b.length || (!blocks.length && i < b.length); i += n >> 1) { let p = 0; const e = Math.min(b.length, i + n);
+    for (const c of ch) for (let j = i; j < e; j++) { p += c[j] * c[j]; const a = Math.abs(c[j]); if (a > peak) peak = a; }
+    blocks.push(p / ((e - i) * ch.length) || 1e-12); if (e === b.length) break; }
+  const lv = p => 10 * Math.log10(p) - .691, abs = blocks.filter(p => lv(p) > -70), mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+  const rel = abs.filter(p => lv(p) > lv(mean(abs)) - 10), L = lv(mean(rel.length ? rel : abs.length ? abs : blocks));
+  return { lufs: L, peak: 20 * Math.log10(peak || 1e-9), secs: b.duration };
+}
+const normOf = (s, m) => Math.round(Math.max(-24, Math.min(12, Math.min((TARGET[s.kind] ?? -18) - m.lufs, -1 - m.peak))) * 10) / 10;
+async function makeTake(s) {   // a full set (one file per variant), measured
+  const n = Math.max(1, Math.min(6, s.variants || 1)), files = [], ms = [];
+  for (let i = 0; i < n; i++) { const buf = await generate(s); files.push(buf); ms.push(await loudness(buf)); }
+  const lufs = 10 * Math.log10(ms.reduce((a, m) => a + 10 ** (m.lufs / 10), 0) / ms.length), peak = Math.max(...ms.map(m => m.peak));
+  return { files, norm: normOf(s, { lufs, peak }), secs: ms[0].secs, made: new Date().toISOString().slice(0, 16) };
+}
+const names = (s, n) => n === 1 ? [`${s.id}.${ext(s)}`] : [...Array(n)].map((_, i) => `${s.id}-${i + 1}.${ext(s)}`);
+
+/* ---------------- a game ---------------- */
+async function open(folder) {
+  P.folder = folder; P.log = ''; P.dirty.clear(); P.mixDirty = false; P.takes = {}; P.bytes.clear(); P.open.clear(); Sound.stopAll(.2);
+  $('#app').innerHTML = '<p class="muted">loading…</p>';
+  try { const r = await readJson(`${folder}/audio/audio.json`); P.list = r.json; P.sha = r.sha; }
+  catch (e) { $('#app').innerHTML = `<p class="c-miss">${esc(e.message)}</p>`; return; }
+  P.list.sounds = P.list.sounds || []; P.list.mix = P.list.mix || { master: 1, buses: {}, duck: {}, lowcut: {} };
+  Sound.init({ game: 'audio-builder', list: P.list, resolve: (s, f) => fileBytes(f) });
+  draw();
+  checkPlayer();
+}
+async function fileBytes(file) {   // preview straight from GitHub (fresh, not the site's cached copy); a take not saved yet comes from memory
+  const k = `${P.folder}/audio/${file}`; if (P.bytes.has(k)) return P.bytes.get(k);
+  const p = gh(`contents/${k}?ref=${K.br}`, { raw: true }).catch(() => null); P.bytes.set(k, p); return p;
+}
+async function checkPlayer() {   // is the game's copy of sound.js current?
+  try { const a = new TextDecoder().decode(await gh(`contents/${P.folder}/sound.js?ref=${K.br}`, { raw: true })); const v = +((a.match(/SOUND_JS_VERSION (\d+)/) || [])[1] || 0);
+    P.player = v < Sound.version ? `This game's sound.js is version ${v}; the builder's is ${Sound.version}. Ask Claude to update it.` : ''; }
+  catch (e) { P.player = 'This game has no sound.js yet: ask Claude for an audio pass to wire the sounds in.'; }
+  draw();
+}
+const stat = s => P.takes[s.id] && P.takes[s.id].length ? ['take', 'new take'] : !(s.files && s.files.length) ? ['miss', 'missing'] : ['made', 'made'];
+
+function draw() {
+  const L = P.list; if (!L) return;
+  const all = L.sounds, miss = all.filter(s => !(s.files && s.files.length)), unwired = all.filter(s => !s.hook);
+  const est = miss.reduce((a, s) => a + (cost(s) || 0) * (s.kind === 'vo' ? 1 : (s.variants || 1)), 0), music = miss.filter(s => s.kind === 'music').length;
+  let h = `<div class="panel"><div class="row"><h2 class="grow">${esc(L.game || P.folder)}</h2>
+    <button class="rec" id="goAll" ${P.busy || !miss.length ? 'disabled' : ''}>Put sounds in now</button>
+    <button id="save" ${P.busy || !(P.dirty.size || P.mixDirty) ? 'disabled' : ''}>Save to GitHub${P.dirty.size || P.mixDirty ? ` (${P.dirty.size + (P.mixDirty ? 1 : 0)})` : ''}</button></div>
+    <div class="small muted">${esc(L.about || '')}</div>
+    <div class="row small" style="margin-top:6px"><span>${all.length} sounds</span><span class="c-made">${all.length - miss.length} made</span><span class="c-miss">${miss.length} missing</span>
+      ${unwired.length ? `<span class="c-wire">${unwired.length} not wired into the game yet</span>` : ''}
+      ${miss.length ? `<span class="muted">making the missing ones: about ${est.toLocaleString()} credits${music ? ` plus ${music} music track${music > 1 ? 's' : ''}` : ''}</span>` : ''}</div>
+    ${P.player ? `<div class="small c-take" style="margin-top:6px">${esc(P.player)}</div>` : ''}
+    <div id="prog" ${P.busy || P.log ? '' : 'hidden'}><div class="bar" ${P.busy ? '' : 'hidden'}><i id="progI" style="width:${P.pct || 0}%"></i></div><div id="log" class="muted">${esc(P.log || '')}</div></div></div>`;
+  h += deskHtml();
+  for (const [k, name] of KINDS) { const ss = all.filter(s => s.kind === k); if (!ss.length) continue;
+    h += `<div class="kind"><h3>${name}</h3><span class="lab">${ss.length}</span></div>` + ss.map(rowHtml).join(''); }
+  h += `<div class="panel"><h2>Add a sound</h2><div class="row"><input id="nId" placeholder="id, e.g. sfx.door_open" size="22"><select id="nKind">${KINDS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+    <input id="nTrig" placeholder="when does the game play it?" size="34"><button class="lite sm" id="nAdd">add</button></div>
+    <div class="small muted" style="margin-top:4px">New sounds need wiring: tell Claude "wire the new sounds in ${esc(P.folder)}" after saving.</div></div>`;
+  $('#app').innerHTML = h; wire();
+}
+function deskHtml() {
+  const m = P.list.mix, bv = m.buses || (m.buses = {}), dk = m.duck || (m.duck = {}), lc = m.lowcut || (m.lowcut = {});
+  const ch = (lab, key, val, min, max, step, unit, hint) => `<div class="ch"><span class="lab">${lab}</span><div class="fader"><input type="range" data-mix="${key}" min="${min}" max="${max}" step="${step}" value="${val}"><b>${unit(val)}</b></div><span class="small muted">${hint}</span></div>`;
+  const pct = v => Math.round(v * 100) + '%', db = v => (v > 0 ? '+' : '') + v + ' dB', hz = v => v > 10 ? v + ' Hz' : 'off';
+  return `<div class="panel"><h2>Mix</h2><p class="small muted" style="margin:0 0 10px">Every sound is evened to a standard loudness for its kind when it's made. These set how the channels sit against each other; each sound also has its own fader below.</p>
+    <div class="desk">${ch('Master', 'master', m.master ?? 1, 0, 1, .01, pct, 'everything')}
+    ${[['music', 'Music', 'songs and score'], ['sfx', 'Effects', 'actions and events'], ['amb', 'Ambience', 'the background loops'], ['ui', 'Interface', 'taps and panels'], ['vo', 'Voice', 'spoken lines']].map(([k, n, d]) => ch(n, 'buses.' + k, bv[k] ?? 1, 0, 1, .01, pct, d)).join('')}
+    ${ch('Music under voice', 'duck.music', dk.music ?? -10, -24, 0, 1, db, 'drops while a voice speaks')}
+    ${ch('Ambience under voice', 'duck.amb', dk.amb ?? -6, -24, 0, 1, db, 'drops while a voice speaks')}
+    ${ch('Ambience low cut', 'lowcut.amb', lc.amb ?? 120, 10, 400, 10, hz, 'takes out rumble')}</div>
+    <div class="row" style="margin-top:10px"><span class="lab">hear the mix</span><button class="lite sm" id="hearMix">play a bit of everything</button><button class="lite sm" id="stopAll">stop</button></div></div>`;
+}
+function rowHtml(s) {
+  const [c, t] = stat(s), on = Sound.playing(s.id), o = P.open.has(s.id);
+  return `<div class="snd" data-id="${esc(s.id)}">
+    <button class="play ${on ? 'on' : ''}" data-play="${esc(s.id)}" ${s.files && s.files.length ? '' : 'disabled'}>${s.loop || s.kind === 'music' || s.kind === 'amb' ? (on ? '■' : '▶') : '▶'}</button>
+    <div><span class="id">${esc(s.id)}</span> <span class="chip c-${c}">${t}</span>${s.hook ? '' : ' <span class="chip c-wire">not wired</span>'}${P.dirty.has(s.id) ? ' <span class="chip c-take">unsaved</span>' : ''}<div class="trig">${esc(s.trigger || '')}</div></div>
+    <div class="fader"><input type="range" data-gain="${esc(s.id)}" min="-18" max="12" step=".5" value="${s.gain || 0}"><b>${(s.gain > 0 ? '+' : '') + (s.gain || 0)} dB</b></div>
+    <button class="lite sm" data-open="${esc(s.id)}">${o ? 'close' : 'edit'}</button>
+    ${o ? openHtml(s) : ''}</div>`;
+}
+function openHtml(s) {
+  const takes = P.takes[s.id] || [], vo = s.kind === 'vo', vs = P.list.voices || {};
+  let h = `<div class="open"><table>`;
+  if (vo) h += `<tr><td class="lab">Voice</td><td><select data-f="voice">${Object.keys(vs).map(k => `<option ${k === s.voice ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select data-voice="${esc(s.voice || '')}"><option value="">${vs[s.voice] && vs[s.voice].name ? esc(vs[s.voice].name) : 'pick an ElevenLabs voice…'}</option>${(P.voices || []).map(v => `<option value="${v.id}" ${vs[s.voice] && vs[s.voice].voice_id === v.id ? 'selected' : ''}>${esc(v.name)}${v.d ? ' · ' + esc(v.d) : ''}</option>`).join('')}</select> <span class="small muted">a voice is shared by every line that uses it</span></td></tr>
+    <tr><td class="lab">Line</td><td><textarea data-f="text" rows="1">${esc(s.text || '')}</textarea></td></tr>`;
+  else h += `<tr><td class="lab">Prompt</td><td><textarea data-f="prompt" rows="1">${esc(s.prompt || '')}</textarea><div class="small muted">+ “${esc((P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? '')}”</div></td></tr>
+    <tr><td class="lab">Length</td><td><input data-f="seconds" value="${s.seconds ?? ''}" size="4"> s · <label><input type="checkbox" data-f="loop" ${s.loop ? 'checked' : ''}> loops</label> · <input data-f="variants" value="${s.variants || 1}" size="2"> version${(s.variants || 1) > 1 ? 's' : ''} (picked at random each play)</td></tr>`;
+  h += `<tr><td class="lab">Plays</td><td><textarea data-f="trigger" rows="1">${esc(s.trigger || '')}</textarea><div class="small muted">${s.hook ? 'wired: ' + esc(s.hook) : 'not wired into the game yet'}</div></td></tr></table>
+    <div class="row" style="margin-top:6px"><button class="sm" data-regen="${esc(s.id)}" ${P.busy ? 'disabled' : ''}>${s.files && s.files.length ? 'make a new take' : 'make it'}</button><span class="small muted">${cost(s) != null ? '~' + (cost(s) * (vo ? 1 : (s.variants || 1))).toLocaleString() + ' credits' : 'music'}${s.made ? ' · current made ' + esc(s.made.replace('T', ' ')) : ''}</span></div>`;
+  if (takes.length) h += '<div class="takes">' + takes.map((t, i) => `<div class="take"><span class="small">take ${i + 1} · ${t.secs.toFixed(1)} s</span><button class="play sm" data-tplay="${esc(s.id)}" data-i="${i}">▶</button><button class="sm rec" data-keep="${esc(s.id)}" data-i="${i}">keep</button><button class="lite sm" data-drop="${esc(s.id)}" data-i="${i}">×</button></div>`).join('') + '</div>';
+  return h + '</div>';
+}
+function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function wire() {
+  const on = (sel, ev, f) => document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => f(el, e)));
+  document.querySelectorAll('textarea').forEach(autosize);
+  on('textarea', 'input', el => autosize(el));
+  on('#goAll', 'click', () => putAll());
+  on('#save', 'click', () => save());
+  on('[data-open]', 'click', el => { const id = el.dataset.open; P.open.has(id) ? P.open.delete(id) : P.open.add(id); const s = byId(id); if (s && s.kind === 'vo' && !P.voices) voices().then(draw).catch(e => alert(e.message)); draw(); });
+  on('[data-play]', 'click', el => { Sound.start(); const s = byId(el.dataset.play); if (s.loop || s.kind === 'music' || s.kind === 'amb') { if (Sound.playing(s.id)) Sound.stop(s.id, .3); else if (s.kind === 'music') Sound.music(s.id, .5); else Sound.loop(s.id); setTimeout(draw, 50); } else Sound.play(s.id); });
+  on('[data-gain]', 'input', el => { const s = byId(el.dataset.gain); s.gain = +el.value; el.nextElementSibling.textContent = (s.gain > 0 ? '+' : '') + s.gain + ' dB'; P.dirty.add(s.id); Sound.use(P.list); });
+  on('[data-gain]', 'change', () => draw());
+  on('[data-mix]', 'input', el => { const [a, b] = el.dataset.mix.split('.'), v = +el.value; if (b) P.list.mix[a][b] = v; else P.list.mix[a] = v; P.mixDirty = true; Sound.use(P.list);
+    el.nextElementSibling.textContent = a === 'duck' ? v + ' dB' : a === 'lowcut' ? (v > 10 ? v + ' Hz' : 'off') : Math.round(v * 100) + '%'; });
+  on('[data-mix]', 'change', () => draw());
+  on('#hearMix', 'click', () => hearMix());
+  on('#stopAll', 'click', () => { Sound.stopAll(.4); setTimeout(draw, 50); });
+  on('[data-f]', 'change', el => { const s = byId(el.closest('.snd').dataset.id), f = el.dataset.f;
+    s[f] = el.type === 'checkbox' ? el.checked : ['seconds', 'variants'].includes(f) ? (el.value.trim() ? +el.value : undefined) : el.value; P.dirty.add(s.id); draw(); });
+  on('[data-voice]', 'change', el => { const s = byId(el.closest('.snd').dataset.id), v = P.voices.find(x => x.id === el.value); P.list.voices = P.list.voices || {}; const slot = P.list.voices[s.voice] = P.list.voices[s.voice] || {};
+    slot.voice_id = el.value; slot.name = v ? v.name : ''; P.mixDirty = true; draw(); });
+  on('[data-regen]', 'click', el => regen(byId(el.dataset.regen)));
+  on('[data-tplay]', 'click', el => playTake(el.dataset.tplay, +el.dataset.i));
+  on('[data-keep]', 'click', el => keep(el.dataset.keep, +el.dataset.i));
+  on('[data-drop]', 'click', el => { P.takes[el.dataset.drop].splice(+el.dataset.i, 1); draw(); });
+  on('#nAdd', 'click', () => { const id = $('#nId').value.trim().toLowerCase(); if (!/^[a-z0-9_.-]+$/.test(id) || byId(id)) return alert('Give it a new id: lowercase, dots and underscores.');
+    P.list.sounds.push({ id, kind: $('#nKind').value, prompt: '', trigger: $('#nTrig').value.trim(), seconds: undefined, loop: ['amb', 'music'].includes($('#nKind').value), variants: 1, gain: 0, files: [] }); P.dirty.add(id); P.open.add(id); draw(); });
+}
+const byId = id => P.list.sounds.find(s => s.id === id);
+let hearT = [];
+function hearMix() {   // a few seconds of the game's world: its first music and ambience under a run of effects and taps
+  Sound.start(); hearT.forEach(clearTimeout); hearT = [];
+  const ok = k => P.list.sounds.filter(s => s.kind === k && s.files && s.files.length);
+  const m = ok('music')[0], a = ok('amb')[0]; if (m) Sound.music(m.id, 1); if (a) Sound.loop(a.id);
+  const fx = [...ok('sfx'), ...ok('ui'), ...ok('vo')]; fx.slice(0, 10).forEach((s, i) => hearT.push(setTimeout(() => Sound.play(s.id), 1200 + i * 1100)));
+  hearT.push(setTimeout(() => { Sound.stopAll(1.5); draw(); }, 1500 + fx.slice(0, 10).length * 1100 + 1500)); setTimeout(draw, 60);
+}
+
+/* ---------------- making, keeping, saving ---------------- */
+function progress(i, n, line) { P.pct = 100 * i / n; if (line) P.log = [line, ...(P.log ? P.log.split('\n') : [])].slice(0, 12).join('\n');
+  const pr = $('#prog'); if (!pr) return; pr.hidden = false; $('#progI').style.width = P.pct + '%'; $('#log').textContent = P.log; }
+async function putAll() {   // the first pass: make every missing sound, keep it, push it all in one commit
+  const miss = P.list.sounds.filter(s => !(s.files && s.files.length) && (s.kind === 'vo' ? s.text : s.prompt));
+  if (!miss.length) return;
+  const vo = miss.filter(s => s.kind === 'vo' && !((P.list.voices || {})[s.voice] || {}).voice_id);
+  const est = miss.reduce((a, s) => a + (cost(s) || 0) * (s.kind === 'vo' ? 1 : (s.variants || 1)), 0);
+  if (!confirm(`Make ${miss.length - vo.length} sounds now (about ${est.toLocaleString()} credits${miss.some(s => s.kind === 'music') ? ', plus music' : ''}) and save them to ${P.folder} on GitHub?${vo.length ? `\n\n${vo.length} voice line${vo.length > 1 ? 's are' : ' is'} skipped until you pick a voice for them.` : ''}`)) return;
+  P.busy = true; draw(); let before = null; try { before = await credits(); } catch (e) {}
+  const files = [], done = [], todo = miss.filter(s => !vo.includes(s));
+  for (let i = 0; i < todo.length; i++) { const s = todo[i]; progress(i, todo.length, `making ${s.id}…`);
+    try { const t = await makeTake(s); const nm = names(s, t.files.length);
+      t.files.forEach((b, j) => { files.push({ path: `${P.folder}/audio/${nm[j]}`, data: b }); P.bytes.set(`${P.folder}/audio/${nm[j]}`, Promise.resolve(b)); });
+      Object.assign(s, { files: nm, norm: t.norm, made: t.made }); done.push(s.id); }
+    catch (e) { progress(i, todo.length, `${s.id}: ${e.message}`); if (/quota|credit|401|key/i.test(e.message)) break; } }
+  if (done.length) { progress(todo.length, todo.length, `saving ${done.length} sounds to GitHub…`);
+    try { await saveWith(files, done, `Audio Builder: ${done.length} sounds for ${P.folder} (first pass)`); progress(1, 1, `saved ${done.length} sounds to ${P.folder}/audio.`); }
+    catch (e) { progress(1, 1, 'saving failed: ' + e.message + '. The sounds are still here: press Save to GitHub to try again.'); for (const f of files) pendingFiles.set(f.path, f); done.forEach(id => P.dirty.add(id)); } }
+  try { const after = await credits(); if (before != null) progress(1, 1, `used ${(before - after).toLocaleString()} credits.`); } catch (e) {}
+  P.busy = false; Sound.use(P.list); draw();
+}
+const pendingFiles = new Map();   // audio made but not yet on GitHub (a failed save)
+async function regen(s) {
+  P.busy = true; draw();
+  try { const t = await makeTake(s); (P.takes[s.id] = P.takes[s.id] || []).push(t); credits().catch(() => {}); }
+  catch (e) { alert(e.message); }
+  P.busy = false; draw();
+}
+let tSolo = null;
+async function playTake(id, i) {   // a take on its own, through its channel, at the level it would be kept at
+  Sound.start(); const s = byId(id), t = P.takes[id][i], c = Sound.context(); if (tSolo) { try { tSolo.stop(); } catch (e) {} tSolo = null; }
+  const b = await c.decodeAudioData(t.files[(Math.random() * t.files.length) | 0].slice(0)), src = c.createBufferSource(), g = c.createGain();
+  src.buffer = b; src.loop = !!s.loop; g.gain.value = Math.pow(10, ((s.gain || 0) + t.norm) / 20) * ((P.list.mix.buses || {})[s.kind] ?? 1);
+  src.connect(g).connect(c.destination); src.start(); tSolo = src; if (s.loop) setTimeout(() => { if (tSolo === src) src.stop(); }, 12000);
+}
+async function keep(id, i) {   // a take replaces the sound: its files in the game's audio folder, the list updated, one commit
+  const s = byId(id), t = P.takes[id][i], nm = names(s, t.files.length), old = (s.files || []).filter(f => !nm.includes(f));
+  const files = t.files.map((b, j) => ({ path: `${P.folder}/audio/${nm[j]}`, data: b }));
+  Object.assign(s, { files: nm, norm: t.norm, made: t.made }); nm.forEach((f, j) => P.bytes.set(`${P.folder}/audio/${f}`, Promise.resolve(t.files[j])));
+  P.takes[id] = []; P.busy = true; draw();
+  try { await saveWith(files, [id], `Audio Builder: new ${id} for ${P.folder}`); if (old.length) progress(1, 1, `${id}: ${old.join(', ')} no longer used (left in the folder)`); }
+  catch (e) { alert('Not saved: ' + e.message + '\nPress Save to GitHub to try again.'); for (const f of files) pendingFiles.set(f.path, f); P.dirty.add(id); }
+  P.busy = false; Sound.use(P.list); Sound.forget(id); draw();
+}
+async function save() { P.busy = true; draw();
+  try { await saveWith([...pendingFiles.values()], [...P.dirty], `Audio Builder: ${P.dirty.size ? [...P.dirty].slice(0, 4).join(', ') + (P.dirty.size > 4 ? '…' : '') : 'mix'} for ${P.folder}`); pendingFiles.clear(); }
+  catch (e) { alert('Not saved: ' + e.message); }
+  P.busy = false; draw(); }
+/* audio.json is merged with the latest on GitHub (Claude may have added sounds meanwhile): our changed rows and our mix win */
+async function saveWith(files, ids, msg) {
+  const cur = (await readJson(`${P.folder}/audio/audio.json`)).json, mine = new Set([...ids, ...P.dirty]);
+  const out = { ...cur, mix: P.mixDirty ? P.list.mix : cur.mix, voices: P.mixDirty ? P.list.voices : cur.voices };
+  const theirs = new Map((cur.sounds || []).map(s => [s.id, s]));
+  out.sounds = (cur.sounds || []).map(s => mine.has(s.id) && byId(s.id) ? clean(byId(s.id)) : s);
+  for (const s of P.list.sounds) if (!theirs.has(s.id)) out.sounds.push(clean(s));
+  await commit([...files, { path: `${P.folder}/audio/audio.json`, data: JSON.stringify(out, null, 2) + '\n' }], msg);
+  for (const s of cur.sounds || []) if (!mine.has(s.id) && !P.list.sounds.some(x => x.id === s.id)) P.list.sounds.push(s);   // rows someone else added show up
+  for (const s of P.list.sounds) if (!mine.has(s.id) && theirs.has(s.id)) Object.assign(s, theirs.get(s.id));
+  P.dirty.clear(); P.mixDirty = false;
+}
+const clean = s => { const o = {}; for (const [k, v] of Object.entries(s)) if (v !== undefined && v !== '') o[k] = v; return o; };
+
+/* ---------------- start ---------------- */
+if (!K.el || !K.gh) showKeys(true);
+else { credits().catch(e => $('#credits').textContent = e.message); projects().catch(e => { $('#app').innerHTML = `<p class="c-miss">${esc(e.message)}</p>`; }); }
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+{
+  "schema": 1,
+  "game": "Doomsday",
+  "folder": "doomsday",
+  "about": "A cartoon 1950s duck-and-cover comedy with real stakes: cheerful atomic-age build music up top, cramped concrete and humming machines below, and blunt, physical sounds for everything that goes wrong.",
+  "suffix": {
+    "sfx": "single isolated sound effect, close and clean, no music, no voices",
+    "ui": "short clean interface sound for a mobile game, no music, no voices",
+    "amb": "continuous ambience, close detail, no music, no melody, no voices",
+    "music": "instrumental"
+  },
+  "mix": {
+    "master": 1,
+    "buses": {
+      "music": 0.6,
+      "sfx": 1,
+      "amb": 0.6,
+      "ui": 0.7,
+      "vo": 1
+    },
+    "duck": {
+      "music": -10,
+      "amb": -6
+    },
+    "lowcut": {
+      "amb": 120
+    }
+  },
+  "voices": {},
+  "sounds": [
+    {
+      "id": "ui.tap",
+      "kind": "ui",
+      "prompt": "soft rubbery click of a chunky plastic toy button",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Any button press in menus, panels and popups",
+      "hook": "index.html: click listener on every button (sound setup at the end of the script)",
+      "gain": 0
+    },
+    {
+      "id": "ui.error",
+      "kind": "ui",
+      "prompt": "short dull double buzz of a cheap plastic handheld game, a 'nope' sound",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A build that isn't allowed (over budget, wrong spot, too deep)",
+      "hook": "index.html: fail()",
+      "gain": 0
+    },
+    {
+      "id": "ui.cash",
+      "kind": "ui",
+      "prompt": "old mechanical cash register cha-ching with a coin rattle",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Selling the house, car or other stuff up top to raise cash",
+      "hook": "index.html: setAsset()",
+      "gain": 0
+    },
+    {
+      "id": "ui.page",
+      "kind": "ui",
+      "prompt": "quick paper card flick, a single index card slid across a table",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Next line in the opening story",
+      "hook": "index.html: nextIntro()",
+      "gain": 0
+    },
+    {
+      "id": "ui.ask",
+      "kind": "ui",
+      "prompt": "two-note friendly wooden marimba chime asking for attention",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A question pops up during the run (open the hatch? share food?)",
+      "hook": "index.html: setHold() when the hold has an ask",
+      "gain": 0
+    },
+    {
+      "id": "ui.day",
+      "kind": "ui",
+      "prompt": "single soft tick of a wind-up wall clock",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Each new day in the bunker",
+      "hook": "index.html: frame(), when the day changes",
+      "gain": -6
+    },
+    {
+      "id": "build.dig",
+      "kind": "sfx",
+      "prompt": "a shovel biting into packed dirt and tossing the earth onto a pile, two quick scoops",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "A room is dug and placed underground",
+      "hook": "index.html: tap(), room placed",
+      "gain": 0
+    },
+    {
+      "id": "build.ladder",
+      "kind": "sfx",
+      "prompt": "heavy steel hatch lid set down on a metal frame, then a ladder clanking into place",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Placing or moving the hatch and ladder",
+      "hook": "index.html: tap(), shaft placed",
+      "gain": 0
+    },
+    {
+      "id": "build.vent",
+      "kind": "sfx",
+      "prompt": "sheet-metal pipe slid into a fitting and a few screws tightened with a hand screwdriver",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Placing an air vent on the surface",
+      "hook": "index.html: tap(), vent placed",
+      "gain": 0
+    },
+    {
+      "id": "build.upgrade",
+      "kind": "sfx",
+      "prompt": "toolbox latch snapping open, a wrench ratcheting a bolt three times",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Changing a room's or the hatch's options (better door, filter, beds...)",
+      "hook": "index.html: setOpt()",
+      "gain": 0
+    },
+    {
+      "id": "build.remove",
+      "kind": "sfx",
+      "prompt": "boards and dirt pulled out with a crowbar, a short wooden creak and crumble",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Removing a room, vent or the ladder",
+      "hook": "index.html: remove()",
+      "gain": 0
+    },
+    {
+      "id": "build.undo",
+      "kind": "ui",
+      "prompt": "short reversed whoosh of a page flipping backward",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Undo",
+      "hook": "index.html: undo()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.sirens",
+      "kind": "sfx",
+      "prompt": "old civil defense air raid siren winding up and wailing, heard from a suburban street",
+      "seconds": 4.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The sirens start as the run begins",
+      "hook": "index.html: start(), when the hatch scene begins",
+      "gain": 0,
+      "jitter": 0
+    },
+    {
+      "id": "sfx.hatch",
+      "kind": "sfx",
+      "prompt": "heavy steel hatch slammed shut, then a wheel lock spun and clunking tight",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The hatch seals, a few seconds after the sirens",
+      "hook": "index.html: start(), 3.9 s after the sirens",
+      "gain": 0
+    },
+    {
+      "id": "sfx.nuke_flash",
+      "kind": "sfx",
+      "prompt": "sudden enormous crack of a huge explosion, a sharp white thunderclap that cuts off into ringing",
+      "seconds": 3,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The bomb flash on day one",
+      "hook": "index.html: draw(), where nukeT0 is set",
+      "gain": 0
+    },
+    {
+      "id": "sfx.shockwave",
+      "kind": "sfx",
+      "prompt": "a violent shock wave hitting a house: glass shattering, timbers groaning, dirt and debris pelting a metal hatch",
+      "seconds": 3.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The shock wave reaches the bunker and the screen shakes",
+      "hook": "index.html: draw(), where shockHit is set",
+      "gain": 0
+    },
+    {
+      "id": "sfx.strike",
+      "kind": "sfx",
+      "prompt": "a heavy explosion felt through thick earth, muffled thud, dust trickling and a lamp rattling on a hook",
+      "seconds": 3,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A second blast nearby, or raiders blowing the door",
+      "hook": "index.html: events() strike, and visitor outcome 'blown'",
+      "gain": 0
+    },
+    {
+      "id": "sfx.warning",
+      "kind": "sfx",
+      "prompt": "small mechanical alarm bell ringing in short urgent bursts on a concrete wall",
+      "seconds": 2,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Something going wrong in the bunker (filters shredded, water out, fallout in the well, sewage, out of food, a break)",
+      "hook": "index.html: events(), bad log keys",
+      "gain": 0
+    },
+    {
+      "id": "sfx.co_alarm",
+      "kind": "sfx",
+      "prompt": "shrill electronic beeping of a household carbon monoxide detector, four rapid chirps",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Carbon monoxide builds up, or the CO detector saves everyone",
+      "hook": "index.html: events() co and cosave",
+      "gain": 0
+    },
+    {
+      "id": "sfx.generator_out",
+      "kind": "sfx",
+      "prompt": "a small diesel generator sputtering, coughing and dying out, then silence",
+      "seconds": 3,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The generator runs out of fuel or is running low",
+      "hook": "index.html: events() fuel and fuellow",
+      "gain": 0
+    },
+    {
+      "id": "sfx.cough",
+      "kind": "sfx",
+      "prompt": "a person's dry hacking cough in a small concrete room, no words",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "Someone falls sick, or the air goes stale",
+      "hook": "index.html: events() sick and co2",
+      "gain": 0
+    },
+    {
+      "id": "sfx.hurt",
+      "kind": "sfx",
+      "prompt": "a heavy toolbox and person thumping onto a concrete floor, a short pained grunt",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Someone gets hurt",
+      "hook": "index.html: events() hurt",
+      "gain": 0
+    },
+    {
+      "id": "sfx.good",
+      "kind": "sfx",
+      "prompt": "bright warm two-chord strum on an acoustic guitar, a small hopeful lift",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Good news: something built or fixed, someone recovers",
+      "hook": "index.html: events() built, fixed, medok",
+      "gain": 0
+    },
+    {
+      "id": "sfx.crop",
+      "kind": "sfx",
+      "prompt": "leafy lettuce snapped from its stem and set in a metal bowl",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The grow room's first crop is ready",
+      "hook": "index.html: events() crop",
+      "gain": 0
+    },
+    {
+      "id": "sfx.bang",
+      "kind": "sfx",
+      "prompt": "fists pounding hard on a thick steel hatch from outside, heavy muffled metal thuds",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Someone outside bangs on the hatch",
+      "hook": "index.html: frame(), visitor outcome 'bang' or 'held'",
+      "gain": 0
+    },
+    {
+      "id": "sfx.scuffle",
+      "kind": "sfx",
+      "prompt": "a short struggle: boots scraping on concrete, a body shoved against a metal door, a grunt",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A fight at the door, an intruder caught or pushed back",
+      "hook": "index.html: frame(), visitor outcomes fight, caught, repelled",
+      "gain": 0
+    },
+    {
+      "id": "sfx.gunshot",
+      "kind": "sfx",
+      "prompt": "one pump shotgun blast in a narrow concrete stairwell, then the shell hitting the floor",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Someone at the door is shot",
+      "hook": "index.html: frame(), visitor outcome 'shot'",
+      "gain": 0
+    },
+    {
+      "id": "sfx.pry",
+      "kind": "sfx",
+      "prompt": "crowbar prying at a steel hatch, metal screeching and bending",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Raiders pry the hatch open",
+      "hook": "index.html: frame(), visitor outcome 'pried'",
+      "gain": 0
+    },
+    {
+      "id": "sfx.dozer",
+      "kind": "sfx",
+      "prompt": "a bulldozer engine roaring and its blade scraping and crunching into dirt and concrete",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A bulldozer tears into the bunker",
+      "hook": "index.html: frame(), visitor outcome 'torn'",
+      "gain": 0
+    },
+    {
+      "id": "sfx.steal",
+      "kind": "sfx",
+      "prompt": "hands rummaging through shelves, tin cans clattering into a canvas sack",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Visitors steal or rob the pantry",
+      "hook": "index.html: frame(), visitor outcomes steal, robbed",
+      "gain": 0
+    },
+    {
+      "id": "sfx.pit",
+      "kind": "sfx",
+      "prompt": "a man falling into a dirt pit, crumbling soil and a heavy thud",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A visitor falls into the trap pit",
+      "hook": "index.html: frame(), visitor outcome 'pit'",
+      "gain": 0
+    },
+    {
+      "id": "sting.death",
+      "kind": "sfx",
+      "prompt": "one low sombre cello note with a soft timpani hit underneath, slow fade",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The camera zooms in on someone who died",
+      "hook": "index.html: frame(), when a death focus starts",
+      "gain": 0,
+      "jitter": 0
+    },
+    {
+      "id": "sting.survived",
+      "kind": "sfx",
+      "prompt": "short triumphant brass fanfare, warm and a little tired, three chords",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The report when anyone made it out",
+      "hook": "index.html: finish()",
+      "gain": 0,
+      "jitter": 0
+    },
+    {
+      "id": "sting.died",
+      "kind": "sfx",
+      "prompt": "short descending muted trumpet phrase, sad and a little comic",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The report when nobody made it",
+      "hook": "index.html: finish()",
+      "gain": 0,
+      "jitter": 0
+    },
+    {
+      "id": "sting.record",
+      "kind": "sfx",
+      "prompt": "quick sparkling xylophone run upward ending on a bell",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A new best score or achievement on the report",
+      "hook": "index.html: finish(), newBest or newAch",
+      "gain": 0,
+      "jitter": 0
+    },
+    {
+      "id": "amb.surface",
+      "kind": "amb",
+      "prompt": "suburban backyard on a quiet afternoon: sparrows chirping close by, leaves rustling in a hedge, a sprinkler ticking",
+      "seconds": 25,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Building on the surface",
+      "hook": "index.html: sound scene watcher, build and intro modes",
+      "gain": 0
+    },
+    {
+      "id": "amb.bunker",
+      "kind": "amb",
+      "prompt": "inside a small concrete room: a fluorescent light buzzing, a ventilation fan whirring, an occasional water drip",
+      "seconds": 25,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Underground during the run",
+      "hook": "index.html: sound scene watcher, run and report",
+      "gain": 0
+    },
+    {
+      "id": "amb.storm",
+      "kind": "amb",
+      "prompt": "heavy rain drumming on a steel hatch and a corrugated metal roof, close thunder cracks",
+      "seconds": 25,
+      "loop": true,
+      "variants": 1,
+      "trigger": "A fallout storm day during the run",
+      "hook": "index.html: sound scene watcher, sim.flags.storm day",
+      "gain": 0
+    },
+    {
+      "id": "music.menu",
+      "kind": "music",
+      "prompt": "slow 1950s civil defense film score, lonely trumpet over soft strings and vibraphone, uneasy but tender",
+      "seconds": 90,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The main menu",
+      "hook": "index.html: sound scene watcher, menu",
+      "gain": 0
+    },
+    {
+      "id": "music.build",
+      "kind": "music",
+      "prompt": "jaunty 1950s atomic-age lounge tune, walking upright bass, vibraphone, brushed drums, cheerful and a bit nervous, loops cleanly",
+      "seconds": 120,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Building the bunker",
+      "hook": "index.html: sound scene watcher, build and intro modes",
+      "gain": 0
+    },
+    {
+      "id": "music.run",
+      "kind": "music",
+      "prompt": "sparse tense underground score, low pulsing synth bass, slow ticking percussion, quiet music box melody, loops cleanly",
+      "seconds": 120,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Living out the fallout in the bunker",
+      "hook": "index.html: sound scene watcher, run",
+      "gain": 0
+    }
+  ]
+}

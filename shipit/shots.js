@@ -115,5 +115,9 @@ const SHOTS={
  "doomsday": {
   "src": "shots/doomsday.webp?v=2026-12-25",
   "on": "2026-12-25"
+ },
+ "audiobuilder": {
+  "src": "shots/audiobuilder.webp?v=2026-12-29",
+  "on": "2026-12-29"
  }
 };
