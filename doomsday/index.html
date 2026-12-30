@@ -1340,7 +1340,7 @@ function drawRunFx(a,dd){
  if(f.sep&&dd.d>=f.sep&&a.well&&a.bathK){const[bL,bC]=unkey(a.bathK),[wL,wC]=unkey(a.well),sx=bC*CW+CW/2,sy=ly(bL)+LH+27,wx=wC*CW+53,wy=ly(wL)+LH+30;
   for(let i=0;i<10;i++){const t=(T()*.35+i/10)%1;circ(sx+(wx-sx)*t,sy+(wy-sy)*t+Math.sin(t*9)*6,5,'#7a5a2a')}}
 
- {const rk=[...a.reach].find(k=>sim.B.rooms[k]&&sim.B.rooms[k].t==='rec'),rm=rk&&sim.B.rooms[rk],f=dayF%1;if(rm&&(rm.radio||(rm.tv&&dd.power))&&f>.14&&f<.29&&!hold&&!curInc){const tv=rm.tv&&dd.power,L=BCAST[ambTier(dd.I)],ln=L[(dd.d*5+3)%L.length],[rL,rc]=unkey(rk);bubble(rc*CW+CW*.68,ly(rL)+36,ln,{o:{shirt:'#2b2f33',hair:'#2b2f33',role:'adult'},name:tv?'TV news':'Radio'},1)}}
+ {const rk=[...a.reach].find(k=>sim.B.rooms[k]&&sim.B.rooms[k].t==='rec'),rm=rk&&sim.B.rooms[rk],f=dayF%1;if(rm&&(rm.radio||(rm.tv&&dd.power))&&f>.14&&f<.29&&!hold&&!curInc){const tv=rm.tv&&dd.power,L=BCAST[ambTier(dd.I)],ln=L[(dd.d*5+3)%L.length],[rL,rc]=unkey(rk);talkQ.push({t:ln,o:{bc:tv?'tv':'radio'},name:tv?'TV news':'Radio',pr:1});if(tv){ctx.fillStyle='rgba(160,210,255,.25)';ctx.beginPath();ctx.arc(rc*CW+CW*.68,ly(rL)+80,40+Math.sin(T()*3)*4,0,7);ctx.fill()}}}
 }
 function evPos(e,a){const R=sim.B.rooms,find=t=>Object.keys(R).find(k=>R[k].t===t&&a.reach.has(k)),rp=k=>{const[L,c]=unkey(k);return[c*CW+CW/2,ly(L)+34]};
  if(e.k==='sick'||e.k==='die'||e.k==='hurt'){const p=pos[e.at];return p?[p.x,p.y-120]:null}
@@ -1382,16 +1382,17 @@ function moodText(o,st,dd){const f=sim.flags;if(!o.dog&&dd.d<=1){const qi0=OCC.i
 let talkQ=[],talkCur=null;
 function drawTalk(){const now=performance.now();if(hold){talkCur=null;return}
  if(talkCur&&talkQ.some(q=>q.t===talkCur.t&&q.name===talkCur.name))talkCur.seen=now;
- else if(talkQ.length){const best=talkQ.reduce((m,q)=>q.pr>m.pr?q:m);if(!talkCur||best.pr>=talkCur.pr||now-talkCur.seen>700)talkCur={...best,t0:now,seen:now}}
- if(!talkCur)return;const age=now-talkCur.seen;if(age>1300){talkCur=null;return}
+ else if(talkQ.length){const best=talkQ.reduce((m,q)=>q.pr>m.pr?q:m);if(!talkCur||(now>talkCur.min&&(best.pr>=talkCur.pr||now-talkCur.seen>700))||best.pr>talkCur.pr+1)talkCur={...best,t0:now,seen:now,min:now+Math.max(3200,best.t.length*70)}}
+ if(!talkCur)return;if(now<talkCur.min)talkCur.seen=Math.max(talkCur.seen,now-800);const age=now-talkCur.seen;if(age>1300){talkCur=null;return}
  const al=Math.min(1,(now-talkCur.t0)/160)*(age<800?1:1-(age-800)/500),slide=(1-Math.min(1,(now-talkCur.t0)/160))*16;
  const x=10,w=Math.max(220,vw-84),pad=14;ctx.font='800 16px Nunito,sans-serif';
  const ws=talkCur.t.split(' '),ls=[];let ln='';const tw=w-92;for(const q of ws){const tt=ln?ln+' '+q:q;if(ctx.measureText(tt).width>tw&&ln){ls.push(ln);ln=q}else ln=tt}ls.push(ln);
  const h=Math.max(78,34+ls.length*21),y=vh-h-10+slide;ctx.save();ctx.globalAlpha=al;
  rr(x,y,w,h,16,'rgba(20,22,29,.95)');ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+1,y+1,w-2,h-2,15);ctx.stroke();
  const px=x+42,py=y+h/2,o=talkCur.o;circ(px,py,30,o.dog?'#3a4a5a':'#2b3a4a');ctx.save();ctx.beginPath();ctx.arc(px,py,30,0,7);ctx.clip();
+ if(o.bc){if(o.bc==='tv'){rr(px-20,py-15,40,28,4,'#2b2f33');rr(px-16,py-11,32,20,2,(T()*2|0)%2?'#9fd0ff':'#bfe2ff');ctx.fillStyle='#2b2f33';ctx.fillRect(px-8,py+13,16,4);ctx.strokeStyle='#9aa0a6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-4,py-15);ctx.lineTo(px-12,py-25);ctx.moveTo(px+4,py-15);ctx.lineTo(px+12,py-25);ctx.stroke()}else{rr(px-20,py-10,40,24,5,'#8a6a43');circ(px-7,py+2,7,'#3a3d42');rr(px+5,py-4,10,4,1,'#ffd84a');rr(px+5,py+3,10,3,1,'#555');ctx.strokeStyle='#9aa0a6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+12,py-10);ctx.lineTo(px+18,py-26);ctx.stroke()}ctx.restore()}else{
  const kid=o.role==='kid',sc=o.dog?1.5:kid?1.35:1.05,hy=o.dog?36:kid?52:66;ctx.translate(px-(o.dog?24:0),py+hy*sc+4);ctx.scale(sc,sc);
- person(o,0,0,{alive:true,sick:false,ill:0,pose:'stand',dir:1,seed:1});if(o.mask){const k=kid?.7:1;ctx.fillStyle='#222';ctx.fillRect(-14*k,-62,28*k,8)}ctx.restore();
+ person(o,0,0,{alive:true,sick:false,ill:0,pose:'stand',dir:1,seed:1});if(o.mask){const k=kid?.7:1;ctx.fillStyle='#222';ctx.fillRect(-14*k,-62,28*k,8)}ctx.restore()}
  ctx.strokeStyle='#ffd84a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,30,0,7);ctx.stroke();
  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#ffd84a';ctx.font='900 13px Nunito,sans-serif';ctx.fillText(talkCur.name.toUpperCase(),x+82,y+24);
  ctx.fillStyle='#fff';ctx.font='800 16px Nunito,sans-serif';ls.forEach((l,k)=>ctx.fillText(l,x+82,y+46+k*21));ctx.restore()}
@@ -1836,7 +1837,7 @@ if(window.Sound){Sound.init({game:'doomsday'});
 
 window.claude?.hot?.snapshot?.(()=>({B}));
 if(location.hash==='#dbg')window.dbg={thumbs:()=>{const out=[];for(const t of Object.keys(ROOMS)){if(t==='shaft'||t==='vent'||t==='workshop2')continue;let gs;try{gs=opts(t,2)}catch(e){continue}const o={...DEF[t]};for(const g of gs){if(g.k==='roof'||g.k==='lead')continue;if(g.ch){const us=g.ch.map(z=>thumb(t,{...o,[g.k]:z[0]},2));out.push(t+'.'+g.k+':'+(new Set(us).size>1?'Y':'-'))}else out.push(t+'.'+g.k+':'+(thumb(t,{...o,[g.k]:1},2)!==thumb(t,{...o,[g.k]:0},2)?'Y':'-'))}}return out.join(' ')},look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,cam:()=>({...cam,camT,camHome}),pos:()=>pos.map(p=>p&&{x:p.x,y:p.y}),amb:(k,f)=>{ambGap=999;ambLast='';const x0=Math.max(-300,cam.x-160),x1=Math.min(WW+300,cam.x+vw/cam.s+160);amb={k,x0,x1,w:x1-x0,dir:1,sp:{sickfam:42,suitcase:38,dogs:120,chase:150,btruck:190,tanks:65,sci:45,dogchase:165,tent:55,shooter:70,allclear:55,redcross:170,fema:120}[k],t:0,dur:999,seed:1};amb.t=f*(amb.w/amb.sp)},run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
-const VERSION='0.43.0';let latest=null;
+const VERSION='0.43.1';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
