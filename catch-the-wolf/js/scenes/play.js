@@ -3,7 +3,7 @@
 // Phases: 'hunt' (tap away) → 'reveal' (caught it) or 'missed' (tapped a
 // sheep) → next round. Rules live in game/rules.js; this file is staging.
 
-import { makeRound, catchWolf, catchPackWolf, mistake, canHint, spendHint, hintCost, db, storeRound, restoreRound, clearRound, saveSheep, calendarFor, specialRound, breedById } from '../game/rules.js';
+import { makeRound, catchWolf, catchPackWolf, mistake, canHint, spendHint, hintCost, db, storeRound, restoreRound, clearRound, saveSheep, calendarFor, specialRound, breedById, lureItems, spendFood, itemById } from '../game/rules.js';
 import { checkAchievements } from '../game/achievements.js';
 import { Atmosphere } from '../engine/atmosphere.js';
 import { tellCardURL } from '../art/tellcard.js';
@@ -11,13 +11,15 @@ import { Sheep, sortByDepth, PROFILES } from '../game/critter.js';
 import { paddockWorld } from '../game/world.js';
 import { drawWolf } from '../art/render.js';
 import { Particles } from '../engine/particles.js';
-import { freeCanvas } from '../engine/sprites.js';
+import { freeCanvas, sprite, blit } from '../engine/sprites.js';
+import { ITEM_PAINTERS } from '../art/props.js';
 import { Timers, rand, clamp, ease, shuffle } from '../engine/util.js';
-import { peltURL, sheepURL } from '../art/icons.js';
+import { peltURL, sheepURL, iconURL } from '../art/icons.js';
 import { playBackdrop, farmSnapshotURL } from './backdrop.js';
 import { el, banner, hudPelts, bumpPelts, flyPelt, celebrate } from './ui.js';
 
 const MAX_FIELD_W = 640;
+const FOOD_BOX = { x: -42, y: -32, w: 84, h: 64 };
 const cheapestSheep = () => Math.min(...db.breeds.filter((b) => b.price != null).map((b) => b.price));
 
 export const playScene = {
@@ -27,6 +29,7 @@ export const playScene = {
     this.timers = new Timers();
     this.sheep = [];
     this.wolves = [];   // unmasked wolves: popping out, then bolting
+    this.lure = null;   // hay put out this round: sheep run to it, wolves don't
     this.ring = null;
     this.focus = null;
     this.phase = 'idle';
@@ -39,7 +42,7 @@ export const playScene = {
     // Bank the hidden clock so leaving can't reset the speed bonus.
     const r = this.app.save.data.round;
     if (r && this.phase === 'hunt') { r.elapsed = this.huntT || 0; this.app.save.write(); }
-    this.timers.clear(); freeCanvas(this.bg?.canvas); this.bg = null; this.bgSeason = null; this.sheep = []; this.wolves = []; this.ring = null; this.focus = null; this.hunger = null;
+    this.timers.clear(); freeCanvas(this.bg?.canvas); this.bg = null; this.bgSeason = null; this.sheep = []; this.wolves = []; this.lure = null; this.ring = null; this.focus = null; this.hunger = null;
   },
 
   buildUI() {
@@ -54,6 +57,7 @@ export const playScene = {
           <div class="spacer"></div>
           <button class="btn icon" data-act="settings" aria-label="Settings">⚙</button>
         </div>
+        <div class="lures" data-lures></div>
         <div class="bottombar">
           <button class="btn small" data-act="menu">◀ Menu</button>
           <div class="spacer"></div>
@@ -64,6 +68,8 @@ export const playScene = {
       </div>`);
     app.ui.append(this.ui);
     this.ui.addEventListener('click', (e) => {
+      const lure = e.target.closest('[data-lure]')?.dataset.lure;
+      if (lure) { this.useLure(lure); return; }
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
       app.sfx.tap();
@@ -91,6 +97,69 @@ export const playScene = {
     chip.classList.toggle('at-risk', db.game.mistake.mode === 'classic' && s.pelts > 0);
     const cheapest = Math.min(...db.breeds.filter((b) => b.price != null).map((b) => b.price));
     this.ui.querySelector('[data-act="shop"]').classList.toggle('pulse', s.pelts >= cheapest);
+    this.refreshLures();
+  },
+
+  // One corner button per lure food you own (the Hay Pile from the shop),
+  // drawn as the item itself with how many you have left.
+  refreshLures() {
+    const s = this.app.save.data;
+    const box = this.ui.querySelector('[data-lures]');
+    const owned = lureItems().filter((it) => s.pantry[it.id] > 0);
+    const busy = this.phase !== 'hunt' || !!this.lure || !this.live().some((x) => !x.isWolf);
+    const key = owned.map((it) => `${it.id}:${s.pantry[it.id]}:${busy}`).join('|');
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.innerHTML = owned.map((it) => {
+      const icon = iconURL(`item2-${it.id}`, 96, 96, (c) => { c.translate(48, 50); c.scale(1.05, 1.05); ITEM_PAINTERS[it.paint](c, {}); });
+      return `<button class="btn lure" data-lure="${it.id}" ${busy ? 'disabled' : ''} aria-label="Put out ${it.name}: sheep run to it, the wolf doesn't" title="${it.name}">
+        <img src="${icon}" alt=""><span class="n">${s.pantry[it.id]}</span></button>`;
+    }).join('');
+  },
+
+  // Put the hay in the middle of the field. Every sheep runs over to eat;
+  // a wolf in disguise doesn't, so it's the one left wandering about.
+  useLure(id) {
+    const { app } = this;
+    const s = app.save.data, it = itemById(id);
+    const prey = this.live().filter((x) => !x.isWolf);
+    if (!it?.lure || this.phase !== 'hunt' || this.lure || !prey.length || !spendFood(s, id)) return;
+    app.save.write();
+    const f = this.field, sc = prey[0].scale, cfg = it.lure;
+    const lure = {
+      item: it, u: 0.5, v: 0.5, x: f.x + f.w * 0.5, y: f.y + f.h * 0.5, r: it.r * sc,
+      eaters: new Set(), seats: cfg.seats ?? 99, remaining: Infinity, attract: Infinity, ring: true,
+      life: 0, seconds: cfg.seconds ?? 12,
+    };
+    this.wireLure(lure);
+    this.lure = lure;
+    this.world.foods = [lure];
+    app.sfx.pop();
+    app.haptic(15);
+    this.fx.sparkle(lure.x, lure.y, sc, 8, '#d8ff9a');
+    banner(app.ui, 'Sheep, come eat!', "Watch who doesn't", 'good');
+    // The nearest sheep go first, so they take the inner ring.
+    prey.sort((a, b) => Math.hypot(a.x - lure.x, a.y - lure.y) - Math.hypot(b.x - lure.x, b.y - lure.y))
+      .forEach((sh, i) => this.timers.after(i * 0.07, () => { if (this.lure === lure && !sh.leaving && !sh.gone) sh.seek(lure); }));
+    this.refreshLures();
+  },
+
+  // Seat helpers the sheep brain calls (critter.js pickRingSeat).
+  wireLure(lure) {
+    const w = () => this.world;
+    lure.inside = (x, y, sz) => w().inside(x, y, 34 * sz);
+    lure.clamp = (x, y, sz) => w().clamp(x, y, 34 * sz);
+  },
+
+  // The lure runs out: eaters hop and wander off, the pile is gone.
+  endLure() {
+    const l = this.lure;
+    if (!l) return;
+    l.remaining = 0;
+    this.fx.hearts(l.x, l.y - 10 * (this.sheep[0]?.scale || 1), this.sheep[0]?.scale || 1, 2);
+    this.lure = null;
+    this.world.foods = [];
+    this.refreshLures();
   },
 
   resize(w, h) {
@@ -99,6 +168,11 @@ export const playScene = {
     this.field = { x: (w - fw) / 2, y: top + 8, w: fw, h: Math.max(200, h - top - bottom - 16) };
     this.paintBackdrop(true);
     this.world = paddockWorld(this.field, [], this.fx);
+    if (this.lure) {
+      this.lure.x = this.field.x + this.lure.u * this.field.w; this.lure.y = this.field.y + this.lure.v * this.field.h;
+      this.wireLure(this.lure);
+      this.world.foods = [this.lure];
+    }
     this.atmo?.resize(w, h);
     if (this.pendingRound) { this.pendingRound = false; this.startRound(true); }
     else this.placeSheep(false);
@@ -131,6 +205,8 @@ export const playScene = {
     const s = app.save.data;
     const resumed = restoreRound(s);
     const special = specialRound(s.streak, s.runSeed);
+    this.lure = null;
+    if (this.world) this.world.foods = [];
     this.huntT = 0;
     if (resumed) {
       this.round = resumed.round;
@@ -431,7 +507,7 @@ export const playScene = {
     const keep = Math.max(floor, Math.ceil(live.length / 2));
     const innocents = shuffle(live.filter((x) => !x.isWolf));
     innocents.slice(0, live.length - keep).forEach((o, i) => {
-      o.leaving = true; o.leaveDelay = i * 0.05; o.sniffed = true;
+      o.leaving = true; o.leaveDelay = i * 0.05; o.sniffed = true; o.leaveFood();
     });
     // Remember who's left so leaving and coming back can't undo the sniff.
     if (s.round) s.round.sheep = this.live().map((x) => ({ look: x.look, isWolf: x.isWolf }));
@@ -541,6 +617,10 @@ export const playScene = {
     const hunting = this.phase === 'hunt' && !this.app.ui.querySelector('.scrim') && document.visibilityState !== 'hidden';
     if (hunting && this.sheep.every((x) => x.appear >= 1 || x.leaving)) this.huntT += dt;
     if (hunting && this.hunger) this.updateHunger(dt);
+    if (hunting && this.lure) {
+      this.lure.life += dt;
+      if (this.lure.life >= this.lure.seconds) this.endLure();
+    }
     for (const sh of this.sheep) {
       if (sh.leaving) {
         sh.leaveDelay -= dt;
@@ -601,7 +681,7 @@ export const playScene = {
     const lost = Math.min(s.pelts, cfg.peltLoss);
     s.pelts -= lost;
     // A quiet fade (handled with the other leaving sheep), no burst.
-    v.leaving = true; v.leaveDelay = 0; v.eaten = true;
+    v.leaving = true; v.leaveDelay = 0; v.eaten = true; v.leaveFood();
     app.sfx.wrong();
     app.haptic(60);
     if (s.round) s.round.sheep = this.live().map((x) => ({ look: x.look, isWolf: x.isWolf }));
@@ -634,6 +714,15 @@ export const playScene = {
       ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.setLineDash([10, 8]);
       ctx.lineDashOffset = -performance.now() / 40;
       ctx.beginPath(); ctx.ellipse(f.x, f.y - 8 * f.scale, 46 * f.scale, 64 * f.scale, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // The hay lies on the ground under everyone, shrinking as the time runs out.
+    const L = this.lure;
+    if (L) {
+      const sc = this.sheep[0]?.scale || 1;
+      const left = Math.round(clamp(1 - L.life / L.seconds, 0.1, 1) * 10) / 10;
+      ctx.save(); ctx.translate(L.x, L.y); ctx.scale(sc, sc);
+      blit(ctx, sprite(`item/${L.item.paint}/${left}`, FOOD_BOX, sc, (c) => ITEM_PAINTERS[L.item.paint](c, { left })));
       ctx.restore();
     }
     for (const sh of this.sheep) sh.draw(ctx);

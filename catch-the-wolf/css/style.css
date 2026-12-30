@@ -91,6 +91,17 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 }
 .bottombar .spacer { flex: 1; }
 
+/* Hunt lures: a round corner button per food you can put out in the field
+   (the hay), drawn as the item with a red count badge. Sits above Shop. */
+.lures { position: absolute; right: 12px; bottom: calc(70px + var(--safe-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }
+.btn.lure { --c: var(--gold); --d: var(--gold-dark); width: 64px; height: 64px; padding: 0; border-radius: 50%; position: relative; }
+.btn.lure img { width: 46px; height: 46px; margin: -2px 0 0; }
+.btn.lure .n {
+  position: absolute; right: -8px; top: -8px; min-width: 28px; height: 28px; padding: 0 6px;
+  background: var(--red); color: #fff; border: 3px solid var(--ink); border-radius: 999px;
+  font: 400 16px/22px var(--title); text-align: center; text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+
 /* Toast / banner in the middle of the play field */
 .banner {
   position: absolute; left: 50%; top: calc(92px + var(--safe-top)); transform: translate(-50%, 0);

@@ -286,6 +286,15 @@ export function buyItem(save, id) {
   return { ok: true, item: it };
 }
 
+// Foods that can also be used on a hunt (items.json → lure), and spending one:
+// the same pantry stock serves the farm and the hunt.
+export const lureItems = () => db.items.filter((i) => i.kind === 'food' && i.lure);
+export function spendFood(save, id) {
+  if (!(save.pantry[id] > 0)) return false;
+  save.pantry[id] -= 1;
+  return true;
+}
+
 // Take one food out of the pantry and put it on the farm at (x, y) in 0..1 farm coords.
 export function placeFood(save, id, x, y) {
   const it = itemById(id);

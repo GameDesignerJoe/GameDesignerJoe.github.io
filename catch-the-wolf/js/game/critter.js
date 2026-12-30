@@ -209,7 +209,7 @@ export class Sheep {
         this.speed += (target - this.speed) * clamp(dt * 3, 0, 1);
         // A seeker in a crowd may never reach its exact seat: once its head can
         // reach the food, that's close enough to start eating.
-        const canReach = this.state === 'seek' && this.food && Math.hypot(this.food.x - this.x, this.food.y - this.y) < this.food.r + 64 * this.size;
+        const canReach = this.state === 'seek' && this.food && !this.food.ring && Math.hypot(this.food.x - this.x, this.food.y - this.y) < this.food.r + 64 * this.size;
         if (d < 6 * this.scale + 2 || this.stateT <= 0 || canReach) {
           if (this.state === 'seek') { this.state = 'eat'; this.stateT = rand(5, 9); }
           else if (this.state === 'chase') { if (this.toy) this.toy.chaser = null; this.toy = null; this.state = 'idle'; this.stateT = 1; }
@@ -327,8 +327,10 @@ export class Sheep {
       const mark = world.others.find((o) => o !== this && !o.isLamb && !o.gone && !o.leavingFarm && o.asleep && Math.hypot(o.x - this.x, o.y - this.y) < 400 * this.size);
       if (mark) { this.prankOn = mark; this.state = 'prank'; this.stateT = 6; return; }
     }
-    // Food: hungry sheep head for anything in reach with a free seat.
-    const food = (world.foods || []).find((f) => f.remaining > 0 && f.eaters.size < f.seats && Math.hypot(f.x - this.x, f.y - this.y) < f.attract);
+    // Food: hungry sheep head for anything in reach with a free seat. A wolf
+    // in a sheep suit has no interest in hay, which is how a hunt's lure
+    // gives it away.
+    const food = this.isWolf ? null : (world.foods || []).find((f) => f.remaining > 0 && f.eaters.size < f.seats && Math.hypot(f.x - this.x, f.y - this.y) < f.attract);
     if (food && Math.random() < 0.8 && this.seek(food)) return;
     // Bedtime: grown-ups huddle up with the others and go to sleep.
     if (world.night && profile.lie && !this.isLamb && Math.random() < 0.9) { this.bedDown(world); return; }
@@ -357,6 +359,15 @@ export class Sheep {
     this.leaveFood();
     this.food = food;
     food.eaters.add(this);
+    if (food.ring) {
+      // A crowd (a hunt's lure): concentric rings of seats, inner ring first,
+      // each sheep taking the free seat nearest to it so they don't cross.
+      const seat = this.pickRingSeat(food);
+      this.tx = seat.x; this.ty = seat.y;
+      this.state = 'seek'; this.stateT = 8;
+      this.pose.lie = 0;
+      return true;
+    }
     let a = Math.atan2(this.y - food.y, this.x - food.x) + rand(-0.5, 0.5);
     // The pond is a wide oval: drink from its left or right bank, where the
     // water is closest to its collision circle.
@@ -369,8 +380,41 @@ export class Sheep {
   }
 
   leaveFood() {
-    if (this.food) this.food.eaters.delete(this);
+    if (this.food) { this.food.eaters.delete(this); this.food.slots?.delete(this.slot); }
     this.food = null;
+    this.slot = undefined;
+  }
+
+  // Seats around a crowded food: ring k sits (58 + 76k) units out, spaced a
+  // sheep-width apart. Takes the cheapest free one (distance plus a pull toward
+  // the inner rings) and marks it taken.
+  pickRingSeat(food) {
+    const taken = food.slots || (food.slots = new Set());
+    const sz = this.size, seats = [];
+    let id = 0;
+    for (let k = 0; k < 4; k++) {
+      const r = food.r + (58 + 76 * k) * sz, n = Math.max(5, Math.floor((Math.PI * 2 * r) / (72 * sz)));
+      for (let i = 0; i < n; i++, id++) {
+        const a = (i / n) * Math.PI * 2 + k * 0.45;
+        const x = food.x + Math.cos(a) * r, y = food.y + Math.sin(a) * r;
+        seats.push({ id, k, x, y, inside: !food.inside || food.inside(x, y, sz) });
+      }
+    }
+    // Seats inside the field first; if the field is full, any free seat, pulled in.
+    let best = null;
+    for (const mustFit of [true, false]) {
+      let bestCost = Infinity;
+      for (const s of seats) {
+        if (taken.has(s.id) || (mustFit && !s.inside)) continue;
+        const cost = Math.hypot(s.x - this.x, s.y - this.y) + s.k * 90 * sz;
+        if (cost < bestCost) { bestCost = cost; best = s; }
+      }
+      if (best) break;
+    }
+    best = best || seats[seats.length - 1];
+    taken.add(best.id);
+    this.slot = best.id;
+    return best.inside || !food.clamp ? { x: best.x, y: best.y } : food.clamp(best.x, best.y, sz);
   }
 
   // Night: join the huddle (the sleepers gathered nearest the bed spot under

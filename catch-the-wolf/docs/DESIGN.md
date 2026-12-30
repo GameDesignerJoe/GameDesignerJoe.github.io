@@ -42,6 +42,7 @@ farm, where they graze, nap and have zoomies. Tap a real sheep and your streak
 | Mouse only | Tap, plus keyboard play (arrows + Enter), Escape closes dialogs, colour-friendly tells option, reduced motion | — |
 | Farm sheep shuffle in place | Behaviour states: graze, walk, run, lie down, sleep; tap to pet (hearts + name), drag to move | Matches the animation list in the reference sheep pack |
 | — | **Farm fixtures and bedtime**: sheep wander over to drink at the pond and trough (little splashes) and nibble the hay bales. At night grown-ups huddle up by the shade tree and next to each other to sleep; lambs would rather stay up playing ball | The farm uses what's already on it |
+| — | **Hay lure on a hunt**: a Hay Pile bought in the shop (`items.json → hay.lure`) also gets a round hay button in the bottom corner of the hunt screen, with how many you have left. Tap it: the hay goes down in the middle of the field for 15 s, every sheep runs over and rings it (inner ring first), and a wolf never does, so the one still wandering is the wolf. One at a time; the same pantry stock serves the farm and the hunt. Hay costs 5 pelts, so it's a bet that a sure catch (and its speed bonus) pays it back | Spend pelts to buy certainty, like Sniff, but by watching instead of guessing |
 | — | **Grudges**: a rolling toy that hits a sleeping sheep wakes it up angry (steam, anger marks, a banner naming who did it). For 10 s it charges and rams the sheep that last kicked the toy while that one flees, and anyone awake nearby scatters. If you threw it, the sheep takes it out on the toy. Lambs sometimes barge into a sleeper on purpose, with the same result. A pat calms it down | Night-time lambs + balls + sleepers = chaos you can cause |
 | Static sheep in a grid | The flock wanders the pen: stands, grazes, ambles, faces any direction. `activity` per tier controls how restless it is. It never lies down or sleeps in a level (that would hide paws or eyes) | Moving targets, and the field feels alive |
 | Every sheep in a round identical | Up to 4 breeds share the field (`mixedBreeds`). Tells are wolf parts, so variety doesn't muddy the search | More to look at, harder at the top tiers |
@@ -134,7 +135,8 @@ constants in `sheep.js` and `render.js`, in units where the sheep's body is
 about 62 wide. Export at about 4× units for crisp phones.
 
 **New food or toy.** Add an entry to `data/items.json` and a painter to
-`props.js → ITEM_PAINTERS`. Food sets `seats` (how many eat at once), `amount`
+`props.js → ITEM_PAINTERS`. Give a food a `lure` (`seconds`, `seats`) to make it usable on a hunt too:
+it gets its own corner button on the hunt screen, and sheep (never wolves) crowd round it. Food sets `seats` (how many eat at once), `amount`
 (sheep-seconds of eating) and `attract` (reach; 0 means the whole farm). Toys
 set `r`, `bounce` and `friction`.
 
@@ -157,12 +159,13 @@ node catch-the-wolf/tools/shoot.mjs --path "catch-the-wolf/gallery.html?wolf" --
 node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/ --w 360 --h 640 --dpr 2 --steps catch-the-wolf/tools/steps-regress.json
 node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/ --w 400 --h 760 --dpr 2 --steps catch-the-wolf/tools/steps-notes.json
 node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/ --w 400 --h 760 --dpr 2 --steps catch-the-wolf/tools/steps-notes2.json
+node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/ --w 400 --h 760 --dpr 2 --steps catch-the-wolf/tools/steps-lure.json
 ```
 
 On Linux, point it at a Chromium with `CHROME=/path/to/chrome`.
 `steps-notes.json` covers the hungry-wolf day slot, save migration, achievements,
 farm fixtures, the bedtime huddle, and grudges. `steps-notes2.json` covers the
-Wolf Pack, milestones, the colour hint, the night torch, Stampede taps, and lamb pranks.
+Wolf Pack, milestones, the colour hint, the night torch, Stampede taps, and lamb pranks. `steps-lure.json` covers the hay lure: the corner button, the flock gathering while wolves stay out, and the hay running out.
 
 `steps-regress.json` is the regression suite. Each check prints `"ok": true`
 or false. It covers:

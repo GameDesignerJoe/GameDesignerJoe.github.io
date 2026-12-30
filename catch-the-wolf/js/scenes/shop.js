@@ -65,7 +65,7 @@ export const shopScene = {
       return `<div class="card goodie">
         ${have ? `<span class="owned">×${have}</span>` : ''}
         <img class="sheep" src="${icon}" alt="${it.name}">
-        <h3>${it.name}<small>${it.kind === 'food' ? 'Sheep flock to eat it' : 'Sheep chase & roll it'}</small></h3>
+        <h3>${it.name}<small>${it.lure ? 'Sheep flock to eat it, on the farm or a hunt' : it.kind === 'food' ? 'Sheep flock to eat it' : 'Sheep chase & roll it'}</small></h3>
         <button class="btn small ${afford ? 'gold' : ''}" data-item="${it.id}" aria-label="Buy ${it.name} for ${it.price} pelts">
           <img src="${peltURL()}" alt="pelts">${it.price}
         </button>
@@ -93,7 +93,7 @@ export const shopScene = {
       app.save.write();
       app.sfx.coin();
       app.haptic(20);
-      banner(app.ui, `${r.item.name}!`, r.item.kind === 'food' ? 'Put it out from the farm tray' : 'It\'s waiting on your farm', 'good low');
+      banner(app.ui, `${r.item.name}!`, r.item.lure ? 'Use it on the farm, or the corner button on a hunt' : r.item.kind === 'food' ? 'Put it out from the farm tray' : 'It\'s waiting on your farm', 'good low');
       bumpPelts(this.ui, app.save.data.pelts);
       this.render();
     } else {

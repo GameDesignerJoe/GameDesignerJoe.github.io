@@ -1067,12 +1067,12 @@
       "folder": "catch-the-wolf",
       "url": "catch-the-wolf/",
       "first": "2026-10-19",
-      "last": "2026-10-21",
+      "last": "2026-12-30",
       "commits": 14,
       "stage": 3,
       "tag": "Find the wolf in sheep's clothing",
       "status": "Your lead game for the stores. Every note in the doc is built and it plays like a finished game, but the feature list, sound and art haven't been decided yet.",
-      "left": "All 7 doc notes are built: Wolf Pack, streak popups, colour hint, night field, lamb pranks, easier Stampede taps.",
+      "left": "The Hay Pile now works on a hunt: a corner button puts it down, every sheep runs to it and the wolf doesn't. Try it on your phone and say if 5 pelts is too cheap.",
       "love": "Press your luck: every pelt you hold is at risk until you bank it. And the farm, where sheep nap, get zoomies and hold grudges.",
       "star": false,
       "hidden": false,
@@ -1084,6 +1084,10 @@
       "checklist": [
         {
           "t": "Play on your phone until you hit a Wolf Pack and a Stampede, and check the 7 doc notes feel fixed (then move them under Old Notes)",
+          "done": false
+        },
+        {
+          "t": "Try the hay lure on a hunt: does it make finding the wolf too easy for 5 pelts, and does the corner button feel right?",
           "done": false
         },
         {
