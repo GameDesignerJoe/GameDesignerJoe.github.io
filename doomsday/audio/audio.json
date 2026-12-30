@@ -37,7 +37,13 @@
       "variants": 2,
       "trigger": "Any button press in menus, panels and popups",
       "hook": "index.html: click listener on every button (sound setup at the end of the script)",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.tap-1.ogg",
+        "ui.tap-2.ogg"
+      ],
+      "norm": 0.9,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "ui.error",
@@ -48,7 +54,12 @@
       "variants": 1,
       "trigger": "A build that isn't allowed (over budget, wrong spot, too deep)",
       "hook": "index.html: fail()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.error.ogg"
+      ],
+      "norm": 4.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "ui.cash",
@@ -59,7 +70,12 @@
       "variants": 1,
       "trigger": "Selling the house, car or other stuff up top to raise cash",
       "hook": "index.html: setAsset()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.cash.ogg"
+      ],
+      "norm": -1.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "ui.page",
@@ -70,7 +86,13 @@
       "variants": 2,
       "trigger": "Next line in the opening story",
       "hook": "index.html: nextIntro()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.page-1.ogg",
+        "ui.page-2.ogg"
+      ],
+      "norm": 0.7,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "ui.ask",
@@ -81,7 +103,12 @@
       "variants": 1,
       "trigger": "A question pops up during the run (open the hatch? share food?)",
       "hook": "index.html: setHold() when the hold has an ask",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.ask.ogg"
+      ],
+      "norm": -3.4,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "ui.day",
@@ -92,7 +119,12 @@
       "variants": 1,
       "trigger": "Each new day in the bunker",
       "hook": "index.html: frame(), when the day changes",
-      "gain": -6
+      "gain": -6,
+      "files": [
+        "ui.day.ogg"
+      ],
+      "norm": 1.8,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.dig",
@@ -103,7 +135,14 @@
       "variants": 3,
       "trigger": "A room is dug and placed underground",
       "hook": "index.html: tap(), room placed",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.dig-1.ogg",
+        "build.dig-2.ogg",
+        "build.dig-3.ogg"
+      ],
+      "norm": 2.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.ladder",
@@ -114,7 +153,12 @@
       "variants": 1,
       "trigger": "Placing or moving the hatch and ladder",
       "hook": "index.html: tap(), shaft placed",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.ladder.ogg"
+      ],
+      "norm": 0.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.vent",
@@ -125,7 +169,12 @@
       "variants": 1,
       "trigger": "Placing an air vent on the surface",
       "hook": "index.html: tap(), vent placed",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.vent.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.upgrade",
@@ -136,7 +185,13 @@
       "variants": 2,
       "trigger": "Changing a room's or the hatch's options (better door, filter, beds...)",
       "hook": "index.html: setOpt()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.upgrade-1.ogg",
+        "build.upgrade-2.ogg"
+      ],
+      "norm": 1,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.remove",
@@ -147,7 +202,12 @@
       "variants": 1,
       "trigger": "Removing a room, vent or the ladder",
       "hook": "index.html: remove()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.remove.ogg"
+      ],
+      "norm": 11.5,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "build.undo",
@@ -158,7 +218,12 @@
       "variants": 1,
       "trigger": "Undo",
       "hook": "index.html: undo()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "build.undo.ogg"
+      ],
+      "norm": -0.5,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.sirens",
@@ -170,7 +235,12 @@
       "trigger": "The sirens start as the run begins",
       "hook": "index.html: start(), when the hatch scene begins",
       "gain": 0,
-      "jitter": 0
+      "jitter": 0,
+      "files": [
+        "sfx.sirens.ogg"
+      ],
+      "norm": 7.1,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.hatch",
@@ -181,7 +251,12 @@
       "variants": 1,
       "trigger": "The hatch seals, a few seconds after the sirens",
       "hook": "index.html: start(), 3.9 s after the sirens",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.hatch.ogg"
+      ],
+      "norm": -1.1,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.nuke_flash",
@@ -192,7 +267,12 @@
       "variants": 1,
       "trigger": "The bomb flash on day one",
       "hook": "index.html: draw(), where nukeT0 is set",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.nuke_flash.ogg"
+      ],
+      "norm": 5,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.shockwave",
@@ -203,7 +283,12 @@
       "variants": 1,
       "trigger": "The shock wave reaches the bunker and the screen shakes",
       "hook": "index.html: draw(), where shockHit is set",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.shockwave.ogg"
+      ],
+      "norm": 0,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.strike",
@@ -214,7 +299,12 @@
       "variants": 1,
       "trigger": "A second blast nearby, or raiders blowing the door",
       "hook": "index.html: events() strike, and visitor outcome 'blown'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.strike.ogg"
+      ],
+      "norm": 0.8,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.warning",
@@ -225,7 +315,13 @@
       "variants": 2,
       "trigger": "Something going wrong in the bunker (filters shredded, water out, fallout in the well, sewage, out of food, a break)",
       "hook": "index.html: events(), bad log keys",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.warning-1.ogg",
+        "sfx.warning-2.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.co_alarm",
@@ -236,7 +332,12 @@
       "variants": 1,
       "trigger": "Carbon monoxide builds up, or the CO detector saves everyone",
       "hook": "index.html: events() co and cosave",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.co_alarm.ogg"
+      ],
+      "norm": -3.9,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.generator_out",
@@ -247,7 +348,12 @@
       "variants": 1,
       "trigger": "The generator runs out of fuel or is running low",
       "hook": "index.html: events() fuel and fuellow",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.generator_out.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.cough",
@@ -258,7 +364,14 @@
       "variants": 3,
       "trigger": "Someone falls sick, or the air goes stale",
       "hook": "index.html: events() sick and co2",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.cough-1.ogg",
+        "sfx.cough-2.ogg",
+        "sfx.cough-3.ogg"
+      ],
+      "norm": 5.6,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.hurt",
@@ -269,7 +382,12 @@
       "variants": 1,
       "trigger": "Someone gets hurt",
       "hook": "index.html: events() hurt",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.hurt.ogg"
+      ],
+      "norm": 2.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.good",
@@ -280,7 +398,12 @@
       "variants": 1,
       "trigger": "Good news: something built or fixed, someone recovers",
       "hook": "index.html: events() built, fixed, medok",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.good.ogg"
+      ],
+      "norm": 9.8,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.crop",
@@ -291,7 +414,12 @@
       "variants": 1,
       "trigger": "The grow room's first crop is ready",
       "hook": "index.html: events() crop",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.crop.ogg"
+      ],
+      "norm": 4.8,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.bang",
@@ -302,7 +430,13 @@
       "variants": 2,
       "trigger": "Someone outside bangs on the hatch",
       "hook": "index.html: frame(), visitor outcome 'bang' or 'held'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.bang-1.ogg",
+        "sfx.bang-2.ogg"
+      ],
+      "norm": -0.3,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.scuffle",
@@ -313,7 +447,12 @@
       "variants": 1,
       "trigger": "A fight at the door, an intruder caught or pushed back",
       "hook": "index.html: frame(), visitor outcomes fight, caught, repelled",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.scuffle.ogg"
+      ],
+      "norm": 3.4,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.gunshot",
@@ -324,7 +463,12 @@
       "variants": 1,
       "trigger": "Someone at the door is shot",
       "hook": "index.html: frame(), visitor outcome 'shot'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.gunshot.ogg"
+      ],
+      "norm": 5,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.pry",
@@ -335,7 +479,12 @@
       "variants": 1,
       "trigger": "Raiders pry the hatch open",
       "hook": "index.html: frame(), visitor outcome 'pried'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.pry.ogg"
+      ],
+      "norm": 9.4,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.dozer",
@@ -346,7 +495,12 @@
       "variants": 1,
       "trigger": "A bulldozer tears into the bunker",
       "hook": "index.html: frame(), visitor outcome 'torn'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.dozer.ogg"
+      ],
+      "norm": 0.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.steal",
@@ -357,7 +511,12 @@
       "variants": 1,
       "trigger": "Visitors steal or rob the pantry",
       "hook": "index.html: frame(), visitor outcomes steal, robbed",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.steal.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sfx.pit",
@@ -368,7 +527,12 @@
       "variants": 1,
       "trigger": "A visitor falls into the trap pit",
       "hook": "index.html: frame(), visitor outcome 'pit'",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.pit.ogg"
+      ],
+      "norm": 1.1,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sting.death",
@@ -380,7 +544,12 @@
       "trigger": "The camera zooms in on someone who died",
       "hook": "index.html: frame(), when a death focus starts",
       "gain": 0,
-      "jitter": 0
+      "jitter": 0,
+      "files": [
+        "sting.death.ogg"
+      ],
+      "norm": 5,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sting.survived",
@@ -392,7 +561,12 @@
       "trigger": "The report when anyone made it out",
       "hook": "index.html: finish()",
       "gain": 0,
-      "jitter": 0
+      "jitter": 0,
+      "files": [
+        "sting.survived.ogg"
+      ],
+      "norm": -3,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sting.died",
@@ -404,7 +578,12 @@
       "trigger": "The report when nobody made it",
       "hook": "index.html: finish()",
       "gain": 0,
-      "jitter": 0
+      "jitter": 0,
+      "files": [
+        "sting.died.ogg"
+      ],
+      "norm": -1.2,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "sting.record",
@@ -416,7 +595,12 @@
       "trigger": "A new best score or achievement on the report",
       "hook": "index.html: finish(), newBest or newAch",
       "gain": 0,
-      "jitter": 0
+      "jitter": 0,
+      "files": [
+        "sting.record.ogg"
+      ],
+      "norm": 0,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "amb.surface",
@@ -427,7 +611,12 @@
       "variants": 1,
       "trigger": "Building on the surface",
       "hook": "index.html: sound scene watcher, build and intro modes",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.surface.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "amb.bunker",
@@ -438,7 +627,12 @@
       "variants": 1,
       "trigger": "Underground during the run",
       "hook": "index.html: sound scene watcher, run and report",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.bunker.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "amb.storm",
@@ -449,7 +643,12 @@
       "variants": 1,
       "trigger": "A fallout storm day during the run",
       "hook": "index.html: sound scene watcher, sim.flags.storm day",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.storm.ogg"
+      ],
+      "norm": -7.7,
+      "made": "2026-12-30T06:53"
     },
     {
       "id": "music.menu",
@@ -460,7 +659,12 @@
       "variants": 1,
       "trigger": "The main menu",
       "hook": "index.html: sound scene watcher, menu",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.menu.mp3"
+      ],
+      "norm": -0.6,
+      "made": "2026-12-30T06:54"
     },
     {
       "id": "music.build",
@@ -471,7 +675,12 @@
       "variants": 1,
       "trigger": "Building the bunker",
       "hook": "index.html: sound scene watcher, build and intro modes",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.build.mp3"
+      ],
+      "norm": 0.4,
+      "made": "2026-12-30T06:54"
     },
     {
       "id": "music.run",
@@ -482,7 +691,12 @@
       "variants": 1,
       "trigger": "Living out the fallout in the bunker",
       "hook": "index.html: sound scene watcher, run",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.run.mp3"
+      ],
+      "norm": -1.4,
+      "made": "2026-12-30T06:54"
     }
   ]
 }
