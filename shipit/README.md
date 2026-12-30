@@ -167,6 +167,21 @@ game's UI reads its LOOK.md first and builds to it. The `look` skill writes and 
 it, and `.claude/skills/look/ai-defaults.md` is the shared list of AI tells a
 Production game must be clear of.
 
+## Sound
+
+Every digital game (`kind: game`; not tabletop) gets its sound through the Audio Builder
+(`audio-builder/`, see its README) in four steps, one per gate:
+
+| Gate | Item (`k`) | What it means |
+|---|---|---|
+| Preproduction | `soundlist` | An audio pass (the `audio-pass` skill) writes `<game>/audio/audio.json`: every sound, music track and voice line, its ElevenLabs prompt and its trigger. |
+| Production | `soundin` | Joe presses "Put sounds in now" in the Audio Builder, then an audio pass wires every sound into the game. True only when they play in the game. |
+| Alpha | `sound` | Balanced: the Mix set in the Audio Builder, and Music and Sound sliders in the game's Settings. |
+| Beta | `soundfix` | Played through with sound on, and anything weak or wrong remade in the Audio Builder. |
+
+The "Audio pass" button on a game's page starts the next step. A game can do the pass
+early (Doomsday did it in Prototype); tick the items when it reaches those gates.
+
 ## Moving through a gate
 
 When every item is ticked, Joe presses "Move it to <next gate>".

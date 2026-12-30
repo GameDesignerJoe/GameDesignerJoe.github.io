@@ -81,6 +81,10 @@ const STAGES=[
    {
     "t": "Build one screen to final quality, good enough for a store page",
     "k": "beauty"
+   },
+   {
+    "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+    "k": "soundlist"
    }
   ]
  },
@@ -114,6 +118,10 @@ const STAGES=[
    {
     "t": "Clear of AI defaults: none of the tells on the AI-default list",
     "k": "aitells"
+   },
+   {
+    "t": "Sounds made in the Audio Builder and wired in: every sound on the list plays where it should",
+    "k": "soundin"
    }
   ]
  },
@@ -136,7 +144,7 @@ const STAGES=[
     "k": "saves"
    },
    {
-    "t": "Has sound",
+    "t": "Sound balanced: the Mix set in the Audio Builder, Music and Sound sliders in Settings",
     "k": "sound"
    },
    {
@@ -225,6 +233,10 @@ const STAGES=[
    {
     "t": "Polish is in: transitions, loading and empty states, feedback on every tap",
     "k": "polish"
+   },
+   {
+    "t": "Sound pass: play through with sound on and remake anything weak or wrong in the Audio Builder",
+    "k": "soundfix"
    },
    {
     "t": "Gallery shots taken",
@@ -318,6 +330,7 @@ const NOT_TRACKED="";
 const SKILLS=[
  {"key":"gate-check","name":"Gate check","per":true,"kinds":["game","tabletop"],"button":"Gate Check","all":"Check them all","what":"Works out which gate a game is really in, from its code and its notes, and writes the checklist for getting through it.","say":"gate check Buzzers"},
  {"key":"look","name":"Look","per":true,"kinds":["game","tabletop"],"button":"Work on the look","what":"Writes the game's LOOK.md with you from references (palette, fonts, buttons, motion, words), and checks its screens against it and against the list of AI defaults.","say":"lock the look for Crunch"},
+ {"key":"audio-pass","name":"Audio pass","per":true,"kinds":["game"],"button":"Audio pass","what":"Writes the game's sound list (audio/audio.json) for the Audio Builder, or, once you've made the sounds there, wires every sound into the game with Music and Sound sliders in Settings.","say":"audio pass for Wolf"},
  {"key":"game-gallery","name":"Game gallery","per":true,"kinds":["game","tabletop"],"button":"Take gallery shots","what":"Plays through a game and takes about ten deliberately different screenshots into its media folder. Leaves your own files alone.","say":"take gallery shots for Vye Duel"},
  {"key":"ship-it","name":"Ship It","what":"Keeps this page's data in step with the repo. It runs whenever a button here opens Claude Code, and after any work on one of your apps.","say":"star Buzzers, or add a multiplayer test to Buzzers' checklist"},
  {"key":"add-portfolio-entry","name":"Add portfolio entry","what":"Adds a finished app to the front page of your site, with a screenshot and a tile.","say":"add Crunch to the portfolio"}

@@ -162,6 +162,10 @@
         {
           "t": "Added to the portfolio grid",
           "on": "2026-12-25"
+        },
+        {
+          "t": "Audio pass: 41 sounds made in the Audio Builder and wired in, Music and Sound sliders in Settings",
+          "on": "2026-12-29"
         }
       ]
     },
@@ -697,6 +701,11 @@
         {
           "t": "Get a group together to play (dinner counts)",
           "done": true
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -851,6 +860,11 @@
           "t": "Set up its notes doc",
           "done": false,
           "k": "notesdoc"
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [],
@@ -928,6 +942,11 @@
         {
           "t": "Look and feel chosen: monochrome inked illustration with signal yellow, no HUD",
           "done": true
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -1026,6 +1045,11 @@
         {
           "t": "Write the cut list: what's out and stays out",
           "done": false
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -1107,6 +1131,11 @@
           "t": "Notes doc set up",
           "done": true,
           "k": "notesdoc"
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -1308,6 +1337,16 @@
         {
           "t": "No placeholder art or text left",
           "done": false
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
+        },
+        {
+          "t": "Sounds made in the Audio Builder and wired in: every sound on the list plays where it should",
+          "done": false,
+          "k": "soundin"
         }
       ],
       "backlog": [],
@@ -1579,6 +1618,11 @@
           "t": "Has a notes file (ref/murmur_todo.md)",
           "done": true,
           "k": "notesdoc"
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -1809,6 +1853,11 @@
           "t": "Set up its notes doc",
           "done": true,
           "k": "notesdoc"
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [],
@@ -1876,6 +1925,16 @@
         {
           "t": "Win and restart work: Play again, Gallery and View Picture (there's no lose)",
           "done": true
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
+        },
+        {
+          "t": "Sounds made in the Audio Builder and wired in: every sound on the list plays where it should",
+          "done": false,
+          "k": "soundin"
         }
       ],
       "backlog": [
@@ -1965,6 +2024,11 @@
         {
           "t": "Look and feel chosen",
           "done": false
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -2128,6 +2192,11 @@
         {
           "t": "Look and feel chosen: the Cipher Fox art and an on-screen keyboard",
           "done": true
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [
@@ -2279,6 +2348,11 @@
         {
           "t": "Choose the look and feel",
           "done": false
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [],
@@ -3677,6 +3751,11 @@
         {
           "t": "Check each song's light-show style and fix the wrong ones",
           "done": false
+        },
+        {
+          "t": "Sound list: an audio pass writes audio/audio.json with every sound, music track and voice line, and what triggers each",
+          "done": false,
+          "k": "soundlist"
         }
       ],
       "backlog": [

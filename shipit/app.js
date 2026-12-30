@@ -132,7 +132,7 @@ function checkPrompt(p){ return "Ship It gate check for "+p.name+" ("+p.folder+"
 function checkAllPrompt(){ return "Ship It gate check for every game that is for publish and not hidden. Use the gate-check skill in its check-them-all mode: do every game, write and push each one as you go, and do not stop to ask me anything. Give me one summary at the end."; }
 function galleryPrompt(p){ return "Ship It: take gallery shots for "+p.name+" ("+p.folder+"/). Use the game-gallery skill."; }
 function skillPrompt(k, p){
-  return k==="gate-check" ? (p?checkPrompt(p):checkAllPrompt()) : k==="game-gallery" ? galleryPrompt(p) : k==="look" ? lookPrompt(p) : k==="maze-task" ? "There are new tasks in the Maze doc. Use the maze-task skill." : "";
+  return k==="gate-check" ? (p?checkPrompt(p):checkAllPrompt()) : k==="game-gallery" ? galleryPrompt(p) : k==="look" ? lookPrompt(p) : k==="audio-pass" ? audioPrompt(p) : k==="maze-task" ? "There are new tasks in the Maze doc. Use the maze-task skill." : "";
 }
 // "Where I left off" is meant to be one sentence. If a session has piled history onto
 // it, show only the start, cut at a sentence end, so the page and the prompt stay short.
@@ -142,6 +142,9 @@ function brief(s){
   return (end>80 ? cut.slice(0,end+1) : cut.replace(/\s+\S*$/,""))+" …";
 }
 
+function audioPrompt(p){
+  return "Ship It audio pass: "+p.name+" ("+p.folder+"/). Use the audio-pass skill. If it has no audio/audio.json, write its sound list for the Audio Builder; if the sounds are made, wire every one in and check they play.";
+}
 function lookPrompt(p){
   return "Ship It look: "+p.name+" ("+p.folder+"/). Use the look skill. If it has no LOOK.md, write one with me from references and build one screen to it; if it has one, check every screen against it and against the AI-default list, and tell me what's off.";
 }
