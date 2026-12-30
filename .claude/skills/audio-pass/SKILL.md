@@ -59,3 +59,11 @@ If he says he has made or replaced sounds, nothing needs wiring unless he added 
 place and named by id. If he added rows in the builder, wire their triggers and fill in `hook`.
 
 Then bump the game's version, update its README, and update Ship It (`shipit/projects.json`) in the same push.
+
+## Check the wiring survived
+
+Other sessions edit games too, and a push built from an older copy of `index.html` silently drops the hooks
+(this happened to Doomsday v0.36.0). After pushing, and whenever Joe says a game is silent, run
+`git show origin/main:<game>/index.html | grep -c "sound.js\|sfx("`. Zero means the hooks are gone: re-apply
+them to the current file (the `hook` field of each sound in `audio.json` says where each one goes).
+The Audio Builder also shows a warning when a game's page doesn't load `sound.js`.

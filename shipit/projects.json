@@ -1,6 +1,6 @@
 {
   "about": "Source of truth for Ship It! (shipit/index.html). Edited by Joe through Claude Code. See shipit/README.md.",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "goals": [
     "To give myself the freedom to make something only I can make that people want to play."
   ],
@@ -64,12 +64,12 @@
       "folder": "audio-builder",
       "url": "audio-builder/",
       "first": "2026-12-29",
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "commits": 1,
       "stage": 2,
       "tag": "Sounds for every game, one button",
       "status": "Hosted page: pick a game with an audio/audio.json, press Put sounds in now to make every missing sound with ElevenLabs, even their loudness and push them to the game's audio folder in one commit; then listen, regenerate, keep takes, set per-sound and channel levels, ducking and low cut, and save. Keys stay in the browser. Shared sound.js player and the audio-pass skill wire sounds into a game.",
-      "left": "First version: Doomsday's list is written and wired; next, Joe adds his ElevenLabs key and a GitHub token, presses Put sounds in now on Doomsday, and listens in the game.",
+      "left": "Doomsday's 41 sounds are made and now play in the game; the builder warns when a game's page doesn't load sound.js. Next: Joe listens in Doomsday and remakes the weak ones.",
       "love": "Feed it a file of what a game needs, press one button, and come back to edit later.",
       "star": false,
       "hidden": false,
@@ -83,7 +83,7 @@
         },
         {
           "t": "Joe has run it on a real game",
-          "done": false
+          "done": true
         },
         {
           "t": "Tab icon",
@@ -105,12 +105,12 @@
       "folder": "doomsday",
       "url": "doomsday/",
       "first": "2026-12-25",
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "commits": 85,
       "stage": 2,
       "tag": "Build a bunker, then watch it fail",
       "status": "Mobile bunker builder: place a hatch + ladder and rooms in a 2D cutaway on a $220k budget, upgrade each room (roofs, lead walls, filters, blowers, toilets, generator, grow room, supplies), then seal it and pick who's coming (each household adds money and mouths) and watch them try to survive 60 days. Ash fallout, green radiation beams through the ground, cold, CO, scurvy, mice, injuries, breakdowns and break-ins by desperate visitors, all shown not told. Intro scene, hatch-sealing scene, melodramatic death zooms, main menu with versioned Update button.",
-      "left": "v0.37.1: a fatal-dose ending now reads \"Everyone left too soon. The radiation will kill them all\" and the tip blames leaving early when that is the cause; next, keep playing and send notes.",
+      "left": "v0.38.0: sounds from the Audio Builder are wired back in after a later push had wiped the hooks (music, ambience, build, blast, alarms, visitors, stings) with Music and Sound sliders in Settings; next, Joe plays a run with sound on and flags sounds to remake.",
       "love": "Show don't tell: the perfect play is in the videos, the game is all the ways a non-perfect play goes wrong.",
       "star": false,
       "hidden": false,

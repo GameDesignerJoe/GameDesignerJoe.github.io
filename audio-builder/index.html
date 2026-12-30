@@ -187,7 +187,9 @@ async function fileBytes(file) {   // preview straight from GitHub (fresh, not t
 }
 async function checkPlayer() {   // is the game's copy of sound.js current?
   try { const a = new TextDecoder().decode(await gh(`contents/${P.folder}/sound.js?ref=${K.br}`, { raw: true })); const v = +((a.match(/SOUND_JS_VERSION (\d+)/) || [])[1] || 0);
-    P.player = v < Sound.version ? `This game's sound.js is version ${v}; the builder's is ${Sound.version}. Ask Claude to update it.` : ''; }
+    P.player = v < Sound.version ? `This game's sound.js is version ${v}; the builder's is ${Sound.version}. Ask Claude to update it.` : '';
+    const page = new TextDecoder().decode(await gh(`contents/${P.folder}/index.html?ref=${K.br}`, { raw: true }).catch(() => new ArrayBuffer(0)));
+    if (page && !/src=["']sound\.js/.test(page)) P.player = `${P.folder}/index.html doesn't load sound.js, so the game plays none of these sounds. Ask Claude to "wire the sounds in ${P.folder}".`; }
   catch (e) { P.player = 'This game has no sound.js yet: ask Claude for an audio pass to wire the sounds in.'; }
   draw();
 }
