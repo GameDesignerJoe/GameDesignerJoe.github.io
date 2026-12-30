@@ -615,7 +615,7 @@ function sample(){
 }
 
 /* ================= state ================= */
-let B=blank(),tool=null,sel=null,mode='build',sim=null,dayF=0,speed=1,hist=[],msg=null,lastT=0,lastDay=-1;
+let B=blank(),tool=null,moveK=null,sel=null,mode='build',sim=null,dayF=0,speed=1,hist=[],msg=null,lastT=0,lastDay=-1;
 const $=id=>document.getElementById(id),fmt=n=>UB?(n<0?'-':'')+Math.abs(Math.round(n/10)).toLocaleString()+' supplies':(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
 function save(){if(UB)return;try{localStorage.setItem('doomsday6',JSON.stringify(B))}catch(e){}clearTimeout(save.t);save.t=setTimeout(()=>{try{slSync()}catch(e){}},400)}
 function push(){hist.push(JSON.stringify(B));if(hist.length>80)hist.shift()}
@@ -719,6 +719,7 @@ function pick(w){
  return null}
 function tap(w){
  if(mode!=='build'){runTap(w);return}
+ if(moveK){const c0=Math.floor(w.x/CW),L0=w.y<SKY?0:Math.floor((w.y-SKY)/LH)+1,k0=key(L0,c0);if(L0<1||c0<0||c0>=W||k0===moveK){moveK=null;msg=null;render();return}const v=moveCheck(k0);if(!v.ok)return fail(v.why);const before=cost(B);push();B=v.nb;const mv=moveK;moveK=null;sel={k:k0};sfx('build.dig');const n=before-cost(B);floatCost(n,v.swap?'SWAPPED':'MOVED');msg=null;save();render();return}
  const c=Math.floor(w.x/CW);if(c<0||(c>=W&&(tool||w.y>=SKY+20)))return;
  const surface=w.y<SKY,L=surface?0:Math.floor((w.y-SKY)/LH)+1;
  if(!tool){
@@ -765,7 +766,19 @@ function priceMap(){const sig=JSON.stringify(B)+'|'+tool;if(priceCache.sig===sig
   if(tool==='shaft'){let ok=true;for(let l=1;l<=L;l++)if(B.rooms[key(l,c)])ok=false;if(!ok)continue;const nb=JSON.parse(JSON.stringify(B));nb.shaft={c,depth:L,door:sh?sh.door:'hatch'};m[k]=cost(nb)-base;continue}
   if(sh&&c===sh.c&&L<=sh.depth)continue;const nb=JSON.parse(JSON.stringify(B));nb.rooms[k]={t:tool,...DEF[tool]};m[k]=cost(nb)-base}
  priceCache={sig,m};return m}
-function drawPrices(){if(mode!=='build'||!tool)return;const m=priceMap(),left=budget(B)-cost(B);
+let moveCache={sig:'',m:{}};
+function moveCheck(dst){const src=moveK,[L,c]=unkey(dst),sh=B.shaft,r=B.rooms[src],t=B.rooms[dst];
+ if(L<1||L>BUILD)return{ok:false,why:`You can only build down to ${BUILD*FT} ft.`};
+ if(sh&&c===sh.c&&L<=sh.depth)return{ok:false,why:'That\u2019s where the ladder runs.'};
+ if(t&&(t.t==='workshop'||t.t==='workshop2'))return{ok:false,why:'The workshop is two rooms wide, so it can\u2019t swap with a single room.'};
+ const nb=JSON.parse(JSON.stringify(B));nb.rooms[dst]=nb.rooms[src];if(t)nb.rooms[src]=JSON.parse(JSON.stringify(t));else delete nb.rooms[src];
+ const d=cost(nb)-cost(B);if(d>0&&cost(nb)>budget(B))return{ok:false,why:`Moving it ${t?'there (a swap)':'there'} costs ${fmt(d)} more, and you only have ${fmt(budget(B)-cost(B))} left.`,d};
+ return{ok:true,d,swap:!!t,nb}}
+function moveMap(){const sig=JSON.stringify(B)+'|'+moveK;if(moveCache.sig===sig)return moveCache.m;const m={};for(let L=1;L<=BUILD;L++)for(let c=0;c<W;c++){const k=key(L,c);if(k===moveK)continue;m[k]=moveCheck(k)}moveCache={sig,m};return m}
+function drawMove(){if(mode!=='build'||!moveK)return;const m=moveMap(),[sL,sc]=unkey(moveK);ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.setLineDash([12,8]);ctx.strokeRect(sc*CW+6,ly(sL)+6,CW-12,LH-12);ctx.setLineDash([]);
+ for(const k in m){const[L,c]=unkey(k),v=m[k],x=c*CW,y=ly(L);ctx.fillStyle=v.ok?'rgba(76,175,80,.22)':'rgba(232,69,44,.28)';ctx.fillRect(x+6,y+6,CW-12,LH-12);
+  const t=v.ok?(v.swap?'SWAP ':'')+(v.d?(v.d>0?'+':'-')+'$'+Math.round(Math.abs(v.d)/1000)+'k':'$0'):'\u2715';ctx.font='900 20px Nunito,sans-serif';const w=ctx.measureText(t).width+20;rr(x+CW/2-w/2,y+LH/2-16,w,32,16,v.ok?'rgba(20,60,24,.85)':'rgba(120,30,20,.85)');txt(t,x+CW/2,y+LH/2+1,20,v.ok?'#c8f5c0':'#ffb4a3','center')}}
+function drawPrices(){drawMove();if(mode!=='build'||!tool)return;const m=priceMap(),left=budget(B)-cost(B);
  for(const k in m){let x,y;if(k[0]==='v'){x=+k.slice(1)*CW+CW/2;y=SKY-60}else{const[L,c]=unkey(k);x=c*CW+CW/2;y=ly(L)+LH/2}
   const t=(m[k]<0?'-':'')+'$'+Math.round(Math.abs(m[k])/1000)+'k',bad=m[k]>left;ctx.font='900 22px Nunito,sans-serif';const w=ctx.measureText(t).width+22;
   rr(x-w/2,y-17,w,34,17,bad?'rgba(120,30,20,.85)':'rgba(20,22,28,.8)');txt(t,x,y+1,22,bad?'#ffb4a3':'#fff','center')}}
@@ -1492,7 +1505,8 @@ function renderHud(){
  $('hudR').querySelector('small').textContent=UB||mode!=='build'?'SUPPLIES':'BUDGET';$('hudR').style.display=mode!=='build'&&!(sim&&sim.states&&Object.values(sim.states[0].B.rooms).some(r=>r.t==='workshop'))?'none':'';if(mode!=='build'&&sim&&!UB){const dd=sim.days[Math.min(Math.max(0,Math.floor(dayF)),sim.days.length-1)];$('money').textContent=(dd&&dd.pts||0).toLocaleString()}
  const bn=$('banner');
  if(mode!=='build'){bn.style.opacity=0;return}
- if(tool){bn.innerHTML=tool==='vent'?'Tap the <em>sky</em> above a room':'Tap the <em>dirt</em> to dig';bn.style.opacity=1}
+ if(moveK){bn.innerHTML='Tap a <em>green</em> spot to move it there. Tap it again to cancel';bn.style.opacity=1}
+ else if(tool){bn.innerHTML=tool==='vent'?'Tap the <em>sky</em> above a room':'Tap the <em>dirt</em> to dig';bn.style.opacity=1}
  else if(!Object.keys(B.rooms).length&&!B.shaft){bn.innerHTML=raised(B)?'Now dig: start with the hatch and ladder':'Tap your stuff up top to raise cash';bn.style.opacity=1}
  else bn.style.opacity=0;
 }
@@ -1519,7 +1533,7 @@ function renderPalette(){
  const owned=t=>t==='shaft'?(B.shaft?1:0):t==='vent'?Object.keys(B.vents).length:Object.values(B.rooms).filter(r=>r.t===t).length;
  $('panel').innerHTML=readout()+`<p class="hint"></p><div class="pal">${(UB?PAL.filter(t=>!UB_NOROOM.includes(t)):PAL).map(t=>{const TH=t==='vent'?'':t==='shaft'?thImg(shaftThumb()):thImg(thumb(t,DEF[t],2));const n=owned(t);return`<button data-t="${t}" class="${tool===t?'on':''}${n?' own own'+Math.min(4,n):''}${minC(t)>leftP?' cant':''}">${TH}${n?`<em>${n>1?'\u00d7'+n:'\u2713'}</em>`:''}${ROOMPW[t]?PWI[ROOMPW[t]]:''}${ROOMS[t].n}<small>from ${(x=>UB?Math.round(x/10).toLocaleString():'$'+Math.round(x/1000)+'k')(t==='vent'?2000:t==='shaft'?8000:ROOMS[t].base+4000+(t==='water'?8000:t==='tunnel'?3000:t==='workshop'?12000:0))}</small></button>`}).join('')}</div>`+controls()+
  `<p class="kbd">Scroll over the bunker to zoom \u00b7 drag to move \u00b7 F to fit \u00b7 Esc to deselect</p><div class="row"${UB?' style="display:none"':''}><button id="smp">Load sample bunker</button><button id="clr">Clear all</button><button id="ppl2">Who\u2019s coming</button></div>`;
- document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{tool=tool===b.dataset.t?null:b.dataset.t;sel=null;msg=null;render()});
+ document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{moveK=null;tool=tool===b.dataset.t?null:b.dataset.t;sel=null;msg=null;render()});
  bindControls();$('smp').onclick=()=>{push();const hh=B.hh;B=sample();B.hh=hh;sel=null;save();fit();render()};$('clr').onclick=()=>{push();B=blank(B.hh);sel=null;save();render()};$('ppl2').onclick=()=>openPick(false);renderHint();
 }
 function renderInspector(){
@@ -1533,9 +1547,9 @@ function renderInspector(){
  const gl=opts(t,L).filter(g=>!(isS&&g.k==='lock'&&o.door!=='hatch')),gh=gl.map(g=>g.ch?`<div class="og${LK(g)?' lockd':''}"><small>${g.label}${LK(g)?` <em class="sr">${CR}</em>`:''}${infOf(t,g.k)?`<i class="inf" data-inf="${g.k}">i</i>`:''}</small>${infK===g.k?`<p class="rtip">${infOf(t,g.k)}</p>`:''}<div class="ch">${(()=>{const cur=(g.ch.find(z=>z[0]===o[g.k])||g.ch[0])[2];const lf=budget(B)-cost(B);return g.ch.map(([v,n,p,pw])=>{const dl=p-cur,poor=o[g.k]!==v&&dl>lf,lab=o[g.k]===v?'you have this':dl>0?'+'+fmt(dl):dl<0?'refund '+fmt(-dl):'no cost';return`<button data-k="${g.k}" data-v="${v}" class="${o[g.k]===v?'on':''}${poor?' cant':''}">${g.k==='roof'||g.k==='lead'?'':TI(g.k,v,v===g.ch[0][0]?(g.ch[1]||[])[0]:g.ch[0][0])}${pw?PWI[pw]:''}${n}<small>${lab}</small></button>`}).join('')})()}</div></div>`
   :`<div class="og${LK(g)?' lockd':''}">${LK(g)?`<small><em class="sr">${CR}</em></small>`:''}${infK===g.k?`<p class="rtip">${infOf(t,g.k)}</p>`:''}<div class="ch tgw"><button data-k="${g.k}" data-tg="1" class="${o[g.k]?'on':''}${!o[g.k]&&g.cost>budget(B)-cost(B)?' cant':''}">${g.k==='lead'?'':TI(g.k,1,0)}${g.pw?PWI[g.pw]:''}${o[g.k]?'\u2713 ':''}${g.t}<small>${g.sub?g.sub+' \u00b7 ':''}${o[g.k]?'tap to remove, refund '+fmt(g.cost):'+'+fmt(g.cost)}</small></button>${infOf(t,g.k)?`<i class="inf big" data-inf="${g.k}">i</i>`:''}</div></div>`);let groups='',ad=[];gl.forEach((g,ix)=>{if(g.ch){if(ad.length){groups+=`<div class="adds">${ad.join('')}</div>`;ad=[]}groups+=gh[ix]}else ad.push(gh[ix])});if(ad.length)groups+=`<div class="adds">${ad.join('')}</div>`;
  $('panel').innerHTML=readout()+`<div class="insp"><h3>${ROOMS[t].n}${isV?'':` \u00b7 ${(L-1)*FT} ft down`}<button id="cls" aria-label="Close">\u2715</button></h3><p>${ROOMS[t].d} Costs ${fmt(c)}.</p>${groups}
- <div class="row"><button id="rm">Remove</button></div></div>`+controls();
+ <div class="row">${sel.k&&!UB&&t!=='workshop'?`<button id="mv">${moveK?'Cancel move':'Move'}</button>`:''}<button id="rm">Remove</button></div></div>`+controls();
  document.querySelectorAll('.insp .inf').forEach(b=>b.onclick=e=>{e.stopPropagation();infK=infK===b.dataset.inf?null:b.dataset.inf;render()});document.querySelectorAll('.insp .ch button').forEach(b=>b.onclick=()=>b.closest('.lockd')?fail('Food, fuel and medicine can\u2019t be built. Find them on supply runs.'):setOpt(b.dataset.k,b.dataset.tg?(o[b.dataset.k]?0:1):b.dataset.v));
- $('cls').onclick=()=>{sel=null;render()};$('rm').onclick=remove;bindControls();
+ $('cls').onclick=()=>{sel=null;moveK=null;render()};$('rm').onclick=remove;if($('mv'))$('mv').onclick=()=>{moveK=moveK?null:sel.k;tool=null;msg=null;render()};bindControls();
 }
 function renderAsset(){const a=assetsOf(B).find(z=>z.id===sel.as);if(!a){sel=null;return renderPalette()}const c=aChoice(B,a);
  const KH={house:'raid it for supplies later',truck:'hauls more on supply runs',car:'hauls more on supply runs',rv:'hauls more on supply runs'};const ch=[['keep',a.k==='cards'?'Leave them alone':a.k==='pig'?'Leave it alone':'Keep it',(a.val?`worth ${fmt(a.val)}`:'no debt')+(KH[a.k]?' \u00b7 '+KH[a.k]:'')]];
@@ -1596,7 +1610,7 @@ function askText(v){const sh=sim.B.shaft,code=sh.code||sh.policy==='code',dd0=si
 function choose(val){const h=hold;if(!h||!h.ask)return;if(h.ask.t==='out'&&val!=='leave'&&val!=='no'){setHold({ask:{d:h.ask.d,t:'kind',i:+val,t0:h.ask.t0},l:''});return}if(h.ask.t==='kind'){h.ask={...h.ask,t:'go'};val=(val==='any'?String(h.ask.i):h.ask.i+':'+val)+'@'+(h.ask.t0||.08).toFixed(3)}else if(h.ask.t==='out'){if(val==='leave'){setHold({ask:{d:h.ask.d,t:'up',exit:1,geiger:h.ask.geiger,I:h.ask.I,r:h.ask.r},l:''});return}if(val==='no'){$('askB').classList.remove('on');setHold(null);return}h.ask={...h.ask,t:'go'}}runDec[h.ask.d+h.ask.t]=val;sim=simulate(B,runSeed,runDec);sim.mom=moments(sim);for(const x of sim.mom.holds)if(x.t<=dayF+1e-6)x.done=1;$('askB').classList.remove('on');setHold(null);runSave();if(h.ask.exit&&val==='yes'&&$('skip'))$('skip').click()}
 function setHold(h){if(h&&h.ask&&h!==hold)sfx('ui.ask');hold=h;const b=$('nextB'),ab=$('askB');if(!b)return;if(h&&h.ask){let q,bs;try{[q,bs]=askText(h.ask)}catch(e){hold=null;ab.classList.remove('on');return}ab.innerHTML=`<p>${q}</p><div>${bs.map(([l,v])=>`<button data-v="${v}"${v==='no'?' class="no"':''}>${l}</button>`).join('')}</div>`;ab.classList.add('on');b.classList.remove('on');return}ab.classList.remove('on');b.classList.toggle('on',!!h);if(h)b.innerHTML=(h.l?`<span>${String(h.l).replace(/[<>&]/g,'')}</span>`:'')+'<b>NEXT \u25b8</b>'}
 function momSlow(){return sim&&sim.mom&&sim.mom.win.some(w=>dayF>=w.a&&dayF<=w.b)?.35:1}
-function start(fresh,keepDec){if(!keepDec)runDec={};amb=null;ambGap=6;camHome=null;focus=null;focusQ=[];showRad=false;rays=[];
+function start(fresh,keepDec){moveK=null;if(!keepDec)runDec={};amb=null;ambGap=6;camHome=null;focus=null;focusQ=[];showRad=false;rays=[];
  nukeT0=0;shockHit=0;runFresh=fresh!==false;if(runFresh)runSeed=1+Math.floor(Math.random()*1e9);OCC=crew(B);sim=simulate(B,runSeed,runDec);for(const p of sim.P)if(p.guest&&!p.thorne&&p.role==='adult'){const o={...OCC[p.i]};for(const k of GKEYS){delete o[k];if(p[k]!=null)o[k]=p[k]}OCC[p.i]=o;VIS.knock[0]=o;VIS.crowd[0]=o}sim.mom=moments(sim);setHold(null);visIdx=-1;resetFx();fallT=[];follow=null;mode='run';dayF=0;speed=1;lastDay=-1;pos.length=0;sel=null;tool=null;focus=null;focusQ=[];renderHud();
  if(sim.a.ent){seal=performance.now();{const s0=seal;setTimeout(()=>{if(seal===s0)sfx('sfx.sirens')},0);setTimeout(()=>{if(seal===s0)sfx('sfx.hatch')},3900)}const[eL,eC]=unkey(sim.a.ent),y0=SKY-190,y1=ly(eL)+LH+24;cam.s=Math.min(vw/(2.2*CW),vh/(y1-y0));clampCam();cam.x=eC*CW+CW/2-vw/2/cam.s;cam.y=Math.max(y0,(y0+y1)/2-vh/2/cam.s);clampCam();camT=null}else{seal=null;fit(true)}
  runPanel()}
@@ -1859,8 +1873,8 @@ if(window.Sound){Sound.init({game:'doomsday'});
  setInterval(sndScene,250)}
 
 window.claude?.hot?.snapshot?.(()=>({B}));
-if(location.hash==='#dbg')window.dbg={thumbs:()=>{const out=[];for(const t of Object.keys(ROOMS)){if(t==='shaft'||t==='vent'||t==='workshop2')continue;let gs;try{gs=opts(t,2)}catch(e){continue}const o={...DEF[t]};for(const g of gs){if(g.k==='roof'||g.k==='lead')continue;if(g.ch){const us=g.ch.map(z=>thumb(t,{...o,[g.k]:z[0]},2));out.push(t+'.'+g.k+':'+(new Set(us).size>1?'Y':'-'))}else out.push(t+'.'+g.k+':'+(thumb(t,{...o,[g.k]:1},2)!==thumb(t,{...o,[g.k]:0},2)?'Y':'-'))}}return out.join(' ')},look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,st:()=>({B:JSON.stringify(B),r:localStorage.getItem('doomsday6run'),raw:localStorage.getItem('doomsday6')}),cam:()=>({...cam,camT,camHome}),pos:()=>pos.map(p=>p&&{x:p.x,y:p.y}),amb:(k,f)=>{ambGap=999;ambLast='';const x0=Math.max(-300,cam.x-160),x1=Math.min(WW+300,cam.x+vw/cam.s+160);amb={k,x0,x1,w:x1-x0,dir:1,sp:{sickfam:42,suitcase:38,dogs:120,chase:150,btruck:190,tanks:65,sci:45,dogchase:165,tent:55,shooter:70,allclear:55,redcross:170,fema:120}[k],t:0,dur:999,seed:1};amb.t=f*(amb.w/amb.sp)},run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
-const VERSION='0.45.5';let latest=null;
+if(location.hash==='#dbg')window.dbg={thumbs:()=>{const out=[];for(const t of Object.keys(ROOMS)){if(t==='shaft'||t==='vent'||t==='workshop2')continue;let gs;try{gs=opts(t,2)}catch(e){continue}const o={...DEF[t]};for(const g of gs){if(g.k==='roof'||g.k==='lead')continue;if(g.ch){const us=g.ch.map(z=>thumb(t,{...o,[g.k]:z[0]},2));out.push(t+'.'+g.k+':'+(new Set(us).size>1?'Y':'-'))}else out.push(t+'.'+g.k+':'+(thumb(t,{...o,[g.k]:1},2)!==thumb(t,{...o,[g.k]:0},2)?'Y':'-'))}}return out.join(' ')},look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,selK:k=>{sel={k};render()},tapW:(x,y)=>tap({x,y}),cost:()=>[cost(B),budget(B)],rooms:()=>Object.fromEntries(Object.entries(B.rooms).map(([k,r])=>[k,r.t])),st:()=>({B:JSON.stringify(B),r:localStorage.getItem('doomsday6run'),raw:localStorage.getItem('doomsday6')}),cam:()=>({...cam,camT,camHome}),pos:()=>pos.map(p=>p&&{x:p.x,y:p.y}),amb:(k,f)=>{ambGap=999;ambLast='';const x0=Math.max(-300,cam.x-160),x1=Math.min(WW+300,cam.x+vw/cam.s+160);amb={k,x0,x1,w:x1-x0,dir:1,sp:{sickfam:42,suitcase:38,dogs:120,chase:150,btruck:190,tanks:65,sci:45,dogchase:165,tent:55,shooter:70,allclear:55,redcross:170,fema:120}[k],t:0,dur:999,seed:1};amb.t=f*(amb.w/amb.sp)},run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
+const VERSION='0.46.0';let latest=null;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
 function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
 function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
