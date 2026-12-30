@@ -151,7 +151,9 @@ body.menu #top,body.menu #bot{visibility:hidden}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script src="sound.js"></script>
 <script>
+if(window.Sound) Sound.init({game:'balls-to-the-walls'});
 {
 // ===================== CONFIG (tune everything here) =====================
 const CONFIG={
@@ -614,9 +616,9 @@ const CHORDS=[[0,3,7],[-2,2,5],[5,9,12],[0,3,7],[0,3,7],[3,7,10],[-2,2,5],[0,3,7
 function slots(m){const a=new Array(48).fill(null);let s=0;for(const [n,l] of m){a[s]=[n,l];s+=l;}return a;}
 const SLOT1=slots(MEL), SLOT2=slots(MEL2);
 const Music={on:false,mode:'build',step:0,next:0,timer:null,drone:null,
-  start(){ if(!ac) return; audioGraph(); if(this.on) return; this.on=true; this.step=0; this.next=now()+.15; this.droneOn(); this.timer=setInterval(()=>this.tick(),25); },
-  stop(){ this.on=false; clearInterval(this.timer); this.droneOff(); },
-  setMode(m){ this.mode=m; },
+  start(){ if(window.Sound&&!this.on){Sound.loop('amb.field',{fade:2}); if(fileMusic()){this.on=this.files=true; Sound.music('music.'+this.mode,1); return;}} if(!ac) return; audioGraph(); if(this.on) return; this.on=true; this.files=false; this.step=0; this.next=now()+.15; this.droneOn(); this.timer=setInterval(()=>this.tick(),25); },
+  stop(){ if(window.Sound){Sound.music(null,1.5); Sound.stop('amb.field',2);} this.on=false; clearInterval(this.timer); this.droneOff(); },
+  setMode(m){ this.mode=m; if(this.on&&this.files) Sound.music('music.'+m,1.2); },
   eighth(){ return this.mode==='attack'?.19:.24; },
   tick(){ while(this.on&&this.next<now()+.2){ this.play(this.step,this.next); this.next+=this.eighth(); this.step=(this.step+1)%96; } },
   play(step,t){
@@ -636,30 +638,40 @@ const Music={on:false,mode:'build',step:0,next:0,timer:null,drone:null,
   droneOff(){ if(!this.drone) return; const {g,os}=this.drone; g.gain.cancelScheduledValues(now()); g.gain.setValueAtTime(g.gain.value,now()); g.gain.exponentialRampToValueAtTime(.0001,now()+.6); os.forEach(o=>o.stop(now()+.7)); this.drone=null; }
 };
 // ---- sound effects ----
+// Each effect plays its file from audio/ (made in the Audio Builder, see audio/audio.json) when one exists,
+// and falls back to the synthesized version below when it doesn't.
+const fx=(id,o)=>{try{if(window.Sound&&Sound.has(id)){Sound.play(id,o);return true}}catch(e){}return false};
+const fileMusic=()=>{try{return !!(window.Sound&&Sound.has('music.build')&&Sound.has('music.attack'))}catch(e){return false}};
 const SFX={
   ok(){ if(!ac) return false; audioGraph(); return true; },
   rubble(t,n,spread,vol){ for(let i=0;i<n;i++) noise(t+Math.random()*spread,.03+Math.random()*.04,{type:'bandpass',f:1800+Math.random()*2500,q:2,vol:vol*(.5+Math.random()*.5)}); },
-  place(){ if(!this.ok())return; const t=now(),p=.85+Math.random()*.3;
+  place(){ if(fx('sfx.place'))return; if(!this.ok())return; const t=now(),p=.85+Math.random()*.3;
     tone(t,150*p,.13,{to:85*p,vol:.4}); noise(t,.05,{type:'bandpass',f:2000*p,q:2.5,vol:.3}); noise(t,.14,{type:'lowpass',f:500,vol:.25}); },
-  remove(){ if(!this.ok())return; const t=now(); noise(t,.16,{type:'bandpass',f:900,q:1.5,vol:.35}); tone(t,220,.12,{to:120,vol:.2}); this.rubble(t+.04,3,.12,.15); },
-  ui(){ if(!this.ok())return; const t=now(); tone(t,880,.045,{type:'square',vol:.05,lp:2500}); tone(t+.035,1320,.05,{type:'square',vol:.04,lp:3000}); },
-  object(){ if(!this.ok())return; const t=now(); tone(t,110,.2,{to:60,vol:.45}); noise(t,.1,{type:'bandpass',f:700,vol:.3}); tone(t+.02,520,.25,{type:'triangle',vol:.06}); },
-  cannon(v=1){ if(!this.ok())return; const t=now();
+  remove(){ if(fx('sfx.remove'))return; if(!this.ok())return; const t=now(); noise(t,.16,{type:'bandpass',f:900,q:1.5,vol:.35}); tone(t,220,.12,{to:120,vol:.2}); this.rubble(t+.04,3,.12,.15); },
+  ui(){ if(fx('ui.tap'))return; if(!this.ok())return; const t=now(); tone(t,880,.045,{type:'square',vol:.05,lp:2500}); tone(t+.035,1320,.05,{type:'square',vol:.04,lp:3000}); },
+  object(){ if(fx('sfx.object'))return; if(!this.ok())return; const t=now(); tone(t,110,.2,{to:60,vol:.45}); noise(t,.1,{type:'bandpass',f:700,vol:.3}); tone(t+.02,520,.25,{type:'triangle',vol:.06}); },
+  cannon(v=1){ if(fx('sfx.cannon',{volume:v}))return; if(!this.ok())return; const t=now();
     tone(t,130,.55,{to:32,vol:.9*v}); noise(t,.55,{type:'lowpass',f:1100,vol:.75*v}); noise(t,.05,{type:'highpass',f:2800,vol:.5*v}); noise(t+.05,.9,{type:'lowpass',f:300,vol:.25*v,att:.05}); },
-  stone(v=1){ if(!this.ok())return; const t=now();
+  stone(v=1){ if(fx('sfx.stone',{volume:v}))return; if(!this.ok())return; const t=now();
     noise(t,.28,{type:'bandpass',f:650,q:.8,vol:.7*v}); tone(t,95,.22,{to:48,vol:.5*v}); this.rubble(t+.03,6,.35,.22*v); },
-  thud(){ if(!this.ok())return; const t=now(); tone(t,70,.25,{to:40,vol:.4}); noise(t,.25,{type:'lowpass',f:280,vol:.3}); },
-  crumble(){ if(!this.ok())return; const t=now();
+  thud(){ if(fx('sfx.thud'))return; if(!this.ok())return; const t=now(); tone(t,70,.25,{to:40,vol:.4}); noise(t,.25,{type:'lowpass',f:280,vol:.3}); },
+  crumble(){ if(fx('sfx.crumble'))return; if(!this.ok())return; const t=now();
     noise(t,1.1,{type:'lowpass',f:650,vol:.85,att:.02}); tone(t,65,.9,{to:28,vol:.7}); this.rubble(t+.05,16,1,.3); },
-  clang(){ if(!this.ok())return; const t=now(); tone(t,520,.7,{type:'triangle',vol:.22}); tone(t,783,.5,{type:'triangle',vol:.14}); tone(t,1210,.3,{type:'sine',vol:.08}); },
-  kingHit(){ if(!this.ok())return; const t=now(); this.clang(); noise(t,.12,{type:'bandpass',f:3000,q:2,vol:.3}); horn(t+.05,220,.25,.08); horn(t+.28,207,.35,.07); },
-  buildStart(){ if(!this.ok())return; const t=now(); [0,7,12,15,19].forEach((s,i)=>pluck(t+i*.045,hz(146.83,s),.35,AU.sfx)); },
-  attackStart(){ if(!this.ok())return; const t=now(); for(let i=0;i<8;i++) tabor(t+i*(.11-i*.008),i===7,AU.sfx); horn(t+.62,hz(146.83,7),.25,.12); horn(t+.9,hz(146.83,12),.6,.14); },
-  victory(){ if(!this.ok())return; const t=now(), D=293.66, n=[[0,.15],[0,.15],[0,.15],[4,.5],[7,.2],[4,.2],[12,1.1]];
+  clang(){ if(fx('sfx.clang'))return; if(!this.ok())return; const t=now(); tone(t,520,.7,{type:'triangle',vol:.22}); tone(t,783,.5,{type:'triangle',vol:.14}); tone(t,1210,.3,{type:'sine',vol:.08}); },
+  kingHit(){ if(fx('sfx.king_hit'))return; if(!this.ok())return; const t=now(); this.clang(); noise(t,.12,{type:'bandpass',f:3000,q:2,vol:.3}); horn(t+.05,220,.25,.08); horn(t+.28,207,.35,.07); },
+  buildStart(){ if(fx('sting.build'))return; if(!this.ok())return; const t=now(); [0,7,12,15,19].forEach((s,i)=>pluck(t+i*.045,hz(146.83,s),.35,AU.sfx)); },
+  attackStart(){ if(fx('sting.attack'))return; if(!this.ok())return; const t=now(); for(let i=0;i<8;i++) tabor(t+i*(.11-i*.008),i===7,AU.sfx); horn(t+.62,hz(146.83,7),.25,.12); horn(t+.9,hz(146.83,12),.6,.14); },
+  victory(){ if(fx('sting.victory'))return; if(!this.ok())return; const t=now(), D=293.66, n=[[0,.15],[0,.15],[0,.15],[4,.5],[7,.2],[4,.2],[12,1.1]];
     let tt=t; for(const [s,d] of n){horn(tt,hz(D,s),d*.9,.16);tt+=d;} horn(tt-1.1,hz(D,7),1.1,.1); horn(tt-1.1,hz(D,-12),1.1,.1); for(let i=0;i<4;i++) tabor(t+i*.3,i===0,AU.sfx); },
-  defeat(){ if(!this.ok())return; const t=now(), D=146.83; [[7,.5],[5,.5],[3,.5],[2,.6],[0,1.6]].reduce((tt,[s,d])=>{horn(tt,hz(D,s),d*.95,.12);return tt+d;},t); tone(t+2.1,55,1.4,{to:40,vol:.4}); }
+  sword(){ if(fx('sfx.sword'))return; this.clang(); },
+  kingDown(){ if(fx('sfx.king_down'))return; this.crumble(); },
+  soldierDown(){ if(fx('sfx.soldier_down'))return; this.thud(); },
+  soldierOut(){ fx('sfx.soldier_out'); },
+  target(){ if(fx('ui.target'))return; this.ui(); },
+  error(){ fx('ui.error'); },
+  defeat(){ if(fx('sting.defeat'))return; if(!this.ok())return; const t=now(), D=146.83; [[7,.5],[5,.5],[3,.5],[2,.6],[0,1.6]].reduce((tt,[s,d])=>{horn(tt,hz(D,s),d*.95,.12);return tt+d;},t); tone(t+2.1,55,1.4,{to:40,vol:.4}); }
 };
-function setMuted(m){ AU.muted=m; if(AU.master) AU.master.gain.setTargetAtTime(m?0:1,now(),.05); $('bSnd').setAttribute('aria-pressed',!m); $('bSnd').setAttribute('aria-label',m?'Sound off':'Sound on'); $('sndWaves').style.display=m?'none':''; $('sndX').style.display=m?'':'none'; try{localStorage.setItem('btw-muted',m?'1':'0');}catch(_){} }
+function setMuted(m){ AU.muted=m; if(window.Sound) Sound.muted(m); if(AU.master) AU.master.gain.setTargetAtTime(m?0:1,now(),.05); $('bSnd').setAttribute('aria-pressed',!m); $('bSnd').setAttribute('aria-label',m?'Sound off':'Sound on'); $('sndWaves').style.display=m?'none':''; $('sndX').style.display=m?'':'none'; try{localStorage.setItem('btw-muted',m?'1':'0');}catch(_){} }
 
 function thunk(vol,freq){
   if(!ac)return;
@@ -685,7 +697,7 @@ function applyBrick(k,st){
     if(st) st.ks.push(k); else S.undo.push({type:'rem',ks:[k],cost:0});
   } else {
     if(H[k]>=CONFIG.maxLayers) return false;
-    if(S.bricks<=0){if(st&&!st.broke){st.broke=true;toast('Out of bricks',1);}return false;}
+    if(S.bricks<=0){if(st&&!st.broke){st.broke=true;SFX.error();toast('Out of bricks',1);}return false;}
     const c=S.goldOn?CONFIG.costPerBrick:0;
     if(S.goldOn&&S.gold<c){if(st&&!st.broke){st.broke=true;toast('Out of gold',1);}return false;}
     H[k]++; syncCell(k,true); S.gold-=c; S.bricks--;
@@ -695,11 +707,11 @@ function applyBrick(k,st){
 }
 function place(){
   const p=placement(); if(!p) return;
-  if(!p.ok){toast(p.why||'Can’t do that there',1);return;}
+  if(!p.ok){SFX.error();toast(p.why||'Can’t do that there',1);return;}
   applyBrick(p.cells[0].k,null); snap();
 }
 function cannonTap(cell){
-  const p=placement(); if(!p) return; if(!p.ok){toast(p.why,1.2);return;}
+  const p=placement(); if(!p) return; if(!p.ok){SFX.error();toast(p.why,1.2);return;}
   const k=idx(cell[0],cell[1]), had=S.cannons.includes(k);
   if(had){ if(S.cannons.length>CONFIG.freeCannons) S.bricks+=CONFIG.cannonPrice; S.cannons=S.cannons.filter(x=>x!==k); }
   else { const cost=cannonCost(); S.bricks-=cost; S.cannons=[...S.cannons,k]; if(cost) toast('Cannon: −'+cost+' bricks',1.2); }
@@ -707,7 +719,7 @@ function cannonTap(cell){
   SFX.object(); evaluate(); snap();
 }
 function towerTap(cell){
-  const p=placement(); if(!p) return; if(!p.ok){toast(p.why,1.2);return;}
+  const p=placement(); if(!p) return; if(!p.ok){SFX.error();toast(p.why,1.2);return;}
   const k=idx(cell[0],cell[1]), had=S.towers.includes(k);
   S.towers=had?S.towers.filter(x=>x!==k):[...S.towers,k];
   SFX.object(); evaluate(); snap();
@@ -1345,7 +1357,7 @@ function fire(c,side){
     }
     for(const ks in kingsB){const kb=kingsB[ks];
       if(e.body===kb.body&&!ball.hitKing&&!kb.down){ball.hitKing=true;kb.hits++;SFX.kingHit();
-        if(kb.hits>=CONFIG.kingHits){kb.down=true;S.endIn=1.8;toast(ks==='E'?'Enemy king slain!':'Your king slain!',2);}
+        if(kb.hits>=CONFIG.kingHits){kb.down=true;S.endIn=1.8;SFX.kingDown();toast(ks==='E'?'Enemy king slain!':'Your king slain!',2);}
         else toast(ks==='E'?'Enemy king hit!':'Your king hit!',1.6);}}
     if(ball.impact>=0||!(e.body.isBrick||e.body.isTower||e.body.isCannon||e.body===groundBody)) return;
     ball.impact=ball.age; const q=body.position, pv=new V3(q.x,q.y,q.z);
@@ -1401,7 +1413,7 @@ function focusTap(x,y){
   const r=cv.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
   let es=null; for(const s of soldiers) if(s.side==='E'&&soldierActive(s)&&(ray.intersectObject(s.g,true)[0]||ray.ray.distanceToPoint(s.g.position.clone().add(new V3(0,.8,0)))<1.4)){es=s;break;}
-  if(es){{S.focusSoldier=es;S.focusObj=null;S.focusPt=null;focusRing.visible=false;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Shoot the soldier!',1);return;}}
+  if(es){{S.focusSoldier=es;S.focusObj=null;S.focusPt=null;focusRing.visible=false;for(const c of S.fireP) c.aim=pickTarget(c,'P');toast('Shoot the soldier!',1);SFX.target();return;}}
   S.focusSoldier=null;
   const targets=[enemyDirt,...phys.filter(o=>o.side==='E').map(o=>o.mesh),...kingMeshE.children];
   const hit=ray.intersectObjects(targets,false)[0];
@@ -1418,7 +1430,7 @@ function focusTap(x,y){
   if(!hit){toast('Tap enemy fort',1);return;}
   S.focusPt=hit.point.clone(); for(const c of S.fireP) c.aim=S.focusPt.clone();
   focusRing.position.set(hit.point.x,hit.point.y+.06,hit.point.z); focusRing.visible=true;
-  toast('All cannons: here',1);
+  toast('All cannons: here',1);SFX.target();
 }
 function cleanupBattle(){
   runQ();
@@ -1460,12 +1472,12 @@ function attackStep(dt){
   runQ();
   for(const r of phys){r.mesh.position.copy(r.body.position);r.mesh.quaternion.copy(r.body.quaternion);}
   for(const s in kingsB){const kb=kingsB[s];kb.mesh.quaternion.copy(kb.body.quaternion);kb.mesh.position.copy(kb.body.position).add(new V3(0,-.93,0).applyQuaternion(kb.mesh.quaternion));
-    if(!kb.down){kb.body.quaternion.vmult(UPv,tq);if(tq.y<.6||kb.body.position.y<kb.startY-1){kb.down=true;S.endIn=1.8;toast(s==='E'?'The enemy king falls!':'Your king falls!',1.8);}}}
+    if(!kb.down){kb.body.quaternion.vmult(UPv,tq);if(tq.y<.6||kb.body.position.y<kb.startY-1){kb.down=true;S.endIn=1.8;SFX.kingDown();toast(s==='E'?'The enemy king falls!':'Your king falls!',1.8);}}}
   // a brick tumbling onto a king crushes him
   for(const ks in kingsB){const kb=kingsB[ks]; if(kb.down) continue; const kp=kb.body.position;
     for(const r of phys){const q=r.body.position; if(r.body.sleepState===CANNON.Body.SLEEPING) continue;
       if(Math.abs(q.x-kp.x)<C/2+.4&&Math.abs(q.z-kp.z)<C/2+.4&&q.y>kp.y-.2&&q.y<kp.y+1.7&&r.body.velocity.length()>CONFIG.crushSpeed){
-        kb.down=true;S.endIn=1.8;toast(ks==='E'?'Enemy king crushed!':'Your king crushed!',2);break;}}}
+        kb.down=true;S.endIn=1.8;SFX.kingDown();toast(ks==='E'?'Enemy king crushed!':'Your king crushed!',2);break;}}}
   // a cannon standing on bricks goes down when any brick under it is knocked out
   for(const c of cannonB){ if(!c.onWall||c.dead) continue;
     if(!c.base) c.base=phys.filter(r=>r.side===c.side&&r.k===c.k);
@@ -1564,12 +1576,12 @@ function sendSoldier(s){
 }
 function killSoldier(s){
   s.state='dead'; s.respawn=CONFIG.soldierRespawn; s.g.visible=false; s.vel.set(0,0,0);
-  const p=s.g.position.clone().add(new V3(0,.8,0)); puff(p,0xdedad0,8,.9,4); chunks(p,s.side==='P'?COL.blue:COL.red,5,.5); SFX.thud();
+  const p=s.g.position.clone().add(new V3(0,.8,0)); puff(p,0xdedad0,8,.9,4); chunks(p,s.side==='P'?COL.blue:COL.red,5,.5); SFX.soldierDown();
   if(S.focusSoldier===s) S.focusSoldier=null;
   toast(s.side==='P'?'Your soldier fell!':'Enemy soldier down!',1.2);
 }
 function soldierBlow(s){
-  const goal=s.goal; s.swing=1; SFX.clang();
+  const goal=s.goal; s.swing=1; SFX.sword();
   if(goal.type==='cannon'){const c=goal.c; if(c.dead) return; c.hits+=CONFIG.cannonHits/CONFIG.soldierCannonHits;
     puff(c.g.position.clone().add(new V3(0,1,0)),0xcfcfcf,4,.5,2);
     if(c.hits>=CONFIG.cannonHits-1e-6){c.hits=CONFIG.cannonHits;breakCannon(c);s.replan=0;}
@@ -1577,7 +1589,7 @@ function soldierBlow(s){
   const kb=kingsB[s.foe]; if(kb.down) return;
   kb.hits+=CONFIG.kingHits/CONFIG.soldierKingHits; SFX.kingHit();
   if(kb.hits>=CONFIG.kingHits-1e-6){
-    kb.hits=CONFIG.kingHits; kb.down=true; S.endIn=1.8; s.state='done';
+    kb.hits=CONFIG.kingHits; kb.down=true; S.endIn=1.8; SFX.kingDown(); s.state='done';
     const kp=kb.body.position, dx=kp.x-s.g.position.x, dz=kp.z-s.g.position.z, l=Math.hypot(dx,dz)||1;
     kb.body.wakeUp(); kb.body.velocity.set(dx/l*2,1.5,dz/l*2); kb.body.angularVelocity.set(dz/l*6,0,-dx/l*6);
     toast(s.side==='P'?'Enemy king slain!':'Your king slain!',2.2);
@@ -1591,7 +1603,7 @@ function stepSoldiers(dt){
     if(s.state==='home'){
       if(kingsB[s.side].down) continue;
       s.wait-=dt; if(S.firstShot[s.side]) s.delay-=dt;
-      if((S.firstShot[s.side]&&s.delay<=0)||(s.wait<=0&&!(s.side==='P'?S.fireP:S.fireE).length)){ sendSoldier(s); if(s.side==='P'&&s.slot===0) toast('Soldier heads out!',1.2); }
+      if((S.firstShot[s.side]&&s.delay<=0)||(s.wait<=0&&!(s.side==='P'?S.fireP:S.fireE).length)){ sendSoldier(s); if(s.side==='P'&&s.slot===0) {toast('Soldier heads out!',1.2);SFX.soldierOut();} }
       continue;
     }
     if(kb.down){s.state='done';continue;}
@@ -1607,7 +1619,7 @@ function stepSoldiers(dt){
     if(foeS){
       if(fd<1.15){
         striking=true; tgt=null; g.rotation.y=Math.atan2(foeS.g.position.x-g.position.x,foeS.g.position.z-g.position.z);
-        s.cool-=dt; if(s.cool<=0){s.cool=CONFIG.soldierHitEvery*(.8+Math.random()*.4); s.swing=1; SFX.clang();
+        s.cool-=dt; if(s.cool<=0){s.cool=CONFIG.soldierHitEvery*(.8+Math.random()*.4); s.swing=1; SFX.sword();
           foeS.hp--; if(foeS.hp<=0) killSoldier(foeS);}
       } else tgt=foeS.g.position.clone();
     } else if(s.state==='siege'){

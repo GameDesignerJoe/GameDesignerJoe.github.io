@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "game": "Balls to the Walls",
+  "folder": "balls-to-the-walls",
+  "about": "A comic toy siege at golden hour: lute, recorder, drone and tabor in the music; chunky stone and iron in the effects. Until a sound is made in the builder, the game keeps playing its own synthesized version.",
+  "suffix": {
+    "sfx": "single isolated sound effect, close and clean, no music, no voices",
+    "ui": "short clean interface sound for a mobile game, no music, no voices",
+    "amb": "continuous ambience, close detail, no music, no melody, no voices",
+    "music": "instrumental"
+  },
+  "mix": {
+    "master": 1,
+    "buses": {
+      "music": 0.6,
+      "sfx": 1,
+      "amb": 0.6,
+      "ui": 0.7,
+      "vo": 1
+    },
+    "duck": {
+      "music": -10,
+      "amb": -6
+    },
+    "lowcut": {
+      "amb": 120
+    }
+  },
+  "voices": {},
+  "sounds": [
+    {
+      "id": "ui.tap",
+      "kind": "ui",
+      "prompt": "soft wooden click of a small wooden toggle, like a chess piece set on a board",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Any button press",
+      "hook": "index.html: SFX.ui() (button click listener)",
+      "gain": 0
+    },
+    {
+      "id": "ui.error",
+      "kind": "ui",
+      "prompt": "dull wooden knock, two quick taps on a hollow wooden box, a gentle 'no'",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Trying to build where you can't (out of bricks, wrong spot)",
+      "hook": "index.html: place(), cannonTap(), towerTap() when not allowed",
+      "gain": 0
+    },
+    {
+      "id": "ui.target",
+      "kind": "ui",
+      "prompt": "crisp metallic sword tap on a shield rim, a single bright ting",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Tapping the enemy fort to focus all cannons",
+      "hook": "index.html: SFX.target() in the focus-fire tap",
+      "gain": 0
+    },
+    {
+      "id": "sfx.place",
+      "kind": "sfx",
+      "prompt": "a heavy sandstone brick set down onto another brick, a solid stone clack",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 3,
+      "trigger": "Placing a brick",
+      "hook": "index.html: SFX.place()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.remove",
+      "kind": "sfx",
+      "prompt": "a stone brick scraped and lifted off a wall, with a little gravel trickling",
+      "seconds": 0.8,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Removing a brick, cannon or tower",
+      "hook": "index.html: SFX.remove()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.object",
+      "kind": "sfx",
+      "prompt": "a heavy iron cannon on a wooden carriage set down on stone, wood creaking and iron thunk",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Placing a cannon or a tower",
+      "hook": "index.html: SFX.object()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.cannon",
+      "kind": "sfx",
+      "prompt": "an old iron cannon firing a cannonball, a big boom with a crackle of black powder",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "A cannon fires (enemy cannons play quieter)",
+      "hook": "index.html: SFX.cannon()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.stone",
+      "kind": "sfx",
+      "prompt": "a cannonball smashing into a stone wall, stone cracking and chunks of rock tumbling",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 3,
+      "trigger": "A cannonball hits a brick or tower",
+      "hook": "index.html: SFX.stone()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.thud",
+      "kind": "sfx",
+      "prompt": "a cannonball thumping into soft grassy earth, a dull heavy thud with dirt spray",
+      "seconds": 0.8,
+      "loop": false,
+      "variants": 2,
+      "trigger": "A cannonball lands on the ground",
+      "hook": "index.html: SFX.thud()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.clang",
+      "kind": "sfx",
+      "prompt": "a cannonball striking an iron cannon barrel, a loud ringing metal clang",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A cannonball hits a cannon",
+      "hook": "index.html: SFX.clang()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.crumble",
+      "kind": "sfx",
+      "prompt": "a stone tower collapsing, big stones grinding and crashing down in a heap with dust",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "A tower crumbles or a cannon is destroyed",
+      "hook": "index.html: SFX.crumble()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.king_hit",
+      "kind": "sfx",
+      "prompt": "a cannonball bonking off a metal crown and armour, a comic metallic bong with a startled grunt",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A king is hit",
+      "hook": "index.html: SFX.kingHit()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.king_down",
+      "kind": "sfx",
+      "prompt": "a heavy armoured figure toppling onto stone, metal crashing, a crown rolling and spinning to a stop",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A king falls, is slain or crushed",
+      "hook": "index.html: SFX.kingDown(), where kb.down is set",
+      "gain": 0
+    },
+    {
+      "id": "sfx.sword",
+      "kind": "sfx",
+      "prompt": "a sword striking a sword, a sharp steel clash",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 3,
+      "trigger": "A soldier swings at a cannon, a king or another soldier",
+      "hook": "index.html: SFX.sword() in soldierBlow() and soldier duels",
+      "gain": 0
+    },
+    {
+      "id": "sfx.soldier_down",
+      "kind": "sfx",
+      "prompt": "a soldier in light armour falling onto grass, armour clattering",
+      "seconds": 1,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A soldier falls",
+      "hook": "index.html: SFX.soldierDown() in killSoldier()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.soldier_out",
+      "kind": "sfx",
+      "prompt": "a short brass battle horn call, two bright notes, then boots marching on stone",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Your first soldier heads out",
+      "hook": "index.html: SFX.soldierOut() where 'Soldier heads out!' shows",
+      "gain": 0
+    },
+    {
+      "id": "sting.build",
+      "kind": "sfx",
+      "prompt": "a quick bright medieval lute flourish, five rising plucked notes",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Building starts",
+      "hook": "index.html: SFX.buildStart()",
+      "gain": 0,
+      "jitter": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.attack",
+      "kind": "sfx",
+      "prompt": "a medieval war drum roll building up, then two brass horn blasts",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The attack phase starts",
+      "hook": "index.html: SFX.attackStart()",
+      "gain": 0,
+      "jitter": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.victory",
+      "kind": "sfx",
+      "prompt": "a short triumphant medieval brass fanfare with a drum, bright and a bit comic",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Winning a round",
+      "hook": "index.html: SFX.victory()",
+      "gain": 0,
+      "jitter": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.defeat",
+      "kind": "sfx",
+      "prompt": "a sad falling brass horn phrase, five slow descending notes, a little comic",
+      "seconds": 4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Losing",
+      "hook": "index.html: SFX.defeat()",
+      "gain": 0,
+      "jitter": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "amb.field",
+      "kind": "amb",
+      "prompt": "a grassy field beside a castle at sunset: crickets chirping, canvas banners flapping on poles, an occasional crow caw",
+      "seconds": 25,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Under the whole game, building and attacking",
+      "hook": "index.html: Music.start() / Music.stop()",
+      "gain": 0
+    },
+    {
+      "id": "music.build",
+      "kind": "music",
+      "prompt": "cheerful medieval dance in 3/4, recorder melody, plucked lute, hurdy-gurdy drone, small tabor drum, D dorian, loops cleanly",
+      "seconds": 90,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The build phase",
+      "hook": "index.html: Music.start() and Music.setMode('build')",
+      "gain": 0
+    },
+    {
+      "id": "music.attack",
+      "kind": "music",
+      "prompt": "fast energetic medieval battle dance, recorder and lute, driving tabor drum, hurdy-gurdy drone, D dorian, loops cleanly",
+      "seconds": 90,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The attack phase",
+      "hook": "index.html: Music.setMode('attack')",
+      "gain": 0
+    }
+  ]
+}

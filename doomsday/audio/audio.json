@@ -549,7 +549,8 @@
         "sting.death.ogg"
       ],
       "norm": 5,
-      "made": "2026-12-30T06:53"
+      "made": "2026-12-30T06:53",
+      "suffix": "short musical sting, no voices"
     },
     {
       "id": "sting.survived",
@@ -566,7 +567,8 @@
         "sting.survived.ogg"
       ],
       "norm": -3,
-      "made": "2026-12-30T06:53"
+      "made": "2026-12-30T06:53",
+      "suffix": "short musical sting, no voices"
     },
     {
       "id": "sting.died",
@@ -583,7 +585,8 @@
         "sting.died.ogg"
       ],
       "norm": -1.2,
-      "made": "2026-12-30T06:53"
+      "made": "2026-12-30T06:53",
+      "suffix": "short musical sting, no voices"
     },
     {
       "id": "sting.record",
@@ -600,7 +603,8 @@
         "sting.record.ogg"
       ],
       "norm": 0,
-      "made": "2026-12-30T06:53"
+      "made": "2026-12-30T06:53",
+      "suffix": "short musical sting, no voices"
     },
     {
       "id": "amb.surface",

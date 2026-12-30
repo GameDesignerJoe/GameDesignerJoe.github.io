@@ -52,6 +52,7 @@ which file plays, and how loud. Claude writes it (the `audio-pass` skill); the A
 | `id` | What the code calls: `Sound.play('ui.tap')`. Lowercase, dots for groups (`ui.`, `sfx.`, `amb.`, `music.`, `vo.`, `sting.`). Never change an id once the game uses it. |
 | `kind` | `ui`, `sfx`, `amb` (ambience loops), `music`, or `vo` (voice). Decides the channel it plays through, the ElevenLabs endpoint, and the loudness it is evened to. |
 | `prompt` | What to ask ElevenLabs for (not `vo`). The kind's `suffix` is added to the end. Name what you would hear close up; avoid "wind", "distant", "far away", "deep", "spacious": they come out as a low rumble. |
+| `suffix` | Optional. Replaces the kind's suffix for this one sound, e.g. `short musical sting, no voices` for stings, which are `sfx` but musical. |
 | `seconds` | Length to make: 0.5-30 for ui/sfx/amb, 3-600 for music. Blank: ElevenLabs decides. |
 | `loop` | `true` for anything that repeats (ambience, music, engine hums). |
 | `variants` | How many versions to make. The game picks one at random each time, so repeated sounds (footsteps, taps) don't sound copied. Default 1. |

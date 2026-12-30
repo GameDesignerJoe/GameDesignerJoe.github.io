@@ -137,7 +137,7 @@ async function el(path, body) {
 }
 async function credits() { const d = await el('/v1/user/subscription'); const left = d.character_limit - d.character_count; $('#credits').textContent = left.toLocaleString() + ' credits left'; return left; }
 async function voices() { if (!P.voices) P.voices = (await el('/v1/voices')).voices.map(v => ({ id: v.voice_id, name: v.name, d: [v.labels && v.labels.accent, v.labels && v.labels.description, v.labels && v.labels.age].filter(Boolean).join(', ') })); return P.voices; }
-const fullPrompt = s => { const suf = (P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? ''; return suf ? s.prompt.replace(/[.\s]+$/, '') + ', ' + suf : s.prompt; };
+const fullPrompt = s => { const suf = s.suffix ?? (P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? ''; return suf ? s.prompt.replace(/[.\s]+$/, '') + ', ' + suf : s.prompt; };
 const cost = s => s.kind === 'vo' ? (s.text || '').length : s.kind === 'music' ? null : s.seconds ? Math.round(40 * s.seconds) : 200;
 const ext = s => s.kind === 'music' ? 'mp3' : 'ogg';
 async function generate(s) {   // one file's worth of audio
@@ -243,7 +243,7 @@ function openHtml(s) {
   if (vo) h += `<tr><td class="lab">Voice</td><td><select data-f="voice">${Object.keys(vs).map(k => `<option ${k === s.voice ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <select data-voice="${esc(s.voice || '')}"><option value="">${vs[s.voice] && vs[s.voice].name ? esc(vs[s.voice].name) : 'pick an ElevenLabs voice…'}</option>${(P.voices || []).map(v => `<option value="${v.id}" ${vs[s.voice] && vs[s.voice].voice_id === v.id ? 'selected' : ''}>${esc(v.name)}${v.d ? ' · ' + esc(v.d) : ''}</option>`).join('')}</select> <span class="small muted">a voice is shared by every line that uses it</span></td></tr>
     <tr><td class="lab">Line</td><td><textarea data-f="text" rows="1">${esc(s.text || '')}</textarea></td></tr>`;
-  else h += `<tr><td class="lab">Prompt</td><td><textarea data-f="prompt" rows="1">${esc(s.prompt || '')}</textarea><div class="small muted">+ “${esc((P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? '')}”</div></td></tr>
+  else h += `<tr><td class="lab">Prompt</td><td><textarea data-f="prompt" rows="1">${esc(s.prompt || '')}</textarea><div class="small muted">+ “${esc(s.suffix ?? (P.list.suffix && P.list.suffix[s.kind]) ?? SUFFIX[s.kind] ?? '')}”</div></td></tr>
     <tr><td class="lab">Length</td><td><input data-f="seconds" value="${s.seconds ?? ''}" size="4"> s · <label><input type="checkbox" data-f="loop" ${s.loop ? 'checked' : ''}> loops</label> · <input data-f="variants" value="${s.variants || 1}" size="2"> version${(s.variants || 1) > 1 ? 's' : ''} (picked at random each play)</td></tr>`;
   h += `<tr><td class="lab">Plays</td><td><textarea data-f="trigger" rows="1">${esc(s.trigger || '')}</textarea><div class="small muted">${s.hook ? 'wired: ' + esc(s.hook) : 'not wired into the game yet'}</div></td></tr></table>
     <div class="row" style="margin-top:6px"><button class="sm" data-regen="${esc(s.id)}" ${P.busy ? 'disabled' : ''}>${s.files && s.files.length ? 'make a new take' : 'make it'}</button><span class="small muted">${cost(s) != null ? '~' + (cost(s) * (vo ? 1 : (s.variants || 1))).toLocaleString() + ' credits' : 'music'}${s.made ? ' · current made ' + esc(s.made.replace('T', ' ')) : ''}</span></div>`;
