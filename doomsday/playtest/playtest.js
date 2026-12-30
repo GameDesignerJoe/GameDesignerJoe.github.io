@@ -9,7 +9,7 @@ function load(file){
  let s=fs.readFileSync(file,'utf8');s=s.match(/<script>\n(\(function[\s\S]*?)<\/script>/)[1];
  const ver=(fs.readFileSync(file,'utf8').match(/VERSION='([\d.]+)'/)||[])[1]||'?';
  s=s.replace('const CH=v=>dec&&dec[v.d+v.t];','const CH=v=>dec&&(dec.__v?dec.__v(v):dec[v.d+v.t]);');
- s=s.replace(/const runs=\[\],runAsks=\[\];/,'const runs=[],runAsks=(dec&&dec.__asks)||[];');
+ s=s.replace(/const runs=\[\],runAsks=\[\]/,'const runs=[],runAsks=(dec&&dec.__asks)||[]');
  s=s.replace('module.exports={','module.exports={TUNE:typeof TUNE!=="undefined"?TUNE:null,budget,opts,ROOMS,HH,ASSETS,assetsOf,peopleOf,crew,radAt,falloutSev,safeDay,SAFE,DAYS,unkey,');
  const tmp=path.join(os.tmpdir(),'dd_'+ver+'_'+Math.random().toString(36).slice(2)+'.js');fs.writeFileSync(tmp,s);
  const G=require(tmp);G.ver=ver;return G;
