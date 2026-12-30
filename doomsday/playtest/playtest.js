@@ -81,6 +81,7 @@ function decFor(G,B,seed,ch,r){const asks=[],sev=G.falloutSev(seed),sh=B.shaft,c
   if(!last)return undefined;
   if(ty==='run'||ty==='fix'||ty==='plug'){const p=typeof ch.send==='function'?ch.send({rad:last.rad}):.5;return memo[k]=(r()<p&&last.who&&last.who.length)?String(last.who[0]):'no'}
   if(ty==='med')return memo[k]=ch.med?ch.med(last,r):'treat';
+  if(ty==='trap')return memo[k]=last.tun&&last.who.length>=2?'tunnel':'pay';
   if(ty==='psy')return memo[k]=last.helper!=null?'talk':'restrain';
   if(ty==='shred')return memo[k]=last.opts.includes('parts')?'parts':'towels';
   if(ty==='flood')return memo[k]=last.opts.includes('water')&&!Object.values(B.rooms).some(x=>x.t==='water'&&x.src!=='tanks')?'water':last.opts[0];
