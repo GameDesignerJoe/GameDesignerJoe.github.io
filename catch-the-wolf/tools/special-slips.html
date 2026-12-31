@@ -10,12 +10,14 @@
 <body>
 <canvas id="c"></canvas>
 <script type="module">
-  import { setSpecialManifest, loadSpecial, drawSpecialSheep } from '../js/art/special.js';
-  import { registerWool } from '../js/art/palette.js';
+  import { setSpecialManifest, loadSpecial } from '../js/art/special.js';
+  import { drawSheep } from '../js/art/render.js';
+  import { registerWool, registerFace } from '../js/art/palette.js';
   const id = new URLSearchParams(location.search).get('id') || 'unicorn';
   const man = await (await fetch('../assets/special/manifest.json')).json();
   setSpecialManifest(man, 'test', '../assets/special/');
   registerWool('sp-' + id, man.sheep[id].woolHex);
+  registerFace('sp-' + id, man.sheep[id].faceHex, man.sheep[id].muzzleHex);
   await loadSpecial(id);
   const tells = (await (await fetch('../data/tells.json')).json()).tells.filter((t) => !t.tells.tint);
   const list = [{ id: 'plain', tells: {} }, ...tells];
@@ -25,10 +27,8 @@
   ctx.font = '800 20px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#262a3b'; ctx.lineWidth = 5;
   list.forEach((t, i) => {
     const x = (i % cols) * cw + cw / 2, y = Math.floor(i / cols) * ch + 135;
-    ctx.save(); ctx.translate(x, y); ctx.scale(1.55, 1.55);
-    const look = { special: id, wool: 'sp-' + id, face: 'cream', wolfFur: 'grey', tells: t.tells };
-    drawSpecialSheep(ctx, look, { time: 0 });
-    ctx.restore();
+    const look = { special: id, wool: 'sp-' + id, face: 'sp-' + id, wolfFur: 'grey', tells: t.tells };
+    drawSheep(ctx, look, x, y, 1.55, 0, { step: 0 });
     ctx.strokeText(t.id, x, y + 135); ctx.fillText(t.id, x, y + 135);
   });
   document.title = 'ready';

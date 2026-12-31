@@ -2,7 +2,7 @@
 // returns data out, so it can be unit-tested and rebalanced from JSON.
 
 import { randInt, pick, shuffle } from '../engine/util.js';
-import { WOOL, tintPalette, colorDistance, registerWool } from '../art/palette.js';
+import { WOOL, tintPalette, colorDistance, registerWool, registerFace } from '../art/palette.js';
 import { noteCatch, noteBought } from './achievements.js';
 
 export const db = { game: null, tells: [], breeds: [], names: [], items: [], itemRules: {}, world: null, achievements: null, specialManifest: null };
@@ -40,7 +40,8 @@ async function loadSpecialBreeds(version) {
       const m = man.sheep[id];
       if (!m) continue;
       registerWool(`sp-${id}`, m.woolHex);
-      db.breeds.push({ id, name: m.name, price: info.price, special: true, inRounds: false, description: m.description, look: { special: id, wool: `sp-${id}`, face: 'cream' } });
+      registerFace(`sp-${id}`, m.faceHex, m.muzzleHex);
+      db.breeds.push({ id, name: m.name, price: info.price, special: true, inRounds: false, description: m.description, look: { special: id, wool: `sp-${id}`, face: `sp-${id}` } });
     }
   } catch (e) {
     console.warn('special sheep unavailable', e);   // the game still plays without them

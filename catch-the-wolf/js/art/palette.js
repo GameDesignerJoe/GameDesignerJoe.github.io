@@ -23,6 +23,13 @@ export function registerWool(key, hex) {
   WOOL[key] = { base: hex.toLowerCase(), mid: at(-0.07), shade: at(-0.16, 0.04), light: at(0.14, -0.05) };
 }
 
+// A face colour taken from a picture sheep's head: its own shade, light and muzzle.
+export function registerFace(key, hex, muzzleHex) {
+  const [h, s, l] = hexToHsl(hex);
+  const at = (dl) => hslToHex(h, s, Math.max(0, Math.min(1, l + dl)));
+  FACE[key] = { base: hex.toLowerCase(), shade: at(-0.14), light: at(0.1), muzzle: (muzzleHex || hex).toLowerCase(), inner: '#f0a9a4' };
+}
+
 export const FACE = {
   cream: { base: '#f3e6cc', shade: '#d8c39f', light: '#fffaf0', muzzle: '#f1cfc0', inner: '#f0a9a4' },
   tan:   { base: '#d9b48c', shade: '#b8906a', light: '#f0d4b4', muzzle: '#e8b9a3', inner: '#e8968f' },

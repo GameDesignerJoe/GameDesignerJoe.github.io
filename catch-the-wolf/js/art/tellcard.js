@@ -1,8 +1,8 @@
 // The "here's what you missed" picture: a real sheep beside the wolf in the
 // same costume, with the slip circled on the wolf. Shown on the miss panel.
 
-import { paintSheep } from './sheep.js';
-import { isSpecial, drawSpecialSheep } from './special.js';
+import { paintSheep, paintShadow, paintLegs, paintTail, paintEyes } from './sheep.js';
+import { isSpecial, specialReady, drawSpecialSheep, paintSpecialEyes } from './special.js';
 import { INK } from './draw.js';
 
 const PATCH_SPOTS = { left: { x: -14, y: 10 }, right: { x: 14, y: 16 }, rump: { x: 2, y: 28 }, back: { x: -4, y: -6 } };
@@ -34,7 +34,14 @@ export function tellCardURL(look) {
   const ctx = c.getContext('2d');
   ctx.scale(scale, scale);
   const { tells, ...plain } = look;
-  const sheepAt = (x, l) => { ctx.save(); ctx.translate(x, 104); ctx.scale(S, S); if (!(isSpecial(l) && drawSpecialSheep(ctx, l, { time: 0 }))) paintSheep(ctx, l); ctx.restore(); };
+  const sheepAt = (x, l) => { ctx.save(); ctx.translate(x, 104); ctx.scale(S, S); if (isSpecial(l) && specialReady(l)) {
+    paintShadow(ctx);
+    drawSpecialSheep(ctx, l, { time: 0 }, {
+      legs: (c) => paintLegs(c, l, 0),
+      tail: (c) => { c.translate(0, -40); paintTail(c, l, 0); },
+      eyes: (c, k, x, y) => paintSpecialEyes(c, paintEyes, l, 'open', k, x, y),
+    });
+  } else paintSheep(ctx, l); ctx.restore(); };
   sheepAt(95, plain);
   sheepAt(265, look);
   // Ring the slip on the wolf (dashed white under solid red for contrast).

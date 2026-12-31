@@ -1,32 +1,33 @@
-// Special sheep: sheep drawn from layered pictures (assets/special, made by
-// tools/build-special.py from art/special) instead of the procedural painters.
+// Special sheep: real sheep whose body and head are pictures (assets/special, made by
+// tools/build-special.py from art/special-rig) instead of the procedural painters.
 // Each is a fixed named breed (a Unicorn is always a Unicorn) that you buy in the
 // shop and then meet in the hunt like any other sheep.
 //
-// A special sheep is a base picture of the whole sheep plus pieces: some sit behind
-// it (wings, gills, a helmet rim) and some in front (hats, horns, a mane). The pieces
-// move on their own (wings flap, a mane sways). The picture can't trot or blink, so
-// the sheep waddles instead.
+// They use the same rig as every other sheep: the game's own legs, tail and eyes, a
+// wool body, and a head that pivots on the neck, so they trot, turn their heads, blink,
+// wag, lie down and sleep exactly alike. Accessories that aren't part of the head or body
+// (wings, gills, a helmet rim) are separate pieces that move on their own.
 //
 // Coordinates: the manifest places every picture on a 512px canvas; `unit` and
 // `origin` map that canvas onto the game's sheep units (origin at the sheep's
 // centre, 128 units tall), so a special sheep is the same size as every other.
 
-import { paintSlips } from './slips.js';
+import { NECK, HEAD_SCALE } from './sheep.js';
+import { paintHeadSlips, paintBodySlips } from './slips.js';
 
 let manifest = null;
 let version = '';
 let base = 'assets/special/';   // where the pictures are, relative to the page
-const SLIP_ROOM = 80;         // extra canvas under a wolf's picture, in stored px
-const loaded = new Map();     // id -> { files: Map(file -> Image) } once every picture is in
-const loading = new Map();    // id -> Promise
+const loaded = new Map();      // id -> Map(file -> Image) once every picture is in
+const loading = new Map();     // id -> Promise
 
 export function setSpecialManifest(m, v = '', path = 'assets/special/') { manifest = m; version = v; base = path; }
 export const specialManifest = () => manifest;
 export const specialInfo = (id) => manifest?.sheep?.[id] || null;
 export const isSpecial = (look) => !!(look && look.special && manifest?.sheep?.[look.special]);
-export const specialReady = (id) => loaded.has(id);
+export const specialReady = (look) => !!(look && loaded.has(look.special));
 export const specialIcon = (id) => `${base}${id}/${manifest.sheep[id].icon.file}?v=${version}`;
+export const specialEyes = (id) => manifest.sheep[id].eyes;
 
 // Fetch every picture of one special sheep (once). Resolves when they're all in.
 export function loadSpecial(id) {
@@ -34,7 +35,7 @@ export function loadSpecial(id) {
   if (!sp) return Promise.resolve(null);
   if (loaded.has(id)) return Promise.resolve(loaded.get(id));
   if (loading.has(id)) return loading.get(id);
-  const files = [sp.base, ...sp.behind, ...sp.over].map((l) => l.file);
+  const files = [sp.body.file, sp.head.file, ...sp.pieces.map((p) => p.file)];
   const p = Promise.all(files.map((f) => new Promise((ok) => {
     const img = new Image();
     img.onload = () => ok([f, img]);
@@ -42,8 +43,8 @@ export function loadSpecial(id) {
     img.src = `${base}${id}/${f}?v=${version}`;
   }))).then((pairs) => {
     loading.delete(id);
-    const set = { files: new Map(pairs.filter(([, img]) => img)) };
-    if (set.files.size === files.length) loaded.set(id, set);   // a missing picture keeps the placeholder sheep
+    const set = new Map(pairs.filter(([, img]) => img));
+    if (set.size === files.length) loaded.set(id, set);   // a missing picture keeps the placeholder sheep
     return loaded.get(id) || null;
   });
   loading.set(id, p);
@@ -57,73 +58,80 @@ function rect(l) {
   return { x: (l.x - o.x) * U, y: o.yUnit + (l.y - o.y) * U, w: l.w * U, h: l.h * U };
 }
 
-// Draw one piece with its own movement. t is seconds; ph desynchronises sheep.
-function piece(ctx, img, l, t, ph) {
-  const r = rect(l), m = l.motion;
+// Draw one picture. `inHead` draws in the head's own frame (origin at the neck).
+function picture(ctx, img, l, inHead, m, t, ph) {
+  const r = rect(l);
+  if (inHead) { r.x -= NECK.x; r.y -= NECK.y; }
   ctx.save();
   if (m) {
     const s = Math.sin(t * m.speed + ph);
     const cx = r.x + r.w / 2;
-    const pivot = m.pivot === 'bottom' ? [cx, r.y + r.h]
-      : m.pivot === 'inner' || m.type === 'flap' ? [cx < 0 ? r.x + r.w : r.x, r.y + r.h / 2]
-      : [cx, r.y + r.h / 2];
     if (m.type === 'bob') ctx.translate(0, s * m.amp);
-    else if (m.type === 'squish') { ctx.translate(cx, r.y + r.h); ctx.scale(1 - s * m.amp * 0.5, 1 + s * m.amp); ctx.translate(-cx, -(r.y + r.h)); }
     else {
-      // wings and gills mirror each other; everything else swings the same way
-      const sign = m.type === 'flap' && cx < 0 ? -1 : 1;
-      ctx.translate(pivot[0], pivot[1]); ctx.rotate(sign * s * m.amp); ctx.translate(-pivot[0], -pivot[1]);
+      // the two wings (or gills) mirror each other, pivoting where they meet the sheep
+      const sign = cx < 0 ? -1 : 1;
+      const px = cx < 0 ? r.x + r.w : r.x, py = r.y + r.h / 2;
+      ctx.translate(px, py); ctx.rotate(sign * s * m.amp); ctx.translate(-px, -py);
     }
   }
   ctx.drawImage(img, r.x, r.y, r.w, r.h);
   ctx.restore();
 }
 
-// The base picture with the wolf's slip painted on, cached per sheep. Drawn in
-// stored-canvas pixels; the slips themselves are painted in sheep units.
-function wolfBase(look, sp, set) {
-  const key = Object.keys(look.tells).sort().map((k) => `${k}=${look.tells[k]}`).join(',');
-  if (look._spec && look._specKey === key) return look._spec;
-  const N = manifest.canvas, U = manifest.unit, o = manifest.origin;
-  // a little taller than the sheep's canvas: a wolf tail trails out behind it
-  const c = document.createElement('canvas'); c.width = N; c.height = N + SLIP_ROOM;
-  const g = c.getContext('2d');
-  const base = set.files.get(sp.base.file);
-  g.drawImage(base, sp.base.x, sp.base.y, sp.base.w, sp.base.h);
-  // the muzzle's colour, for a longer snout to match
-  const px = g.getImageData(Math.round(o.x), Math.round(sp.base.y + 40), 1, 1).data;
-  g.save();
-  // stored px -> sheep units: x = (px - o.x) * U, y = yUnit + (py - o.y) * U
-  g.translate(o.x, o.y - o.yUnit / U);
-  g.scale(1 / U, 1 / U);
-  paintSlips(g, look, { skin: `rgb(${px[0]},${px[1]},${px[2]})` });
-  g.restore();
-  look._spec = c; look._specKey = key;
-  return c;
-}
-
-// Draw the whole special sheep at the origin, in sheep units. Returns false when
-// its pictures aren't in yet (the caller then draws a plain placeholder sheep).
-export function drawSpecialSheep(ctx, look, pose = {}) {
+// Everything a special sheep draws, in the same order the procedural one does.
+// `native` supplies the parts the game paints itself: legs(ctx), tail(ctx) and
+// eyes(ctx, k) (k = the eye size here relative to a regular sheep's). The caller
+// has already moved to the sheep's centre and rotated it.
+// pose: { step, headAngle, headPush, eyes, wag, lie, phase, time }
+export function drawSpecialSheep(ctx, look, pose, native) {
   const sp = specialInfo(look.special), set = loaded.get(look.special);
   if (!sp || !set) return false;
-  const t = (pose.time ?? performance.now() / 1000), ph = pose.phase ?? (look.woolSeed || 0);
-  const step = pose.step || 0, wag = pose.wag || 0;
+  const { headAngle = 0, headPush = 0, lie = 0, wag = 0 } = pose;
+  const t = pose.time ?? performance.now() / 1000, ph = pose.phase ?? (look.woolSeed || 0);
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // The picture can't trot: it waddles, rocking with each step and bobbing a little.
-  const rock = step * 0.05 + wag * 0.03;
-  ctx.rotate(rock);
-  ctx.translate(0, -Math.abs(step) * 0.7);
-  for (const l of sp.behind) piece(ctx, set.files.get(l.file), l, t, ph);
-  if (look.tells && Object.keys(look.tells).length) {
-    const c = wolfBase(look, sp, set), r = rect({ x: 0, y: 0, w: manifest.canvas, h: manifest.canvas + SLIP_ROOM });
-    ctx.drawImage(c, r.x, r.y, r.w, r.h);
-  } else {
-    piece(ctx, set.files.get(sp.base.file), sp.base, t, ph);
-  }
-  for (const l of sp.over) piece(ctx, set.files.get(l.file), l, t, ph);
+
+  if (lie < 0.5) native.legs(ctx);
+  ctx.save();
+  ctx.translate(0, 40); ctx.rotate(wag * 0.35);
+  native.tail(ctx);
+  ctx.restore();
+
+  const headFrame = (fn) => {
+    ctx.save();
+    ctx.translate(NECK.x, NECK.y - headPush * 6 + lie * 4);
+    ctx.rotate(headAngle);
+    const hs = 1 - headPush * 0.06;
+    ctx.scale(hs, hs);
+    fn();
+    ctx.restore();
+  };
+  const pieces = (layer, attach) => {
+    for (const p of sp.pieces) if (p.layer === layer && p.attach === attach) picture(ctx, set.get(p.file), p, attach === 'head', p.motion, t, ph);
+  };
+
+  pieces('behind', 'body');
+  headFrame(() => pieces('behind', 'head'));
+  picture(ctx, set.get(sp.body.file), sp.body, false);
+  paintBodySlips(ctx, look);
+  pieces('front', 'body');
+  headFrame(() => {
+    picture(ctx, set.get(sp.head.file), sp.head, true);
+    pieces('front', 'head');
+    ctx.save(); ctx.translate(-NECK.x, -NECK.y); paintHeadSlips(ctx, look, sp.muzzleHex); ctx.restore();
+    native.eyes(ctx, sp.eyes.gap / 7.9, sp.eyes.x - NECK.x, sp.eyes.y - NECK.y);
+  });
   ctx.restore();
   return true;
+}
+
+// Paint the eyes the way a regular sheep's are, sized and placed for a special's head.
+// For the cached sprite and the uncached painter alike: (ctx, paintEyes, look, state, k, x, y).
+export function paintSpecialEyes(ctx, paintEyes, look, state, k, x, y) {
+  ctx.save();
+  ctx.translate(x, y + 16 * k);
+  ctx.scale(k, k);
+  paintEyes(ctx, look, state);
+  ctx.restore();
 }

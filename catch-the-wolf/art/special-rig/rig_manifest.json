@@ -1,0 +1,533 @@
+{
+  "registration": "Original special sheep canvas registration, confirmed; no scaling or shift performed.",
+  "drawOrder": "Draw legs/tail according to engine, then behind extras, body, foreground extras, head, and independent eyes. The extras.png combines all non-head accessories; mixed-depth Space Sheep needs the companion split.",
+  "sheep": [
+    {
+      "name": "Highland Moo",
+      "folder": "01_highland_moo",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 444,
+          "cy": 242,
+          "width": 83,
+          "height": 86
+        },
+        {
+          "cx": 582,
+          "cy": 242,
+          "width": 83,
+          "height": 87
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 278,
+        "top": 311,
+        "width": 469,
+        "height": 512
+      },
+      "headBounds": {
+        "left": 292,
+        "top": 126,
+        "width": 444,
+        "height": 330
+      },
+      "description": "#F29C42 fleece; Shaggy crown and two horns.; None — shaggy cloud wool is the base.; None.",
+      "mainWoolColour": "#F29C42",
+      "headAccessories": "Shaggy crown and two horns.",
+      "bodyAccessories": "None — shaggy cloud wool is the base.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    },
+    {
+      "name": "Mega Fluff",
+      "folder": "02_mega_fluff",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 442,
+          "cy": 242,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 579,
+          "cy": 243,
+          "width": 83,
+          "height": 89
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 264,
+        "top": 311,
+        "width": 497,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 289,
+        "top": 126,
+        "width": 443,
+        "height": 323
+      },
+      "description": "#FEF0DA fleece; Extra removable cloud-wool crown puff.; None — cloud-lobe fleece is the base.; None.",
+      "mainWoolColour": "#FEF0DA",
+      "headAccessories": "Extra removable cloud-wool crown puff.",
+      "bodyAccessories": "None — cloud-lobe fleece is the base.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    },
+    {
+      "name": "Space Sheep",
+      "folder": "03_space_sheep",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "mixed; use extras_behind and extras_front",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 274
+      },
+      "description": "#FEF0D9 fleece; Open-face helmet rim follows the head.; Mini retro life-support pack on upper back.; Helmet rim is behind the sheep silhouette.",
+      "mainWoolColour": "#FEF0D9",
+      "headAccessories": "Open-face helmet rim follows the head.",
+      "bodyAccessories": "Mini retro life-support pack on upper back.",
+      "behindAccessories": "Helmet rim is behind the sheep silhouette.",
+      "optionalDepthFiles": [
+        "extras_behind.png",
+        "extras_front.png"
+      ],
+      "behindAttachment": "Head transform; draw below body and head."
+    },
+    {
+      "name": "Pop Star",
+      "folder": "04_pop_star",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 274
+      },
+      "description": "#EFA7D9 fleece; Lilac hair swirl and gold star clip.; None — pink wool is the main costume colour.; None.",
+      "mainWoolColour": "#EFA7D9",
+      "headAccessories": "Lilac hair swirl and gold star clip.",
+      "bodyAccessories": "None — pink wool is the main costume colour.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    },
+    {
+      "name": "Baby Dragon",
+      "folder": "05_baby_dragon",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "behind body",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 280
+      },
+      "description": "#9FDFBC fleece; Tiny curved horns on the crown.; None — mint cloud wool is the base.; Pair of lilac dragon wings behind the body.",
+      "mainWoolColour": "#9FDFBC",
+      "headAccessories": "Tiny curved horns on the crown.",
+      "bodyAccessories": "None — mint cloud wool is the base.",
+      "behindAccessories": "Pair of lilac dragon wings behind the body.",
+      "optionalDepthFiles": [
+        "extras_behind.png"
+      ],
+      "behindAttachment": "Body transform."
+    },
+    {
+      "name": "Dino Sheep",
+      "folder": "06_dino_sheep",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "above body, below or above head depending on overlap",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 514
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 274
+      },
+      "description": "#69CBC9 fleece; None; head and ears remain fully exposed.; Three soft dorsal plates on centre upper back.; None.",
+      "mainWoolColour": "#69CBC9",
+      "headAccessories": "None; head and ears remain fully exposed.",
+      "bodyAccessories": "Three soft dorsal plates on centre upper back.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": [
+        "extras_front.png"
+      ]
+    },
+    {
+      "name": "3 Lambs in a Coat",
+      "folder": "07_3_lambs_in_a_coat",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "above body, below or above head depending on overlap",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 298
+      },
+      "description": "#FEF0D9 fleece; Tiny detective fedora on rear crown.; Narrow trench-coat panel with two little lambs.; None. Coat stays away from both flanks.",
+      "mainWoolColour": "#FEF0D9",
+      "headAccessories": "Tiny detective fedora on rear crown.",
+      "bodyAccessories": "Narrow trench-coat panel with two little lambs.",
+      "behindAccessories": "None. Coat stays away from both flanks.",
+      "optionalDepthFiles": [
+        "extras_front.png"
+      ],
+      "decorativeLambEyeAnchors": [
+        {
+          "cx": 493,
+          "cy": 434
+        },
+        {
+          "cx": 531,
+          "cy": 434
+        },
+        {
+          "cx": 493,
+          "cy": 498
+        },
+        {
+          "cx": 531,
+          "cy": 498
+        }
+      ]
+    },
+    {
+      "name": "Bumble Baa",
+      "folder": "08_bumble_baa",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 84,
+          "height": 86
+        },
+        {
+          "cx": 582,
+          "cy": 243,
+          "width": 83,
+          "height": 86
+        }
+      ],
+      "extrasPlacement": "behind body",
+      "bodyBounds": {
+        "left": 276,
+        "top": 311,
+        "width": 472,
+        "height": 521
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 279
+      },
+      "description": "#FDDA51 fleece; Two tiny yellow-tipped antennae on rear crown.; None — dark stripes are part of the fleece.; Two pale-blue insect wings behind body.",
+      "mainWoolColour": "#FDDA51",
+      "headAccessories": "Two tiny yellow-tipped antennae on rear crown.",
+      "bodyAccessories": "None — dark stripes are part of the fleece.",
+      "behindAccessories": "Two pale-blue insect wings behind body.",
+      "optionalDepthFiles": [
+        "extras_behind.png"
+      ],
+      "behindAttachment": "Body transform."
+    },
+    {
+      "name": "Strawberry",
+      "folder": "09_strawberry",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 242,
+          "width": 83,
+          "height": 85
+        },
+        {
+          "cx": 582,
+          "cy": 242,
+          "width": 83,
+          "height": 85
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 277,
+        "top": 311,
+        "width": 471,
+        "height": 514
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 444,
+        "height": 288
+      },
+      "description": "#FD6E85 fleece; Five-leaf crown on rear of head.; None — seed pattern is part of the pink wool.; None.",
+      "mainWoolColour": "#FD6E85",
+      "headAccessories": "Five-leaf crown on rear of head.",
+      "bodyAccessories": "None — seed pattern is part of the pink wool.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    },
+    {
+      "name": "Unicorn",
+      "folder": "10_unicorn",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 242,
+          "width": 83,
+          "height": 85
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 83,
+          "height": 86
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 275,
+        "top": 311,
+        "width": 474,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 284
+      },
+      "description": "#E8D3FB fleece; Golden horn and pastel mane on back of crown.; None — lavender is the main wool colour.; None.",
+      "mainWoolColour": "#E8D3FB",
+      "headAccessories": "Golden horn and pastel mane on back of crown.",
+      "bodyAccessories": "None — lavender is the main wool colour.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    },
+    {
+      "name": "Axolotl",
+      "folder": "11_axolotl",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "behind body",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 274
+      },
+      "description": "#F7ADAF fleece; Side gills follow the head.; None — peach-pink cloud wool is the base.; Paired external gills behind the sheep outline.",
+      "mainWoolColour": "#F7ADAF",
+      "headAccessories": "Side gills follow the head.",
+      "bodyAccessories": "None — peach-pink cloud wool is the base.",
+      "behindAccessories": "Paired external gills behind the sheep outline.",
+      "optionalDepthFiles": [
+        "extras_behind.png"
+      ],
+      "behindAttachment": "Head transform; draw behind the whole sheep."
+    },
+    {
+      "name": "Wizard",
+      "folder": "12_wizard",
+      "canvas": [
+        1024,
+        1024
+      ],
+      "eyeAnchors": [
+        {
+          "cx": 443,
+          "cy": 243,
+          "width": 83,
+          "height": 88
+        },
+        {
+          "cx": 581,
+          "cy": 243,
+          "width": 84,
+          "height": 88
+        }
+      ],
+      "extrasPlacement": "empty",
+      "bodyBounds": {
+        "left": 283,
+        "top": 311,
+        "width": 458,
+        "height": 515
+      },
+      "headBounds": {
+        "left": 291,
+        "top": 126,
+        "width": 443,
+        "height": 307
+      },
+      "description": "#B6A2E3 fleece; Starry purple hat and crescent at rear crown.; None — no cape over the protected flanks.; None.",
+      "mainWoolColour": "#B6A2E3",
+      "headAccessories": "Starry purple hat and crescent at rear crown.",
+      "bodyAccessories": "None — no cape over the protected flanks.",
+      "behindAccessories": "None.",
+      "optionalDepthFiles": []
+    }
+  ]
+}

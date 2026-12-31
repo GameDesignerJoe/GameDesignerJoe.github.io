@@ -6,7 +6,7 @@ import { sprite, blit } from '../engine/sprites.js';
 import { paintLegs, paintTail, paintBody, paintHead, paintEyes, NECK, HEAD_SCALE, BOX } from './sheep.js';
 import { paintWolf } from './wolf.js';
 import { groundShadow } from './draw.js';
-import { isSpecial, drawSpecialSheep } from './special.js';
+import { isSpecial, specialReady, drawSpecialSheep, paintSpecialEyes } from './special.js';
 
 const HEAD_BOX = { x: -46, y: -52, w: 92, h: 76 };
 const TAIL_BOX = { x: -34, y: -10, w: 62, h: 64 };
@@ -47,9 +47,18 @@ export function drawSheep(ctx, look, x, y, scale, heading = 0, pose = {}, cacheS
   ctx.rotate(heading);
   ctx.scale(1 + (1 - squash) * 0.6 + lie * 0.04, squash - lie * 0.06);
 
-  // A special sheep is drawn from its pictures; until they're loaded it falls through
-  // to a plain sheep in its wool colour.
-  if (isSpecial(look) && drawSpecialSheep(ctx, look, { step, wag, phase: pose.phase })) { ctx.restore(); return; }
+  // A special sheep has a picture body and head on the same rig (legs, tail and eyes are
+  // ours); until its pictures are loaded it falls through to a plain sheep in its colours.
+  if (isSpecial(look) && specialReady(look)) {
+    const stepQ = Math.round(step * 2) / 2;
+    drawSpecialSheep(ctx, look, { step, headAngle, headPush, lie, wag, phase: pose.phase }, {
+      legs: (c) => blit(c, sprite(`${id.legs}/${stepQ}`, BOX, cs, (g) => paintLegs(g, look, stepQ))),
+      tail: (c) => blit(c, sprite(id.tail, TAIL_BOX, cs, (g) => { g.translate(0, -40); paintTail(g, look, 0); })),
+      eyes: (c, k, x, y) => blit(c, sprite(`${id.eyes}/${eyes}/sp`, HEAD_BOX, cs, (g) => paintSpecialEyes(g, paintEyes, look, eyes, k, x, y))),
+    });
+    ctx.restore();
+    return;
+  }
 
   if (lie < 0.5) {
     const stepQ = Math.round(step * 2) / 2;

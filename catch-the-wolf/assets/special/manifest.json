@@ -11,160 +11,122 @@
    "name": "Highland Moo",
    "folder": "01_highland_moo",
    "woolHex": "#F29C42",
-   "colours": {
-    "Horn ivory": "#FFF1CC",
-    "Amber": "#F1A64B",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fbd9c5",
+   "muzzleHex": "#fdd3c0",
    "description": "A wee Highland moo with a big fluffy heart.",
-   "movement": "Crown fluff bobs; horns gently wobble.",
    "icon": {
     "file": "icon.png",
     "w": 194,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 139.0,
-    "y": 63.0,
-    "w": 234.5,
-    "h": 386.0
+   "eyes": {
+    "x": 0.17,
+    "y": -50.27,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_highland_horns_left.png",
-     "role": "head",
-     "x": 180.0,
-     "y": 189.0,
-     "w": 63.0,
-     "h": 39.0,
-     "motion": {
-      "type": "sway",
-      "amp": 0.04,
-      "speed": 2.0,
-      "pivot": "inner"
-     }
-    },
-    {
-     "file": "head_highland_horns_right.png",
-     "role": "head",
-     "x": 269.0,
-     "y": 189.0,
-     "w": 63.0,
-     "h": 39.0,
-     "motion": {
-      "type": "sway",
-      "amp": 0.04,
-      "speed": 2.0,
-      "pivot": "inner"
-     }
-    },
-    {
-     "file": "head_highland_fringe.png",
-     "role": "head",
-     "x": 208.5,
-     "y": 137.0,
-     "w": 95.5,
-     "h": 71.0,
-     "motion": {
-      "type": "bob",
-      "amp": 1.3,
-      "speed": 2.4
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 139.0,
+    "y": 155.5,
+    "w": 234.5,
+    "h": 256.0
+   },
+   "head": {
+    "file": "head.png",
+    "x": 146.0,
+    "y": 63.0,
+    "w": 222.0,
+    "h": 165.0
+   },
+   "pieces": []
   },
   "mega-fluff": {
    "name": "Mega Fluff",
    "folder": "02_mega_fluff",
    "woolHex": "#FEF0DA",
-   "colours": {
-    "Cream": "#FFF6DF",
-    "Wool shade": "#E9C69B",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fbd6c3",
    "description": "So fluffy, it might actually be a cloud.",
-   "movement": "The extra crown puff squishes and springs.",
    "icon": {
     "file": "icon.png",
     "w": 206,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 132.0,
-    "y": 63.0,
-    "w": 248.5,
-    "h": 386.0
+   "eyes": {
+    "x": -0.25,
+    "y": -50.18,
+    "gap": 11.36
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_fluff_crown.png",
-     "role": "head",
-     "x": 205.0,
-     "y": 142.0,
-     "w": 102.5,
-     "h": 82.5,
-     "motion": {
-      "type": "squish",
-      "amp": 0.05,
-      "speed": 2.6
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 132.0,
+    "y": 155.5,
+    "w": 248.5,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 144.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 161.5
+   },
+   "pieces": []
   },
   "space-sheep": {
    "name": "Space Sheep",
    "folder": "03_space_sheep",
    "woolHex": "#FEF0D9",
-   "colours": {
-    "Ice blue": "#A9DFFE",
-    "Retro red": "#EA6665",
-    "Gold": "#FFD46E",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd8c5",
+   "muzzleHex": "#fcd6c2",
    "description": "One small baa for sheep, one giant leap for wool!",
-   "movement": "The helmet bobs and the pack lights blink.",
    "icon": {
     "file": "icon.png",
     "w": 217,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 137.0
+   },
+   "pieces": [
     {
-     "file": "behind_space_rim.png",
-     "role": "behind",
+     "file": "extras_behind.png",
      "x": 114.5,
      "y": 32.0,
      "w": 283.0,
      "h": 228.5,
+     "attach": "head",
+     "layer": "behind",
      "motion": {
       "type": "bob",
-      "amp": 0.8,
+      "amp": 0.6,
       "speed": 2.0
      }
-    }
-   ],
-   "over": [
+    },
     {
-     "file": "body_space_pack.png",
-     "role": "body",
+     "file": "extras_front.png",
      "x": 216.5,
      "y": 209.0,
      "w": 79.0,
-     "h": 60.0
+     "h": 60.0,
+     "attach": "body",
+     "layer": "front"
     }
    ]
   },
@@ -172,77 +134,75 @@
    "name": "Pop Star",
    "folder": "04_pop_star",
    "woolHex": "#EFA7D9",
-   "colours": {
-    "Lilac": "#C8A5EA",
-    "Gold": "#FFD968",
-    "Pink": "#F3A4CC",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "The baa-lister who was born to steal the show.",
-   "movement": "Hair and star clip bounce on the beat.",
    "icon": {
     "file": "icon.png",
     "w": 190,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_pop_hair.png",
-     "role": "head",
-     "x": 213.0,
-     "y": 140.0,
-     "w": 86.0,
-     "h": 56.0,
-     "motion": {
-      "type": "sway",
-      "amp": 0.05,
-      "speed": 2.2,
-      "pivot": "bottom"
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 137.0
+   },
+   "pieces": []
   },
   "baby-dragon": {
    "name": "Baby Dragon",
    "folder": "05_baby_dragon",
    "woolHex": "#9FDFBC",
-   "colours": {
-    "Lilac wing": "#B791E2",
-    "Ivory": "#FFF1D1",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "Fierce little roar, enormous baby-dragon charm.",
-   "movement": "Little wings flap; the tiny horns bob.",
    "icon": {
     "file": "icon.png",
     "w": 278,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 140.0
+   },
+   "pieces": [
     {
-     "file": "behind_dragon_wings_left.png",
-     "role": "behind",
+     "file": "extras_behind_l.png",
      "x": 88.5,
      "y": 185.5,
      "w": 161.5,
      "h": 158.5,
+     "attach": "body",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.2,
@@ -250,35 +210,18 @@
      }
     },
     {
-     "file": "behind_dragon_wings_right.png",
-     "role": "behind",
+     "file": "extras_behind_r.png",
      "x": 263.0,
      "y": 185.5,
      "w": 160.5,
      "h": 158.5,
+     "attach": "body",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.2,
       "speed": 5.5
      }
-    }
-   ],
-   "over": [
-    {
-     "file": "head_dragon_horns_left.png",
-     "role": "head",
-     "x": 209.0,
-     "y": 152.0,
-     "w": 43.0,
-     "h": 51.0
-    },
-    {
-     "file": "head_dragon_horns_right.png",
-     "role": "head",
-     "x": 260.0,
-     "y": 152.0,
-     "w": 43.0,
-     "h": 51.0
     }
    ]
   },
@@ -286,36 +229,42 @@
    "name": "Dino Sheep",
    "folder": "06_dino_sheep",
    "woolHex": "#69CBC9",
-   "colours": {
-    "Coral": "#F09C9C",
-    "Butter": "#FFE184",
-    "Lilac": "#C9ADEE",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "A prehistoric pal with a totally jurassic baa.",
-   "movement": "The little dorsal plates wobble in sequence.",
    "icon": {
     "file": "icon.png",
     "w": 190,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.0
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 137.0
+   },
+   "pieces": [
     {
-     "file": "body_dino_plates.png",
-     "role": "body",
+     "file": "extras_front.png",
      "x": 235.5,
      "y": 194.5,
      "w": 41.0,
-     "h": 102.5
+     "h": 102.5,
+     "attach": "body",
+     "layer": "front"
     }
    ]
   },
@@ -323,49 +272,42 @@
    "name": "3 Lambs in a Coat",
    "folder": "07_3_lambs_in_a_coat",
    "woolHex": "#FEF0D9",
-   "colours": {
-    "Tan": "#DEA05A",
-    "Coat shade": "#A97640",
-    "Buckle gold": "#FFDA71",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd8c5",
+   "muzzleHex": "#fcd6c2",
    "description": "Definitely one sheep. Absolutely nothing suspicious.",
-   "movement": "The two little faces peek and bounce in the coat.",
    "icon": {
     "file": "icon.png",
     "w": 190,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 149.0
+   },
+   "pieces": [
     {
-     "file": "head_detective_hat.png",
-     "role": "head",
-     "x": 220.0,
-     "y": 145.0,
-     "w": 72.5,
-     "h": 67.0,
-     "motion": {
-      "type": "bob",
-      "amp": 0.8,
-      "speed": 2.2
-     }
-    },
-    {
-     "file": "body_trench_panel.png",
-     "role": "body",
+     "file": "extras_front.png",
      "x": 204.5,
      "y": 199.5,
      "w": 103.5,
-     "h": 121.0
+     "h": 121.0,
+     "attach": "body",
+     "layer": "front"
     }
    ]
   },
@@ -373,35 +315,42 @@
    "name": "Bumble Baa",
    "folder": "08_bumble_baa",
    "woolHex": "#FDDA51",
-   "colours": {
-    "Charcoal": "#3C4056",
-    "Ice blue": "#C9EDFF",
-    "Gold": "#FFDC58",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fbd8c5",
+   "muzzleHex": "#fcd6c3",
    "description": "Busy buzzin\u2019 and happily baa-ing.",
-   "movement": "Wings buzz quickly; antennae bounce.",
    "icon": {
     "file": "icon.png",
     "w": 263,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 138.0,
-    "y": 63.0,
-    "w": 236.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.08,
+    "y": -50.1,
+    "gap": 11.52
    },
-   "behind": [
+   "body": {
+    "file": "body.png",
+    "x": 138.0,
+    "y": 155.5,
+    "w": 236.0,
+    "h": 260.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 139.5
+   },
+   "pieces": [
     {
-     "file": "behind_bee_wings_left.png",
-     "role": "behind",
+     "file": "extras_behind_l.png",
      "x": 97.5,
      "y": 199.5,
      "w": 142.0,
      "h": 146.5,
+     "attach": "body",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.3,
@@ -409,46 +358,17 @@
      }
     },
     {
-     "file": "behind_bee_wings_right.png",
-     "role": "behind",
+     "file": "extras_behind_r.png",
      "x": 274.0,
      "y": 199.0,
      "w": 141.0,
      "h": 147.0,
+     "attach": "body",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.3,
       "speed": 24
-     }
-    }
-   ],
-   "over": [
-    {
-     "file": "head_bee_antennae_left.png",
-     "role": "head",
-     "x": 210.5,
-     "y": 165.0,
-     "w": 40.5,
-     "h": 37.5,
-     "motion": {
-      "type": "sway",
-      "amp": 0.14,
-      "speed": 4.5,
-      "pivot": "bottom"
-     }
-    },
-    {
-     "file": "head_bee_antennae_right.png",
-     "role": "head",
-     "x": 260.5,
-     "y": 165.0,
-     "w": 41.0,
-     "h": 37.5,
-     "motion": {
-      "type": "sway",
-      "amp": 0.14,
-      "speed": 4.5,
-      "pivot": "bottom"
      }
     }
    ]
@@ -457,120 +377,108 @@
    "name": "Strawberry",
    "folder": "09_strawberry",
    "woolHex": "#FD6E85",
-   "colours": {
-    "Leaf sage": "#A9D38C",
-    "Seed gold": "#FFE181",
-    "Berry shade": "#D83F75",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "A sweet little berry with a woolly green top.",
-   "movement": "Leaf crown sways softly as the sheep trots.",
    "icon": {
     "file": "icon.png",
     "w": 195,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 138.5,
-    "y": 63.0,
-    "w": 235.5,
-    "h": 386.0
+   "eyes": {
+    "x": 0.08,
+    "y": -50.27,
+    "gap": 11.52
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_berry_leaves.png",
-     "role": "head",
-     "x": 215.0,
-     "y": 145.0,
-     "w": 82.0,
-     "h": 62.0,
-     "motion": {
-      "type": "sway",
-      "amp": 0.05,
-      "speed": 2.0,
-      "pivot": "bottom"
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 138.5,
+    "y": 155.5,
+    "w": 235.5,
+    "h": 257.0
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 222.0,
+    "h": 144.0
+   },
+   "pieces": []
   },
   "unicorn": {
    "name": "Unicorn",
    "folder": "10_unicorn",
    "woolHex": "#E8D3FB",
-   "colours": {
-    "Pink mane": "#F5BCE4",
-    "Lavender": "#C6ACEC",
-    "Gold": "#FFD763",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fbd6c3",
    "description": "A magical little baa with a sprinkle of sparkle.",
-   "movement": "The mane swishes; the little horn bobs.",
    "icon": {
     "file": "icon.png",
     "w": 196,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 137.5,
-    "y": 63.0,
-    "w": 237.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.18,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_unicorn_mane.png",
-     "role": "head",
-     "x": 210.5,
-     "y": 140.0,
-     "w": 91.0,
-     "h": 65.0,
-     "motion": {
-      "type": "sway",
-      "amp": 0.04,
-      "speed": 2.2,
-      "pivot": "bottom"
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 137.5,
+    "y": 155.5,
+    "w": 237.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 142.0
+   },
+   "pieces": []
   },
   "axolotl": {
    "name": "Axolotl",
    "folder": "11_axolotl",
    "woolHex": "#F7ADAF",
-   "colours": {
-    "Gill pink": "#F57BAE",
-    "Gill light": "#FFC0D2",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "An adorable amphibious baa-friend.",
-   "movement": "Six feathery gills flutter as it moves.",
    "icon": {
     "file": "icon.png",
     "w": 268,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 137.0
+   },
+   "pieces": [
     {
-     "file": "behind_axolotl_gills_left.png",
-     "role": "behind",
+     "file": "extras_behind_l.png",
      "x": 94.5,
      "y": 142.5,
      "w": 139.5,
      "h": 142.5,
+     "attach": "head",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.1,
@@ -578,62 +486,53 @@
      }
     },
     {
-     "file": "behind_axolotl_gills_right.png",
-     "role": "behind",
+     "file": "extras_behind_r.png",
      "x": 278.5,
      "y": 142.5,
      "w": 139.0,
      "h": 142.5,
+     "attach": "head",
+     "layer": "behind",
      "motion": {
       "type": "flap",
       "amp": 0.1,
       "speed": 3.2
      }
     }
-   ],
-   "over": []
+   ]
   },
   "wizard": {
    "name": "Wizard",
    "folder": "12_wizard",
    "woolHex": "#B6A2E3",
-   "colours": {
-    "Plum": "#8052B0",
-    "Lilac": "#B888D6",
-    "Gold": "#FFDE75",
-    "Navy": "#22243A"
-   },
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
    "description": "The woolliest little spellcaster in the flock.",
-   "movement": "The hat tip flops and the little stars shimmer.",
    "icon": {
     "file": "icon.png",
     "w": 190,
     "h": 320
    },
-   "base": {
-    "file": "base_alpha.png",
-    "role": "base",
-    "x": 141.5,
-    "y": 63.0,
-    "w": 229.0,
-    "h": 386.0
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
    },
-   "behind": [],
-   "over": [
-    {
-     "file": "head_wizard_hat.png",
-     "role": "head",
-     "x": 211.5,
-     "y": 141.0,
-     "w": 89.0,
-     "h": 75.5,
-     "motion": {
-      "type": "bob",
-      "amp": 0.8,
-      "speed": 2.0
-     }
-    }
-   ]
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 153.5
+   },
+   "pieces": []
   }
  }
 }

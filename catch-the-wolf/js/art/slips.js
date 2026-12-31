@@ -1,31 +1,21 @@
-// The wolf's slips, painted onto a special sheep's picture. The picture is a flat
-// image, so each slip is drawn on top of it where that feature sits, in the same
-// ink style as the hand-painted sheep (and reusing their wolf painters). A sheep's
-// pictures all share one head, tail and body, so the places below hold for every
-// special sheep. Positions come from the 1024px masters (art/special): `at(x, y)`
-// turns a master pixel into sheep units, the units the painters here draw in.
+// The wolf's slips that a picture sheep needs drawn for it. A special sheep is built on
+// the same rig as every other, so its tail, paws, wolf eyes and scowl come from the
+// regular painters. What's left are the head features that sit in the head picture (ears,
+// a longer snout, a black nose, fangs), drawn over the head where each sits, and the fur
+// patch, drawn on the body. A sheep's pictures share one head and body shape, so the
+// places below hold for every special sheep. Positions come from the 1024px masters:
+// `at(x, y)` turns a master pixel into sheep units, the units the painters here draw in.
 //
 // Not shown on a special sheep: the colour shift (a flat picture can't be tinted
 // cleanly), which tells.json blocks with notWith "special".
 
-import { WOLF, WOOL, EYE } from './palette.js';
+import { WOLF, WOOL } from './palette.js';
 import { INK, INK_W, ellipse, inked } from './draw.js';
-import { paintWolfTail, paintWolfEar } from './wolf.js';
-import { paintPaw, paintFurPatch } from './sheep.js';
+import { paintWolfEar } from './wolf.js';
+import { paintFurPatch } from './sheep.js';
 
 const K = 128 / 772;                                         // units per master px
 const at = (x, y) => [(x - 512) * K, -69.5 + (y - 126) * K];
-const EYES = [at(445, 243), at(578, 243)];                   // left, right
-const R_EYE = 5.4;                                           // covers the picture's eye white
-
-function eye(ctx, [x, y]) {
-  const p = new Path2D(); ellipse(p, x, y, R_EYE, R_EYE);
-  inked(ctx, p, EYE.wolf, INK_W * 0.8);
-  ctx.fillStyle = EYE.pupil;
-  ctx.beginPath(); ctx.ellipse(x, y, 1.15, 3.9, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 1.8, y - 2.2, 0.9, 0, Math.PI * 2); ctx.fill();
-}
-
 function snout(ctx, skin) {
   // A longer, narrower muzzle reaching past the picture's own, with a black nose.
   const [cx, tip] = [at(510, 0)[0], at(0, 62)[1]];
@@ -56,13 +46,6 @@ function fangs(ctx) {
   }
 }
 
-function brows(ctx) {
-  ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
-  for (const [side, [x, y]] of [[-1, EYES[0]], [1, EYES[1]]]) {
-    ctx.beginPath(); ctx.moveTo(x - side * 8.5, y - 8.5); ctx.lineTo(x + side * 7.5, y - 3.2); ctx.stroke();
-  }
-}
-
 function ear(ctx, side, f) {
   // a grey pointed ear laid over the picture's round one, pointing out and up
   const [x, y] = at(side < 0 ? 410 : 614, 318);
@@ -71,34 +54,24 @@ function ear(ctx, side, f) {
   ctx.restore();
 }
 
-function tail(ctx, kind, f) {
-  if (kind === 'tip') {
-    const [x, y] = at(528, 842);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.95); paintWolfTail(ctx, f, 0.6); ctx.restore();
-  } else {
-    const [x, y] = at(512, 838);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(0.3); paintWolfTail(ctx, f, 0.82); ctx.restore();
-  }
-}
-
-export function paintSlips(ctx, look, env) {
+export function paintHeadSlips(ctx, look, muzzleHex = '#f1cfc0') {
   const t = look.tells || {};
-  const f = WOLF[look.wolfFur] || WOLF.grey, wool = WOOL[look.wool] || WOOL.cream;
-  if (t.tail) tail(ctx, t.tail, f);
-  if (t.paws) for (const px of [418, 607]) { const [x, y] = at(px, 790); paintPaw(ctx, x * 1.1, y + 6.5, f); }
-  if (t.patch) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-atop';           // only ever on the sheep itself
-    const body = new Path2D(); ellipse(body, 0, 8, 33, 40);
-    paintFurPatch(ctx, body, t.patch, f, wool);
-    ctx.restore();
-  }
+  if (!(t.ears || t.earL || t.earR || t.muzzle || t.nose || t.fang)) return;
+  const f = WOLF[look.wolfFur] || WOLF.grey;
   if (t.ears || t.earL) ear(ctx, -1, f);
   if (t.ears || t.earR) ear(ctx, 1, f);
-  if (t.muzzle) snout(ctx, env.skin);
+  if (t.muzzle) snout(ctx, muzzleHex);
   if (t.nose) nose(ctx);
   if (t.fang) fangs(ctx);
-  if (t.eyes === 'wolf') EYES.forEach((e) => eye(ctx, e));
-  else if (t.eyes === 'wolfL') eye(ctx, EYES[0]);
-  if (t.brows) brows(ctx);
+}
+
+export function paintBodySlips(ctx, look) {
+  const t = look.tells || {};
+  if (!t.patch) return;
+  const f = WOLF[look.wolfFur] || WOLF.grey, wool = WOOL[look.wool] || WOOL.cream;
+  ctx.save();
+  const body = new Path2D(); ellipse(body, 0, 4, 36, 41);
+  ctx.clip(body);                                            // only ever on the fleece
+  paintFurPatch(ctx, body, t.patch, f, wool);
+  ctx.restore();
 }
