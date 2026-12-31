@@ -37,7 +37,13 @@
       "variants": 2,
       "trigger": "Any button tap in the menus, panels, shop and farm",
       "hook": "js/engine/audio.js: sfx.tap, called by every button",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.tap-1.ogg",
+        "ui.tap-2.ogg"
+      ],
+      "norm": 0.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "ui.toggle",
@@ -48,7 +54,12 @@
       "variants": 1,
       "trigger": "Flipping a switch in Settings",
       "hook": "js/scenes/settings.js: the change handler",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.toggle.ogg"
+      ],
+      "norm": -0.4,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "ui.error",
@@ -59,7 +70,12 @@
       "variants": 1,
       "trigger": "Something can't be done: not enough pelts, farm or toy box full, hay put somewhere blocked",
       "hook": "js/scenes/shop.js: purchase() and purchaseItem() failures; js/scenes/farm.js: putFood()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.error.ogg"
+      ],
+      "norm": -0.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "ui.buy",
@@ -70,7 +86,13 @@
       "variants": 2,
       "trigger": "Buying a sheep or a farm goodie",
       "hook": "js/scenes/shop.js: purchase() and purchaseItem() successes",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "ui.buy-1.ogg",
+        "ui.buy-2.ogg"
+      ],
+      "norm": -0.2,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.appear",
@@ -81,7 +103,14 @@
       "variants": 3,
       "trigger": "A new flock pops into the pen at the start of a round",
       "hook": "js/scenes/play.js: placeSheep() (fresh round)",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.appear-1.ogg",
+        "sfx.appear-2.ogg",
+        "sfx.appear-3.ogg"
+      ],
+      "norm": -0.3,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.baa",
@@ -92,7 +121,15 @@
       "variants": 4,
       "trigger": "Sheep cheer when you catch the wolf, get petted or picked up, are bought or let go; pitch varies",
       "hook": "js/scenes/play.js: caught(), missed(); farm.js: pet, drag, release; shop.js: purchase(); title.js: tapping a sheep",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.baa-1.ogg",
+        "sfx.baa-2.ogg",
+        "sfx.baa-3.ogg",
+        "sfx.baa-4.ogg"
+      ],
+      "norm": 0.7,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.baa.cross",
@@ -103,7 +140,13 @@
       "variants": 2,
       "trigger": "A sleeping sheep is woken by a ball or a lamb and gets cross",
       "hook": "js/scenes/farm.js: wake()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.baa.cross-1.ogg",
+        "sfx.baa.cross-2.ogg"
+      ],
+      "norm": 5.8,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.sniff",
@@ -114,7 +157,13 @@
       "variants": 2,
       "trigger": "Using Sniff to send half the flock away",
       "hook": "js/scenes/play.js: useHint()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.sniff-1.ogg",
+        "sfx.sniff-2.ogg"
+      ],
+      "norm": 9,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.bump",
@@ -125,7 +174,14 @@
       "variants": 3,
       "trigger": "An angry sheep rams its target, or a lamb barges into a sleeper",
       "hook": "js/game/critter.js: updateAngry() and updatePrank() via world.sfx.bump",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.bump-1.ogg",
+        "sfx.bump-2.ogg",
+        "sfx.bump-3.ogg"
+      ],
+      "norm": 0.7,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.unmask",
@@ -136,7 +192,13 @@
       "variants": 2,
       "trigger": "The wolf's wool bursts off when it is unmasked (a catch, or after a miss)",
       "hook": "js/scenes/play.js: unmask()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.unmask-1.ogg",
+        "sfx.unmask-2.ogg"
+      ],
+      "norm": 2.7,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.howl",
@@ -147,7 +209,13 @@
       "variants": 2,
       "trigger": "The unmasked wolf howls and bolts off the field",
       "hook": "js/scenes/play.js: unmask() timer",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.howl-1.ogg",
+        "sfx.howl-2.ogg"
+      ],
+      "norm": 2.5,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.pelt",
@@ -158,7 +226,13 @@
       "variants": 2,
       "trigger": "A pelt flies to the counter and lands; also a refund when you let a sheep go",
       "hook": "js/scenes/play.js: caught() and caughtPackWolf() flyPelt; farm.js: release",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.pelt-1.ogg",
+        "sfx.pelt-2.ogg"
+      ],
+      "norm": 2.7,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.bonus",
@@ -169,7 +243,12 @@
       "variants": 1,
       "trigger": "A very fast catch earns the speed bonus",
       "hook": "js/scenes/play.js: caught() when the catch is in the fast band",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.bonus.ogg"
+      ],
+      "norm": 5.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.miss",
@@ -180,7 +259,12 @@
       "variants": 1,
       "trigger": "You tap a sheep instead of the wolf",
       "hook": "js/scenes/play.js: missed()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.miss.ogg"
+      ],
+      "norm": 10.4,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.gulp",
@@ -191,7 +275,13 @@
       "variants": 2,
       "trigger": "The hungry wolf finishes eating a sheep",
       "hook": "js/scenes/play.js: updateHunger()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.gulp-1.ogg",
+        "sfx.gulp-2.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.hay.drop",
@@ -202,7 +292,13 @@
       "variants": 2,
       "trigger": "Hay put down on the farm, or in a hunt with the corner button",
       "hook": "js/scenes/farm.js: putFood(); js/scenes/play.js: useLure()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.hay.drop-1.ogg",
+        "sfx.hay.drop-2.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.toy.flick",
@@ -213,7 +309,14 @@
       "variants": 3,
       "trigger": "You flick or throw a ball or beach ball on the farm",
       "hook": "js/scenes/farm.js: pointer up on a toy",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.toy.flick-1.ogg",
+        "sfx.toy.flick-2.ogg",
+        "sfx.toy.flick-3.ogg"
+      ],
+      "norm": 0.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sfx.stampede.catch",
@@ -224,7 +327,14 @@
       "variants": 3,
       "trigger": "Tapping a wolf in the Wolf Stampede",
       "hook": "js/scenes/bonus.js: pointer()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "sfx.stampede.catch-1.ogg",
+        "sfx.stampede.catch-2.ogg",
+        "sfx.stampede.catch-3.ogg"
+      ],
+      "norm": 0.6,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.stampede",
@@ -236,7 +346,12 @@
       "trigger": "The Wolf Stampede starts",
       "hook": "js/scenes/bonus.js: enter()",
       "gain": 0,
-      "suffix": "short sound effect, animal sounds only, no music, no speech"
+      "suffix": "short sound effect, animal sounds only, no music, no speech",
+      "files": [
+        "sting.stampede.ogg"
+      ],
+      "norm": -4.3,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.stampede.end",
@@ -248,7 +363,12 @@
       "trigger": "The Stampede summary appears",
       "hook": "js/scenes/bonus.js: finish()",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.stampede.end.ogg"
+      ],
+      "norm": 4.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.pack",
@@ -260,7 +380,12 @@
       "trigger": "A Wolf Pack round starts",
       "hook": "js/scenes/play.js: startRound() (pack banner)",
       "gain": 0,
-      "suffix": "short sound effect, animal sounds only, no music, no speech"
+      "suffix": "short sound effect, animal sounds only, no music, no speech",
+      "files": [
+        "sting.pack.ogg"
+      ],
+      "norm": -0.2,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.hungry",
@@ -272,7 +397,12 @@
       "trigger": "A hungry wolf round starts",
       "hook": "js/scenes/play.js: startRound() (hungry banner)",
       "gain": 0,
-      "suffix": "short sound effect, animal sounds only, no music, no speech"
+      "suffix": "short sound effect, animal sounds only, no music, no speech",
+      "files": [
+        "sting.hungry.ogg"
+      ],
+      "norm": 3.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.midnight",
@@ -284,7 +414,12 @@
       "trigger": "Midnight starts and the torch comes out",
       "hook": "js/scenes/play.js: startRound() (midnight banner)",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.midnight.ogg"
+      ],
+      "norm": 9.8,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.season",
@@ -296,7 +431,12 @@
       "trigger": "A new season arrives",
       "hook": "js/scenes/play.js: startRound() (season banner)",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.season.ogg"
+      ],
+      "norm": 3.7,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.tier",
@@ -308,7 +448,12 @@
       "trigger": "You reach a harder flock size (Market day, Summer fair...)",
       "hook": "js/scenes/play.js: caught() (tier banner)",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.tier.ogg"
+      ],
+      "norm": -5.1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.record",
@@ -320,7 +465,12 @@
       "trigger": "A new best streak",
       "hook": "js/scenes/play.js: caught() (record banner)",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.record.ogg"
+      ],
+      "norm": 0,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.achievement",
@@ -332,7 +482,12 @@
       "trigger": "An achievement unlocks",
       "hook": "js/scenes/ui.js: celebrate()",
       "gain": 0,
-      "suffix": "short musical sting, no voices"
+      "suffix": "short musical sting, no voices",
+      "files": [
+        "sting.achievement.ogg"
+      ],
+      "norm": -0.6,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "sting.milestone",
@@ -344,7 +499,12 @@
       "trigger": "A streak milestone (50, 100, 150, 200) opens the visit-your-farm popup",
       "hook": "js/scenes/play.js: showFarmPrompt()",
       "gain": 0,
-      "suffix": "short sound effect, animal sounds only, no music, no speech"
+      "suffix": "short sound effect, animal sounds only, no music, no speech",
+      "files": [
+        "sting.milestone.ogg"
+      ],
+      "norm": -1,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "amb.meadow",
@@ -355,7 +515,12 @@
       "variants": 1,
       "trigger": "Spring, summer and fall by day: the title, shop, hunt and daytime farm",
       "hook": "js/engine/audio.js: soundscape(); play.js updateSoundscape(); title.js, shop.js, bonus.js, farm.js",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.meadow.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "amb.night",
@@ -366,7 +531,12 @@
       "variants": 1,
       "trigger": "Night and midnight rounds, and the farm at night",
       "hook": "js/scenes/play.js: updateSoundscape(); farm.js: update()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.night.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "amb.winter",
@@ -377,7 +547,12 @@
       "variants": 1,
       "trigger": "Winter by day (replaces the meadow)",
       "hook": "js/scenes/play.js: updateSoundscape()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.winter.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:41"
     },
     {
       "id": "amb.rain",
@@ -388,7 +563,12 @@
       "variants": 1,
       "trigger": "A hunt in the rain, on top of the place's ambience",
       "hook": "js/scenes/play.js: updateSoundscape()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.rain.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "amb.breeze",
@@ -399,7 +579,12 @@
       "variants": 1,
       "trigger": "A hunt on a windy day, on top of the place's ambience",
       "hook": "js/scenes/play.js: updateSoundscape()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "amb.breeze.ogg"
+      ],
+      "norm": 12,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.menu",
@@ -410,7 +595,12 @@
       "variants": 1,
       "trigger": "The title screen and the shop",
       "hook": "js/scenes/title.js and shop.js: enter()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.menu.mp3"
+      ],
+      "norm": -1.1,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.hunt",
@@ -421,7 +611,12 @@
       "variants": 1,
       "trigger": "Hunting for the wolf",
       "hook": "js/scenes/play.js: updateSoundscape()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.hunt.mp3"
+      ],
+      "norm": 0.3,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.midnight",
@@ -432,7 +627,12 @@
       "variants": 1,
       "trigger": "The midnight round with the torch",
       "hook": "js/scenes/play.js: updateSoundscape()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.midnight.mp3"
+      ],
+      "norm": 4.4,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.stampede",
@@ -443,7 +643,12 @@
       "variants": 1,
       "trigger": "The Wolf Stampede",
       "hook": "js/scenes/bonus.js: enter()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.stampede.mp3"
+      ],
+      "norm": -1,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.farm",
@@ -454,7 +659,12 @@
       "variants": 1,
       "trigger": "The farm by day",
       "hook": "js/scenes/farm.js: update()",
-      "gain": 0
+      "gain": 0,
+      "files": [
+        "music.farm.mp3"
+      ],
+      "norm": -0.8,
+      "made": "2026-12-31T19:42"
     },
     {
       "id": "music.farm.night",
