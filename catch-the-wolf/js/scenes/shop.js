@@ -26,7 +26,6 @@ export const shopScene = {
         <div class="shop-sub" data-sub></div>
         <div class="tabs" role="tablist">
           <button class="btn small" role="tab" data-tab="sheep">Sheep</button>
-          ${db.breeds.some((b) => b.special) ? '<button class="btn small" role="tab" data-tab="special">Special</button>' : ''}
           <button class="btn small" role="tab" data-tab="goodies">Farm goodies</button>
         </div>
         <div class="shop-grid" data-grid></div>
@@ -77,14 +76,13 @@ export const shopScene = {
     }).join('');
     this.ui.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('sky', b.dataset.tab === this.tab); b.setAttribute('aria-selected', b.dataset.tab === this.tab); });
     if (this.tab === 'goodies') { this.ui.querySelector('[data-grid]').innerHTML = goodies; return; }
-    // Special sheep have their own tab: bigger prices, and they join the hunt once you own one.
-    const special = this.tab === 'special';
-    this.ui.querySelector('[data-grid]').innerHTML = db.breeds.filter((b) => b.price != null && !!b.special === special).sort((a, b) => (special ? a.price - b.price : 0)).map((b) => {
+    // Every sheep is in one list (the picture sheep too); any you own can turn up in a hunt.
+    this.ui.querySelector('[data-grid]').innerHTML = db.breeds.filter((b) => b.price != null).sort((a, b) => a.price - b.price).map((b) => {
       const afford = s.pelts >= b.price;
-      return `<div class="card ${special ? 'special' : ''}">
+      return `<div class="card">
         ${counts[b.id] ? `<span class="owned">×${counts[b.id]}</span>` : ''}
         <img class="sheep" src="${sheepURL(b.id, b.look, 120)}" alt="${b.name}">
-        <h3>${b.name}${special ? `<small>${b.description}</small>` : ''}</h3>
+        <h3>${b.name}</h3>
         <button class="btn small ${afford && !full ? 'gold' : ''}" data-buy="${b.id}" aria-label="Buy ${b.name} for ${b.price} pelts">
           <img src="${peltURL()}" alt="pelts">${b.price}
         </button>

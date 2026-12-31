@@ -19,7 +19,7 @@ import { openSettings } from './scenes/settings.js';
 // Bump on every push that changes the game: it keeps GitHub Pages' cache from
 // pairing new code with old data, and it is the number Settings shows. Update
 // app in Settings reads this line from the server (shared/README.md).
-export const VERSION = '1.12.0';
+export const VERSION = '1.12.1';
 
 const SCENES = { title: titleScene, play: playScene, shop: shopScene, farm: farmScene, bonus: bonusScene };
 

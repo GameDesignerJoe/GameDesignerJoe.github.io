@@ -209,7 +209,7 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
   box-shadow: inset 0 -6px 0 var(--cream-2), 0 5px 0 var(--ink);
   padding: 8px 10px 12px; text-align: center; position: relative;
 }
-.card img.sheep { width: 100%; max-width: 120px; aspect-ratio: 1 / 1.15; display: block; margin: 0 auto -4px; }
+.card img.sheep { width: 100%; max-width: 120px; aspect-ratio: 1 / 1.15; object-fit: contain; display: block; margin: 0 auto -4px; }
 .card h3 { font: 400 19px/1.05 var(--title); margin: 2px 0 8px; min-height: 2.1em; display: grid; place-items: center; }
 .card .owned { position: absolute; top: 8px; right: 8px; font: 900 13px var(--body); background: var(--green); color: #fff; border: 2.5px solid var(--ink); border-radius: 999px; padding: 2px 8px; }
 .card .btn { width: 100%; }
@@ -257,8 +257,6 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 .tray .btn img { height: 30px; margin: -6px -2px; }
 .tray .btn.armed { --c: var(--green); --d: var(--green-dark); --t: #fff; animation: pulse 1s ease-in-out infinite; }
 
-.card.special { background: #fff4c8; }
-.card.special h3 small { display: block; font: 700 12px/1.25 var(--body); opacity: 0.65; margin-top: 3px; }
 .tabs { display: flex; justify-content: center; gap: 10px; margin: 0 0 6px; }
 
 .panel img.tellcard { display: block; width: 100%; max-width: 340px; margin: 4px auto 0; background: #8fcf5a; border: 3px solid var(--ink); border-radius: 16px; }
