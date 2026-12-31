@@ -60,7 +60,6 @@ function nextToast(app) {
   if (!a) return;
   const t = el(`<div class="achv-toast" role="status"><span class="medal">${a.medal}</span><span><small>Achievement unlocked</small>${a.icon} ${a.title}<em>${a.desc}</em></span></div>`);
   app.ui.append(t);
-  app.sfx.coin();
-  setTimeout(() => app.sfx.coin(), 140);
+  app.sfx.achievement();
   setTimeout(() => { t.remove(); toastQueue.shift(); nextToast(app); }, 2900);
 }

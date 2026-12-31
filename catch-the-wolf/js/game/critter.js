@@ -517,7 +517,7 @@ export class Sheep {
       tgt.kicker = this;
     }
     world.fx?.sparkle(head.x + sx * head.r, head.y + sy * head.r, this.scale * 0.7, 7);
-    world.sfx?.pop();
+    world.sfx?.bump();
     world.sfx?.baa(1.35);
     this.speed = 0;
     this.restT = rand(0.7, 1.1);
@@ -542,7 +542,7 @@ export class Sheep {
     if (!mark.circles().some((c) => Math.hypot(c.x - head.x, c.y - head.y) < c.r + head.r + 4 * this.scale)) return;
     this.prankOn = null;
     world.fx?.sparkle(head.x, head.y, this.scale * 0.6, 6);
-    world.sfx?.pop();
+    world.sfx?.bump();
     if (world.onWake) world.onWake(mark, this);
     else mark.wakeAngry(this, null);
   }

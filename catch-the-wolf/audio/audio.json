@@ -1,0 +1,471 @@
+{
+  "schema": 1,
+  "game": "Catch the Wolf",
+  "folder": "catch-the-wolf",
+  "about": "A sunny sticker-book farm seen from above: cartoon wool, wood and rubber effects, acoustic folk and pizzicato music, and a few comic wolf stings. Until a sound is made in the builder, the game plays its own made-in-code version of it (the stings, ambience and music are silent until made).",
+  "suffix": {
+    "sfx": "single isolated sound effect, close and clean, no music, no voices",
+    "ui": "short clean interface sound for a mobile game, no music, no voices",
+    "amb": "continuous ambience, close detail, no music, no melody, no voices",
+    "music": "instrumental"
+  },
+  "mix": {
+    "master": 1,
+    "buses": {
+      "music": 0.6,
+      "sfx": 1,
+      "amb": 0.6,
+      "ui": 0.7,
+      "vo": 1
+    },
+    "duck": {
+      "music": -10,
+      "amb": -6
+    },
+    "lowcut": {
+      "amb": 120
+    }
+  },
+  "voices": {},
+  "sounds": [
+    {
+      "id": "ui.tap",
+      "kind": "ui",
+      "prompt": "soft rubbery pop of a chunky toy button being pressed",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Any button tap in the menus, panels, shop and farm",
+      "hook": "js/engine/audio.js: sfx.tap, called by every button",
+      "gain": 0
+    },
+    {
+      "id": "ui.toggle",
+      "kind": "ui",
+      "prompt": "tiny switch flick, a small bright click with a soft wooden knock",
+      "seconds": 0.4,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Flipping a switch in Settings",
+      "hook": "js/scenes/settings.js: the change handler",
+      "gain": 0
+    },
+    {
+      "id": "ui.error",
+      "kind": "ui",
+      "prompt": "dull wooden knock, two quick taps on a hollow wooden box, a gentle no",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Something can't be done: not enough pelts, farm or toy box full, hay put somewhere blocked",
+      "hook": "js/scenes/shop.js: purchase() and purchaseItem() failures; js/scenes/farm.js: putFood()",
+      "gain": 0
+    },
+    {
+      "id": "ui.buy",
+      "kind": "ui",
+      "prompt": "three gold coins dropped onto a wooden shop counter, bright and cheerful",
+      "seconds": 0.9,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Buying a sheep or a farm goodie",
+      "hook": "js/scenes/shop.js: purchase() and purchaseItem() successes",
+      "gain": 0
+    },
+    {
+      "id": "sfx.appear",
+      "kind": "sfx",
+      "prompt": "a soft wool puff, a small cartoon pop of a sheep popping into place",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "A new flock pops into the pen at the start of a round",
+      "hook": "js/scenes/play.js: placeSheep() (fresh round)",
+      "gain": 0
+    },
+    {
+      "id": "sfx.baa",
+      "kind": "sfx",
+      "prompt": "a single friendly sheep bleat, close and clear, cartoon",
+      "seconds": 0.9,
+      "loop": false,
+      "variants": 4,
+      "trigger": "Sheep cheer when you catch the wolf, get petted or picked up, are bought or let go; pitch varies",
+      "hook": "js/scenes/play.js: caught(), missed(); farm.js: pet, drag, release; shop.js: purchase(); title.js: tapping a sheep",
+      "gain": 0
+    },
+    {
+      "id": "sfx.baa.cross",
+      "kind": "sfx",
+      "prompt": "a grumpy sheep bleat, short and annoyed, with a snort",
+      "seconds": 0.8,
+      "loop": false,
+      "variants": 2,
+      "trigger": "A sleeping sheep is woken by a ball or a lamb and gets cross",
+      "hook": "js/scenes/farm.js: wake()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.sniff",
+      "kind": "sfx",
+      "prompt": "two quick wet sniffs of a nose, snuffling",
+      "seconds": 0.7,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Using Sniff to send half the flock away",
+      "hook": "js/scenes/play.js: useHint()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.bump",
+      "kind": "sfx",
+      "prompt": "a soft woolly thump of one sheep butting another, a muffled bonk",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "An angry sheep rams its target, or a lamb barges into a sleeper",
+      "hook": "js/game/critter.js: updateAngry() and updatePrank() via world.sfx.bump",
+      "gain": 0
+    },
+    {
+      "id": "sfx.unmask",
+      "kind": "sfx",
+      "prompt": "a burst of fluffy wool puffing off with a soft whoosh and a cartoon poof",
+      "seconds": 0.9,
+      "loop": false,
+      "variants": 2,
+      "trigger": "The wolf's wool bursts off when it is unmasked (a catch, or after a miss)",
+      "hook": "js/scenes/play.js: unmask()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.howl",
+      "kind": "sfx",
+      "prompt": "a short cartoon wolf howl that ends in a yelp, close",
+      "seconds": 1.6,
+      "loop": false,
+      "variants": 2,
+      "trigger": "The unmasked wolf howls and bolts off the field",
+      "hook": "js/scenes/play.js: unmask() timer",
+      "gain": 0
+    },
+    {
+      "id": "sfx.pelt",
+      "kind": "sfx",
+      "prompt": "a soft thump and a small bright ding, like a coin landing in a wooden bowl",
+      "seconds": 0.6,
+      "loop": false,
+      "variants": 2,
+      "trigger": "A pelt flies to the counter and lands; also a refund when you let a sheep go",
+      "hook": "js/scenes/play.js: caught() and caughtPackWolf() flyPelt; farm.js: release",
+      "gain": 0
+    },
+    {
+      "id": "sfx.bonus",
+      "kind": "sfx",
+      "prompt": "a quick sparkly rising chime glissando, a magical zip",
+      "seconds": 0.8,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A very fast catch earns the speed bonus",
+      "hook": "js/scenes/play.js: caught() when the catch is in the fast band",
+      "gain": 0
+    },
+    {
+      "id": "sfx.miss",
+      "kind": "sfx",
+      "prompt": "a sad slide whistle falling and a soft rubbery boing, comic",
+      "seconds": 1.2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "You tap a sheep instead of the wolf",
+      "hook": "js/scenes/play.js: missed()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.gulp",
+      "kind": "sfx",
+      "prompt": "one big comical wet gulp, a swallow",
+      "seconds": 0.7,
+      "loop": false,
+      "variants": 2,
+      "trigger": "The hungry wolf finishes eating a sheep",
+      "hook": "js/scenes/play.js: updateHunger()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.hay.drop",
+      "kind": "sfx",
+      "prompt": "an armful of dry hay dropped on grass, a rustle and a soft thump",
+      "seconds": 0.8,
+      "loop": false,
+      "variants": 2,
+      "trigger": "Hay put down on the farm, or in a hunt with the corner button",
+      "hook": "js/scenes/farm.js: putFood(); js/scenes/play.js: useLure()",
+      "gain": 0
+    },
+    {
+      "id": "sfx.toy.flick",
+      "kind": "sfx",
+      "prompt": "a rubber ball flicked and bouncing once off a wooden fence",
+      "seconds": 0.7,
+      "loop": false,
+      "variants": 3,
+      "trigger": "You flick or throw a ball or beach ball on the farm",
+      "hook": "js/scenes/farm.js: pointer up on a toy",
+      "gain": 0
+    },
+    {
+      "id": "sfx.stampede.catch",
+      "kind": "sfx",
+      "prompt": "a springy cartoon boing with a tiny bright ding",
+      "seconds": 0.5,
+      "loop": false,
+      "variants": 3,
+      "trigger": "Tapping a wolf in the Wolf Stampede",
+      "hook": "js/scenes/bonus.js: pointer()",
+      "gain": 0
+    },
+    {
+      "id": "sting.stampede",
+      "kind": "sfx",
+      "prompt": "a pack of cartoon wolves howling together, excited, short",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The Wolf Stampede starts",
+      "hook": "js/scenes/bonus.js: enter()",
+      "gain": 0,
+      "suffix": "short sound effect, animal sounds only, no music, no speech"
+    },
+    {
+      "id": "sting.stampede.end",
+      "kind": "sfx",
+      "prompt": "a short cheerful trumpet fanfare of three notes, comic and bouncy",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "The Stampede summary appears",
+      "hook": "js/scenes/bonus.js: finish()",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.pack",
+      "kind": "sfx",
+      "prompt": "a pack of wolves growling and snarling, short, menacing but cartoonish",
+      "seconds": 1.8,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A Wolf Pack round starts",
+      "hook": "js/scenes/play.js: startRound() (pack banner)",
+      "gain": 0,
+      "suffix": "short sound effect, animal sounds only, no music, no speech"
+    },
+    {
+      "id": "sting.hungry",
+      "kind": "sfx",
+      "prompt": "a loud comic stomach growl, a rumbling belly",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A hungry wolf round starts",
+      "hook": "js/scenes/play.js: startRound() (hungry banner)",
+      "gain": 0,
+      "suffix": "short sound effect, animal sounds only, no music, no speech"
+    },
+    {
+      "id": "sting.midnight",
+      "kind": "sfx",
+      "prompt": "a single owl hoot followed by a soft music box chime",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "Midnight starts and the torch comes out",
+      "hook": "js/scenes/play.js: startRound() (midnight banner)",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.season",
+      "kind": "sfx",
+      "prompt": "a short bright pastoral jingle on a recorder and glockenspiel, four notes",
+      "seconds": 2.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A new season arrives",
+      "hook": "js/scenes/play.js: startRound() (season banner)",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.tier",
+      "kind": "sfx",
+      "prompt": "a short rising two-note flourish on a recorder, cheerful",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "You reach a harder flock size (Market day, Summer fair...)",
+      "hook": "js/scenes/play.js: caught() (tier banner)",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.record",
+      "kind": "sfx",
+      "prompt": "a bright triumphant three-note fanfare with a cymbal tap, short",
+      "seconds": 2,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A new best streak",
+      "hook": "js/scenes/play.js: caught() (record banner)",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.achievement",
+      "kind": "sfx",
+      "prompt": "a short bright chime of three rising notes on a glockenspiel",
+      "seconds": 1.5,
+      "loop": false,
+      "variants": 1,
+      "trigger": "An achievement unlocks",
+      "hook": "js/scenes/ui.js: celebrate()",
+      "gain": 0,
+      "suffix": "short musical sting, no voices"
+    },
+    {
+      "id": "sting.milestone",
+      "kind": "sfx",
+      "prompt": "a cheerful ding-ding of a small farm bell with a soft sheep bleat",
+      "seconds": 1.8,
+      "loop": false,
+      "variants": 1,
+      "trigger": "A streak milestone (50, 100, 150, 200) opens the visit-your-farm popup",
+      "hook": "js/scenes/play.js: showFarmPrompt()",
+      "gain": 0,
+      "suffix": "short sound effect, animal sounds only, no music, no speech"
+    },
+    {
+      "id": "amb.meadow",
+      "kind": "amb",
+      "prompt": "gentle meadow ambience, a few small birds chirping, soft grass rustle, an occasional sheep bell clink",
+      "seconds": 24,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Spring, summer and fall by day: the title, shop, hunt and daytime farm",
+      "hook": "js/engine/audio.js: soundscape(); play.js updateSoundscape(); title.js, shop.js, bonus.js, farm.js",
+      "gain": 0
+    },
+    {
+      "id": "amb.night",
+      "kind": "amb",
+      "prompt": "night meadow ambience, crickets chirping steadily, a soft owl hoot now and then",
+      "seconds": 24,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Night and midnight rounds, and the farm at night",
+      "hook": "js/scenes/play.js: updateSoundscape(); farm.js: update()",
+      "gain": 0
+    },
+    {
+      "id": "amb.winter",
+      "kind": "amb",
+      "prompt": "quiet snowy field ambience, a faint cold air hiss, tiny icy tinkles, a soft crunch now and then",
+      "seconds": 24,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Winter by day (replaces the meadow)",
+      "hook": "js/scenes/play.js: updateSoundscape()",
+      "gain": 0
+    },
+    {
+      "id": "amb.rain",
+      "kind": "amb",
+      "prompt": "steady light rain falling on grass and leaves",
+      "seconds": 24,
+      "loop": true,
+      "variants": 1,
+      "trigger": "A hunt in the rain, on top of the place's ambience",
+      "hook": "js/scenes/play.js: updateSoundscape()",
+      "gain": 0
+    },
+    {
+      "id": "amb.breeze",
+      "kind": "amb",
+      "prompt": "a steady gentle breeze rustling long grass and tree leaves",
+      "seconds": 24,
+      "loop": true,
+      "variants": 1,
+      "trigger": "A hunt on a windy day, on top of the place's ambience",
+      "hook": "js/scenes/play.js: updateSoundscape()",
+      "gain": 0
+    },
+    {
+      "id": "music.menu",
+      "kind": "music",
+      "prompt": "gentle cheerful acoustic folk tune, ukulele, light whistling and a soft shaker, friendly and bouncy",
+      "seconds": 75,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The title screen and the shop",
+      "hook": "js/scenes/title.js and shop.js: enter()",
+      "gain": 0
+    },
+    {
+      "id": "music.hunt",
+      "kind": "music",
+      "prompt": "playful mischievous tiptoeing tune, pizzicato strings, woodblock and a light xylophone, curious and gentle, steady medium tempo",
+      "seconds": 90,
+      "loop": true,
+      "variants": 1,
+      "trigger": "Hunting for the wolf",
+      "hook": "js/scenes/play.js: updateSoundscape()",
+      "gain": 0
+    },
+    {
+      "id": "music.midnight",
+      "kind": "music",
+      "prompt": "quiet sneaking suspense, pizzicato strings, celeste and soft bells, slow and creeping, light and cute, not scary",
+      "seconds": 75,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The midnight round with the torch",
+      "hook": "js/scenes/play.js: updateSoundscape()",
+      "gain": 0
+    },
+    {
+      "id": "music.stampede",
+      "kind": "music",
+      "prompt": "fast zany chase, banjo and fiddle, hand claps and a tambourine, frantic and comic",
+      "seconds": 60,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The Wolf Stampede",
+      "hook": "js/scenes/bonus.js: enter()",
+      "gain": 0
+    },
+    {
+      "id": "music.farm",
+      "kind": "music",
+      "prompt": "relaxed sunny countryside tune, fingerpicked acoustic guitar and a soft flute, calm and warm",
+      "seconds": 90,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The farm by day",
+      "hook": "js/scenes/farm.js: update()",
+      "gain": 0
+    },
+    {
+      "id": "music.farm.night",
+      "kind": "music",
+      "prompt": "soft music box lullaby with a warm harp, slow and sleepy",
+      "seconds": 75,
+      "loop": true,
+      "variants": 1,
+      "trigger": "The farm at night",
+      "hook": "js/scenes/farm.js: update()",
+      "gain": 0
+    }
+  ]
+}

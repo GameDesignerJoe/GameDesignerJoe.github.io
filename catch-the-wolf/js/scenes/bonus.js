@@ -9,6 +9,7 @@ import { freeCanvas } from '../engine/sprites.js';
 import { rand, clamp, pick, ease } from '../engine/util.js';
 import { playBackdrop } from './backdrop.js';
 import { el, banner, hudPelts, bumpPelts, celebrate } from './ui.js';
+import { soundscape } from '../engine/audio.js';
 import { noteStampede, checkAchievements } from '../game/achievements.js';
 
 const FURS = ['grey', 'grey', 'black', 'white'];
@@ -37,7 +38,8 @@ export const bonusScene = {
       </div>`);
     app.ui.append(this.ui);
     banner(app.ui, 'Wolf Stampede!', 'Tap every wolf you can!', 'good');
-    app.sfx.howl();
+    app.sfx.stampedeStart();
+    soundscape({ amb: ['amb.meadow'], music: 'music.stampede' });
   },
 
   exit() { freeCanvas(this.bg?.canvas); this.bg = null; },
@@ -92,7 +94,7 @@ export const bonusScene = {
     this.fx.sparkle(best.x, best.y, this.scale, 12);
     this.fx.burstWool(best.x, best.y, 'ash', this.scale * 0.6, 6);
     this.pops.push({ x: best.x, y: best.y, t: 0, text: `+${this.cfg.peltsPerWolf}` });
-    app.sfx.coin();
+    app.sfx.stampedeCatch();
     app.haptic(15);
     // Keep the pen busy.
     setTimeout(() => { if (this.phase === 'run') this.spawn(); }, 350);
@@ -158,7 +160,7 @@ export const bonusScene = {
         <div class="row"><button class="btn red big" data-go>${newSeason ? `On to ${this.cal.season.name}!` : 'Back to the hunt!'}</button></div>
       </div></div>`);
     app.ui.append(panel);
-    app.sfx.baa(1.1);
+    app.sfx.stampedeEnd();
     panel.querySelector('[data-go]').onclick = () => { app.sfx.tap(); app.go('play'); };
   },
 

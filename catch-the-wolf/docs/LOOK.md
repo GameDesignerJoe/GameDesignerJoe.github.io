@@ -33,6 +33,7 @@ The world has its own palette that follows the season: meadow `#7cc242` (spring)
 - Depth is a hard bottom edge, not blur: buttons carry an inset shade strip and a 5px ink shadow, chips 4px, panels 8px.
 - Corners: round to fit the size. Pills for chips and switches, 14 to 22px for buttons by size, 26px for panels, a circle for round icon buttons.
 - Panels: cream, one at a time, centred over the dimmed world. Nothing sits in a panel inside a panel.
+- Sliders (volume): the same ink-outlined pill as a switch, filled green up to the thumb, with a round white thumb and a hard shadow under it.
 - Buttons: sink 4px when pressed and the shadow closes up. Disabled is desaturated and dimmed. Focus is a 4px white ring.
 - Icons: drawn in the game's own ink style (`js/art/icons.js`: pelt, heart, goodies), never emoji and never a stock icon set.
 - Light comes from up-left: highlights up-left, shade and shadow down-right.

@@ -1,0 +1,56 @@
+[
+ {
+  "eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:2,pelts:30,streak:0,runSeed:77,seenHowTo:true,shopPromptShown:true,farm:[{uid:1,breed:'white',name:'A',x:0.5,y:0.5}],pantry:{hay:2},settings:{sound:true}})); location.hash='title'; location.reload(); 1"
+ },
+ {
+  "wait": 2200
+ },
+ {
+  "eval": "(()=>({test:'sound.js is loaded and read audio.json', ready: !!window.Sound && Sound.ready, count: Sound.list?.sounds?.length, game: Sound.list?.game, ok: !!window.Sound && Sound.ready && Sound.list.sounds.length===39 && Sound.list.folder==='catch-the-wolf'}))()"
+ },
+ {
+  "eval": "(async()=>{const list=Sound.list.sounds; const ids=list.map(s=>s.id); const mods=[...new Set(performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/\\/js\\/.*\\.js/.test(u)))]; const used=new Set(); for(const u of mods){ const t=await (await fetch(u)).text(); for(const m of t.matchAll(/['\"]((?:ui|sfx|sting|amb|music)\\.[a-z][a-z.]*[a-z])['\"]/g)) used.add(m[1]); } const missing=[...used].filter(i=>!ids.includes(i)); const unused=ids.filter(i=>!used.has(i)); const unwired=list.filter(s=>!s.hook).map(s=>s.id); const kinds={}; list.forEach(s=>kinds[s.kind]=(kinds[s.kind]||0)+1); return {test:'every sound the code plays is in the list, and every listed sound is played', modules:mods.length, used:used.size, missing, unused, unwired, kinds, ok: missing.length===0 && unused.length===0 && unwired.length===0 && used.size===39}})()"
+ },
+ {
+  "eval": "(()=>{const l=Sound.list.sounds; const bad=l.filter(s=>/\\b(wind|distant|far away|deep|spacious)\\b/i.test(s.prompt||'')).map(s=>s.id); const loopsOk=l.filter(s=>s.kind==='amb'||s.kind==='music').every(s=>s.loop===true && s.seconds>0); const oneShotsOk=l.filter(s=>s.kind!=='amb'&&s.kind!=='music').every(s=>!s.loop); return {test:'the list follows the format rules', bad, loopsOk, oneShotsOk, ok: bad.length===0 && loopsOk && oneShotsOk}})()"
+ },
+ {
+  "eval": "(async()=>{const A=await import('./js/engine/audio.js'); const ks=Object.keys(A.sfx); let threw=null; try{ for(const k of ks) A.sfx[k](); A.soundscape({amb:['amb.meadow'],music:'music.menu'}); }catch(e){ threw=String(e) } return {test:'with no files made yet nothing throws and the made-in-code sounds are the fallback', fns:ks.length, hasAny:Sound.has('ui.tap'), threw, ok: !threw && ks.length>=28 && Sound.has('ui.tap')===false}})()"
+ },
+ {
+  "eval": "(async()=>{const A=await import('./js/engine/audio.js'); window._real=window.Sound; const calls=window._calls=[]; window.Sound={has:()=>true, play:(id,o)=>calls.push(['play',id,o]), loop:(id)=>calls.push(['loop',id]), stop:(id)=>calls.push(['stop',id]), music:(id)=>calls.push(['music',id]), muted:(v)=>calls.push(['muted',v]), volume:()=>1, setVolume:(b,v)=>calls.push(['vol',b,v])}; const exp={tap:'ui.tap',toggle:'ui.toggle',error:'ui.error',buy:'ui.buy',baa:'sfx.baa',cross:'sfx.baa.cross',appear:'sfx.appear',bump:'sfx.bump',sniff:'sfx.sniff',poof:'sfx.unmask',howl:'sfx.howl',pelt:'sfx.pelt',bonus:'sfx.bonus',miss:'sfx.miss',gulp:'sfx.gulp',hay:'sfx.hay.drop',flick:'sfx.toy.flick',stampedeCatch:'sfx.stampede.catch',stampedeStart:'sting.stampede',stampedeEnd:'sting.stampede.end',achievement:'sting.achievement',pack:'sting.pack',hungry:'sting.hungry',midnight:'sting.midnight',season:'sting.season',tier:'sting.tier',record:'sting.record',milestone:'sting.milestone'}; const wrong=[]; for(const [k,id] of Object.entries(exp)){ calls.length=0; A.sfx[k](); if(!(calls[0]&&calls[0][0]==='play'&&calls[0][1]===id)) wrong.push(k+' -> '+JSON.stringify(calls[0])); } calls.length=0; A.sfx.baa(1.3); const rate=calls[0]&&calls[0][2]&&calls[0][2].rate; return {test:'each game event plays its own sound id once a file exists', checked:Object.keys(exp).length, wrong, rate, ok: wrong.length===0 && rate===1.3}})()"
+ },
+ {
+  "eval": "(async()=>{const A=await import('./js/engine/audio.js'); const calls=window._calls; A.soundscape({amb:[],music:null}); calls.length=0; ctw.go('title'); const t=calls.map(c=>c.join(':')); calls.length=0; ctw.go('shop'); const sh=calls.length; return {test:'title starts the meadow and the menu music, and the shop carries on', title:t, shopCalls:sh, ok: t.includes('loop:amb.meadow') && t.includes('music:music.menu') && sh===0}})()"
+ },
+ {
+  "eval": "(async()=>{const A=await import('./js/engine/audio.js'); const calls=window._calls; const run=(streak,weather)=>{ const d=ctw.save.data; d.streak=streak; delete d.round; A.soundscape({amb:[],music:null}); calls.length=0; ctw.go('play'); if(weather){ ctw.scene.round.weather=weather; ctw.scene.updateSoundscape(); } return calls.map(c=>c.join(':')); }; const day=run(6), night=run(12), mid=run(15), winter=run(168), rain=run(6,'rain'), wind=run(6,'wind'); const has=(l,x)=>l.includes(x); return {test:'the hunt picks ambience and music for the time, season and weather', day, night, mid, winter, rain, wind, ok: has(day,'music:music.hunt') && has(day,'loop:amb.meadow') && has(night,'loop:amb.night') && has(mid,'music:music.midnight') && has(winter,'loop:amb.winter') && has(rain,'loop:amb.rain') && has(wind,'loop:amb.breeze')}})()"
+ },
+ {
+  "eval": "(async()=>{const calls=window._calls; const d=ctw.save.data; d.streak=0; d.pelts=30; delete d.round; ctw.go('play'); await new Promise(r=>setTimeout(r,1800)); calls.length=0; const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); await new Promise(r=>setTimeout(r,2200)); const ids=calls.filter(c=>c[0]==='play').map(c=>c[1]); return {test:'catching the wolf plays the unmask, the howl, the cheer and the pelt', ids, ok: ids.includes('sfx.unmask') && ids.includes('sfx.howl') && ids.includes('sfx.baa') && ids.includes('sfx.pelt') && ids.includes('sfx.bonus')}})()"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(async()=>{const calls=window._calls; ctw.go('play'); await new Promise(r=>setTimeout(r,1800)); const s=ctw.scene; calls.length=0; const n=s.sheep.find(x=>!x.isWolf); s.pointer({type:'down',x:n.x,y:n.y,id:1}); await new Promise(r=>setTimeout(r,2000)); const ids=calls.filter(c=>c[0]==='play').map(c=>c[1]); return {test:'a miss plays the miss sound', ids, ok: ids.includes('sfx.miss') && ids.includes('sfx.unmask')}})()"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(async()=>{const calls=window._calls; document.querySelector('[data-again]')?.click(); ctw.save.data.pantry={hay:2}; ctw.save.data.streak=0; delete ctw.save.data.round; ctw.go('play'); await new Promise(r=>setTimeout(r,1800)); calls.length=0; document.querySelector('.btn.lure').click(); const ids=calls.filter(c=>c[0]==='play').map(c=>c[1]); return {test:'putting out hay plays the hay drop', ids, ok: ids.includes('sfx.hay.drop')}})()"
+ },
+ {
+  "eval": "(()=>{window._calls.length=0; ctw.openSettings(); const m=document.querySelector('[data-vol=music]'), e=document.querySelector('[data-vol=effects]'); const fire=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); }; fire(m,0.3); const afterMusic=window._calls.map(c=>c.join(':')); window._calls.length=0; fire(e,0.5); const afterEffects=window._calls.map(c=>c.join(':')); const sw=document.querySelector('[data-k=sound]'); window._calls.length=0; sw.checked=false; sw.dispatchEvent(new Event('change',{bubbles:true})); const afterMute=window._calls.map(c=>c.join(':')); sw.checked=true; sw.dispatchEvent(new Event('change',{bubbles:true})); return {test:'Settings has Music and Effects sliders that set the volumes, and the Sound switch mutes', afterMusic, afterEffects, afterMute, fill:m.style.getPropertyValue('--v'), ok: afterMusic.join()==='vol:music:0.3' && ['vol:sfx:0.5','vol:ui:0.5','vol:amb:0.5'].every(x=>afterEffects.includes(x)) && afterMute.includes('muted:true') && m.style.getPropertyValue('--v')==='0.3'}})()"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/a-settings.png"
+ },
+ {
+  "eval": "(()=>{window.Sound=window._real; return {test:'put the real sound player back', ok: !!window.Sound.list}})()"
+ }
+]

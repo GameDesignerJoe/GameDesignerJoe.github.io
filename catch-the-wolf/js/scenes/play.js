@@ -14,6 +14,7 @@ import { Particles } from '../engine/particles.js';
 import { freeCanvas, sprite, blit } from '../engine/sprites.js';
 import { ITEM_PAINTERS } from '../art/props.js';
 import { Timers, rand, clamp, ease, shuffle } from '../engine/util.js';
+import { soundscape } from '../engine/audio.js';
 import { peltURL, sheepURL, iconURL } from '../art/icons.js';
 import { playBackdrop, farmSnapshotURL } from './backdrop.js';
 import { el, banner, hudPelts, bumpPelts, flyPelt, celebrate } from './ui.js';
@@ -134,7 +135,7 @@ export const playScene = {
     this.wireLure(lure);
     this.lure = lure;
     this.world.foods = [lure];
-    app.sfx.pop();
+    app.sfx.hay();
     app.haptic(15);
     this.fx.sparkle(lure.x, lure.y, sc, 8, '#d8ff9a');
     banner(app.ui, 'Sheep, come eat!', "Watch who doesn't", 'good');
@@ -231,18 +232,19 @@ export const playScene = {
     this.paintBackdrop();
     this.atmo = new Atmosphere({ light: this.cal.time.light, weather: this.round.weather, season: this.cal.season.id });
     this.atmo.resize(app.w, app.h);
-    if (prevSeason && prevSeason !== this.cal.season.id) banner(app.ui, `${this.cal.season.name} arrives!`, 'A new season, new dangers', 'good');
+    if (prevSeason && prevSeason !== this.cal.season.id) { banner(app.ui, `${this.cal.season.name} arrives!`, 'A new season, new dangers', 'good'); app.sfx.season(); }
     if (this.torchMode()) {
       this.torchTouch = this.torchTouch ?? matchMedia('(pointer: coarse)').matches;
       this.torchPos = { x: this.field.x + this.field.w / 2, y: this.field.y + this.field.h / 2 };
       this.press = null;
-      if (first || this.cal.round === 0) banner(app.ui, 'Midnight!', 'Drag to shine your torch · tap to catch', 'good low');
+      if (first || this.cal.round === 0) { banner(app.ui, 'Midnight!', 'Drag to shine your torch · tap to catch', 'good low'); app.sfx.midnight(); }
     }
     // Once a day the wolf is hungry: it hunts the flock while you hunt it.
     this.hunger = special === 'hungry' ? { rest: db.game.hungryWolf.startDelay, victim: null, bite: 0 } : null;
-    if (this.hunger && !this.torchMode()) banner(app.ui, 'Hungry wolf!', 'It\'s eating the flock. Find it fast!', 'bad low');
+    if (this.hunger && !this.torchMode()) { banner(app.ui, 'Hungry wolf!', 'It\'s eating the flock. Find it fast!', 'bad low'); app.sfx.hungry(); }
     const n = this.disguised().length;
-    if (this.round.pack) banner(app.ui, 'Wolf pack!', `${n} wolves in the flock. Find them all!`, 'bad low');
+    if (this.round.pack) { banner(app.ui, 'Wolf pack!', `${n} wolves in the flock. Find them all!`, 'bad low'); app.sfx.pack(); }
+    this.updateSoundscape();
     // A wolf whose slip is only its colour gets a nudge, so you know what to look for.
     if (this.disguised().some((x) => x.tell?.colorOnly)) {
       this.timers.after(this.round.pack || this.hunger || this.torchMode() ? 1.8 : 0.3, () => {
@@ -309,7 +311,7 @@ export const playScene = {
     });
     sortByDepth(this.sheep);
     this.world.others = this.sheep;
-    if (fresh) this.timers.after(0.15, () => this.app.sfx.pop());
+    if (fresh) this.timers.after(0.15, () => this.app.sfx.appear());
   },
 
   // ---- input -------------------------------------------------------------------
@@ -401,18 +403,19 @@ export const playScene = {
     const cheer = result.speed === 'fast' ? 'Lightning fast!' : result.speed === 'quick' ? 'Quick catch!' : 'Gotcha!';
     banner(app.ui, `${this.round.pack ? 'Pack cleared! ' : ''}${cheer} +${result.gained}`, sh.tell.label, this.bannerSide(sh, 'good'));
     this.pendingBonus = result.bonus;
-    if (result.newRecord) this.timers.after(1.2, () => banner(app.ui, 'New record!', `Streak of ${app.save.data.streak}`, 'good'));
+    if (result.speed === 'fast') this.timers.after(0.2, () => app.sfx.bonus());
+    if (result.newRecord) this.timers.after(1.2, () => { banner(app.ui, 'New record!', `Streak of ${app.save.data.streak}`, 'good'); app.sfx.record(); });
     // The flock cheers.
     this.sheep.forEach((o, i) => { if (o !== sh) this.timers.after(0.25 + i * 0.04, () => { o.hop = 14 * o.scale; }); });
     this.timers.after(0.35, () => app.sfx.baa(1.15));
     this.timers.after(0.55, () => {
       flyPelt(app.ui, sh.x, sh.y - 30 * sh.scale, this.ui.querySelector('[data-pelts]').closest('.chip'), () => {
-        app.sfx.coin();
+        app.sfx.pelt();
         bumpPelts(this.ui, app.save.data.pelts);
       });
     });
     this.timers.after(1.9, () => {
-      if (result.tierUp) banner(app.ui, result.tierUp.name, 'Bigger flock, sneakier wolves', 'good');
+      if (result.tierUp) { banner(app.ui, result.tierUp.name, 'Bigger flock, sneakier wolves', 'good'); app.sfx.tier(); }
       if (result.promptShop) this.showShopPrompt();
       else if ((db.game.farmPromptAt || []).includes(app.save.data.streak)) this.showFarmPrompt();
       else this.nextRound(result.tierUp ? 0.9 : 0);
@@ -433,7 +436,7 @@ export const playScene = {
     const left = this.disguised().length;
     banner(app.ui, `+${gained} · ${left} to go!`, sh.tell.label, this.bannerSide(sh, 'good'));
     this.timers.after(0.4, () => flyPelt(app.ui, sh.x, sh.y - 30 * sh.scale, this.ui.querySelector('[data-pelts]').closest('.chip'), () => {
-      app.sfx.coin();
+      app.sfx.pelt();
       bumpPelts(this.ui, s.pelts);
     }));
     this.refreshHud();
@@ -451,7 +454,7 @@ export const playScene = {
     app.haptic(80);
     // Ring the wolf so the player sees what they missed before it unmasks.
     this.ring = { list: hiding, t: 0 };
-    app.sfx.wrong();
+    app.sfx.miss();
     this.timers.after(0.15, () => app.sfx.baa(0.85));
     // The innocent sheep shakes its head indignantly.
     sh.indignant = 0.9;
@@ -512,9 +515,20 @@ export const playScene = {
     // Remember who's left so leaving and coming back can't undo the sniff.
     if (s.round) s.round.sheep = this.live().map((x) => ({ look: x.look, isWolf: x.isWolf }));
     this.app.save.write();
-    this.app.sfx.baa(1.05);
+    this.app.sfx.sniff();
     bumpPelts(this.ui, s.pelts);
     this.refreshHud();
+  },
+
+  // Ambience follows the place: night, winter or meadow, with rain or a breeze on
+  // top when the weather says so. Music is the hunt's, or midnight's under the torch.
+  updateSoundscape() {
+    const night = this.cal.time.id === 'night' || this.cal.time.id === 'midnight';
+    const wx = this.round.weather;
+    const amb = [night ? 'amb.night' : this.cal.season.id === 'winter' ? 'amb.winter' : 'amb.meadow'];
+    if (wx === 'rain') amb.push('amb.rain');
+    if (wx === 'wind') amb.push('amb.breeze');
+    soundscape({ amb, music: this.torchMode() ? 'music.midnight' : 'music.hunt' });
   },
 
   // ---- dialogs -------------------------------------------------------------------
@@ -567,6 +581,7 @@ export const playScene = {
     const { app } = this;
     const s = app.save.data;
     const pic = farmSnapshotURL(s.farm, (a) => breedById(a.breed)?.look);
+    app.sfx.milestone();
     const panel = el(`
       <div class="scrim"><div class="panel" role="dialog" aria-modal="true" aria-label="Visit your farm">
         <h2>Streak of ${s.streak}!</h2>
@@ -682,7 +697,7 @@ export const playScene = {
     s.pelts -= lost;
     // A quiet fade (handled with the other leaving sheep), no burst.
     v.leaving = true; v.leaveDelay = 0; v.eaten = true; v.leaveFood();
-    app.sfx.wrong();
+    app.sfx.gulp();
     app.haptic(60);
     if (s.round) s.round.sheep = this.live().map((x) => ({ look: x.look, isWolf: x.isWolf }));
     app.save.write();

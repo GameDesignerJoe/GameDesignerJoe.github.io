@@ -1,6 +1,10 @@
-// Synthesised sound effects (WebAudio, no files to load). Each is a tiny
-// recipe; to swap one for a recorded sample later, replace its function body
-// with a buffer player — callers only use `sfx.name()`.
+// The game's sound. Callers only use `sfx.name()` and `soundscape()`.
+//
+// Recorded sounds: audio/audio.json lists every sound by id and sound.js plays
+// them (made in the Audio Builder, see audio-builder/FORMAT.md). Until a sound's
+// file exists, the made-in-code recipe below plays instead (`synth`), so the game
+// is never silent for one that isn't made yet. Sounds with no recipe (stings,
+// ambience, music) are simply silent until made.
 
 let ctx = null;
 let master = null;
@@ -19,7 +23,10 @@ function ac() {
   return ctx;
 }
 
-export function setSoundEnabled(on) { enabled = on; }
+export function setSoundEnabled(on) {
+  enabled = on;
+  try { if (window.Sound) Sound.muted(!on); } catch { /* sound.js is optional */ }
+}
 // Browsers only allow audio after a gesture; call this from the first tap.
 export function unlockAudio() { if (enabled) ac(); }
 
@@ -37,7 +44,7 @@ function noiseBuffer(c) {
 }
 let noise = null;
 
-export const sfx = {
+const synth = {
   // A bleat: buzzy saw with fast vibrato through two vowel formants.
   baa(pitch = 1) {
     const c = enabled && ac(); if (!c) return;
@@ -124,3 +131,67 @@ export const sfx = {
     o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.09);
   },
 };
+
+// --- recorded sounds ---------------------------------------------------------------
+// Plays `id` from its file if one has been made, otherwise runs the fallback.
+function play(id, opts, fallback) {
+  try {
+    if (enabled && window.Sound && Sound.has(id)) { Sound.play(id, opts); return; }
+  } catch { /* fall through to the recipe */ }
+  if (fallback) fallback();
+}
+
+export const sfx = {
+  // interface
+  tap: () => play('ui.tap', {}, synth.tap),
+  toggle: () => play('ui.toggle'),
+  error: () => play('ui.error', {}, synth.wrong),
+  buy: () => play('ui.buy', {}, synth.coin),
+  // sheep
+  baa: (pitch = 1) => play('sfx.baa', { rate: pitch }, () => synth.baa(pitch)),
+  cross: () => play('sfx.baa.cross', {}, () => synth.baa(0.7)),
+  appear: () => play('sfx.appear', {}, synth.pop),
+  bump: () => play('sfx.bump', {}, synth.pop),
+  sniff: () => play('sfx.sniff', {}, () => synth.baa(1.05)),
+  // the hunt
+  poof: () => play('sfx.unmask', {}, synth.poof),
+  howl: () => play('sfx.howl', {}, synth.howl),
+  pelt: () => play('sfx.pelt', {}, synth.coin),
+  bonus: () => play('sfx.bonus'),
+  miss: () => play('sfx.miss', {}, synth.wrong),
+  gulp: () => play('sfx.gulp', {}, synth.wrong),
+  // the farm and the hay
+  hay: () => play('sfx.hay.drop', {}, synth.pop),
+  flick: () => play('sfx.toy.flick', {}, synth.pop),
+  // Wolf Stampede
+  stampedeCatch: () => play('sfx.stampede.catch', {}, synth.coin),
+  stampedeStart: () => play('sting.stampede', {}, synth.howl),
+  stampedeEnd: () => play('sting.stampede.end', {}, () => synth.baa(1.1)),
+  // stings for the big moments (silent until made)
+  achievement: () => play('sting.achievement', {}, () => { synth.coin(); setTimeout(synth.coin, 140); }),
+  pack: () => play('sting.pack'),
+  hungry: () => play('sting.hungry'),
+  midnight: () => play('sting.midnight'),
+  season: () => play('sting.season'),
+  tier: () => play('sting.tier'),
+  record: () => play('sting.record'),
+  milestone: () => play('sting.milestone'),
+  // old names, kept so nothing breaks
+  pop: () => sfx.appear(),
+  coin: () => sfx.pelt(),
+  wrong: () => sfx.miss(),
+};
+
+// --- ambience and music ------------------------------------------------------------
+// Each scene says what should be looping; whatever isn't listed fades out, and a
+// loop that is already running carries on across scenes.
+let scape = { amb: [], music: null };
+export function soundscape({ amb = [], music = null } = {}) {
+  if (!window.Sound) return;
+  try {
+    for (const id of scape.amb) if (!amb.includes(id)) Sound.stop(id, 2);
+    for (const id of amb) if (!scape.amb.includes(id)) Sound.loop(id, { fade: 2 });
+    if (scape.music !== music) Sound.music(music, 2);
+    scape = { amb: [...amb], music };
+  } catch { /* sound is optional */ }
+}

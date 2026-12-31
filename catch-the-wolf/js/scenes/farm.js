@@ -21,6 +21,7 @@ import { farmBackdrop } from './backdrop.js';
 import { Atmosphere } from '../engine/atmosphere.js';
 import { farmLight } from '../game/daycycle.js';
 import { el, hudPelts, bumpPelts, banner } from './ui.js';
+import { soundscape } from '../engine/audio.js';
 
 const FOOD_BOX = { x: -42, y: -32, w: 84, h: 64 };
 // Farm props sheep can visit, by backdrop kind: how many at once.
@@ -39,6 +40,7 @@ export const farmScene = {
     this.tag = null;
     this.placing = null;
     this.atmo = new Atmosphere();
+    this.lastNight = undefined; // so the first update sets the soundscape
     this.fireflies = [];
     const s = app.save.data;
     this.ui = el(`
@@ -238,7 +240,7 @@ export const farmScene = {
           d.toy.kicker = null; // your doing: a sheep it wakes has no one to blame
           const a = Math.random() * Math.PI * 2, k = 320 * this.sc;
           d.toy.vx += Math.cos(a) * k; d.toy.vy += Math.sin(a) * k;
-          this.app.sfx.pop();
+          this.app.sfx.flick();
         } else {
           d.toy.kicker = null;
           const cap = 900 * this.sc, sp = Math.hypot(d.vx, d.vy), f = sp > cap ? cap / sp : 1;
@@ -269,14 +271,15 @@ export const farmScene = {
     const id = this.placing;
     if (!this.world.inside(x, y, 24 * this.sc) || this.world.avoid.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 20 * this.sc)) {
       banner(app.ui, 'Not there!', 'Pick an open patch of grass', 'bad');
+      app.sfx.error();
       return;
     }
     const d = placeFood(app.save.data, id, (x - area.x) / area.w, (y - area.y) / area.h);
-    if (!d) { banner(app.ui, 'Plenty out already!', `Up to ${db.itemRules.maxFoodOut} at a time`, 'bad'); this.placing = null; this.refreshTray(); return; }
+    if (!d) { banner(app.ui, 'Plenty out already!', `Up to ${db.itemRules.maxFoodOut} at a time`, 'bad'); app.sfx.error(); this.placing = null; this.refreshTray(); return; }
     app.save.write();
     const f = this.makeFood(d);
     this.foods.push(f);
-    app.sfx.pop();
+    app.sfx.hay();
     this.fx.sparkle(f.x, f.y, this.sc, 8, '#d8ff9a');
     // Everyone in reach drops what they're doing and comes to eat.
     const hungry = this.sheep.filter((sh) => !sh.leavingFarm && !sh.dragging && !sh.food && Math.hypot(sh.x - f.x, sh.y - f.y) < f.attract)
@@ -306,7 +309,7 @@ export const farmScene = {
       release(app.save.data, sh.data.uid);
       app.save.write();
       app.sfx.baa(1.2);
-      if (refund) { app.sfx.coin(); bumpPelts(this.ui, app.save.data.pelts); }
+      if (refund) { app.sfx.pelt(); bumpPelts(this.ui, app.save.data.pelts); }
       // Trot out through the gate, then vanish.
       sh.data = null;
       sh.leaveFood();
@@ -335,6 +338,11 @@ export const farmScene = {
     if (this.world) this.world.night = L.isNight;
     const label = `My farm · ${L.icon} ${L.name}`;
     if (label !== this.lastLabel) { this.lastLabel = label; this.ui.querySelector('[data-time]').textContent = label; }
+    // Day and night each have their own ambience and music.
+    if (L.isNight !== this.lastNight) {
+      this.lastNight = L.isNight;
+      soundscape({ amb: [L.isNight ? 'amb.night' : 'amb.meadow'], music: L.isNight ? 'music.farm.night' : 'music.farm' });
+    }
     for (const f of this.fireflies) {
       f.ph += dt * f.sp;
       f.x += Math.cos(f.ph * 1.3) * 14 * dt; f.y += Math.sin(f.ph) * 10 * dt;
@@ -366,7 +374,7 @@ export const farmScene = {
     const culprit = kicker && !kicker.gone && !kicker.leavingFarm ? kicker : null;
     sh.wakeAngry(culprit, toy, GRUDGE);
     this.fx.anger(sh.x + 18 * sh.scale, sh.y - 52 * sh.scale, sh.scale * 1.3);
-    this.app.sfx.baa(0.7);
+    this.app.sfx.cross();
     this.app.haptic(25);
     // Name the grudge, so it's clear what's going on.
     const name = (s) => s?.data?.name || 'A sheep';

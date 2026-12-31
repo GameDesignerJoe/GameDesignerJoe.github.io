@@ -10,10 +10,12 @@ import { el, hudPelts, celebrate } from './ui.js';
 import { openAchievements } from './achievements.js';
 import { checkAchievements, allAchievements } from '../game/achievements.js';
 import { paddockWorld } from '../game/world.js';
+import { soundscape } from '../engine/audio.js';
 
 export const titleScene = {
   enter(app) {
     this.app = app;
+    soundscape({ amb: ['amb.meadow'], music: 'music.menu' });
     this.fx = new Particles();
     this.sheep = [];
     const s = app.save.data;

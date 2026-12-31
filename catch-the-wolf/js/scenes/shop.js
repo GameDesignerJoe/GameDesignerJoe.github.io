@@ -7,11 +7,13 @@ import { titleBackdrop } from './backdrop.js';
 import { freeCanvas } from '../engine/sprites.js';
 import { peltURL, sheepURL } from '../art/icons.js';
 import { el, hudPelts, bumpPelts, banner, celebrate } from './ui.js';
+import { soundscape } from '../engine/audio.js';
 import { checkAchievements } from '../game/achievements.js';
 
 export const shopScene = {
   enter(app) {
     this.app = app;
+    soundscape({ amb: ['amb.meadow'], music: 'music.menu' });
     const s = app.save.data;
     this.ui = el(`
       <div class="shop-wrap">
@@ -91,13 +93,13 @@ export const shopScene = {
     const r = buyItem(app.save.data, id);
     if (r.ok) {
       app.save.write();
-      app.sfx.coin();
+      app.sfx.buy();
       app.haptic(20);
       banner(app.ui, `${r.item.name}!`, r.item.lure ? 'Use it on the farm, or the corner button on a hunt' : r.item.kind === 'food' ? 'Put it out from the farm tray' : 'It\'s waiting on your farm', 'good low');
       bumpPelts(this.ui, app.save.data.pelts);
       this.render();
     } else {
-      app.sfx.wrong();
+      app.sfx.error();
       const msg = r.reason === 'toys' ? ['Toy box is full!', `Up to ${db.itemRules.maxToys} toys on the farm`]
         : ['Need more wolves!', `${r.need} more pelt${r.need === 1 ? '' : 's'} to go`];
       banner(app.ui, msg[0], msg[1], 'bad low');
@@ -112,14 +114,14 @@ export const shopScene = {
       const got = checkAchievements(app.save.data);
       app.save.write();
       celebrate(app, got);
-      app.sfx.coin();
+      app.sfx.buy();
       setTimeout(() => app.sfx.baa(1.1), 180);
       app.haptic(25);
       banner(app.ui, 'Purchase successful!', `Say hello to ${r.animal.name}`, 'good low');
       bumpPelts(this.ui, app.save.data.pelts);
       this.render();
     } else {
-      app.sfx.wrong();
+      app.sfx.error();
       const msg = r.reason === 'full' ? ['Farm is full!', 'Drag a sheep to the farm gate to let it go']
         : ['Need more wolves!', `${r.need} more pelt${r.need === 1 ? '' : 's'} to go`];
       banner(app.ui, msg[0], msg[1], 'bad low');

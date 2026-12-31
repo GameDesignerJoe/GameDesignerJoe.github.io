@@ -18,7 +18,7 @@ import { openSettings } from './scenes/settings.js';
 // Bump on every push that changes the game: it keeps GitHub Pages' cache from
 // pairing new code with old data, and it is the number Settings shows. Update
 // app in Settings reads this line from the server (shared/README.md).
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';
 
 const SCENES = { title: titleScene, play: playScene, shop: shopScene, farm: farmScene, bonus: bonusScene };
 
@@ -105,15 +105,16 @@ function frame(now) {
 
 async function boot() {
   save.load();
-  setSoundEnabled(save.data.settings.sound);
   try {
-    await Promise.all([loadData('./data/', VERSION), loadOverrides(`./data/sprites.json?v=${VERSION}`), document.fonts?.ready]);
+    // sound.js (loaded by index.html) reads audio/audio.json; no list just means no recorded sounds yet.
+    await Promise.all([loadData('./data/', VERSION), loadOverrides(`./data/sprites.json?v=${VERSION}`), document.fonts?.ready, window.Sound?.init({ game: 'catch-the-wolf', version: VERSION }).catch(() => {})]);
   } catch (e) {
     console.error(e);
     const b = document.getElementById('boot');
     b.innerHTML = `The sheep got out! Couldn't load the game data.<br><button class="btn" style="margin-top:14px" onclick="location.reload()">Try again</button>`;
     return;
   }
+  setSoundEnabled(save.data.settings.sound); // after sound.js has read its own saved settings
   // Drop farm animals whose breed no longer exists (renamed/removed in data).
   const before = save.data.farm.length;
   save.data.farm = save.data.farm.filter((a) => breedById(a.breed));

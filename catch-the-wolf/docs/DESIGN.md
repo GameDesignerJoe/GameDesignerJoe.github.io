@@ -151,6 +151,28 @@ instead, decode it into a buffer once and play it from the same function.
 **Save shape change.** Bump `VERSION` in `storage.js` and add a step to
 `migrate()`.
 
+## Sound
+
+Every sound goes through `js/engine/audio.js`: scenes call `sfx.name()` and
+`soundscape({ amb, music })` and never touch a file. `audio/audio.json` lists all 39
+sounds (4 interface, 24 effects and stings, 5 ambience loops, 6 music tracks) with the
+ElevenLabs prompt, what triggers each, and the place in the code that plays it (`hook`).
+The shared player `sound.js` (copied from `audio-builder/`) plays them by id.
+
+Joe makes the sounds in the Audio Builder (`/audio-builder/`, pick Catch the Wolf, press
+**Put sounds in now**). It saves the files to `audio/`, fills in `files` and evens the
+loudness. Until a sound has a file, the made-in-code recipe plays in its place (the stings,
+ambience and music have none and stay silent), so the game is never half-silent.
+
+- **Ambience** follows the place: meadow by day, night, winter, plus rain or a breeze on
+  top when the weather says so. **Music** is the menu's, the hunt's, midnight's, the
+  Stampede's, or the farm's by day or night. A loop already running carries on across scenes.
+- **Settings** has the Sound switch and Music and Effects sliders (Effects is sounds,
+  interface and ambience), remembered on the device by `sound.js`.
+- **Add a sound:** add a row to `audio/audio.json` (never rename an id the code uses),
+  add a one-line function to `sfx` in `audio.js`, call it where the event happens, and
+  record the `hook`. `steps-audio.json` fails if the code and the list disagree.
+
 ## Testing
 
 ```bash
@@ -166,7 +188,7 @@ node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/ --w 400 --h 760 --dpr
 On Linux, point it at a Chromium with `CHROME=/path/to/chrome`.
 `steps-notes.json` covers the hungry-wolf day slot, save migration, achievements,
 farm fixtures, the bedtime huddle, and grudges. `steps-notes2.json` covers the
-Wolf Pack, milestones, the colour hint, the night torch, Stampede taps, and lamb pranks. `steps-update.json` covers Settings' version line and Update app button. `steps-lure.json` covers the hay lure: the corner button, the flock gathering while wolves stay out, and the hay running out.
+Wolf Pack, milestones, the colour hint, the night torch, Stampede taps, and lamb pranks. `steps-audio.json` covers the sound list, the event-to-sound mapping, the soundscape and the volume sliders. `steps-update.json` covers Settings' version line and Update app button. `steps-lure.json` covers the hay lure: the corner button, the flock gathering while wolves stay out, and the hay running out.
 
 `steps-regress.json` is the regression suite. Each check prints `"ok": true`
 or false. It covers:

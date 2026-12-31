@@ -1,10 +1,15 @@
-// Settings dialog (overlay on any scene): sound, vibration, stats, version and
-// Update app (shared/app-update.js), reset.
+// Settings dialog (overlay on any scene): sound and its volumes, vibration, stats,
+// version and Update app (shared/app-update.js), reset.
 
 import { setSoundEnabled } from '../engine/audio.js';
 import { el } from './ui.js';
 import { openAchievements } from './achievements.js';
 import { updateApp } from '../../../shared/app-update.js';
+
+// The player's own volumes (sound.js remembers them on the device). Effects is
+// everything that isn't music: sounds, interface and ambience.
+const EFFECT_BUSES = ['sfx', 'ui', 'amb'];
+const volume = (which) => { try { return window.Sound ? Sound.volume(which === 'music' ? 'music' : 'sfx') : 1; } catch { return 1; } };
 
 export function openSettings(app) {
   const s = app.save.data;
@@ -12,6 +17,8 @@ export function openSettings(app) {
     <div class="scrim"><div class="panel" role="dialog" aria-modal="true" aria-label="Settings">
       <h2>Settings</h2>
       <label class="toggle">Sound <input type="checkbox" data-k="sound" ${s.settings.sound ? 'checked' : ''}></label>
+      <label class="slider">Music <input type="range" min="0" max="1" step="0.05" value="${volume('music')}" style="--v:${volume('music')}" data-vol="music"></label>
+      <label class="slider">Effects <input type="range" min="0" max="1" step="0.05" value="${volume('effects')}" style="--v:${volume('effects')}" data-vol="effects"></label>
       <label class="toggle">Vibration <input type="checkbox" data-k="haptics" ${s.settings.haptics ? 'checked' : ''}></label>
       <label class="toggle">Colour-friendly tells <input type="checkbox" data-k="colorSafe" ${s.settings.colorSafe ? 'checked' : ''}></label>
       <div class="stats">
@@ -30,11 +37,20 @@ export function openSettings(app) {
     </div></div>`);
   app.ui.append(panel);
   panel.addEventListener('change', (e) => {
+    if (e.target.dataset.vol === 'effects') { app.sfx.tap(); return; } // let go of the slider: hear how loud it is now
     const k = e.target.dataset.k;
     if (!k) return;
     s.settings[k] = e.target.checked;
     if (k === 'sound') setSoundEnabled(e.target.checked);
     app.save.write();
+    app.sfx.toggle();
+  });
+  panel.addEventListener('input', (e) => {
+    const which = e.target.dataset.vol;
+    if (!which || !window.Sound) return;
+    const v = Number(e.target.value);
+    e.target.style.setProperty('--v', v);
+    for (const bus of which === 'music' ? ['music'] : EFFECT_BUSES) Sound.setVolume(bus, v);
   });
   panel.querySelector('[data-close]').onclick = () => { app.sfx.tap(); panel.remove(); };
   panel.querySelector('[data-achv]').onclick = () => { app.sfx.tap(); panel.remove(); openAchievements(app); };
