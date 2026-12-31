@@ -60,7 +60,7 @@ function layout(G,L0){const D=G.DEF,K=G.key,R=(B,L,c,t,o={})=>{B.rooms[K(L,c)]={
  };
  return{base,I}}
 // a sensible priority order; random builds perturb it
-const PRI=['geiger','suits1','gen','exhaust','fan','packed','backup','roofTop','codet','heater','fuel2','medkit','antibio','iodide','vitc','tpLots','lanterns','candles','goose','plate','crowbar','compost','pad','spares','tools','bunks','vent2','fan2','biocide','storage','well','wfilter','grow','seeds','kitchen','hotplate','rec','games','radio','shower','poncho','suits2','leadBunk','roofAll','blast','hepa','valve','fuel3','bunk2','lock','decon','gun','bat','books','batteries','sealed','stove','wood','crank','solar','battery','roofBeams','leadAll','storage2','decoy','pitcam','tpSome'];
+const PRI=['geiger','crank','suits1','gen','exhaust','fan','packed','backup','roofTop','codet','heater','fuel2','medkit','antibio','iodide','vitc','tpLots','lanterns','candles','goose','plate','crowbar','compost','pad','spares','tools','bunks','vent2','fan2','biocide','storage','well','wfilter','grow','seeds','kitchen','hotplate','rec','games','radio','shower','poncho','suits2','leadBunk','roofAll','blast','hepa','valve','fuel3','bunk2','lock','decon','gun','bat','books','batteries','sealed','stove','wood','solar','battery','roofBeams','leadAll','storage2','decoy','pitcam','tpSome'];
 
 function sellAll(G,B){B.assets={};for(const a of G.assetsOf(B))B.assets[a.id]=a.sell?'sell':a.loan?'loan':'keep'}
 function buy(G,B,order,I,cap){const got=new Set();let more=true;cap=cap==null?G.budget(B):cap;
@@ -95,7 +95,7 @@ function score(G,B,seeds,opt){let g=0;const causes={};for(const s of seeds){cons
 
 // ---------- the search ----------
 function makeBuild(G,hh,L0,order){const{base,I}=layout(G,L0);const B=base(hh);sellAll(G,B);const got=buy(G,B,order,I);return{B,got,L0}}
-function randomOrder(r){const pri=PRI.map((id,i)=>[id,i+(r()-.5)*2*(6+r()*30)]);const boost=['roofTop','roofAll','roofBeams','leadBunk','leadAll','blast','plate','well','grow','storage','bunk2','gen','geiger','suits1','crowbar'];
+function randomOrder(r){const pri=PRI.map((id,i)=>[id,i+(r()-.5)*2*(6+r()*30)]);const boost=['crank','roofTop','roofAll','roofBeams','leadBunk','leadAll','blast','plate','well','grow','storage','bunk2','gen','geiger','suits1','crowbar'];
  for(const p of pri)if(boost.includes(p[0])&&r()<.25)p[1]-=40;for(const p of pri)if(r()<.12)p[1]+=200; // sometimes skip things entirely
  return pri.sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
 function explore(G,hh,ix){const r=rng(9000+ix*131),seeds=[...Array(NS)].map((_,i)=>11+i*104729+ix),out=[];
