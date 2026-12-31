@@ -48,6 +48,10 @@ PIECES = {
 }
 
 
+# Sheep whose face is narrower than the standard head: eyes drawn closer together (and a bit smaller).
+EYE_SQUEEZE = {'highland-moo': 0.75}
+
+
 def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
@@ -148,7 +152,7 @@ def main():
             'description': s['shopDescription'],
             'icon': {'file': 'icon.png', 'w': icon.width, 'h': icon.height},
             'eyes': {'x': round((cx - 512) * K, 2), 'y': round(TOP_UNIT + (cy - BASE_TOP) * K, 2),
-                     'gap': round((b['cx'] - a['cx']) * K / 2, 2)},
+                     'gap': round((b['cx'] - a['cx']) * K / 2 * EYE_SQUEEZE.get(sid, 1), 2)},
             'body': body, 'head': head, 'pieces': pieces,
         }
         print(f"{sid:20s} body {body['w']}x{body['h']} head {head['w']}x{head['h']} pieces {[p['file'] for p in pieces]}")
