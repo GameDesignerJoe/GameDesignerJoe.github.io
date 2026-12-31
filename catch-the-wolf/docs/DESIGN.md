@@ -204,6 +204,9 @@ or false. It covers:
 art, e.g. to give an image generator: run `shoot.mjs` on it with `--transparent 1`, one
 `show('<breed id>')` step per PNG (or `show('sheet')` with `--w 1600 --h 1060` for a
 contact sheet).
+`tools/special-sheep-brief.html` draws a one-page brief for designing a special sheep (a
+fixed breed that appears in the hunt): it marks the spots where a wolf's slip is painted
+(same numbers as `tellcard.js`) so a costume leaves them clear.
 `tools/model-sheet.html` draws one reference sheet of how a sheep is built (its five
 layers) and every variation the game supports, to hand to an image generator when
 designing a new sheep type (`--w 2000 --h 3300`, then crop to `window.finalY`).

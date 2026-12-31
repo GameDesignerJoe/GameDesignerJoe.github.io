@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch the Wolf — special sheep brief</title>
+<!-- One page to hand an image generator when designing a special sheep (a fixed breed
+     that appears in the hunt). It marks where the wolf's slips are painted, using the
+     same spots as js/art/tellcard.js, so a costume leaves them visible.
+       node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/tools/special-sheep-brief.html \
+         --w 2000 --h 1500 --wait 4000 --out special-sheep-brief.png -->
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: #fff7e4; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  import { paintSheep } from '../js/art/sheep.js';
+  import { INK } from '../js/art/draw.js';
+  try { await Promise.all([document.fonts.load('48px "Lilita One"'), document.fonts.load('800 26px Nunito'), document.fonts.load('900 26px Nunito')]); } catch (e) { /* system fonts */ }
+
+  const W = 2000, H = 1500;
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const TITLE = '"Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif', BODY = 'Nunito, system-ui, sans-serif';
+  const LINE = '#e6d6ad', MUTED = '#5a5f73';
+  ctx.fillStyle = '#fff7e4'; ctx.fillRect(0, 0, W, H);
+  const text = (t, x, y, font = `800 27px ${BODY}`, color = INK, align = 'left') => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(t, x, y); };
+  const card = (x, y, w, h) => { ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = LINE; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill(); ctx.stroke(); };
+
+  // ---- the slip spots, in sheep units (the same numbers the in-game "here's what you missed" card rings)
+  const ZONES = [
+    { n: 1, name: 'Head', color: '#ee3b2f', circles: [[0, -48, 30], [0, -68, 14]], label: [-175, -96, 'left'],
+      what: 'Face, ears, eyes, nose, muzzle', slips: 'wolf ears, yellow eyes, long snout, fangs, scowl, black nose' },
+    { n: 2, name: 'Tail', color: '#f08a1c', circles: [[-9, 60, 22], [18, 50, 15]], label: [150, 84, 'right'],
+      what: 'The tail at the back', slips: 'a bushy grey wolf tail, or just its tip' },
+    { n: 3, name: 'Feet', color: '#2f8fd8', circles: [[-17, 50, 14], [17, 50, 14]], label: [-175, 30, 'left'],
+      what: 'The two rear feet, peeking out at the back', slips: 'clawed grey paws instead of hooves' },
+    { n: 4, name: 'Flanks', color: '#2fa84f', circles: [[-14, 10, 16], [14, 16, 16], [2, 28, 16]], label: [150, 8, 'right'],
+      what: 'Both sides and the rump of the body', slips: 'a rip in the wool with grey fur showing through' },
+  ];
+  const K = 6.2, CX = 515, CY = 850;
+
+  // ---------------------------------------------------------------- title
+  text('Special sheep: design brief', 50, 76, `400 62px ${TITLE}`);
+  text('A special sheep is one fixed breed (a Unicorn is always a Unicorn) that you meet in the hunt. The wolf can wear its costume and hides one small slip.', 50, 122, `700 26px ${BODY}`, '#4a4f63');
+  text('So the costume must leave the spots where a slip would show completely clear.', 50, 156, `700 26px ${BODY}`, '#4a4f63');
+
+  // ---------------------------------------------------------------- the zone map
+  card(50, 190, 930, 1260);
+  text('Where the wolf hides its slip', 80, 244, `400 38px ${TITLE}`);
+  ctx.save(); ctx.translate(CX, CY); ctx.scale(K, K);
+  paintSheep(ctx, { wool: 'cream', face: 'cream' }, { shadow: false });
+  ctx.restore();
+  // soft fills first, then crisp dashed outlines, so the sheep stays readable underneath
+  for (const pass of ['fill', 'line']) {
+    for (const z of ZONES) {
+      ctx.save(); ctx.translate(CX, CY); ctx.scale(K, K);
+      ctx.fillStyle = z.color + '33'; ctx.strokeStyle = z.color; ctx.lineWidth = 1.3; ctx.setLineDash([2.6, 1.8]);
+      for (const [x, y, r] of z.circles) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if (pass === 'fill') ctx.fill(); else ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+  // the whole fleece, for the wool colour note
+  ctx.save(); ctx.translate(CX, CY); ctx.scale(K, K);
+  ctx.strokeStyle = '#8a5bd6'; ctx.lineWidth = 1.1; ctx.setLineDash([3.2, 2.4]); ctx.beginPath(); ctx.ellipse(0, 6, 37, 43, 0, 0, 7); ctx.stroke(); ctx.restore();
+  // numbered badges with leader lines (badge x/y in pixels from the sheep's centre, anchor in sheep units)
+  const badge = (n, x, y, color) => {
+    ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); ctx.stroke();
+    text(String(n), x, y + 10, `900 30px ${BODY}`, '#fff', 'center');
+  };
+  const BADGES = [
+    { n: 1, color: '#ee3b2f', at: [-370, -330], anchor: [-30, -52] },
+    { n: 3, color: '#2f8fd8', at: [-370, 330], anchor: [-17, 50] },
+    { n: 5, color: '#8a5bd6', at: [-370, -40], anchor: [-36, 8] },
+    { n: 4, color: '#2fa84f', at: [370, -40], anchor: [16, 14] },
+    { n: 2, color: '#f08a1c', at: [370, 330], anchor: [18, 52] },
+  ];
+  for (const b of BADGES) {
+    ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(CX + b.at[0], CY + b.at[1]); ctx.lineTo(CX + b.anchor[0] * K, CY + b.anchor[1] * K); ctx.stroke();
+    badge(b.n, CX + b.at[0], CY + b.at[1], b.color);
+  }
+
+  // ---------------------------------------------------------------- right column
+  let y = 190;
+  card(1010, y, 940, 640);
+  text('Keep these spots clear and plain', 1040, y + 54, `400 38px ${TITLE}`);
+  let ry = y + 108;
+  for (const z of ZONES) {
+    ctx.fillStyle = z.color; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1066, ry - 8, 20, 0, 7); ctx.fill(); ctx.stroke();
+    text(String(z.n), 1066, ry + 2, `900 24px ${BODY}`, '#fff', 'center');
+    text(`${z.name}: ${z.what}`, 1102, ry, `900 26px ${BODY}`);
+    text(`A slip shows here: ${z.slips}.`, 1102, ry + 34, `700 22px ${BODY}`, MUTED);
+    ry += 96;
+  }
+  ctx.fillStyle = '#8a5bd6'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1066, ry - 8, 20, 0, 7); ctx.fill(); ctx.stroke();
+  text('5', 1066, ry + 2, `900 24px ${BODY}`, '#fff', 'center');
+  text('Wool colour: pick one main colour', 1102, ry, `900 27px ${BODY}`);
+  text('A slip can shift it to a slightly wrong shade. Patterns and stripes are fine.', 1102, ry + 34, `700 23px ${BODY}`, MUTED);
+  ry += 80;
+  text('"Clear" means: nothing in front of it, no hat, helmet, hair, wing or cloth over it.', 1040, ry, `800 24px ${BODY}`, '#b8381f');
+
+  y = 850;
+  card(1010, y, 940, 270);
+  text('Yours to design', 1040, y + 54, `400 38px ${TITLE}`);
+  const free = [
+    'A hat, horn, crown or mane on the back of the head, between the ears.',
+    'Wings, spines, antennae or a cape edge outside the sheep\'s outline.',
+    'A stripe, saddle or row of plates down the middle of the back.',
+    'The wool\'s colour and pattern, and what the wool is made of.',
+  ];
+  free.forEach((t, i) => { ctx.fillStyle = '#6cc644'; ctx.beginPath(); ctx.arc(1056, y + 100 + i * 42 - 8, 8, 0, 7); ctx.fill(); text(t, 1082, y + 100 + i * 42, `800 24px ${BODY}`); });
+
+  y = 1140;
+  card(1010, y, 940, 310);
+  text('Same style as the sheep you were shown', 1040, y + 54, `400 38px ${TITLE}`);
+  const style = [
+    'Straight down from above, facing up, left and right matching.',
+    'Thick navy outline, the same thickness everywhere, even on small details.',
+    'Flat colour, big round cloud-lobe wool (no scales), a highlight up-left.',
+    'The same face as the white sheep. Same body size. No shadow, no text.',
+  ];
+  style.forEach((t, i) => { ctx.fillStyle = '#ee5b3f'; ctx.beginPath(); ctx.arc(1056, y + 100 + i * 42 - 8, 8, 0, 7); ctx.fill(); text(t, 1082, y + 100 + i * 42, `800 24px ${BODY}`); });
+  document.title = 'ready';
+</script>
+</body>
+</html>
