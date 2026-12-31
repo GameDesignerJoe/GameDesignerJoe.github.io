@@ -1,24 +1,68 @@
 [
-  {"eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:2,pelts:500,streak:0,runSeed:77,seenHowTo:true,shopPromptShown:true,farm:[],settings:{sound:false}})); location.hash='title'; location.reload(); 1"},
-  {"wait": 2500},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const sp=R.specialBreeds(); return {test:'12 special breeds loaded, none in the round pool', n:sp.length, ok: sp.length===12 && sp.every(b=>!b.inRounds && b.price>0 && b.look.special)}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const mk=(seed)=>{let s=seed;return()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)}; let none=0, one=0, rep=0, recent=[], N=20000, rnd=mk(5), owned=['unicorn']; let prev=null; for(let i=0;i<N;i++){const p=R.pickSpecial(owned,recent,rnd); if(p){one++; if(prev===p) rep++;} else none++; recent=[p?[p]:[], ...recent].slice(0,4); prev=p} return {test:'one owned: appears in a modest share of rounds, never twice running', rate:+(one/N).toFixed(3), repeats:rep, ok: rep===0 && one/N>0.15 && one/N<0.35}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const mk=(seed)=>{let s=seed;return()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)}; let got={}, tot=0, N=20000, rnd=mk(9), owned=['unicorn','wizard','axolotl','strawberry','mega-fluff','pop-star'], recent=[], rep=0, prev=null; for(let i=0;i<N;i++){const p=R.pickSpecial(owned,recent,rnd); if(p){got[p]=(got[p]||0)+1; tot++; if(prev===p) rep++} recent=[p?[p]:[], ...recent].slice(0,4); prev=p} const rate=tot/N; const vals=Object.values(got); return {test:'six owned: still capped, evenly spread, no repeats', rate:+rate.toFixed(3), got, repeats:rep, ok: rep===0 && rate<0.5 && Math.min(...vals)/Math.max(...vals)>0.6}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const none=R.pickSpecial([], [], ()=>0); const r=R.makeRound(0,{special:'unicorn'}); const r2=R.makeRound(0,{special:null}); const has=r.sheep.filter(s=>s.look.special==='unicorn').length; const reg=r.sheep.filter(s=>!s.look.special).length; return {test:'makeRound: forced special is one or two sheep among regular ones, null disables', has, reg, none, noSpecial:r2.sheep.every(s=>!s.look.special), ids:r.specials, ok: none===null && has>=1 && has<=3 && reg>=1 && r.specials[0]==='unicorn' && r2.specials.length===0 && r2.sheep.every(s=>!s.look.special)}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); let bad=0, wolfSp=0, tintOnSp=0, earsOnSp=0; for(let i=0;i<400;i++){const r=R.makeRound(i%30,{special:['unicorn','bumble-baa','space-sheep','wizard'][i%4]}); const w=r.sheep.find(s=>s.isWolf); if(!w){bad++;continue} if(w.look.special){wolfSp++; const t=Object.keys(w.look.tells||{}); if(t.includes('tint')) tintOnSp++; if(t.some(k=>/^ear/.test(k)||k==='snout')) earsOnSp++}} return {test:'wolf may wear a special costume but never a tint, ears or snout slip', bad, wolfSp, tintOnSp, earsOnSp, ok: bad===0 && tintOnSp===0 && earsOnSp===0}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; d.pelts=500; ctw.go('shop'); return 1})()"},
-  {"wait": 800},
-  {"eval": "(()=>{const names=[...document.querySelectorAll('.card h3')].map(h=>h.textContent.trim()); const imgs=[...document.querySelectorAll('.card img.sheep')]; return {test:'specials sit in the one Sheep list, no separate tab, pictures not stretched', n:names.length, hasTab: [...document.querySelectorAll('[data-tab]')].some(t=>/Special/.test(t.textContent)), ok: ['Unicorn','Space Sheep','White Sheep'].every(n=>names.includes(n)) && ![...document.querySelectorAll('[data-tab]')].some(t=>/Special/.test(t.textContent)) && getComputedStyle(imgs[0]).objectFit==='contain'}})()"},
-  {"shot": "catch-the-wolf/tools/shots/sp-shop.png"},
-  {"eval": "(async()=>{const C=[...document.querySelectorAll('.card')].find(c=>/Unicorn/.test(c.textContent)); const b=C.querySelector('button'); b.click(); return 1})()"},
-  {"wait": 800},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; const A=await import('./js/game/achievements.js'); return {test:'buying a special adds it to the farm and loads its pictures', farm: d.farm.map(a=>a.breed), owned: R.ownedSpecials(d), ok: R.ownedSpecials(d).includes('unicorn') && d.pelts<500}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; d.streak=1; delete d.round; d.recentSpecials=[]; const mk=R.makeRound; ctw.go('play'); return 1})()"},
-  {"wait": 2500},
-  {"eval": "(()=>{const s=ctw.scene; const n=s.live().filter(x=>x.look&&x.look.special).length; return {test:'hunt scene runs with a flock', live:s.live().length, specials:n, recent: ctw.save.data.recentSpecials, ok: s.live().length>=3}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; let n=0, hit=0, prevRound=null, back=0; const owned=R.ownedSpecials(d); for(let i=0;i<60;i++){delete d.round; d.streak=i; ctw.go('play'); await new Promise(r=>setTimeout(r,60)); const ids=(ctw.save.data.recentSpecials[0]||[]); n++; if(ids.length) hit++; if(prevRound && ids.length && prevRound.length && ids[0]===prevRound[0]) back++; prevRound=ids} return {test:'real play loop: unicorn shows up sometimes, never back to back', rounds:n, withSpecial:hit, backToBack:back, ok: back===0 && hit>3 && hit<n}})()"},
-  {"wait": 1500},
-  {"eval": "(()=>{const d=ctw.save.data; return {test:'recentSpecials is saved', rs: JSON.stringify(d.recentSpecials), ok: Array.isArray(d.recentSpecials) && d.recentSpecials.length<=4}})()"},
-  {"eval": "(async()=>{const A=await import('./js/game/achievements.js'); const d=ctw.save.data; const st=A.stats ? A.stats(d) : null; return {test:'specialsBought counts specials', st: st && st.specialsBought, ok: !!st && st.specialsBought===1}})()"},
-  {"shot": "catch-the-wolf/tools/shots/sp-hunt.png"}
+  {
+    "eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:2,pelts:500,streak:0,runSeed:77,seenHowTo:true,shopPromptShown:true,farm:[],settings:{sound:false}})); location.hash='title'; location.reload(); 1"
+  },
+  {
+    "wait": 2500
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const sp=R.specialBreeds(); return {test:'13 special breeds loaded, none in the round pool', n:sp.length, ok: sp.length===13 && sp.every(b=>!b.inRounds && b.price>0 && b.look.special)}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const mk=(seed)=>{let s=seed;return()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)}; let one=0, rep=0, recent=[], N=20000, rnd=mk(5), owned=['unicorn']; let prev=null; for(let i=0;i<N;i++){const p=R.pickSpecials(owned,recent,rnd); if(p.length){one++; if(prev) rep++;} recent=[p, ...recent].slice(0,4); prev=p.length>0} return {test:'one owned: in a modest share of rounds, never two rounds running', rate:+(one/N).toFixed(3), repeats:rep, ok: rep===0 && one/N>0.1 && one/N<0.3}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const mk=(seed)=>{let s=seed;return()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)}; let got={}, N=20000, rnd=mk(9), owned=['unicorn','wizard','axolotl','strawberry','mega-fluff','pop-star'], recent=[], rep=0, multi=0, most=0, tot=0; for(let i=0;i<N;i++){const p=R.pickSpecials(owned,recent,rnd); p.forEach(id=>{got[id]=(got[id]||0)+1; tot++; if((recent[0]||[]).includes(id)) rep++}); if(p.length>1) multi++; most=Math.max(most,p.length); recent=[p, ...recent].slice(0,4)} const vals=Object.values(got); return {test:'six owned: several can share a round, capped at 3, evenly spread, no repeats', perRound:+(tot/N).toFixed(2), multi:+(multi/N).toFixed(2), most, got, repeats:rep, ok: rep===0 && most<=3 && multi>0.1 && tot/N<2 && Math.min(...vals)/Math.max(...vals)>0.7}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const none=R.pickSpecials([], [], ()=>0); const r=R.makeRound(0,{special:'unicorn'}); const r2=R.makeRound(0,{special:null}); const big=R.makeRound(20,{special:['unicorn','wizard','axolotl']}); const has=r.sheep.filter(s=>s.look.special==='unicorn').length; const reg=r.sheep.filter(s=>!s.look.special).length; const kinds=new Set(big.sheep.map(s=>s.look.special).filter(Boolean)); return {test:'makeRound: forced specials sit among regular sheep, null disables', has, reg, none, kinds:[...kinds], ok: none.length===0 && has>=1 && has<=3 && reg>=1 && r.specials[0]==='unicorn' && r2.specials.length===0 && r2.sheep.every(s=>!s.look.special) && kinds.size===3 && big.specials.length===3 && big.sheep.some(s=>!s.look.special)}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); let bad=0, wolfSp=0, tintOnSp=0, earsOnSp=0; for(let i=0;i<400;i++){const r=R.makeRound(i%30,{special:['unicorn','bumble-baa','space-sheep','wizard'][i%4]}); const w=r.sheep.find(s=>s.isWolf); if(!w){bad++;continue} if(w.look.special){wolfSp++; const t=Object.keys(w.look.tells||{}); if(t.includes('tint')) tintOnSp++; if(t.some(k=>/^ear/.test(k)||k==='muzzle')) earsOnSp++}} return {test:'wolf may wear a special costume and may carry any slip, tints included', bad, wolfSp, tintOnSp, earsOnSp, ok: bad===0 && tintOnSp>0 && earsOnSp>0}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; d.pelts=500; ctw.go('shop'); return 1})()"
+  },
+  {
+    "wait": 800
+  },
+  {
+    "eval": "(()=>{const names=[...document.querySelectorAll('.card h3')].map(h=>h.textContent.trim()); const imgs=[...document.querySelectorAll('.card img.sheep')]; return {test:'specials sit in the one Sheep list, no separate tab, pictures not stretched', n:names.length, hasTab: [...document.querySelectorAll('[data-tab]')].some(t=>/Special/.test(t.textContent)), ok: ['Unicorn','Space Sheep','White Sheep'].every(n=>names.includes(n)) && ![...document.querySelectorAll('[data-tab]')].some(t=>/Special/.test(t.textContent)) && getComputedStyle(imgs[0]).objectFit==='contain'}})()"
+  },
+  {
+    "shot": "catch-the-wolf/tools/shots/sp-shop.png"
+  },
+  {
+    "eval": "(async()=>{const C=[...document.querySelectorAll('.card')].find(c=>/Unicorn/.test(c.textContent)); const b=C.querySelector('button'); b.click(); return 1})()"
+  },
+  {
+    "wait": 800
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; const A=await import('./js/game/achievements.js'); return {test:'buying a special adds it to the farm and loads its pictures', farm: d.farm.map(a=>a.breed), owned: R.ownedSpecials(d), ok: R.ownedSpecials(d).includes('unicorn') && d.pelts<500}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; d.streak=1; delete d.round; d.recentSpecials=[]; const mk=R.makeRound; ctw.go('play'); return 1})()"
+  },
+  {
+    "wait": 2500
+  },
+  {
+    "eval": "(()=>{const s=ctw.scene; const n=s.live().filter(x=>x.look&&x.look.special).length; return {test:'hunt scene runs with a flock', live:s.live().length, specials:n, recent: ctw.save.data.recentSpecials, ok: s.live().length>=3}})()"
+  },
+  {
+    "eval": "(async()=>{const R=await import('./js/game/rules.js'); const d=ctw.save.data; let n=0, hit=0, prevRound=null, back=0; const owned=R.ownedSpecials(d); for(let i=0;i<60;i++){delete d.round; d.streak=i; ctw.go('play'); await new Promise(r=>setTimeout(r,60)); const ids=(ctw.save.data.recentSpecials[0]||[]); n++; if(ids.length) hit++; if(prevRound && ids.length && prevRound.length && ids[0]===prevRound[0]) back++; prevRound=ids} return {test:'real play loop: unicorn shows up sometimes, never back to back', rounds:n, withSpecial:hit, backToBack:back, ok: back===0 && hit>3 && hit<n}})()"
+  },
+  {
+    "wait": 1500
+  },
+  {
+    "eval": "(()=>{const d=ctw.save.data; return {test:'recentSpecials is saved', rs: JSON.stringify(d.recentSpecials), ok: Array.isArray(d.recentSpecials) && d.recentSpecials.length<=4}})()"
+  },
+  {
+    "eval": "(async()=>{const A=await import('./js/game/achievements.js'); const d=ctw.save.data; const st=A.stats ? A.stats(d) : null; return {test:'specialsBought counts specials', st: st && st.specialsBought, ok: !!st && st.specialsBought===1}})()"
+  },
+  {
+    "shot": "catch-the-wolf/tools/shots/sp-hunt.png"
+  }
 ]

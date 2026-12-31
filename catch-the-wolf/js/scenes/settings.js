@@ -2,7 +2,8 @@
 // version and Update app (shared/app-update.js), reset.
 
 import { setSoundEnabled } from '../engine/audio.js';
-import { el } from './ui.js';
+import { el, peltText } from './ui.js';
+import { INFINITE_PELTS } from '../engine/storage.js';
 import { openAchievements } from './achievements.js';
 import { updateApp } from '../../../shared/app-update.js';
 
@@ -27,7 +28,7 @@ export function openSettings(app) {
         <div class="stat"><b>${s.farm.length}</b><span>Farm sheep</span></div>
         <div class="stat"><b>${s.mistakes}</b><span>Sheep mistaken</span></div>
       </div>
-      <button class="btn gold small" data-achv style="margin:-4px auto 12px">🏆 Achievements</button>
+      <div class="row" style="margin:-4px 0 12px"><button class="btn gold small" data-achv>🏆 Achievements</button><button class="btn small" data-debug>Debug</button></div>
       <p class="version" data-version role="status" aria-live="polite">Version ${app.version}</p>
       <div class="row">
         <button class="btn small" data-update>Update app</button>
@@ -53,6 +54,7 @@ export function openSettings(app) {
     for (const bus of which === 'music' ? ['music'] : EFFECT_BUSES) Sound.setVolume(bus, v);
   });
   panel.querySelector('[data-close]').onclick = () => { app.sfx.tap(); panel.remove(); };
+  panel.querySelector('[data-debug]').onclick = () => { app.sfx.tap(); panel.remove(); openDebug(app); };
   panel.querySelector('[data-achv]').onclick = () => { app.sfx.tap(); panel.remove(); openAchievements(app); };
   panel.onclick = (e) => { if (e.target === panel) panel.remove(); };
   // Update app: fetch the newest files from the server and restart.
@@ -78,4 +80,33 @@ export function openSettings(app) {
     panel.remove();
     app.go('title');
   };
+}
+
+// Debug window: tools for testing. Each switch lives in settings so it survives a reload.
+function openDebug(app) {
+  const s = app.save.data;
+  const panel = el(`
+    <div class="scrim"><div class="panel" role="dialog" aria-modal="true" aria-label="Debug">
+      <h2>Debug</h2>
+      <label class="toggle">Infinite pelts <input type="checkbox" data-infinite ${s.settings.infinitePelts ? 'checked' : ''}></label>
+      <p class="version">Spending never runs out. Turn it off to get your real pelts back.</p>
+      <div class="row"><button class="btn green" data-close>Done</button></div>
+    </div></div>`);
+  app.ui.append(panel);
+  panel.querySelector('[data-infinite]').onchange = (e) => {
+    if (e.target.checked) {
+      s.settings.pelts_before = s.pelts;
+      s.settings.infinitePelts = true;
+      s.pelts = INFINITE_PELTS;
+    } else {
+      s.settings.infinitePelts = false;
+      s.pelts = Math.min(s.settings.pelts_before ?? 0, s.pelts);
+      delete s.settings.pelts_before;
+    }
+    app.save.write();
+    app.ui.querySelectorAll('[data-pelts]').forEach((n) => { n.textContent = peltText(s.pelts); });
+    app.sfx.toggle();
+  };
+  panel.querySelector('[data-close]').onclick = () => { app.sfx.tap(); panel.remove(); };
+  panel.onclick = (e) => { if (e.target === panel) panel.remove(); };
 }

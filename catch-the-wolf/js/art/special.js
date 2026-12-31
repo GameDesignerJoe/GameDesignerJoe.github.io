@@ -12,7 +12,8 @@
 // `origin` map that canvas onto the game's sheep units (origin at the sheep's
 // centre, 128 units tall), so a special sheep is the same size as every other.
 
-import { NECK, HEAD_SCALE } from './sheep.js';
+import { NECK } from './sheep.js';
+import { WOOL, tintPalette } from './palette.js';
 import { paintHeadSlips, paintBodySlips } from './slips.js';
 
 let manifest = null;
@@ -67,7 +68,10 @@ function picture(ctx, img, l, inHead, m, t, ph) {
     const s = Math.sin(t * m.speed + ph);
     const cx = r.x + r.w / 2;
     if (m.type === 'bob') ctx.translate(0, s * m.amp);
-    else {
+    else if (m.type === 'sway') {              // rocks on its bottom edge (a crown, a mane)
+      const py = r.y + r.h;
+      ctx.translate(cx, py); ctx.rotate(s * m.amp); ctx.translate(-cx, -py);
+    } else {
       // the two wings (or gills) mirror each other, pivoting where they meet the sheep
       const sign = cx < 0 ? -1 : 1;
       const px = cx < 0 ? r.x + r.w : r.x, py = r.y + r.h / 2;
@@ -76,6 +80,33 @@ function picture(ctx, img, l, inHead, m, t, ph) {
   }
   ctx.drawImage(img, r.x, r.y, r.w, r.h);
   ctx.restore();
+}
+
+// The wool shifted toward a 'wrong' colour for the wolf's colour tell. A picture can't be
+// repainted from a palette, so each pixel moves by the difference between the sheep's wool
+// colour and its tinted one, leaving the dark outline alone. Cached per sheep and strength.
+const tinted = new Map();
+function bodyPicture(look, img) {
+  const t = look.tells?.tint;
+  if (!t) return img;
+  const key = `${look.special}/${t}`;
+  if (tinted.has(key)) return tinted.get(key);
+  const pal = WOOL[look.wool] || WOOL.cream;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [b, w] = [rgb(pal.base), rgb(tintPalette(pal, Number(t)).base)];
+  const d = [w[0] - b[0], w[1] - b[1], w[2] - b[2]];
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height), a = px.data;
+  for (let i = 0; i < a.length; i += 4) {
+    if (!a[i + 3]) continue;
+    const luma = 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2];
+    const k = Math.max(0, Math.min(1, (luma - 50) / 50));   // 0 on the ink outline, 1 on wool
+    for (let j = 0; j < 3; j++) a[i + j] = Math.max(0, Math.min(255, a[i + j] + d[j] * k));
+  }
+  g.putImageData(px, 0, 0);
+  tinted.set(key, c);
+  return c;
 }
 
 // Everything a special sheep draws, in the same order the procedural one does.
@@ -113,7 +144,7 @@ export function drawSpecialSheep(ctx, look, pose, native) {
 
   pieces('behind', 'body');
   headFrame(() => pieces('behind', 'head'));
-  picture(ctx, set.get(sp.body.file), sp.body, false);
+  picture(ctx, bodyPicture(look, set.get(sp.body.file)), sp.body, false);
   pieces('front', 'body');
   paintBodySlips(ctx, look);                 // a fur patch shows over any costume
   headFrame(() => {

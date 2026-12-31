@@ -1,6 +1,7 @@
 // DOM helpers shared by scenes.
 
 import { peltURL } from '../art/icons.js';
+import { INFINITE_PELTS } from '../engine/storage.js';
 
 export function el(html) {
   const t = document.createElement('template');
@@ -8,14 +9,16 @@ export function el(html) {
   return t.content.firstElementChild;
 }
 
+export const peltText = (n) => (n >= INFINITE_PELTS ? '∞' : n);
+
 export function hudPelts(n) {
-  return `<div class="chip" title="Wolf pelts"><img src="${peltURL()}" alt="Pelts"><span data-pelts>${n}</span></div>`;
+  return `<div class="chip" title="Wolf pelts"><img src="${peltURL()}" alt="Pelts"><span data-pelts>${peltText(n)}</span></div>`;
 }
 
 export function bumpPelts(root, n) {
   const span = root.querySelector('[data-pelts]');
   if (!span) return;
-  span.textContent = n;
+  span.textContent = peltText(n);
   const chip = span.closest('.chip');
   chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop');
 }

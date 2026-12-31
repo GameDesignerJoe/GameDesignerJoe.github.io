@@ -19,7 +19,7 @@
   registerWool('sp-' + id, man.sheep[id].woolHex);
   registerFace('sp-' + id, man.sheep[id].faceHex, man.sheep[id].muzzleHex);
   await loadSpecial(id);
-  const tells = (await (await fetch('../data/tells.json')).json()).tells.filter((t) => !t.tells.tint);
+  const tells = (await (await fetch('../data/tells.json')).json()).tells;
   const list = [{ id: 'plain', tells: {} }, ...tells];
   const cols = 5, cw = 300, ch = 290, rows = Math.ceil(list.length / cols);
   const c = document.getElementById('c'); c.width = cols * cw; c.height = rows * ch;

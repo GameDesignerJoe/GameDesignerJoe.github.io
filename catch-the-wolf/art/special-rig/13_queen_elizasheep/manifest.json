@@ -1,0 +1,62 @@
+{
+  "name": "Queen Elizasheep",
+  "folder": "13_queen_elizasheep",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "facing": "north",
+  "registration": "Original adult wizard/standard sheep template. Existing face, body, limbs, tail, eye anchors and center preserved. Violet wool recolor and new crown only.",
+  "mainWoolColour": "#9A7DD2",
+  "otherColours": {
+    "gold": "#FBC54E",
+    "velvet": "#6F48B1",
+    "ruby": "#F1547E",
+    "sapphire": "#00A4C3",
+    "ermine": "#FAEDDB",
+    "ink": "#121A2D"
+  },
+  "eyeAnchors": [
+    {
+      "cx": 443,
+      "cy": 243,
+      "width": 83,
+      "height": 88
+    },
+    {
+      "cx": 581,
+      "cy": 243,
+      "width": 84,
+      "height": 88
+    }
+  ],
+  "bodyBounds": {
+    "left": 283,
+    "top": 311,
+    "width": 458,
+    "height": 515
+  },
+  "headBounds": {
+    "left": 291,
+    "top": 126,
+    "width": 443,
+    "height": 292
+  },
+  "crownBounds": {
+    "left": 393,
+    "top": 267,
+    "width": 238,
+    "height": 151
+  },
+  "extrasPlacement": "empty",
+  "headAccessories": "Royal crown, attaches to head",
+  "bodyAccessories": "none",
+  "behindAccessories": "none",
+  "optionalIndependentHeadAccessoryFiles": [
+    "head_plain.png",
+    "head_crown.png"
+  ],
+  "drawOrder": "game tail/legs → body → head → game eyes. For separately moving crown: body → head_plain → head_crown → game eyes.",
+  "movement": "Crown follows the turning head; optional gentle wobble on a trot.",
+  "shopDescription": "She rules the flock, one royal baa at a time."
+}

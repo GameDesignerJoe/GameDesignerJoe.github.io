@@ -3,6 +3,7 @@
 // migrate() so existing players keep their farms.
 
 const KEY = 'catchTheWolf.save';
+export const INFINITE_PELTS = 999999;   // the Debug window's infinite pelts; shown as ∞
 const VERSION = 2;
 
 const DEFAULTS = {
@@ -79,6 +80,8 @@ export const save = {
     return this.data;
   },
   write() {
+    // Debug window's infinite pelts: whatever was spent is topped straight back up.
+    if (this.data.settings?.infinitePelts && this.data.pelts < INFINITE_PELTS) this.data.pelts = INFINITE_PELTS;
     // Skip '_' keys: render caches hang off look objects (look._ids).
     try { localStorage.setItem(KEY, JSON.stringify(this.data, (k, v) => (k.startsWith('_') ? undefined : v))); } catch { /* private mode etc. */ }
   },

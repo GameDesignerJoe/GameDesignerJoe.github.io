@@ -1,0 +1,10 @@
+[
+  {"eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:2,pelts:7,streak:0,runSeed:77,seenHowTo:true,shopPromptShown:true,farm:[],settings:{sound:false}})); location.hash='shop'; location.reload(); 1"},
+  {"wait": 2500},
+  {"eval": "(()=>{ctw.openSettings(); const d=document.querySelector('[data-debug]'); return {test:'Settings has a Debug button', ok: !!d}})()"},
+  {"eval": "(()=>{document.querySelector('[data-debug]').click(); const t=document.querySelector('[data-infinite]'); return {test:'Debug window opens with Infinite pelts first', ok: !!t && /Debug/.test(document.querySelector('.panel h2').textContent)}})()"},
+  {"shot": "catch-the-wolf/tools/shots/debug.png"},
+  {"eval": "(()=>{const t=document.querySelector('[data-infinite]'); t.checked=true; t.dispatchEvent(new Event('change',{bubbles:true})); const d=ctw.save.data; return {test:'turning it on gives infinite pelts and shows the infinity sign', pelts:d.pelts, shown:document.querySelector('[data-pelts]').textContent, ok: d.pelts>=999999 && document.querySelector('[data-pelts]').textContent==='∞'}})()"},
+  {"eval": "(async()=>{document.querySelector('[data-close]').click(); const R=await import('./js/game/rules.js'); const d=ctw.save.data; const r=R.buy(d,'white'); ctw.save.write(); return {test:'spending is topped back up on save', ok: r.ok && d.pelts>=999999, pelts:d.pelts}})()"},
+  {"eval": "(()=>{ctw.openSettings(); document.querySelector('[data-debug]').click(); const t=document.querySelector('[data-infinite]'); t.checked=false; t.dispatchEvent(new Event('change',{bubbles:true})); const d=ctw.save.data; return {test:'turning it off restores the real pelts', pelts:d.pelts, ok: d.pelts===7 && !d.settings.infinitePelts}})()"}
+]

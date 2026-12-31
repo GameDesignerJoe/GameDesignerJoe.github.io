@@ -16,11 +16,9 @@
     "quick": 0
   },
   "specials": {
-    "_doc": "How often the special sheep you own turn up in a hunt. Each round rolls 'chance' (plus 'perOwned' for each special you own, up to 'maxChance') to add one to the flock. Right after a round that had one, the chance is multiplied by 'afterOne', and the same one never comes two rounds running. One that showed up in the last 4 rounds has only 'recentWeight' of the usual weight when several are owned. So a collection widens the variety without every flock being a unicorn.",
-    "chance": 0.3,
-    "perOwned": 0.04,
-    "maxChance": 0.5,
-    "afterOne": 0.35,
+    "_doc": "How often the special sheep you own turn up in a hunt. Every special you own rolls its own 'each' chance to join a flock (so a bigger collection gives a more varied flock), at most 'maxPerRound' at once. One that was in the round just before never comes again right away, and one that showed up in the last 'memory' rounds has only 'recentWeight' of its usual chance. With one special owned it is in roughly one round in five.",
+    "each": 0.25,
+    "maxPerRound": 3,
     "recentWeight": 0.5,
     "memory": 4
   },

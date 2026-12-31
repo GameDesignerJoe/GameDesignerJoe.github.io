@@ -22,7 +22,7 @@
    "eyes": {
     "x": 0.17,
     "y": -50.27,
-    "gap": 8.58
+    "gap": 11.44
    },
    "body": {
     "file": "body.png",
@@ -33,10 +33,10 @@
    },
    "head": {
     "file": "head.png",
-    "x": 92.0,
-    "y": 51.0,
-    "w": 328.0,
-    "h": 160.5
+    "x": 146.0,
+    "y": 63.0,
+    "w": 222.0,
+    "h": 165.0
    },
    "pieces": []
   },
@@ -533,6 +533,54 @@
     "h": 153.5
    },
    "pieces": []
+  },
+  "queen-elizasheep": {
+   "name": "Queen Elizasheep",
+   "folder": "13_queen_elizasheep",
+   "woolHex": "#9A7DD2",
+   "faceHex": "#fcd9c5",
+   "muzzleHex": "#fcd6c2",
+   "description": "She rules the flock, one royal baa at a time.",
+   "icon": {
+    "file": "icon.png",
+    "w": 190,
+    "h": 320
+   },
+   "eyes": {
+    "x": 0.0,
+    "y": -50.1,
+    "gap": 11.44
+   },
+   "body": {
+    "file": "body.png",
+    "x": 141.5,
+    "y": 155.5,
+    "w": 229.0,
+    "h": 257.5
+   },
+   "head": {
+    "file": "head.png",
+    "x": 145.5,
+    "y": 63.0,
+    "w": 221.5,
+    "h": 137.0
+   },
+   "pieces": [
+    {
+     "file": "head_crown.png",
+     "x": 196.5,
+     "y": 133.5,
+     "w": 119.0,
+     "h": 75.5,
+     "attach": "head",
+     "layer": "front",
+     "motion": {
+      "type": "sway",
+      "amp": 0.05,
+      "speed": 3.0
+     }
+    }
+   ]
   }
  }
 }

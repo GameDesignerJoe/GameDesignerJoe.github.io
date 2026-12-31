@@ -45,11 +45,14 @@ PIECES = {
     'axolotl':     [('extras_behind', 'head', True, {'type': 'flap', 'amp': 0.1, 'speed': 3.2, 'split': True})],
     'dino-sheep':  [('extras_front', 'body', False, None)],
     '3-lambs-in-a-coat': [('extras_front', 'body', False, None)],
+    # the crown is its own layer so it can wobble; the head picture under it has no crown
+    'queen-elizasheep': [('head_crown', 'head', False, {'type': 'sway', 'amp': 0.05, 'speed': 3.0})],
 }
+HEAD_FILE = {'queen-elizasheep': 'head_plain'}
 
 
 # Sheep whose face is narrower than the standard head: eyes drawn closer together (and a bit smaller).
-EYE_SQUEEZE = {'highland-moo': 0.75}
+EYE_SQUEEZE = {}
 
 
 def slug(name):
@@ -72,6 +75,13 @@ def entry(im, box, name, dest):
 def main():
     flat = json.load(open(FLAT / 'asset_manifest.json'))
     rig = {s['folder']: s for s in json.load(open(RIG / 'rig_manifest.json'))['sheep']}
+    sheep = list(flat['sheep'])
+    # a sheep added later brings its own manifest.json in its rig folder
+    for d in sorted(RIG.iterdir()):
+        if d.is_dir() and (d / 'manifest.json').exists():
+            m = json.load(open(d / 'manifest.json'))
+            rig[d.name] = m
+            sheep.append({'name': m['name'], 'folder': d.name, 'shopDescription': m['shopDescription'], 'layers': []})
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -81,14 +91,14 @@ def main():
         'unit': round(UNIT_H / (BASE_H * SCALE), 5),      # sheep units per stored px
         'sheep': {},
     }
-    for s in flat['sheep']:
+    for s in sheep:
         sid, folder = slug(s['name']), s['folder']
         src, dest, r = RIG / folder, OUT / folder.split('_', 1)[0], rig[folder]
         dest = OUT / sid
         dest.mkdir()
         load = lambda n: Image.open(src / f'{n}.png').convert('RGBA')
 
-        body_im, head_im = load('body'), load('head')
+        body_im, head_im = load('body'), load(HEAD_FILE.get(sid, 'head'))
         body = entry(body_im, body_im.getchannel('A').getbbox(), 'body.png', dest)
         head = entry(head_im, head_im.getchannel('A').getbbox(), 'head.png', dest)
 
