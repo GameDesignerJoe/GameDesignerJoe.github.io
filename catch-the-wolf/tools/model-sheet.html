@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch the Wolf — sheep model sheet</title>
+<!-- One sheet that shows how a sheep is built (its five pieces) and every variation the
+     game supports, drawn by the game's own painters. Made to be handed to an image
+     generator as the reference for a new sheep type.
+       node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/tools/model-sheet.html \
+         --w 2000 --h 2560 --wait 3500 --out sheep-model-sheet.png -->
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: #fff7e4; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  import { paintSheep, paintLegs, paintTail, paintBody, paintHead, paintEyes, NECK, HEAD_SCALE, BOX } from '../js/art/sheep.js';
+  import { WOOL, FACE, HORN, HOOF } from '../js/art/palette.js';
+  import { INK } from '../js/art/draw.js';
+
+  const breeds = (await (await fetch('../data/breeds.json')).json()).breeds;
+  try { await Promise.all([document.fonts.load('48px "Lilita One"'), document.fonts.load('800 26px Nunito'), document.fonts.load('900 26px Nunito')]); } catch (e) { /* fall back to system fonts */ }
+
+  const W = 2000, H = 3300; // cropped to window.finalY after drawing
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const CREAM = '#fff7e4', CARD = '#fffdf6', LINE = '#e6d6ad';
+  const TITLE = '"Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif', BODY = 'Nunito, system-ui, sans-serif';
+  ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
+
+  const text = (t, x, y, { font = `800 26px ${BODY}`, color = INK, align = 'left' } = {}) => {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, x, y);
+  };
+  const section = (title, sub, y) => {
+    text(title, 50, y, { font: `400 46px ${TITLE}` });
+    if (sub) text(sub, 50, y + 38, { font: `700 24px ${BODY}`, color: '#6b6f80' });
+    ctx.strokeStyle = LINE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(50, y + (sub ? 56 : 18)); ctx.lineTo(W - 50, y + (sub ? 56 : 18)); ctx.stroke();
+  };
+  const card = (x, y, w, h) => {
+    ctx.fillStyle = CARD; ctx.strokeStyle = LINE; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill(); ctx.stroke();
+  };
+  const at = (cx, cy, s, fn) => { ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); fn(); ctx.restore(); };
+  // The head and eyes are painted in neck-local space.
+  const headLayer = (look, eyes) => { ctx.save(); ctx.translate(NECK.x, NECK.y); ctx.scale(HEAD_SCALE, HEAD_SCALE); paintHead(ctx, look); if (eyes !== null) paintEyes(ctx, look, eyes || 'open'); ctx.restore(); };
+  const eyesLayer = (look) => { ctx.save(); ctx.translate(NECK.x, NECK.y); ctx.scale(HEAD_SCALE, HEAD_SCALE); paintEyes(ctx, look, 'open'); ctx.restore(); };
+  const BASE = { wool: 'cream', face: 'cream' };
+
+  // ---------------------------------------------------------------- title
+  text('Catch the Wolf: sheep model sheet', 50, 78, { font: `400 64px ${TITLE}` });
+  text('Seen from straight above, facing up. Every sheep is these five pieces, in this style. Hand this sheet to an image generator with a description of a new sheep.', 50, 124, { font: `700 26px ${BODY}`, color: '#4a4f63' });
+
+  // ---------------------------------------------------------------- 1. pieces
+  let y = 190;
+  section('1. The five pieces', 'Each piece is drawn on its own, in the place it sits. Dashed box = the piece\'s frame; the cross is the sheep\'s centre.', y);
+  y += 84;
+  const pieceW = 300, pieceH = 410, gap = 20, x0 = 50;
+  const pieces = [
+    ['Tail', 'wags', () => paintTail(ctx, BASE, 0)],
+    ['Legs', 'trot', () => paintLegs(ctx, BASE, 0)],
+    ['Wool body', 'bobs', () => paintBody(ctx, BASE)],
+    ['Head', 'turns', () => headLayer(BASE, null)],
+    ['Eyes', 'blink', () => eyesLayer(BASE)],
+    ['All together', '', () => paintSheep(ctx, BASE, { shadow: false })],
+  ];
+  pieces.forEach(([name, anim, fn], i) => {
+    const x = x0 + i * (pieceW + gap);
+    card(x, y, pieceW, pieceH);
+    const cx = x + pieceW / 2, cy = y + 185, s = 2.3;
+    ctx.save(); ctx.strokeStyle = '#c9b98d'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    ctx.strokeRect(cx + BOX.x * s, cy + BOX.y * s, BOX.w * s, BOX.h * s); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(cx - 14, cy); ctx.lineTo(cx + 14, cy); ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy + 14); ctx.stroke(); ctx.restore();
+    at(cx, cy, s, fn);
+    text(`${i + 1 <= 5 ? (i + 1) + '. ' : ''}${name}`, cx, y + pieceH - 44, { font: `900 28px ${BODY}`, align: 'center' });
+    if (anim) text(`code makes it ${anim}`, cx, y + pieceH - 16, { font: `700 20px ${BODY}`, color: '#6b6f80', align: 'center' });
+  });
+  text('The head piece already includes the face, ears, horns, muzzle and the small crown tuft of wool.', 50, y + pieceH + 42, { font: `700 24px ${BODY}`, color: '#4a4f63' });
+  y += pieceH + 100;
+
+  // ---------------------------------------------------------------- 2. wool
+  section('2. Wool colour (9)', 'Same shape, three tones each: base, curl shadow, rim shade. Colour names and base hex under each.', y);
+  y += 84;
+  const woolNames = Object.keys(WOOL);
+  const cellW = (W - 100) / woolNames.length;
+  woolNames.forEach((n, i) => {
+    const cx = 50 + cellW * i + cellW / 2;
+    at(cx, y + 100, 1.3, () => paintSheep(ctx, { wool: n, face: 'cream' }, { shadow: false }));
+    text(n, cx, y + 215, { font: `900 24px ${BODY}`, align: 'center' });
+    text(WOOL[n].base, cx, y + 244, { font: `700 20px ${BODY}`, color: '#6b6f80', align: 'center' });
+  });
+  y += 300;
+
+  // ---------------------------------------------------------------- 3. head variations
+  section('3. Head and face variations', 'Pick one of each. Any combination works with any wool colour.', y);
+  y += 84;
+  const heads = [
+    ['Cream face', { ...BASE }, 'open'],
+    ['Tan face', { ...BASE, face: 'tan' }, 'open'],
+    ['Dark face', { ...BASE, face: 'dark' }, 'open'],
+    ['Lop ears', { ...BASE, ears: 'droop' }, 'open'],
+    ['Curl horns', { ...BASE, horns: 'curl', face: 'dark' }, 'open'],
+    ['No crown tuft', { ...BASE, tuft: false }, 'open'],
+    ['Sleepy eyes', { ...BASE, eyes: 'sleepy' }, 'open'],
+    ['Eyes shut', { ...BASE }, 'closed'],
+  ];
+  const hw = (W - 100) / heads.length;
+  heads.forEach(([name, look, eyes], i) => {
+    const cx = 50 + hw * i + hw / 2;
+    at(cx, y + 150, 2.7, () => { ctx.translate(0, 30); headLayer(look, eyes); });
+    text(name, cx, y + 262, { font: `900 24px ${BODY}`, align: 'center' });
+  });
+  y += 330;
+
+  // ---------------------------------------------------------------- 4. size + palette
+  section('4. Size and colours', null, y);
+  y += 50;
+  card(50, y, 760, 330);
+  text('Size', 80, y + 44, { font: `900 28px ${BODY}` });
+  at(250, y + 190, 1.55, () => paintSheep(ctx, { ...BASE }, { shadow: false }));
+  at(520, y + 205, 1.55 * 0.8, () => paintSheep(ctx, { ...BASE }, { shadow: false }));
+  text('Adult', 250, y + 308, { font: `800 24px ${BODY}`, align: 'center' });
+  text('Lamb: 80% of adult', 520, y + 308, { font: `800 24px ${BODY}`, align: 'center' });
+  card(840, y, 1110, 330);
+  text('The colours that stay fixed', 870, y + 44, { font: `900 28px ${BODY}` });
+  const chips = [
+    ['Outline ink', INK], ['Horn', HORN.base], ['Hoof', HOOF.base],
+    ['Cream face', FACE.cream.base], ['Tan face', FACE.tan.base], ['Dark face', FACE.dark.base],
+    ['Ear inside', FACE.cream.inner], ['Nose / muzzle', FACE.cream.muzzle], ['Eye pupil', '#1d2030'],
+  ];
+  chips.forEach(([name, hex], i) => {
+    const col = i % 3, row = Math.floor(i / 3), cx = 880 + col * 355, cy = y + 80 + row * 82;
+    ctx.fillStyle = hex; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(cx, cy, 54, 54, 12); ctx.fill(); ctx.stroke();
+    text(name, cx + 70, cy + 24, { font: `900 22px ${BODY}` });
+    text(hex, cx + 70, cy + 50, { font: `700 20px ${BODY}`, color: '#6b6f80' });
+  });
+  y += 400;
+
+  // ---------------------------------------------------------------- 5. existing recipes
+  section('5. The 14 sheep we have, as recipes', 'Each one is just a combination of the choices above.', y);
+  y += 84;
+  const cols = 7, rcW = (W - 100) / cols, rcH = 275;
+  breeds.forEach((b, i) => {
+    const cx = 50 + rcW * (i % cols) + rcW / 2, cy = y + Math.floor(i / cols) * rcH;
+    at(cx, cy + 100, 1.1 * (b.look.size || 1), () => paintSheep(ctx, b.look, { shadow: false }));
+    text(b.name, cx, cy + 196, { font: `900 23px ${BODY}`, align: 'center' });
+    const bits = [`${b.look.wool} wool`, `${b.look.face} face`];
+    if (b.look.horns) bits.push('curl horns');
+    if (b.look.ears) bits.push('lop ears');
+    if (b.look.eyes) bits.push('sleepy eyes');
+    if (b.look.size && b.look.size < 1) bits.push('lamb size');
+    text(bits.slice(0, 2).join(', '), cx, cy + 224, { font: `700 19px ${BODY}`, color: '#6b6f80', align: 'center' });
+    if (bits.length > 2) text(bits.slice(2).join(', '), cx, cy + 248, { font: `700 19px ${BODY}`, color: '#6b6f80', align: 'center' });
+  });
+  y += 2 * rcH + 55;
+
+  // ---------------------------------------------------------------- 6. style rules
+  section('6. Keep the style', null, y);
+  y += 54;
+  const rules = [
+    'Straight down from above, facing up, left and right matching. No side or three-quarter views.',
+    'A thick navy outline (#262a3b) with rounded joins around every shape, about a twentieth of the sheep\'s width.',
+    'Flat colour in three tones plus one soft white highlight blob up and to the left. No gradients, textures or 3D shading.',
+    'Wool is a cluster of round cloud lobes, with a small tuft of wool on the crown of the head.',
+    'The face is a long rounded muzzle with two nostrils, round eyes (white, dark pupil, one highlight) and small ears, pink inside.',
+    'No ground shadow in the sheep. One sheep, centred, on a plain flat background, no text or labels.',
+    'Pointed grey ears, yellow eyes, a bushy grey tail, claws and fangs mean WOLF. Never give them to a sheep.',
+  ];
+  rules.forEach((r, i) => {
+    ctx.fillStyle = '#ee5b3f'; ctx.beginPath(); ctx.arc(66, y + i * 44 - 8, 8, 0, 7); ctx.fill();
+    text(r, 92, y + i * 44, { font: `800 25px ${BODY}` });
+  });
+  window.finalY = y + rules.length * 44 + 20;
+  document.title = 'ready';
+</script>
+</body>
+</html>
