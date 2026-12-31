@@ -200,6 +200,11 @@ or false. It covers:
 - gate release, with a second finger ignored
 - sheep scale on a small phone
 
+`tools/export-sheep.html` draws each breed as a clean cut-out (no shadow) for reference
+art, e.g. to give an image generator: run `shoot.mjs` on it with `--transparent 1`, one
+`show('<breed id>')` step per PNG (or `show('sheet')` with `--w 1600 --h 1060` for a
+contact sheet).
+
 `gallery.html` renders every sheep variant, tell, wolf and prop on one page.
 It's the art review sheet. `window.ctw` exposes the app in the console:
 `ctw.save.data.streak = 18; ctw.go('play')` jumps to the hardest tier.

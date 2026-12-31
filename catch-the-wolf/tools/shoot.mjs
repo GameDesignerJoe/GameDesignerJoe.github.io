@@ -13,6 +13,7 @@
 //   { "shot": "shots/name.png" }          screenshot (repo-relative path)
 //
 // Options: --w 1024 --h 1024 --dpr 1 --wait 1500 (before steps) --out (final shot)
+//          --transparent 1 (no page background in the PNGs; the page must have none either)
 
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -100,6 +101,7 @@ async function main() {
     await send('Runtime.enable');
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
+    if (args.transparent) await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); // PNGs keep their transparency
     await send('Page.navigate', { url });
     await sleep(Number(args.wait || 1500));
 

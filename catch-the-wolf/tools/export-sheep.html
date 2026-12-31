@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch the Wolf — sheep export</title>
+<!-- Draws one breed from data/breeds.json as a clean cut-out (no shadow), or a contact
+     sheet of all of them. Used by tools/export-sheep.mjs-style runs of shoot.mjs:
+       node catch-the-wolf/tools/shoot.mjs --path catch-the-wolf/tools/export-sheep.html \
+         --w 1024 --h 1024 --transparent 1 --steps steps.json
+     where each step is { "eval": "show('white')" } then { "shot": "out/sheep-white.png" }.
+     show('sheet') draws the contact sheet (use --w 1600 --h 1060 for that one). -->
+<style>html, body { margin: 0; background: transparent; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script type="module">
+  import { paintSheep } from '../js/art/sheep.js';
+  const res = await fetch('../data/breeds.json');
+  const breeds = (await res.json()).breeds;
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+
+  // One scale and centre for every breed, so they line up when placed side by side:
+  // the union of all their outlines, measured on a scratch canvas.
+  const S0 = 2, M = 600;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const b of breeds) {
+    const t = document.createElement('canvas'); t.width = t.height = M;
+    const g = t.getContext('2d'); g.translate(M / 2, M / 2); g.scale(S0, S0);
+    paintSheep(g, { ...b.look, size: 1 }, { shadow: false });
+    const d = g.getImageData(0, 0, M, M).data;
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) if (d[(y * M + x) * 4 + 3] > 8) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  const box = { w: (x1 - x0) / S0, h: (y1 - y0) / S0, cx: ((x0 + x1) / 2 - M / 2) / S0, cy: ((y0 + y1) / 2 - M / 2) / S0 };
+
+  // Draw a breed centred at (cx, cy) so that the union box fits `fit` pixels.
+  function draw(look, cx, cy, fit) {
+    const k = fit / Math.max(box.w, box.h);
+    ctx.save();
+    ctx.translate(cx - box.cx * k, cy - box.cy * k);
+    ctx.scale(k * (look.size || 1), k * (look.size || 1));
+    paintSheep(ctx, look, { shadow: false });
+    ctx.restore();
+  }
+
+  window.show = (id) => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (id === 'sheet') {
+      const cols = 5, rows = Math.ceil(breeds.length / cols), cw = 320, ch = 340;
+      c.width = cols * cw; c.height = rows * ch + 20;
+      ctx.fillStyle = '#fff7e4'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.textAlign = 'center'; ctx.font = '700 22px Nunito, system-ui, sans-serif'; ctx.fillStyle = '#262a3b';
+      breeds.forEach((b, i) => {
+        const x = (i % cols) * cw + cw / 2, y = Math.floor(i / cols) * ch + 20;
+        draw(b.look, x, y + 140, 250);
+        ctx.fillText(b.name, x, y + 300);
+      });
+      return breeds.length;
+    }
+    c.width = c.height = 1024;
+    const b = breeds.find((x) => x.id === id);
+    draw(b.look, 512, 512, 880);
+    return b.name;
+  };
+  window.breedIds = breeds.map((b) => b.id);
+  document.title = 'ready';
+</script>
+</body>
+</html>

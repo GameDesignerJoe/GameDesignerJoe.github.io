@@ -327,9 +327,10 @@ export function paintEyes(ctx, look, state = 'open', gaze = 0) {
 }
 
 // Convenience: the whole sheep in one go (gallery, thumbnails, shop icons).
+// pose.shadow = false leaves the ground shadow out (clean cut-outs).
 export function paintSheep(ctx, look, pose = {}) {
   const { step = 0, headAngle = 0, eyes = 'open', wag = 0 } = pose;
-  paintShadow(ctx);
+  if (pose.shadow !== false) paintShadow(ctx);
   paintLegs(ctx, look, step);
   paintTail(ctx, look, wag);
   paintBody(ctx, look);
