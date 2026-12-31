@@ -5,10 +5,10 @@
   "bonusEvery": 12,
   "bonus": { "seconds": 15, "maxWolves": 5, "peltsPerWolf": 1 },
   "times": [
-    { "id": "dawn",   "name": "Dawn",   "icon": "🌅", "light": { "mode": "multiply", "color": "#f4cfc4", "alpha": 1 } },
+    { "id": "dawn",   "name": "Dawn",   "icon": "🌅", "light": { "mode": "multiply", "color": "#f9e0d8", "alpha": 1 } },
     { "id": "noon",   "name": "Noon",   "icon": "☀️", "light": { "mode": "color-dodge", "color": "#2a2418", "alpha": 1 } },
     { "id": "day",    "name": "Day",    "icon": "🌤️", "light": null },
-    { "id": "sunset", "name": "Sunset", "icon": "🌇", "light": { "mode": "multiply", "color": "#ffbf8a", "alpha": 1, "vignette": 0.2 } },
+    { "id": "sunset", "name": "Sunset", "icon": "🌇", "light": { "mode": "multiply", "color": "#ffd8b4", "alpha": 1, "vignette": 0.1 } },
     { "id": "night",  "name": "Night",  "icon": "🌙", "light": { "mode": "multiply", "color": "#6b78b8", "alpha": 1, "vignette": 0.45 } },
     { "id": "midnight", "name": "Midnight", "icon": "🔦", "light": { "torch": true, "darkness": 0.985, "radius": 0.2, "touchRadius": 0.32, "touchLift": 0.13, "night": "#5c6aa8" }, "quickTime": 1.8 }
   ],

@@ -82,6 +82,15 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 .chip.pop { animation: pop 0.35s; }
 .chip .label { font: 800 11px/1 var(--body); text-transform: uppercase; opacity: 0.6; display: block; letter-spacing: 0.5px; }
 .chip.streak { padding-left: 12px; }
+/* Wolf Pack progress, under the top row. Slate pips = still hiding, gold = caught. */
+.packbar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(72px + var(--safe-top)); padding: 6px 14px 7px; gap: 10px; pointer-events: none; white-space: nowrap; }
+.packbar[hidden] { display: none; }
+.packbar .label { display: inline; }
+.packbar .pips { display: inline-flex; gap: 5px; }
+.packbar .pips i { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); background: #7a8aa6; display: block; }
+.packbar .pips i.got { background: #f7c548; }
+.packbar.pop { animation: packpop 0.5s; }
+@keyframes packpop { 0% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.18); } 100% { transform: translateX(-50%) scale(1); } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
 .bottombar {
@@ -236,7 +245,7 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 @media (prefers-reduced-motion: reduce) {
   .logo, .btn.pulse { animation: none; }
   .banner { animation-duration: 2.2s; }
-  .panel, .scrim, .nameplate, .chip.pop { animation: none; }
+  .panel, .scrim, .nameplate, .chip.pop, .packbar.pop { animation: none; }
 }
 
 /* Press your luck: pelts you hold are at risk until spent. */

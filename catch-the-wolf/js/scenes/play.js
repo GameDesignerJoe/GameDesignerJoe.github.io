@@ -59,6 +59,7 @@ export const playScene = {
           <div class="spacer"></div>
           <button class="btn icon" data-act="settings" aria-label="Settings">⚙</button>
         </div>
+        <div class="chip packbar" data-pack hidden role="status" aria-live="polite"></div>
         <div class="lures" data-lures></div>
         <div class="bottombar">
           <button class="btn small" data-act="menu">◀ Menu</button>
@@ -83,13 +84,26 @@ export const playScene = {
     this.refreshHud();
   },
 
+  // Wolf Pack progress: a bar under the top row, "Wolves 2 of 5", one pip per wolf
+  // (slate while it still hides, gold once caught). Pops each time one is caught.
+  refreshPack() {
+    const bar = this.ui.querySelector('[data-pack]');
+    if (!this.round?.pack) { bar.hidden = true; return; }
+    const total = Math.max(this.round.packSize || 1, 1), left = this.disguised().length;
+    const caught = Math.max(0, Math.min(total, total - left));
+    bar.hidden = false;
+    bar.innerHTML = `<span class="label">Wolves</span><span class="pips">${Array.from({ length: total }, (_, i) => `<i class="${i < caught ? 'got' : ''}"></i>`).join('')}</span><b>${caught} of ${total}</b>`;
+    if (this._packCaught !== undefined && caught > this._packCaught) { bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop'); }
+    this._packCaught = caught;
+  },
+
   refreshHud() {
     const s = this.app.save.data;
     const cal = this.cal || calendarFor(s.streak);
     const W = db.world, wx = this.round?.weather;
     this.ui.querySelector('[data-streakn]').textContent = `Streak ${s.streak}`;
-    const pack = this.round?.pack ? this.disguised().length : 0;
-    this.ui.querySelector('[data-tier]').textContent = `${cal.time.icon} ${cal.season.name} ${cal.time.name}${wx && wx !== 'clear' ? ` · ${W.weatherIcons[wx]}` : ''}${this.hunger ? ' · 🍖 Hungry wolf' : ''}${pack ? ` · 🐺 ${pack} left` : ''}`;
+    this.refreshPack();
+    this.ui.querySelector('[data-tier]').textContent = `${cal.time.icon} ${cal.season.name} ${cal.time.name}${wx && wx !== 'clear' ? ` · ${W.weatherIcons[wx]}` : ''}${this.hunger ? ' · 🍖 Hungry wolf' : ''}`;
     this.ui.querySelector('[data-pelts]').textContent = s.pelts;
     const hint = this.ui.querySelector('[data-act="hint"]');
     this.ui.querySelector('[data-hintcost]').textContent = hintCost(s);
@@ -437,7 +451,8 @@ export const playScene = {
     app.haptic(20);
     this.timers.after(1.2, () => celebrate(app, got));
     const left = this.disguised().length;
-    banner(app.ui, `+${gained} · ${left} to go!`, sh.tell.label, this.bannerSide(sh, 'good'));
+    const total = this.round.packSize || left + 1;
+    banner(app.ui, `Wolf ${total - left} of ${total}! +${gained}`, sh.tell.label, this.bannerSide(sh, 'good'));
     this.timers.after(0.4, () => flyPelt(app.ui, sh.x, sh.y - 30 * sh.scale, this.ui.querySelector('[data-pelts]').closest('.chip'), () => {
       app.sfx.pelt();
       bumpPelts(this.ui, s.pelts);
