@@ -3,7 +3,7 @@
 // Phases: 'hunt' (tap away) → 'reveal' (caught it) or 'missed' (tapped a
 // sheep) → next round. Rules live in game/rules.js; this file is staging.
 
-import { makeRound, catchWolf, catchPackWolf, mistake, canHint, spendHint, hintCost, db, storeRound, restoreRound, clearRound, saveSheep, calendarFor, specialRound, breedById, lureItems, spendFood, itemById } from '../game/rules.js';
+import { makeRound, catchWolf, catchPackWolf, mistake, canHint, spendHint, hintCost, db, storeRound, restoreRound, clearRound, saveSheep, calendarFor, specialRound, breedById, lureItems, spendFood, itemById, ownedSpecials, noteSpecials } from '../game/rules.js';
 import { checkAchievements } from '../game/achievements.js';
 import { Atmosphere } from '../engine/atmosphere.js';
 import { tellCardURL } from '../art/tellcard.js';
@@ -15,6 +15,7 @@ import { freeCanvas, sprite, blit } from '../engine/sprites.js';
 import { ITEM_PAINTERS } from '../art/props.js';
 import { Timers, rand, clamp, ease, shuffle } from '../engine/util.js';
 import { soundscape } from '../engine/audio.js';
+import { loadSpecials } from '../art/special.js';
 import { peltURL, sheepURL, iconURL } from '../art/icons.js';
 import { playBackdrop, farmSnapshotURL } from './backdrop.js';
 import { el, banner, hudPelts, bumpPelts, flyPelt, celebrate } from './ui.js';
@@ -214,10 +215,12 @@ export const playScene = {
       this.huntT = resumed.elapsed;
       if (!this.round.weather) this.round.weather = 'clear';
     } else {
-      this.round = makeRound(s.streak, { colorSafe: s.settings.colorSafe, maxSheep: this.capacity(), runSeed: s.runSeed, pack: special === 'pack' });
+      this.round = makeRound(s.streak, { colorSafe: s.settings.colorSafe, maxSheep: this.capacity(), runSeed: s.runSeed, pack: special === 'pack', owned: ownedSpecials(s), recent: s.recentSpecials });
+      noteSpecials(s, this.round.specials);   // so the same one doesn't turn up round after round
       storeRound(s, this.round, false);
       app.save.write();
     }
+    loadSpecials(this.round.sheep.map((d) => d.look.special).filter(Boolean));   // a resumed flock may hold one not loaded yet
     this.sheep = this.round.sheep.map((d) => {
       const c = new Sheep(d.look, 0, 0, 1);
       c.isWolf = d.isWolf;

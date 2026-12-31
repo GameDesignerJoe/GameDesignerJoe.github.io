@@ -1,0 +1,2 @@
+OPTIONAL REGISTERED ALPHA LAYERS
+All layers are 1024 × 1024 PNGs with true transparency. Draw all behind_* layers first, then base_alpha.png, then head_* and body_* layers. Their registration matches the green-screen asset packs exactly. Paired horns, wings, gills and antennae are split into separate left and right files. Follow the manifest layer order where foreground accessories overlap. Keep original canvas coordinates when trimming; all positions are listed in the primary asset_manifest.json.

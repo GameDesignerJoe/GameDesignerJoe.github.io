@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch the Wolf — special sheep slips</title>
+<!-- Every wolf slip on one special sheep, for checking them by eye:
+       tools/shoot.mjs --path "catch-the-wolf/tools/special-slips.html?id=unicorn" --w 1500 --h 1000 -->
+<style>html, body { margin: 0; background: #7cc242; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  import { setSpecialManifest, loadSpecial, drawSpecialSheep } from '../js/art/special.js';
+  import { registerWool } from '../js/art/palette.js';
+  const id = new URLSearchParams(location.search).get('id') || 'unicorn';
+  const man = await (await fetch('../assets/special/manifest.json')).json();
+  setSpecialManifest(man, 'test', '../assets/special/');
+  registerWool('sp-' + id, man.sheep[id].woolHex);
+  await loadSpecial(id);
+  const tells = (await (await fetch('../data/tells.json')).json()).tells.filter((t) => !t.tells.tint);
+  const list = [{ id: 'plain', tells: {} }, ...tells];
+  const cols = 5, cw = 300, ch = 290, rows = Math.ceil(list.length / cols);
+  const c = document.getElementById('c'); c.width = cols * cw; c.height = rows * ch;
+  const ctx = c.getContext('2d');
+  ctx.font = '800 20px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#262a3b'; ctx.lineWidth = 5;
+  list.forEach((t, i) => {
+    const x = (i % cols) * cw + cw / 2, y = Math.floor(i / cols) * ch + 135;
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.55, 1.55);
+    const look = { special: id, wool: 'sp-' + id, face: 'cream', wolfFur: 'grey', tells: t.tells };
+    drawSpecialSheep(ctx, look, { time: 0 });
+    ctx.restore();
+    ctx.strokeText(t.id, x, y + 135); ctx.fillText(t.id, x, y + 135);
+  });
+  document.title = 'ready';
+</script>
+</body>
+</html>

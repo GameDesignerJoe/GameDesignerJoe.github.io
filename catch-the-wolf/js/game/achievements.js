@@ -6,7 +6,8 @@
 import { db, breedById } from './rules.js';
 
 const shopBreeds = () => db.breeds.filter((b) => b.price != null);
-export const topBreed = () => shopBreeds().reduce((a, b) => (b.price > a.price ? b : a));
+// The priciest everyday sheep (the special sheep have their own achievements).
+export const topBreed = () => shopBreeds().filter((b) => !b.special).reduce((a, b) => (b.price > a.price ? b : a));
 
 export function stats(save) {
   const st = save.stats;
@@ -17,6 +18,7 @@ export function stats(save) {
     stampedeBest: st.stampedeBest,
     lightning: st.lightning,
     breedsBought: st.bought.filter((id) => shopIds.has(id)).length,
+    specialsBought: st.bought.filter((id) => breedById(id)?.special).length,
     topBreedCount: save.farm.filter((a) => a.breed === top).length,
     ...Object.fromEntries(Object.entries(st.tellsFound).map(([k, n]) => [`tell:${k}`, n])),
   };

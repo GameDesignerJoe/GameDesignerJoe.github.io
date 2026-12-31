@@ -10,6 +10,8 @@
      "titles": ["Lightning eyes"], "desc": "Catch {n} wolves fast enough for the speed bonus"},
     {"id": "collector", "name": "Collector", "icon": "🐑", "stat": "breedsBought", "goals": ["all"],
      "titles": ["One of each"], "desc": "Buy one of every kind of sheep in the shop"},
+    {"id": "special", "name": "Special sheep", "icon": "", "stat": "specialsBought", "goals": [3, 6, 12],
+     "titles": ["Dress-up day", "Fancy dress flock", "The whole wardrobe"], "desc": "Buy {n} special sheep"},
     {"id": "prize", "name": "Prize flock", "icon": "👑", "stat": "topBreedCount", "goals": [12, 24],
      "titles": ["Fancy farm", "Finest flock in the land"], "desc": "Keep {n} {breed} on your farm at once"}
   ],

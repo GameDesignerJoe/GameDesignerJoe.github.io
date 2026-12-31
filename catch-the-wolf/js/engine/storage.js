@@ -19,6 +19,7 @@ const DEFAULTS = {
   foods: [],           // [{ uid, item, x, y, remaining }] food on the farm
   toys: [],            // [{ uid, item, x, y }] toys on the farm
   nextUid: 1,
+  recentSpecials: [],  // the special sheep in the last few hunts, newest first: [[ids], ...]
   runSeed: 0,          // reshuffled on each mistake: which round of each day has the hungry wolf
   stats: { stampedeBest: 0, lightning: 0, tellsFound: {}, bought: [] }, // for achievements
   achievements: {},    // { id: unlockedAt }

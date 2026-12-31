@@ -14,6 +14,15 @@ export const WOOL = {
   lilac:    { base: '#cdb8ec', mid: '#b9a1e0', shade: '#9a80c9', light: '#ece2ff' },
 };
 
+// Wool for a special sheep (data/specials.json), made from its main colour so wool
+// bursts and the colour maths have a palette to work with: base, a curl shadow, a
+// rim shade and a highlight, like the hand-made wools.
+export function registerWool(key, hex) {
+  const [h, s, l] = hexToHsl(hex);
+  const at = (dl, ds = 0) => hslToHex(h, Math.max(0, Math.min(1, s + ds)), Math.max(0, Math.min(1, l + dl)));
+  WOOL[key] = { base: hex.toLowerCase(), mid: at(-0.07), shade: at(-0.16, 0.04), light: at(0.14, -0.05) };
+}
+
 export const FACE = {
   cream: { base: '#f3e6cc', shade: '#d8c39f', light: '#fffaf0', muzzle: '#f1cfc0', inner: '#f0a9a4' },
   tan:   { base: '#d9b48c', shade: '#b8906a', light: '#f0d4b4', muzzle: '#e8b9a3', inner: '#e8968f' },

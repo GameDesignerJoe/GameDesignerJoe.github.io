@@ -3,7 +3,8 @@
 //   { enter(app, params), exit(), resize(w, h), update(dt), draw(ctx), pointer(e) }
 // and own a DOM layer in #ui for their buttons/HUD.
 
-import { loadData, breedById } from './game/rules.js';
+import { loadData, breedById, db, ownedSpecials } from './game/rules.js';
+import { setSpecialManifest, loadSpecials } from './art/special.js';
 import './engine/compat.js';
 import { save } from './engine/storage.js';
 import { setPixelRatio, loadOverrides } from './engine/sprites.js';
@@ -18,7 +19,7 @@ import { openSettings } from './scenes/settings.js';
 // Bump on every push that changes the game: it keeps GitHub Pages' cache from
 // pairing new code with old data, and it is the number Settings shows. Update
 // app in Settings reads this line from the server (shared/README.md).
-export const VERSION = '1.11.1';
+export const VERSION = '1.12.0';
 
 const SCENES = { title: titleScene, play: playScene, shop: shopScene, farm: farmScene, bonus: bonusScene };
 
@@ -115,6 +116,11 @@ async function boot() {
     return;
   }
   setSoundEnabled(save.data.settings.sound); // after sound.js has read its own saved settings
+  // The special sheep you own: their pictures load now, so they're ready when a scene needs them.
+  if (db.specialManifest) {
+    setSpecialManifest(db.specialManifest, VERSION);
+    await loadSpecials(ownedSpecials(save.data));
+  }
   // Drop farm animals whose breed no longer exists (renamed/removed in data).
   const before = save.data.farm.length;
   save.data.farm = save.data.farm.filter((a) => breedById(a.breed));

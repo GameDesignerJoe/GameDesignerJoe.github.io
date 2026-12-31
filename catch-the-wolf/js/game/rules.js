@@ -2,10 +2,10 @@
 // returns data out, so it can be unit-tested and rebalanced from JSON.
 
 import { randInt, pick, shuffle } from '../engine/util.js';
-import { WOOL, tintPalette, colorDistance } from '../art/palette.js';
+import { WOOL, tintPalette, colorDistance, registerWool } from '../art/palette.js';
 import { noteCatch, noteBought } from './achievements.js';
 
-export const db = { game: null, tells: [], breeds: [], names: [], items: [], itemRules: {}, world: null, achievements: null };
+export const db = { game: null, tells: [], breeds: [], names: [], items: [], itemRules: {}, world: null, achievements: null, specialManifest: null };
 
 export async function loadData(base = './data/', version = '') {
   const get = async (f) => {
@@ -22,7 +22,57 @@ export async function loadData(base = './data/', version = '') {
   db.tells = tells.tells;
   db.breeds = breeds.breeds;
   db.names = breeds.names;
+  await loadSpecialBreeds(version);
   return db;
+}
+
+// The special sheep join the breed list: priced in data/specials.json, drawn from the
+// pictures described by assets/special/manifest.json. They are never picked by tier
+// (inRounds false); pickSpecial() decides when an owned one joins a flock.
+async function loadSpecialBreeds(version) {
+  try {
+    const [man, prices] = await Promise.all([
+      fetch(`./assets/special/manifest.json?v=${version}`).then((r) => { if (!r.ok) throw new Error('manifest'); return r.json(); }),
+      fetch(`./data/specials.json?v=${version}`).then((r) => { if (!r.ok) throw new Error('specials'); return r.json(); }),
+    ]);
+    db.specialManifest = man;
+    for (const [id, info] of Object.entries(prices.sheep)) {
+      const m = man.sheep[id];
+      if (!m) continue;
+      registerWool(`sp-${id}`, m.woolHex);
+      db.breeds.push({ id, name: m.name, price: info.price, special: true, inRounds: false, description: m.description, look: { special: id, wool: `sp-${id}`, face: 'cream' } });
+    }
+  } catch (e) {
+    console.warn('special sheep unavailable', e);   // the game still plays without them
+  }
+}
+
+// --- special sheep in the flock ----------------------------------------------------
+export const specialBreeds = () => db.breeds.filter((b) => b.special);
+export function ownedSpecials(save) {
+  const ids = new Set(specialBreeds().map((b) => b.id));
+  return [...new Set(save.farm.map((a) => a.breed).filter((id) => ids.has(id)))];
+}
+// Whether, and which, of the specials you own joins this flock. Lightly weighted
+// (game.json specials): a modest chance per round, less right after one, never the same
+// one twice running, and one seen in the last few rounds counts for less.
+// `recent` is the specials of the last rounds, newest first: [[ids], [ids], ...].
+export function pickSpecial(owned, recent = [], rnd = Math.random) {
+  const C = db.game.specials;
+  if (!C || !owned.length) return null;
+  const last = recent[0] || [];
+  let chance = Math.min(C.maxChance ?? 0.5, (C.chance ?? 0.3) + (C.perOwned ?? 0) * owned.length);
+  if (last.length) chance *= C.afterOne ?? 0.35;
+  const pool = owned.filter((id) => !last.includes(id));
+  if (!pool.length || rnd() >= chance) return null;
+  const seen = recent.slice(0, C.memory ?? 4).flat();
+  const w = pool.map((id) => (seen.includes(id) ? C.recentWeight ?? 0.5 : 1));
+  let r = rnd() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+export function noteSpecials(save, ids) {
+  save.recentSpecials = [ids, ...(save.recentSpecials || [])].slice(0, db.game.specials?.memory ?? 4);
 }
 
 export function tierFor(streak) {
@@ -167,20 +217,23 @@ export function makeRound(streak, opts = {}) {
   if (opts.pack) return makePackRound(streak, opts);
   const tier = tierFor(streak);
   // Prefer breeds with different wool, so "4 breeds" looks like 4.
-  const breeds = roundBreeds(tier), looks = breeds.map((b) => ({ ...b.look }));
+  const special = opts.special !== undefined ? opts.special : pickSpecial(opts.owned || [], opts.recent || []);
+  const breeds = roundBreeds(tier), sp = specialFor(special);
+  const looks = breeds.map((b) => ({ ...b.look }));
   // The wolf wears one breed's costume; tells are judged against that costume.
-  const wolf = makeWolf(tier, breeds, looks, opts);
+  const wolf = makeWolf(tier, sp ? [...breeds, sp] : breeds, looks, opts);
   const count = Math.max(2, Math.min(randInt(tier.sheep[0], tier.sheep[1]), (opts.maxSheep ?? 99) - 1));
   const sheep = [];
   for (let i = 0; i < count; i++) {
-    const breed = breeds[i % breeds.length];
+    const breed = sp && i < specialSlots(count) ? sp : breeds[i % breeds.length];
     sheep.push({ look: { ...breed.look, breed: breed.id }, isWolf: false });
   }
   sheep.push({ look: wolf.look, isWolf: true });
   shuffle(sheep);
-  return { tier, sheep, tell: wolf.tell, weather: pickWeather(calendarFor(streak), streak, opts.runSeed) };
+  return { tier, sheep, tell: wolf.tell, specials: special ? [special] : [], weather: pickWeather(calendarFor(streak), streak, opts.runSeed) };
 }
 
+// The regular breeds in this flock (a special sheep is added on top by specialFor).
 function roundBreeds(tier) {
   const pool = db.breeds.filter((b) => b.inRounds && (b.minTier ?? 0) <= tier.index);
   const want = Math.max(1, tier.mixedBreeds || 1);
@@ -189,10 +242,16 @@ function roundBreeds(tier) {
   for (const b of pool) if (breeds.length < want && !breeds.includes(b)) breeds.push(b);
   return breeds;
 }
+// The picked special's breed, or null. It joins the flock as one or two sheep among the
+// regular ones (never the whole flock), and may also be the wolf's costume.
+const specialFor = (id) => (id && db.breeds.find((b) => b.id === id && b.special)) || null;
+const specialSlots = (count) => (count >= 8 ? 2 : 1);
 
 function makePackRound(streak, opts) {
   const tier = tierFor(streak), P = db.game.wolfPack;
-  const breeds = roundBreeds(tier), looks = breeds.map((b) => ({ ...b.look }));
+  const special = opts.special !== undefined ? opts.special : pickSpecial(opts.owned || [], opts.recent || []);
+  const breeds = roundBreeds(tier), sp = specialFor(special);
+  const looks = breeds.map((b) => ({ ...b.look }));
   // More wolves at harder tiers; the flock shrinks to make room for them.
   const top = Math.max(1, db.game.tiers.length - 1);
   const room = (opts.maxSheep ?? 99) - 1;
@@ -201,12 +260,12 @@ function makePackRound(streak, opts) {
   const flock = Math.max(2, Math.min(Math.round(randInt(tier.sheep[0], tier.sheep[1]) * (P.sheepShare ?? 0.6)), room - wolves));
   const sheep = [];
   for (let i = 0; i < flock; i++) {
-    const breed = breeds[i % breeds.length];
+    const breed = sp && i < specialSlots(flock) ? sp : breeds[i % breeds.length];
     sheep.push({ look: { ...breed.look, breed: breed.id }, isWolf: false });
   }
-  for (let i = 0; i < wolves; i++) sheep.push(makeWolf(tier, breeds, looks, opts));
+  for (let i = 0; i < wolves; i++) sheep.push(makeWolf(tier, sp ? [...breeds, sp] : breeds, looks, opts));
   shuffle(sheep);
-  return { tier, sheep, tell: sheep.find((x) => x.isWolf).tell, pack: true, packSize: wolves, weather: pickWeather(calendarFor(streak), streak, opts.runSeed) };
+  return { tier, sheep, tell: sheep.find((x) => x.isWolf).tell, pack: true, packSize: wolves, specials: special ? [special] : [], weather: pickWeather(calendarFor(streak), streak, opts.runSeed) };
 }
 
 // A Wolf Pack wolf that isn't the last one: its pelts, but the streak only

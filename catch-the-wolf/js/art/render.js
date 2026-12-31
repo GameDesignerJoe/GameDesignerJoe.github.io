@@ -6,6 +6,7 @@ import { sprite, blit } from '../engine/sprites.js';
 import { paintLegs, paintTail, paintBody, paintHead, paintEyes, NECK, HEAD_SCALE, BOX } from './sheep.js';
 import { paintWolf } from './wolf.js';
 import { groundShadow } from './draw.js';
+import { isSpecial, drawSpecialSheep } from './special.js';
 
 const HEAD_BOX = { x: -46, y: -52, w: 92, h: 76 };
 const TAIL_BOX = { x: -34, y: -10, w: 62, h: 64 };
@@ -45,6 +46,10 @@ export function drawSheep(ctx, look, x, y, scale, heading = 0, pose = {}, cacheS
   groundShadow(ctx, 4, 8 - lie * 3, 37 + lie * 3, 42 - lie * 4, 0.26);
   ctx.rotate(heading);
   ctx.scale(1 + (1 - squash) * 0.6 + lie * 0.04, squash - lie * 0.06);
+
+  // A special sheep is drawn from its pictures; until they're loaded it falls through
+  // to a plain sheep in its wool colour.
+  if (isSpecial(look) && drawSpecialSheep(ctx, look, { step, wag, phase: pose.phase })) { ctx.restore(); return; }
 
   if (lie < 0.5) {
     const stepQ = Math.round(step * 2) / 2;

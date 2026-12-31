@@ -151,6 +151,15 @@ instead, decode it into a buffer once and play it from the same function.
 **Save shape change.** Bump `VERSION` in `storage.js` and add a step to
 `migrate()`.
 
+## Special sheep
+
+Twelve picture sheep (Unicorn, Wizard, Axolotl, Highland Moo, Mega Fluff, Space Sheep, Pop Star, Baby Dragon, Dino Sheep, 3 Lambs in a Coat, Bumble-baa, Strawberry), each a fixed breed. They are bought in the shop's **Special** tab (prices in `data/specials.json`) and, once owned, join hunts.
+
+- **Art pipeline:** masters live in `art/special/<nn_name>/` (1024px layers from ChatGPT: whole base sheep plus behind/over pieces, `asset_manifest.json`). `python3 tools/build-special.py` trims and halves them into `assets/special/<id>/` and writes `assets/special/manifest.json` (positions in sheep units, per-layer motion such as bee wings and mane sway). Re-run it after changing a master.
+- **Drawing:** `js/art/special.js` draws the base picture with a waddle, plus animated accessory layers; `js/art/slips.js` paints a wolf's slips on top (tail, paws, fur patch, eyes, brows, nose, fangs). Ears and snout slips and colour tints are blocked for specials (`notWith: ["special"]` in `data/tells.json`). A sheep whose pictures haven't loaded yet is drawn as a plain sheep in the same wool colour. Owned specials are loaded at boot; buying one loads it. `tools/special-slips.html?id=unicorn` shows every slip on one special.
+- **Weighting** (`data/game.json` → `specials`, `pickSpecial` in `rules.js`): each round has a modest chance (0.3 plus 0.04 per special owned, capped at 0.5) of including one of the owned specials; the chance is cut to 35% straight after a round that had one; the same special is never in two rounds running; one seen in the last 4 rounds counts for half. It takes one or two flock slots (two in flocks of 8 or more), never the whole flock, and may also be the wolf's costume. Special rounds are remembered in `save.recentSpecials`. Specials are never part of the tier breed pool.
+- **Tests:** `tools/steps-special.json`.
+
 ## Sound
 
 Every sound goes through `js/engine/audio.js`: scenes call `sfx.name()` and

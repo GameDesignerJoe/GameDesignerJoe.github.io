@@ -1,0 +1,41 @@
+{
+  "_doc": "The special sheep (pictures in assets/special, made by tools/build-special.py). Each is a fixed breed: bought in the shop for 'price' pelts, then it joins the hunt's flocks now and then (game.json -> specials says how often). Names, colours and shop text come from assets/special/manifest.json.",
+  "sheep": {
+    "mega-fluff": {
+      "price": 50
+    },
+    "highland-moo": {
+      "price": 60
+    },
+    "strawberry": {
+      "price": 70
+    },
+    "pop-star": {
+      "price": 80
+    },
+    "dino-sheep": {
+      "price": 90
+    },
+    "axolotl": {
+      "price": 100
+    },
+    "bumble-baa": {
+      "price": 110
+    },
+    "unicorn": {
+      "price": 120
+    },
+    "wizard": {
+      "price": 120
+    },
+    "baby-dragon": {
+      "price": 130
+    },
+    "space-sheep": {
+      "price": 150
+    },
+    "3-lambs-in-a-coat": {
+      "price": 180
+    }
+  }
+}

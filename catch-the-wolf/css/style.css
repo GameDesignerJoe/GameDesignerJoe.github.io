@@ -257,6 +257,8 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 .tray .btn img { height: 30px; margin: -6px -2px; }
 .tray .btn.armed { --c: var(--green); --d: var(--green-dark); --t: #fff; animation: pulse 1s ease-in-out infinite; }
 
+.card.special { background: #fff4c8; }
+.card.special h3 small { display: block; font: 700 12px/1.25 var(--body); opacity: 0.65; margin-top: 3px; }
 .tabs { display: flex; justify-content: center; gap: 10px; margin: 0 0 6px; }
 
 .panel img.tellcard { display: block; width: 100%; max-width: 340px; margin: 4px auto 0; background: #8fcf5a; border: 3px solid var(--ink); border-radius: 16px; }

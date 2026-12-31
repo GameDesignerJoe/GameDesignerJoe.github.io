@@ -60,7 +60,7 @@ function paintHoof(ctx, x, y) {
   ctx.beginPath(); ctx.moveTo(x, y + 1.5); ctx.lineTo(x, y + 6); ctx.stroke();
 }
 
-function paintPaw(ctx, x, y, f) {
+export function paintPaw(ctx, x, y, f) {
   const p = new Path2D();
   ellipse(p, x, y, 6.8, 7.2);
   inked(ctx, p, f.base, INK_W * 0.85);
@@ -107,7 +107,7 @@ export function paintBody(ctx, look) {
 
 // A rip in the fleece with grey wolf fur poking through: spiky fur edge, a
 // shadow where the wool overhangs it, fur strokes. No sticker-like outline.
-function paintFurPatch(ctx, bodyPath, where, f, wool) {
+export function paintFurPatch(ctx, bodyPath, where, f, wool) {
   const spots = { left: [-14, 10], right: [14, 16], rump: [2, 28], back: [-4, -6] };
   const [x, y] = spots[where] || spots.left;
   ctx.save();

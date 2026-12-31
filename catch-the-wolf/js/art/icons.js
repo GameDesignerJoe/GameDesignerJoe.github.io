@@ -4,6 +4,7 @@
 import { INK, ellipse, inked } from './draw.js';
 import { WOLF } from './palette.js';
 import { paintSheep } from './sheep.js';
+import { isSpecial, specialIcon } from './special.js';
 
 // A wolf-skin rug, top-down: round head with pointy ears and a sleepy face,
 // four rounded leg flaps, a bushy tail. Units: about 64 across.
@@ -71,7 +72,7 @@ export function iconURL(key, w, h, paint, scale = 3) {
 }
 
 export const peltURL = () => iconURL('pelt', 64, 66, (c) => { c.translate(32, 33); paintPelt(c); });
-export const sheepURL = (id, look, px = 96) => iconURL(`sheep-${id}`, px, px * 1.15, (c, w) => {
+export const sheepURL = (id, look, px = 96) => isSpecial(look) ? specialIcon(look.special) : iconURL(`sheep-${id}`, px, px * 1.15, (c, w) => {
   c.translate(w / 2, w * 0.6);
   c.scale(w / 128, w / 128);
   paintSheep(c, look);
