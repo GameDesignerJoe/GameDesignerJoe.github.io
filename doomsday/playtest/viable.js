@@ -134,11 +134,17 @@ function ubTest(G,hh,best,ix){if(!best)return null;const seeds=[...Array(30)].ma
 function sustain(G,best,ix){if(!best)return null;const seeds=[...Array(20)].map((_,i)=>3+i*7919+ix);let alive=0,all=0,days=[];
  for(const s of seeds){const p=play(G,best.B,s,{stay:true});const fam=p.x.P.filter(q=>!q.guest&&!q.dog);if(fam.every(q=>q.alive))all++;const last=Math.max(...fam.map(q=>q.alive?G.DAYS:q.day||0));days.push(last)}
  days.sort((a,b)=>a-b);return{allAliveDay150:all/seeds.length,medianLastDeath:days[days.length>>1]}}
+// How many times would a family have to go up to last 150 days without leaving for good?
+function sealedTest(G,all,ix){const seen=new Set(),builds=all.slice().sort((a,b)=>b.good-a.good).filter(c=>{const k=c.got.slice().sort().join();if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
+ const ups=[],res={builds:builds.length,games:0,made150:0,ups:[],runs:[],why:{}};
+ builds.forEach((c,bi)=>{for(let s=0;s<8;s++){const seed=91+s*104729+ix*7+bi*13,p=play(G,c.B,seed,{stay:true}),x=p.x,fam=x.P.filter(q=>!q.guest&&!q.dog);res.games++;
+  const n=x.runs.length+(x.trips||[]).length;if(fam.every(q=>q.alive)){res.made150++;res.ups.push(n);res.runs.push(x.runs.length);for(const r of x.runs){const k=r.fix||'supplies';res.why[k]=(res.why[k]||0)+1}}}});res.runs.sort((a,b)=>a-b);
+ res.ups.sort((a,b)=>a-b);return res}
 // ---------- main ----------
 const G=load(file),H=['solo','couple','neighbors','family'];
 const combos=flag('combos','all')==='all'?(()=>{const o=[];for(let m=1;m<16;m++)o.push(H.filter((_,i)=>m>>i&1));return o})():flag('combos').split(',').map(c=>c.split('+'));
 const res=[];const t0=Date.now();
-combos.forEach((hh,ix)=>{const all=explore(G,hh,ix),s=summary(G,hh,all);{const bb=all.filter(c=>c.vgood!=null).sort((a,b)=>b.vgood-a.vgood||a.cost-b.cost)[0];s.sustain=sustain(G,bb,ix)}if(has('ub'))s.ub=ubTest(G,hh,all.filter(c=>c.vgood!=null).sort((a,b)=>b.vgood-a.vgood||a.cost-b.cost)[0],ix);res.push(s);
+combos.forEach((hh,ix)=>{const all=explore(G,hh,ix),s=summary(G,hh,all);if(has('sealed'))s.sealed=sealedTest(G,all,ix);{const bb=all.filter(c=>c.vgood!=null).sort((a,b)=>b.vgood-a.vgood||a.cost-b.cost)[0];s.sustain=sustain(G,bb,ix)}if(has('ub'))s.ub=ubTest(G,hh,all.filter(c=>c.vgood!=null).sort((a,b)=>b.vgood-a.vgood||a.cost-b.cost)[0],ix);res.push(s);
  const p=x=>Math.round(100*x)+'%',k=x=>'$'+Math.round(x/1000)+'k';
  console.log(`\n${s.hh.padEnd(30)} budget ${k(s.budget)} · ${p(s.viableShare)} of ${s.tried} builds viable (≥60%) · best ${s.best?p(s.best.good):'-'} at ${s.best?k(s.best.cost):'-'} on level ${s.best?s.best.L0:'-'}${s.cheapestViable?` · cheapest viable ${k(s.cheapestViable.cost)} (level ${s.cheapestViable.L0})`:''}`);
  console.log('  by depth: '+s.byDepth.map(x=>`level ${x.L}: best ${p(x.best)}, ${x.viable}/${x.builds} viable`).join(' · '));
@@ -146,6 +152,7 @@ combos.forEach((hh,ix)=>{const all=explore(G,hh,ix),s=summary(G,hh,all);{const b
  if(s.helps.length)console.log('  over-represented in viable builds: '+s.helps.slice(0,8).join(' · '));
  console.log('  deaths across all tries: '+JSON.stringify(s.causes));
  if(s.best)console.log('  best build: '+s.best.got.join(' '));
+ if(s.sealed){const u=s.sealed.ups,q=f=>u.length?u[Math.min(u.length-1,Math.floor(f*u.length))]:'-',b=[[0,0],[1,1],[2,3],[4,6],[7,10],[11,99]].map(([lo,hi])=>`${lo===hi?lo:hi>50?lo+'+':lo+'-'+hi}: ${u.filter(v=>v>=lo&&v<=hi).length}`);{const r=s.sealed.runs;console.log(`  of those trips, supply runs: median ${r.length?r[r.length>>1]:'-'} · what for: ${JSON.stringify(s.sealed.why)}`)}console.log(`  sealed for good, top ${s.sealed.builds} builds × 8 runs: ${p(s.sealed.made150/s.sealed.games)} made it to day 150 · trips up among those: median ${q(.5)}, middle half ${q(.25)}–${q(.75)} · ${b.join(', ')}`)}
  if(s.sustain)console.log(`  never going up with the best build: everyone alive on day 150 in ${p(s.sustain.allAliveDay150)} of games (median: family lasts to day ${s.sustain.medianLastDeath})`);
  if(s.ub)console.log(`  underground builder: ${s.ub.matRunsPerGame.toFixed(1)} supply runs/game, ${p(s.ub.matRunSuccess)} come back with supplies, ${Math.round(s.ub.suppliesPerRun)} supplies per run, ${s.ub.roomsBuiltPerGame.toFixed(2)} rooms built/game (first on day ${s.ub.firstRoomDay}), survival ${p(s.ub.noBuild)} → ${p(s.ub.withBuild)}`);
 });
