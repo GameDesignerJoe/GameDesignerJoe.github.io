@@ -52,7 +52,7 @@ HEAD_FILE = {'queen-elizasheep': 'head_plain'}
 
 
 # Sheep whose face is narrower than the standard head: eyes drawn closer together (and a bit smaller).
-EYE_SQUEEZE = {}
+EYE_SQUEEZE = {'highland-moo': 0.8}
 
 
 def slug(name):
