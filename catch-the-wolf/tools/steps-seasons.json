@@ -1,40 +1,131 @@
 [
-  {"eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:1,pelts:3,streak:0,seenHowTo:true,shopPromptShown:true,farm:[],settings:{sound:false}})); location.hash='play'; location.reload(); 1"},
-  {"wait": 2500},
-  {"eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {test:'speed bonus x3 when instant', pelts: ctw.save.data.pelts, ok: ctw.save.data.pelts===3+3}})()"},
-  {"wait": 600},
-  {"shot": "catch-the-wolf/tools/shots/s-fast.png"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); return {test:'speed tiers', t0:[R.speedMultiplier(0,2),R.speedMultiplier(0,5),R.speedMultiplier(0,9)], t5:[R.speedMultiplier(18,7),R.speedMultiplier(18,12),R.speedMultiplier(18,30)], ok: R.speedMultiplier(0,2)===3 && R.speedMultiplier(0,5)===2 && R.speedMultiplier(0,9)===1 && R.speedMultiplier(18,7)===3}})()"},
-  {"eval": "(async()=>{const R=await import('./js/game/rules.js'); const out=[0,2,3,12,15,17,18,53,54,108,162,216].map(n=>{const c=R.calendarFor(n); return n+':'+c.season.id+'/'+c.time.id+'/set'+c.set}); return {test:'calendar', out}})()"},
-  {"eval": "(()=>{const d=ctw.save.data; d.streak=12; delete d.round; ctw.go('play'); ctw.scene.round.weather='clear'; return 'spring night'})()"},
-  {"wait": 1800},
-  {"shot": "catch-the-wolf/tools/shots/s-spring-night.png"},
-  {"eval": "(()=>{const d=ctw.save.data; d.streak=72; delete d.round; ctw.go('play'); const s=ctw.scene; s.round.weather='wind'; s.atmo.weather='wind'; s.atmo.resize(innerWidth,innerHeight); s.refreshHud(); return s.cal.season.id+'/'+s.cal.time.id})()"},
-  {"wait": 1800},
-  {"shot": "catch-the-wolf/tools/shots/s-summer-wind.png"},
-  {"eval": "(()=>{const d=ctw.save.data; d.streak=117; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='rain'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"},
-  {"wait": 1800},
-  {"shot": "catch-the-wolf/tools/shots/s-fall-rain.png"},
-  {"eval": "(()=>{const d=ctw.save.data; d.streak=186; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='snow'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"},
-  {"wait": 1800},
-  {"shot": "catch-the-wolf/tools/shots/s-winter-snow.png"},
-  {"eval": "(()=>{const d=ctw.save.data; d.streak=171; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='fog'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"},
-  {"wait": 1800},
-  {"shot": "catch-the-wolf/tools/shots/s-winter-fog.png"},
-  {"eval": "(()=>{const s=ctw.scene; const n=s.sheep.find(x=>!x.isWolf); s.pointer({type:'down',x:n.x,y:n.y,id:1}); return 'missed: '+s.round.tell.id})()"},
-  {"wait": 3200},
-  {"shot": "catch-the-wolf/tools/shots/s-miss-card.png"},
-  {"eval": "(()=>{document.querySelector('[data-again]').click(); const d=ctw.save.data; d.streak=11; d.pelts=0; delete d.round; ctw.go('play'); return 'pre-bonus (12th catch)'})()"},
-  {"wait": 1500},
-  {"eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {streak: ctw.save.data.streak, pendingBonus: s.pendingBonus}})()"},
-  {"wait": 4200},
-  {"eval": "({test:'stampede starts after 12 catches', scene: ctw.sceneName, ok: ctw.sceneName==='bonus'})"},
-  {"wait": 2500},
-  {"eval": "(()=>{const s=ctw.scene; let n=0; for(const w of [...s.wolves]){ s.pointer({type:'down',x:w.x,y:w.y,id:2}); n++; } return {tapped:n, caught:s.caught, pelts: ctw.save.data.pelts}})()"},
-  {"wait": 400},
-  {"shot": "catch-the-wolf/tools/shots/s-stampede.png"},
-  {"wait": 13500},
-  {"eval": "({test:'stampede ends with summary', panel: !!document.querySelector('.scrim [data-go]'), ok: !!document.querySelector('.scrim [data-go]')})"},
-  {"shot": "catch-the-wolf/tools/shots/s-stampede-end.png"},
-  {"eval": "(()=>{document.querySelector('[data-go]').click(); return {test:'back to spring night, day 1', scene: ctw.sceneName, cal: ctw.scene.cal.season.id+'/'+ctw.scene.cal.time.id+'/set'+ctw.scene.cal.set, ok: ctw.scene.cal.set===0 && ctw.scene.cal.time.id==='night'}})()"}
+ {
+  "eval": "localStorage.setItem('catchTheWolf.save', JSON.stringify({version:1,pelts:3,streak:0,seenHowTo:true,shopPromptShown:true,farm:[],settings:{sound:false}})); location.hash='play'; location.reload(); 1"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {test:'speed bonus x3 when instant', pelts: ctw.save.data.pelts, ok: ctw.save.data.pelts===3+3}})()"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-fast.png"
+ },
+ {
+  "eval": "(async()=>{const R=await import('./js/game/rules.js'); return {test:'speed tiers', t0:[R.speedMultiplier(0,2),R.speedMultiplier(0,5),R.speedMultiplier(0,9)], t5:[R.speedMultiplier(18,7),R.speedMultiplier(18,12),R.speedMultiplier(18,30)], ok: R.speedMultiplier(0,2)===3 && R.speedMultiplier(0,5)===2 && R.speedMultiplier(0,9)===1 && R.speedMultiplier(18,7)===3}})()"
+ },
+ {
+  "eval": "(async()=>{const R=await import('./js/game/rules.js'); const out=[0,2,3,12,15,17,18,53,54,108,162,216].map(n=>{const c=R.calendarFor(n); return n+':'+c.season.id+'/'+c.time.id+'/set'+c.set}); return {test:'calendar', out}})()"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=12; delete d.round; ctw.go('play'); ctw.scene.round.weather='clear'; return 'spring night'})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-spring-night.png"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=72; delete d.round; ctw.go('play'); const s=ctw.scene; s.round.weather='wind'; s.atmo.weather='wind'; s.atmo.resize(innerWidth,innerHeight); s.refreshHud(); return s.cal.season.id+'/'+s.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-summer-wind.png"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=117; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='rain'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-fall-rain.png"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=186; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='snow'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-winter-snow.png"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=171; delete d.round; ctw.go('play'); const s=ctw.scene; s.atmo.weather='fog'; s.atmo.resize(innerWidth,innerHeight); return s.cal.season.id+'/'+s.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-winter-fog.png"
+ },
+ {
+  "eval": "(()=>{const s=ctw.scene; const n=s.sheep.find(x=>!x.isWolf); s.pointer({type:'down',x:n.x,y:n.y,id:1}); return 'missed: '+s.round.tell.id})()"
+ },
+ {
+  "wait": 3200
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-miss-card.png"
+ },
+ {
+  "eval": "(()=>{document.querySelector('[data-again]').click(); const d=ctw.save.data; d.streak=11; d.pelts=0; delete d.round; ctw.go('play'); return 'pre-bonus (12th catch)'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {streak: ctw.save.data.streak, pendingBonus: s.pendingBonus}})()"
+ },
+ {
+  "wait": 4200
+ },
+ {
+  "eval": "({test:'stampede starts after 12 catches', scene: ctw.sceneName, ok: ctw.sceneName==='bonus'})"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(()=>{const s=ctw.scene; let n=0; for(const w of [...s.wolves]){ s.pointer({type:'down',x:w.x,y:w.y,id:2}); n++; } return {tapped:n, caught:s.caught, pelts: ctw.save.data.pelts}})()"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-stampede.png"
+ },
+ {
+  "wait": 13500
+ },
+ {
+  "eval": "({test:'stampede ends with summary', panel: !!document.querySelector('.scrim [data-go]'), ok: !!document.querySelector('.scrim [data-go]')})"
+ },
+ {
+  "shot": "catch-the-wolf/tools/shots/s-stampede-end.png"
+ },
+ {
+  "eval": "(()=>{document.querySelector('[data-go]').click(); return {test:'back to spring night, day 1', scene: ctw.sceneName, cal: ctw.scene.cal.season.id+'/'+ctw.scene.cal.time.id+'/set'+ctw.scene.cal.set, ok: ctw.scene.cal.set===0 && ctw.scene.cal.time.id==='night'}})()"
+ },
+ {
+  "eval": "(()=>{const d=ctw.save.data; d.streak=3; delete d.round; ctw.go('play'); return ctw.scene.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "eval": "(()=>{window.px=()=>{const c=document.getElementById('stage'); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let min=255,sum=0,n=0; for(let i=0;i<d.length;i+=16){const l=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; if(l<min)min=l; sum+=l; n++;} return {darkest:Math.round(min), mean:Math.round(sum/n)}}; window._noon=px(); const d=ctw.save.data; d.streak=6; delete d.round; ctw.go('play'); return ctw.scene.cal.time.id})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "eval": "(()=>{const day=px(); return {test:'noon is brighter than day and keeps the ink dark (no milky veil)', noon:_noon, day, ok: _noon.darkest<=45 && _noon.mean>day.mean && Math.abs(_noon.darkest-day.darkest)<=12}})()"
+ }
 ]
