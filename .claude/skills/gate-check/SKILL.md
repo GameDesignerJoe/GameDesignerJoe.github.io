@@ -75,6 +75,9 @@ when" lines and starting items are in `shipit/config.js`.
   it's there.
 - **Alpha: the money plan is written.** Beta: it is built in. There is no money gate.
   Each release gate carries its own money check for that platform.
+- **Alpha: version number and Update app.** The game's Settings shows its version and
+  has an Update app button. Look for an import of `shared/app-update.js` and a `VERSION`
+  line; tick it only if both are there (see the `app-settings` skill).
 - **The look** (see the `look` skill and its `ai-defaults.md`). Art and UX are checked
   at every gate, as plain yes/no items:
   - *Prototype:* 2 or 3 references for the look are named. Grey boxes are fine.
