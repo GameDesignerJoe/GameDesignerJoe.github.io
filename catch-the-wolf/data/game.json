@@ -1,5 +1,5 @@
 {
-  "_doc": "Core rules. Tiers are chosen by the current streak (wolves caught since the last mistake). 'pelts' = pelts per wolf, 'hintCost' = Sniff price, 'activity' 0..1 = how much the flock wanders, 'mixedBreeds' = how many breeds share the field. See docs/DESIGN.md. 'quick' = [seconds for \u00d73 pelts, seconds for \u00d72] (hidden speed bonus; slower is always \u00d71).",
+  "_doc": "Core rules. Tiers are chosen by the current streak (wolves caught since the last mistake). 'pelts' = pelts per wolf, 'hintCost' = Sniff price, 'activity' 0..1 = how much the flock wanders, 'mixedBreeds' = how many breeds share the field. See docs/DESIGN.md. 'quick' = [seconds for the fast band, seconds for the quick band] (hidden speed bonus, see 'speedBonus'; slower earns nothing extra).",
   "mistake": {
     "_doc": "'classic' = press your luck: a mistake loses every pelt you hold (spend them in the shop to bank them). 'streak' = a mistake resets the streak and costs 'peltCost' pelts.",
     "mode": "classic",
@@ -9,6 +9,11 @@
     "cost": 1,
     "minSheep": 2,
     "_doc": "Sniff: each use sends away half the innocent sheep, down to minSheep left. A tier's hintCost overrides cost."
+  },
+  "speedBonus": {
+    "_doc": "Flat extra pelts for finding the wolf quickly, on top of the tier's 'pelts'. 'fast' = within the tier's first 'quick' time, 'quick' = within the second. A band set to 0 still gets its praise (\"Lightning fast!\", \"Quick catch!\") but no pelts. 1 is the lowest bonus a whole pelt can be; 0 removes it. Never shown as a timer.",
+    "fast": 1,
+    "quick": 0
   },
   "minSheepScale": 0.85,
   "shopPromptAt": 5,
@@ -30,18 +35,19 @@
     ]
   },
   "wolfPack": {
-    "_doc": "A special round once a day, never the same round as the hungry wolf: 'wolves' [at the first tier, at the top tier] disguised wolves, each with its own slip, among a flock 'sheepShare' the usual size. Find them all to clear the round; each wolf pays the tier's pelts, and the last one carries the speed bonus (time shared across the pack). 'times' = time-of-day slots it may land on.",
+    "_doc": "A special round once a day, never the same round as the hungry wolf: 'wolves' [at the first tier, at the top tier] disguised wolves, each with its own slip, among a flock 'sheepShare' the usual size. Find them all to clear the round; each wolf but the last pays 'peltsPerWolf' (the last pays the tier's pelts plus any speed bonus), and the last one carries the speed bonus (time shared across the pack). 'times' = time-of-day slots it may land on.",
     "everyDay": true,
     "times": ["noon", "day", "sunset", "night"],
+    "peltsPerWolf": 1,
     "wolves": [4, 8],
     "sheepShare": 0.6
   },
   "tiers": [
     {"minStreak": 0, "name": "Lambing season", "pelts": 1, "hintCost": 1, "sheep": [3, 4], "subtlety": [1, 1], "motion": [], "mixedBreeds": 1, "activity": 0.15, "quick": [3, 6]},
     {"minStreak": 3, "name": "Spring flock", "pelts": 1, "hintCost": 1, "sheep": [5, 7], "subtlety": [1, 2], "motion": ["blink"], "mixedBreeds": 1, "activity": 0.3, "quick": [4, 8]},
-    {"minStreak": 6, "name": "Market day", "pelts": 2, "hintCost": 1, "sheep": [8, 11], "subtlety": [2, 3], "motion": ["blink", "look"], "mixedBreeds": 2, "activity": 0.45, "quick": [5, 10]},
+    {"minStreak": 6, "name": "Market day", "pelts": 1, "hintCost": 1, "sheep": [8, 11], "subtlety": [2, 3], "motion": ["blink", "look"], "mixedBreeds": 2, "activity": 0.45, "quick": [5, 10]},
     {"minStreak": 9, "name": "Summer fair", "pelts": 2, "hintCost": 1, "sheep": [11, 14], "subtlety": [3, 4], "motion": ["blink", "look", "chew"], "mixedBreeds": 2, "activity": 0.6, "quick": [6, 13]},
-    {"minStreak": 13, "name": "Shearing time", "pelts": 3, "hintCost": 2, "sheep": [14, 18], "subtlety": [3, 4], "motion": ["blink", "look", "chew"], "mixedBreeds": 3, "activity": 0.8, "quick": [7, 15]},
-    {"minStreak": 18, "name": "Full moon", "pelts": 4, "hintCost": 2, "sheep": [17, 21], "subtlety": [3, 5], "motion": ["blink", "look", "chew"], "mixedBreeds": 4, "activity": 1.0, "quick": [8, 17]}
+    {"minStreak": 13, "name": "Shearing time", "pelts": 2, "hintCost": 2, "sheep": [14, 18], "subtlety": [3, 4], "motion": ["blink", "look", "chew"], "mixedBreeds": 3, "activity": 0.8, "quick": [7, 15]},
+    {"minStreak": 18, "name": "Full moon", "pelts": 3, "hintCost": 2, "sheep": [17, 21], "subtlety": [3, 5], "motion": ["blink", "look", "chew"], "mixedBreeds": 4, "activity": 1.0, "quick": [8, 17]}
   ]
 }

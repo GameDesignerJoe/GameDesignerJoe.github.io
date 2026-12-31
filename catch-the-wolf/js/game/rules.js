@@ -89,10 +89,14 @@ export function pickWeather(cal, streak = 0, runSeed = 0) {
   return pool[hash2(runSeed + 1, Math.floor(streak / roundsPerTime())) % pool.length];
 }
 
-// Hidden speed bonus: ×3 / ×2 / ×1 by seconds taken, more time at harder tiers.
-export function speedMultiplier(streak, seconds) {
-  const [q3, q2] = tierFor(streak).quick || [4, 8];
-  return seconds <= q3 ? 3 : seconds <= q2 ? 2 : 1;
+// Hidden speed bonus: a flat extra pelt (game.json speedBonus) for a quick find,
+// more time allowed at harder tiers. Returns { band: 'fast' | 'quick' | 'slow', bonus }.
+export function speedBonus(streak, seconds) {
+  const [fast, quick] = tierFor(streak).quick || [4, 8];
+  const B = db.game.speedBonus || {};
+  if (seconds <= fast) return { band: 'fast', bonus: B.fast ?? 0 };
+  if (seconds <= quick) return { band: 'quick', bonus: B.quick ?? 0 };
+  return { band: 'slow', bonus: 0 };
 }
 export const itemById = (id) => db.items.find((i) => i.id === id);
 
@@ -208,8 +212,8 @@ function makePackRound(streak, opts) {
 // A Wolf Pack wolf that isn't the last one: its pelts, but the streak only
 // moves when the whole pack is caught (catchWolf on the last).
 export function catchPackWolf(save, tell) {
-  const gained = tierFor(save.streak).pelts ?? 1;
-  noteCatch(save, tell, 1);
+  const gained = db.game.wolfPack?.peltsPerWolf ?? 1;
+  noteCatch(save, tell, false);
   save.pelts += gained;
   save.wolvesCaught += 1;
   return { gained };
@@ -220,9 +224,9 @@ export function catchPackWolf(save, tell) {
 
 export function catchWolf(save, seconds = Infinity, tell = null) {
   const tier = tierFor(save.streak);
-  const mult = speedMultiplier(save.streak, seconds);
-  const gained = (tier.pelts ?? 1) * mult;
-  noteCatch(save, tell, mult);
+  const { band, bonus: extra } = speedBonus(save.streak, seconds);
+  const gained = (tier.pelts ?? 1) + extra;
+  noteCatch(save, tell, band === 'fast');
   save.pelts += gained;
   save.streak += 1;
   save.wolvesCaught += 1;
@@ -235,7 +239,7 @@ export function catchWolf(save, seconds = Infinity, tell = null) {
   const bonus = save.streak > 0 && save.streak % every === 0; // a Wolf Stampede is due
   const before = calendarFor(save.streak - 1), now = calendarFor(save.streak);
   const seasonUp = now.season.id !== before.season.id ? now.season : null;
-  return { gained, mult, tierUp: after.index > tier.index ? after : null, promptShop, newRecord, bonus, seasonUp };
+  return { gained, extra, speed: band, tierUp: after.index > tier.index ? after : null, promptShop, newRecord, bonus, seasonUp };
 }
 
 export function mistake(save) {

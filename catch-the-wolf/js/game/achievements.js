@@ -64,9 +64,9 @@ export function checkAchievements(save) {
 }
 
 // Bookkeeping hooks, called from the rules that change the numbers.
-export function noteCatch(save, tell, mult) {
+export function noteCatch(save, tell, fast) {
   if (tell?.kind) save.stats.tellsFound[tell.kind] = (save.stats.tellsFound[tell.kind] || 0) + 1;
-  if (mult === 3) save.stats.lightning += 1;
+  if (fast) save.stats.lightning += 1;
 }
 export function noteStampede(save, caught) { save.stats.stampedeBest = Math.max(save.stats.stampedeBest, caught); }
 export function noteBought(save, breedId) { if (breedById(breedId) && !save.stats.bought.includes(breedId)) save.stats.bought.push(breedId); }

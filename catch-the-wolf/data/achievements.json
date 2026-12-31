@@ -7,7 +7,7 @@
     {"id": "stampede", "name": "Wolf Stampede", "icon": "🐺", "stat": "stampedeBest", "goals": [10, 20, 30],
      "titles": ["Wolf wrangler", "Stampede star", "Frenzy master"], "desc": "Tap {n} wolves in one Wolf Stampede"},
     {"id": "lightning", "name": "Speed", "icon": "⚡", "stat": "lightning", "goals": [10],
-     "titles": ["Lightning eyes"], "desc": "Catch {n} wolves fast enough for the full speed bonus"},
+     "titles": ["Lightning eyes"], "desc": "Catch {n} wolves fast enough for the speed bonus"},
     {"id": "collector", "name": "Collector", "icon": "🐑", "stat": "breedsBought", "goals": ["all"],
      "titles": ["One of each"], "desc": "Buy one of every kind of sheep in the shop"},
     {"id": "prize", "name": "Prize flock", "icon": "👑", "stat": "topBreedCount", "goals": [12, 24],

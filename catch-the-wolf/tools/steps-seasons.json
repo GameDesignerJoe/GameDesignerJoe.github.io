@@ -6,7 +6,7 @@
   "wait": 2500
  },
  {
-  "eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {test:'speed bonus x3 when instant', pelts: ctw.save.data.pelts, ok: ctw.save.data.pelts===3+3}})()"
+  "eval": "(()=>{const s=ctw.scene; const w=s.sheep.find(x=>x.isWolf); s.pointer({type:'down',x:w.x,y:w.y,id:1}); return {test:'a fast catch pays the tier pelts plus a flat +1', pelts: ctw.save.data.pelts, ok: ctw.save.data.pelts===3+2}})()"
  },
  {
   "wait": 600
@@ -15,7 +15,7 @@
   "shot": "catch-the-wolf/tools/shots/s-fast.png"
  },
  {
-  "eval": "(async()=>{const R=await import('./js/game/rules.js'); return {test:'speed tiers', t0:[R.speedMultiplier(0,2),R.speedMultiplier(0,5),R.speedMultiplier(0,9)], t5:[R.speedMultiplier(18,7),R.speedMultiplier(18,12),R.speedMultiplier(18,30)], ok: R.speedMultiplier(0,2)===3 && R.speedMultiplier(0,5)===2 && R.speedMultiplier(0,9)===1 && R.speedMultiplier(18,7)===3}})()"
+  "eval": "(async()=>{const R=await import('./js/game/rules.js'); const b=(s,t)=>R.speedBonus(s,t); const t0=[b(0,2),b(0,5),b(0,9)], t5=[b(18,7),b(18,12),b(18,30)]; const per=R.db.game.tiers.map(t=>t.pelts); const max=Math.max(...per)+R.db.game.speedBonus.fast; return {test:'speed bonus: flat, fast band only, more time at harder tiers', t0, t5, tierPelts:per, maxPerWolf:max, ok: t0[0].band==='fast' && t0[0].bonus===1 && t0[1].band==='quick' && t0[1].bonus===0 && t0[2].band==='slow' && t0[2].bonus===0 && t5[0].band==='fast' && t5[1].band==='quick' && t5[2].band==='slow' && per.join()==='1,1,1,2,2,3' && max<=4}})()"
  },
  {
   "eval": "(async()=>{const R=await import('./js/game/rules.js'); const out=[0,2,3,12,15,17,18,53,54,108,162,216].map(n=>{const c=R.calendarFor(n); return n+':'+c.season.id+'/'+c.time.id+'/set'+c.set}); return {test:'calendar', out}})()"

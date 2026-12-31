@@ -398,7 +398,7 @@ export const playScene = {
     this.refreshHud();
     this.unmask(sh, true);
     // Speed is rewarded but never timed on screen: the praise says it all.
-    const cheer = result.mult === 3 ? 'Lightning fast!' : result.mult === 2 ? 'Quick catch!' : 'Gotcha!';
+    const cheer = result.speed === 'fast' ? 'Lightning fast!' : result.speed === 'quick' ? 'Quick catch!' : 'Gotcha!';
     banner(app.ui, `${this.round.pack ? 'Pack cleared! ' : ''}${cheer} +${result.gained}`, sh.tell.label, this.bannerSide(sh, 'good'));
     this.pendingBonus = result.bonus;
     if (result.newRecord) this.timers.after(1.2, () => banner(app.ui, 'New record!', `Streak of ${app.save.data.streak}`, 'good'));
