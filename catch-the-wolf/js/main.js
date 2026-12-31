@@ -15,9 +15,10 @@ import { farmScene } from './scenes/farm.js';
 import { bonusScene } from './scenes/bonus.js';
 import { openSettings } from './scenes/settings.js';
 
-// Bump when shipping data/JSON changes so GitHub Pages' cache can't pair new
-// code with old data.
-export const VERSION = '1.8.0';
+// Bump on every push that changes the game: it keeps GitHub Pages' cache from
+// pairing new code with old data, and it is the number Settings shows. Update
+// app in Settings reads this line from the server (shared/README.md).
+export const VERSION = '1.9.0';
 
 const SCENES = { title: titleScene, play: playScene, shop: shopScene, farm: farmScene, bonus: bonusScene };
 
@@ -27,6 +28,7 @@ const ui = document.getElementById('ui');
 
 export const app = {
   w: 0, h: 0, dpr: 1,
+  version: VERSION,
   safe: { top: 0, bottom: 0 }, // notch / status bar / home indicator insets, CSS px
   ui, save, sfx,
   scene: null,

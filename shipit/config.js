@@ -144,6 +144,10 @@ const STAGES=[
     "k": "saves"
    },
    {
+    "t": "Settings shows the version number and has an Update app button (shared/README.md)",
+    "k": "updateapp"
+   },
+   {
     "t": "Sound balanced: the Mix set in the Audio Builder, Music and Sound sliders in Settings",
     "k": "sound"
    },

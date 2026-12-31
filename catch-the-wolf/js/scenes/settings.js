@@ -1,8 +1,10 @@
-// Settings dialog (overlay on any scene): sound, vibration, stats, reset.
+// Settings dialog (overlay on any scene): sound, vibration, stats, version and
+// Update app (shared/app-update.js), reset.
 
 import { setSoundEnabled } from '../engine/audio.js';
 import { el } from './ui.js';
 import { openAchievements } from './achievements.js';
+import { updateApp } from '../../../shared/app-update.js';
 
 export function openSettings(app) {
   const s = app.save.data;
@@ -19,10 +21,12 @@ export function openSettings(app) {
         <div class="stat"><b>${s.mistakes}</b><span>Sheep mistaken</span></div>
       </div>
       <button class="btn gold small" data-achv style="margin:-4px auto 12px">🏆 Achievements</button>
+      <p class="version" data-version role="status" aria-live="polite">Version ${app.version}</p>
       <div class="row">
-        <button class="btn" data-reset>Reset progress</button>
-        <button class="btn green" data-close>Done</button>
+        <button class="btn small" data-update>Update app</button>
+        <button class="btn small" data-reset>Reset progress</button>
       </div>
+      <div class="row"><button class="btn green" data-close>Done</button></div>
     </div></div>`);
   app.ui.append(panel);
   panel.addEventListener('change', (e) => {
@@ -35,6 +39,17 @@ export function openSettings(app) {
   panel.querySelector('[data-close]').onclick = () => { app.sfx.tap(); panel.remove(); };
   panel.querySelector('[data-achv]').onclick = () => { app.sfx.tap(); panel.remove(); openAchievements(app); };
   panel.onclick = (e) => { if (e.target === panel) panel.remove(); };
+  // Update app: fetch the newest files from the server and restart.
+  const update = panel.querySelector('[data-update]'), version = panel.querySelector('[data-version]');
+  update.onclick = async () => {
+    app.sfx.tap();
+    update.disabled = true;
+    const r = await updateApp({ version: app.version, source: 'js/main.js', onStatus: (t) => { version.textContent = t; } });
+    if (r.state === 'offline') {
+      update.disabled = false;
+      setTimeout(() => { version.textContent = `Version ${app.version}`; }, 3500);
+    }
+  };
   const reset = panel.querySelector('[data-reset]');
   reset.onclick = () => {
     if (!reset.dataset.armed) {

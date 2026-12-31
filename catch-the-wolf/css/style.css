@@ -143,6 +143,7 @@ body { font-family: var(--body); color: var(--ink); user-select: none; -webkit-u
 .panel p { font: 700 17px/1.4 var(--body); margin: 8px 0 16px; }
 .panel .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
 .panel .art { display: block; margin: 0 auto 6px; }
+.panel .version { font: 800 13px/1.2 var(--body); opacity: 0.6; margin: 4px 0 12px; }
 .panel .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px; }
 .panel .stat { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px; }
 .panel .stat b { display: block; font: 400 26px/1 var(--title); }

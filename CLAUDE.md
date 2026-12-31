@@ -31,6 +31,15 @@ yet, don't fall back on generic app defaults (system fonts, emoji icons, gradien
 buttons, rounded cards everywhere): see `.claude/skills/look/`, which has the AI-default
 list and how to write a LOOK.md.
 
+## Settings: version number and Update app
+
+Every app has a Settings option that shows its version number and has an **Update app**
+button, so Joe can get a new version on his phone without deleting and re-adding the app.
+New apps get it from the first commit, built with `shared/app-update.js` and styled in the
+app's own look. Keep the version in one `VERSION = '...'` line and **bump it on every push
+that changes the app**. If you touch an older app that lacks the button, say so and offer
+to add it. See `shared/README.md` and the `app-settings` skill.
+
 ## Ship It!
 
 `shipit/` is Joe's tracker for every app in this repo, and `shipit/projects.json`
