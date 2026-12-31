@@ -121,10 +121,10 @@
     },
     {
      "file": "extras_front.png",
-     "x": 187.0,
-     "y": 191.5,
-     "w": 138.0,
-     "h": 105.0,
+     "x": 139.5,
+     "y": 155.5,
+     "w": 233.5,
+     "h": 257.5,
      "attach": "body",
      "layer": "front"
     }
@@ -277,7 +277,7 @@
    "description": "Definitely one sheep. Absolutely nothing suspicious.",
    "icon": {
     "file": "icon.png",
-    "w": 190,
+    "w": 199,
     "h": 320
    },
    "eyes": {
@@ -302,10 +302,10 @@
    "pieces": [
     {
      "file": "extras_front.png",
-     "x": 163.0,
-     "y": 188.5,
-     "w": 186.5,
-     "h": 218.0,
+     "x": 136.0,
+     "y": 155.5,
+     "w": 240.5,
+     "h": 257.5,
      "attach": "body",
      "layer": "front"
     }

@@ -114,8 +114,8 @@ export function drawSpecialSheep(ctx, look, pose, native) {
   pieces('behind', 'body');
   headFrame(() => pieces('behind', 'head'));
   picture(ctx, set.get(sp.body.file), sp.body, false);
-  paintBodySlips(ctx, look);
   pieces('front', 'body');
+  paintBodySlips(ctx, look);                 // a fur patch shows over any costume
   headFrame(() => {
     picture(ctx, set.get(sp.head.file), sp.head, true);
     pieces('front', 'head');

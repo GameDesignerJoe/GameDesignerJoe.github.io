@@ -39,18 +39,13 @@ NECK_PX = (512, 382)             # the game's neck (0, -27 units) in master px
 PIECES = {
     # id: [(source file, attach, behind?, motion)]
     'space-sheep': [('extras_behind', 'head', True, {'type': 'bob', 'amp': 0.6, 'speed': 2.0}),
-                    ('extras_front', 'body', False, None)],   # the pack is drawn small: see GROW
+                    ('extras_front', 'body', False, None)],
     'baby-dragon': [('extras_behind', 'body', True, {'type': 'flap', 'amp': 0.2, 'speed': 5.5, 'split': True})],
     'bumble-baa':  [('extras_behind', 'body', True, {'type': 'flap', 'amp': 0.3, 'speed': 24, 'split': True})],
     'axolotl':     [('extras_behind', 'head', True, {'type': 'flap', 'amp': 0.1, 'speed': 3.2, 'split': True})],
     'dino-sheep':  [('extras_front', 'body', False, None)],
     '3-lambs-in-a-coat': [('extras_front', 'body', False, None)],
 }
-
-
-# Pieces drawn too small to fit the sheep, enlarged about their own centre (x, y shift in master px).
-GROW = {('space-sheep', 'extras_front'): (1.75, 0, 10),
-        ('3-lambs-in-a-coat', 'extras_front'): (1.8, 0, 75)}
 
 
 def slug(name):
@@ -93,20 +88,12 @@ def main():
         body = entry(body_im, body_im.getchannel('A').getbbox(), 'body.png', dest)
         head = entry(head_im, head_im.getchannel('A').getbbox(), 'head.png', dest)
 
-        grown = {}
         pieces = []          # {file, x, y, w, h, attach, layer: 'behind'|'front', motion?}
         spec = PIECES.get(sid)
         if spec is None and (src / 'extras.png').exists() and load('extras').getchannel('A').getbbox():
             spec = [('extras', 'body', True, None)]     # any other accessory: plain, behind the body
         for stem, attach, behind, motion in spec or []:
             im = load(stem)
-            if (sid, stem) in GROW:
-                f, dx, dy = GROW[(sid, stem)]
-                b0 = im.getchannel('A').getbbox()
-                piece = im.crop(b0).resize((round((b0[2] - b0[0]) * f), round((b0[3] - b0[1]) * f)), Image.LANCZOS)
-                im = Image.new('RGBA', im.size, (0, 0, 0, 0))
-                im.alpha_composite(piece, (round((b0[0] + b0[2]) / 2 - piece.width / 2 + dx), round((b0[1] + b0[3]) / 2 - piece.height / 2 + dy)))
-            grown[stem] = im if (sid, stem) in GROW else None
             box = im.getchannel('A').getbbox()
             halves = [('', box)]
             if motion and motion.get('split'):
@@ -129,23 +116,22 @@ def main():
                     e['motion'] = {k: v for k, v in motion.items() if k != 'split'}
                 pieces.append(e)
 
-        # the finished flat sheep, for the shop and menus
+        # the finished sheep, for the shop and menus: the rig folder's finished.png if it has one,
+        # else the older flat art
         comp = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
         fold = FLAT / folder
-        for l in s['layers']:
-            if l['order'].startswith('below'):
-                for f in l['alphaSourceFiles']:
-                    comp.alpha_composite(Image.open(fold / f).convert('RGBA'))
-        comp.alpha_composite(Image.open(fold / 'base_alpha.png').convert('RGBA'))
-        for g in grown.values():                  # an enlarged accessory replaces the flat art's small one
-            if g is not None:
-                comp.alpha_composite(g)
-        for l in s['layers']:
-            if not l['order'].startswith('below'):
-                for f in l['alphaSourceFiles']:
-                    if grown and f.startswith('body_') and any(v is not None for v in grown.values()):
-                        continue
-                    comp.alpha_composite(Image.open(fold / f).convert('RGBA'))
+        if (src / 'finished.png').exists():
+            comp.alpha_composite(load('finished'))
+        else:
+            for l in s['layers']:
+                if l['order'].startswith('below'):
+                    for f in l['alphaSourceFiles']:
+                        comp.alpha_composite(Image.open(fold / f).convert('RGBA'))
+            comp.alpha_composite(Image.open(fold / 'base_alpha.png').convert('RGBA'))
+            for l in s['layers']:
+                if not l['order'].startswith('below'):
+                    for f in l['alphaSourceFiles']:
+                        comp.alpha_composite(Image.open(fold / f).convert('RGBA'))
         _, icon = trimmed(comp)
         icon = icon.resize((round(icon.width * ICON_H / icon.height), ICON_H), Image.LANCZOS)
         icon.save(dest / 'icon.png', optimize=True)
