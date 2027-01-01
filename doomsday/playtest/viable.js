@@ -7,8 +7,10 @@ const args=process.argv.slice(2),flag=(k,d)=>{const i=args.indexOf('--'+k);retur
 const file=args.find((a,i)=>!a.startsWith('--')&&!(i>0&&args[i-1].startsWith('--')))||path.join(__dirname,'..','index.html');
 const NB=+flag('builds',120),NS=+flag('seeds',12),NV=+flag('verify',40);
 
+// The rules and simulation live in js/data.js and js/sim.js next to index.html (older builds had them inline).
+function gameCode(file,html){const dir=path.dirname(file),d=path.join(dir,'js','data.js'),m=path.join(dir,'js','sim.js');if(fs.existsSync(d)&&fs.existsSync(m)&&!/<script>\n\(function/.test(html))return '(function(){\n'+fs.readFileSync(d,'utf8')+fs.readFileSync(m,'utf8')+'\n})();';return html.match(/<script>\n(\(function[\s\S]*?)<\/script>/)[1]}
 function load(file){
- let s=fs.readFileSync(file,'utf8');const ver=(s.match(/VERSION='([\d.]+)'/)||[])[1]||'?';s=s.match(/<script>\n(\(function[\s\S]*?)<\/script>/)[1];
+ let s=fs.readFileSync(file,'utf8');const ver=(s.match(/VERSION='([\d.]+)'/)||[])[1]||'?';s=gameCode(file,s);
  s=s.replace('const CH=v=>dec&&dec[v.d+v.t];','const CH=v=>dec&&(dec.__v?dec.__v(v):dec[v.d+v.t]);');
  s=s.replace(/const runs=\[\],runAsks=\[\]/,'const runs=[],runAsks=(dec&&dec.__asks)||[]');
  s=s.replace("{const ops=dec[d+'bld'];","{const ops=dec.__bld?dec.__bld(d,B,pts,proj):dec[d+'bld'];");

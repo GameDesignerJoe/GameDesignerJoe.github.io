@@ -5,8 +5,10 @@ const files=args.filter((a,i)=>!a.startsWith('--')&&!(i>0&&args[i-1].startsWith(
 const NP=+flag('n',30),NS=+flag('seeds',20),HHS=flag('hh','solo,couple').split(',');
 if(!files.length)files.push(path.join(__dirname,'..','index.html'));
 
+// The rules and simulation live in js/data.js and js/sim.js next to index.html (older builds had them inline).
+function gameCode(file,html){const dir=path.dirname(file),d=path.join(dir,'js','data.js'),m=path.join(dir,'js','sim.js');if(fs.existsSync(d)&&fs.existsSync(m)&&!/<script>\n\(function/.test(html))return '(function(){\n'+fs.readFileSync(d,'utf8')+fs.readFileSync(m,'utf8')+'\n})();';return html.match(/<script>\n(\(function[\s\S]*?)<\/script>/)[1]}
 function load(file){
- let s=fs.readFileSync(file,'utf8');s=s.match(/<script>\n(\(function[\s\S]*?)<\/script>/)[1];
+ let s=fs.readFileSync(file,'utf8');s=gameCode(file,s);
  const ver=(fs.readFileSync(file,'utf8').match(/VERSION='([\d.]+)'/)||[])[1]||'?';
  s=s.replace('const CH=v=>dec&&dec[v.d+v.t];','const CH=v=>dec&&(dec.__v?dec.__v(v):dec[v.d+v.t]);');
  s=s.replace(/const runs=\[\],runAsks=\[\]/,'const runs=[],runAsks=(dec&&dec.__asks)||[]');

@@ -1,0 +1,24 @@
+# Doomsday
+
+Build a bunker, seal the hatch, see who makes it. Plain files, no build step: GitHub Pages serves this folder as it is.
+
+## Where things live
+
+| File | What's in it |
+|---|---|
+| `index.html` | The page itself, and the one `VERSION = '...'` line (in the head). Bump it on every push that changes the game. |
+| `css/style.css` | All the styles. |
+| `js/data.js` | Households, rooms, options and prices, help text, tuning numbers. Change words and numbers here. |
+| `js/sim.js` | The survival simulation. No drawing and no page code, so the balance tools can run it too. |
+| `js/state.js` | Game state, the camera and the bunker editor. |
+| `js/draw.js` | Drawing the bunker, the yard, the people and their rigs. |
+| `js/scenes.js` | The street scenes that pass by overhead. |
+| `js/ui.js` | Panels, cards, buttons and the run flow (holds, questions, the report). |
+| `js/boot.js` | Sound hookup, settings, saving, debug tools and start-up. |
+| `sound.js`, `audio/` | The sound player and the sound list. |
+| `art/` | All the painted art. Characters are in `art/p/ch/<name>/`, one folder of body parts per person. |
+| `playtest/` | Balance tools that run `js/data.js` + `js/sim.js` in Node (`node playtest/viable.js index.html`). |
+
+The files load in the order above and share one scope, so a name made in one file can be used in the next. `index.html` adds `?v=VERSION` to each file, so Update app always pulls the new copies.
+
+To check whether a person is still in the bunker, use `HERE(p)` (alive and not away) or `HUM(p)` (the same, not the dog) from `js/sim.js` rather than writing the test out again.

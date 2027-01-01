@@ -1,0 +1,114 @@
+// Doomsday: sound hookup, settings, saving, debug tools and start-up.
+/* ================= sound ================= */
+// Sounds come from audio/audio.json (made in the Audio Builder); any sound without a file is simply silent.
+if(window.Sound){Sound.init({game:'doomsday'});
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('ui.tap')},true);
+ const vM=$('volM'),vS=$('volS'),sync=()=>{vM.value=Sound.volume('music');vS.value=Sound.volume('sfx')};sync();
+ vM.oninput=()=>Sound.setVolume('music',+vM.value);
+ vS.oninput=()=>{for(const b of['sfx','ui','amb','vo'])Sound.setVolume(b,+vS.value)};
+ let scene='',storm=false;
+ const sndScene=()=>{const menu=$('menu').classList.contains('on')||($('pick')&&$('pick').classList.contains('on')),
+   sc=menu?'menu':mode==='run'&&seal?'seal':mode==='intro'?'build':mode;
+   const st=mode==='run'&&!seal&&sim&&sim.flags&&sim.flags.storm===Math.floor(dayF);
+   if(st!==storm){storm=st;st?Sound.loop('amb.storm',{fade:2}):Sound.stop('amb.storm',2)}
+   if(sc===scene)return;scene=sc;
+   Sound.music(sc==='menu'?'music.menu':sc==='build'?'music.build':sc==='run'?'music.run':null,sc==='seal'?.6:2);
+   const amb=sc==='build'||sc==='seal'?'amb.surface':sc==='run'||sc==='report'?'amb.bunker':null;
+   for(const a of['amb.surface','amb.bunker'])if(a!==amb)Sound.stop(a,sc==='seal'?.5:2);if(amb)Sound.loop(amb,{fade:2})};
+ setInterval(sndScene,250)}
+
+window.claude?.hot?.snapshot?.(()=>({B}));
+if(location.hash==='#dbg')window.dbg={ambSet:k=>{amb=null;AMBF=k;ambGap=0;ambOnce=null},ambX:()=>amb?ambX(amb.t,0):null,fsim:f=>f(sim,runDec),fema:()=>sim.runAsks.filter(q=>q.t==='fema'),frun:r=>{sim.runs=sim.runs.filter(q=>q.d!==r.d);sim.runs.push(r);return sim.runs.map(q=>q.d)},simT:(sd,dc)=>{const r=simulate(B,sd,dc);return{log:r.log.filter(e=>['gift','keep','thanks','warn','svc','wpfix','boil','rsin','fever','rsok','rnb1','rtr','rwarn','rsilent','dirty','dirtyv'].includes(e.k)||(e.t==='die')),vis:r.visits.map(v=>v.t+':'+v.out+(v.warned?'(W)':'')),asks:r.runAsks.filter(q=>q.t==='gift').length}},path:(x,y,tx,ty)=>{const Q={x,y},out=[[x,y]];for(let k=0;k<4000;k++){let [ax,ay]=(ty>SKY||Q.y>SKY)?route(Q.x,Q.y,tx,ty,Q):[tx,ty];const dx=ax-Q.x,dy=ay-Q.y,d=Math.hypot(dx,dy);if(d<.5){if(Math.hypot(tx-Q.x,ty-Q.y)<.5)break}const st=Math.min(d,4);if(d>0){Q.x+=dx/d*st;Q.y+=dy/d*st}if(k%10==0)out.push([Math.round(Q.x),Math.round(Q.y)])}out.push([Math.round(Q.x),Math.round(Q.y)]);return out},lv:()=>({SKY,LH,CW,sh:B.shaft,ent:sim&&sim.a.ent,ly:[1,2,3,4].map(ly)}),f:()=>dayF,ptest:(hh,list)=>{const c=document.createElement('canvas');c.width=list.length*130*3;c.height=170*3;const sv=ctx;ctx=c.getContext('2d');ctx.fillStyle='#e9d7b4';ctx.fillRect(0,0,c.width,c.height);ctx.scale(3,3);const o=peopleOf({hh:[hh]})[0];list.forEach((q,i)=>{try{person(q.o?{...o,...q.o}:o,65+i*130,150,{alive:!q.dead,sick:!!q.sick,ill:0,pose:q.pose,dir:q.dir||1,seed:q.seed||0})}catch(e){ctx.fillStyle='red';ctx.fillText(String(e),i*130,20)}});ctx=sv;c.id='PT';c.style.cssText='position:fixed;left:0;top:0;z-index:999;width:'+c.width+'px';document.querySelectorAll('#PT').forEach(e=>e.remove());document.body.appendChild(c);return 1},ambK:()=>amb&&amb.k,ambF:k=>{AMBF=k;ambGap=0},epi:()=>{const al=sim.P.filter(HERE);return epilogue(al,sim.P.filter(p=>!p.away))},thumbs:()=>{const out=[];for(const t of Object.keys(ROOMS)){if(t==='shaft'||t==='vent'||t==='workshop2')continue;let gs;try{gs=opts(t,2)}catch(e){continue}const o={...DEF[t]};for(const g of gs){if(g.k==='roof'||g.k==='lead')continue;if(g.ch){const us=g.ch.map(z=>thumb(t,{...o,[g.k]:z[0]},2));out.push(t+'.'+g.k+':'+(new Set(us).size>1?'Y':'-'))}else out.push(t+'.'+g.k+':'+(thumb(t,{...o,[g.k]:1},2)!==thumb(t,{...o,[g.k]:0},2)?'Y':'-'))}}return out.join(' ')},look:(x,y,s)=>{follow=null;camT=null;cam.x=x;cam.y=y;cam.s=s},day:x=>{dayF=x},sim:()=>sim,pic:(t,k,v,alt)=>{const o=t==='shaft'?{...DEF.shaft,c:0,depth:2}:t==='vent'?{...DEF.vent}:{...DEF[t]};return k?thumbAuto(t,o,2,k,v,alt):t==='vent'?ventThumb():shaftThumb()},noPics:()=>{const out=[];for(const t of PAL){const o=t==='shaft'?{...DEF.shaft,c:0,depth:2}:t==='vent'?{...DEF.vent}:{...DEF[t]};for(const g of opts(t,2)){if(g.k==='roof'||g.k==='lead')continue;if(g.ch){for(const [v] of g.ch){const alt=v===g.ch[0][0]?(g.ch[1]||[])[0]:g.ch[0][0];if(!thumbAuto(t,o,2,g.k,v,alt))out.push(t+'.'+g.k+'='+v)}}else if(!thumbAuto(t,o,2,g.k,1,0))out.push(t+'.'+g.k)}}return out},selK:k=>{sel={k};render()},tapW:(x,y)=>tap({x,y}),cost:()=>[cost(B),budget(B)],rooms:()=>Object.fromEntries(Object.entries(B.rooms).map(([k,r])=>[k,r.t])),st:()=>({B:JSON.stringify(B),r:localStorage.getItem('doomsday6run'),raw:localStorage.getItem('doomsday6')}),cam:()=>({...cam,camT,camHome}),pos:()=>pos.map(p=>p&&{x:p.x,y:p.y}),amb:(k,f)=>{ambGap=999;ambLast='';const x0=Math.max(-300,cam.x-160),x1=Math.min(WW+300,cam.x+vw/cam.s+160);amb={k,x0,x1,w:x1-x0,dir:1,sp:{sickfam:42,suitcase:38,dogs:120,chase:150,btruck:190,tanks:65,sci:45,dogchase:165,tent:55,shooter:70,allclear:55,redcross:170,fema:120}[k],t:0,dur:999,seed:1};amb.t=f*(amb.w/amb.sp)},run:sd=>{runSeed=sd;start(false)},fresh:()=>start(),selR:k=>{sel={k};infK=null;render()},tapCell:(L,c)=>tap({x:c*CW+CW/2,y:ly(L)+LH/2}),ub:()=>UB,selShaft:()=>{sel={sh:1};render()},rsel:k=>{rsel=k;rstat()},selA:id=>{sel={as:id};render()},fit:()=>{fit(true)},log:()=>runLog(true),dec:o=>{Object.assign(runDec,o);sim=simulate(B,runSeed,runDec);sim.mom=moments(sim)}};
+let latest=null;
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
+function dbgUI(){const b=$('oneTg');if(!b)return;b.textContent='ONE-ROOM BUNKER: '+(ONEON()?'ON':'OFF')}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='sDbg')setTimeout(dbgUI,0);if(t&&t.id==='oneTg'){try{localStorage.setItem('doomsday-oneroom',ONEON()?'0':'1')}catch(_){}dbgUI();if(mode==='build'&&typeof render==='function')render()}});
+function verText(){$('ver').textContent=`Version ${VERSION}`+(latest&&newer(latest,VERSION)?` \u00b7 ${latest} is out`:'');$('ver2').textContent=`Version ${VERSION}`;const nw=latest&&newer(latest,VERSION);$('upd').className=nw?'new':'';$('upd').textContent=nw?`UPDATE TO ${latest}`:'UPDATE';menuNote(nw?`Version ${latest} is ready. Tap Update.`:'')}
+function menuNote(t){const n=$('mNote');if(!n)return;n.textContent=t;n.classList.toggle('on',!!t)}
+function checkVersion(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=j.version;verText()}).catch(()=>{})}
+function runSave(){try{if(sim&&(mode==='run'||mode==='report'))localStorage.setItem('doomsday6run',JSON.stringify({dec:runDec,seed:runSeed,day:Math.floor(dayF),rep:mode==='report',b:JSON.stringify(B)}))}catch(e){}}
+function runClear(){try{localStorage.removeItem('doomsday6run')}catch(e){}}
+function runLoad(){try{const r=JSON.parse(localStorage.getItem('doomsday6run'));return r&&r.b===JSON.stringify(B)?r:null}catch(e){return null}}
+addEventListener('pagehide',()=>{runSave();slSync()});document.addEventListener('visibilitychange',()=>{if(document.hidden)runSave()});
+const hasSave=()=>!!(B.shaft||Object.keys(B.rooms).length);
+let armNew=0;
+const SLK='doomsday-slots';
+function slMeta(){try{return JSON.parse(localStorage.getItem(SLK))||null}catch(e){return null}}
+function slPut(m){try{localStorage.setItem(SLK,JSON.stringify(m))}catch(e){}}
+function slSync(){const m=slMeta();if(!m)return;try{const b=localStorage.getItem('doomsday6'),r=localStorage.getItem('doomsday6run');localStorage.setItem('doomsday-slot-'+m.cur,JSON.stringify({B:b,run:r}));const e=m.list.find(x=>x.id===m.cur);if(e)e.t=Date.now();slPut(m)}catch(e){}}
+function slInit(){let m=slMeta();if(!m){m={cur:1,next:2,list:[{id:1,t:Date.now()}]};slPut(m);slSync()}}
+function slLoad(id){slSync();const m=slMeta();let d={};try{d=JSON.parse(localStorage.getItem('doomsday-slot-'+id))||{}}catch(e){}try{if(d.B)localStorage.setItem('doomsday6',d.B);else localStorage.removeItem('doomsday6');if(d.run)localStorage.setItem('doomsday6run',d.run);else localStorage.removeItem('doomsday6run')}catch(e){}m.cur=id;const e=m.list.find(x=>x.id===id);if(e)e.t=Date.now();slPut(m);try{const sv=JSON.parse(localStorage.getItem('doomsday6'));B=sv&&sv.rooms?sv:blank()}catch(e){B=blank()}migB();OCC=peopleOf(B);hist=[];sim=null;sel=null;tool=null;mode='build';$('slots').classList.remove('on');contGame()}
+function slNew(){slSync();const m=slMeta();const id=m.next++;m.list.push({id,t:Date.now()});m.cur=id;slPut(m);try{localStorage.removeItem('doomsday6run')}catch(e){}}
+function slDel(id){const m=slMeta();m.list=m.list.filter(x=>x.id!==id);try{localStorage.removeItem('doomsday-slot-'+id)}catch(e){}slPut(m)}
+function slCopy(id){slSync();const m=slMeta();const nid=m.next++;try{localStorage.setItem('doomsday-slot-'+nid,localStorage.getItem('doomsday-slot-'+id))}catch(e){}m.list.push({id:nid,t:Date.now(),of:id});slPut(m)}
+let slArm=0;
+function slotScene(b,W,H,dp){const gy=Math.round(H*.34);ctx.setTransform(dp,0,0,dp,0,0);
+ const g=ctx.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#8fb3e0');g.addColorStop(1,'#c9dbef');ctx.fillStyle=g;ctx.fillRect(0,0,W,gy);
+ PX('skyline',0,W,gy-6-H*.28,H*.28);PX('hills',0,W,gy-H*.14,H*.14);
+ const dh=H-gy;if(sOK('dirt')){for(let x=0;x<W;x+=dh*1.4)sp('dirt',x,gy,dh*1.4+1,dh+1)}else{ctx.fillStyle='#6e4a2c';ctx.fillRect(0,gy,W,dh)}
+ if(sOK('grass')){for(let x=0;x<W;x+=60)sp('grass',x,gy-7,61,13)}else{ctx.fillStyle='#58a344';ctx.fillRect(0,gy-5,W,6)}
+ if(!b)return;const ks=Object.keys(b.rooms||{});
+ if(ks.length||b.shaft){let c0=99,c1=-1,l1=1;for(const k of ks){const[L,c]=unkey(k);c0=Math.min(c0,c);c1=Math.max(c1,c);l1=Math.max(l1,L)}if(b.shaft){c0=Math.min(c0,b.shaft.c);c1=Math.max(c1,b.shaft.c);l1=Math.max(l1,b.shaft.depth)}
+  const wx0=c0*CW,ww=(c1-c0+1)*CW,wy0=SKY-30,wh=ly(l1)+LH-wy0,sc=Math.min((W-20)/ww,(H-gy+30*((H-gy)/wh))/wh,(H-8)/wh),ox=(W-ww*sc)/2,oy=gy-30*sc;
+  const sB=B,sDD=curDD,sInc=curInc,sSel=sel,sMode=mode;try{B=b;curDD=null;curInc=null;sel=null;mode='build';const a=analyze(b);ctx.save();ctx.beginPath();ctx.rect(0,gy-4,W,H-gy+4);ctx.clip();ctx.setTransform(dp*sc,0,0,dp*sc,dp*(ox-wx0*sc),dp*(oy-wy0*sc));try{drawShaft(a)}catch(e){}for(const k of ks)try{drawRoom(k,b.rooms[k],a)}catch(e){}try{drawDoors()}catch(e){}ctx.restore()}finally{B=sB;curDD=sDD;curInc=sInc;sel=sSel;mode=sMode}}
+ const pp=peopleOf(b),n=pp.length;if(n){const ps=Math.min(.42,(W-30)/(n*58)/1),bx=W*.5;ctx.setTransform(dp*ps,0,0,dp*ps,0,0);pp.forEach((q,i)=>person(q,(bx+(i-(n-1)/2)*52*ps)/ps,(gy-2)/ps,{alive:true,sick:false,ill:0}))}
+ ctx.setTransform(dp,0,0,dp,0,0)}
+function plateEl(t,h,alt){try{if(!pOK('plate_l'))return null;const R=3,sv=ctx,m=document.createElement('canvas').getContext('2d');ctx=m;const L=SPR['p/plate_l'],k=h/L.naturalHeight;ctx.font=`700 ${Math.round(h*.62)}px 'Barlow Condensed','Arial Narrow',Impact,sans-serif`;const w=Math.ceil(ctx.measureText(t).width+L.naturalWidth*k+SPR['p/plate_r'].naturalWidth*k+6);const c=document.createElement('canvas');c.width=w*R;c.height=Math.ceil(h*R);ctx=c.getContext('2d');ctx.setTransform(R,0,0,R,0,0);plate(t,0,0,h);ctx=sv;c.style.cssText=`width:${w}px;height:${h}px;display:block`;c.setAttribute('role','img');c.setAttribute('aria-label',alt);return c}catch(e){return null}}
+function openSlots(){slSync();{const c=plateEl('YOUR BUNKERS',52,'Your bunkers'),h=document.querySelector('#slots h3');if(c){h.innerHTML='';h.appendChild(c)}}const m=slMeta(),L=m.list.slice().sort((a,b)=>b.t-a.t);
+ const rows=L.map(e=>{let d={},b=null,r=null;try{d=JSON.parse(localStorage.getItem('doomsday-slot-'+e.id))||{};b=d.B?JSON.parse(d.B):null;r=d.run?JSON.parse(d.run):null}catch(x){}
+  const rooms=b?Object.values(b.rooms||{}).filter(q=>q.t!=='workshop2').length:0,live=r&&b&&r.b===d.B;
+  const st=!b||(!b.shaft&&!rooms)?'Empty':live?(r.rep?'Came up \u00b7 report':`Day ${r.day} underground`):'Building, hatch open';
+  const who=b?peopleOf(b).map(q=>q.name).join(', '):'';
+  return{e,b,html:`<div class="slot${e.id===m.cur?' cur':''}" data-id="${e.id}"><canvas></canvas><div class="si"><div><b>${st}</b><span>${rooms} room${rooms===1?'':'s'}${who?' \u00b7 '+who:''}</span><span style="display:block;font-size:12px">${new Date(e.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></div><button class="go" data-a="load">${e.id===m.cur?'CONTINUE':'PLAY'}</button><button data-a="copy">COPY</button>${L.length>1?'<button data-a="del">DELETE</button>':''}</div></div>`}});
+ $('slotList').innerHTML=rows.map(x=>x.html).join('');$('slots').classList.add('on');slArm=0;
+ rows.forEach(x=>{const el=document.querySelector(`.slot[data-id="${x.e.id}"]`),c=el.querySelector('canvas'),rc=c.getBoundingClientRect(),dp=devicePixelRatio||1;c.width=rc.width*dp;c.height=rc.height*dp;const main=ctx;ctx=c.getContext('2d');ctx.setTransform(dp,0,0,dp,0,0);
+  try{slotScene(x.b,rc.width,rc.height,dp)}catch(err){const g=ctx.createLinearGradient(0,0,0,rc.height);g.addColorStop(0,'#3b3a45');g.addColorStop(1,'#6b5a4a');ctx.fillStyle=g;ctx.fillRect(0,0,rc.width,rc.height)}ctx=main;
+  el.querySelectorAll('button').forEach(bt=>bt.onclick=ev=>{ev.stopPropagation();const a=bt.dataset.a,id=x.e.id;
+   if(a==='load'){if(id===slMeta().cur){$('slots').classList.remove('on');contGame()}else slLoad(id)}
+   else if(a==='copy'){slCopy(id);openSlots()}
+   else if(a==='del'){if(slArm!==id){slArm=id;bt.classList.add('arm');bt.textContent='SURE?';return}const wasCur=id===slMeta().cur;slDel(id);if(wasCur){slLoad(slMeta().list.slice().sort((a,b)=>b.t-a.t)[0].id);return}openSlots()}})})}
+function showMenu(){$('menu').classList.add('on');$('sheet').classList.remove('on');$('mCont').className=hasSave()||((slMeta()||{list:[]}).list.length>1)?'':'off';$('mNew').className='';$('mNew').textContent='NEW BUNKER';armNew=0;menuNote('');verText();checkVersion()}
+function hideMenu(){$('menu').classList.remove('on')}
+$('mCont').onclick=()=>openSlots();
+function contGame(){hideMenu();const r=runLoad();if(r){runSeed=r.seed;runDec=r.dec||{};start(false,true);seal=null;nukeT0=performance.now()-1e6;shockHit=1;fit(true);introDone=true;if(r.rep){dayF=sim.days.length-1;finish();return}dayF=Math.min(r.day,sim.days.length-1)+.01;lastDay=-1;evIdx=sim.log.filter(e=>e.d<Math.floor(dayF)).length;return}mode='build';fit();render()}
+$('slBack').onclick=()=>$('slots').classList.remove('on');$('slNew').onclick=()=>{$('slots').classList.remove('on');menuNote('');openPick(true)};
+$('mNew').onclick=()=>{menuNote('');openPick(true)};
+let pickSel=['solo'],pickNew=false;
+function openPick(isNew){pickNew=isNew;pickSel=isNew?['solo']:(B.hh||['couple']).slice();$('pick').classList.add('on');renderPick();requestAnimationFrame(renderPick)}
+function renderPick(){$('hhList').innerHTML=Object.entries(HH).map(([k,h])=>`<button class="hh${pickSel.includes(k)?' on':''}" data-h="${k}"><canvas></canvas><span class="tick"></span><div><b>${h.n}</b><span>${h.sub}</span><span class="res">${h.ppl.filter(q=>!q.dog).map(q=>`<em>${q.name} ${'\u25cf'.repeat(q.res||3)}${'\u25cb'.repeat(5-(q.res||3))}</em>${q.skill?`<em class="sk">${q.skill}${bldOf(q)<.4?' \u00b7 can\u2019t do much building':''}</em>`:''}`).join('')}</span></div><i>${fmt(h.money)} saved</i></button>`).join('');
+ document.querySelectorAll('.hh').forEach(b=>{const h=HH[b.dataset.h],c=b.querySelector('canvas'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const main=ctx;ctx=c.getContext('2d');
+  const sc=Math.min(.8,r.width/(h.ppl.length*62+30));ctx.setTransform(d,0,0,d,0,0);const sk=ctx.createLinearGradient(0,0,0,r.height);sk.addColorStop(0,'#8fb3e6');sk.addColorStop(1,'#bcd6f2');ctx.fillStyle=sk;ctx.fillRect(0,0,r.width,r.height);ctx.fillStyle='#58a344';ctx.fillRect(0,r.height-14,r.width,14);
+  ctx.setTransform(d*sc,0,0,d*sc,0,0);const n=h.ppl.length,gap=60;h.ppl.forEach((p,i)=>person(p,r.width/sc/2+(i-(n-1)/2)*gap,(r.height-14)/sc,{alive:true,sick:false,ill:0}));ctx=main});
+ document.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{const k=b.dataset.h;pickSel=pickSel.includes(k)?pickSel.filter(x=>x!==k):[...pickSel,k];renderPick()});
+ const pp=pickSel.flatMap(h=>HH[h].ppl),m=pickSel.reduce((s,h)=>s+HH[h].money,0);$('hhSum').innerHTML=pickSel.length?`${pp.length} ${pp.length===1?'soul':'souls'} \u00b7 ${fmt(m)} saved \u00b7 sell or borrow against what you own for more`+(pickSel.length>1?'<br>Everyone\u2019s panic-selling at once, so together you raise a quarter less.':'')+(pickSel.length===4?'<br><span style="color:var(--red);font:400 22px Lilita One,Impact,sans-serif">SUPER HARD MODE</span>':''):'Pick at least one';$('hhGo').disabled=!pickSel.length;$('hhGo').style.opacity=pickSel.length?1:.4}
+$('hhGo').onclick=()=>{if(!pickSel.length)return;$('pick').classList.remove('on');if(pickNew){if(hasSave())slNew();runClear();hist=[];B=blank(pickSel);save();hideMenu();OCC=peopleOf(B);if(pickSel.length===1)startIntro(pickSel[0]);else{mode='build';fit();render()}}else{push();B.hh=pickSel.slice();OCC=peopleOf(B);save();render()}};
+$('hhBack').onclick=()=>$('pick').classList.remove('on');
+$('upd').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now()))};
+function dbgText(){const ppl=peopleOf(B).map(p=>p.name).join(', ');const d={game:'Doomsday',version:VERSION,households:B.hh,people:ppl,spent:cost(B),budget:INF?'infinite':budget(B),build:B};
+ if(sim){d.lastRun={seed:runSeed,day:Math.floor(dayF),choices:runDec,people:sim.P.filter(p=>!p.away).map(p=>({name:p.name,alive:p.alive,diedDay:p.day,cause:p.cause})),visits:(sim.visits||[]).filter(v=>v.out).map(v=>({day:v.d,who:v.t,result:v.out,via:v.via}))}}
+ return JSON.stringify(d)}
+function runLog(sofar){if(!sim)return dbgText();const L=[],P=sim.P,nm=i=>P[i]?P[i].name:'?',r1=x=>Math.round(x),upto=sofar&&mode==='run'?Math.floor(dayF):1e9;
+ L.push(`DOOMSDAY run log \u00b7 v${VERSION} \u00b7 seed ${runSeed}`);L.push(`Groups: ${(B.hh||[]).join(', ')} \u00b7 spent ${fmt(cost(B))} of ${INF?'infinite':fmt(budget(B))}`);
+ L.push(`Seen up to day ${upto>=1e9?sim.days[sim.days.length-1].d:upto} \u00b7 fallout clears about day ${sim.sDay} \u00b7 choices ${JSON.stringify(runDec)}`);
+ L.push('','EVENTS');for(const e of sim.log)if(e.d<=upto)L.push(`Day ${e.d}: ${e.t}${e.w?' '+e.w:''}${e.why?' (from '+e.why+')':''}${e.at!=null&&e.k!=='die'?' ('+nm(e.at)+')':''}`);
+ L.push('','VISITS');for(const v of (sim.visits||[]))if(v.out&&v.d<=upto)L.push(`Day ${v.d}: ${v.t} \u2192 ${v.out}${v.after?' then '+v.after:''}${v.dust?' \u00b7 dust let in '+v.dust:''}${runDec[v.d+v.t]?' \u00b7 you chose '+runDec[v.d+v.t]:''}`);
+ L.push('','RUNS');for(const r of (sim.runs||[]))if(r.d<=upto)L.push(`Day ${r.d}: ${nm(r.i)} went out${r.fix?' for '+r.fix:''} \u2192 ${r.died?'died':r.ok?'ok':'came back empty'}${r.hurt?', hurt':''}${r.hot?', hit a hot spot':''}`);
+ const LD=sim.days[Math.min(sim.days.length-1,upto)];L.push('',upto>=1e9?'OUTCOME':'STATUS NOW');for(const p of P.filter(p=>!p.away)){const q=LD.P[p.i]||{};L.push(`${p.name}: ${q.alive?'alive':'dead'} \u00b7 illness ${r1(q.ill||0)} \u00b7 radiation ${r1(q.dose||0)} (${Object.entries(q.rs||{}).map(([k,v])=>k+' '+r1(v)).join(', ')})${q.sick?' \u00b7 sick':''}`)}
+ L.push('','DAILY (bad air 0-100, water L, food, sanitation; then each person: illness/radiation)');
+ for(const d of sim.days){if(d.d>upto)break;const fl=[d.power?'power':'no power',d.cold?'cold':'',d.broken?'broken '+d.broken:'',d.growing?'growing':''].filter(Boolean).join(', ');
+  L.push(`Day ${d.d}: air ${r1(d.co2||0)} \u00b7 water ${r1(d.water||0)} \u00b7 food ${r1(d.food||0)} \u00b7 san ${(d.san||0).toFixed(1)} \u00b7 ${fl} | `+d.P.map((q,i)=>q.away?null:`${nm(i)} ${q.alive?r1(q.ill)+'/'+r1(q.dose)+(q.mo!=null?' mood '+r1(q.mo):'')+(q.quirk?' ('+q.quirk+')':''):'dead'}`).filter(Boolean).join(', '))}
+ L.push('','BUILD',JSON.stringify(B));return L.join('\n')}
+function copyText(t){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+ if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>fb());return Promise.resolve(fb())}
+const infLbl=()=>{$('dInf').textContent='INFINITE MONEY: '+(INF?'ON':'OFF');$('dInf').style.color=INF?'var(--gold,#ffc21a)':''};infLbl();
+$('sDbg').onclick=()=>$('dbgBox').classList.toggle('on');
+$('dLog').onclick=()=>copyText(runLog(true)).then(ok=>{$('dLog').textContent=ok?'COPIED! PASTE IT TO CLAUDE':'COPY FAILED';setTimeout(()=>$('dLog').textContent='COPY RUN LOG (SO FAR)',2200)});
+$('dCopy').onclick=()=>copyText(dbgText()).then(ok=>{$('dCopy').textContent=ok?'COPIED! PASTE IT TO CLAUDE':'COPY FAILED';setTimeout(()=>$('dCopy').textContent='COPY BUILD DATA',2200)});
+$('dInf').onclick=()=>{INF=!INF;try{localStorage.setItem('doomsday-inf',INF?'1':'0')}catch(e){}infLbl();render()};
+$('gear').onclick=()=>{verText();{const c=plateEl('SETTINGS',44,'Settings'),h=document.querySelector('#sheet h3');if(c){h.innerHTML='';h.appendChild(c)}}$('sheet').classList.add('on')};
+$('sResume').onclick=()=>$('sheet').classList.remove('on');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
+$('sQuit').onclick=()=>{runSave();setHold(null);seal=null;focus=null;focusQ=[];follow=null;sim=null;mode='build';tool=null;sel=null;save();render();showMenu()};
+function migB(){for(const k in B.rooms){const r=B.rooms[k];if(r.t==='pantry'&&r.light){if(r.light==='lanterns')r.lanterns=1;if(r.light==='candles')r.candles=1;delete r.light}}if(B.shaft)delete B.shaft.watch;for(const k in B.rooms){const r=B.rooms[k];if(r.t==='bunk'){delete r.games;delete r.radio;delete r.sunlamp}}if(B.shaft){B.shaft={...DEF.shaft,...B.shaft};if(B.shaft.defense&&B.shaft.defense!=='none'){const ak=Object.keys(B.rooms).find(k=>B.rooms[k].t==='airlock');if(ak&&(!B.rooms[ak].defense||B.rooms[ak].defense==='none'))B.rooms[ak].defense=B.shaft.defense;B.shaft.defense='none'}}try{const raw=localStorage.getItem('doomsday6'),rr=JSON.parse(localStorage.getItem('doomsday6run')||'null');if(rr&&raw&&rr.b===raw&&raw!==JSON.stringify(B)){rr.b=JSON.stringify(B);localStorage.setItem('doomsday6run',JSON.stringify(rr))}}catch(e){}}
+function boot(d){if(d&&d.B&&d.B.rooms)B=d.B;else{try{const s=JSON.parse(localStorage.getItem('doomsday6'));B=s&&s.rooms?s:blank()}catch(e){B=blank()}}migB();OCC=peopleOf(B);size();fit();render();slInit();showMenu();requestAnimationFrame(frame);let au=null;try{au=localStorage.getItem('doomsday-auto');localStorage.removeItem('doomsday-auto')}catch(e){}if(au)setTimeout(contGame,50)}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

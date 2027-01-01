@@ -11,4 +11,4 @@ node doomsday/playtest/playtest.js --n 30 --seeds 30    # 30 players x 30 runs e
 
 Players: casual (buys what looks good), expert (reads every tip, plays safe), helper (strong build, says yes to everyone), hardcore (takes everyone in), learner (starts casual, fixes whatever killed them). The "expert on less money" line shows survival on 40-100% of the budget.
 
-Balance knobs live in `TUNE` near the top of the game script. Target: a strong build survives 50-65% of runs.
+Balance knobs live in `TUNE` near the top of `js/data.js`. Target: a strong build survives 50-65% of runs.
