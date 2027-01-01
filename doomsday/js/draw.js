@@ -839,11 +839,8 @@ function moodText(o,st,dd){const f=sim.flags;if(!o.dog&&dd.d<=1){const qi0=OCC.i
   if(k)G.push('it\u2019s like camping!','this is the best fort ever','can we stay here forever?');else G.push('we\u2019re going to make it','safer down here than up there','glad we built this','quiet down here. i like it.','we did good.');
   return G[tk%G.length]}}
 let talkQ=[],talkCur=null;
-function drawTalk(){const now=performance.now();if(hold){talkCur=null;return}
- if(talkCur&&talkQ.some(q=>q.t===talkCur.t&&q.name===talkCur.name))talkCur.seen=now;
- else if(talkQ.length){const best=talkQ.reduce((m,q)=>q.pr>m.pr?q:m);if(!talkCur||(now>talkCur.min&&(best.pr>=talkCur.pr||now-talkCur.seen>700))||best.pr>talkCur.pr+1)talkCur={...best,t0:now,seen:now,min:now+Math.max(3200,best.t.length*70)}}
- if(!talkCur)return;if(now<talkCur.min)talkCur.seen=Math.max(talkCur.seen,now-800);const age=now-talkCur.seen;if(age>1300){talkCur=null;return}
- const al=Math.min(1,(now-talkCur.t0)/160)*(age<800?1:1-(age-800)/500),slide=(1-Math.min(1,(now-talkCur.t0)/160))*16;
+function drawTalk(){const now=performance.now();if(hold){return}const c=LINE.cur;if(!c||!c.panel)return;const talkCur=c,age=0;
+ const al=Math.min(1,(now-talkCur.t0)/160)*Math.max(0,Math.min(1,(c.end-now)/400)),slide=(1-Math.min(1,(now-talkCur.t0)/160))*16;
  const cp=vh<430,PR=cp?21:30,LH2=cp?17:21,FS=cp?14:16,TX=cp?58:82,x=10,w=cp?Math.min(Math.max(220,vw-84),480):Math.max(220,vw-84),pad=14;ctx.font=`800 ${FS}px Nunito,sans-serif`;
  const ws=talkCur.t.split(' '),ls=[];let ln='';const tw=w-TX-10;for(const q of ws){const tt=ln?ln+' '+q:q;if(ctx.measureText(tt).width>tw&&ln){ls.push(ln);ln=q}else ln=tt}ls.push(ln);
  const h=Math.max(cp?52:78,(cp?26:34)+ls.length*LH2),y=vh-h-(cp?6:10)+slide;ctx.save();ctx.globalAlpha=al;
@@ -869,9 +866,25 @@ function bondLine(i,dd){if(!sim||!sim.P)return null;const d=dd.d,f=dayF%1,P=sim.
   const a=gs[(d+k)%gs.length],b=hs[(d*3+k)%hs.length],kid=j=>OCC[j].role==='kid',ty=(kid(a.i)?'k':'a')+(kid(b.i)?'k':'a'),L=BOND[ty][(g.joined+k)%BOND[ty].length],sw=k===1;
   const s1=sw?b.i:a.i,s2=sw?a.i:b.i;if(i===s1&&f>.3&&f<.42)return L[0];if(i===s2&&f>.44&&f<.56)return L[1];return null}return null}
 function tripTimer(PL,X,dd){const sv=PL.tr&&PL.tr.suit,sf=sv===1?.15:sv===2?.55:1,I0=dd.I||0,S=Math.min(59.98,360/Math.max(.5,I0*sf)),rem=S-PL.ou*30,neg=rem<0,m=Math.floor(Math.abs(rem)),sc=Math.floor((Math.abs(rem)%1)*60),ts=(neg?'-':'')+String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0');const col=neg||rem<5?'#ff5a3c':rem<12?'#ffc21a':'#9fe39a';if(!TTf||rem<TTf.rem)TTf={rem,neg,ts,col,lab:neg?'PAST SAFE TIME':'SAFE TIME OUTSIDE'}}
-const BUBS=new Map(),BRECTS=[];let bubFrame=0,bubFlushing=false;
-function bubbleFlush(){bubFrame++;const now=performance.now();bubFlushing=true;try{for(const[k,b]of BUBS){if(b.f===bubFrame-1)continue;if(now-b.t0>Math.max(2600,b.t.length*70)||mode!=='run'){BUBS.delete(k);continue}bubble(b.x,b.y,b.t,b.who,1,true)}}finally{bubFlushing=false}}
-function bubble(x,y,t,who,pr,quiet){if(!bubFlushing){const k=who&&who.name?'n:'+who.name:'x:'+Math.round(x/60);const o=BUBS.get(k);if(!o||o.t!==t)BUBS.set(k,{t,x,y,t0:performance.now(),f:bubFrame,who});else{o.x=x;o.y=y;o.f=bubFrame}}if(who&&!quiet)talkQ.push({t,o:who.o,name:who.name,pr:pr||1});ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
+const BRECTS=[];
+/* ---- one line at a time ----
+   Every line that wants to be said this frame is offered with a tier: pr 1 is ambient (chatter, radio, TV),
+   pr 2 and up is important (visitors, fights, break-ins, things the player should notice). One line shows at a
+   time. Ambient lines stay up long enough to read, then there's a quiet gap before the next one. An important
+   line cuts in right away and keeps ambient chatter off until a short while after it ends. */
+const LINE={cur:null,gap:0,impUntil:0,READ:60,MIN:2800,MAX:7000,GAP:3500,IMPGAP:2500};
+function lineDur(t){return Math.max(LINE.MIN,Math.min(LINE.MAX,1400+t.length*LINE.READ))}
+function director(){const now=performance.now(),offers=talkQ;talkQ=[];if(mode!=='run'){LINE.cur=null;for(const o of offers)if(o.x!=null)bubDraw(o.x,o.y,o.t);return}if(hold){LINE.cur=null;return}
+ const imp=o=>(o.pr||1)>=2,key=o=>(o.name||'')+'|'+o.t;let c=LINE.cur;
+ if(c){const m=offers.find(o=>key(o)===c.key);if(m&&m.x!=null){c.x=m.x;c.y=m.y}if(now>c.end){if(c.imp)LINE.impUntil=now+LINE.IMPGAP;LINE.gap=now+(c.imp?LINE.IMPGAP:LINE.GAP);LINE.cur=c=null}}
+ const start=o=>({key:key(o),t:o.t,o:o.o,name:o.name,x:o.x,y:o.y,imp:imp(o),pr:o.pr||1,t0:now,end:now+lineDur(o.t)});
+ const bi=offers.filter(imp).sort((p,q)=>(q.pr||1)-(p.pr||1))[0];
+ if(bi&&(!c||!c.imp||bi.pr>c.pr)&&!(c&&c.key===key(bi)))c=LINE.cur=start(bi);
+ else if(!c&&now>=LINE.gap&&now>=LINE.impUntil&&!curInc&&offers.length){const am=offers.filter(o=>!imp(o));if(am.length)c=LINE.cur=start(am[Math.floor((now/997)%am.length)])}
+ if(!c){return}const vis=c.x!=null&&c.x>cam.x&&c.x<cam.x+vw/cam.s&&c.y>cam.y-40&&c.y<cam.y+vh/cam.s+80;c.panel=!vis;if(vis){ctx.save();ctx.globalAlpha=Math.min(1,(now-c.t0)/160)*Math.max(0,Math.min(1,(c.end-now)/400));bubDraw(c.x,c.y,c.t);ctx.restore()}}
+function bubbleFlush(){director()}
+function bubble(x,y,t,who,pr,quiet){talkQ.push({t,o:who&&who.o||{},name:who&&who.name||'',pr:pr||1,x,y,quiet})}
+function bubDraw(x,y,t){ctx.font='900 15px Nunito,sans-serif';const ws=t.split(' '),ls=[];let ln='';for(const w of ws){const tt=ln?ln+' '+w:w;if(ctx.measureText(tt).width>210&&ln){ls.push(ln);ln=w}else ln=tt}ls.push(ln);
  const w=Math.max(...ls.map(l=>ctx.measureText(l).width))+18,h=ls.length*19+8,bx=Math.min(Math.max(x-w/2,cam.x+6/cam.s),cam.x+vw/cam.s-w-6/cam.s);let by=y+12-h;
  for(let it=0;it<8;it++){const hit=BRECTS.find(r=>bx<r.x+r.w+4&&bx+w+4>r.x&&by<r.y+r.h+4&&by+h+4>r.y);if(!hit)break;by=hit.y-h-6}BRECTS.push({x:bx,y:by,w,h});
  const tx=Math.max(bx+12,Math.min(bx+w-12,x)),bot=by+h-1;rr(bx,by,w,h,10,'#fff');ctx.beginPath();ctx.moveTo(tx-6,bot);ctx.lineTo(tx+2,bot+9);ctx.lineTo(tx+6,bot);ctx.fillStyle='#fff';ctx.fill();ls.forEach((l,k)=>txt(l,bx+w/2,by+14+k*19,15,'#222','center'))}
