@@ -94,11 +94,11 @@ const key=(L,c)=>L+','+c,unkey=k=>k.split(',').map(Number);
 function blank(hh){return{rooms:{},vents:{},hh:hh||['couple']}}
 function topRoom(B,c){for(let L=1;L<=BUILD;L++)if(B.rooms[key(L,c)])return L;return 0}
 const UB_BLOCK=new Set(['storage.wood','pantry.stock','pantry.sealed','pantry.vitc','pantry.tp','pantry.iodide','pantry.antibio','pantry.seeds','pantry.batteries','pantry.books','pantry.medkit','pantry.spares','pantry.light','gen.fuel','gen.biocide','shaft.depth','shaft.c']),ubOk=(t,k)=>!UB_BLOCK.has(t+'.'+k),UB_NOROOM=['shaft'];
-function applyOps(Bn,ops){const out={n:0,rooms:0,vents:0,ups:0,work:0,what:[],newRooms:[],upRooms:[]},nm=t=>ROOMS[t]?ROOMS[t].n.toLowerCase():t;
+function applyOps(Bn,ops){const out={n:0,rooms:0,vents:0,ups:0,work:0,what:[],newRooms:[],upRooms:[],sites:[]},nm=t=>ROOMS[t]?ROOMS[t].n.toLowerCase():t;
  for(const op of ops||[]){
   if(op.t){if(Bn.rooms[op.k]||UB_NOROOM.includes(op.t)||!DEF[op.t])continue;const r={t:op.t,...JSON.parse(JSON.stringify(DEF[op.t]))};for(const f in op.o||{})if(f!=='t'&&ubOk(op.t,f))r[f]=op.o[f];Bn.rooms[op.k]=r;out.n++;if(op.t!=='workshop2'){out.rooms++;out.work+=op.t==='hall'?8:16;out.newRooms.push(op.k);out.what.push('a new '+nm(op.t))}}
-  else if(op.vc!=null){if(!Bn.vents)Bn.vents={};if(op.o){if(Bn.vents[op.vc])continue;Bn.vents[op.vc]={...JSON.parse(JSON.stringify(DEF.vent)),...op.o};out.n++;out.vents++;out.work+=8;out.what.push('a new air vent')}else if(Bn.vents[op.vc]){Bn.vents[op.vc][op.f]=op.v;out.n++;out.ups++;out.work+=4;if(!out.what.includes('vent work'))out.what.push('vent work')}}
-  else if(op.sh){if(!Bn.shaft||!ubOk('shaft',op.f))continue;Bn.shaft[op.f]=op.v;out.n++;out.ups++;out.work+=4;if(!out.what.includes('work on the hatch'))out.what.push('work on the hatch')}
+  else if(op.vc!=null){if(!Bn.vents)Bn.vents={};if(op.o){if(Bn.vents[op.vc])continue;Bn.vents[op.vc]={...JSON.parse(JSON.stringify(DEF.vent)),...op.o};out.n++;out.vents++;out.work+=8;out.what.push('a new air vent');out.sites.push({t:'vent',c:+op.vc})}else if(Bn.vents[op.vc]){Bn.vents[op.vc][op.f]=op.v;out.n++;out.ups++;out.work+=4;if(!out.sites.some(z=>z.t==='vent'&&z.c===+op.vc))out.sites.push({t:'vent',c:+op.vc});if(!out.what.includes('vent work'))out.what.push('vent work')}}
+  else if(op.sh){if(!Bn.shaft||!ubOk('shaft',op.f))continue;Bn.shaft[op.f]=op.v;out.n++;out.ups++;out.work+=4;if(!out.sites.some(z=>z.t==='hatch'))out.sites.push({t:'hatch',c:Bn.shaft.c});if(!out.what.includes('work on the hatch'))out.what.push('work on the hatch')}
   else{const r=Bn.rooms[op.k];if(!r||!ubOk(r.t,op.f))continue;r[op.f]=op.v;out.ups++;out.n++;out.work+=4;if(!out.upRooms.includes(op.k)){out.upRooms.push(op.k);out.what.push('work on the '+nm(r.t))}}}
  return out}
 function itemCost(t,o,L){let s=ROOMS[t].base;for(const g of opts(t,L)){if(g.ch){const x=g.ch.find(z=>String(z[0])===String(o[g.k]));if(x)s+=x[2]}else if(o[g.k])s+=g.cost}return s}
