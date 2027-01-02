@@ -213,7 +213,14 @@ header #gear{margin:0;width:36px;height:36px}
 /* painted yellow plate (same as the save card's Continue) for every yellow button */
 #nextB,#askB div button:not(.no){background:none!important;border-style:solid;border-color:transparent;border-width:13px 26px;border-image:url(../art/p/btn_go.webp) 36 60 fill / 13px 26px stretch;box-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4));border-radius:0;color:#2a1a0c;text-shadow:0 1px 0 rgba(255,236,170,.7)}
 #nextB{padding:0 10px}
-#askB div button:not(.no){padding:0 4px;min-height:46px}
+#askB div button:not(.no){border-width:8px 17px;border-image-width:8px 17px;padding:1px 0;min-height:38px;font-size:16px;line-height:1.1}
+#askB div{gap:5px}
 #askB div button.no{border:3px solid #1b1d24;border-radius:10px}
 #nextB:active,#askB div button:not(.no):active{filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
-@media (orientation:landscape) and (max-height:500px){#nextB{border-width:9px 18px;padding:0 6px}#askB div button:not(.no){border-width:9px 18px;min-height:36px}}
+@media (orientation:landscape) and (max-height:500px){#nextB{border-width:9px 18px;padding:0 6px}#askB div button:not(.no){min-height:30px;font-size:14px}}
+.p[data-pi]{cursor:pointer}
+.p.sel{outline:2px solid var(--y);outline-offset:-2px}
+.p h4 img.pf{width:22px;height:22px;object-fit:contain;object-position:50% 20%;vertical-align:-5px;margin-right:4px;border-radius:50%;background:#2f333e}
+#rstat .rwarn{margin:2px 0 6px;padding:5px 10px;border-radius:8px;background:#e5484d;color:#fff;font:900 14px Nunito,sans-serif}
+.p h4{white-space:nowrap}
+#rstat{max-width:520px}

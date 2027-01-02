@@ -13,6 +13,7 @@ Build a bunker, seal the hatch, see who makes it. Plain files, no build step: Gi
 | `js/state.js` | Game state, the camera and the bunker editor. |
 | `js/draw.js` | Drawing the bunker, the yard, the people and their rigs. |
 | `js/scenes.js` | The street scenes that pass by overhead. |
+| `js/aid.js` | Helping people in the street scenes: the "how do you help?" question, the helper walking up, the conversation and the thank-you. |
 | `js/ui.js` | Panels, cards, buttons and the run flow (holds, questions, the report). |
 | `js/boot.js` | Sound hookup, settings, saving, debug tools and start-up. |
 | `sound.js`, `audio/` | The sound player and the sound list. |
