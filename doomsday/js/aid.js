@@ -74,7 +74,19 @@ function femaAsk(v){const dd=sim.days[Math.min(sim.days.length-1,v.d)],here=fema
  const q=`${v.rc?'The Red Cross truck':'The FEMA truck'} has room at the Lincoln High shelter: heat, hot meals, doctors. Anyone who goes is out of the bunker for good.`+(v.sent.length?` <b>Going: ${lst(v.sent)}.</b>`:' Who goes?');
  const bs=here.map(i=>{const w=whyGo(i,dd.P[i]);return[`${faceImg(OCC[i])}Send ${nm(i)}${w?` \u00b7 <span class="why2">${w}</span>`:''}`,String(i)]});
  if(here.length>1)bs.push(['Send everyone','all']);bs.push(v.sent.length?['That\u2019s everyone \u00b7 go','go']:['Nobody goes','no']);return[q,bs]}
-function femaChoose(ask,val){if(val==='no'){$('askB').classList.remove('on');setHold(null);if(amb)amb.ans='no';return}
+function femaChoose(ask,val){if(val==='no'){$('askB').classList.remove('on');setHold(null);if(amb)amb.ans='no';if(TSTOP)TSTOP.ans=1;return}
  if(val!=='go'&&val!=='all'){setHold({ask:{...ask,sent:[...ask.sent,+val]},l:''});return}
  const ids=val==='all'?femaHere(ask.d):ask.sent,D=ask.d;$('askB').classList.remove('on');setHold(null);runDec[D+'femaSend']=ids.join(',');runDec[D+'femaT']=+Math.min(.85,dayF%1+.02).toFixed(3);if(ask.rc)runDec[D+'femaRC']=1;
- sim=simulate(B,runSeed,runDec);sim.mom=moments(sim);for(const x of sim.mom.holds)if(x.t<=dayF+1e-6)x.done=1;runSave();lastDay=-1;amb=null;ambGap=14}
+ femaCommit();amb=null;ambGap=14}
+function femaCommit(){sim=simulate(B,runSeed,runDec);sim.mom=moments(sim);for(const x of sim.mom.holds)if(x.t<=dayF+1e-6)x.done=1;runSave();lastDay=-1;if(TSTOP){TSTOP.ans=1;TSTOP.leave=Math.max(TSTOP.leave,dayF+.3)}}
+
+/* when a parked truck arrives, people who are struggling may decide on their own to go */
+function femaWantCheck(z){const D=Math.floor(dayF),dd=sim.days[Math.min(sim.days.length-1,D)];if(!dd||runDec[D+'femaSend'])return;const here=femaHere(D);if(here.length<2)return;
+ const want=here.filter(i=>{const w=whyGo(i,dd.P[i]);if(!w||w==='mood low'||w==='high radiation')return false;return Math.random()<(w==='dying of radiation'||w==='mood very low'?.7:.5)});
+ if(!want.length||want.length===here.length&&Math.random()<.5)return;setHold({ask:{t:'femaWant',d:D,rc:z.rc,ids:want},l:''})}
+function femaWantAsk(v){const dd=sim.days[Math.min(sim.days.length-1,v.d)],nm=i=>OCC[i].name,lst=a=>a.map(nm).join(a.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
+ return[`${v.rc?'The Red Cross truck':'The FEMA truck'} is parked outside. <b>${lst(v.ids)} ${v.ids.length>1?'have decided they\u2019re ready to leave the bunker':'has decided it\u2019s time to leave the bunker'}.</b> `+v.ids.map(i=>[nm(i),whyGo(i,dd.P[i])]).filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}.`).join(' '),[...(v.ids.length===1?[[`${faceImg(OCC[v.ids[0]])}Let ${nm(v.ids[0])} go`,'go']]:[['Let them go','go']]),['Try to talk them out of it','talk']]]}
+function femaWantChoose(ask,val){$('askB').classList.remove('on');setHold(null);const D=ask.d,nm=i=>OCC[i].name,lst=a=>a.map(nm).join(a.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');let go=ask.ids,msg='';
+ if(val==='talk'){const dd=sim.days[Math.min(sim.days.length-1,D)],stay=ask.ids.filter(i=>Math.random()<(dd.P[i].mo<20?.35:.6));go=ask.ids.filter(i=>!stay.includes(i));msg=(stay.length?`${lst(stay)} agree${stay.length>1?'':'s'} to stay. `:'')+(go.length?`${lst(go)} won\u2019t be talked out of it.`:'')}
+ if(go.length){runDec[D+'femaSend']=go.join(',');runDec[D+'femaT']=+Math.min(.85,dayF%1+.02).toFixed(3);if(ask.rc)runDec[D+'femaRC']=1;femaCommit()}
+ if(msg)setTimeout(()=>{if(!hold)setHold({l:msg})},50)}

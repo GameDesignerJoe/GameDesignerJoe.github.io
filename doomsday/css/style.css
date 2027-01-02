@@ -232,3 +232,4 @@ header #gear{margin:0;width:36px;height:36px}
 #askB .why2{font-size:.85em}
 .p .restB{display:block;width:100%;margin-top:6px;padding:3px 4px;border-radius:7px;border:1px solid #3a3e4a;background:#2b2f38;color:var(--dim);font:800 11px Nunito,sans-serif;cursor:pointer}
 .p .restB.on{background:#2a3a5a;border-color:#5b8ad0;color:#cfe0ff}
+#scnH button{white-space:nowrap}
