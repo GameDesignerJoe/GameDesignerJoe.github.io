@@ -63,3 +63,15 @@ function aidDraw(a,gy){const A=a.aid,D=AID[a.k];if(!A||!D||mode!=='run')return;c
  if(u>=.47&&!A.said&&!hold){A.said=1;const nm=hp?hp.name:'Someone',hurt=A.hurt&&hp?` One of the men got a swing in at ${nm} before they ran`:'',gv=A.gift?` Before they left, they pressed ${GIFTN[A.gift]} into ${nm}\u2019s hands`:' They thanked you and moved on';setHold({l:`${nm} went up and ${AIDACT[A.how]||'helped'} ${D.who}.${hurt}${hurt?'.':''}${gv}`})}}
 /* the chasers leave once someone stands up to them */
 function aidGone(a){const A=a&&a.aid;return!!A&&(A.how==='scare'||A.how==='dogs'||A.how==='talk'&&a.k==='chase')&&dayF-A.T>.32}
+
+/* ---- FEMA / Red Cross trucks passing by: choose who leaves for the shelter ---- */
+function whyGo(i,s){if(!s)return'';if(s.doomed)return'dying of radiation';if(s.sick||s.ill>40)return'sick';if(s.hurt)return'hurt';if(s.dose>=150)return'high radiation';if(s.blue)return'depressed';if(s.mo<25)return'mood very low';if(s.mo<45)return'mood low';return''}
+function femaHere(d){const dd=sim.days[Math.min(sim.days.length-1,d)];return OCC.map((o,i)=>i).filter(i=>!OCC[i].dog&&!OCC[i].baby&&dd.P[i]&&dd.P[i].alive&&!dd.P[i].away)}
+function femaAsk(v){const dd=sim.days[Math.min(sim.days.length-1,v.d)],here=femaHere(v.d).filter(i=>!v.sent.includes(i)),nm=i=>OCC[i].name,lst=a=>a.map(nm).join(a.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');
+ const q=`${v.rc?'The Red Cross truck':'The FEMA truck'} has room at the Lincoln High shelter: heat, hot meals, doctors. Anyone who goes is out of the bunker for good.`+(v.sent.length?` <b>Going: ${lst(v.sent)}.</b>`:' Who goes?');
+ const bs=here.map(i=>{const w=whyGo(i,dd.P[i]);return[`${faceImg(OCC[i])}Send ${nm(i)}${w?` \u00b7 <span class="why2">${w}</span>`:''}`,String(i)]});
+ if(here.length>1)bs.push(['Send everyone','all']);bs.push(v.sent.length?['That\u2019s everyone \u00b7 go','go']:['Nobody goes','no']);return[q,bs]}
+function femaChoose(ask,val){if(val==='no'){$('askB').classList.remove('on');setHold(null);if(amb)amb.ans='no';return}
+ if(val!=='go'&&val!=='all'){setHold({ask:{...ask,sent:[...ask.sent,+val]},l:''});return}
+ const ids=val==='all'?femaHere(ask.d):ask.sent,D=ask.d;$('askB').classList.remove('on');setHold(null);runDec[D+'femaSend']=ids.join(',');runDec[D+'femaT']=+Math.min(.85,dayF%1+.02).toFixed(3);if(ask.rc)runDec[D+'femaRC']=1;
+ sim=simulate(B,runSeed,runDec);sim.mom=moments(sim);for(const x of sim.mom.holds)if(x.t<=dayF+1e-6)x.done=1;runSave();lastDay=-1;amb=null;ambGap=14}

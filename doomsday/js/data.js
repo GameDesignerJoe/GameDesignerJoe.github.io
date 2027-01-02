@@ -45,7 +45,7 @@ const ROOMS={
  kitchen:{n:'Kitchen',base:9000,d:'A table where everyone eats together. Shared meals waste less and lift everyone\u2019s mood.'},
  storage:{n:'Storage room',base:14000,d:'Floor-to-ceiling buckets of rice and beans. Sealed tight.'},
  hall:{n:'Hallway',base:1000,d:'Just a passage. Links rooms that don\u2019t touch, or bridges a gap you left.'},
- tunnel:{n:'Escape tunnel',base:12000,d:'A second way out, and a second way in. Lets a little extra air through.'},
+ tunnel:{n:'Escape tunnel',base:12000,d:'A second way out, and a second way in. Lets a little extra air through. The far end opens to the surface, so it always reads as your most radioactive room. That\u2019s fine: nobody lives in it, so it only matters while someone walks through. Lead lining halves it.'},
  airlock:{n:'Airlock',base:6000,d:'Where you strip off gear before coming in.'},
  bunk:{n:'Bunk room',base:12000,d:'Where everyone sleeps, so where they spend the most time.'},
  pantry:{n:'Pantry',base:8000,d:'Food and supplies.'},

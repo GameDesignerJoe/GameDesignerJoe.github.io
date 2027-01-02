@@ -224,3 +224,11 @@ header #gear{margin:0;width:36px;height:36px}
 #rstat .rwarn{margin:2px 0 6px;padding:5px 10px;border-radius:8px;background:#e5484d;color:#fff;font:900 14px Nunito,sans-serif}
 .p h4{white-space:nowrap}
 #rstat{max-width:520px}
+[data-res]{cursor:pointer;border-radius:6px}
+[data-res]:hover{background:rgba(255,255,255,.04)}
+#askB .why2{color:#8a2a10}
+#askB{max-width:640px}
+#askB img.pf,#askB img.pfb{width:26px;height:26px;object-fit:contain;object-position:50% 20%;vertical-align:-7px;margin-right:6px;border-radius:50%;background:rgba(0,0,0,.18)}
+#askB .why2{font-size:.85em}
+.p .restB{display:block;width:100%;margin-top:6px;padding:3px 4px;border-radius:7px;border:1px solid #3a3e4a;background:#2b2f38;color:var(--dim);font:800 11px Nunito,sans-serif;cursor:pointer}
+.p .restB.on{background:#2a3a5a;border-color:#5b8ad0;color:#cfe0ff}
