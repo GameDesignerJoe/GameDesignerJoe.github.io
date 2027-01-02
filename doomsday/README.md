@@ -27,4 +27,4 @@ To check whether a person is still in the bunker, use `HERE(p)` (alive and not a
 
 ## Act Two
 
-Act Two (what happens after day 150) is designed but not built. The design doc is "Doomsday: Act Two design": https://claude.ai/artifact/JKTAGicoiKXuCTCxL7Ez53. The only piece in the game is the "Act Two: coming soon" card at the end of the report (`act2Tease` in `js/ui.js`).
+Act Two (what happens after day 150) is designed but not built. The design doc is in `docs/act-two-design.md` (a snapshot), and the live, editable copy is "Doomsday: Act Two design": https://claude.ai/artifact/JKTAGicoiKXuCTCxL7Ez53. The only piece in the game is the "Act Two: coming soon" card at the end of the report (`act2Tease` in `js/ui.js`).
