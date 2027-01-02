@@ -36,17 +36,20 @@ const AID={
 const AIDACT={water:'gave water to',food:'shared food with',meds:'patched up',talk:'pointed the way to the Lincoln High shelter for',scare:'ran off the men chasing',dogs:'drove off the dogs chasing'};
 const AIDGIVE={parts:'here. i don\u2019t know what it\u2019s for, but take it.',food:'take these cans. we\u2019ll manage.',meds:'we found these at the pharmacy. you need them more.',candles:'we have candles. take some.'};
 
-function aidOn(){const A=amb&&amb.aid;return!!A&&dayF-A.T<.52}
+function aidOn(){const A=amb&&amb.aid;return!!A&&(dayF-A.T)*2<.52}
 function aidHave(o,dd){if(!dd)return true;if(o==='meds')return(dd.meds||0)>0;if(o==='food')return(dd.food||0)>=12;if(o==='water')return!!(sim.a.well||(dd.water||0)>=20);if(o==='scare'||o==='dogs')return OCC.some((q,j)=>q.role==='adult'&&dd.P[j]&&dd.P[j].alive&&!dd.P[j].away);return true}
-function aidAsk(v){const A=AID[v.k];if(!A)return['How do you help?',[['Never mind','no']]];const dd=sim.days[Math.min(sim.days.length-1,v.d)],I=dd&&dd.I||0,risk=I>80?' It\u2019s deadly up there, so whoever goes takes a dose.':I>15?' Whoever goes up takes a small dose.':'';
- return[A.q+risk,[...A.opts.filter(o=>aidHave(o,dd)).map(o=>[AIDO[o],o]),['Never mind','no']]]}
-function aidChoose(ask,val){$('askB').classList.remove('on');setHold(null);if(!amb||amb.k!==ask.k){return}
- if(val==='no'){amb.ans=null;return}
+const AIDMULTI={water:1,food:1,meds:1};
+function aidAsk(v){const A=AID[v.k];if(!A)return['How do you help?',[['Never mind','no']]];const dd=sim.days[Math.min(sim.days.length-1,v.d)],I=dd&&dd.I||0,risk=I>80?' It\u2019s deadly up there, so whoever goes takes a dose.':I>15?' Whoever goes up takes a small dose.':'',pk=v.pick||[],AN={water:'water',food:'food',meds:'medicine'};
+ const opts=A.opts.filter(o=>aidHave(o,dd)&&!pk.includes(o)&&(!pk.length||AIDMULTI[o]));
+ return[A.q+risk+(pk.length?` <b>Taking up: ${pk.map(o=>AN[o]).join(' and ')}.</b> Anything else?`:''),[...opts.map(o=>[(pk.length?'Also '+AIDO[o][0].toLowerCase()+AIDO[o].slice(1):AIDO[o]),o]),...(pk.length?[['Go up',"go"]]:[]),['Never mind','no']]]}
+function aidChoose(ask,val){if(AIDMULTI[val]){const A=AID[ask.k],pk=[...(ask.pick||[]),val],dd=sim.days[Math.min(sim.days.length-1,ask.d)],more=A.opts.some(o=>AIDMULTI[o]&&!pk.includes(o)&&aidHave(o,dd));if(more){setHold({ask:{...ask,pick:pk},l:''});return}val=pk.join(',')}else if(val==='go')val=(ask.pick||[]).join(',');
+ $('askB').classList.remove('on');setHold(null);if(!amb||amb.k!==ask.k){return}
+ if(val==='no'||!val){amb.ans=null;return}
  const D=ask.d;runDec[D+'amb']=ask.k;runDec[D+'ambHow']=val;sim=simulate(B,runSeed,runDec);sim.mom=moments(sim);for(const x of sim.mom.holds)if(x.t<=dayF+1e-6)x.done=1;runSave();lastDay=-1;
  const L=(sim.log||[]).find(e=>e.d===D&&e.k==='ahelp'),G=(sim.log||[]).find(e=>e.d===D&&e.k==='gift'&&e.auto),x=ambX(amb.t,0),e=entryPt();
  amb.aid={how:val,T:dayF,hp:L&&L.hp!=null?L.hp:null,gift:G?G.g:null,hurt:L&&L.hurt!=null,x,side:e.top>=x?1:-1,said:0}}
 /* where the helper is while the aid plays out; plan() in draw.js asks this first */
-function aidPlan(i){const A=amb&&amb.aid;if(!A||A.hp!==i||mode!=='run')return null;const u=dayF-A.T;if(u<0||u>=.62)return null;const e=entryPt(),gy=SKY-12,tx=A.x+A.side*72;
+function aidPlan(i){const A=amb&&amb.aid;if(!A||A.hp!==i||mode!=='run')return null;const u=(dayF-A.T)*2;if(u<0||u>=.62)return null;const e=entryPt(),gy=SKY-12,tx=A.x+A.side*72;
  if(u<.08)return{x:e.x,y:e.y,pose:'walk',dir:-1,fast:1};
  if(u<.13)return{x:e.top,y:lerp(e.y,gy,(u-.08)/.05),pose:'walk',dir:1,fast:1,snap:1};
  if(u<.2)return{x:lerp(e.top,tx,(u-.13)/.07),y:gy,pose:'walk',dir:tx>e.top?1:-1,fast:1,snap:1};
@@ -54,15 +57,15 @@ function aidPlan(i){const A=amb&&amb.aid;if(!A||A.hp!==i||mode!=='run')return nu
  if(u<.55)return{x:lerp(tx,e.top,(u-.48)/.07),y:gy,pose:'walk',dir:e.top>tx?1:-1,fast:1,snap:1};
  return{x:e.top,y:lerp(gy,e.y,(u-.55)/.07),pose:'walk',dir:1,fast:1,snap:1}}
 /* the conversation and the summary card; drawAmb calls this every frame while a.aid is set */
-function aidDraw(a,gy){const A=a.aid,D=AID[a.k];if(!A||!D||mode!=='run')return;const u=dayF-A.T,hp=A.hp!=null?OCC[A.hp]:null,tx=A.x+A.side*72,sp=D.sp(),say=(x,t,o,n)=>bubble(x,gy-116,t,{o,name:n},2);
+function aidDraw(a,gy){const A=a.aid,D=AID[a.k];if(!A||!D||mode!=='run')return;const u=(dayF-A.T)*2,hp=A.hp!=null?OCC[A.hp]:null,tx=A.x+A.side*72,sp=D.sp(),say=(x,t,o,n)=>bubble(x,gy-116,t,{o,name:n},2);
  if(u>=.13&&u<.2&&hp)say(tx,D.call,hp,hp.name);
- else if(u>=.2&&u<.28&&hp)say(tx,D.give[A.how]||D.call,hp,hp.name);
+ else if(u>=.2&&u<.28&&hp)say(tx,D.give[A.how]||D.give[A.how.split(',')[0]]||D.call,hp,hp.name);
  else if(u>=.28&&u<.34&&D.bandit&&A.how==='scare')say(A.x+A.side*-220,D.bandit,BANDIT[0],'Bandit');
  else if(u>=.28&&u<.38)say(A.x,D.thanks,sp,D.sn);
  else if(u>=.38&&u<.47)say(A.x,A.gift?AIDGIVE[A.gift]:D.bye,sp,D.sn);
- if(u>=.47&&!A.said&&!hold){A.said=1;const nm=hp?hp.name:'Someone',hurt=A.hurt&&hp?` One of the men got a swing in at ${nm} before they ran`:'',gv=A.gift?` Before they left, they pressed ${GIFTN[A.gift]} into ${nm}\u2019s hands`:' They thanked you and moved on';setHold({l:`${nm} went up and ${AIDACT[A.how]||'helped'} ${D.who}.${hurt}${hurt?'.':''}${gv}`})}}
+ if(u>=.47&&!A.said&&!hold){A.said=1;const nm=hp?hp.name:'Someone',hurt=A.hurt&&hp?` One of the men got a swing in at ${nm} before they ran`:'',gv=A.gift?` Before they left, they pressed ${GIFTN[A.gift]} into ${nm}\u2019s hands`:' They thanked you and moved on';setHold({l:`${nm} went up and ${AIDACT[A.how]||(A.how.includes(',')?'gave '+A.how.split(',').map(o=>({water:'water',food:'food',meds:'medicine'})[o]).join(' and ')+' to':'helped')} ${D.who}.${hurt}${hurt?'.':''}${gv}`})}}
 /* the chasers leave once someone stands up to them */
-function aidGone(a){const A=a&&a.aid;return!!A&&(A.how==='scare'||A.how==='dogs'||A.how==='talk'&&a.k==='chase')&&dayF-A.T>.32}
+function aidGone(a){const A=a&&a.aid;return!!A&&(A.how==='scare'||A.how==='dogs'||A.how==='talk'&&a.k==='chase')&&(dayF-A.T)*2>.32}
 
 /* ---- FEMA / Red Cross trucks passing by: choose who leaves for the shelter ---- */
 function whyGo(i,s){if(!s)return'';if(s.doomed)return'dying of radiation';if(s.sick||s.ill>40)return'sick';if(s.hurt)return'hurt';if(s.dose>=150)return'high radiation';if(s.blue)return'depressed';if(s.mo<25)return'mood very low';if(s.mo<45)return'mood low';return''}
