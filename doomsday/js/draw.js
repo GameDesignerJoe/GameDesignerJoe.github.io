@@ -479,12 +479,12 @@ function plan(a,dd,i,o,st){
   const k=BUNK||rooms[0];return at(k,.15+h(3)*.6,'lie')}
  {const al=of('airlock')[0];if(al&&dd.suitsDirty&&f>.3&&f<.46&&o.role==='adult'&&!o.dog){const ads=OCC.map((q,j)=>j).filter(j=>OCC[j].role==='adult'&&dd.P[j].alive&&!dd.P[j].away&&!(sim.runs||[]).some(r=>r.d===day&&r.i===j));if(ads[day%Math.max(1,ads.length)]===i)return at(al,.62,'work',1)}}
  {const kk=of('kitchen')[0];if(kk&&(f<.14||(f>.62&&f<.72))){const ck=OCC.findIndex((q,j)=>q.cook&&dd.P[j].alive&&!dd.P[j].away),chef=ck>=0?ck:OCC.findIndex((q,j)=>q.role==='adult'&&dd.P[j].alive&&!dd.P[j].away);if(i===chef&&f>.62)return at(kk,.12,'cook',-1);const seat=OCC.map((q,j)=>j).filter(j=>j!==chef&&dd.P[j].alive&&!dd.P[j].away).indexOf(i);return at(kk,.36+((seat*.11)%.56),o.dog?'stand':'sit',seat%2?-1:1)}}
- if(f<.16){const p=of('pantry')[0];if(p)return at(p,.35+h(4)*.3,h(5)<.5?'cook':'count',h(5)<.25?-1:1)}
- if(f>.62){const p=of('pantry')[0];if(p)return at(p,.35+h(6)*.3,'cook',1)}
+ if(f<.16&&!of('kitchen').length){const p=of('pantry')[0];if(p)return at(p,.35+h(4)*.3,h(5)<.5?'cook':'count',h(5)<.25?-1:1)}
+ if(f>.62&&!of('kitchen').length){const p=of('pantry')[0];if(p)return at(p,.35+h(6)*.3,'cook',1)}
  const slot=0,adults=OCC.map((q,qi)=>qi).filter(qi=>OCC[qi].role==='adult'&&dd.P[qi].alive);
  const cv=a.vents.filter(v=>v.ok&&v.fan==='crank');
  {const ck=OCC.map((q,qi)=>qi).filter(qi=>(OCC[qi].role==='adult'||(OCC[qi].role==='kid'&&!OCC[qi].baby&&!OCC[qi].stray))&&!OCC[qi].dog&&dd.P[qi].alive&&!dd.P[qi].away&&!(dd.P[qi].ill>55));
- if(cv.length&&ck.length&&ck[(day*5+Math.floor(f*3))%ck.length]===i){const v=cv[(day+slot)%cv.length];return{x:ventX(v.c)-52,y:fy(v.end),pose:'crank',dir:1,crk:1}}}
+ if(cv.length&&ck.length&&ck[(day*5)%ck.length]===i){const v=cv[(day+slot)%cv.length];return{x:ventX(v.c)-52,y:fy(v.end),pose:'crank',dir:1,crk:1}}}
  const opts=[];const add=(k,t,pose,dir)=>k&&opts.push(at(k,t,pose,dir));
  of('water').forEach(k=>add(k,R[k].src==='tanks'?.3:.15,R[k].src==='tanks'?'work':'pump',1));
  if(o.role==='adult'){of('gen').forEach(k=>add(k,.3,'wrench',1));of('grow').forEach(k=>add(k,.3+h(7)*.4,'water',1))}of('storage').forEach(k=>add(k,.25+h(17)*.5,'count',h(18)<.5?1:-1));
@@ -497,7 +497,10 @@ function plan(a,dd,i,o,st){
  if(sim.a.books&&lit&&!o.baby){const rk=here||BUNK||rooms[0];add(rk,.2+h(22)*.6,'read',h(23)<.5?1:-1);add(BUNK||rk,.3+h(24)*.5,'read',1)}
  if(!o.dog&&!o.baby){const pk=here||BUNK,ph=T()*.45+i*1.7;if(pk){add(pk,.35+.22*Math.sin(ph),'walk',Math.cos(ph)>0?1:-1);if(st.mo<50||dd.d<3)add(pk,.35+.22*Math.sin(ph),'walk',Math.cos(ph)>0?1:-1)}}
  rooms.forEach(k=>add(k,.2+h(13)*.6,'worry',1));
- return opts.length?opts[(Math.floor(h(14+slot)*opts.length)+Math.floor(f*5))%opts.length]:at(rooms[0],.5,'stand')}
+ if(!opts.length)return at(rooms[0],.5,'stand');
+ const lvl=q=>Math.floor((q.y-SKY)/LH),bL=BUNK?lvl(at(BUNK,.5)):null,kk0=of('kitchen')[0]||of('pantry')[0],mL=kk0?lvl(at(kk0,.5)):bL,near=opts.filter(q=>lvl(q)===bL||lvl(q)===mL),pool=near.length&&h(32)<.75?near:opts;
+ const a0=pool[Math.floor(h(14)*pool.length)],a1=h(31)<.55?a0:pool[Math.floor(h(33)*pool.length)];
+ return f<.4?a0:a1}
 function runU(r,f){const t0=r.t0??.08,tL=Math.min(.58,.97-t0);return .08+(f-t0)*.58/tL}
 function runF(r,u){const t0=r.t0??.08,tL=Math.min(.58,.97-t0);return t0+(u-.08)*tL/.58}
 function edgeX(x){return x<WW/2?-90:WW+90}
