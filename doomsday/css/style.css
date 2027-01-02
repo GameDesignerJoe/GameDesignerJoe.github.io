@@ -210,3 +210,10 @@ header #gear{margin:0;width:36px;height:36px}
 .svcB{display:inline-block!important;width:auto!important;min-width:0;max-width:100%;padding:0 14px!important;border-width:0 30px!important}
 #askB .askX{position:absolute;top:6px;right:6px;flex:none;min-width:0;width:30px;height:30px;padding:0;border-radius:9px;background:#3a3f4b;color:#fff;font:900 15px Nunito,sans-serif;line-height:30px}
 #askB:has(.askX) p{padding-right:34px}
+/* painted yellow plate (same as the save card's Continue) for every yellow button */
+#nextB,#askB div button:not(.no){background:none!important;border-style:solid;border-color:transparent;border-width:13px 26px;border-image:url(../art/p/btn_go.webp) 36 60 fill / 13px 26px stretch;box-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4));border-radius:0;color:#2a1a0c;text-shadow:0 1px 0 rgba(255,236,170,.7)}
+#nextB{padding:0 10px}
+#askB div button:not(.no){padding:0 4px;min-height:46px}
+#askB div button.no{border:3px solid #1b1d24;border-radius:10px}
+#nextB:active,#askB div button:not(.no):active{filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+@media (orientation:landscape) and (max-height:500px){#nextB{border-width:9px 18px;padding:0 6px}#askB div button:not(.no){border-width:9px 18px;min-height:36px}}
