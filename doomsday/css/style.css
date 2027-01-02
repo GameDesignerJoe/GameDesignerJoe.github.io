@@ -201,3 +201,7 @@ header #gear{margin:0;width:36px;height:36px}
 
 /* Zoom is by pinch or scroll; only Fit stays on screen. */
 #zin,#zout{display:none!important}
+
+/* Painted yellow plate for the main action on each save card (Continue / Play). */
+.slot .si button.go{background:none!important;border-style:solid;border-color:transparent;border-width:13px 26px;border-image:url(../art/p/btn_go.webp) 36 60 fill / 13px 26px stretch;box-shadow:none!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4));border-radius:0;color:#2a1a0c;text-shadow:0 1px 0 rgba(255,236,170,.7);padding:0 6px;min-height:50px;font-size:19px;letter-spacing:.5px}
+.slot .si button.go:active{transform:translateY(2px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
