@@ -24,3 +24,7 @@ Build a bunker, seal the hatch, see who makes it. Plain files, no build step: Gi
 The files load in the order above and share one scope, so a name made in one file can be used in the next. `index.html` adds `?v=VERSION` to each file, so Update app always pulls the new copies.
 
 To check whether a person is still in the bunker, use `HERE(p)` (alive and not away) or `HUM(p)` (the same, not the dog) from `js/sim.js` rather than writing the test out again.
+
+## Act Two
+
+Act Two (what happens after day 150) is designed but not built. The design doc is "Doomsday: Act Two design": https://claude.ai/artifact/JKTAGicoiKXuCTCxL7Ez53. The only piece in the game is the "Act Two: coming soon" card at the end of the report (`act2Tease` in `js/ui.js`).
