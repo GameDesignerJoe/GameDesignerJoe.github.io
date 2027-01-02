@@ -198,3 +198,6 @@ header .hdR{justify-self:end;display:flex;align-items:center;gap:8px}
 header #gear{margin:0;width:36px;height:36px}
 @media(max-width:420px){header .hud b{font-size:17px}header .hud small{font-size:8px}header #upB b{font-size:12px}header #upB{padding:2px 8px 3px}header #hudR{display:none}}
 @media (orientation:landscape) and (max-height:560px){header{min-height:0;padding-top:3px!important;padding-bottom:3px!important}header .hud b{font-size:16px}header #upB b{font-size:12px}header #gear{width:30px;height:30px}}
+
+/* Zoom is by pinch or scroll; only Fit stays on screen. */
+#zin,#zout{display:none!important}
