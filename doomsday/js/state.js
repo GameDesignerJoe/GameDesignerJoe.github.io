@@ -32,12 +32,12 @@ addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagNa
  if(k===' '&&mode==='run'){e.preventDefault();if(hold&&!hold.ask){setHold(null);return}const b=$(speed?'pause':'play');if(b)b.click();return}
  if(k==='Enter'&&hold&&!hold.ask){setHold(null);return}
  if(k==='+'||k==='='){$('zin').click();return}if(k==='-'||k==='_'){$('zout').click();return}if(k==='f'||k==='F'){$('zfit').click();return}
- if(k==='Escape'&&mode==='build'&&(sel||tool)){sel=null;tool=null;infK=null;render()}});
-$('nextB').onclick=()=>setHold(null);$('askB').onclick=e=>{const v=e.target.closest('button');if(v&&performance.now()-($('askB')._t||0)>350)choose(v.dataset.v)};$('zin').onclick=()=>zoomAt(1.3,vw/2,vh/2);$('zout').onclick=()=>zoomAt(1/1.3,vw/2,vh/2);$('zfit').onclick=()=>{camHome=null;fitAll();if(mode==='run'||mode==='report'){follow=null;camT={...cam}}};
+ if(k==='Escape'&&hold&&hold.ask&&cancelAsk())return;if(k==='Escape'&&mode==='build'&&(sel||tool)){sel=null;tool=null;infK=null;render()}});
+$('nextB').onclick=()=>setHold(null);$('askB').onclick=e=>{if(e.target.closest('.askX')){cancelAsk();return}const v=e.target.closest('button');if(v&&performance.now()-($('askB')._t||0)>350)choose(v.dataset.v)};$('zin').onclick=()=>zoomAt(1.3,vw/2,vh/2);$('zout').onclick=()=>zoomAt(1/1.3,vw/2,vh/2);$('zfit').onclick=()=>{camHome=null;fitAll();if(mode==='run'||mode==='report'){follow=null;camT={...cam}}};
 
 const ptr=new Map();let g=null;
 const loc=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-cv.addEventListener('pointerdown',e=>{camT=null;camHome=null;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,loc(e));
+cv.addEventListener('pointerdown',e=>{if(hold&&hold.ask&&cancelAsk()){e.preventDefault();return}camT=null;camHome=null;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,loc(e));
  if(ptr.size===1){const p=loc(e);g={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,pinch:false}}
  else if(ptr.size===2){const[a,b]=[...ptr.values()];g={pinch:true,moved:true,d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s,w:toWorld((a.x+b.x)/2,(a.y+b.y)/2)}}});
 cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!g)return;ptr.set(e.pointerId,loc(e));

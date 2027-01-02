@@ -208,3 +208,5 @@ header #gear{margin:0;width:36px;height:36px}
 
 /* Panel action buttons size to their words instead of spanning the panel. */
 .svcB{display:inline-block!important;width:auto!important;min-width:0;max-width:100%;padding:0 14px!important;border-width:0 30px!important}
+#askB .askX{position:absolute;top:6px;right:6px;flex:none;min-width:0;width:30px;height:30px;padding:0;border-radius:9px;background:#3a3f4b;color:#fff;font:900 15px Nunito,sans-serif;line-height:30px}
+#askB:has(.askX) p{padding-right:34px}
