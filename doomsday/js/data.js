@@ -37,7 +37,7 @@ const GKEYS=['name','skill','handy','nurse','cook','cheer','army','green','bld',
 function crew(B){return peopleOf(B).concat(GUESTS.map(p=>({...p,w:WT[p.role]})))}
 function peopleOf(B){const hh=B.hh&&B.hh.length?B.hh:['couple'];return hh.flatMap(h=>HH[h].ppl).map(p=>({...p,w:p.teen?.8:WT[p.role]}))}
 let INF=false;try{INF=localStorage.getItem('doomsday-inf')==='1'}catch(e){}
-function budget(B){if(UB)return UB.base+UB.pts*10;if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];return Math.round((hh.reduce((s,h)=>s+HH[h].money,0)+raised(B))*(hh.length>1?TUNE.combo:1)/100)*100}
+function budget(B){if(UB)return INF?UB.base+1e9:UB.base+UB.pts*10;if(INF)return 1e9;const hh=B.hh&&B.hh.length?B.hh:['couple'];return Math.round((hh.reduce((s,h)=>s+HH[h].money,0)+raised(B))*(hh.length>1?TUNE.combo:1)/100)*100}
 let OCC=peopleOf({});
 const ROOMS={
  shaft:{n:'Hatch + ladder',base:5000,d:'Your way in. Tap the dirt to choose how deep the ladder goes. Rooms connect at the bottom.'},
