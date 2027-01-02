@@ -17,20 +17,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <script>
-const VERSION='0.77.1';
+const VERSION='0.78.0';
 document.write('<link rel="stylesheet" href="css/style.css?v='+VERSION+'">');
 </script>
 </head>
 <body>
 <div class="stripe"></div>
-<header><h1>DOOMSDAY</h1><div class="sub">Build. Seal. Survive.</div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
+<header><div class="hud" id="hudL"><small>SURVIVE</small><b>THE FALLOUT</b></div><button id="upB"><b>ABANDON SHELTER</b><small id="upS"></small></button><div class="hdR"><div class="hud" id="hudR"><small>BUDGET</small><b id="money">$220,000</b></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>
 
 <div id="stage"><div id="rstat"></div><div id="scnH"><button id="scnY">Help</button><button id="scnN">Don’t help</button></div>
   <canvas id="cv"></canvas>
-  <div class="hud" id="hudL"><small>SURVIVE</small><b>THE FALLOUT</b></div>
-  <div class="hud" id="hudR"><small>BUDGET</small><b id="money">$220,000</b></div>
   <div id="banner">Tap a room, then tap the dirt</div>
-  <button id="upB"><b>GO UP</b><small id="upS"></small></button><div id="tripT"><small></small><b></b></div><button id="nextB">NEXT ▸</button><div id="askB"></div>
+  <div id="tripT"><small></small><b></b></div><button id="nextB">NEXT ▸</button><div id="askB"></div>
   <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zfit" class="fit" aria-label="Fit view">Fit</button></div>
 </div>
 
